@@ -127,6 +127,7 @@
   var FORMAS = [["ret", "Reta"], ["redondo", "Arredondada"], ["circulo", "Círculo"], ["coracao", "Coração"], ["hex", "Hexágono"], ["arco", "Arco"], ["estrela", "Estrela"]];
   var FUNDOS = [["cor", "Cor lisa"], ["degrade", "Degradê"], ["papel", "Papel"], ["kraft", "Papel kraft"], ["linho", "Linho"], ["cortica", "Cortiça"], ["madeira", "Madeira"],
     ["marmore", "Mármore"], ["lousa", "Lousa"], ["concreto", "Concreto"], ["bolinhas", "Bolinhas"], ["listras", "Listras"], ["foto", "Foto desfocada"]];
+  var COR_FUNDO = { papel: ["#f4efe6", "#e3dccd"], kraft: ["#c8a27a", "#a7825c"], linho: ["#e9e2d6", "#d6ccbb"], cortica: ["#b9875a", "#8f6440"], madeira: ["#8a5a36", "#5e3a20"], marmore: ["#f2f1ee", "#d9d7d2"], lousa: ["#2c3a33", "#1d2622"], concreto: ["#9a9a96", "#6f6f6b"] };   /* textura escolhida já vem na cor dela (antes ficava com a cor do modelo: kraft roxo) */
   var FILTROS = [["", "Normal"], ["pb", "P&B"], ["sepia", "Sépia"], ["quente", "Quente"], ["frio", "Frio"], ["vivo", "Vívido"], ["vintage", "Vintage"], ["desbotado", "Desbotado"], ["noir", "Noir"], ["dourado", "Dourado"]];
   var FONTES = [["Playfair Display", 700], ["Montserrat", 800], ["Great Vibes", 400], ["Pacifico", 400], ["Bebas Neue", 400], ["Caveat", 700], ["Dancing Script", 700],
     ["Anton", 400], ["Poppins", 800], ["Cinzel", 700], ["Lobster", 400], ["Fredoka", 600], ["Permanent Marker", 400], ["Inter", 700]];
@@ -1169,7 +1170,7 @@
       if ((v = b.getAttribute("data-est"))) { P.estilo = v; desenharEstilo(); mudou(); return; }
       if ((v = b.getAttribute("data-forma"))) { P.forma = v; if (v !== "ret" && !(+P.gap)) P.gap = 1.2; desenharEstilo(); mudou(); return; }
       if (b.hasAttribute("data-filtro")) { P.filtro = b.getAttribute("data-filtro"); desenharEstilo(); mudou(); return; }
-      if ((v = b.getAttribute("data-fundo"))) { P.fundo.t = v; desenharFundo(); mudou(); return; }
+      if ((v = b.getAttribute("data-fundo"))) { P.fundo.t = v; if (COR_FUNDO[v]) { P.fundo.c1 = COR_FUNDO[v][0]; P.fundo.c2 = COR_FUNDO[v][1]; } desenharFundo(); mudou(); return; }
       if (b.hasAttribute("data-cfiltro")) { if (CSEL < 0) return; v = b.getAttribute("data-cfiltro"); if (v === "*") delete cel(CSEL).f; else cel(CSEL).f = v; desenharSel(); mudou(); return; }
       if ((v = b.getAttribute("data-cacao"))) { acaoCel(v); return; }
       if ((v = b.getAttribute("data-tacao"))) { ISEL = { k: "t", i: +b.getAttribute("data-i") }; acaoItem(v === "apagar" ? "apagar" : v); return; }
@@ -1230,7 +1231,7 @@
     $("fcInicio").onclick = function () { if (TOCANDO) tocar(); TEMPO = 0; relogio(); ver(); };
     $("fcSorte").onclick = function () { var l = MODELOS.filter(function (m) { return m.id !== P.modelo; }); escolherModelo(l[Math.floor(Math.random() * l.length)].id); };
     $("fcDesfazer").onclick = desfazer; $("fcRefazer").onclick = refazer;
-    $("fcBaixar").onclick = function () { pararNoFim(); ver(); $("fcFolha").hidden = false; $("fcVidProg").hidden = true; setProg(""); qualidades(); var pt = partesDe(P), temPartes = pt[0] * pt[1] >= 2; $("fcPartes").hidden = !temPartes;
+    $("fcBaixar").onclick = function () { pararNoFim(); CSEL = -1; ISEL = null; desenharTudo(); ver(); $("fcFolha").hidden = false; $("fcVidProg").hidden = true; setProg(""); qualidades(); var pt = partesDe(P), temPartes = pt[0] * pt[1] >= 2; $("fcPartes").hidden = !temPartes;
       $("fcPartes").textContent = ehCar(P) ? "✂ " + nSlides(P) + " SLIDES (JPG)" : "✂ PARTIR PARA O FEED"; $("fcGerarVid").textContent = ehCar(P) ? "🎬 UM VÍDEO POR SLIDE (" + nSlides(P) + ")" : "🎬 GERAR VÍDEO"; };
     $("fcFechar").onclick = function () { $("fcFolha").hidden = true; };
     $("fcFolha").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });

@@ -1221,6 +1221,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      existe no bucket (limite ADM 100/dia: o que faltou vira pendência). Pedido recusado pelo filtro ("flagged") = outra descrição. Banco pago de terceiros
      (Adobe Stock, Shutterstock) NÃO entra nos exemplos de todos: a licença proíbe redistribuir em modelos — só nos projetos do próprio dono.
 
+259. DIVERSIDADE NAS PESSOAS DOS EXEMPLOS (regra do dono, 28/11: "inclua nos exemplos e deixe isso como regra: negros, pardos etc., não só pessoas
+     brancas; vamos valorizar todos"): toda imagem com pessoas criada pela IA da plataforma para exemplo, tutorial, modelo, personagem ou press kit pede
+     DIVERSIDADE no próprio texto do pedido — pessoas negras, pardas, brancas, asiáticas e indígenas, vários tons de pele, idades e tipos de corpo — e o
+     conjunto de um nicho mistura (nunca um nicho só com pessoas brancas). A IA tende a fazer todo mundo branco se o pedido não diz: dizer SEMPRE
+     (ex.: "Brazilian Black woman", "mixed-race Brazilian man", "group of diverse Brazilian friends of different skin tones"). Revisar a folha antes de
+     publicar perguntando "aqui aparecem pessoas de vários tons de pele?". Pessoa protagonista de tutorial (exemplo da Produtora Exemplo) alterna entre
+     os perfis de um tutorial para o outro.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3143,7 +3151,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   culto, show, academia, cafeteria, loja, hortifrúti, salão, equipe, pet, comida, escola, família, imóvel, formatura; 3 panorâmicas para foto de fundo),
   criadas pela IA da plataforma na conta ADM, pessoas inventadas, em trends/amostras/colagem/. Desenhos continuam como reserva sem internet. Adobe Stock: só
   para os projetos do dono (licença proíbe redistribuir em modelos). Testes colagem e colagem_carrossel 0 falhas; vigia ✅. colagem.js v5, sw v270. PENTE FINO 258.
+- 28/11/2026 20:20 · Claude (dono: "tutorial bem passo a passo mostrando todos os elementos e configurações… para o carrossel e para os modelos padrões"):
+  TUTORIAIS → Fotos e artes ganhou CARROSSEL CONTÍNUO PARA O INSTAGRAM (10 passos: formato e slides, modelo, fotos, ajuste de uma foto, estilo e fundo,
+  textos, ícones e adesivos, movimento/efeitos/trilha, baixar slides e vídeo) e COLAGEM DE FOTOS PARA POST E IMPRESSÃO (7 passos: formato, modelo, fotos,
+  grade e forma, estilo/filtro/fundo, texto, PNG/JPG/PDF), nas telas de verdade, com fotos de exemplo reais e narração na voz do dono (17 MP3, ElevenLabs,
+  trends/narracao/). Captura: ação nova "toquexy" (tocar num ponto de um canvas) e "escolhe" (select). Bugs achados: textura de fundo herdava a cor do
+  modelo (kraft roxo) → textura vem na cor dela (COR_FUNDO); alças da seleção ficavam por cima da janela BAIXAR → abrir BAIXAR solta a seleção. A voz
+  lê "4:5" como "4 por 5" e PNG/JPG/A3/A4 como siglas. Regra 259 (diversidade). teste_tutoriais, colagem e colagem_carrossel 0 falhas; vigia ✅.
+  colagem.js v7, tutoriais.js v9, sw v272.
 ## Pendências (dono)
+- [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
 - [ ] (28/11) BW-Setup.exe 1.9.64: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude (os arquivos da 1.9.64 já estão no PC).

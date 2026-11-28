@@ -162,6 +162,9 @@ def rota(r):
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(ac, ensure_ascii=False), "modelo": "openai/gpt-oss-20b", "nivel": "rapido"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia-imagem" in u: return r.fulfill(status=200, body=json.dumps({"imagem": _ia_img()}), content_type="application/json", headers=cab)
     if "supabase-js" in u: return r.fulfill(body=STUB_LOGADO, content_type="application/javascript")
+    if "/trends/amostras/colagem/" in u:   # fotos de exemplo da Foto colagem (cópia em docs/tutoriais/exemplos/colagem, 28/11)
+        n = u.rsplit("/", 1)[1].split("?")[0].replace("-v1.webp", ".jpg"); f = os.path.join(EXEMPLOS, "colagem", n)
+        if os.path.exists(f): return r.fulfill(path=f, content_type="image/jpeg", headers=cab)
     return T.rota(r)
 
 # ---------- O ROTEIRO DE CADA PASSO (o índice é o do passo em assets/tutoriais.js; passo sem roteiro = tela desenhada de terceiro) ----------
@@ -218,6 +221,26 @@ DIR_5 = DIR_4 + [("js", "var t=document.getElementById('qdDirMud');t.value=" + j
                  ("clique", "[data-dir=mudar]"), ESPERA_AVISO("Mudei só"), ("clique", "[data-dir=imagens]"), ESPERA_AVISO("1 imagem(ns) criada"), ("js", "BWDiretor.abrir()"), ("espera", 500)]
 VER_QUADRO = [("js", "BWDiretor.fechar()"), ("espera", 500), ("js", "document.getElementById('qdOrganizar').click()"), ("espera", 900)]
 
+
+# FOTO COLAGEM (28/11): fotos de EXEMPLO criadas pela IA da plataforma (conta ADM, pessoas inventadas) — as mesmas de trends/amostras/colagem
+FCX = os.path.join(EXEMPLOS, "colagem")
+FC_EVENTO = [os.path.join(FCX, f"evento-{i}.jpg") for i in range(1, 7)]
+FC_AMIGOS = [os.path.join(FCX, f"amigos-{i}.jpg") for i in range(1, 6)]
+FC_ESPERA = ("js", "new Promise(r=>{const t=setInterval(()=>{if(window.__fcPronto){clearInterval(t);r()}},150)})")
+def FC_TX(i, txt): return ("js", "var t=document.querySelector('[data-tt=\"%d\"]');if(t){t.value=%s;t.dispatchEvent(new Event('input',{bubbles:true}))}" % (i, json.dumps(txt)))
+FC_CAR = [("abrir", "colagem.html"), FC_ESPERA, ("escolhe", "#fcFmt", "car45"), ("js", "__colagem.mudarSlides(5)"), ("espera", 500)]
+FC_MOD = FC_CAR + [("js", "__colagem.escolherModelo('recap-evento')"), ("espera", 900)]
+FC_FOT = FC_MOD + [("clique", "#fcAbas [data-aba=fot]"), ("arquivo", "#fcArq", FC_EVENTO), ("espera", 2500), ("clique", "[data-acao=encher]"), ("espera", 800), TOPO]
+FC_AJU = FC_FOT + [("clique", "#fcAbas [data-aba=aju]"), ("clique", "[data-est=polaroid]"), ("clique", "[data-fundo=linho]"), ("espera", 600)]
+FC_TXT = FC_AJU + [("js", "__colagem.P().textos.length?0:__colagem.novoTexto()"), FC_TX(0, "CONVENÇÃO\n2026"), ("espera", 600)]
+FC_ADE = FC_TXT + [("js", "__colagem.novoAdesivo('fala');var a=__colagem.P().ades;a[a.length-1].txt='que noite!';a[a.length-1].x=0.3;a[a.length-1].y=0.82;__colagem.novoAdesivo('🎉');var b=__colagem.P().ades;b[b.length-1].borda=true;b[b.length-1].x=0.62;b[b.length-1].y=0.15;__colagem.ver()"), ("espera", 600)]
+FC_MOV = FC_ADE + [("clique", "#fcAbas [data-aba=mov]"), ("clique", "[data-ent=montar]"), ("clique", "[data-over=confete]"), ("js", "__colagem.usarTrilha(BWTrilhas.LISTA[0].id)"), ("espera", 900), TOPO]
+FP_BASE = [("abrir", "colagem.html"), FC_ESPERA, ("escolhe", "#fcFmt", "post"), ("espera", 400), ("js", "__colagem.escolherModelo('niver-festa')"), ("espera", 900)]
+FP_FOT = FP_BASE + [("clique", "#fcAbas [data-aba=fot]"), ("arquivo", "#fcArq", FC_AMIGOS), ("espera", 2500), TOPO]
+FP_GRA = FP_FOT + [("js", "__colagem.trocarLayout('5m')"), ("espera", 400), ("clique", "#fcAbas [data-aba=aju]"), ("clique", "[data-forma=redondo]"), ("espera", 500)]
+FP_EST = FP_GRA + [("clique", "[data-est=scrap]"), ("clique", "[data-filtro=quente]"), ("clique", "[data-fundo=kraft]"), ("espera", 600)]
+FP_TXT = FP_EST + [("js", "__colagem.novoTexto()"), FC_TX(-1, ""), ("js", "var T=__colagem.P().textos,i=T.length-1,t=document.querySelector('[data-tt=\"'+i+'\"]');t.value='Feliz aniversário, Ana!';t.dispatchEvent(new Event('input',{bubbles:true}));T[i].y=0.9"), ("espera", 600)]
+
 ROTEIROS = {
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
@@ -241,6 +264,29 @@ ROTEIROS = {
     4: PK_FOTO + [("rolar", "[data-a=tirarParte][data-s=galeria]"), ("toque", "[data-a=tirarParte][data-s=galeria]"), ("espera", 900),
         ("js", "document.querySelector('[data-a=devolverParte]').scrollIntoView({block:'center'})")],
     5: PK_PRONTO + [("toque", "#abaPrev"), ("esperasel", "#paginas canvas, #paginas img"), ("espera", 2500), ("foto",), ("rolar", "[data-a=pdf]"), ("baixa", "[data-a=pdf]", -2)],
+  },
+  "colagem-carrossel": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="colagem.html"]'), ("toque", 'a.menu-card[href="colagem.html"]')],
+    1: [("abrir", "colagem.html"), FC_ESPERA, ("toque", "#fcFmt"), ("escolhe", "#fcFmt", "car45"), ("toque", "#fcSlides"), ("js", "__colagem.mudarSlides(5)"), ("espera", 800), TOPO],
+    2: FC_CAR + [("rolar", "[data-cat=carrossel]"), ("toque", "[data-cat=carrossel]"), ("toque", "[data-tipo=anim]"), ("rolar", "[data-mod=recap-evento]"), ("toque", "[data-mod=recap-evento]"), ("espera", 900), TOPO],
+    3: FC_MOD + [("toque", "#fcAbas [data-aba=fot]"), ("toque", "label.fc-imp:has(#fcArq)"), ("arquivo", "#fcArq", FC_EVENTO), ("espera", 2500), ("toque", "[data-acao=encher]"), ("espera", 800), TOPO],
+    4: FC_FOT + [("toquexy", "#fcCv", 0.3, 0.55), ("espera", 600), ("rolar", "[data-cfiltro=vivo]"), ("toque", "[data-cfiltro=vivo]"), ("rolar", "[data-cacao=soltar]"), ("toque", "[data-cacao=soltar]"), TOPO],
+    5: FC_FOT + [("toque", "#fcAbas [data-aba=aju]"), ("rolar", "[data-est=polaroid]"), ("toque", "[data-est=polaroid]"), ("rolar", "[data-fundo=linho]"), ("toque", "[data-fundo=linho]"), TOPO],
+    6: FC_AJU + [("rolar", "[data-tt='0']"), ("toque", "[data-tt='0']"), ("digita", "[data-tt='0']", "CONVENÇÃO\n2026"), ("espera", 600), ("rolar", "[data-tfv]"), ("toque", "[data-tfv] >> nth=2"), TOPO],
+    7: FC_TXT + [("rolar", "[data-novoade=fala]"), ("toque", "[data-novoade=fala]"), ("rolar", "[data-ap=txt]"), ("digita", "[data-ap=txt]", "que noite!"), ("rolar", "[data-novoade='🎉']"), ("toque", "[data-novoade='🎉']"),
+        ("rolar", "[data-aacao=borda]"), ("toque", "[data-aacao=borda]"), TOPO],
+    8: FC_ADE + [("toque", "#fcAbas [data-aba=mov]"), ("rolar", "[data-ent=montar]"), ("toque", "[data-ent=montar]"), ("rolar", "[data-over=confete]"), ("toque", "[data-over=confete]"),
+        ("rolar", "[data-trilha] >> nth=0"), ("toque", "[data-trilha] >> nth=0"), TOPO, ("toque", "#fcTocar"), ("espera", 2600)],
+    9: FC_MOV + [("toque", "#fcBaixar"), ("espera", 800), ("toque", "#fcPartes"), ("espera", 1500)],
+  },
+  "colagem-post": {
+    0: [("abrir", "colagem.html"), FC_ESPERA, ("toque", "#fcFmt"), ("escolhe", "#fcFmt", "post"), ("espera", 600), TOPO],
+    1: [("abrir", "colagem.html"), FC_ESPERA, ("escolhe", "#fcFmt", "post"), ("rolar", "[data-cat=aniversario]"), ("toque", "[data-cat=aniversario]"), ("rolar", "[data-mod=niver-festa]"), ("toque", "[data-mod=niver-festa]"), ("espera", 900), TOPO],
+    2: FP_BASE + [("toque", "#fcAbas [data-aba=fot]"), ("toque", "label.fc-imp:has(#fcArq)"), ("arquivo", "#fcArq", FC_AMIGOS), ("espera", 2500), TOPO],
+    3: FP_FOT + [("toque", "#fcAbas [data-aba=mod]"), ("rolar", "[data-lay='5m']"), ("toque", "[data-lay='5m']"), ("toque", "#fcAbas [data-aba=aju]"), ("rolar", "[data-forma=redondo]"), ("toque", "[data-forma=redondo]"), TOPO],
+    4: FP_GRA + [("rolar", "[data-est=scrap]"), ("toque", "[data-est=scrap]"), ("rolar", "[data-filtro=quente]"), ("toque", "[data-filtro=quente]"), ("rolar", "[data-fundo=kraft]"), ("toque", "[data-fundo=kraft]"), TOPO],
+    5: FP_EST + [("rolar", "#fcTextos [data-acao=novotexto]"), ("toque", "#fcTextos [data-acao=novotexto]"), ("espera", 500), ("digita", "#fcTextos .fc-tx.on textarea", "Feliz aniversário, Ana!"), ("js", "var T=__colagem.P().textos;T[T.length-1].y=0.9;__colagem.ver()"), ("espera", 600), TOPO],
+    6: FP_TXT + [("toque", "#fcBaixar"), ("espera", 800), ("toque", "#fcPng"), ("espera", 1500)],
   },
   "instalar-app": {
     0: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=DOWNLOADS"), ("toque", "#bwMenu >> text=DOWNLOADS")],
@@ -388,6 +434,14 @@ def main(so):
                     elif k == "talvez":
                         if pg.locator(a[1]).count() and pg.locator(a[1]).first.is_visible(): pg.locator(a[1]).first.click(force=True, timeout=4000); pg.wait_for_timeout(700)
                     elif k == "tecla": pg.keyboard.press(a[1]); pg.wait_for_timeout(500)
+                    elif k == "toquexy":
+                        el = pg.locator(a[1]).first
+                        try: el.scroll_into_view_if_needed(timeout=3000)
+                        except Exception: pass
+                        bb = el.bounding_box(); x, y = bb["x"] + bb["width"] * a[2], bb["y"] + bb["height"] * a[3]
+                        foto("toque"); lista[-1]["r"] = [round(x - 22), round(y - 22), 44, 44]
+                        pg.mouse.click(x, y); pg.wait_for_timeout(900)
+                    elif k == "escolhe": pg.select_option(a[1], a[2]); pg.wait_for_timeout(900)
                     elif k == "toque":
                         el = pg.locator(a[1]).first
                         try: el.scroll_into_view_if_needed(timeout=3000)
