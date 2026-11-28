@@ -3117,7 +3117,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   próprios (minimalista bege e preto, polaroids no linho, filme, panorama do evento, mosaico editorial, azul e dourado, scrapbook, grade preta, revista, casamento)
   e 6 grades que cruzam a emenda; nº do slide, deslize → e linha contínua; emendas tracejadas só na prévia; ✂ SLIDES (JPG) e 🎬 UM VÍDEO POR SLIDE (música
   continua de um para o outro). VÍDEOS nos lugares (take do iPhone convertido quando precisa). 8 TRILHAS DA CASA compostas no aparelho (assets/bw-trilhas.js),
-  livres para uso comercial. App BW 1.9.64 (cópia sem internet, tutorial, novidades). teste_colagem_carrossel (novo, 0 falhas × 1280/390), colagem, girar, livre 0 falhas; vigia ✅ (7.8t). Manual atualizado.
+  livres para uso comercial. Manual 80 → 82 p. (a página da Foto colagem não estava no gerador — entrou junto). App BW 1.9.64 (cópia sem internet, tutorial, novidades). teste_colagem_carrossel (novo, 0 falhas × 1280/390), colagem, girar, livre 0 falhas; vigia ✅ (7.8t). Manual atualizado.
   colagem.js v3, sw v269. PENTE FINO 256.
 ## Pendências (dono)
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
