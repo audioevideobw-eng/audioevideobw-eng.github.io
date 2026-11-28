@@ -1,18 +1,18 @@
 {
- "versao": "1.9.63",
+ "versao": "1.9.64",
  "data": "28/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "2ad0045ac54b4c529334a9b077beafac123ade4ed83e9d526f71b172223f0dea",
- "bytes": 51777164,
+ "sha256": "99b6d4f7d0331f9c758f107a06581cfc03fa9a07ae77d5e782bf39d17294a362",
+ "bytes": 51790668,
  "novidades": [
   {
-   "titulo": "Girar e virar em todas as ferramentas",
-   "texto": "⟲ 90°, ⟳ 90°, ↻ 180°, espelhar, virar e giro livre no ajuste de cada imagem.",
-   "abrir": "fotos"
+   "titulo": "Carrossel contínuo para o Instagram",
+   "texto": "Na Foto colagem: 2 a 10 slides que formam uma imagem só, com um JPG e um vídeo por slide.",
+   "abrir": "colagem"
   },
   {
-   "titulo": "Girar com dois dedos",
-   "texto": "No celular, gire a foto escolhida com dois dedos; ela encaixa em 0°, 90° e 180°.",
+   "titulo": "Trilhas da casa e vídeos na colagem",
+   "texto": "8 músicas livres feitas pela plataforma e takes de vídeo dentro dos lugares da colagem.",
    "abrir": "colagem"
   }
  ]

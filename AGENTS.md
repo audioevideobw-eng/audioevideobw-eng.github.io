@@ -1201,6 +1201,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (fotos f.rot+f.incl, colagem, telas). Alças (BWLivre) recebem giro() e o centro anda por info.dcx/dcy. Teste no PIXEL com foto metade vermelha/
      metade azul e faixa verde de lado (docs/testes/teste_girar.py; vigia 7.8s). Testes que contavam abas/botões antigos atualizados no mesmo commit.
 
+256. CARROSSEL CONTÍNUO (FOTO COLAGEM, dono 28/11: "carrossel para Instagram, fotos contínuas e vídeos, áudio com músicas sem direitos autorais"): formatos
+     car45/car11 + P.slides (2–10; > 10 estoura o canvas do iPhone). Grade que depende de N tem `gera(n)` e só se lê por layDe(p) (o vigia não pega:
+     `LAY[...].cels` de uma grade gerada é [] e a colagem "fica vazia"). Saída por slide com render({janela}); animação por slide; música contínua
+     entre os vídeos (início k·d). Vídeo num lugar: dimensões por videoWidth e seeked antes de cada quadro. TRILHAS DA CASA = assets/bw-trilhas.js,
+     compostas no aparelho (vigia 7.8t: sem rede nem arquivo de música de fora); nunca pôr música de terceiros na biblioteca de todos (regra 178).
+     Revisar a FOLHA de todos os modelos (títulos encostavam nas fotos da emenda) (auto: docs/testes/teste_colagem_carrossel.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3105,8 +3112,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Vigia 7.8s. Manual 80 p. (Mexer livre + Girar e virar). sw v268. PENTE FINO 255.
 - 28/11/2026 18:50 · Claude: APP BW 1.9.63 (motor de motion igual ao do site com fh/fv, cópia sem internet de hoje, tutorial, novidades); teste-app 0 falhas;
   publicado e copiado para Vídeos\bw-reels-studio.
+- 28/11/2026 19:40 · Claude (dono: "função de carrossel para Instagram na mesma ferramenta, fotos contínuas e vídeos, opção de áudio com músicas sem direitos autorais";
+  referência do Canva só como ideia — a página não abriu e nada foi copiado): FOTO COLAGEM — formato CARROSSEL CONTÍNUO 4:5 / 1:1 com 2 a 10 slides, 10 modelos
+  próprios (minimalista bege e preto, polaroids no linho, filme, panorama do evento, mosaico editorial, azul e dourado, scrapbook, grade preta, revista, casamento)
+  e 6 grades que cruzam a emenda; nº do slide, deslize → e linha contínua; emendas tracejadas só na prévia; ✂ SLIDES (JPG) e 🎬 UM VÍDEO POR SLIDE (música
+  continua de um para o outro). VÍDEOS nos lugares (take do iPhone convertido quando precisa). 8 TRILHAS DA CASA compostas no aparelho (assets/bw-trilhas.js),
+  livres para uso comercial. App BW 1.9.64 (cópia sem internet, tutorial, novidades). teste_colagem_carrossel (novo, 0 falhas × 1280/390), colagem, girar, livre 0 falhas; vigia ✅ (7.8t). Manual atualizado.
+  colagem.js v3, sw v269. PENTE FINO 256.
 ## Pendências (dono)
-- [ ] (28/11) BW-Setup.exe 1.9.63: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude.
+- [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
+- [ ] (28/11) BW-Setup.exe 1.9.64: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude (os arquivos da 1.9.64 já estão no PC).
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [ ] (28/11) Testar a FOTO COLAGEM
       no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).

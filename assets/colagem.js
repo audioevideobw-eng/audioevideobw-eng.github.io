@@ -19,11 +19,20 @@
   /* ================= FORMATOS ================= */
   var FORMATOS = [
     ["post", "Feed 4:5", 1080, 1350], ["quadrado", "Quadrado 1:1", 1080, 1080], ["story", "Story / Reels 9:16", 1080, 1920], ["paisagem", "Paisagem 16:9", 1920, 1080],
+    ["car45", "Carrossel contínuo 4:5", 1080, 1350], ["car11", "Carrossel contínuo 1:1", 1080, 1080],
     ["feed3", "3 posts do feed (carrossel)", 3240, 1350], ["grade9", "Grade 3×3 do feed", 3240, 4050],
     ["a5", "A5 para imprimir", 1748, 2480], ["a4", "A4 para imprimir", 2480, 3508], ["a4h", "A4 deitado", 3508, 2480], ["a3", "A3 pôster", 3508, 4961],
     ["livre", "✎ Personalizado…", 1080, 1080]];
   var PAPEL_PT = { a5: [419.53, 595.28], a4: [595.28, 841.89], a4h: [841.89, 595.28], a3: [841.89, 1190.55] };
   var PARTES = { feed3: [3, 1], grade9: [3, 3] };
+  /* CARROSSEL CONTÍNUO (28/11, pedido do dono): N slides lado a lado que formam UMA imagem — ao deslizar no Instagram, as fotos passam de um slide para o
+     outro. O projeto inteiro é desenhado de uma vez (largura = N × 1080) e partido em N slides na hora de salvar. Até 10 slides (o iPhone não abre
+     canvas maior que ~16 milhões de pixels). */
+  var SL_MAX = 10;
+  function ehCar(p) { return /^car(45|11)$/.test((p || P).formato || ""); }
+  function nSlides(p) { p = p || P; if (ehCar(p)) return lim(Math.round(+p.slides || 5), 2, SL_MAX); if (PARTES[p.formato]) return PARTES[p.formato][0]; return Math.max(1, Math.round((p.w || 1) / (p.h || 1))); }
+  function ajustarTam(p) { if (p.formato === "livre") return; var f = fmtDe(p.formato); p.w = ehCar(p) ? f[2] * nSlides(p) : f[2]; p.h = f[3]; }
+  function partesDe(p) { p = p || P; if (ehCar(p)) return [nSlides(p), 1]; return PARTES[p.formato] || (p.w > p.h * 1.6 ? [Math.round(p.w / p.h), 1] : [1, 1]); }
 
   /* ================= LAYOUTS (em fração da área das fotos) ================= */
   function R(x, y, w, hh, r) { return { x: x, y: y, w: w, h: hh, r: r || 0 }; }
@@ -61,7 +70,17 @@
     L("varal", "varal com 6", [R(0.02, 0.1, 0.31, 0.34, -5), R(0.345, 0.12, 0.31, 0.34, 3), R(0.67, 0.1, 0.31, 0.34, -2), R(0.02, 0.6, 0.31, 0.34, 4), R(0.345, 0.62, 0.31, 0.34, -4), R(0.67, 0.6, 0.31, 0.34, 3)], { solto: true, varal: [0.1, 0.6] }),
     L("tira", "tira de cabine", grade(1, 4), { tira: true })
   ];
+  /* layouts de CARROSSEL: gerados para N slides (frações da largura TODA; u = 1 slide) — fotos que cruzam a emenda entre os slides */
+  function geraCruza(n) { var u = 1 / n, o = []; for (var k = 0; k < n; k++) { o.push(R(k * u + (k % 2 ? 0.3 : 0.2) * u, k % 2 ? 0.36 : 0.08, 0.5 * u, 0.56, k % 2 ? 2 : -2)); if (k < n - 1) o.push(R((k + 1) * u - 0.15 * u, k % 2 ? 0.06 : 0.68, 0.3 * u, 0.25, k % 2 ? -4 : 4)); } return o; }
+  function geraPolaroid(n) { var u = 1 / n, o = []; for (var j = 0; j < 2 * n - 1; j++) o.push(R((j + 1) * 0.5 * u - 0.22 * u, j % 2 ? 0.44 : 0.1, 0.44 * u, 0.46, (h(j * 3.1) - 0.5) * 12)); return o; }
+  function geraMosaico(n) { var nc = Math.max(2, Math.round(n * 1.5)), o = []; for (var c = 0; c < nc; c++) { var x = c / nc, w = 1 / nc; if (c % 3 === 1) o.push(R(x, 0, w, 1)); else { var cut = c % 3 ? 0.62 : 0.42; o.push(R(x, 0, w, cut)); o.push(R(x, cut, w, 1 - cut)); } } return o; }
+  [L("carCruza", "carrossel: fotos cruzando", [], { gera: geraCruza, car: true, solto: true }), L("carPolaroid", "carrossel: polaroids em linha", [], { gera: geraPolaroid, car: true, solto: true }),
+    L("carMosaico", "carrossel: mosaico contínuo", [], { gera: geraMosaico, car: true }), L("carFilme", "carrossel: filme contínuo", [], { gera: function (n) { return grade(Math.max(2, n * 2), 1); }, car: true }),
+    L("carGrade", "carrossel: grade contínua", [], { gera: function (n) { return grade(Math.max(2, n * 2), 2); }, car: true }), L("carPano", "carrossel: 1 panorama", [], { gera: function () { return [R(0, 0, 1, 1)]; }, car: true })
+  ].forEach(function (l) { LAYOUTS.push(l); });
   var LAY = {}; LAYOUTS.forEach(function (l) { LAY[l.id] = l; });
+  var GERADOS = {};
+  function layDe(p) { p = p || P; var l = LAY[p.layout] || LAYOUTS[0]; if (!l.gera) return l; var n = nSlides(p), k = l.id + "|" + n; return GERADOS[k] || (GERADOS[k] = Object.assign({}, l, { cels: l.gera(n) })); }
 
   var ESTILOS = [["limpo", "Limpo"], ["polaroid", "Polaroid"], ["galeria", "Moldura de galeria"], ["scrap", "Scrapbook com fita"], ["rasgado", "Papel rasgado"],
     ["filme", "Filme 35 mm"], ["cabine", "Cabine de fotos"], ["varal", "Varal com prendedor"], ["neon", "Neon"]];
@@ -83,12 +102,15 @@
 
   /* ================= MODELOS PRONTOS (combinações próprias: layout + estilo + fundo + textos) ================= */
   var CATS = [["todos", "Todos"], ["familia", "Família e amigos"], ["viagem", "Viagem"], ["aniversario", "Aniversário"], ["bebe", "Bebê"], ["casamento", "Casamento e amor"],
-    ["formatura", "Formatura e escola"], ["datas", "Fim de ano e datas"], ["evento", "Eventos e empresa"], ["mood", "Moodboard"], ["insta", "Instagram"], ["antes", "Antes e depois"],
+    ["formatura", "Formatura e escola"], ["datas", "Fim de ano e datas"], ["evento", "Eventos e empresa"], ["mood", "Moodboard"], ["carrossel", "Carrossel contínuo"], ["insta", "Instagram"], ["antes", "Antes e depois"],
     ["pet", "Pet"], ["comida", "Comida"], ["esporte", "Esporte"], ["moda", "Moda e beleza"]];
   function T(t, y, s, fonte, cor, extra) { var f = FONTES.filter(function (q) { return q[0] === fonte; })[0] || FONTES[0]; return Object.assign({ t: t, x: 0.5, y: y, s: s, fonte: f[0], peso: f[1], cor: cor, fundo: "", fcor: "#ffffff", al: "center", r: 0 }, extra || {}); }
   function A(e, x, y, s, extra) { return Object.assign({ k: /^[a-z]/.test(e) ? (window.BWConviteAnim && BWConviteAnim.ITENS[e] ? "ico" : "fig") : "emo", e: e, x: x, y: y, s: s, ex: 1, ey: 1, r: 0, mov: "" }, extra || {}); }
   function M(id, nome, cat, lay, est, fundo, o) {
     return Object.assign({ id: id, nome: nome, cat: cat, layout: lay, estilo: est, fundo: fundo, gap: 1.4, margem: 4, cantos: 0, forma: "ret", giro: 0, cor: "#FBFAF6", sombra: true, topo: 0, base: 0, fmt: "post", textos: [], ades: [], over: [], anim: { entrada: "montar", mov: "kenburns" } }, o || {});
+  }
+  function MC(id, nome, lay, est, fundo, o) {   /* modelo de carrossel contínuo: 5 slides 4:5; x dos textos em fração da largura toda (slide k: centro em (k + 0,5) / 5) */
+    return M(id, nome, "carrossel", lay, est, fundo, Object.assign({ fmt: "car45", slides: 5, car: { num: true, deslize: true, linha: false } }, o || {}));
   }
   var MODELOS = [
     M("fam-polaroid", "Polaroids da família", "familia", "solto5", "polaroid", { t: "madeira", c1: "#8a5a36", c2: "#5e3a20" }, { giro: 4, textos: [T("Nossa família", 0.955, 0.06, "Caveat", "#fff8ec", { fundo: "sombra" })], ades: [A("❤️", 0.88, 0.9, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
@@ -131,7 +153,18 @@
     M("esporte-impacto", "Dia de jogo", "esporte", "d3", "limpo", { t: "cor", c1: "#0b0b0d", c2: "#000" }, { gap: 1.4, margem: 0, textos: [T("DIA DE JOGO", 0.88, 0.1, "Anton", "#ffffff", { fundo: "faixa", fcor: "#e11d2e" })], ades: [A("bolafut", 0.88, 0.08, 0.14)], anim: { entrada: "voar", mov: "kenburns" } }),
     M("esporte-tira", "Sequência do lance", "esporte", "4c", "filme", { t: "cor", c1: "#121212", c2: "#000" }, { fmt: "paisagem", margem: 4, gap: 0.6, topo: 12, textos: [T("O GOL", 0.075, 0.07, "Bebas Neue", "#ffffff")], anim: { entrada: "deslizar", mov: "parado" } }),
     M("moda-revista", "Editorial de moda", "moda", "3a", "limpo", { t: "cor", c1: "#efe9e1", c2: "#e2d9cc" }, { gap: 1.2, margem: 4, topo: 13, textos: [T("EDITORIAL", 0.07, 0.085, "Playfair Display", "#1a1a1a"), T("outono / inverno", 0.115, 0.03, "Montserrat", "#6d665c")], anim: { entrada: "deslizar", mov: "kenburns" } }),
-    M("moda-rasgado", "Antes da festa", "moda", "solto3", "rasgado", { t: "marmore", c1: "#f4f1ee", c2: "#cdc4b8" }, { giro: 5, textos: [T("pronta!", 0.92, 0.08, "Great Vibes", "#8a4b5e")], ades: [A("✨", 0.86, 0.1, 0.07, { mov: "pulsar" })], over: ["glitter"], anim: { entrada: "virar", mov: "respirar" } })
+    M("moda-rasgado", "Antes da festa", "moda", "solto3", "rasgado", { t: "marmore", c1: "#f4f1ee", c2: "#cdc4b8" }, { giro: 5, textos: [T("pronta!", 0.92, 0.08, "Great Vibes", "#8a4b5e")], ades: [A("✨", 0.86, 0.1, 0.07, { mov: "pulsar" })], over: ["glitter"], anim: { entrada: "virar", mov: "respirar" } }),
+    /* CARROSSEL CONTÍNUO — modelos próprios (ideia de formato: fotos que passam de um slide para o outro; nada copiado de terceiros) */
+    MC("car-minimal", "Minimalista bege e preto", "carCruza", "limpo", { t: "papel", c1: "#ece4d8", c2: "#ddd2c2" }, { gap: 0, margem: 0, car: { num: true, deslize: true, linha: true }, textos: [T("nossos dias", 0.8, 0.075, "Playfair Display", "#1a1a1a", { x: 0.09 }), T("uma história em cinco partes", 0.885, 0.026, "Montserrat", "#3b3b3b", { x: 0.09 }), T("fim.", 0.8, 0.07, "Playfair Display", "#1a1a1a", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns" } }),
+    MC("car-polaroid", "Polaroids no linho", "carPolaroid", "polaroid", { t: "linho", c1: "#efe7da", c2: "#dccfba" }, { giro: 3, textos: [T("verão 2026", 0.95, 0.05, "Caveat", "#5a3d2b", { x: 0.1 })], ades: [A("☀️", 0.9, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("car-filme", "Filme contínuo", "carFilme", "filme", { t: "cor", c1: "#141416", c2: "#000" }, { margem: 2, gap: 0.6, topo: 14, base: 12, textos: [T("ROAD TRIP", 0.07, 0.075, "Bebas Neue", "#f4d58d", { x: 0.1 })], anim: { entrada: "deslizar", mov: "kenburns" } }),
+    MC("car-pano", "Panorama do evento", "carPano", "limpo", { t: "cor", c1: "#0b1222", c2: "#142544" }, { margem: 0, gap: 0, car: { num: true, deslize: true, linha: false }, textos: [T("CONVENÇÃO 2026", 0.86, 0.06, "Montserrat", "#ffffff", { x: 0.1, fundo: "sombra" }), T("obrigado!", 0.86, 0.07, "Great Vibes", "#E8B54A", { x: 0.9, fundo: "sombra" })], anim: { entrada: "revelar", mov: "kenburns" } }),
+    MC("car-mosaico", "Mosaico editorial", "carMosaico", "limpo", { t: "papel", c1: "#f4efe8", c2: "#e7dfd2" }, { gap: 1, margem: 3, topo: 13, textos: [T("EDITORIAL", 0.065, 0.075, "Playfair Display", "#1a1a1a", { x: 0.1 }), T("outono 2026", 0.065, 0.03, "Montserrat", "#6d665c", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns", ordem: "aleatoria" } }),
+    MC("car-navy", "Evento azul e dourado", "carCruza", "limpo", { t: "degrade", c1: "#0b1222", c2: "#142544" }, { gap: 0, margem: 0, cantos: 1.5, car: { num: true, deslize: true, linha: true }, textos: [T("BASTIDORES", 0.82, 0.07, "Bebas Neue", "#E8B54A", { x: 0.09 })], over: ["glitter"], anim: { entrada: "zoom", mov: "kenburns" } }),
+    MC("car-scrap", "Scrapbook kraft", "carPolaroid", "scrap", { t: "kraft", c1: "#c8a27a", c2: "#a7825c" }, { giro: 5, textos: [T("diário de viagem", 0.95, 0.05, "Permanent Marker", "#2a2016", { x: 0.1, fundo: "fita" })], ades: [A("✈️", 0.5, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("car-grade", "Grade contínua preta", "carGrade", "limpo", { t: "cor", c1: "#0b0b0d", c2: "#000" }, { gap: 0.8, margem: 2, topo: 12, textos: [T("MEUS MOMENTOS", 0.06, 0.06, "Anton", "#ffffff", { x: 0.1 })], anim: { entrada: "montar", mov: "kenburns", ordem: "centro" } }),
+    MC("car-revista", "Revista clara", "carCruza", "galeria", { t: "cor", c1: "#f2f0ec", c2: "#e6e2db" }, { gap: 0, margem: 0, cor: "#111111", car: { num: true, deslize: true, linha: true }, textos: [T("ESSENCIAL", 0.8, 0.065, "Playfair Display", "#111111", { x: 0.09 })], anim: { entrada: "virar", mov: "kenburns" } }),
+    MC("car-casamento", "Casamento em sequência", "carMosaico", "limpo", { t: "marmore", c1: "#f5f3f0", c2: "#cfc6bb" }, { gap: 1.2, margem: 3, base: 12, textos: [T("Ana & Pedro", 0.94, 0.065, "Great Vibes", "#3a3129", { x: 0.1 }), T("para sempre", 0.94, 0.04, "Great Vibes", "#8a6d3b", { x: 0.9 })], over: ["petalas"], anim: { entrada: "montar", mov: "parado" } })
   ];
   var MOD = {}; MODELOS.forEach(function (m) { MOD[m.id] = m; });
 
@@ -170,7 +203,7 @@
     p.modelo = m.id; p.layout = m.layout; p.estilo = m.estilo; p.fundo = JSON.parse(JSON.stringify(m.fundo)); p.gap = m.gap; p.margem = m.margem; p.cantos = m.cantos; p.forma = m.forma; p.giro = m.giro; p.cor = m.cor; p.sombra = m.sombra;
     p.topo = m.topo; p.base = m.base; p.textos = JSON.parse(JSON.stringify(m.textos)).map(function (t) { t.id = uid("t"); return t; }); p.ades = JSON.parse(JSON.stringify(m.ades)).map(function (a) { a.id = uid("a"); return a; });
     p.over = (m.over || []).slice(); p.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, m.anim);
-    if (m.fmt && p.formato !== "livre") p.formato = m.fmt; var f = fmtDe(p.formato); if (p.formato !== "livre") { p.w = f[2]; p.h = f[3]; }
+    if (m.fmt && p.formato !== "livre") p.formato = m.fmt; if (m.slides) p.slides = m.slides; p.car = Object.assign({ num: true, deslize: true, linha: false }, m.car || {}); ajustarTam(p);
     return p;
   }
   function fmtDe(id) { return FORMATOS.filter(function (f) { return f[0] === id; })[0] || FORMATOS[0]; }
@@ -182,13 +215,40 @@
 
   /* ================= FOTOS: importar (no aparelho) ================= */
   function imgDeBlob(b) { return new Promise(function (ok, erro) { var u = URL.createObjectURL(b), im = new Image(); im.onload = function () { ok(im); setTimeout(function () { URL.revokeObjectURL(u); }, 2000); }; im.onerror = function () { URL.revokeObjectURL(u); erro(new Error("imagem")); }; im.src = u; }); }
-  function reduzir(im, max) { var w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, k = Math.min(1, max / Math.max(w, hh)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c; }
+  function reduzir(im, max) { var w = im.videoWidth || im.naturalWidth || im.width, hh = im.videoHeight || im.naturalHeight || im.height, k = Math.min(1, max / Math.max(w, hh)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(hh * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); return c; }
   function abrirFoto(reg) { return imgDeBlob(reg.blob).then(function (im) { var cv = reduzir(im, 2400), mn = reduzir(cv, 220); FOTOS[reg.id] = { cv: cv, w: cv.width, h: cv.height, mini: mn.toDataURL("image/jpeg", 0.75), nome: reg.nome }; return FOTOS[reg.id]; }); }
+  /* VÍDEO num lugar da colagem (28/11): o take toca mudo dentro do lugar; no arquivo de vídeo cada quadro é posto no ponto certo (seeked).
+     O <video> fica aberto só enquanto o take está na biblioteca e é SOLTO ao tirar (PENTE FINO 180). Filtros e ajustes de cor não valem no vídeo. */
+  function soltarVid(F) { if (!F || !F.vid) return; try { F.vid.pause(); F.vid.removeAttribute("src"); F.vid.load(); } catch (e) { } if (F.url) URL.revokeObjectURL(F.url); F.vid = null; }
+  function abrirVideo(reg) {
+    return new Promise(function (ok, erro) {
+      var v = document.createElement("video"), u = URL.createObjectURL(reg.blob), feito = false; v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.loop = true; v.preload = "auto"; v.crossOrigin = "anonymous";
+      function falhou(e) { if (feito) return; feito = true; try { v.removeAttribute("src"); v.load(); } catch (q) { } URL.revokeObjectURL(u); erro(e); }
+      v.onloadeddata = function () {
+        if (feito) return; if (!v.videoWidth) return falhou(new Error("sem quadro"));
+        var pr = v.play(); if (pr && pr.then) pr.then(function () { v.pause(); }).catch(function () { });   /* iPhone só entrega o 1º quadro depois do play (PENTE FINO 205) */
+        setTimeout(function () { if (feito) return; feito = true; var cv = reduzir(v, 1600), F = { cv: cv, w: cv.width, h: cv.height, mini: reduzir(cv, 220).toDataURL("image/jpeg", 0.75), nome: reg.nome, vid: v, url: u, dur: v.duration || 0, video: true };
+          v.onseeked = function () { if (!EXP.gravando) ver(); }; FOTOS[reg.id] = F; ok(F); }, 180);
+      };
+      v.onerror = function () { falhou(new Error("formato")); }; setTimeout(function () { falhou(new Error("demorou")); }, 20000); v.src = u;
+    });
+  }
+  function abrirReg(reg) { return reg.video ? abrirVideo(reg) : abrirFoto(reg); }
   async function importar(arqs) {
-    arqs = arqs.filter(function (f) { return /^image\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif|bmp)$/i.test(f.name || ""); }); if (!arqs.length) return aviso("Escolha arquivos de FOTO.", true);
+    arqs = arqs.filter(function (f) { return /^(image|video)\//.test(f.type) || /\.(heic|heif|jpe?g|png|webp|gif|bmp|mp4|mov|m4v|webm)$/i.test(f.name || ""); }); if (!arqs.length) return aviso("Escolha arquivos de FOTO ou VÍDEO.", true);
     var n = 0;
     for (var i = 0; i < arqs.length; i++) {
       var f = arqs[i]; aviso("⏳ Trazendo " + (i + 1) + " de " + arqs.length + "…");
+      if (/^video\//.test(f.type) || /\.(mp4|mov|m4v|webm)$/i.test(f.name || "")) {
+        try {
+          var vb = new Blob([await f.arrayBuffer()], { type: f.type || "video/mp4" }), vnome = f.name || "video";
+          if (window.BWVideoIphone) try { var cvv = await BWVideoIphone.converterSePreciso(vb, f.name, function (pp) { aviso("⏳ Convertendo " + String(f.name).slice(0, 24) + " · " + Math.round(pp.pct || 0) + "%", "", 0); }); if (cvv) { vb = cvv.blob; vnome = cvv.nome; } } catch (e) { }
+          var vid = uid("v"), vreg = { id: vid, nome: vnome, blob: vb, video: true }; await abrirVideo(vreg);
+          await op("fotos", "readwrite", function (st) { return st.put(vreg); }).catch(function () { aviso("Sem espaço no aparelho: o vídeo fica só até fechar a página.", true); });
+          P.fotos = P.fotos || []; P.fotos.push(vid); encaixar(vid); n++;
+        } catch (e) { aviso("Não deu para abrir o vídeo " + (f.name || "") + ".", true); }
+        continue;
+      }
       try {
         var b = new Blob([await f.arrayBuffer()], { type: f.type || "image/jpeg" });   /* cópia na memória (PENTE FINO 47) */
         if (window.BWHeic) try { var cvt = await BWHeic.converterSePreciso(b, f.name, function () { aviso("⏳ Convertendo a foto HEIC…"); }); if (cvt) b = cvt; } catch (e) { }
@@ -198,9 +258,9 @@
         P.fotos = P.fotos || []; P.fotos.push(id); encaixar(id); n++;
       } catch (e) { aviso("Não deu para abrir " + (f.name || "a foto") + ".", true); }
     }
-    if (n) { mudou(); desenharFotos(); aviso("✓ " + n + " foto" + (n > 1 ? "s" : "") + " na colagem."); }
+    if (n) { mudou(); desenharFotos(); aviso("✓ " + n + " arquivo" + (n > 1 ? "s" : "") + " na colagem."); }
   }
-  function nCels() { var l = LAY[P.layout] || LAYOUTS[0]; return l.cels.length; }
+  function nCels() { return layDe(P).cels.length; }
   function encaixar(id) {   /* nova foto entra na célula escolhida vazia ou na primeira vazia */
     var n = nCels(); P.ordem = P.ordem || [];
     if (CSEL >= 0 && CSEL < n && !FOTOS[P.ordem[CSEL]]) { P.ordem[CSEL] = id; return; }
@@ -269,14 +329,14 @@
   }
   function fotoDaCel(p, i, opt) {
     var fid = p.ordem && p.ordem[i], F = FOTOS[fid];
-    if (!F && (LAY[p.layout] || {}).repete) { var ids = (p.ordem || []).filter(function (q) { return FOTOS[q]; }); if (!ids.length) ids = (p.fotos || []).filter(function (q) { return FOTOS[q]; }); if (ids.length) { fid = ids[i % ids.length]; F = FOTOS[fid]; } }
-    if (F) return { fid: fid, cv: F.cv, vazia: false };
+    if (!F && layDe(p).repete) { var ids = (p.ordem || []).filter(function (q) { return FOTOS[q]; }); if (!ids.length) ids = (p.fotos || []).filter(function (q) { return FOTOS[q]; }); if (ids.length) { fid = ids[i % ids.length]; F = FOTOS[fid]; } }
+    if (F) return F.vid && F.vid.readyState >= 2 ? { fid: fid, cv: F.vid, vazia: false, video: true } : { fid: fid, cv: F.cv, vazia: false, video: !!F.video };
     if (opt.semAmostra) return null;
     var am = amostras(); return { fid: "am" + (i % am.length), cv: am[i % am.length].cv, vazia: true };
   }
   /* desenha a foto "cobrindo" o retângulo, com ponto de foco, zoom, giro de 90° e espelho */
   function cobrir(x, src, X, Y, W, H, cel, extraZ, dx, dy) {
-    var tot = giroCel(cel).r, q90 = Math.round(tot / 90), g90 = ((q90 % 4) + 4) % 4, res = (tot - q90 * 90) * Math.PI / 180, iw = g90 % 2 ? src.height : src.width, ih = g90 % 2 ? src.width : src.height;
+    var tot = giroCel(cel).r, q90 = Math.round(tot / 90), g90 = ((q90 % 4) + 4) % 4, res = (tot - q90 * 90) * Math.PI / 180, SW = src.videoWidth || src.width, SH = src.videoHeight || src.height, iw = g90 % 2 ? SH : SW, ih = g90 % 2 ? SW : SH;
     var kz = res ? Math.abs(Math.cos(res)) + Math.abs(Math.sin(res)) * Math.max(W / H, H / W) : 1;
     var z = (cel.z || 1) * (extraZ || 1) * kz, s = Math.max(W / iw, H / ih) * z, dw = iw * s, dh = ih * s;
     var ox = (W - dw) * (cel.x == null ? 0.5 : cel.x) + (dx || 0), oy = (H - dh) * (cel.y == null ? 0.5 : cel.y) + (dy || 0);
@@ -309,10 +369,14 @@
     var n = cels.length, idx = cels.map(function (c, i) { return i; }), mo = p.anim.ordem;
     if (mo === "aleatoria") idx.sort(function (a, b) { return h(a * 7 + p.semente) - h(b * 7 + p.semente); });
     else if (mo === "centro") idx.sort(function (a, b) { var A = cels[a], B = cels[b]; return Math.hypot(A.x + A.w / 2 - 0.5, A.y + A.h / 2 - 0.5) - Math.hypot(B.x + B.w / 2 - 0.5, B.y + B.h / 2 - 0.5); });
-    var rank = new Array(n); idx.forEach(function (c, k) { rank[c] = mo === "juntas" ? 0 : k; }); return rank;
+    var rank = new Array(n);
+    if (ehCar(p) && mo !== "juntas") {   /* carrossel: cada slide se monta no seu tempo (o vídeo de cada slide começa do zero) */
+      var ns = nSlides(p), cont = {}; idx.forEach(function (c) { var sl = Math.min(ns - 1, Math.floor((cels[c].x + cels[c].w / 2) * ns)); rank[c] = cont[sl] = (cont[sl] == null ? 0 : cont[sl] + 1); }); return rank;
+    }
+    idx.forEach(function (c, k) { rank[c] = mo === "juntas" ? 0 : k; }); return rank;
   }
   function tempos(p) {
-    var l = LAY[p.layout] || LAYOUTS[0], n = l.cels.length, ritmo = l.repete ? Math.min(p.anim.ritmo, 2.4 / n) : p.anim.ritmo, maxRank = p.anim.ordem === "juntas" ? 0 : n - 1;
+    var l = layDe(p), n = l.cels.length, ritmo = l.repete ? Math.min(p.anim.ritmo, 2.4 / n) : p.anim.ritmo, maxRank = p.anim.ordem === "juntas" ? 0 : ehCar(p) ? Math.max.apply(0, ordemEntrada(p, l.cels).concat([0])) : n - 1;
     var fimFotos = 0.3 + maxRank * ritmo + 0.8, txt = fimFotos + 0.1, fimTudo = txt + 0.9 + (p.ades || []).length * 0.12;
     return { ritmo: ritmo, fimFotos: fimFotos, txt: txt, fimTudo: fimTudo, dur: Math.max(+p.anim.dur || 8, Math.ceil((fimTudo + 1.5) * 2) / 2) };
   }
@@ -324,7 +388,8 @@
   var GEO = { cels: [], itens: [] };
   function render(W, H, opt) {
     opt = opt || {}; var p = opt.pc || P, anima = opt.t != null, t = anima ? opt.t : 0, TM = anima ? tempos(p) : null;
-    var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    var c = document.createElement("canvas"), jan = opt.janela; c.width = jan ? jan.w : W; c.height = H; var x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+    if (jan) x.translate(-jan.x, 0);   /* só um pedaço (um slide do carrossel): desenha tudo deslocado e o canvas corta o resto */
     var m = Math.min(W, H), cs = [p.fundo.c1, p.fundo.c2, "#E8B54A"];
     /* 1 · fundo */
     if (p.fundo.t === "foto") { var f0 = fotoDaCel(p, 0, opt); x.fillStyle = p.fundo.c1 || "#222"; x.fillRect(0, 0, W, H); if (f0) { var pq = reduzir(f0.cv, 60); x.save(); x.globalAlpha = 0.9; cobrir(x, pq, -W * 0.05, -H * 0.05, W * 1.1, H * 1.1, {}); x.restore(); x.fillStyle = "rgba(0,0,0,.22)"; x.fillRect(0, 0, W, H); } }
@@ -334,7 +399,7 @@
     var mg = (+p.margem || 0) / 100 * m, g = (+p.gap || 0) / 100 * m, topo = (+p.topo || 0) / 100 * H, base = (+p.base || 0) / 100 * H;
     var bx = mg - g / 2, by = mg - g / 2 + topo, bw = W - 2 * (mg - g / 2), bh = H - 2 * (mg - g / 2) - topo - base;
     if (mg < g / 2) { bx = 0; by = topo; bw = W; bh = H - topo - base; }
-    var lay = LAY[p.layout] || LAYOUTS[0], est = p.estilo, cels = lay.cels, geo = [], rank = anima ? ordemEntrada(p, cels) : null;
+    var lay = layDe(p), est = p.estilo, cels = lay.cels, geo = [], rank = anima ? ordemEntrada(p, cels) : null;
     var formaPadrao = lay.forma || p.forma, cant = (+p.cantos || 0) / 100 * m;
     /* varal: o barbante passa por trás dos cartões */
     if (lay.varal) lay.varal.forEach(function (vy) { var yy = by + vy * bh + m * 0.005; x.save(); x.strokeStyle = "rgba(70,52,38,.85)"; x.lineWidth = Math.max(1.2, m * 0.0035); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = m * 0.006; x.shadowOffsetY = m * 0.004; x.beginPath(); x.moveTo(0, yy - m * 0.01); x.quadraticCurveTo(W / 2, yy + m * 0.05, W, yy - m * 0.01); x.stroke(); x.restore(); });
@@ -394,18 +459,19 @@
       itT.push(desenharTexto(x, tx, W, H, anima ? tp : 1, p.anim.texto, opt.previa && ISEL && ISEL.k === "t" && ISEL.i === k));
     });
     if (anima) overlays(x, W, H, t, p, cs, "frente");
-    if (!opt.pc) { GEO = { W: W, H: H, cels: geo, ades: itens, textos: itT }; }
+    if (ehCar(p)) carDecor(x, p, W, H, m, opt);
+    if (!opt.pc && !jan) { GEO = { W: W, H: H, cels: geo, ades: itens, textos: itT }; }
     return c;
   }
   function desenharCel(x, p, est, ce, foto, cel, CW, CH, m, cant, forma, i, kz, kdx, kdy, X0, Y0, cs) {
     var aj = cel.aj, filtro = cel.f != null ? cel.f : p.filtro, alvo = Math.min(2400, Math.max(320, Math.round(Math.max(CW, CH) * 1.6)));
-    var src = foto ? (foto.vazia ? foto.cv : processada(foto.fid, foto.cv, aj, filtro, alvo)) : null;
+    var src = foto ? (foto.vazia || foto.video ? foto.cv : processada(foto.fid, foto.cv, aj, filtro, alvo)) : null;
     function sombra(k) { if (p.sombra === false) return; x.shadowColor = "rgba(0,0,0," + (k || 0.35) + ")"; x.shadowBlur = m * 0.022; x.shadowOffsetY = m * 0.009; x.shadowOffsetX = m * 0.003; }
     function semSombra() { x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetX = x.shadowOffsetY = 0; }
     function foto0(X, Y, W, H, path) { x.save(); if (path) path(); else { x.beginPath(); x.rect(X, Y, W, H); } x.clip(); if (src) cobrir(x, src, X, Y, W, H, cel, kz, kdx, kdy); else { x.fillStyle = "#d9d4cc"; x.fillRect(X, Y, W, H); } x.restore(); }
     var ph = { x: 0, y: 0, w: CW, h: CH };
     if (ce.poly) {   /* diagonal: recorte pelo polígono, separado pela cor do fundo */
-      var lay = LAY[p.layout], mg = (+p.margem || 0) / 100 * m, g = (+p.gap || 0) / 100 * m;
+      var g = (+p.gap || 0) / 100 * m;
       var BW = CW / ce.w, BH = CH / ce.h, OX = -ce.x * BW, OY = -ce.y * BH;
       var caminho = function () { x.beginPath(); ce.poly.forEach(function (pt, k) { var px = OX + pt[0] * BW, py = OY + pt[1] * BH; if (k) x.lineTo(px, py); else x.moveTo(px, py); }); x.closePath(); };
       foto0(0, 0, CW, CH, caminho);
@@ -512,6 +578,25 @@
     if (marcado) { x.save(); x.setLineDash([m * 0.01, m * 0.007]); x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(1.5, m * 0.003); x.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); x.restore(); }
     return { x: (cx - bw / 2) / W, y: (cy - bh / 2) / H, w: bw / W, h: bh / H };
   }
+  /* carrossel: número do slide, "deslize →", linha contínua e (só na prévia) as emendas entre os slides */
+  function claro(hex) { var v = String(hex || "#fff").replace("#", ""); if (v.length === 3) v = v.replace(/./g, "$&$&"); var n = parseInt(v.slice(0, 6), 16); if (isNaN(n)) return true; return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) > 150; }
+  function carDecor(x, p, W, H, m, opt) {
+    var n = nSlides(p), sw = W / n, cd = p.car || {}, tinta = claro(p.fundo.t === "foto" ? "#333" : p.fundo.c1) ? "rgba(26,26,26,.82)" : "rgba(250,247,240,.9)", fs = Math.max(6, m * 0.022);
+    x.save(); x.textBaseline = "middle"; x.fillStyle = tinta; x.strokeStyle = tinta;
+    if (cd.linha) { x.lineWidth = Math.max(1, m * 0.0025); x.beginPath(); x.moveTo(m * 0.04, H * 0.965); x.lineTo(W - m * 0.04, H * 0.965); x.stroke(); }
+    x.font = "600 " + Math.round(fs) + "px Montserrat, Inter, sans-serif";
+    for (var k = 0; k < n; k++) {
+      if (cd.num) { x.textAlign = "left"; x.fillText(String(k + 1).padStart(2, "0") + " / " + String(n).padStart(2, "0"), k * sw + m * 0.04, H * 0.035); }
+      if (cd.deslize && k < n - 1) { x.textAlign = "right"; x.fillText("deslize →", (k + 1) * sw - m * 0.04, H * (cd.linha ? 0.985 : 0.965)); }
+    }
+    if (opt.previa && !opt.miniatura) {   /* emendas: só para ver onde o Instagram corta (não saem no arquivo) */
+      x.setLineDash([m * 0.016, m * 0.011]); x.lineWidth = Math.max(2, m * 0.005); x.strokeStyle = "rgba(255,181,71,.9)";
+      for (var j = 1; j < n; j++) { x.beginPath(); x.moveTo(j * sw, 0); x.lineTo(j * sw, H); x.stroke(); }
+      x.setLineDash([]); x.font = "800 " + Math.round(m * 0.03) + "px Inter, sans-serif"; x.textAlign = "center";
+      for (var q = 0; q < n; q++) { var cx = q * sw + sw / 2, cy = H - m * 0.05, r = m * 0.032; x.fillStyle = "rgba(11,18,34,.7)"; x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.fill(); x.fillStyle = "#FFB547"; x.fillText(String(q + 1), cx, cy + m * 0.002); }
+    }
+    x.restore();
+  }
   function overlays(x, W, H, t, p, cs, camada) {
     var A = window.BWConviteAnim; if (!A || !p.over || !p.over.length) return;
     p.over.forEach(function (id) { var e = A.EFEITOS[id]; if (!e || (e.camada || "frente") !== camada) return; try { x.save(); e.f(x, W, H, t, cs); x.restore(); } catch (er) { } });
@@ -519,7 +604,7 @@
 
   /* ================= PRÉVIA ================= */
   var cv = null, pedido = 0;
-  function tamanhoPrevia() { var k = Math.min(1, 1100 / Math.max(P.w, P.h)); return { w: Math.max(2, Math.round(P.w * k)), h: Math.max(2, Math.round(P.h * k)) }; }
+  function tamanhoPrevia() { var k = Math.min(1, (ehCar(P) ? 2400 : 1100) / Math.max(P.w, P.h)); return { w: Math.max(2, Math.round(P.w * k)), h: Math.max(2, Math.round(P.h * k)) }; }
   function ver() { if (pedido) return; pedido = requestAnimationFrame(function () { pedido = 0; desenharAgora(); }); }
   function desenharAgora() {
     if (!P) return; var tp = tamanhoPrevia(); if (cv.width !== tp.w || cv.height !== tp.h) { cv.width = tp.w; cv.height = tp.h; medir(); }
@@ -534,10 +619,19 @@
   }
   function relogio() { var d = tempos(P).dur; $("fcTempo").textContent = fmtS(TEMPO) + " / " + fmtS(d) + " s"; $("fcScrub").max = d; $("fcScrub").value = TEMPO; $("fcTocar").textContent = TOCANDO ? "❚❚ PAUSAR" : "▶ VER ANIMAÇÃO"; }
   function fmtS(s) { return (Math.round(s * 10) / 10).toFixed(1).replace(".", ","); }
+  function vidsEmUso() { var o = []; (P.ordem || []).forEach(function (f) { var F = FOTOS[f]; if (F && F.vid && o.indexOf(F) < 0) o.push(F); }); return o; }
+  function vidsTocar(sim) { vidsEmUso().forEach(function (F) { try { if (sim) { F.vid.currentTime = F.dur ? TEMPO % F.dur : 0; var pr = F.vid.play(); if (pr && pr.catch) pr.catch(function () { }); } else F.vid.pause(); } catch (e) { } }); }
+  var SEEK_T = 0;
+  function vidsNoTempo() { clearTimeout(SEEK_T); SEEK_T = setTimeout(function () { vidsEmUso().forEach(function (F) { try { var a = F.dur ? TEMPO % F.dur : 0; if (Math.abs(F.vid.currentTime - a) > 0.04) F.vid.currentTime = a; } catch (e) { } }); }, 60); }
+  /* vídeo: antes de cada quadro, cada take vai para o ponto certo e espera o seeked (com prazo) — PENTE FINO 110 */
+  async function vidsPara(t) {
+    await Promise.all(vidsEmUso().map(function (F) { return new Promise(function (ok) { var v = F.vid, a = F.dur ? t % F.dur : 0; if (Math.abs(v.currentTime - a) < 0.012 && v.readyState >= 2) return ok();
+      var fim = function () { v.removeEventListener("seeked", fim); clearTimeout(tm); ok(); }, tm = setTimeout(fim, 1200); v.addEventListener("seeked", fim); try { v.currentTime = a; } catch (e) { fim(); } }); }));
+  }
   function tocar() {
-    if (TOCANDO) { TOCANDO = false; cancelAnimationFrame(RAF); relogio(); ver(); return; }
-    var d = tempos(P).dur; if (TEMPO >= d - 0.05) TEMPO = 0; TOCANDO = true; CSEL = -1; ISEL = null; T0 = performance.now() - TEMPO * 1000;
-    (function laco() { if (!TOCANDO) return; TEMPO = (performance.now() - T0) / 1000; if (TEMPO >= d) { TEMPO = d; TOCANDO = false; desenharAgora(); relogio(); return; } desenharAgora(); relogio(); RAF = requestAnimationFrame(laco); })();
+    if (TOCANDO) { TOCANDO = false; cancelAnimationFrame(RAF); vidsTocar(false); relogio(); ver(); return; }
+    var d = tempos(P).dur; if (TEMPO >= d - 0.05) TEMPO = 0; TOCANDO = true; CSEL = -1; ISEL = null; T0 = performance.now() - TEMPO * 1000; vidsTocar(true);
+    (function laco() { if (!TOCANDO) return; TEMPO = (performance.now() - T0) / 1000; if (TEMPO >= d) { TEMPO = d; TOCANDO = false; vidsTocar(false); desenharAgora(); relogio(); return; } desenharAgora(); relogio(); RAF = requestAnimationFrame(laco); })();
     relogio();
   }
   function pararNoFim() { if (TOCANDO) tocar(); TEMPO = 0; relogio(); }
@@ -557,10 +651,10 @@
   /* ================= PAINÉIS ================= */
   var CAT = "todos", MINIS = {};
   function assinatura() { return (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, 9).join(","); }
-  function projetoDoModelo(m) { var pc = aplicarEm({ ordem: (P.ordem || []).slice(), fotos: P.fotos, cel: {}, filtro: "", semente: 1, formato: m.fmt || "post" }, m); pc.ordem = (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, LAY[m.layout].cels.length); return pc; }
+  function projetoDoModelo(m) { var pc = aplicarEm({ ordem: (P.ordem || []).slice(), fotos: P.fotos, cel: {}, filtro: "", semente: 1, formato: m.fmt || "post" }, m); pc.ordem = (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, layDe(pc).cels.length); return pc; }
   function miniDe(m) {
     var ch = m.id + "|" + assinatura(); if (MINIS[ch]) return MINIS[ch];
-    var pc = projetoDoModelo(m), f = fmtDe(pc.formato), w = 180, hh = Math.round(w * f[3] / f[2]); if (hh > 300) { hh = 300; w = Math.round(hh * f[2] / f[3]); }
+    var pc = projetoDoModelo(m), w = ehCar(pc) ? 300 : 180, hh = Math.round(w * pc.h / pc.w); if (hh > 300) { hh = 300; w = Math.round(hh * pc.w / pc.h); }
     var c = render(w, hh, { pc: pc, miniatura: true }); MINIS[ch] = c.toDataURL("image/jpeg", 0.8); c.width = c.height = 1; return MINIS[ch];
   }
   function desenharModelos() {
@@ -580,7 +674,9 @@
     return s + "</svg>";
   }
   function desenharLayouts() {
-    $("fcLayouts").innerHTML = LAYOUTS.map(function (l) { return '<button type="button" class="fc-lay' + (l.id === P.layout ? " on" : "") + '" data-lay="' + l.id + '" title="' + esc(l.nome) + '">' + iconeLayout(l) + "<span>" + esc(l.nome) + "</span><b>" + (l.repete ? "∞" : l.cels.length) + "</b></button>"; }).join("");
+    var largo = nSlides(P) >= 2, lista = LAYOUTS.filter(function (l) { return !l.car || largo; });
+    if (ehCar(P)) lista.sort(function (a, b) { return (b.car ? 1 : 0) - (a.car ? 1 : 0); });
+    $("fcLayouts").innerHTML = lista.map(function (l0) { var l = l0.gera ? layDe({ layout: l0.id, formato: P.formato, slides: P.slides, w: P.w, h: P.h }) : l0, ic = l0.gera ? Object.assign({}, l0, { cels: l0.gera(2) }) : l0; return '<button type="button" class="fc-lay' + (l.id === P.layout ? " on" : "") + (l.car ? " car" : "") + '" data-lay="' + l.id + '" title="' + esc(l.nome) + '">' + iconeLayout(ic) + "<span>" + esc(l.nome) + "</span><b>" + (l.repete ? "∞" : l.cels.length) + "</b></button>"; }).join("");
   }
   function chips(lista, atual, attr) { return '<div class="fc-chips">' + lista.map(function (c) { return '<button type="button" ' + attr + '="' + esc(c[0]) + '" class="' + (String(c[0]) === String(atual) ? "on" : "") + '">' + esc(c[1]) + "</button>"; }).join("") + "</div>"; }
   function faixa(rot, id, min, max, passo, v, un) { return '<label>' + rot + '<input type="range" data-p="' + id + '" min="' + min + '" max="' + max + '" step="' + passo + '" value="' + v + '"><output>' + v + (un || "") + "</output></label>"; }
@@ -591,7 +687,8 @@
       '<p class="fc-sub">Forma das fotos</p>' + chips(FORMAS, P.forma, "data-forma") +
       '<label class="um">Cor do cartão / moldura<input type="color" data-p="cor" value="' + esc(P.cor || "#FBFAF6") + '"></label>' +
       '<div class="fc-linha"><button type="button" class="fc-bt mini' + (P.sombra !== false ? " on" : "") + '" data-acao="sombra">' + (P.sombra !== false ? "✓ SOMBRA" : "SEM SOMBRA") + '</button><button type="button" class="fc-bt mini" data-acao="semente" title="Muda a inclinação das fotos soltas">🎲 OUTRO JEITO</button></div>' +
-      '<p class="fc-sub">Filtro em todas as fotos</p>' + chips(FILTROS, P.filtro || "", "data-filtro");
+      '<p class="fc-sub">Filtro em todas as fotos</p>' + chips(FILTROS, P.filtro || "", "data-filtro") +
+      (ehCar(P) ? '<p class="fc-sub">Carrossel</p><div class="fc-linha">' + [["num", "Nº DO SLIDE"], ["deslize", "DESLIZE →"], ["linha", "LINHA CONTÍNUA"]].map(function (q) { var on = (P.car || {})[q[0]]; return '<button type="button" class="fc-bt mini' + (on ? " on" : "") + '" data-car="' + q[0] + '">' + (on ? "✓ " : "") + q[1] + "</button>"; }).join("") + '</div><p class="fc-dica">As linhas tracejadas na prévia mostram onde cada slide começa. Elas não saem no arquivo.</p>' : "");
   }
   function desenharFundo() {
     $("fcFundo").innerHTML = chips(FUNDOS, P.fundo.t, "data-fundo") +
@@ -599,17 +696,17 @@
   }
   function desenharFotos() {
     var ids = (P.fotos || []).filter(function (f) { return FOTOS[f]; }), usados = {}; (P.ordem || []).forEach(function (f) { if (f) usados[f] = (usados[f] || 0) + 1; });
-    $("fcLista").innerHTML = ids.map(function (f) { return '<div class="fc-ft' + (usados[f] ? " usada" : "") + '" data-foto="' + f + '" title="Toque para pôr na foto escolhida · arraste até a colagem"><img alt="" src="' + FOTOS[f].mini + '">' + (usados[f] ? "<i>✓</i>" : "") + '<button type="button" data-tirarfoto="' + f + '" aria-label="Tirar da biblioteca">✕</button></div>'; }).join("") ||
+    $("fcLista").innerHTML = ids.map(function (f) { return '<div class="fc-ft' + (usados[f] ? " usada" : "") + '" data-foto="' + f + '" title="Toque para pôr na foto escolhida · arraste até a colagem"><img alt="" src="' + FOTOS[f].mini + '">' + (FOTOS[f].video ? '<b class="fc-vid">▶</b>' : "") + (usados[f] ? "<i>✓</i>" : "") + '<button type="button" data-tirarfoto="' + f + '" aria-label="Tirar da biblioteca">✕</button></div>'; }).join("") ||
       '<p class="fc-dica">Ainda sem fotos: a colagem mostra fotos de EXEMPLO para você ver como fica.</p>';
     var vazias = 0, n = nCels(); for (var i = 0; i < n; i++) if (!FOTOS[(P.ordem || [])[i]]) vazias++;
-    $("fcInfo").innerHTML = "<b>" + (LAY[P.layout] || {}).nome + "</b> · " + (LAY[P.layout].repete ? "as fotos se repetem para formar o desenho" : n + " lugares" + (vazias ? " · " + vazias + " com foto de exemplo (toque e troque)" : " · tudo com as suas fotos ✓"));
+    $("fcInfo").innerHTML = "<b>" + layDe(P).nome + "</b>" + (ehCar(P) ? " · " + nSlides(P) + " slides" : "") + " · " + (layDe(P).repete ? "as fotos se repetem para formar o desenho" : n + " lugares" + (vazias ? " · " + vazias + " com foto de exemplo (toque e troque)" : " · tudo com as suas fotos ✓"));
   }
   function desenharSel() {
     var box = $("fcSel");
     if (CSEL >= 0) {
       var cel = (P.cel && P.cel[CSEL]) || {}, aj = cel.aj || {}, temF = !!FOTOS[(P.ordem || [])[CSEL]];
       box.innerHTML = '<p class="fc-sub">FOTO ' + (CSEL + 1) + (temF ? "" : " (exemplo)") + '</p>' +
-        '<div class="fc-linha"><label class="fc-bt mini pri fc-imp">＋ ' + (temF ? "TROCAR" : "PÔR") + ' FOTO<input type="file" accept="image/*" data-trocar="' + CSEL + '"></label>' + (temF ? '<button type="button" class="fc-bt mini" data-cacao="tirar">TIRAR</button>' : "") +
+        '<div class="fc-linha"><label class="fc-bt mini pri fc-imp">＋ ' + (temF ? "TROCAR" : "PÔR") + ' FOTO<input type="file" accept="image/*,video/*,.heic,.heif" data-trocar="' + CSEL + '"></label>' + (temF ? '<button type="button" class="fc-bt mini" data-cacao="tirar">TIRAR</button>' : "") +
         '<button type="button" class="fc-bt mini" data-cacao="centro" title="Centralizar">⊕ CENTRO</button></div>' + (window.BWGirar ? BWGirar.html("fcCel", giroCel(cel), { titulo: "Girar e virar a foto" }) : "") +
         faixa("Zoom", "c.z", 1, 4, 0.05, cel.z || 1, "×") + faixa("Brilho", "a.b", -60, 60, 1, aj.b || 0) + faixa("Contraste", "a.c", -60, 60, 1, aj.c || 0) + faixa("Saturação", "a.s", -100, 80, 1, aj.s || 0) + faixa("Temperatura", "a.t", -50, 50, 1, aj.t || 0) +
         '<p class="fc-sub">Filtro só nesta</p>' + chips([["*", "Igual às outras"]].concat(FILTROS), cel.f == null ? "*" : cel.f, "data-cfiltro") +
@@ -651,8 +748,12 @@
       '<p class="fc-sub">Depois de montada</p>' + chips(MOVS, P.anim.mov, "data-mov") +
       '<p class="fc-sub">Textos entram</p>' + chips(TXTENT, P.anim.texto || "subir", "data-tent") +
       '<p class="fc-sub">Efeitos e overlays</p><div class="fc-icos fc-efs">' + efs.map(function (k) { return '<button type="button" data-over="' + k + '" class="' + ((P.over || []).indexOf(k) >= 0 ? "on" : "") + '" title="' + esc(A.EFEITOS[k].nome) + '"><img alt="" loading="lazy" data-efmini="' + k + '"><span>' + esc(A.EFEITOS[k].nome) + "</span></button>"; }).join("") + "</div>" +
-      '<p class="fc-sub">Música (opcional)</p><div class="fc-linha"><label class="fc-bt mini fc-imp">♪ ' + (P.musica && P.musica.id ? "TROCAR MÚSICA" : "ESCOLHER MÚSICA") + '<input type="file" accept="audio/*" id="fcArqSom"></label>' + (P.musica && P.musica.id ? '<button type="button" class="fc-bt mini perigo" data-acao="semsom">TIRAR</button>' : "") + "</div>" +
-      (P.musica && P.musica.id ? '<p class="fc-dica">♫ ' + esc(P.musica.nome) + "</p>" + faixa("Volume", "musica.volume", 0, 1, 0.05, P.musica.volume, "") : '<p class="fc-dica">Use música que você pode usar (sua, comprada ou livre). Ela fica no aparelho e só entra no vídeo.</p>');
+      '<p class="fc-sub">Música do vídeo (opcional)</p>' + (P.musica && P.musica.id ? '<p class="fc-dica">♫ ' + esc(P.musica.nome) + "</p>" + faixa("Volume", "musica.volume", 0, 1, 0.05, P.musica.volume, "") : "") +
+      '<p class="fc-sub">Trilhas da casa — livres para usar</p><div class="fc-trilhas">' + (window.BWTrilhas ? BWTrilhas.LISTA : []).map(function (q) { var usando = P.musica && P.musica.id === "casa:" + q.id;
+        return '<div class="fc-tr' + (usando ? " on" : "") + '"><button type="button" class="fc-bt mini" data-ouvir="' + q.id + '" aria-label="Ouvir ' + esc(q.nome) + '">' + (OUVIR.id === q.id ? "■" : "▶") + '</button><span><b>' + esc(q.nome) + "</b>" + esc(q.desc) + '</span><button type="button" class="fc-bt mini' + (usando ? " on" : "") + '" data-trilha="' + q.id + '">' + (usando ? "✓ NO VÍDEO" : "USAR") + "</button></div>"; }).join("") + "</div>" +
+      '<p class="fc-dica">As trilhas da casa são compostas pela própria plataforma, no seu aparelho: pode usar em posts, anúncios e vídeos de clientes, sem pagar nem dar crédito.</p>' +
+      '<div class="fc-linha"><label class="fc-bt mini fc-imp">♪ ' + (P.musica && P.musica.id && !ehCasa(P.musica) ? "TROCAR A MINHA MÚSICA" : "USAR UMA MÚSICA MINHA") + '<input type="file" accept="audio/*" id="fcArqSom"></label>' + (P.musica && P.musica.id ? '<button type="button" class="fc-bt mini perigo" data-acao="semsom">SEM MÚSICA</button>' : "") + "</div>" +
+      '<p class="fc-dica">Música sua: use só a que você pode usar (sua, comprada ou livre). Ela fica no aparelho e só entra no vídeo.</p>';
     var ims = [].slice.call($("fcMov").querySelectorAll("img[data-efmini]")), k = 0;
     (function prox() { var t0 = performance.now(); while (k < ims.length && performance.now() - t0 < 20) { var im = ims[k++]; try { im.src = A.miniEfeito(im.getAttribute("data-efmini"), 64); } catch (e) { } } if (k < ims.length) requestAnimationFrame(prox); })();
     var as = $("fcArqSom"); if (as) as.addEventListener("change", function () { if (this.files[0]) abrirMusica(this.files[0]); this.value = ""; });
@@ -664,18 +765,25 @@
       return '<div class="fc-linha" style="margin:4px 0;align-items:center"><span style="flex:1 1 auto;min-width:0;font:700 12px Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + (p.id === P.id ? "▶ " : "") + esc(p.nome || "Sem nome") + '</span><button class="fc-bt mini" type="button" data-pabrir="' + esc(p.id) + '" style="flex:none">ABRIR</button><button class="fc-bt mini perigo" type="button" data-papagar="' + esc(p.id) + '" style="flex:none" aria-label="Apagar colagem">✕</button></div>';
     }).join("");
   }
-  function desenharTopo() { $("fcNome").value = P.nome || ""; $("fcFmt").value = P.formato; $("fcLivre").hidden = P.formato !== "livre"; if (P.formato === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } }
+  function desenharTopo() { $("fcNome").value = P.nome || ""; $("fcFmt").value = P.formato; $("fcLivre").hidden = P.formato !== "livre"; if (P.formato === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } $("fcCarBox").hidden = !ehCar(P); if (ehCar(P)) $("fcSlides").value = nSlides(P); }
+  /* mudar o número de slides ou entrar/sair do carrossel: textos e ícones ficam no MESMO lugar dentro do slide deles */
+  function reposicionar(velho, novoN) {
+    if (velho === novoN) return; var f = function (o) { if (novoN === 1 && velho > 1) o.x = (o.x * velho) % 1; else o.x = lim(o.x * velho / novoN, 0, 1); };
+    (P.textos || []).forEach(f); (P.ades || []).forEach(f);
+  }
+  function encherNovas() { var usados = {}; (P.ordem || []).forEach(function (q) { if (q) usados[q] = 1; }); var livres = (P.fotos || []).filter(function (q) { return FOTOS[q] && !usados[q]; }), n = nCels(); P.ordem = (P.ordem || []).slice(0, n); for (var i = 0; i < n && livres.length; i++) if (!FOTOS[P.ordem[i]]) P.ordem[i] = livres.shift(); }
+  function mudarSlides(nv) { nv = lim(Math.round(+nv || 5), 2, SL_MAX); var velho = nSlides(P); if (nv === velho) return; pararNoFim(); P.slides = nv; ajustarTam(P); reposicionar(velho, nv); encherNovas(); P.cel = {}; CSEL = -1; ISEL = null; MINIS = {}; medir(); desenharTudo(); mudou(); aviso("✓ " + nv + " slides."); }
   function desenharTudo() { desenharTopo(); medir(); desenharModelos(); desenharLayouts(); desenharEstilo(); desenharFundo(); desenharFotos(); desenharSel(); desenharTextos(); desenharAdesivos(); desenharMov(); desenharProjetos(); relogio(); ver(); if (window.BWDobras) BWDobras.aplicar(document); }
 
   /* ================= AÇÕES ================= */
   function escolherModelo(id) {
     var m = MOD[id]; if (!m) return; pararNoFim();
     var fotos = (P.fotos || []).filter(function (f) { return FOTOS[f]; }), velhas = (P.ordem || []).filter(function (f) { return FOTOS[f]; });
-    aplicarEm(P, m); P.cel = {}; var base = velhas.length ? velhas.concat(fotos.filter(function (f) { return velhas.indexOf(f) < 0; })) : fotos; P.ordem = base.slice(0, LAY[P.layout].cels.length);
+    aplicarEm(P, m); P.cel = {}; var base = velhas.length ? velhas.concat(fotos.filter(function (f) { return velhas.indexOf(f) < 0; })) : fotos; P.ordem = base.slice(0, layDe(P).cels.length);
     CSEL = -1; ISEL = null; desenharTudo(); mudou();
     if (m.anim && m.anim.entrada !== "nenhuma") setTimeout(function () { if (!TOCANDO) tocar(); }, 120);
   }
-  function trocarLayout(id) { if (!LAY[id]) return; pararNoFim(); P.layout = id; var fotos = (P.ordem || []).filter(function (f) { return FOTOS[f]; }); (P.fotos || []).forEach(function (f) { if (FOTOS[f] && fotos.indexOf(f) < 0) fotos.push(f); }); P.ordem = fotos.slice(0, LAY[id].cels.length); P.cel = {}; CSEL = -1; desenharLayouts(); desenharFotos(); desenharSel(); mudou(); }
+  function trocarLayout(id) { if (!LAY[id]) return; pararNoFim(); P.layout = id; var fotos = (P.ordem || []).filter(function (f) { return FOTOS[f]; }); (P.fotos || []).forEach(function (f) { if (FOTOS[f] && fotos.indexOf(f) < 0) fotos.push(f); }); P.ordem = fotos.slice(0, layDe(P).cels.length); P.cel = {}; CSEL = -1; desenharLayouts(); desenharFotos(); desenharSel(); mudou(); }
   function trocarCels(a, b) { if (a === b) return; P.ordem = P.ordem || []; var t = P.ordem[a]; P.ordem[a] = P.ordem[b]; P.ordem[b] = t; P.cel = P.cel || {}; var c = P.cel[a]; P.cel[a] = P.cel[b]; P.cel[b] = c; if (!P.cel[a]) delete P.cel[a]; if (!P.cel[b]) delete P.cel[b]; }
   function cel(i) { P.cel = P.cel || {}; return P.cel[i] || (P.cel[i] = {}); }
   function novoTexto() { P.textos = P.textos || []; P.textos.push({ id: uid("t"), t: "Seu texto aqui", x: 0.5, y: 0.5, s: 0.07, fonte: "Montserrat", peso: 800, cor: "#ffffff", fundo: "sombra", fcor: "#000000", al: "center", r: 0 }); ISEL = { k: "t", i: P.textos.length - 1 }; CSEL = -1; desenharTextos(); desenharSel(); mudou(); var ta = $("fcTextos").querySelector('[data-tt="' + ISEL.i + '"]'); if (ta) { ta.focus(); ta.select(); } }
@@ -710,9 +818,21 @@
     catch (e) { aviso("Não deu para abrir essa música.", true); }
   }
   async function carregarSom(b) { try { var ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000); SOM = await ac.decodeAudioData(await b.arrayBuffer()); } catch (e) { SOM = null; } }
-  async function somDoVideo(d) {
-    if (!SOM) return null; var vol = +P.musica.volume, SR = 48000, ctx = new OfflineAudioContext(2, Math.round(d * SR), SR), src = ctx.createBufferSource(), g = ctx.createGain();
-    src.buffer = SOM; src.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(vol, 0); g.gain.setValueAtTime(vol, Math.max(0, d - 1.2)); g.gain.linearRampToValueAtTime(0, d); src.start(0);
+  /* TRILHAS DA CASA (assets/bw-trilhas.js): feitas no próprio aparelho, sem direito autoral de terceiros — o projeto guarda só o id ("casa:lofi") */
+  function ehCasa(m) { return m && /^casa:/.test(m.id || ""); }
+  async function carregarCasa(id) { if (!window.BWTrilhas) return; try { SOM = await BWTrilhas.gerar(id.slice(5), 64); } catch (e) { SOM = null; } }
+  async function usarTrilha(id) { var t = (window.BWTrilhas ? BWTrilhas.LISTA : []).filter(function (q) { return q.id === id; })[0]; if (!t) return; aviso("⏳ Preparando a trilha…", "", 0);
+    await carregarCasa("casa:" + id); if (!SOM) return aviso("Não deu para preparar a trilha.", true); P.musica = { id: "casa:" + id, nome: t.nome + " (trilha da casa)", volume: (P.musica && P.musica.volume) || 0.8 }; desenharMov(); mudou(); aviso("✓ Trilha " + t.nome + " no vídeo."); }
+  var OUVIR = { ac: null, src: null, id: "" };
+  async function ouvirTrilha(id) {
+    if (OUVIR.src) { try { OUVIR.src.stop(); } catch (e) { } OUVIR.src = null; } var era = OUVIR.id; OUVIR.id = ""; desenharMov(); if (era === id) return;
+    try { OUVIR.ac = OUVIR.ac || new (window.AudioContext || window.webkitAudioContext)(); if (OUVIR.ac.state === "suspended") await OUVIR.ac.resume();
+      var buf = await BWTrilhas.gerar(id, 14), sr = OUVIR.ac.createBufferSource(); sr.buffer = buf; sr.connect(OUVIR.ac.destination); sr.start(); OUVIR.src = sr; OUVIR.id = id; sr.onended = function () { if (OUVIR.src === sr) { OUVIR.src = null; OUVIR.id = ""; desenharMov(); } }; desenharMov();
+    } catch (e) { aviso("Este aparelho não tocou a prévia.", true); }
+  }
+  async function somDoVideo(d, ini) {
+    if (!SOM) return null; ini = ini || 0; var vol = +P.musica.volume, SR = 48000, ctx = new OfflineAudioContext(2, Math.round(d * SR), SR), src = ctx.createBufferSource(), g = ctx.createGain();
+    src.buffer = SOM; src.loop = ehCasa(P.musica) || ini > 0; src.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(vol, 0); g.gain.setValueAtTime(vol, Math.max(0, d - 1.2)); g.gain.linearRampToValueAtTime(0, d); src.start(0, SOM.duration ? ini % SOM.duration : 0);
     var r = await ctx.startRendering(); return { L: r.getChannelData(0), R: r.getChannelData(1) };
   }
 
@@ -720,7 +840,7 @@
   function nomeArq(ext, suf) { var n = (P.nome || "foto-colagem").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "").toLowerCase() || "foto-colagem"; return n + (suf ? "-" + suf : "") + "." + ext; }
   function baixar(b, nome) { var u = URL.createObjectURL(b), a = document.createElement("a"); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 5000); }
   async function pronto() { if (document.fonts) await Promise.all(FONTES.map(function (f) { return document.fonts.load(f[1] + " 40px '" + f[0] + "'").catch(function () { }); })); if (window.BWConviteAnim) await BWConviteAnim.pronto((P.ades || []).filter(function (a) { return a.k === "ico"; }).map(function (a) { return a.e; })); }
-  function nExemplo() { var n = 0, l = LAY[P.layout]; if (l.repete) return (P.fotos || []).some(function (f) { return FOTOS[f]; }) ? 0 : 1; for (var i = 0; i < l.cels.length; i++) if (!FOTOS[(P.ordem || [])[i]]) n++; return n; }
+  function nExemplo() { var n = 0, l = layDe(P); if (l.repete) return (P.fotos || []).some(function (f) { return FOTOS[f]; }) ? 0 : 1; for (var i = 0; i < l.cels.length; i++) if (!FOTOS[(P.ordem || [])[i]]) n++; return n; }
   async function blobFinal(tipo, W, H) { await pronto(); var c = render(W || P.w, H || P.h, {}); return new Promise(function (ok) { c.toBlob(function (b) { c.width = c.height = 1; ok(b); }, tipo || "image/png", 0.93); }); }
   async function imagem(tipo) {
     var ex = nExemplo(); if (ex) aviso("Atenção: " + ex + " lugar(es) ainda com foto de exemplo.");
@@ -737,7 +857,7 @@
     } catch (e) { setProg(""); aviso("Não deu para gerar o PDF agora (sem internet?).", true); }
   }
   async function partes() {
-    var pt = PARTES[P.formato] || (P.w > P.h * 1.6 ? [Math.round(P.w / P.h), 1] : [1, 1]); if (pt[0] * pt[1] < 2) return aviso("Escolha o formato 3 POSTS DO FEED ou GRADE 3×3 para partir.", true);
+    var pt = partesDe(P); if (pt[0] * pt[1] < 2) return aviso("Escolha um formato de CARROSSEL ou GRADE 3×3 para partir.", true);
     setProg("Partindo em " + pt[0] * pt[1] + " pedaços…"); await pronto();
     var c = render(P.w, P.h, {}), pw = Math.floor(P.w / pt[0]), phh = Math.floor(P.h / pt[1]), arqs = [], n = 0;
     for (var j = 0; j < pt[1]; j++) for (var i = 0; i < pt[0]; i++) { var t = document.createElement("canvas"); t.width = pw; t.height = phh; t.getContext("2d").drawImage(c, i * pw, j * phh, pw, phh, 0, 0, pw, phh); n++;
@@ -754,23 +874,24 @@
   }
   var EXP = { parar: false, url: "", arquivo: null };
   async function qualidades() {
-    var sel = $("fcQual"), ops = [], vistos = {}, menor = Math.min(P.w, P.h);
-    [["Rápida", 720], ["Alta", 1080], ["4K", 2160]].forEach(function (q) { var hh = Math.round(P.h * q[1] / menor / 2) * 2, ww = Math.round(P.w * hh / P.h / 2) * 2; if (Math.max(hh, ww) > 4096) return; if (!vistos[hh]) { vistos[hh] = 1; ops.push([q[0], hh, ww]); } });
+    var sel = $("fcQual"), ops = [], vistos = {}, PW = ehCar(P) ? P.w / nSlides(P) : P.w, menor = Math.min(PW, P.h);
+    [["Rápida", 720], ["Alta", 1080], ["4K", 2160]].forEach(function (q) { var hh = Math.round(P.h * q[1] / menor / 2) * 2, ww = Math.round(PW * hh / P.h / 2) * 2; if (Math.max(hh, ww) > 4096) return; if (!vistos[hh]) { vistos[hh] = 1; ops.push([q[0], hh, ww]); } });
     if (!ops.length) ops.push(["Alta", Math.round(P.h * 4096 / Math.max(P.w, P.h) / 2) * 2, Math.round(P.w * 4096 / Math.max(P.w, P.h) / 2) * 2]);
     sel.innerHTML = ops.map(function (q) { return '<option value="' + q[1] + '">' + q[0] + " (" + q[2] + "×" + q[1] + ")</option>"; }).join("");
     sel.value = String(ops[Math.min(innerWidth <= 1100 ? 0 : 1, ops.length - 1)][1]);
-    if (window.BWReelsCelular && BWReelsCelular.cabe) for (var i = 0; i < sel.options.length; i++) { var o = sel.options[i], hh = +o.value, ww = Math.round(P.w * hh / P.h / 2) * 2; if (!(await BWReelsCelular.cabe(ww, hh))) { o.disabled = true; o.textContent += " — não cabe neste aparelho"; if (sel.value === o.value) sel.value = sel.options[0].value; } }
+    if (window.BWReelsCelular && BWReelsCelular.cabe) for (var i = 0; i < sel.options.length; i++) { var o = sel.options[i], hh = +o.value, ww = Math.round(PW * hh / P.h / 2) * 2; if (!(await BWReelsCelular.cabe(ww, hh))) { o.disabled = true; o.textContent += " — não cabe neste aparelho"; if (sel.value === o.value) sel.value = sel.options[0].value; } }
   }
   async function video() {
     if (!window.BWReelsCelular || !(await BWReelsCelular.suporta())) return aviso("Este navegador não grava vídeo — use o Chrome ou o app BW.", true);
     if (TOCANDO) tocar();
+    if (ehCar(P)) return videoSlides();
     var actx = null; try { actx = SOM ? new (window.AudioContext || window.webkitAudioContext)() : null; } catch (e) { actx = null; }   /* nasce no toque (iPhone) */
     var d = tempos(P).dur, hq = Number($("fcQual").value), wq = Math.round(P.w * hq / P.h / 2) * 2;
-    EXP.parar = false; $("fcVidProg").hidden = false; $("fcVidPronto").hidden = true; $("fcGerarVid").disabled = true;
+    EXP.parar = false; EXP.gravando = true; EXP.arquivos = null; $("fcVidProg").hidden = false; $("fcVidPronto").hidden = true; $("fcGerarVid").disabled = true; $("fcVidLista").hidden = true; vidsTocar(false);
     try {
       await pronto(); $("fcVidTxt").textContent = "Preparando o som…"; var som = await somDoVideo(d);
       var res = await BWReelsCelular.gerar({ largura: wq, altura: hq, fps: 30, duracao: d, som: som, audioCtx: actx, alturaSaida: hq,
-        desenhar: async function (t, ctx, w, hh) { var c = render(w, hh, { t: t }); ctx.drawImage(c, 0, 0); c.width = c.height = 1; },
+        desenhar: async function (t, ctx, w, hh) { await vidsPara(t); var c = render(w, hh, { t: t }); ctx.drawImage(c, 0, 0); c.width = c.height = 1; },
         cancelar: function () { return EXP.parar; }, aoProgredir: function (pp) { $("fcVidBarra").value = pp.pct; $("fcVidTxt").textContent = pp.etapa + "… " + pp.pct + "%"; } });
       if (EXP.url) URL.revokeObjectURL(EXP.url);
       EXP.arquivo = new File([res.blob], nomeArq("mp4"), { type: "video/mp4" }); EXP.url = URL.createObjectURL(res.blob);
@@ -778,7 +899,29 @@
       if (window.BWCriacoes) BWCriacoes.aoLado("fcVidBaixar", { ferramenta: "colagem", tipo: "video", arquivo: function () { return EXP.arquivo; }, nome: function () { return P.nome; }, projeto: function () { return P.id; } });
       $("fcVidTxt").textContent = "✓ Vídeo pronto (" + res.largura + "×" + res.altura + ", " + fmtS(d) + " s" + (som ? res.comSom ? ", com a música" : ", sem som — este aparelho não gravou o áudio" : "") + ").";
     } catch (e) { $("fcVidTxt").textContent = /cancelado/.test(e.message) ? "Cancelado." : "Não deu certo: " + (e.message || e); }
-    finally { $("fcGerarVid").disabled = false; if (actx) actx.close().catch(function () { }); ver(); }
+    finally { EXP.gravando = false; $("fcGerarVid").disabled = false; if (actx) actx.close().catch(function () { }); ver(); }
+  }
+  /* CARROSSEL EM VÍDEO: um MP4 por slide, todos com o mesmo tempo; a música continua de um slide para o outro (o slide 2 começa onde o 1 acabou) */
+  async function videoSlides() {
+    var n = nSlides(P), actx = null; try { actx = SOM ? new (window.AudioContext || window.webkitAudioContext)() : null; } catch (e) { actx = null; }
+    var d = tempos(P).dur, hq = Number($("fcQual").value), sw = Math.round(P.w / n * hq / P.h / 2) * 2, arqs = [];
+    EXP.parar = false; EXP.gravando = true; $("fcVidProg").hidden = false; $("fcVidPronto").hidden = true; $("fcGerarVid").disabled = true; vidsTocar(false);
+    try {
+      await pronto();
+      for (var k = 0; k < n; k++) {
+        $("fcVidTxt").textContent = "Slide " + (k + 1) + " de " + n + ": preparando o som…"; var som = await somDoVideo(d, k * d), kk = k;
+        var res = await BWReelsCelular.gerar({ largura: sw, altura: hq, fps: 30, duracao: d, som: som, audioCtx: actx, alturaSaida: hq,
+          desenhar: async function (t, ctx, w, hh) { await vidsPara(t); var c = render(w * n, hh, { t: t, janela: { x: kk * w, w: w } }); ctx.drawImage(c, 0, 0); c.width = c.height = 1; },
+          cancelar: function () { return EXP.parar; }, aoProgredir: function (pp) { var tot = Math.round((kk * 100 + pp.pct) / n); $("fcVidBarra").value = tot; $("fcVidTxt").textContent = "Slide " + (kk + 1) + " de " + n + " · " + pp.etapa + "… " + tot + "%"; } });
+        arqs.push(new File([res.blob], nomeArq("mp4", "slide-" + String(k + 1).padStart(2, "0")), { type: "video/mp4" }));
+      }
+      if (EXP.url) URL.revokeObjectURL(EXP.url); (EXP.urls || []).forEach(function (u) { URL.revokeObjectURL(u); });
+      EXP.arquivos = arqs; EXP.arquivo = arqs[0]; EXP.urls = arqs.map(function (f) { return URL.createObjectURL(f); }); EXP.url = "";
+      $("fcVideo").src = EXP.urls[0]; $("fcVidBaixar").href = EXP.urls[0]; $("fcVidBaixar").download = arqs[0].name; $("fcVidPronto").hidden = false;
+      $("fcVidLista").innerHTML = arqs.map(function (f, i) { return '<a class="fc-bt mini" href="' + EXP.urls[i] + '" download="' + esc(f.name) + '" data-vslide="' + i + '">⬇ SLIDE ' + String(i + 1).padStart(2, "0") + "</a>"; }).join(""); $("fcVidLista").hidden = false;
+      $("fcVidTxt").textContent = "✓ " + n + " vídeos prontos (" + sw + "×" + hq + ", " + fmtS(d) + " s cada). No Instagram, ponha na ordem 01, 02, 03…";
+    } catch (e) { $("fcVidTxt").textContent = /cancelado/.test(e.message) ? "Cancelado." : "Não deu certo: " + (e.message || e); }
+    finally { EXP.gravando = false; $("fcGerarVid").disabled = false; if (actx) actx.close().catch(function () { }); ver(); }
   }
   function setProg(t) { var el = $("fcSaidaMsg"); if (el) el.textContent = t || ""; }
 
@@ -788,7 +931,7 @@
   function celEm(fx, fy) {
     for (var i = GEO.cels.length - 1; i >= 0; i--) { var g = GEO.cels[i]; if (!g) continue;
       var dx = fx * GEO.W - g.cx * GEO.W, dy = fy * GEO.H - g.cy * GEO.H, c = Math.cos(-g.r), s = Math.sin(-g.r), lx = dx * c - dy * s, ly = dx * s + dy * c, hw = g.w * GEO.W / 2 + 4, hh = g.h * GEO.H / 2 + 4;
-      if (g.poly) { if (dentro(g, fx, fy)) { var lay = LAY[P.layout], ce = lay.cels[i]; if (pontoNoPoly(lay, ce, fx, fy)) return i; } continue; }
+      if (g.poly) { if (dentro(g, fx, fy)) { var lay = layDe(P), ce = lay.cels[i]; if (pontoNoPoly(lay, ce, fx, fy)) return i; } continue; }
       if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return i; }
     return -1;
   }
@@ -887,6 +1030,9 @@
       if ((v = b.getAttribute("data-cat"))) { CAT = v; desenharModelos(); return; }
       if ((v = b.getAttribute("data-mod"))) { escolherModelo(v); return; }
       if ((v = b.getAttribute("data-lay"))) { trocarLayout(v); return; }
+      if ((v = b.getAttribute("data-trilha"))) { usarTrilha(v); return; }
+      if ((v = b.getAttribute("data-ouvir"))) { ouvirTrilha(v); return; }
+      if ((v = b.getAttribute("data-car"))) { P.car = P.car || {}; P.car[v] = !P.car[v]; desenharEstilo(); mudou(); return; }
       if ((v = b.getAttribute("data-est"))) { P.estilo = v; desenharEstilo(); mudou(); return; }
       if ((v = b.getAttribute("data-forma"))) { P.forma = v; if (v !== "ret" && !(+P.gap)) P.gap = 1.2; desenharEstilo(); mudou(); return; }
       if (b.hasAttribute("data-filtro")) { P.filtro = b.getAttribute("data-filtro"); desenharEstilo(); mudou(); return; }
@@ -903,7 +1049,7 @@
       if ((v = b.getAttribute("data-mov"))) { P.anim.mov = v; desenharMov(); mudou(); return; }
       if ((v = b.getAttribute("data-tent"))) { P.anim.texto = v; desenharMov(); mudou(); TEMPO = 0; if (!TOCANDO) tocar(); return; }
       if ((v = b.getAttribute("data-over"))) { P.over = P.over || []; var k = P.over.indexOf(v); if (k >= 0) P.over.splice(k, 1); else P.over.push(v); b.classList.toggle("on", k < 0); mudou(); if (k < 0 && !TOCANDO) tocar(); return; }
-      if ((v = b.getAttribute("data-tirarfoto"))) { ev.stopPropagation(); P.fotos = (P.fotos || []).filter(function (f) { return f !== v; }); P.ordem = (P.ordem || []).map(function (f) { return f === v ? null : f; }); delete FOTOS[v]; op("fotos", "readwrite", function (s) { return s.delete(v); }).catch(function () { }); desenharFotos(); desenharSel(); mudou(); return; }
+      if ((v = b.getAttribute("data-tirarfoto"))) { ev.stopPropagation(); P.fotos = (P.fotos || []).filter(function (f) { return f !== v; }); P.ordem = (P.ordem || []).map(function (f) { return f === v ? null : f; }); soltarVid(FOTOS[v]); delete FOTOS[v]; op("fotos", "readwrite", function (s) { return s.delete(v); }).catch(function () { }); desenharFotos(); desenharSel(); mudou(); return; }
       if ((v = b.getAttribute("data-pabrir"))) { abrirProjetoId(v); return; }
       if ((v = b.getAttribute("data-papagar"))) { if (v === P.id) return aviso("Abra outra colagem antes de apagar esta.", true); if (!confirm("Apagar esta colagem? (As fotos continuam na biblioteca.)")) return; op("projetos", "readwrite", function (s) { return s.delete(v); }).then(desenharProjetos); return; }
       if (b.hasAttribute("data-pnovo")) { salvarJa(); var fotos = P.fotos; P = novo(P.formato); P.fotos = fotos; HIST = [foto()]; FUT = []; desenharTudo(); salvarJa(); aviso("✓ Nova colagem."); return; }
@@ -941,19 +1087,23 @@
       if (el.id === "fcArq") { if (el.files.length) importar([].slice.call(el.files)); el.value = ""; return; }
       var tc = el.getAttribute("data-trocar"); if (tc != null && el.files[0]) { trocarFotoDa(+tc, el.files[0]); el.value = ""; }
     });
-    $("fcFmt").addEventListener("change", function () { var f = fmtDe(this.value); P.formato = f[0]; if (f[0] !== "livre") { P.w = f[2]; P.h = f[3]; } $("fcLivre").hidden = f[0] !== "livre"; if (f[0] === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } MINIS = {}; medir(); mudou(); });
+    $("fcFmt").addEventListener("change", function () { var velho = nSlides(P), eraCar = ehCar(P), f = fmtDe(this.value); P.formato = f[0]; if (ehCar(P) && !P.slides) P.slides = 5; ajustarTam(P); reposicionar(velho, nSlides(P));
+      if (ehCar(P) && !layDe(P).car) { P.layout = "carCruza"; encherNovas(); P.cel = {}; aviso("Carrossel contínuo: as fotos passam de um slide para o outro."); } else if (!ehCar(P) && eraCar) encherNovas();
+      if (!P.car) P.car = { num: true, deslize: true, linha: false }; $("fcCarBox").hidden = !ehCar(P); if (ehCar(P)) $("fcSlides").value = nSlides(P); desenharLayouts(); desenharEstilo(); desenharFotos(); $("fcLivre").hidden = f[0] !== "livre"; if (f[0] === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } MINIS = {}; medir(); mudou(); });
+    $("fcSlides").addEventListener("change", function () { mudarSlides(this.value); });
     ["fcLarg", "fcAlt"].forEach(function (id) { $(id).addEventListener("change", function () { var w = lim(parseInt($("fcLarg").value, 10) || 1080, 200, 6000), hh = lim(parseInt($("fcAlt").value, 10) || 1080, 200, 6000); P.w = w - w % 2; P.h = hh - hh % 2; medir(); mudou(); }); });
     $("fcTocar").onclick = tocar;
-    $("fcScrub").addEventListener("input", function () { if (TOCANDO) tocar(); TEMPO = +this.value; relogio(); ver(); });
+    $("fcScrub").addEventListener("input", function () { if (TOCANDO) tocar(); TEMPO = +this.value; relogio(); vidsNoTempo(); ver(); });
     $("fcInicio").onclick = function () { if (TOCANDO) tocar(); TEMPO = 0; relogio(); ver(); };
     $("fcSorte").onclick = function () { var l = MODELOS.filter(function (m) { return m.id !== P.modelo; }); escolherModelo(l[Math.floor(Math.random() * l.length)].id); };
     $("fcDesfazer").onclick = desfazer; $("fcRefazer").onclick = refazer;
-    $("fcBaixar").onclick = function () { pararNoFim(); ver(); $("fcFolha").hidden = false; $("fcVidProg").hidden = true; setProg(""); qualidades(); var temPartes = !!PARTES[P.formato]; $("fcPartes").hidden = !temPartes; };
+    $("fcBaixar").onclick = function () { pararNoFim(); ver(); $("fcFolha").hidden = false; $("fcVidProg").hidden = true; setProg(""); qualidades(); var pt = partesDe(P), temPartes = pt[0] * pt[1] >= 2; $("fcPartes").hidden = !temPartes;
+      $("fcPartes").textContent = ehCar(P) ? "✂ " + nSlides(P) + " SLIDES (JPG)" : "✂ PARTIR PARA O FEED"; $("fcGerarVid").textContent = ehCar(P) ? "🎬 UM VÍDEO POR SLIDE (" + nSlides(P) + ")" : "🎬 GERAR VÍDEO"; };
     $("fcFechar").onclick = function () { $("fcFolha").hidden = true; };
     $("fcFolha").addEventListener("click", function (e) { if (e.target === this) this.hidden = true; });
     $("fcPng").onclick = function () { imagem("png"); }; $("fcJpg").onclick = function () { imagem("jpg"); }; $("fcPdf").onclick = pdf; $("fcPartes").onclick = partes; $("fcCompart").onclick = compartilhar;
     $("fcGerarVid").onclick = video; $("fcVidCancelar").onclick = function () { EXP.parar = true; };
-    $("fcVidCompart").onclick = async function () { if (!EXP.arquivo) return; if (navigator.canShare && navigator.canShare({ files: [EXP.arquivo] })) { try { await navigator.share({ files: [EXP.arquivo], title: "Foto colagem" }); return; } catch (e) { if (e && e.name === "AbortError") return; } } baixar(EXP.arquivo, EXP.arquivo.name); };
+    $("fcVidCompart").onclick = async function () { var fs = EXP.arquivos || (EXP.arquivo ? [EXP.arquivo] : []); if (!fs.length) return; if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: "Foto colagem" }); return; } catch (e) { if (e && e.name === "AbortError") return; } } fs.forEach(function (f, k) { setTimeout(function () { baixar(f, f.name); }, k * 400); }); };
     if (window.BWCriacoes) BWCriacoes.aoLado("fcPng", { ferramenta: "colagem", tipo: "imagem", arquivo: function () { return blobFinal("image/png"); }, nome: function () { return P.nome; }, projeto: function () { return P.id; } });
     $("fcAbas").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) abrirAba(b.getAttribute("data-aba")); });
     addEventListener("resize", function () { medir(); });
@@ -961,7 +1111,7 @@
   async function abrirProjetoId(id) {
     var r = await op("projetos", "readonly", function (s) { return s.get(id); }).catch(function () { return null; }); if (!r) return;
     salvarJa(); P = r.projeto; pararNoFim(); CSEL = -1; ISEL = null; HIST = [foto()]; FUT = []; SOM = null;
-    if (P.musica && P.musica.id) { var m = await op("fotos", "readonly", function (s) { return s.get(P.musica.id); }).catch(function () { return null; }); if (m) await carregarSom(m.blob); }
+    if (ehCasa(P.musica)) await carregarCasa(P.musica.id); else if (P.musica && P.musica.id) { var m = await op("fotos", "readonly", function (s) { return s.get(P.musica.id); }).catch(function () { return null; }); if (m) await carregarSom(m.blob); }
     desenharTudo();
   }
 
@@ -969,10 +1119,10 @@
   async function iniciar() {
     cv = $("fcCv");
     var regs = []; try { regs = await op("fotos", "readonly", function (s) { return s.getAll(); }); } catch (e) { }
-    for (var i = 0; i < regs.length; i++) if (!regs[i].musica) try { await abrirFoto(regs[i]); } catch (e) { }
+    for (var i = 0; i < regs.length; i++) if (!regs[i].musica) try { await abrirReg(regs[i]); } catch (e) { }
     var q = new URLSearchParams(location.search), ult = q.get("p"); if (!ult) try { ult = localStorage.getItem("ui_colagem_ultimo"); } catch (e) { }
     var r = ult ? await op("projetos", "readonly", function (s) { return s.get(ult); }).catch(function () { return null; }) : null;
-    if (r && r.projeto) { P = r.projeto; if (P.musica && P.musica.id) { var mr = regs.filter(function (x) { return x.id === P.musica.id; })[0]; if (mr) await carregarSom(mr.blob); } }
+    if (r && r.projeto) { P = r.projeto; if (ehCasa(P.musica)) carregarCasa(P.musica.id); else if (P.musica && P.musica.id) { var mr = regs.filter(function (x) { return x.id === P.musica.id; })[0]; if (mr) await carregarSom(mr.blob); } }
     else { P = novo(); P.fotos = regs.filter(function (x) { return !x.musica; }).map(function (x) { return x.id; }); P.ordem = P.fotos.slice(0, nCels()); }
     P.fotos = (P.fotos || []).filter(function (f) { return FOTOS[f]; }); regs.forEach(function (x) { if (!x.musica && P.fotos.indexOf(x.id) < 0) P.fotos.push(x.id); });
     P.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, P.anim || {});
@@ -1002,7 +1152,7 @@
       fim: function () { ALC = null; desenharTextos(); desenharAdesivos(); mudou(); } });
     if (document.fonts) pronto().then(function () { MINIS = {}; desenharModelos(); ver(); }).catch(function () { });
     window.addEventListener("bw-conv-img", function () { ver(); });
-    window.__colagem = { P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo };
+    window.__colagem = { P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo, mudarSlides: mudarSlides, nSlides: function () { return nSlides(P); }, layDe: function () { return layDe(P); }, usarTrilha: usarTrilha, som: function () { return SOM; }, somDoVideo: somDoVideo, videoSlides: videoSlides, exp: function () { return EXP; } };
     window.__fcPronto = true;
   }
   var ALC = null;

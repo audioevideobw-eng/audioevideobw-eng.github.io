@@ -557,6 +557,12 @@ if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesD
 if _fc and not re.search(r'<label class="fc-bt[^"]*fc-imp"[^>]*>[^<]*<input type="file"', todos.get("colagem.html", "")):
     problemas.append("colagem.html: o ＋ PÔR FOTOS precisa ser um <label> com o input de arquivo por cima (iPhone, regra 203)")
 
+# 7.8t TRILHAS DA CASA (28/11/2026): músicas compostas no aparelho (sem direito autoral de terceiros) — só som, sem rede, conta nem arquivo de fora
+_tr = _arq("assets/bw-trilhas.js")
+if not _tr or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|https?://|\.mp3|\.wav|localStorage", _tr):
+    problemas.append("assets/bw-trilhas.js: falta ou deixou de ser só síntese no aparelho (nada de rede nem arquivo de música de fora)")
+if "assets/bw-trilhas.js" not in todos.get("colagem.html", ""): problemas.append("colagem.html: sem assets/bw-trilhas.js (trilhas da casa do carrossel)")
+
 # 7.8s GIRAR E VIRAR (28/11/2026): bloco comum em toda ferramenta que ajusta imagem; só desenha (sem rede nem conta)
 _bg = _arq("assets/bw-girar.js")
 if not _bg or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage|indexedDB", _bg):

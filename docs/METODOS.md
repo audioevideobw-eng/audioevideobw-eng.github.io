@@ -893,6 +893,16 @@ Nada é enviado pelo site. Teste: set_input_files no input do modal e conferir o
   MP4 com ffprobe + cor do 1º lugar no começo (vazio) e no fim (foto).
 - Undo com debounce: no teste, espere > 0,3 s entre um passo e o desfazer (senão desfaz o passo errado).
 
+## Carrossel contínuo, vídeo no lugar e trilhas da casa (28/11/2026)
+- Carrossel = UM projeto largo (W = N × 1080) partido na saída. Grade de carrossel = `L(..., { gera: function (n) { … } })` e TODA leitura de grade passa por
+  `layDe(p)` (cache por id|n) — nunca `LAY[p.layout].cels` direto. Mudar N: x de textos/ícones × N_velho/N_novo (ficam no slide deles).
+- Um slide só: `render(W, H, { janela: { x, w } })` = canvas do tamanho do slide + translate(-x) (desenhar fora do canvas é barato).
+  Vídeo por slide: `BWReelsCelular.gerar` N vezes; a animação se monta POR SLIDE (rank dentro do slide) e o som do slide k começa em k·d (`somDoVideo(d, ini)` com loop).
+- Vídeo dentro de um lugar: `<video>` mudo/loop; `drawImage` usa `videoWidth` (o `.width` do <video> é 0); antes de cada quadro do MP4 cada take vai ao ponto e espera `seeked`.
+- Trilhas próprias (assets/bw-trilhas.js): OfflineAudioContext com acordes/baixo/bateria/melodia por estilo; o projeto guarda só "casa:<id>" e a trilha é refeita
+  ao abrir. Teste mede pico (< 1) e RMS (> 0) de TODAS e a continuidade entre slides (amostras do slide 2 = buffer a partir de 3 s).
+- Teste: docs/testes/teste_colagem_carrossel.py (JPG partidos: a foto da emenda tem a mesma cor no fim do slide 1 e no começo do 2; emendas tracejadas só na prévia).
+
 ## Girar e virar comum (28/11/2026)
 - Bloco: `BWGirar.html(id, {r,h,v}, {titulo})` dentro do painel + `BWGirar.ao(id, {ler, mudar(v, passo), fim})` uma vez (o clique é delegado; vale depois de innerHTML).
 - Dedos: `BWGirar.dedos(alvo, {pode, inicio, girar, fim})`; se a ferramenta já tem pinça, calcular o ângulo (atan2) dentro dela e só girar depois de 8°.
