@@ -252,7 +252,9 @@
      conta ADM (pessoas inventadas), em trends/amostras/colagem/<nicho>-<n>-v1.webp — só LEITURA, nada sai do aparelho. Enquanto carrega (ou sem
      internet) a colagem usa os desenhos de exemplo. Nicho do modelo = m.amostra ou o assunto (cat). */
   var AM_URL = "https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/amostras/colagem/";
-  var POOLS = { evento: 6, bastidores: 4, viagem: 6, amigos: 5, casamento: 5, culto: 4, show: 4, academia: 5, cafe: 5, loja: 5, horti: 5, salao: 5, equipe: 5, pet: 4, comida: 4, escola: 4, familia: 5, imovel: 4, formatura: 3 };
+  var POOLS = { evento: 6, bastidores: 4, viagem: 6, amigos: 5, casamento: 5, culto: 4, show: 4, academia: 5, cafe: 5, loja: 5, horti: 5, salao: 5, equipe: 5, pet: 4, comida: 4, escola: 4, familia: 5, imovel: 4, formatura: 4 };
+  /* versão de cada foto (upsert:false → foto nova = nome novo). 28/11: casamento 1,3,4,5 refeitas com diversidade (regra 259) pelo MAESTRO, gerador próprio da Adapta */
+  var AM_VER = { "casamento-1": 2, "casamento-3": 2, "casamento-4": 2 };
   var PANO = { viagem: 1, casamento: 1, imovel: 1 };
   var CAT_POOL = { familia: "familia", viagem: "viagem", aniversario: "amigos", bebe: "familia", casamento: "casamento", formatura: "formatura", datas: "familia", evento: "evento", mood: "viagem", insta: "amigos", antes: "salao", pet: "pet", comida: "comida", esporte: "academia", moda: "salao", carrossel: "viagem" };
   var REAIS = {}, REAIS_T = 0;
@@ -261,7 +263,7 @@
     var r = REAIS[nome]; if (r) return r.ok ? r.cv : null;
     r = REAIS[nome] = { ok: false }; var im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
     im.onload = function () { try { r.cv = reduzir(im, 1100); r.ok = true; } catch (e) { r.ok = false; } clearTimeout(REAIS_T); REAIS_T = setTimeout(function () { MINIS = {}; if ($("fcMods")) desenharModelos(); ver(); }, 350); };
-    im.onerror = function () { r.falhou = true; }; im.src = AM_URL + nome + "-v1.webp"; return null;
+    im.onerror = function () { r.falhou = true; }; im.src = AM_URL + nome + "-v" + (AM_VER[nome] || 1) + ".webp"; return null;
   }
   function amostraReal(p, i, ce) { var pool = poolDe(p), n = POOLS[pool]; if (!n) return null; if (ce && ce.base && ce.w > 0.6 && PANO[pool]) { var pc = real(pool + "-pano-1"); if (pc) return pc; } return real(pool + "-" + (i % n + 1)); }
   function cena(i, W, H) {

@@ -1229,6 +1229,18 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      publicar perguntando "aqui aparecem pessoas de vários tons de pele?". Pessoa protagonista de tutorial (exemplo da Produtora Exemplo) alterna entre
      os perfis de um tutorial para o outro.
 
+**Aprendidos em 28/11 à noite (MAESTRO como assistente de criação e fotos sem defeito)**
+260. MAESTRO (Adapta) = ASSISTENTE DE CRIAÇÃO DO CLAUDE (dono, 28/11): o Claude conversa com ele na aba maestro.adapta.one do navegador do app,
+     pergunta o que ele sabe fazer, ensina as regras e divide as tarefas. Ele CRIA e ENTREGA (imagens pelo gerador PRÓPRIO da Adapta — 1 crédito
+     do saldo da Adapta por imagem, nunca conector que gaste à parte —, textos, roteiros, pesquisa, arquivos); só o Claude revisa, testa, sobe e
+     publica (site, app, Supabase). Pegar o arquivo: fetch do link do artifact na própria aba do MAESTRO → canvas → PUT no link assinado do
+     Supabase (createSignedUploadUrl feito na aba da Brightway logada ADM), nunca pela pasta de Downloads. Foto nova no bucket = nome novo
+     (AM_VER no colagem.js; upsert:false). Ele não gera vídeo nem áudio e não mantém a mesma pessoa entre fotos (para isso, editar a partir de uma base).
+261. FOTO DE IA COM DEFEITO (dono, 28/11: "cuidado com fotos com anomalias, verifique dedos das mãos e outras partes e contextos"): TODA imagem de
+     IA (da plataforma, do MAESTRO ou de outro lugar) é conferida AMPLIADA antes de publicar: dedos (5 por mão, sem fundir), cada mão ligada a um
+     braço e a uma pessoa, rostos, olhos, dentes, pés, objetos segurados (nada flutuando, duplicado ou derretido — a casamento-5 tinha taças sem
+     mão), roupa e fundo com sentido, nenhuma letra falsa. Defeito = refazer; até a nova chegar, fica a anterior. O MAESTRO tem a mesma regra.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3159,7 +3171,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   modelo (kraft roxo) → textura vem na cor dela (COR_FUNDO); alças da seleção ficavam por cima da janela BAIXAR → abrir BAIXAR solta a seleção. A voz
   lê "4:5" como "4 por 5" e PNG/JPG/A3/A4 como siglas. Regra 259 (diversidade). teste_tutoriais, colagem e colagem_carrossel 0 falhas; vigia ✅.
   colagem.js v7, tutoriais.js v9, sw v272.
+- 28/11/2026 21:00 · Claude (dono: "faça do álbum 3D e flyer convite, bem passo a passo, como combinamos"): TUTORIAIS → Fotos e artes ganhou ÁLBUM 3D DE
+  CASAMENTO EM VÍDEO (10 passos: abrir, formato, modelo Livro de fotos, fotos, música — trilha de exemplo composta aqui —, tempo/na batida, cartão/
+  moldura/fundo, título, tocar e alças, gerar vídeo) e FLYER DE CURSO PARA IMPRIMIR E POSTAR (8 passos no Criador IA: FLYER › Curso, dados do
+  workshop, foto da palestrante em moldura, estilo Corporativo + A4, fundos prontos, texto em vidro + QR do WhatsApp, PDF de verdade), telas reais e
+  narração na voz do dono (18 MP3). Fala: "R$ 149" → "149 reais", "3D" → "3 dê". (dono, 20:15) MAESTRO da Adapta virou o assistente de criação do
+  Claude (regra 260): sabe o que ele faz, aprendeu as regras (só o Claude publica; imagens pelo gerador próprio; pessoas inventadas e diversas;
+  conferir defeitos) e já entregou as fotos de casamento 1/3/4 e formatura-4 com diversidade (no ar como -v2/-v1; POOLS.formatura = 4). A casamento-5
+  dele tinha taças flutuando → recusada (regra 261), está sendo refeita. colagem.js v8, tutoriais.js v10, sw v273. 24 tutoriais.
 ## Pendências (dono)
+- [ ] (28/11, Claude) MAESTRO: receber a casamento-5 refeita e as 11 fotos de evento/amigos conferidas; conferir ampliado, subir (AM_VER), recapturar os tutoriais da colagem e do álbum.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.

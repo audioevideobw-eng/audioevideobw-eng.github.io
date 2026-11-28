@@ -908,3 +908,19 @@ Nada é enviado pelo site. Teste: set_input_files no input do modal e conferir o
 - Dedos: `BWGirar.dedos(alvo, {pode, inicio, girar, fim})`; se a ferramenta já tem pinça, calcular o ângulo (atan2) dentro dela e só girar depois de 8°.
 - Cobrir o lugar com giro livre: orientação por 90° (troca w/h) + resto com zoom extra |cos|+|sin|·max(W/H,H/W).
 - Teste no pixel: imagem metade de cima vermelha / de baixo azul + faixa verde à esquerda → virar = azul em cima; espelhar = verde à direita.
+
+## Tutorial novo com telas de verdade (28/11, Álbum 3D e Flyer)
+1. Texto em assets/tutoriais.js (TUT): um passo por toque/escolha, com o texto EXATO dos botões; exemplo coerente do começo ao fim.
+2. Roteiro em docs/tutoriais/capturar.py (ROTEIROS[id][índice do passo]): uma lista-base acumulada por passo (AL_BASE → AL_MOD → AL_FOT…)
+   e, no passo, só as ações que ele mostra (toque/rolar/digita fotografam). Seção que começa fechada (data-seta-padrao) → tocar no título antes.
+   Ferramenta que toca sozinha (álbum) → parar e ir a um quadro bonito antes de fotografar (AL_PARA). Rodar UM tutorial por vez (todos gravam quadros.js).
+3. Revisar a folha com o ÚLTIMO quadro de cada passo (efeito real aparece? botão certo?).
+4. Narração: `node docs/tutoriais/narracao.mjs --falta` → ElevenLabs (voz do dono, eleven_multilingual_v2, 1 take) → links por creative_get_generations
+   → createSignedUploadUrl('narracao/<nome>') na aba Brightway ADM → na aba elevenlabsusercontent: fetch do MP3 + PUT no link assinado → h8 no
+   assets/tutoriais/narracao.js. Texto falado: "R$ 149" vira "149 reais", "3D" vira "3 dê" (limpaGravado).
+5. teste_tutoriais.py + vigia; ?v= de tutoriais.js/quadros.js/narracao.js no tutoriais.html.
+
+## Imagens pelo MAESTRO (28/11)
+Pedido com nome do arquivo, formato (4:5, JPG 1024 px), descrição com a DIVERSIDADE escrita e "sem texto/marca/logo". Ele entrega em
+maestro.adapta.one/api/assistants/<id>/artifacts/<nome>.jpg. Trazer para cá: fetch na aba dele → canvas 900 px → toDataURL (o resultado grande
+cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regra 261). Subir: canvas → webp → PUT no link assinado do bucket trends.

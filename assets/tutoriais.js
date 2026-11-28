@@ -169,6 +169,22 @@
         { t: "Confira e baixe o PDF", d: "Toque em PRÉVIA para ver as páginas e em BAIXAR PDF. Pronto: sai o press kit do Rafael Duarte com a foto na capa e os links clicáveis." }
       ] },
 
+    { id: "album3d", cat: "fotos", ic: "📚", titulo: "Álbum 3D de casamento em vídeo", ensina: "fazer um álbum 3D em vídeo com as suas fotos", min: 5, nivel: "Fácil",
+      resumo: "Escolha o formato e um modelo 3D, ponha as fotos e a música, ajuste tempo, cartão, moldura, fundo e título, veja tocando e gere o vídeo.",
+      link: ["album3d.html", "ABRIR O ÁLBUM 3D"],
+      passos: [
+        { t: "Abra o ÁLBUM 3D", d: "Na barra de baixo, toque em MARKETING, role até 3D E ÁLBUNS 3D e toque em ÁLBUM 3D E EFEITOS." },
+        { t: "Escolha o formato", d: "No alto, toque no formato e escolha 9:16 Reels. Há também YouTube, Feed, Quadrado, 4K, a tela do próprio aparelho e Personalizado, com a largura e a altura que você quiser." },
+        { t: "Escolha o modelo", d: "Em MODELOS, toque em ÁLBUM DE FOTOS e depois em Livro de fotos. As miniaturas já se mexem; enquanto não há fotos, o modelo mostra os números 01, 02, 03 no lugar delas. O SURPRESA escolhe um modelo qualquer." },
+        { t: "Ponha as fotos", d: "Toque em FOTOS E VÍDEOS e em ESCOLHER, e escolha as fotos do casamento. Elas entram no lugar dos números, nesta ordem. As setinhas embaixo de cada foto mudam a ordem." },
+        { t: "Ponha a música", d: "Logo abaixo, em MÚSICA, toque em ESCOLHER MÚSICA e escolha a trilha. Ajuste o volume e em que segundo ela começa. Use só música que você pode usar." },
+        { t: "Tempo de cada foto", d: "Toque em AJUSTES. Em Tempo por foto, arraste a barra, ou toque em NA BATIDA DA MÚSICA para as fotos trocarem no ritmo. Em Fotos neste modelo, diga quantas fotos o modelo mostra, ou deixe no automático." },
+        { t: "Cartão, moldura e fundo", d: "Ainda em AJUSTES, escolha o formato do cartão, como 4 por 5, a moldura, como Branca, e o fundo, como Linho. Logo embaixo, os cantos, a sombra e o verso do cartão." },
+        { t: "Escreva o título", d: "Toque em TÍTULO para abrir. Escreva o título, no exemplo Ana e Léo, e o subtítulo, 22 de novembro de 2026. Escolha quando ele aparece, onde e a cor." },
+        { t: "Veja tocando", d: "Toque em TOCAR para assistir com a música, e de novo para parar. Com o vídeo parado, toque no álbum: aparecem as alças para esticar e mudar de lugar." },
+        { t: "Gere o vídeo", d: "Toque em GERAR VÍDEO, escolha a qualidade e toque em GERAR AGORA. O vídeo é feito no próprio celular. Depois toque em SALVAR VÍDEO, ou em COMPARTILHAR." }
+      ] },
+
     { id: "colagem-carrossel", cat: "fotos", ic: "🧩", titulo: "Carrossel contínuo para o Instagram", ensina: "montar um carrossel contínuo para o Instagram com a foto colagem", min: 6, nivel: "Fácil",
       resumo: "Escolha o carrossel, um modelo e as suas fotos; ajuste foto, estilo, fundo, textos, adesivos, movimento e música; baixe os slides e o vídeo.",
       link: ["colagem.html", "ABRIR A FOTO COLAGEM"],
@@ -183,6 +199,20 @@
         { t: "Ícones e adesivos", d: "Em ÍCONES E ADESIVOS, toque num balão de conversa e escreva nele, ou num emoji e ligue ADESIVO COM BORDA. Arraste na colagem e estique pelas pontas." },
         { t: "Movimento, efeitos e música", d: "Toque em MOVIMENTO. Escolha como as fotos entram, como Montando aos poucos, um efeito como Confete caindo e uma trilha da casa em USAR. Toque em VER ANIMAÇÃO para assistir." },
         { t: "Baixe os slides e o vídeo", d: "Toque em BAIXAR. Em SLIDES, saem as imagens em ordem para postar no carrossel. Em GERAR VÍDEO, sai um vídeo por slide com a música continuando de um para o outro." }
+      ] },
+
+    { id: "flyer", cat: "fotos", ic: "📰", titulo: "Flyer de curso para imprimir e postar", ensina: "fazer um flyer de curso ou palestra com o Criador IA", min: 4, nivel: "Fácil",
+      resumo: "Escolha FLYER e o modelo, preencha os dados, ponha a foto, escolha estilo e formato, crie a arte, ajuste o texto e o QR code e baixe o PDF.",
+      link: ["criador.html", "ABRIR O CRIADOR IA"],
+      passos: [
+        { t: "Abra o CRIADOR IA", d: "Na barra de baixo, toque em MARKETING, role até CRIAÇÃO COM IA e toque em CRIADOR IA." },
+        { t: "Escolha FLYER", d: "Em O que criar, toque em FLYER. Logo embaixo, em Modelo, toque em Curso ou palestra. Há também Evento ou show, Promoção e Serviço." },
+        { t: "Preencha os dados", d: "Em DADOS, escreva o título, no exemplo Workshop de Transmissão ao Vivo, o texto de apoio, a data, o horário, o local e o preço, R$ 149. O que ficar vazio não aparece no flyer." },
+        { t: "Ponha a foto", d: "Em FOTO, toque em ESCOLHER FOTO e escolha a foto da palestrante. Em Como a foto entra, toque em FOTO EM MOLDURA. Assim a foto não sai do celular." },
+        { t: "Estilo e formato", d: "Em Estilo, toque em Corporativo. Em Cores, deixe Do estilo ou escolha outra. Em Formato, toque em A4 IMPRIMIR. Para postar, há Story, Post e Quadrado." },
+        { t: "Crie a arte", d: "Toque em FUNDOS PRONTOS para ver opções de graça, sem internet. Logado, CRIAR 3 OPÇÕES COM IA faz artes novas. Toque numa das opções embaixo da prévia para trocar." },
+        { t: "Ajuste o texto e o QR", d: "Em Ajustes do texto e da arte, escolha onde fica o texto e o fundo dele, como VIDRO. Toque em QR code e em WHATSAPP: quem ler o código já fala com você." },
+        { t: "Baixe o flyer", d: "Em Salvar e enviar, toque em PDF para imprimir no tamanho A4. Para postar, BAIXAR PNG. Pronto: sai o flyer do workshop com a foto, os dados e o QR code." }
       ] },
 
     { id: "colagem-post", cat: "fotos", ic: "🖼️", titulo: "Colagem de fotos para post e impressão", ensina: "fazer uma colagem de fotos para post ou para imprimir com os modelos prontos", min: 4, nivel: "Fácil",
@@ -410,7 +440,7 @@
   function h8(s) { var h = 5381; for (var ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return ("0000000" + h.toString(16)).slice(-8); }
   var SIGLAS = {BW: 1, IA: 1, LED: 1, PDF: 1, PJ: 1, PF: 1, API: 1, HD: 1, QR: 1, CPF: 1, CNH: 1, PIX: 1, UGC: 1, DJ: 1, AI: 1, BH: 1, USB: 1, GB: 1, MP4: 1, CDB: 1, PNG: 1, JPG: 1, A3: 1, A4: 1};
   function limpaGravado(x) {   /* o texto que a voz gravada fala: sem símbolos, sem palavras em MAIÚSCULAS (a voz leria como sigla), siglas de verdade ficam */
-    x = String(x).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/(\d)\s*[×:]\s*(\d)/g, "$1 por $2").replace(/[＋+✓✕⧉·→↗↺▸▾⬇📋×]/g, " ");
+    x = String(x).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/(\d)\s*[×:]\s*(\d)/g, "$1 por $2").replace(/R\$\s?(\d+)/g, "$1 reais").replace(/\b3D\b/gi, "3 dê").replace(/[＋+✓✕⧉·→↗↺▸▾⬇📋×]/g, " ");
     x = x.replace(/(^|[^A-Za-zÀ-ÿ0-9])([A-ZÀ-Ý0-9]+(?: [A-ZÀ-Ý0-9]+)*)(?![A-Za-zÀ-ÿ0-9])/g, function (m0, antes, run) {
       var ws = run.split(" "); if (!ws.some(function (w) { return w.length > 1 && /[A-ZÀ-Ý]/.test(w); })) return m0;
       return antes + ws.map(function (w) { return SIGLAS[w] || /^\d+$/.test(w) ? w : w === "IAS" ? "IAs" : w.toLowerCase(); }).join(" ");

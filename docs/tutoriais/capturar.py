@@ -163,7 +163,7 @@ def rota(r):
     if "functions/v1/bw-ia-imagem" in u: return r.fulfill(status=200, body=json.dumps({"imagem": _ia_img()}), content_type="application/json", headers=cab)
     if "supabase-js" in u: return r.fulfill(body=STUB_LOGADO, content_type="application/javascript")
     if "/trends/amostras/colagem/" in u:   # fotos de exemplo da Foto colagem (cópia em docs/tutoriais/exemplos/colagem, 28/11)
-        n = u.rsplit("/", 1)[1].split("?")[0].replace("-v1.webp", ".jpg"); f = os.path.join(EXEMPLOS, "colagem", n)
+        import re as _re; n = _re.sub(r"-v\d+\.webp$", ".jpg", u.rsplit("/", 1)[1].split("?")[0]); f = os.path.join(EXEMPLOS, "colagem", n)
         if os.path.exists(f): return r.fulfill(path=f, content_type="image/jpeg", headers=cab)
     return T.rota(r)
 
@@ -241,6 +241,30 @@ FP_GRA = FP_FOT + [("js", "__colagem.trocarLayout('5m')"), ("espera", 400), ("cl
 FP_EST = FP_GRA + [("clique", "[data-est=scrap]"), ("clique", "[data-filtro=quente]"), ("clique", "[data-fundo=kraft]"), ("espera", 600)]
 FP_TXT = FP_EST + [("js", "__colagem.novoTexto()"), FC_TX(-1, ""), ("js", "var T=__colagem.P().textos,i=T.length-1,t=document.querySelector('[data-tt=\"'+i+'\"]');t.value='Feliz aniversário, Ana!';t.dispatchEvent(new Event('input',{bubbles:true}));T[i].y=0.9"), ("espera", 600)]
 
+# ÁLBUM 3D (28/11): fotos de casamento de EXEMPLO (as mesmas da colagem) + trilha de exemplo composta aqui (docs/tutoriais/exemplos/trilha-exemplo.mp3)
+AL_FOTOS = [os.path.join(FCX, f"casamento-{i}.jpg") for i in range(1, 6)]
+AL_SOM_ARQ = [os.path.join(EXEMPLOS, "trilha-exemplo.mp3")]
+AL_ESPERA = ("js", "new Promise(r=>{const t=setInterval(()=>{if(window.BWAlbumEditor&&BWAlbumEditor.projeto()){clearInterval(t);r()}},150)})")
+def AL_PARA(t=4.9): return ("js", "(BWAlbumEditor.tocando()&&document.getElementById('alTocar').click()),BWAlbumEditor.ver(%s)" % t)
+AL_BASE = [("abrir", "album3d.html"), AL_ESPERA, ("espera", 600)]
+AL_MOD = AL_BASE + [("js", "BWAlbumEditor.escolher('livro')"), ("espera", 900)]
+AL_FOT = AL_MOD + [("clique", "#alAbas [data-aba=fot]"), ("arquivo", "#alArq", AL_FOTOS), ("espera", 2500), TOPO]
+AL_SOM = AL_FOT + [("arquivo", "#alArqSom", AL_SOM_ARQ), ("espera", 2500), TOPO]
+AL_AJU = AL_SOM + [("clique", "#alAbas [data-aba=aju]"), ("clique", "[data-grupo=cartao] [data-v='4:5']"), ("clique", "[data-grupo=borda] [data-v=branca]"), ("clique", "[data-grupo=fundo] [data-v=linho]"), ("espera", 700)]
+AL_TIT = AL_AJU + [("js", "var P=BWAlbumEditor.projeto();P.titulo='Ana & Léo';P.sub='22 de novembro de 2026';BWAlbumEditor.ver(0.6)"), ("espera", 700), TOPO]
+# CRIADOR IA › FLYER (28/11): workshop da Produtora Exemplo; palestrante = foto de exemplo de evento (pessoa inventada criada pela IA da plataforma)
+def CR_C(k, v): return ("js", "var e=document.querySelector('[data-c=\"%s\"]');if(e){e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}))}" % (k, json.dumps(v)))
+CR_ESPERA = ("js", "new Promise(r=>{const t=setInterval(()=>{if(window.__criador&&document.querySelector('#tipos [data-v=flyer]')){clearInterval(t);r()}},150)})")
+CR_FLY = [("abrir", "criador.html"), CR_ESPERA, ("clique", "#tipos [data-v=flyer]"), ("clique", "#subtipos [data-v=curso]"), ("espera", 700)]
+CR_TXT = [("pre", "Inscrições abertas"), ("titulo", "Workshop de Transmissão ao Vivo"), ("subtitulo", "Aprenda a montar uma live profissional para eventos corporativos"),
+          ("data", "2026-12-12"), ("hora", "19:00"), ("local", "Centro de Convenções"), ("endereco", "Av. Afonso Pena, 1500 — Belo Horizonte"), ("preco", "R$ 149"),
+          ("cta", "Vagas limitadas"), ("contato", "(31) 99999-0000"), ("arroba", "@produtoraexemplo")]
+CR_DADOS = CR_FLY + [CR_C(k, v) for k, v in CR_TXT] + [("espera", 600)]
+CR_FOTO = CR_DADOS + [("arquivo", "#arqFoto", [os.path.join(FCX, "evento-1.jpg")]), ("espera", 1500), ("clique", "[data-k=fotoModo][data-v=moldura]"), ("espera", 600)]
+CR_EST = CR_FOTO + [("clique", "[data-k=estilo][data-v=corporativo]"), ("clique", "[data-k=formato][data-v=a4]"), ("espera", 600)]
+CR_ARTE = CR_EST + [("clique", "#btnProntos"), ("espera", 2500), ("clique", "[data-op='1']"), ("espera", 1200)]
+CR_AJ = CR_ARTE + [("clique", "[data-k=caixa][data-v=vidro]"), ("clique", "[data-seta=cra_qr]"), ("clique", "[data-k=qr][data-v=zap]"), ("espera", 1500)]
+
 ROTEIROS = {
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
@@ -287,6 +311,29 @@ ROTEIROS = {
     4: FP_GRA + [("rolar", "[data-est=scrap]"), ("toque", "[data-est=scrap]"), ("rolar", "[data-filtro=quente]"), ("toque", "[data-filtro=quente]"), ("rolar", "[data-fundo=kraft]"), ("toque", "[data-fundo=kraft]"), TOPO],
     5: FP_EST + [("rolar", "#fcTextos [data-acao=novotexto]"), ("toque", "#fcTextos [data-acao=novotexto]"), ("espera", 500), ("digita", "#fcTextos .fc-tx.on textarea", "Feliz aniversário, Ana!"), ("js", "var T=__colagem.P().textos;T[T.length-1].y=0.9;__colagem.ver()"), ("espera", 600), TOPO],
     6: FP_TXT + [("toque", "#fcBaixar"), ("espera", 800), ("toque", "#fcPng"), ("espera", 1500)],
+  },
+  "album3d": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="album3d.html"]'), ("toque", 'a.menu-card[href="album3d.html"]')],
+    1: AL_BASE + [("toque", "#alFmt"), ("escolhe", "#alFmt", "9:16"), ("espera", 600), AL_PARA(2.5), TOPO],
+    2: AL_BASE + [("rolar", "[data-cat=album]"), ("toque", "[data-cat=album]"), ("rolar", "[data-mod=livro]"), ("toque", "[data-mod=livro]"), ("espera", 1200), AL_PARA(6), TOPO],
+    3: AL_MOD + [("toque", "#alAbas [data-aba=fot]"), ("toque", "#alImportar"), ("arquivo", "#alArq", AL_FOTOS), ("espera", 2500), AL_PARA(), ("rolar", "#alMidias"), ("foto",), TOPO],
+    4: AL_FOT + [("rolar", "#alSomEscolher"), ("toque", "#alSomEscolher"), ("arquivo", "#alArqSom", AL_SOM_ARQ), ("espera", 2500), ("js", "document.getElementById('alMusica').scrollIntoView({block:'center'})"), AL_PARA()],
+    5: AL_SOM + [("toque", "#alAbas [data-aba=aju]"), ("rolar", "#alTp"), ("rolar", "#alNaBatida"), ("toque", "#alNaBatida"), ("espera", 800), AL_PARA(), ("rolar", "#alFotosN")],
+    6: AL_SOM + [("toque", "#alAbas [data-aba=aju]"), ("rolar", "[data-grupo=cartao] [data-v='4:5']"), ("toque", "[data-grupo=cartao] [data-v='4:5']"), ("rolar", "[data-grupo=borda] [data-v=branca]"),
+        ("toque", "[data-grupo=borda] [data-v=branca]"), ("rolar", "[data-grupo=fundo] [data-v=linho]"), ("toque", "[data-grupo=fundo] [data-v=linho]"), ("espera", 700), AL_PARA(), TOPO],
+    7: AL_AJU + [("rolar", "h4[data-seta=al_titulo]"), ("toque", "h4[data-seta=al_titulo]"), ("digita", "#alTit", "Ana & Léo"), ("digita", "#alSub", "22 de novembro de 2026"), ("espera", 800), AL_PARA(0.6), TOPO],
+    8: AL_TIT + [AL_PARA(0.6), ("toque", "#alTocar"), ("espera", 2600), ("toque", "#alTocar"), ("espera", 600), ("js", "BWAlbumEditor.ver(4.9)"), ("toquexy", "#alCv", 0.5, 0.5), ("espera", 600)],
+    9: AL_TIT + [("toque", "#alExportar"), ("espera", 800), ("toque", "#alGerar"), ("esperasel", "#alPronto:not([hidden])"), ("espera", 1200)],
+  },
+  "flyer": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="criador.html"]'), ("toque", 'a.menu-card[href="criador.html"]')],
+    1: [("abrir", "criador.html"), CR_ESPERA, TOPO, ("toque", "#tipos [data-v=flyer]"), ("rolar", "#subtipos [data-v=curso]"), ("toque", "#subtipos [data-v=curso]"), ("espera", 700)],
+    2: CR_FLY + [("rolar", "[data-c=titulo]"), ("digita", "[data-c=titulo]", "Workshop de Transmissão ao Vivo"), ("digita", "[data-c=subtitulo]", "Aprenda a montar uma live profissional para eventos corporativos"),] + [CR_C(k, v) for k, v in CR_TXT if k not in ("titulo", "subtitulo", "local", "preco")] + [("rolar", "[data-c=local]"), ("digita", "[data-c=local]", "Centro de Convenções"), ("rolar", "[data-c=preco]"), ("digita", "[data-c=preco]", "R$ 149"), ("espera", 600)],
+    3: CR_DADOS + [("rolar", "#btnFoto"), ("toque", "#btnFoto"), ("arquivo", "#arqFoto", [os.path.join(FCX, "evento-1.jpg")]), ("espera", 1500), ("rolar", "[data-k=fotoModo][data-v=moldura]"), ("toque", "[data-k=fotoModo][data-v=moldura]"), ("espera", 600)],
+    4: CR_FOTO + [("rolar", "[data-k=estilo][data-v=corporativo]"), ("toque", "[data-k=estilo][data-v=corporativo]"), ("rolar", "[data-k=formato][data-v=a4]"), ("toque", "[data-k=formato][data-v=a4]"), ("espera", 700)],
+    5: CR_EST + [("rolar", "#btnProntos"), ("toque", "#btnProntos"), ("espera", 2500), ("rolar", "[data-op='1']"), ("toque", "[data-op='1']"), ("espera", 1200)],
+    6: CR_ARTE + [("rolar", "[data-k=caixa][data-v=vidro]"), ("toque", "[data-k=caixa][data-v=vidro]"), ("rolar", "[data-seta=cra_qr]"), ("toque", "[data-seta=cra_qr]"), ("rolar", "[data-k=qr][data-v=zap]"), ("toque", "[data-k=qr][data-v=zap]"), ("espera", 1500)],
+    7: CR_AJ + [("rolar", "#btnPdf"), ("baixa", "#btnPdf")],
   },
   "instalar-app": {
     0: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=DOWNLOADS"), ("toque", "#bwMenu >> text=DOWNLOADS")],
