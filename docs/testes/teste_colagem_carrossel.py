@@ -26,6 +26,7 @@ def rota(r):
     if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
     if "supabase-js" in u: return r.fulfill(body=STUB, content_type="application/javascript")
     if "fonts.g" in u: return r.fulfill(body="", content_type="text/css")
+    if "/trends/amostras/colagem/" in u: return r.abort()   # fotos de exemplo (só leitura); no teste ficam os desenhos
     FORA.append(u); return r.abort()
 falhas = []
 def ok(c, m):
@@ -56,7 +57,12 @@ with sync_playwright() as p:
         ok(P == [5400, 1350, 5, True], f"CARROSSEL 4:5: 5 slides, 5400×1350 e grade de carrossel ({P})")
         ok(pg.locator("#fcCarBox").is_visible(), "campo de SLIDES aparece no topo")
         ok(pg.evaluate(SEM) <= 0, "carrossel sem estouro")
-        ncar = pg.evaluate(f"{C}.MODELOS.filter(m=>m.cat==='carrossel').length"); ok(ncar >= 10, f"{ncar} modelos de carrossel contínuo")
+        ncar = pg.evaluate(f"{C}.MODELOS.filter(m=>m.cat==='carrossel').length"); ok(ncar >= 35, f"{ncar} modelos de carrossel contínuo (vários nichos)")
+        est = pg.evaluate(f"{C}.MODELOS.filter(m=>m.cat==='carrossel' && m.anim.entrada==='nenhuma').length"); ok(est >= 4 and ncar - est >= 20, f"animados ({ncar-est}) e estáticos ({est})")
+        figs = pg.evaluate(f"{C}.MODELOS.reduce((a,m)=>a.concat(m.ades.filter(q=>/^(fala|bilhete|rasgo)$/.test(q.e)).map(q=>q.k)),[])")
+        ok(figs and all(k == "fig" for k in figs), f"balões, bilhetes e tiras são figuras próprias ({len(figs)})")
+        pg.click('#fcCats [data-tipo="parado"]'); pg.wait_for_timeout(200); nparado = pg.locator("#fcMods .fc-md").count(); pg.click('#fcCats [data-tipo="todos"]')
+        ok(nparado >= est, f"filtro ▢ ESTÁTICOS mostra os parados ({nparado})")
         ruins = pg.evaluate(f"""(()=>{{const L={C}, r=[]; L.MODELOS.filter(m=>m.cat==='carrossel').forEach(m=>{{ try {{ L.escolherModelo(m.id); const P=L.P(); if(P.w!==1080*L.nSlides()) r.push(m.id+' largura'); L.render(600,150,{{}}); L.render(600,150,{{t:1}}) }} catch(e) {{ r.push(m.id+': '+e.message) }} }});
           ['carCruza','carPolaroid','carMosaico','carFilme','carGrade','carPano'].forEach(id=>{{ try {{ L.trocarLayout(id); L.render(600,150,{{}}) }} catch(e) {{ r.push(id+': '+e.message) }} }}); return r }})()""")
         ok(not ruins, f"todo modelo e grade de carrossel desenha ({ruins[:2]})")

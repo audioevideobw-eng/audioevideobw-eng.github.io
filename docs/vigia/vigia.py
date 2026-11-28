@@ -552,7 +552,8 @@ if 'data-k="linha"' not in _arq("assets/fotos.js"):
 
 # 7.8r FOTO COLAGEM (28/11/2026): fotos e música só no IndexedDB bw_colagem — nada de rede, upload nem conta
 _fc = _arq("assets/colagem.js")
-if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesDeSalvar|sendBeacon", _fc) or [u for u in re.findall(r"https://[^\"'\s)]+", _fc) if "pdf-lib@1.17.1" not in u]):
+if _fc: _fc = _fc.replace("https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/amostras/colagem/", "")   # fotos de exemplo: só leitura (regra 258)
+if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesDeSalvar|sendBeacon", _fc) or [u for u in re.findall(r"https://[^\"'\s)]+", _fc) if "pdf-lib@1.17.1" not in u and "/storage/v1/object/public/trends/amostras/colagem/" not in u]):
     problemas.append("assets/colagem.js: a FOTO COLAGEM não envia nada (só a biblioteca de PDF da CDN, carregada no toque)")
 if _fc and not re.search(r'<label class="fc-bt[^"]*fc-imp"[^>]*>[^<]*<input type="file"', todos.get("colagem.html", "")):
     problemas.append("colagem.html: o ＋ PÔR FOTOS precisa ser um <label> com o input de arquivo por cima (iPhone, regra 203)")
@@ -562,6 +563,12 @@ _tr = _arq("assets/bw-trilhas.js")
 if not _tr or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|https?://|\.mp3|\.wav|localStorage", _tr):
     problemas.append("assets/bw-trilhas.js: falta ou deixou de ser só síntese no aparelho (nada de rede nem arquivo de música de fora)")
 if "assets/bw-trilhas.js" not in todos.get("colagem.html", ""): problemas.append("colagem.html: sem assets/bw-trilhas.js (trilhas da casa do carrossel)")
+
+# 7.8u FOTO COLAGEM: figura própria não pode ter o nome de um ícone do convite-anim (A() escolhe o ícone e o balão virava um balão de festa)
+_ca = _arq("assets/convite-anim.js") or ""
+_figs = re.findall(r'\["([a-z]+)", "[^"]+"\]', (re.search(r"var FIGURAS = \[(.*?)\];", _fc or "", re.S) or [None, ""])[1]) if _fc else []
+_colide = [f for f in _figs if f in ("fala", "bilhete", "rasgo") and re.search(r"\b" + f + r"\s*:", _ca)]
+if _colide: problemas.append("assets/colagem.js: figura com o mesmo nome de um ícone do convite-anim: " + ", ".join(_colide))
 
 # 7.8s GIRAR E VIRAR (28/11/2026): bloco comum em toda ferramenta que ajusta imagem; só desenha (sem rede nem conta)
 _bg = _arq("assets/bw-girar.js")

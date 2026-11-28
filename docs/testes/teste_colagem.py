@@ -23,6 +23,7 @@ def rota(r):
     if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
     if "supabase-js" in u: return r.fulfill(body=STUB, content_type="application/javascript")
     if "fonts.g" in u: return r.fulfill(body="", content_type="text/css")
+    if "/trends/amostras/colagem/" in u: return r.abort()   # fotos de exemplo (só leitura); no teste ficam os desenhos
     FORA.append(u); return r.abort()
 falhas = []
 def ok(c, m):

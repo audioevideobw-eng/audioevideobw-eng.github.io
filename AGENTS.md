@@ -1208,6 +1208,19 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      compostas no aparelho (vigia 7.8t: sem rede nem arquivo de música de fora); nunca pôr música de terceiros na biblioteca de todos (regra 178).
      Revisar a FOLHA de todos os modelos (títulos encostavam nas fotos da emenda) (auto: docs/testes/teste_colagem_carrossel.py).
 
+257. NOMES DE ITENS SÃO UM ESPAÇO SÓ: na colagem, A() decide o tipo pelo nome e procura primeiro nos ícones do convite-anim — a figura nova "balao"
+     virou o BALÃO DE FESTA e "nota" virou a NOTA MUSICAL (visto só na folha de quadros). Figura nova: nome que não existe em BWConviteAnim.ITENS
+     (fala, bilhete, rasgo) e, nos modelos, B() força k:"fig" (auto: vigia 7.8u). Modelos de referência de terceiros (Canva): olhar os NICHOS e as
+     MECÂNICAS (mosaico colado + cartões por cima, foto de fundo atravessando, faixas inclinadas, 1 produto por slide, frase + foto, retrato por slide,
+     balões/bilhetes/adesivos com borda) e fazer com desenho, textos e fotos próprios — dizer isso ao dono numa frase.
+
+258. EXEMPLO COM FOTO DE VERDADE (dono, 28/11: "vamos adotar esse padrão de mostrar com imagens nossas de como fica de verdade, e não só essa ilustração"):
+     modelo de ferramenta visual (colagem, convite, álbum, press kit…) aparece com FOTOS REAIS do nicho criadas pela IA da plataforma (conta ADM, pessoas
+     inventadas, sem marca/texto), guardadas em trends/amostras/<ferramenta>/<nicho>-<n>-v1.webp (upsert:false, ≤ 900 px webp) e lidas só por leitura com
+     crossOrigin; o desenho ilustrado fica como reserva sem internet e nos testes (que abortam a pasta). A contagem por nicho no código (POOLS) = o que
+     existe no bucket (limite ADM 100/dia: o que faltou vira pendência). Pedido recusado pelo filtro ("flagged") = outra descrição. Banco pago de terceiros
+     (Adobe Stock, Shutterstock) NÃO entra nos exemplos de todos: a licença proíbe redistribuir em modelos — só nos projetos do próprio dono.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3119,7 +3132,19 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   continua de um para o outro). VÍDEOS nos lugares (take do iPhone convertido quando precisa). 8 TRILHAS DA CASA compostas no aparelho (assets/bw-trilhas.js),
   livres para uso comercial. Manual 80 → 82 p. (a página da Foto colagem não estava no gerador — entrou junto). App BW 1.9.64 (cópia sem internet, tutorial, novidades). teste_colagem_carrossel (novo, 0 falhas × 1280/390), colagem, girar, livre 0 falhas; vigia ✅ (7.8t). Manual atualizado.
   colagem.js v3, sw v269. PENTE FINO 256.
+- 28/11/2026 19:20 · Claude (dono: "tente aqui os modelos… navegue, crie iguais e parecidos, entenda o sistema… vários nichos, com animações e estáticos"):
+  Canva aberto no navegador do app (só olhar; sem login, nada baixado nem copiado). FOTO COLAGEM: carrossel 10 → 40 modelos próprios em ~20 nichos
+  (photo dump, resumo de evento, bastidores, culto, show, academia, cafeteria, loja, hortifrúti, salão, equipe, depoimentos, frases, sobre mim, volta às
+  aulas, dia dos pais/mães, imóvel, pet, comida, mês que passou, formatura), 9 grades novas (photo dump com cartões por cima, foto de fundo, resumo,
+  muitas fotos, faixas inclinadas, 1 produto por slide, frase + foto, retrato por slide), figuras com texto (balão de conversa, bilhete, tira rasgada),
+  emoji como ADESIVO COM BORDA e filtro ▶ ANIMADOS / ▢ ESTÁTICOS. colagem.js v4. PENTE FINO 257, vigia 7.8u.
+- 28/11/2026 19:45 · Claude (dono: "crie pelo menos um de cada nicho completo com imagens reais de criações feitas na IA… vamos adotar esse padrão"): FOTO
+  COLAGEM — os 40 modelos do carrossel aparecem com FOTOS DE EXEMPLO DE VERDADE: 91 fotos em 19 nichos (evento, bastidores, viagem, amigos, casamento,
+  culto, show, academia, cafeteria, loja, hortifrúti, salão, equipe, pet, comida, escola, família, imóvel, formatura; 3 panorâmicas para foto de fundo),
+  criadas pela IA da plataforma na conta ADM, pessoas inventadas, em trends/amostras/colagem/. Desenhos continuam como reserva sem internet. Adobe Stock: só
+  para os projetos do dono (licença proíbe redistribuir em modelos). Testes colagem e colagem_carrossel 0 falhas; vigia ✅. colagem.js v5, sw v270. PENTE FINO 258.
 ## Pendências (dono)
+- [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
 - [ ] (28/11) BW-Setup.exe 1.9.64: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude (os arquivos da 1.9.64 já estão no PC).
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).

@@ -74,7 +74,47 @@
   function geraCruza(n) { var u = 1 / n, o = []; for (var k = 0; k < n; k++) { o.push(R(k * u + (k % 2 ? 0.3 : 0.2) * u, k % 2 ? 0.36 : 0.08, 0.5 * u, 0.56, k % 2 ? 2 : -2)); if (k < n - 1) o.push(R((k + 1) * u - 0.15 * u, k % 2 ? 0.06 : 0.68, 0.3 * u, 0.25, k % 2 ? -4 : 4)); } return o; }
   function geraPolaroid(n) { var u = 1 / n, o = []; for (var j = 0; j < 2 * n - 1; j++) o.push(R((j + 1) * 0.5 * u - 0.22 * u, j % 2 ? 0.44 : 0.1, 0.44 * u, 0.46, (h(j * 3.1) - 0.5) * 12)); return o; }
   function geraMosaico(n) { var nc = Math.max(2, Math.round(n * 1.5)), o = []; for (var c = 0; c < nc; c++) { var x = c / nc, w = 1 / nc; if (c % 3 === 1) o.push(R(x, 0, w, 1)); else { var cut = c % 3 ? 0.62 : 0.42; o.push(R(x, 0, w, cut)); o.push(R(x, cut, w, 1 - cut)); } } return o; }
-  [L("carCruza", "carrossel: fotos cruzando", [], { gera: geraCruza, car: true, solto: true }), L("carPolaroid", "carrossel: polaroids em linha", [], { gera: geraPolaroid, car: true, solto: true }),
+  var DUMP = [[R(0, 0, 0.58, 0.62), R(0.58, 0, 0.42, 0.38), R(0.58, 0.38, 0.42, 0.62), R(0, 0.62, 0.58, 0.38)], [R(0, 0, 0.4, 1), R(0.4, 0, 0.6, 0.5), R(0.4, 0.5, 0.3, 0.5), R(0.7, 0.5, 0.3, 0.5)],
+    [R(0, 0, 1, 0.45), R(0, 0.45, 0.5, 0.55), R(0.5, 0.45, 0.5, 0.55)], [R(0, 0, 0.5, 0.5), R(0.5, 0, 0.5, 0.5), R(0, 0.5, 1, 0.5)]];
+  function geraDump(n) {   /* mosaico colado de ponta a ponta + um cartão inclinado em cada emenda (fica por cima) */
+    var u = 1 / n, o = [];
+    for (var k = 0; k < n; k++) DUMP[k % DUMP.length].forEach(function (c) { o.push(Object.assign(R((k + c.x) * u, c.y, c.w * u, c.h), { base: true })); });
+    for (var j = 1; j < n; j++) o.push(Object.assign(R(j * u - 0.21 * u, j % 2 ? 0.1 : 0.42, 0.42 * u, 0.48, j % 2 ? -6 : 5), { carta: true }));
+    if (n === 1) o.push(Object.assign(R(0.55, 0.45, 0.4, 0.48, 5), { carta: true }));
+    return o;
+  }
+  function geraDumpLeve(n) {   /* mosaico com respiro: as fotos de base menores, e 2 cartões por emenda (um em cima, outro embaixo) */
+    var u = 1 / n, o = [];
+    for (var k = 0; k < n; k++) DUMP[(k + 1) % DUMP.length].forEach(function (c) { o.push(Object.assign(R((k + c.x) * u, c.y, c.w * u, c.h), { base: true })); });
+    for (var j = 1; j < n; j++) { o.push(Object.assign(R(j * u - 0.17 * u, 0.04, 0.34 * u, 0.4, -4), { carta: true })); o.push(Object.assign(R(j * u - 0.15 * u, 0.56, 0.3 * u, 0.38, 6), { carta: true })); }
+    return o;
+  }
+  function geraFundoFoto(n) {   /* 1 foto de fundo atravessando todos os slides + cartões por cima (um no meio de cada slide, um em cada emenda) */
+    var u = 1 / n, o = [Object.assign(R(0, 0, 1, 1), { base: true })];
+    for (var k = 0; k < n; k++) o.push(Object.assign(R(k * u + 0.2 * u, k % 2 ? 0.44 : 0.1, 0.4 * u, 0.44, k % 2 ? 4 : -4), { carta: true }));
+    for (var j = 1; j < n; j++) o.push(Object.assign(R(j * u - 0.16 * u, j % 2 ? 0.08 : 0.5, 0.32 * u, 0.36, j % 2 ? -7 : 6), { carta: true }));
+    return o;
+  }
+  function geraRecap(n) {   /* resumo de evento: espaço de título em cima de cada slide; 1 foto grande ou 2 empilhadas; uma foto pequena em cada emenda */
+    var u = 1 / n, o = [];
+    for (var k = 0; k < n; k++) { if (k === 0) o.push(R(0.08 * u, 0.46, 0.84 * u, 0.48)); else if (k % 2) { o.push(R(k * u + 0.07 * u, 0.3, 0.86 * u, 0.32)); o.push(R(k * u + 0.07 * u, 0.64, 0.86 * u, 0.3)); } else o.push(R(k * u + 0.07 * u, 0.3, 0.86 * u, 0.64)); }
+    for (var j = 1; j < n; j++) o.push(Object.assign(R(j * u - 0.12 * u, j % 2 ? 0.12 : 0.18, 0.24 * u, 0.22, j % 2 ? -5 : 5), { carta: true }));
+    return o;
+  }
+  function geraDiagonal(n) {   /* faixas inclinadas atravessando os slides (resumo de culto, show, treino) */
+    var m = n * 2, u = 1 / n, d = 0.16 * u, o = [];
+    for (var k = 0; k < m; k++) { var x0 = k / m, x1 = (k + 1) / m, c = function (v) { return lim(v, 0, 1); }; o.push(Pg([[c(x0 + d), 0], [c(x1 + d), 0], [c(x1 - d), 1], [c(x0 - d), 1]])); }
+    return o;
+  }
+  function geraVitrine(n) { var u = 1 / n, o = []; for (var k = 0; k < n; k++) o.push(R(k * u + 0.12 * u, 0.24, 0.76 * u, 0.52)); return o; }   /* um produto / prato / serviço por slide */
+  function geraTexto(n) { var u = 1 / n, o = []; for (var k = 0; k < n; k++) o.push(Object.assign(R(k * u + (k % 2 ? 0.08 : 0.48) * u, k % 2 ? 0.08 : 0.5, 0.44 * u, 0.42, k % 2 ? -4 : 4), { carta: true })); return o; }   /* frase grande + 1 foto por slide */
+  function geraEquipe(n) { var u = 1 / n, o = []; for (var k = 0; k < n; k++) o.push(Object.assign(R(k * u + 0.18 * u, 0.2, 0.64 * u, 0.62, k % 2 ? 3 : -3), { carta: true })); return o; }   /* um retrato por slide (equipe, depoimentos) */
+  [L("carDump", "carrossel: photo dump", [], { gera: geraDump, car: true }),
+    L("carDiagonal", "carrossel: faixas inclinadas", [], { gera: geraDiagonal, car: true }), L("carVitrine", "carrossel: 1 produto por slide", [], { gera: geraVitrine, car: true }),
+    L("carTexto", "carrossel: frase + foto", [], { gera: geraTexto, car: true }), L("carEquipe", "carrossel: 1 retrato por slide", [], { gera: geraEquipe, car: true }),
+    L("carFundo", "carrossel: foto de fundo + cartões", [], { gera: geraFundoFoto, car: true }), L("carRecap", "carrossel: resumo de evento", [], { gera: geraRecap, car: true }),
+    L("carMuitas", "carrossel: muitas fotos", [], { gera: function (n) { return grade(n * 3, 4); }, car: true }), L("carDump2", "carrossel: photo dump com 2 cartões", [], { gera: geraDumpLeve, car: true }),
+    L("carCruza", "carrossel: fotos cruzando", [], { gera: geraCruza, car: true, solto: true }), L("carPolaroid", "carrossel: polaroids em linha", [], { gera: geraPolaroid, car: true, solto: true }),
     L("carMosaico", "carrossel: mosaico contínuo", [], { gera: geraMosaico, car: true }), L("carFilme", "carrossel: filme contínuo", [], { gera: function (n) { return grade(Math.max(2, n * 2), 1); }, car: true }),
     L("carGrade", "carrossel: grade contínua", [], { gera: function (n) { return grade(Math.max(2, n * 2), 2); }, car: true }), L("carPano", "carrossel: 1 panorama", [], { gera: function () { return [R(0, 0, 1, 1)]; }, car: true })
   ].forEach(function (l) { LAYOUTS.push(l); });
@@ -98,7 +138,7 @@
   var TXTENT = [["subir", "Subindo"], ["zoom", "Zoom"], ["digitar", "Digitando"], ["surgir", "Surgindo"], ["nenhum", "Já aparece"]];
   var MOVADES = [["", "Parado"], ["flutuar", "Flutuar"], ["pulsar", "Pulsar"], ["balancar", "Balançar"], ["girar", "Girar"]];
   var EMOJIS = ["❤️", "💛", "💙", "✨", "⭐", "🌟", "🎉", "🎈", "🎂", "🥂", "🌸", "🌻", "🌿", "🍃", "☀️", "🌙", "📸", "🎬", "🎵", "✈️", "🗺️", "🏖️", "⛰️", "🐶", "🐱", "👶", "💍", "🎓", "🎄", "🎁", "⚽", "🏆", "🍕", "☕", "😍", "😂", "👏", "🙌", "🔥", "💯"];
-  var FIGURAS = [["fita", "Fita adesiva"], ["alfinete", "Alfinete"], ["clipe", "Clipe"], ["coracao", "Coração"], ["estrela", "Estrela"], ["seta", "Seta desenhada"], ["circulo", "Círculo à mão"], ["etiqueta", "Etiqueta de data"]];
+  var FIGURAS = [["fala", "Balão de conversa"], ["bilhete", "Bilhete de caderno"], ["rasgo", "Tira de papel rasgado"], ["fita", "Fita adesiva"], ["alfinete", "Alfinete"], ["clipe", "Clipe"], ["coracao", "Coração"], ["estrela", "Estrela"], ["seta", "Seta desenhada"], ["circulo", "Círculo à mão"], ["etiqueta", "Etiqueta de data"]];
 
   /* ================= MODELOS PRONTOS (combinações próprias: layout + estilo + fundo + textos) ================= */
   var CATS = [["todos", "Todos"], ["familia", "Família e amigos"], ["viagem", "Viagem"], ["aniversario", "Aniversário"], ["bebe", "Bebê"], ["casamento", "Casamento e amor"],
@@ -109,6 +149,11 @@
   function M(id, nome, cat, lay, est, fundo, o) {
     return Object.assign({ id: id, nome: nome, cat: cat, layout: lay, estilo: est, fundo: fundo, gap: 1.4, margem: 4, cantos: 0, forma: "ret", giro: 0, cor: "#FBFAF6", sombra: true, topo: 0, base: 0, fmt: "post", textos: [], ades: [], over: [], anim: { entrada: "montar", mov: "kenburns" } }, o || {});
   }
+  function B(e, x, y, s, txt, extra) { return A(e, x, y, s, Object.assign({ txt: txt, k: "fig" }, extra || {})); }   /* figura com texto (balão, bilhete, tira de papel) */
+  function MC4(id, nome, lay, est, fundo, o) { return MC(id, nome, lay, est, fundo, Object.assign({ fmt: "car11", slides: 4, car: { num: false, deslize: false, linha: false } }, o || {})); }   /* photo dump: 4 slides 1:1 (x dos itens: slide k = (k + 0,5) / 4) */
+  /* textos em série, um por slide: SL(["a","b"], n, y, s, fonte, cor, extra) */
+  function SL(lista, n, y, sz, fonte, cor, extra) { return lista.map(function (t, k) { return t ? T(t, y, sz, fonte, cor, Object.assign({ x: (k + 0.5) / n }, extra || {})) : null; }).filter(Boolean); }
+  var PARADO = { entrada: "nenhuma", mov: "parado" };
   function MC(id, nome, lay, est, fundo, o) {   /* modelo de carrossel contínuo: 5 slides 4:5; x dos textos em fração da largura toda (slide k: centro em (k + 0,5) / 5) */
     return M(id, nome, "carrossel", lay, est, fundo, Object.assign({ fmt: "car45", slides: 5, car: { num: true, deslize: true, linha: false } }, o || {}));
   }
@@ -155,21 +200,69 @@
     M("moda-revista", "Editorial de moda", "moda", "3a", "limpo", { t: "cor", c1: "#efe9e1", c2: "#e2d9cc" }, { gap: 1.2, margem: 4, topo: 13, textos: [T("EDITORIAL", 0.07, 0.085, "Playfair Display", "#1a1a1a"), T("outono / inverno", 0.115, 0.03, "Montserrat", "#6d665c")], anim: { entrada: "deslizar", mov: "kenburns" } }),
     M("moda-rasgado", "Antes da festa", "moda", "solto3", "rasgado", { t: "marmore", c1: "#f4f1ee", c2: "#cdc4b8" }, { giro: 5, textos: [T("pronta!", 0.92, 0.08, "Great Vibes", "#8a4b5e")], ades: [A("✨", 0.86, 0.1, 0.07, { mov: "pulsar" })], over: ["glitter"], anim: { entrada: "virar", mov: "respirar" } }),
     /* CARROSSEL CONTÍNUO — modelos próprios (ideia de formato: fotos que passam de um slide para o outro; nada copiado de terceiros) */
-    MC("car-minimal", "Minimalista bege e preto", "carCruza", "limpo", { t: "papel", c1: "#ece4d8", c2: "#ddd2c2" }, { gap: 0, margem: 0, car: { num: true, deslize: true, linha: true }, textos: [T("nossos dias", 0.8, 0.075, "Playfair Display", "#1a1a1a", { x: 0.09 }), T("uma história em cinco partes", 0.885, 0.026, "Montserrat", "#3b3b3b", { x: 0.09 }), T("fim.", 0.8, 0.07, "Playfair Display", "#1a1a1a", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns" } }),
-    MC("car-polaroid", "Polaroids no linho", "carPolaroid", "polaroid", { t: "linho", c1: "#efe7da", c2: "#dccfba" }, { giro: 3, textos: [T("verão 2026", 0.95, 0.05, "Caveat", "#5a3d2b", { x: 0.1 })], ades: [A("☀️", 0.9, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
-    MC("car-filme", "Filme contínuo", "carFilme", "filme", { t: "cor", c1: "#141416", c2: "#000" }, { margem: 2, gap: 0.6, topo: 14, base: 12, textos: [T("ROAD TRIP", 0.07, 0.075, "Bebas Neue", "#f4d58d", { x: 0.1 })], anim: { entrada: "deslizar", mov: "kenburns" } }),
-    MC("car-pano", "Panorama do evento", "carPano", "limpo", { t: "cor", c1: "#0b1222", c2: "#142544" }, { margem: 0, gap: 0, car: { num: true, deslize: true, linha: false }, textos: [T("CONVENÇÃO 2026", 0.86, 0.06, "Montserrat", "#ffffff", { x: 0.1, fundo: "sombra" }), T("obrigado!", 0.86, 0.07, "Great Vibes", "#E8B54A", { x: 0.9, fundo: "sombra" })], anim: { entrada: "revelar", mov: "kenburns" } }),
-    MC("car-mosaico", "Mosaico editorial", "carMosaico", "limpo", { t: "papel", c1: "#f4efe8", c2: "#e7dfd2" }, { gap: 1, margem: 3, topo: 13, textos: [T("EDITORIAL", 0.065, 0.075, "Playfair Display", "#1a1a1a", { x: 0.1 }), T("outono 2026", 0.065, 0.03, "Montserrat", "#6d665c", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns", ordem: "aleatoria" } }),
-    MC("car-navy", "Evento azul e dourado", "carCruza", "limpo", { t: "degrade", c1: "#0b1222", c2: "#142544" }, { gap: 0, margem: 0, cantos: 1.5, car: { num: true, deslize: true, linha: true }, textos: [T("BASTIDORES", 0.82, 0.07, "Bebas Neue", "#E8B54A", { x: 0.09 })], over: ["glitter"], anim: { entrada: "zoom", mov: "kenburns" } }),
-    MC("car-scrap", "Scrapbook kraft", "carPolaroid", "scrap", { t: "kraft", c1: "#c8a27a", c2: "#a7825c" }, { giro: 5, textos: [T("diário de viagem", 0.95, 0.05, "Permanent Marker", "#2a2016", { x: 0.1, fundo: "fita" })], ades: [A("✈️", 0.5, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
-    MC("car-grade", "Grade contínua preta", "carGrade", "limpo", { t: "cor", c1: "#0b0b0d", c2: "#000" }, { gap: 0.8, margem: 2, topo: 12, textos: [T("MEUS MOMENTOS", 0.06, 0.06, "Anton", "#ffffff", { x: 0.1 })], anim: { entrada: "montar", mov: "kenburns", ordem: "centro" } }),
-    MC("car-revista", "Revista clara", "carCruza", "galeria", { t: "cor", c1: "#f2f0ec", c2: "#e6e2db" }, { gap: 0, margem: 0, cor: "#111111", car: { num: true, deslize: true, linha: true }, textos: [T("ESSENCIAL", 0.8, 0.065, "Playfair Display", "#111111", { x: 0.09 })], anim: { entrada: "virar", mov: "kenburns" } }),
-    MC("car-casamento", "Casamento em sequência", "carMosaico", "limpo", { t: "marmore", c1: "#f5f3f0", c2: "#cfc6bb" }, { gap: 1.2, margem: 3, base: 12, textos: [T("Ana & Pedro", 0.94, 0.065, "Great Vibes", "#3a3129", { x: 0.1 }), T("para sempre", 0.94, 0.04, "Great Vibes", "#8a6d3b", { x: 0.9 })], over: ["petalas"], anim: { entrada: "montar", mov: "parado" } })
+    MC("car-minimal", "Minimalista bege e preto", "carCruza", "limpo", { t: "papel", c1: "#ece4d8", c2: "#ddd2c2" }, { amostra: "viagem", gap: 0, margem: 0, car: { num: true, deslize: true, linha: true }, textos: [T("nossos dias", 0.8, 0.075, "Playfair Display", "#1a1a1a", { x: 0.09 }), T("uma história em cinco partes", 0.885, 0.026, "Montserrat", "#3b3b3b", { x: 0.09 }), T("fim.", 0.8, 0.07, "Playfair Display", "#1a1a1a", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns" } }),
+    MC("car-polaroid", "Polaroids no linho", "carPolaroid", "polaroid", { t: "linho", c1: "#efe7da", c2: "#dccfba" }, { amostra: "amigos", giro: 3, textos: [T("verão 2026", 0.95, 0.05, "Caveat", "#5a3d2b", { x: 0.1 })], ades: [A("☀️", 0.9, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("car-filme", "Filme contínuo", "carFilme", "filme", { t: "cor", c1: "#141416", c2: "#000" }, { amostra: "viagem", margem: 2, gap: 0.6, topo: 14, base: 12, textos: [T("ROAD TRIP", 0.07, 0.075, "Bebas Neue", "#f4d58d", { x: 0.1 })], anim: { entrada: "deslizar", mov: "kenburns" } }),
+    MC("car-pano", "Panorama das férias", "carPano", "limpo", { t: "cor", c1: "#0b1222", c2: "#142544" }, { amostra: "viagem", margem: 0, gap: 0, car: { num: true, deslize: true, linha: false }, textos: [T("FÉRIAS 2026", 0.86, 0.07, "Montserrat", "#ffffff", { x: 0.1, fundo: "sombra" }), T("até a próxima!", 0.86, 0.07, "Great Vibes", "#ffffff", { x: 0.9, fundo: "sombra" })], anim: { entrada: "revelar", mov: "kenburns" } }),
+    MC("car-mosaico", "Mosaico editorial", "carMosaico", "limpo", { t: "papel", c1: "#f4efe8", c2: "#e7dfd2" }, { amostra: "salao", gap: 1, margem: 3, topo: 13, textos: [T("EDITORIAL", 0.065, 0.075, "Playfair Display", "#1a1a1a", { x: 0.1 }), T("outono 2026", 0.065, 0.03, "Montserrat", "#6d665c", { x: 0.9 })], anim: { entrada: "montar", mov: "kenburns", ordem: "aleatoria" } }),
+    MC("car-navy", "Evento azul e dourado", "carCruza", "limpo", { t: "degrade", c1: "#0b1222", c2: "#142544" }, { amostra: "bastidores", gap: 0, margem: 0, cantos: 1.5, car: { num: true, deslize: true, linha: true }, textos: [T("BASTIDORES", 0.82, 0.07, "Bebas Neue", "#E8B54A", { x: 0.09 })], over: ["glitter"], anim: { entrada: "zoom", mov: "kenburns" } }),
+    MC("car-scrap", "Scrapbook kraft", "carPolaroid", "scrap", { t: "kraft", c1: "#c8a27a", c2: "#a7825c" }, { amostra: "viagem", giro: 5, textos: [T("diário de viagem", 0.95, 0.05, "Permanent Marker", "#2a2016", { x: 0.1, fundo: "fita" })], ades: [A("✈️", 0.5, 0.06, 0.07)], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("car-grade", "Grade contínua preta", "carGrade", "limpo", { t: "cor", c1: "#0b0b0d", c2: "#000" }, { amostra: "amigos", gap: 0.8, margem: 2, topo: 12, textos: [T("MEUS MOMENTOS", 0.06, 0.06, "Anton", "#ffffff", { x: 0.1 })], anim: { entrada: "montar", mov: "kenburns", ordem: "centro" } }),
+    MC("car-revista", "Revista clara", "carCruza", "galeria", { t: "cor", c1: "#f2f0ec", c2: "#e6e2db" }, { amostra: "casamento", gap: 0, margem: 0, cor: "#111111", car: { num: true, deslize: true, linha: true }, textos: [T("ESSENCIAL", 0.8, 0.065, "Playfair Display", "#111111", { x: 0.09 })], anim: { entrada: "virar", mov: "kenburns" } }),
+    /* PHOTO DUMP e RESUMOS — formatos populares de carrossel contínuo, feitos do nosso jeito (desenhos e textos próprios) */
+    MC4("dump-viagem", "Photo dump da viagem", "carDump", "polaroid", { t: "cor", c1: "#efe9df", c2: "#e2d8c8" }, { amostra: "viagem", gap: 0.5, margem: 0, ades: [A("🌈", 0.27, 0.12, 0.13, { borda: true }), A("😊", 0.22, 0.72, 0.12, { borda: true, mov: "balancar" }), A("✌️", 0.76, 0.12, 0.12, { borda: true }), A("💗", 0.1, 0.3, 0.1, { borda: true, mov: "pulsar" }), B("fala", 0.34, 0.47, 0.18, "que lugar!"), B("fala", 0.62, 0.22, 0.18, "quem topa a próxima?")], anim: { entrada: "montar", mov: "kenburns" } }),
+    MC4("dump-meses", "Resumo do ano mês a mês", "carDump2", "polaroid", { t: "cor", c1: "#f2ece3", c2: "#e4dccf" }, { amostra: "amigos", gap: 0.5, margem: 0, ades: [B("rasgo", 0.125, 0.5, 0.15, "janeiro", { r: -4 }), B("rasgo", 0.375, 0.5, 0.15, "fevereiro", { r: 3 }), B("rasgo", 0.625, 0.5, 0.15, "março", { r: -3 }), B("rasgo", 0.875, 0.5, 0.15, "abril", { r: 4 }), B("bilhete", 0.11, 0.84, 0.17, "resumo do meu ano ✨"), A("🌸", 0.92, 0.12, 0.1, { borda: true })], anim: { entrada: "cair", mov: "respirar" } }),
+    MC4("dump-piquenique", "Piquenique com amigos", "carDump2", "polaroid", { t: "cor", c1: "#f6f0e4", c2: "#e9dfcb" }, { amostra: "amigos", gap: 0.6, margem: 0, ades: [B("fala", 0.2, 0.4, 0.17, "melhor tarde"), B("fala", 0.72, 0.66, 0.17, "bora repetir?"), A("🧺", 0.45, 0.9, 0.11, { borda: true }), A("🍉", 0.9, 0.1, 0.1, { borda: true, mov: "balancar" }), A("☀️", 0.06, 0.08, 0.1, { borda: true })], anim: { entrada: "montar", mov: "kenburns" } }),
+    MC4("dump-pb", "Colagem preto e branco", "carDump", "scrap", { t: "cor", c1: "#e9e6e1", c2: "#d7d3cc" }, { amostra: "familia", filtro: "pb", gap: 0.6, margem: 0, ades: [A("estrela", 0.25, 0.86, 0.11, { cor: "#1a1a1a" }), A("coracao", 0.5, 0.1, 0.09, { cor: "#1a1a1a" }), B("rasgo", 0.8, 0.9, 0.14, "memórias"), A("seta", 0.62, 0.86, 0.14, { cor: "#1a1a1a" })], anim: { entrada: "virar", mov: "kenburns" } }),
+    MC4("dump-fotografo", "Fotógrafo de evento", "carDump", "rasgado", { t: "cor", c1: "#121214", c2: "#000" }, { amostra: "evento", filtro: "pb", gap: 0.5, margem: 0, textos: [T("Quem amou?", 0.5, 0.11, "Great Vibes", "#ffffff", { x: 0.875, fundo: "sombra" })], ades: [B("bilhete", 0.12, 0.78, 0.17, "um dia para lembrar"), B("rasgo", 0.38, 0.12, 0.15, "bastidores"), B("rasgo", 0.62, 0.88, 0.15, "a festa")], anim: { entrada: "deslizar", mov: "kenburns" } }),
+    MC("recap-evento", "Resumo do evento", "carRecap", "limpo", { t: "degrade", c1: "#0b1222", c2: "#142544" }, { amostra: "evento", gap: 0, margem: 0, cantos: 1.5, car: { num: true, deslize: true, linha: false }, textos: [T("RESUMO DO\nEVENTO", 0.24, 0.1, "Bebas Neue", "#ffffff", { x: 0.1 }), T("convenção de vendas 2026", 0.38, 0.03, "Montserrat", "#E8B54A", { x: 0.1 }), T("a abertura", 0.15, 0.05, "Bebas Neue", "#E8B54A", { x: 0.3 }), T("as palestras", 0.15, 0.05, "Bebas Neue", "#E8B54A", { x: 0.5 }), T("a premiação", 0.15, 0.05, "Bebas Neue", "#E8B54A", { x: 0.7 }), T("até a próxima!", 0.15, 0.05, "Bebas Neue", "#E8B54A", { x: 0.9 })], anim: { entrada: "deslizar", mov: "kenburns" } }),
+    MC("recap-bastidores", "Bastidores da produção", "carRecap", "polaroid", { t: "papel", c1: "#f4efe6", c2: "#e6dccb" }, { amostra: "bastidores", gap: 0, margem: 0, car: { num: true, deslize: true, linha: true }, textos: [T("Bastidores", 0.25, 0.09, "Playfair Display", "#1a1a1a", { x: 0.1 }), T("como tudo foi feito", 0.36, 0.03, "Montserrat", "#6d665c", { x: 0.1 })], ades: [B("rasgo", 0.3, 0.16, 0.14, "montagem"), B("rasgo", 0.5, 0.16, 0.14, "ensaio"), B("rasgo", 0.7, 0.16, 0.14, "ao vivo"), B("rasgo", 0.9, 0.16, 0.14, "o resultado")], anim: { entrada: "cair", mov: "kenburns" } }),
+    MC4("panorama-casamento", "Casamento: foto de fundo", "carFundo", "galeria", { t: "cor", c1: "#f5f1ea", c2: "#e6dfd2" }, { amostra: "casamento", cor: "#ffffff", gap: 0, margem: 0, textos: [T("Ana & Pedro", 0.9, 0.08, "Great Vibes", "#ffffff", { x: 0.125, fundo: "sombra" })], ades: [A("🤍", 0.88, 0.12, 0.09, { borda: true })], over: ["petalas"], anim: { entrada: "zoom", mov: "kenburns" } }),
+    MC4("panorama-viagem", "Viagem: foto de fundo", "carFundo", "polaroid", { t: "cor", c1: "#dfe9ef", c2: "#c9d9e2" }, { amostra: "viagem", gap: 0, margem: 0, ades: [B("bilhete", 0.87, 0.82, 0.17, "lugar favorito do ano"), B("fala", 0.15, 0.85, 0.17, "olha esse mar!"), A("🏖️", 0.62, 0.9, 0.1, { borda: true })], anim: { entrada: "cair", mov: "kenburns" } }),
+    MC4("dump-36", "Muitas fotos do mês", "carMuitas", "limpo", { t: "cor", c1: "#efe9df", c2: "#e2d8c8" }, { amostra: "viagem", gap: 0.5, margem: 2, topo: 12, textos: [T("o mês que passou", 0.06, 0.06, "Playfair Display", "#2a2016", { x: 0.125 })], anim: { entrada: "montar", mov: "kenburns", ordem: "aleatoria", ritmo: 0.12 } }),
+    /* NICHOS — carrosséis contínuos para cada tipo de negócio e momento (animados ▶ e estáticos) */
+    MC("culto-domingo", "Encontro de domingo", "carDiagonal", "limpo", { t: "cor", c1: "#0a0c14", c2: "#000" }, { amostra: "culto", gap: 1, margem: 0, filtro: "noir", car: { num: true, deslize: true, linha: false }, textos: [T("DOMINGO", 0.84, 0.13, "Anton", "#ffffff", { x: 0.1, fundo: "sombra" }), T("o que vivemos juntos", 0.93, 0.03, "Montserrat", "#E8B54A", { x: 0.1 }), T("até o próximo encontro", 0.9, 0.035, "Montserrat", "#ffffff", { x: 0.9, fundo: "sombra" })], anim: { entrada: "revelar", mov: "kenburns" } }),
+    MC("show-ao-vivo", "Show ao vivo em faixas", "carDiagonal", "limpo", { t: "cor", c1: "#12050a", c2: "#000" }, { amostra: "show", gap: 1.2, margem: 0, textos: [T("AO VIVO", 0.84, 0.14, "Anton", "#ffffff", { x: 0.1, fundo: "faixa", fcor: "#e11d48" }), T("obrigado, galera!", 0.9, 0.06, "Permanent Marker", "#ffffff", { x: 0.9, fundo: "sombra" })], over: ["holofotes"], anim: { entrada: "flash", mov: "kenburns" } }),
+    MC("academia-treino", "Academia: semana de treino", "carDiagonal", "limpo", { t: "cor", c1: "#111", c2: "#000" }, { amostra: "academia", gap: 1, margem: 0, textos: SL(["SEG", "TER", "QUA", "QUI", "SEX"], 5, 0.08, 0.08, "Anton", "#ffffff", { fundo: "etiqueta", fcor: "#e11d2e" }).concat([T("bora treinar", 0.92, 0.05, "Permanent Marker", "#ffffff", { x: 0.1, fundo: "sombra" })]), anim: { entrada: "deslizar", mov: "kenburns" } }),
+    MC("cafe-cardapio", "Cafeteria: cardápio do dia", "carVitrine", "limpo", { t: "papel", c1: "#efe3d0", c2: "#dccab0" }, { amostra: "cafe", cantos: 3, gap: 0, margem: 0, car: { num: false, deslize: true, linha: true }, textos: SL(["Café coado", "Cappuccino", "Pão de queijo", "Bolo do dia", "Combo da tarde"], 5, 0.12, 0.06, "Playfair Display", "#3a2414").concat(SL(["R$ 8", "R$ 12", "R$ 6", "R$ 10", "R$ 22"], 5, 0.85, 0.07, "Bebas Neue", "#ffffff", { fundo: "etiqueta", fcor: "#7a4a2a" })), ades: [A("☕", 0.06, 0.92, 0.08, { borda: true })], anim: PARADO }),
+    MC("loja-ofertas", "Loja: ofertas da semana", "carVitrine", "limpo", { t: "listras", c1: "#fff4c2", c2: "#ffe680" }, { amostra: "loja", cantos: 4, gap: 0, margem: 0, car: { num: true, deslize: true, linha: false }, textos: [T("OFERTAS", 0.1, 0.11, "Bebas Neue", "#d7263d", { x: 0.1, fundo: "sombra" })].concat(SL(["", "Produto 2", "Produto 3", "Produto 4", "Produto 5"], 5, 0.12, 0.055, "Poppins", "#1a1a1a")).concat(SL(["R$ 49,90", "R$ 59,90", "R$ 39,90", "R$ 89,90", "R$ 29,90"], 5, 0.86, 0.07, "Anton", "#ffffff", { fundo: "etiqueta", fcor: "#d7263d" })), ades: [A("estrela", 0.18, 0.2, 0.12, { cor: "#ffb400", mov: "pulsar" }), A("🛍️", 0.94, 0.9, 0.08, { borda: true })], anim: { entrada: "zoom", mov: "respirar" } }),
+    MC("hortifruti-feira", "Hortifrúti: feira da semana", "carVitrine", "limpo", { t: "degrade", c1: "#1d7a3a", c2: "#0f5a28" }, { amostra: "horti", cantos: 5, gap: 0, margem: 0, textos: SL(["Maçã", "Banana", "Batata", "Alface", "Tomate"], 5, 0.12, 0.065, "Fredoka", "#ffffff").concat(SL(["R$ 7/kg", "R$ 5/kg", "R$ 6/kg", "R$ 3/un", "R$ 8/kg"], 5, 0.86, 0.065, "Anton", "#1d7a3a", { fundo: "etiqueta", fcor: "#ffd23f" })), ades: [A("🍎", 0.04, 0.9, 0.08, { borda: true }), A("🥬", 0.96, 0.94, 0.08, { borda: true })], anim: PARADO }),
+    MC("salao-servicos", "Salão de beleza: serviços", "carVitrine", "limpo", { t: "degrade", c1: "#fde2e4", c2: "#f9bec7" }, { amostra: "salao", cantos: 50, forma: "arco", gap: 0, margem: 0, car: { num: false, deslize: true, linha: true }, textos: SL(["Corte", "Escova", "Coloração", "Manicure", "Maquiagem"], 5, 0.12, 0.07, "Great Vibes", "#8a2c4a").concat(SL(["a partir de R$ 60", "a partir de R$ 45", "a partir de R$ 150", "R$ 35", "a partir de R$ 120"], 5, 0.86, 0.038, "Montserrat", "#8a2c4a")), anim: { entrada: "virar", mov: "respirar" } }),
+    MC("empresa-equipe", "Conheça nossa equipe", "carEquipe", "polaroid", { t: "papel", c1: "#f3efe6", c2: "#e2dbcd" }, { amostra: "equipe", car: { num: false, deslize: true, linha: true }, textos: [T("conheça a\nnossa equipe", 0.1, 0.06, "Playfair Display", "#1a1a1a", { x: 0.1 })].concat(SL(["", "Ana · produção", "Bruno · câmera", "Carla · edição", "Diego · som"], 5, 0.9, 0.035, "Caveat", "#2a2016")), ades: [A("seta", 0.18, 0.88, 0.1, { cor: "#1a1a1a" })], anim: PARADO }),
+    MC("depoimentos", "Depoimentos de clientes", "carEquipe", "polaroid", { t: "cor", c1: "#0b1222", c2: "#142544" }, { amostra: "equipe", car: { num: true, deslize: true, linha: false }, textos: [T("o que dizem\nnossos clientes", 0.1, 0.055, "Playfair Display", "#ffffff", { x: 0.1 })].concat(SL(["", "“Tudo impecável!”", "“Superou o esperado.”", "“Equipe nota 10.”", "“Já fechamos o próximo!”"], 5, 0.9, 0.035, "Playfair Display", "#E8B54A")), ades: [A("estrela", 0.3, 0.12, 0.06, { cor: "#E8B54A" }), A("estrela", 0.5, 0.12, 0.06, { cor: "#E8B54A" }), A("estrela", 0.7, 0.12, 0.06, { cor: "#E8B54A" }), A("estrela", 0.9, 0.12, 0.06, { cor: "#E8B54A" })], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("trend-chique", "Coisas que eu acho chique", "carTexto", "polaroid", { t: "cor", c1: "#14110f", c2: "#000" }, { amostra: "cafe", car: { num: false, deslize: true, linha: false }, textos: [T("coisas que\neu acho\nchique", 0.24, 0.075, "Playfair Display", "#ffffff", { x: 0.09, al: "left" })].concat(SL(["", "acordar sem pressa", "café passado na hora", "dizer não sem culpa", "ler antes de dormir"], 5, 0.7, 0.05, "Playfair Display", "#ffffff").map(function (t) { if (Math.round(t.x * 5 - 0.5) % 2 === 0) t.y = 0.22; return t; })), ades: [A("estrela", 0.92, 0.08, 0.07, { cor: "#ffffff", mov: "pulsar" })], anim: { entrada: "deslizar", mov: "respirar", texto: "digitar" } }),
+    MC("mensagem-dia", "Mensagem do dia em partes", "carTexto", "galeria", { t: "papel", c1: "#efe7da", c2: "#dccfba" }, { amostra: "culto", cor: "#ffffff", car: { num: true, deslize: true, linha: true }, textos: SL(["mesmo nas\ntempestades", "existe um\npropósito", "respire\nfundo", "siga em\nfrente", "você não\nestá só"], 5, 0.3, 0.07, "Playfair Display", "#2a2016").map(function (t, k) { if (k % 2) t.y = 0.72; return t; }), anim: PARADO }),
+    MC4("sobre-mim", "Sobre mim (criador de conteúdo)", "carDump", "scrap", { t: "cor", c1: "#f2f0ec", c2: "#ddd9d2" }, { amostra: "equipe", filtro: "pb", gap: 0.6, margem: 0, textos: [T("sobre mim", 0.12, 0.1, "Permanent Marker", "#ffffff", { x: 0.125, fundo: "sombra" })], ades: [B("fala", 0.35, 0.86, 0.17, "amo café e câmera"), B("fala", 0.62, 0.14, 0.17, "mineira de coração"), B("bilhete", 0.88, 0.82, 0.17, "bora trabalhar juntos?"), A("😄", 0.14, 0.86, 0.1, { borda: true })], anim: { entrada: "virar", mov: "kenburns" } }),
+    MC("escola-volta", "Volta às aulas", "carRecap", "limpo", { t: "degrade", c1: "#ffd23f", c2: "#ffb400" }, { amostra: "escola", cantos: 3, gap: 0, margem: 0, car: { num: false, deslize: true, linha: false }, textos: [T("VOLTA\nÀS AULAS", 0.23, 0.11, "Fredoka", "#3b1d6e", { x: 0.1 })].concat(SL(["", "01 · novos amigos", "02 · novas ideias", "03 · muita leitura", "04 · bom ano!"], 5, 0.15, 0.04, "Fredoka", "#3b1d6e")), ades: [A("✏️", 0.18, 0.08, 0.09, { borda: true, mov: "balancar" }), A("📚", 0.96, 0.94, 0.09, { borda: true })], anim: { entrada: "cair", mov: "respirar" } }),
+    MC("dia-pais", "Dia dos pais", "carCruza", "limpo", { t: "degrade", c1: "#16324f", c2: "#0d1f33" }, { amostra: "familia", cantos: 2, gap: 0, margem: 0, car: { num: false, deslize: true, linha: true }, textos: [T("feliz dia,\npai!", 0.8, 0.08, "Pacifico", "#ffffff", { x: 0.1 }), T("meu herói de sempre", 0.8, 0.05, "Caveat", "#ffd23f", { x: 0.9 })], ades: [A("💙", 0.3, 0.9, 0.09, { borda: true, mov: "pulsar" }), A("⭐", 0.7, 0.08, 0.08, { borda: true })], anim: { entrada: "montar", mov: "kenburns" } }),
+    MC("dia-maes", "Dia das mães", "carPolaroid", "polaroid", { t: "degrade", c1: "#fde2e4", c2: "#fad0d6" }, { amostra: "familia", giro: 3, textos: [T("para a melhor mãe", 0.95, 0.05, "Dancing Script", "#b84a62", { x: 0.1 }), T("te amo!", 0.95, 0.06, "Great Vibes", "#b84a62", { x: 0.9 })], ades: [A("🌷", 0.5, 0.06, 0.09, { borda: true }), A("💗", 0.7, 0.93, 0.08, { borda: true, mov: "pulsar" })], over: ["petalas"], anim: { entrada: "cair", mov: "respirar" } }),
+    MC4("imovel-tour", "Imobiliária: tour do imóvel", "carFundo", "galeria", { t: "cor", c1: "#e9eef2", c2: "#d6dee5" }, { amostra: "imovel", cor: "#ffffff", gap: 0, margem: 0, textos: [T("TOUR DO IMÓVEL", 0.08, 0.06, "Montserrat", "#ffffff", { x: 0.125, fundo: "etiqueta", fcor: "#0b1222" })], ades: [B("rasgo", 0.375, 0.9, 0.13, "sala"), B("rasgo", 0.625, 0.1, 0.13, "cozinha"), B("rasgo", 0.875, 0.9, 0.13, "suíte"), B("fala", 0.15, 0.88, 0.16, "agende sua visita")], anim: { entrada: "zoom", mov: "kenburns" } }),
+    MC4("pet-dump", "Photo dump do pet", "carDump2", "polaroid", { t: "bolinhas", c1: "#fff8e8", c2: "#ffe0a6" }, { amostra: "pet", gap: 0.6, margem: 0, ades: [A("🐶", 0.25, 0.5, 0.11, { borda: true, mov: "balancar" }), A("🦴", 0.75, 0.5, 0.1, { borda: true }), B("fala", 0.5, 0.86, 0.16, "dia de passeio!"), A("🐾", 0.92, 0.1, 0.08, { borda: true })], anim: { entrada: "montar", mov: "respirar" } }),
+    MC4("comida-dump", "Photo dump de comida", "carDump", "polaroid", { t: "cor", c1: "#f6efe6", c2: "#e9dccb" }, { amostra: "comida", gap: 0.5, margem: 0, ades: [B("fala", 0.27, 0.86, 0.16, "que delícia"), B("bilhete", 0.62, 0.16, 0.16, "receita da vó"), A("🍕", 0.12, 0.12, 0.1, { borda: true }), A("🍰", 0.88, 0.88, 0.1, { borda: true })], anim: PARADO }),
+    MC("mes-passou", "O mês que passou", "carRecap", "polaroid", { t: "cor", c1: "#fff4d6", c2: "#ffe7a8" }, { amostra: "viagem", gap: 0, margem: 0, car: { num: false, deslize: true, linha: false }, textos: [T("O MÊS\nQUE\nPASSOU", 0.2, 0.09, "Anton", "#1a1a1a", { x: 0.1 })].concat(SL(["", "24", "06", "127", "1"], 5, 0.15, 0.12, "Anton", "#1a1a1a")).concat(SL(["", "eventos", "viagens", "fotos favoritas", "meta batida"], 5, 0.25, 0.03, "Montserrat", "#6d665c")), anim: { entrada: "montar", mov: "kenburns" } }),
+    MC("formatura-turma", "Formatura: a turma", "carEquipe", "galeria", { t: "degrade", c1: "#0f1d3a", c2: "#1f3c7a" }, { amostra: "formatura", cor: "#f2d27a", textos: [T("TURMA 2026", 0.09, 0.07, "Cinzel", "#f2d27a", { x: 0.1 })].concat(SL(["", "a jornada", "os amigos", "a festa", "o futuro"], 5, 0.9, 0.04, "Cinzel", "#f2d27a")), ades: [A("capelo", 0.9, 0.1, 0.12)], over: ["glitter"], anim: { entrada: "voar", mov: "kenburns" } }),
+    MC("car-casamento", "Casamento em sequência", "carMosaico", "limpo", { t: "marmore", c1: "#f5f3f0", c2: "#cfc6bb" }, { amostra: "casamento", gap: 1.2, margem: 3, base: 12, textos: [T("Ana & Pedro", 0.94, 0.065, "Great Vibes", "#3a3129", { x: 0.1 }), T("para sempre", 0.94, 0.04, "Great Vibes", "#8a6d3b", { x: 0.9 })], over: ["petalas"], anim: { entrada: "montar", mov: "parado" } })
   ];
   var MOD = {}; MODELOS.forEach(function (m) { MOD[m.id] = m; });
 
   /* ================= FOTOS DE EXEMPLO (desenhadas aqui — nada baixado) ================= */
   var AMOSTRAS = null;
+  /* FOTOS DE EXEMPLO REAIS (28/11, dono: "mostrar com imagens nossas de como fica de verdade, não só ilustração"): criadas pela IA da plataforma na
+     conta ADM (pessoas inventadas), em trends/amostras/colagem/<nicho>-<n>-v1.webp — só LEITURA, nada sai do aparelho. Enquanto carrega (ou sem
+     internet) a colagem usa os desenhos de exemplo. Nicho do modelo = m.amostra ou o assunto (cat). */
+  var AM_URL = "https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/amostras/colagem/";
+  var POOLS = { evento: 6, bastidores: 4, viagem: 6, amigos: 5, casamento: 5, culto: 4, show: 4, academia: 5, cafe: 5, loja: 5, horti: 5, salao: 5, equipe: 5, pet: 4, comida: 4, escola: 4, familia: 5, imovel: 4, formatura: 3 };
+  var PANO = { viagem: 1, casamento: 1, imovel: 1 };
+  var CAT_POOL = { familia: "familia", viagem: "viagem", aniversario: "amigos", bebe: "familia", casamento: "casamento", formatura: "formatura", datas: "familia", evento: "evento", mood: "viagem", insta: "amigos", antes: "salao", pet: "pet", comida: "comida", esporte: "academia", moda: "salao", carrossel: "viagem" };
+  var REAIS = {}, REAIS_T = 0;
+  function poolDe(p) { var m = MOD[p.modelo]; return m ? (m.amostra || CAT_POOL[m.cat] || "") : ""; }
+  function real(nome) {
+    var r = REAIS[nome]; if (r) return r.ok ? r.cv : null;
+    r = REAIS[nome] = { ok: false }; var im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+    im.onload = function () { try { r.cv = reduzir(im, 1100); r.ok = true; } catch (e) { r.ok = false; } clearTimeout(REAIS_T); REAIS_T = setTimeout(function () { MINIS = {}; if ($("fcMods")) desenharModelos(); ver(); }, 350); };
+    im.onerror = function () { r.falhou = true; }; im.src = AM_URL + nome + "-v1.webp"; return null;
+  }
+  function amostraReal(p, i, ce) { var pool = poolDe(p), n = POOLS[pool]; if (!n) return null; if (ce && ce.base && ce.w > 0.6 && PANO[pool]) { var pc = real(pool + "-pano-1"); if (pc) return pc; } return real(pool + "-" + (i % n + 1)); }
   function cena(i, W, H) {
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
     function ceu(a, b) { var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, a); g.addColorStop(1, b); x.fillStyle = g; x.fillRect(0, 0, W, H); }
@@ -202,7 +295,7 @@
   function aplicarEm(p, m) {
     p.modelo = m.id; p.layout = m.layout; p.estilo = m.estilo; p.fundo = JSON.parse(JSON.stringify(m.fundo)); p.gap = m.gap; p.margem = m.margem; p.cantos = m.cantos; p.forma = m.forma; p.giro = m.giro; p.cor = m.cor; p.sombra = m.sombra;
     p.topo = m.topo; p.base = m.base; p.textos = JSON.parse(JSON.stringify(m.textos)).map(function (t) { t.id = uid("t"); return t; }); p.ades = JSON.parse(JSON.stringify(m.ades)).map(function (a) { a.id = uid("a"); return a; });
-    p.over = (m.over || []).slice(); p.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, m.anim);
+    p.over = (m.over || []).slice(); p.filtro = m.filtro || ""; p.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, m.anim);
     if (m.fmt && p.formato !== "livre") p.formato = m.fmt; if (m.slides) p.slides = m.slides; p.car = Object.assign({ num: true, deslize: true, linha: false }, m.car || {}); ajustarTam(p);
     return p;
   }
@@ -332,6 +425,7 @@
     if (!F && layDe(p).repete) { var ids = (p.ordem || []).filter(function (q) { return FOTOS[q]; }); if (!ids.length) ids = (p.fotos || []).filter(function (q) { return FOTOS[q]; }); if (ids.length) { fid = ids[i % ids.length]; F = FOTOS[fid]; } }
     if (F) return F.vid && F.vid.readyState >= 2 ? { fid: fid, cv: F.vid, vazia: false, video: true } : { fid: fid, cv: F.cv, vazia: false, video: !!F.video };
     if (opt.semAmostra) return null;
+    var rr0 = amostraReal(p, i, (layDe(p).cels || [])[i]); if (rr0) return { fid: "re" + poolDe(p) + i, cv: rr0, vazia: true };
     var am = amostras(); return { fid: "am" + (i % am.length), cv: am[i % am.length].cv, vazia: true };
   }
   /* desenha a foto "cobrindo" o retângulo, com ponto de foco, zoom, giro de 90° e espelho */
@@ -404,11 +498,12 @@
     /* varal: o barbante passa por trás dos cartões */
     if (lay.varal) lay.varal.forEach(function (vy) { var yy = by + vy * bh + m * 0.005; x.save(); x.strokeStyle = "rgba(70,52,38,.85)"; x.lineWidth = Math.max(1.2, m * 0.0035); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = m * 0.006; x.shadowOffsetY = m * 0.004; x.beginPath(); x.moveTo(0, yy - m * 0.01); x.quadraticCurveTo(W / 2, yy + m * 0.05, W, yy - m * 0.01); x.stroke(); x.restore(); });
     for (var i = 0; i < cels.length; i++) {
-      var ce = cels[i], gp = lay.solto ? 0 : g, X = bx + ce.x * bw + gp / 2, Y = by + ce.y * bh + gp / 2, CW = ce.w * bw - gp, CH = ce.h * bh - gp;
-      var asp = lay.solto ? cartaoAspecto(est) : 0;
+      /* "photo dump": a grade tem lugares de BASE (mosaico colado, sempre limpo) e CARTÕES por cima (no estilo do modelo, cruzando a emenda) */
+      var ce = cels[i], solto = lay.solto || ce.carta, estC = ce.base ? "limpo" : est, gp = solto ? 0 : g, X = bx + ce.x * bw + gp / 2, Y = by + ce.y * bh + gp / 2, CW = ce.w * bw - gp, CH = ce.h * bh - gp;
+      var asp = solto ? cartaoAspecto(estC) : 0;
       if (asp) { var nw = Math.min(CW, CH * asp), nh = nw / asp; X += (CW - nw) / 2; Y += (CH - nh) / 2; CW = nw; CH = nh; }
-      if (est === "galeria" && !lay.solto && !ce.poly) { var enc = Math.min(CW, CH) * 0.04; X += enc; Y += enc; CW -= 2 * enc; CH -= 2 * enc; }
-      var rot = ((ce.r || 0) + (p.giro ? (h(i * 13 + (p.semente || 1)) - 0.5) * 2 * p.giro : 0)) * Math.PI / 180;
+      if (estC === "galeria" && !solto && !ce.poly) { var enc = Math.min(CW, CH) * 0.04; X += enc; Y += enc; CW -= 2 * enc; CH -= 2 * enc; }
+      var rot = ((ce.r || 0) + (p.giro && !ce.base ? (h(i * 13 + (p.semente || 1)) - 0.5) * 2 * p.giro : 0)) * Math.PI / 180;
       /* entrada (animação) */
       var pr = 1, tr = { dx: 0, dy: 0, s: 1, r: 0, a: 1, sx: 1, clip: 1, flash: 0 };
       if (anima && p.anim.entrada !== "nenhuma") {
@@ -439,7 +534,7 @@
       x.globalAlpha = tr.a;
       x.translate(X + CW / 2 + tr.dx, Y + CH / 2 + tr.dy); x.rotate(rot + tr.r); x.scale(tr.s * tr.sx, tr.s); x.translate(-CW / 2, -CH / 2);
       if (tr.clip < 1) { x.beginPath(); x.rect(0, 0, CW * tr.clip, CH); x.clip(); }
-      var ph = desenharCel(x, p, est, ce, foto, cel, CW, CH, m, cant, formaPadrao, i, kz, kdx, kdy, X, Y, cs);
+      var ph = desenharCel(x, p, estC, ce, foto, cel, CW, CH, m, cant, formaPadrao, i, kz, kdx, kdy, X, Y, cs);
       if (tr.flash > 0) { x.fillStyle = "rgba(255,255,255," + tr.flash + ")"; x.fillRect(-CW * 0.05, -CH * 0.05, CW * 1.1, CH * 1.1); }
       /* contorno de escolha (só na prévia) */
       if (opt.previa && i === CSEL) { x.globalAlpha = 1; x.setLineDash([m * 0.012, m * 0.008]); x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(2, m * 0.005); x.strokeRect(ph.x, ph.y, ph.w, ph.h); x.setLineDash([]); }
@@ -534,8 +629,26 @@
     foto0(0, 0, CW, CH, function () { caminhoForma(x, forma, 0, 0, CW, CH, cant); });
     return ph;
   }
-  function figura(x, id, s, cor) {
+  function quebrar(x, t, larg) { var o = [], l = ""; String(t || "").split(/\s+/).forEach(function (w) { var q = l ? l + " " + w : w; if (x.measureText(q).width > larg && l) { o.push(l); l = w; } else l = q; }); if (l) o.push(l); return o.slice(0, 4); }
+  function figura(x, id, s, cor, txt) {
     x.save();
+    if (id === "fala") {   /* balão de conversa branco com texto curto */
+      x.font = "600 " + Math.round(s * 0.2) + "px Inter, sans-serif"; var ls = quebrar(x, txt || "que dia!", s * 1.3), lw = Math.max.apply(0, ls.map(function (q) { return x.measureText(q).width; })) + s * 0.34, lh = ls.length * s * 0.25 + s * 0.24;
+      x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = s * 0.12; x.shadowOffsetY = s * 0.04; x.fillStyle = cor || "#ffffff"; rr(x, -lw / 2, -lh / 2, lw, lh, s * 0.16); x.fill();
+      x.beginPath(); x.moveTo(-lw * 0.22, lh / 2 - 2); x.lineTo(-lw * 0.34, lh / 2 + s * 0.16); x.lineTo(-lw * 0.06, lh / 2 - 2); x.fill(); x.shadowColor = "transparent";
+      x.fillStyle = "#1d1d1f"; x.textAlign = "center"; x.textBaseline = "middle"; ls.forEach(function (q, k) { x.fillText(q, 0, -lh / 2 + s * 0.12 + s * 0.125 + k * s * 0.25); }); x.restore(); return;
+    }
+    if (id === "bilhete") {   /* bilhete de caderno: pauta azul, margem vermelha, letra à mão */
+      var nw = s * 1.5, nh = s * 1.05; x.rotate(-0.04); x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = s * 0.12; x.shadowOffsetY = s * 0.05; x.fillStyle = cor || "#fffdf6"; x.fillRect(-nw / 2, -nh / 2, nw, nh); x.shadowColor = "transparent";
+      x.strokeStyle = "rgba(80,120,200,.35)"; x.lineWidth = Math.max(1, s * 0.012); for (var y = -nh / 2 + nh * 0.24; y < nh / 2; y += nh * 0.15) { x.beginPath(); x.moveTo(-nw / 2, y); x.lineTo(nw / 2, y); x.stroke(); }
+      x.strokeStyle = "rgba(220,60,60,.55)"; x.beginPath(); x.moveTo(-nw / 2 + nw * 0.12, -nh / 2); x.lineTo(-nw / 2 + nw * 0.12, nh / 2); x.stroke();
+      fita(x, 0, -nh / 2, s * 0.6, s * 0.18, 0.06); x.fillStyle = "#24324a"; x.font = "700 " + Math.round(s * 0.2) + "px Caveat, 'Dancing Script', cursive"; x.textAlign = "left"; x.textBaseline = "alphabetic";
+      quebrar(x, txt || "melhor dia do ano", nw * 0.78).forEach(function (q, k) { x.fillText(q, -nw / 2 + nw * 0.16, -nh / 2 + nh * 0.36 + k * nh * 0.15); }); x.restore(); return;
+    }
+    if (id === "rasgo") {   /* tira de papel rasgado (fica por cima das emendas) */
+      var tw = s * 2.2, th = s * 0.42; x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.08; x.shadowOffsetY = s * 0.03; x.fillStyle = cor || "#f3ead9"; bordaRasgada(x, -tw / 2, -th / 2, tw, th, 7); x.fill(); x.shadowColor = "transparent";
+      if (txt) { x.fillStyle = "#3a2a1a"; x.font = "400 " + Math.round(s * 0.24) + "px 'Playfair Display', serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(txt, 0, s * 0.01); } x.restore(); return;
+    }
     if (id === "fita") fita(x, 0, 0, s * 1.6, s * 0.42, -0.2, cor);
     else if (id === "alfinete") { x.shadowColor = "rgba(0,0,0,.4)"; x.shadowBlur = s * 0.15; x.shadowOffsetY = s * 0.1; var g = x.createRadialGradient(-s * 0.12, -s * 0.12, s * 0.05, 0, 0, s * 0.4); g.addColorStop(0, "#ff9a9a"); g.addColorStop(1, cor || "#c0141d"); x.fillStyle = g; x.beginPath(); x.arc(0, 0, s * 0.36, 0, TAU); x.fill(); }
     else if (id === "clipe") { x.strokeStyle = "#a9b0b8"; x.lineWidth = s * 0.07; x.shadowColor = "rgba(0,0,0,.3)"; x.shadowBlur = s * 0.08; x.beginPath(); x.moveTo(-s * 0.12, s * 0.5); x.lineTo(-s * 0.12, -s * 0.35); x.arc(0, -s * 0.35, s * 0.12, Math.PI, 0); x.lineTo(s * 0.12, s * 0.4); x.arc(0, s * 0.4, s * 0.08, 0, Math.PI); x.lineTo(-s * 0.04, -s * 0.2); x.stroke(); }
@@ -543,15 +656,30 @@
     else if (id === "estrela") { x.fillStyle = cor || "#ffc83d"; caminhoForma(x, "estrela", -s / 2, -s / 2, s, s, 0); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.1; x.fill(); }
     else if (id === "seta") { x.strokeStyle = cor || "#e63973"; x.lineWidth = s * 0.07; x.lineCap = "round"; x.beginPath(); x.moveTo(-s * 0.5, s * 0.25); x.bezierCurveTo(-s * 0.2, -s * 0.35, s * 0.2, -s * 0.3, s * 0.45, -s * 0.05); x.stroke(); x.beginPath(); x.moveTo(s * 0.25, -s * 0.2); x.lineTo(s * 0.47, -s * 0.04); x.lineTo(s * 0.26, s * 0.12); x.stroke(); }
     else if (id === "circulo") { x.strokeStyle = cor || "#e63973"; x.lineWidth = s * 0.06; x.lineCap = "round"; x.beginPath(); x.ellipse(0, 0, s * 0.5, s * 0.36, -0.1, 0.2, TAU + 0.5); x.stroke(); }
-    else if (id === "etiqueta") { x.rotate(-0.08); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.08; x.shadowOffsetY = s * 0.04; x.fillStyle = cor || "#fff6c9"; rr(x, -s * 0.6, -s * 0.22, s * 1.2, s * 0.44, s * 0.05); x.fill(); x.shadowColor = "transparent"; x.fillStyle = "#3a2a1a"; x.font = "700 " + Math.round(s * 0.2) + "px Caveat, cursive"; x.textAlign = "center"; x.textBaseline = "middle"; var d = new Date(); x.fillText(String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear(), 0, 0); }
+    else if (id === "etiqueta") { x.rotate(-0.08); x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.08; x.shadowOffsetY = s * 0.04; x.fillStyle = cor || "#fff6c9"; rr(x, -s * 0.6, -s * 0.22, s * 1.2, s * 0.44, s * 0.05); x.fill(); x.shadowColor = "transparent"; x.fillStyle = "#3a2a1a"; x.font = "700 " + Math.round(s * 0.2) + "px Caveat, cursive"; x.textAlign = "center"; x.textBaseline = "middle"; var d = new Date(); x.fillText(txt || (String(d.getDate()).padStart(2, "0") + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + d.getFullYear()), 0, 0); }
     x.restore();
+  }
+  /* emoji como ADESIVO com borda branca (silhueta do emoji pintada de branco, carimbada em volta) — cacheado */
+  var CACHE_EMO = {};
+  function desenharEmoBorda(x, e, s) {
+    var tam = Math.max(16, Math.min(512, Math.round(s))), ch = e + "|" + tam, c = CACHE_EMO[ch];
+    if (!c) {
+      var pad = Math.round(tam * 0.16), lado = tam + pad * 2, e1 = document.createElement("canvas"); e1.width = e1.height = lado; var q = e1.getContext("2d");
+      q.font = tam + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; q.textAlign = "center"; q.textBaseline = "middle"; q.fillText(e, lado / 2, lado / 2);
+      var sil = document.createElement("canvas"); sil.width = sil.height = lado; var qs = sil.getContext("2d"); qs.drawImage(e1, 0, 0); qs.globalCompositeOperation = "source-in"; qs.fillStyle = "#fff"; qs.fillRect(0, 0, lado, lado);
+      c = document.createElement("canvas"); c.width = c.height = lado; var qc = c.getContext("2d"), b = tam * 0.07;
+      for (var k = 0; k < 16; k++) { var a = k / 16 * TAU; qc.drawImage(sil, Math.cos(a) * b, Math.sin(a) * b); }
+      qc.drawImage(e1, 0, 0); var ks = Object.keys(CACHE_EMO); if (ks.length > 60) delete CACHE_EMO[ks[0]]; CACHE_EMO[ch] = c;
+    }
+    x.shadowColor = "rgba(0,0,0,.28)"; x.shadowBlur = s * 0.1; x.shadowOffsetY = s * 0.04; x.drawImage(c, -c.width / 2 * s / tam, -c.height / 2 * s / tam, c.width * s / tam, c.height * s / tam);
   }
   function desenharAdesivo(x, a, W, H, t, esc0, anima, marcado) {
     var m = Math.min(W, H), s = (a.s || 0.08) * m, ex = a.ex || 1, ey = a.ey || 1;
     x.save(); x.translate(a.x * W, a.y * H); x.rotate((a.r || 0) * Math.PI / 180); x.scale(esc0 * ex, esc0 * ey);
     if (anima && a.mov) { if (a.mov === "flutuar") x.translate(0, Math.sin(t * 1.8 + a.x * 9) * s * 0.08); else if (a.mov === "pulsar") { var pz = 1 + Math.pow(Math.max(0, Math.sin(t * 4)), 6) * 0.14; x.scale(pz, pz); } else if (a.mov === "balancar") x.rotate(Math.sin(t * 2.2) * 0.18); else if (a.mov === "girar") x.rotate(t * 1.4); }
     if (a.k === "ico" && window.BWConviteAnim && BWConviteAnim.ITENS[a.e]) { var k = s / 100; x.scale(k, k); try { BWConviteAnim.ITENS[a.e].f(x, anima ? t : 0.6); } catch (e) { } }
-    else if (a.k === "fig") figura(x, a.e, s, a.cor);
+    else if (a.k === "fig") figura(x, a.e, s, a.cor, a.txt);
+    else if (a.borda) desenharEmoBorda(x, a.e, s);
     else { x.font = Math.round(s) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.08; x.shadowOffsetY = s * 0.04; x.fillText(a.e, 0, 0); }
     x.restore();
     var w = s * ex * 1.1, hh = s * ey * 1.1;
@@ -649,7 +777,7 @@
   function depoisDeTrocar() { CSEL = -1; ISEL = null; desenharTudo(); clearTimeout(SALVAR_T); SALVAR_T = setTimeout(salvarJa, 400); }
 
   /* ================= PAINÉIS ================= */
-  var CAT = "todos", MINIS = {};
+  var CAT = "todos", TIPO = "todos", MINIS = {};
   function assinatura() { return (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, 9).join(","); }
   function projetoDoModelo(m) { var pc = aplicarEm({ ordem: (P.ordem || []).slice(), fotos: P.fotos, cel: {}, filtro: "", semente: 1, formato: m.fmt || "post" }, m); pc.ordem = (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, layDe(pc).cels.length); return pc; }
   function miniDe(m) {
@@ -659,7 +787,8 @@
   }
   function desenharModelos() {
     $("fcCats").innerHTML = CATS.map(function (c) { return '<button type="button" data-cat="' + c[0] + '" class="' + (c[0] === CAT ? "on" : "") + '">' + esc(c[1]) + "</button>"; }).join("");
-    var l = MODELOS.filter(function (m) { return CAT === "todos" || m.cat === CAT; });
+    $("fcCats").innerHTML += '<span class="fc-tipos">' + [["todos", "TODOS"], ["anim", "▶ ANIMADOS"], ["parado", "▢ ESTÁTICOS"]].map(function (q) { return '<button type="button" data-tipo="' + q[0] + '" class="' + (q[0] === TIPO ? "on" : "") + '">' + q[1] + "</button>"; }).join("") + "</span>";
+    var l = MODELOS.filter(function (m) { var anim = m.anim && m.anim.entrada !== "nenhuma"; return (CAT === "todos" || m.cat === CAT) && (TIPO === "todos" || (TIPO === "anim") === anim); });
     $("fcQtd").textContent = "(" + l.length + ")";
     $("fcMods").innerHTML = l.map(function (m) { return '<button type="button" class="fc-md' + (m.id === P.modelo ? " on" : "") + '" data-mod="' + m.id + '" title="' + esc(m.nome) + '"><img alt="" loading="lazy" data-mini="' + m.id + '"><span>' + esc(m.nome) + "</span>" + (m.anim && m.anim.entrada !== "nenhuma" ? "<i>▶</i>" : "") + "</button>"; }).join("");
     /* miniaturas aos poucos (não trava a tela) */
@@ -731,6 +860,8 @@
     var sel = ISEL && ISEL.k === "a" ? (P.ades || [])[ISEL.i] : null;
     $("fcAdes").innerHTML = (sel ? '<p class="fc-sub">ESCOLHIDO</p>' + faixa("Tamanho", "a.s", 0.03, 0.4, 0.005, sel.s, "") + faixa("Girar", "a.r", -180, 180, 1, sel.r || 0, "°") +
         '<p class="fc-sub">Movimento</p>' + chips(MOVADES, sel.mov || "", "data-amov") + (sel.k === "fig" ? '<label class="um">Cor<input type="color" data-ap="cor" value="' + esc(sel.cor || "#e63973") + '"></label>' : "") +
+        (sel.k === "fig" && /^(fala|bilhete|rasgo|etiqueta)$/.test(sel.e) ? '<label class="um">Texto<input type="text" class="fc-in" data-ap="txt" maxlength="60" value="' + esc(sel.txt || "") + '"></label>' : "") +
+        (sel.k === "emo" ? '<div class="fc-linha"><button type="button" class="fc-bt mini' + (sel.borda ? " on" : "") + '" data-aacao="borda">' + (sel.borda ? "✓ " : "") + "ADESIVO COM BORDA</button></div>" : "") +
         '<div class="fc-linha"><button type="button" class="fc-bt mini" data-aacao="dup">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-aacao="frente">⬆ FRENTE</button><button type="button" class="fc-bt mini perigo" data-aacao="apagar">✕ APAGAR</button></div>' : "") +
       '<p class="fc-sub">Ícones animados</p><div class="fc-icos">' + icos.map(function (k) { return '<button type="button" data-novoade="' + k + '" title="' + esc(A.ITENS[k].nome) + '"><img alt="" loading="lazy" data-icomini="' + k + '"></button>'; }).join("") + "</div>" +
       '<p class="fc-sub">Figuras</p><div class="fc-icos">' + FIGURAS.map(function (f) { return '<button type="button" data-novoade="' + f[0] + '" title="' + esc(f[1]) + '"><img alt="" data-figmini="' + f[0] + '"></button>'; }).join("") + "</div>" +
@@ -795,6 +926,7 @@
     else if (q === "frente") { lista.splice(ISEL.i, 1); lista.push(it); ISEL = { k: ISEL.k, i: lista.length - 1 }; }
     else if (q === "tras") { lista.splice(ISEL.i, 1); lista.unshift(it); ISEL = { k: ISEL.k, i: 0 }; }
     else if (q === "centro") { it.x = 0.5; it.y = 0.5; }
+    else if (q === "borda") { it.borda = !it.borda; }
     desenharTextos(); desenharAdesivos(); mudou();
   }
   function acaoCel(q) {
@@ -1028,6 +1160,7 @@
       var b = ev.target.closest("button"); if (!b) return;
       var v;
       if ((v = b.getAttribute("data-cat"))) { CAT = v; desenharModelos(); return; }
+      if ((v = b.getAttribute("data-tipo"))) { TIPO = v; desenharModelos(); return; }
       if ((v = b.getAttribute("data-mod"))) { escolherModelo(v); return; }
       if ((v = b.getAttribute("data-lay"))) { trocarLayout(v); return; }
       if ((v = b.getAttribute("data-trilha"))) { usarTrilha(v); return; }
