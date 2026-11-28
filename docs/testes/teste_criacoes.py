@@ -20,6 +20,7 @@ def rota(r):
     if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
     if "supabase-js" in u: return r.fulfill(body=STUB, content_type="application/javascript")
     if "fonts.g" in u: return r.fulfill(body="", content_type="text/css")
+    if "/trends/amostras/" in u: return r.abort()   # fotos de amostra das prévias vivas (só leitura, regra 224)
     FORA.append(u); return r.abort()
 falhas = []
 def ok(c, m):
@@ -47,7 +48,7 @@ with sync_playwright() as p:
         # ---- 1) o centro: a caixa CRIAR com os atalhos VISÍVEIS ----
         pg.goto(BASE + "video.html?layout=classico"); pg.wait_for_function("window.__veProntoOk === true", timeout=20000)
         atalhos = pg.locator("#veCriarLista a")
-        ok(atalhos.count() == 8, f"8 ferramentas na caixa CRIAR (com o Álbum 3D) (achei {atalhos.count()})")
+        ok(atalhos.count() == 9, f"9 ferramentas na caixa CRIAR (com o Álbum 3D e a Foto colagem) (achei {atalhos.count()})")
         # 21/11: a caixa fica GUARDADA (não ocupa lugar) — no PC abre pelo botão ✦ CRIAR da mídia; no celular pela seta do título
         ok(not atalhos.first.is_visible(), "a caixa CRIAR começa guardada (não ocupa lugar)")
         if pg.locator("#veCriarBt").is_visible(): pg.click("#veCriarBt")

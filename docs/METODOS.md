@@ -883,3 +883,12 @@ Nada é enviado pelo site. Teste: set_input_files no input do modal e conferir o
   deslocamento do centro em px de TELA ÷ tamanho de referência em px de tela guardado no `comecar` — nunca px do canvas (ele muda com a prévia rápida).
 - Teste: `docs/testes/teste_livre.py` (arrastar pela barra, pela área livre, a partir de botão = não move, ◢, lugar guardado e reaplicado; alças com e
   sem Shift). Janela que é folha de baixo (3D) fica perto do fim da tela: no teste, arraste a barra para CIMA.
+
+
+## Foto colagem (28/11/2026)
+- Ferramenta de modelos = dados: `M(id, nome, cat, layout, estilo, fundo, {textos, ades, over, anim})` e grades `L(id, nome, cels)` em frações
+  (R(x,y,w,h,giro) e Pg([[x,y]…]) para diagonais). Um único `render(W, H, {t})` serve prévia, miniatura (`pc`), PNG, PDF, partes e vídeo.
+- Revisão visual obrigatória: folha de quadros com TODOS os modelos parados e no meio da animação (script em /tmp a partir de `__colagem.render`).
+- Teste de pixel: centro de cada lugar via `geo().cels[i].cx/cy` numa renderização parada; troca por arraste com o mouse do Playwright;
+  MP4 com ffprobe + cor do 1º lugar no começo (vazio) e no fim (foto).
+- Undo com debounce: no teste, espere > 0,3 s entre um passo e o desfazer (senão desfaz o passo errado).

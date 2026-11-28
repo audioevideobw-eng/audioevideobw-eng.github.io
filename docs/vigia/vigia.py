@@ -363,7 +363,7 @@ if os.path.exists("3d.html"):
     _h3 = ler("3d.html")
     for _n3 in ("assets/bw3d-motor.js", "assets/bw3d.js", "assets/bw3d-plano.js", "assets/reels-celular.js", "assets/bw-ferramentas.js", "assets/modos.js"):
         if _n3 not in _h3: problemas.append("3d.html: falta " + _n3)
-for _p in ("video.html", "telas.html", "album3d.html", "motion.html", "fotos.html", "3d.html"):
+for _p in ("video.html", "telas.html", "album3d.html", "colagem.html", "motion.html", "fotos.html", "3d.html"):
     if os.path.exists(_p) and "assets/bw-ferramentas.js" not in ler(_p): problemas.append(_p + ": editor sem as ferramentas/atalhos comuns (assets/bw-ferramentas.js) e sem a TELA FIXA")
 if os.path.exists("assets/motion-motor.js") and re.search(r"fetch\(|XMLHttpRequest|supabase\.|BWSync|localStorage|indexedDB|\.upload\(", ler("assets/motion-motor.js")): problemas.append("assets/motion-motor.js: o motor de motion só desenha (sem rede, conta nem armazenamento)")
 if os.path.exists("assets/motion.js"):
@@ -535,7 +535,7 @@ if re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|\.from\(", _bc)
     problemas.append("assets/bw-criacoes.js: as criações ficam no aparelho (IndexedDB bw_criacoes) — nada de rede, upload nem conta")
 if re.search(r"(get|set)Item\(\s*[\"']bw_", _bc):
     problemas.append("assets/bw-criacoes.js: só preferências locais (ui_*) — não mexe nos dados da conta")
-_FERR_CRIA = {"motion.html": "motion", "telas.html": "telas", "album3d.html": "album", "3d.html": "d3", "fotos.html": "fotos", "criador.html": "criador", "reels.html": "reels", "video.html": "video"}
+_FERR_CRIA = {"motion.html": "motion", "telas.html": "telas", "album3d.html": "album", "colagem.html": "colagem", "3d.html": "d3", "fotos.html": "fotos", "criador.html": "criador", "reels.html": "reels", "video.html": "video"}
 for _pg in _FERR_CRIA:
     if "assets/bw-criacoes.js" not in todos.get(_pg, ""):
         problemas.append(f"{_pg}: sem assets/bw-criacoes.js (a criação não chega na linha do tempo)")
@@ -544,11 +544,18 @@ if 'id="veCriarLista"' not in todos.get("video.html", "") or "desenharFerramenta
     problemas.append("EDITOR DE VÍDEO: falta a caixa CRIAR PARA A LINHA DO TEMPO (veCriarLista) ou a entrada das criações")
 if "data-editar" not in _ve or "editarNaOrigem" not in _ve:
     problemas.append("EDITOR DE VÍDEO: toda criação precisa do ✎ que reabre a ferramenta de origem e troca no lugar")
-for _a, _id in (("assets/motion.js", "moExpBaixar"), ("assets/telas.js", "tlBaixar"), ("assets/album.js", "alBaixar"), ("assets/bw3d.js", "d3Baixar"), ("assets/criador.js", "btnPng"), ("assets/reels.js", "aquiBaixar")):
+for _a, _id in (("assets/motion.js", "moExpBaixar"), ("assets/telas.js", "tlBaixar"), ("assets/album.js", "alBaixar"), ("assets/colagem.js", "fcPng"), ("assets/colagem.js", "fcVidBaixar"), ("assets/bw3d.js", "d3Baixar"), ("assets/criador.js", "btnPng"), ("assets/reels.js", "aquiBaixar")):
     if "BWCriacoes.aoLado(\"" + _id + "\"" not in _arq(_a):
         problemas.append(f"{_a}: sem o botão ➜ MANDAR PARA A LINHA DO TEMPO ao lado de #{_id}")
 if 'data-k="linha"' not in _arq("assets/fotos.js"):
     problemas.append("assets/fotos.js: sem o ➜ LINHA DO TEMPO na aba SALVAR")
+
+# 7.8r FOTO COLAGEM (28/11/2026): fotos e música só no IndexedDB bw_colagem — nada de rede, upload nem conta
+_fc = _arq("assets/colagem.js")
+if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesDeSalvar|sendBeacon", _fc) or [u for u in re.findall(r"https://[^\"'\s)]+", _fc) if "pdf-lib@1.17.1" not in u]):
+    problemas.append("assets/colagem.js: a FOTO COLAGEM não envia nada (só a biblioteca de PDF da CDN, carregada no toque)")
+if _fc and not re.search(r'<label class="fc-bt[^"]*fc-imp"[^>]*>[^<]*<input type="file"', todos.get("colagem.html", "")):
+    problemas.append("colagem.html: o ＋ PÔR FOTOS precisa ser um <label> com o input de arquivo por cima (iPhone, regra 203)")
 
 # 7.10 SEGURANÇA DAS PÁGINAS (23/11/2026, análise de segurança pedida pelo dono — docs/automacoes/seguranca-paginas.py)
 #   a) toda página com a CSP (meta logo depois do charset); b) <script> de CDN com versão EXATA e selo integrity;

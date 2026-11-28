@@ -346,5 +346,11 @@
   "title": "Press kit para imprensa e clientes: modelos profissionais prontos, troca pelo seu conteúdo e baixa em PDF ou Word.",
   "ico": "<span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"/><path d=\"M3 9h18\"/><path d=\"M7 13h6M7 16h4\"/><rect x=\"15\" y=\"12\" width=\"3.5\" height=\"5\" rx=\".6\"/></svg></span>",
   "de": "index.html"
+ },
+ "colagem.html": {
+  "nome": "FOTO COLAGEM",
+  "title": "Montagens e colagens de fotos com modelos prontos — grades, mosaico, polaroids, scrapbook, filme, coração — e a colagem se montando com movimento, ícones e efeitos.",
+  "ico": "<span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"11\" rx=\"1.2\"/><rect x=\"15\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"10\" width=\"6\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"12\" y=\"16\" width=\"9\" height=\"5\" rx=\"1\"/></svg></span>",
+  "de": "index.html"
  }
 }

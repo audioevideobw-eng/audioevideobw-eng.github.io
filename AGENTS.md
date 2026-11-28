@@ -1184,6 +1184,15 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Teste: docs/testes/teste_livre.py (janelas em 5 ferramentas × 1280/390 + alças nas fotos e no vídeo). Rodar a bateria UM POR VEZ: em paralelo os
      testes trombam de porta e de tempo e dão falha falsa.
 
+**Aprendidos em 28/11 (FOTO COLAGEM)**
+254. FOTO COLAGEM (colagem.html + assets/colagem.js; dono: "formatos e sistemas de colagem como os do Canva, modelos prontos, visual realista, a
+     colagem se montando aos poucos"): ferramenta própria em canvas 2D — modelo novo = UMA linha M(...) (grade + estilo + fundo + textos + ícones +
+     overlays + entrada), grade nova = UMA linha L(...) em frações; nenhum modelo/arte/nome do Canva. Fotos e música só no IndexedDB bw_colagem (vigia
+     7.8r); ícones e efeitos do convite-anim.js. Animação = cada quadro só de t (render(W,H,{t})); sem t = colagem pronta. Ponte com o editor de
+     vídeo: PNG e MP4 pelo BWCriacoes.aoLado + atalho na caixa CRIAR (ordem em desenharFerramentas). Revisar a FOLHA DE QUADROS de todos os modelos
+     (achou 8 textos com os argumentos trocados — y e tamanho — que saíam gigantes). Prévia sticky no celular ocupa no máximo ~1/3 da tela: o
+     canvas tem touch-action:none e, maior que isso, o dedo no meio da tela não rolava a página (teste_rolagem). Teste: docs/testes/teste_colagem.py.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3067,6 +3076,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 28/11/2026 17:05 · Claude (dono: "PODE GERAR"): APP BW 1.9.61 a partir do pacote PUBLICADO 1.9.60 — motor do Motion copiado (alças X/Y; site e app iguais),
   cópia sem internet refeita com o site de hoje (423 arquivos: mexer livre, press kit editado pela prévia, orçamentos), tutorial 19 p. e novidades.
   teste-app 0 falhas; pacote e app-versao.json publicados. BW-Setup.exe 1.9.61 publicado 17:03.
+- 28/11/2026 17:50 · Claude (dono: "estude os formatos e sistemas de colagem de fotos (Canva) e crie uma ferramenta com nosso padrão de qualidade e
+  fluidez, modelos prontos e visual realista" + "FOTO COLAGEM, com motion: a colagem sendo montada aos poucos, efeitos, overlays, ícones" + "ferramenta
+  independente, na aba de edição de foto e vídeo" + "a ponte das criações para a linha do tempo"): nova FOTO COLAGEM (colagem.html + assets/colagem.js)
+  no bloco 🎬 Edição de foto e vídeo de Marketing e Ferramentas e no menu. 41 MODELOS PRONTOS em 15 assuntos, 33 grades e formas (1 a 16 fotos,
+  mosaicos, diagonais, X, bolhas, coração, soltas, panorama, varal, cabine), 9 estilos realistas (polaroid, galeria, scrapbook com fita, papel
+  rasgado, filme 35 mm, cabine, varal, neon), 13 fundos com textura, 7 formas, 10 filtros, ajustes por foto; arrastar uma foto até outra troca,
+  enquadrar e zoom no dedo; textos com 14 letras e 5 fundos; ícones animados, figuras e 40 emojis com alças; 11 ENTRADAS (montando aos poucos, caindo,
+  voando, virando, pilha, flash…), 4 movimentos, 30 overlays e música; PNG, JPG, PDF no papel, ✂ PARTIR PARA O FEED (3 posts / grade 3×3), MP4 no
+  aparelho e ➜ LINHA DO TEMPO (imagem e vídeo + atalho na caixa CRIAR do editor). Nada do Canva copiado. teste_colagem.py (novo, 0 falhas × 1280/390),
+  criacoes, rolagem, layout 0 falhas; vigia ✅ (7.8r). Manual 79 → 80 p. layout.js v85, bw-criacoes v5, video-editor v45, sw v267. PENTE FINO 254.
 ## Pendências (dono)
 - [x] (28/11 17:03) BW-Setup.exe 1.9.61 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [x] (28/11 15:10, dono: "Sim, pode rodar") SQL do balde privado presskit-fotos rodado (público = false · 4 regras pkfotos). Teste no ar logado: foto de TESTE
