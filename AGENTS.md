@@ -3103,7 +3103,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   cada foto. Dois dedos giram no celular (fotos, vídeo, colagem, motion, telas, criador, press kit). teste_girar.py (novo, pixel, 0 falhas × 1280/390);
   colagem, livre, fotos, video, telas, album, criador, presskit, presskit_mais, convites 0 falhas (motion: as 2 falhas antigas, iguais sem a mudança).
   Vigia 7.8s. Manual 80 p. (Mexer livre + Girar e virar). sw v268. PENTE FINO 255.
+- 28/11/2026 18:50 · Claude: APP BW 1.9.63 (motor de motion igual ao do site com fh/fv, cópia sem internet de hoje, tutorial, novidades); teste-app 0 falhas;
+  publicado e copiado para Vídeos\bw-reels-studio.
 ## Pendências (dono)
+- [ ] (28/11) BW-Setup.exe 1.9.63: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude.
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [ ] (28/11) Testar a FOTO COLAGEM
       no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).
