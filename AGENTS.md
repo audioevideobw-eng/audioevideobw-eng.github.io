@@ -3089,7 +3089,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 28/11/2026 17:50 · Claude: APP BW 1.9.62 a partir do pacote PUBLICADO 1.9.61 — cartão FOTO COLAGEM (destino colagem), página na cópia sem internet
   (425 arquivos), tutorial e novidades; teste-app 0 falhas; pacote e app-versao.json publicados; arquivos copiados para Vídeos\bw-reels-studio.
 ## Pendências (dono)
-- [ ] (28/11) BW-Setup.exe 1.9.62: dono dar dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta) e avisar o Claude. Testar a FOTO COLAGEM
+- [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
+- [ ] (28/11) Testar a FOTO COLAGEM
       no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).
 - [x] (28/11 17:03) BW-Setup.exe 1.9.61 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [x] (28/11 15:10, dono: "Sim, pode rodar") SQL do balde privado presskit-fotos rodado (público = false · 4 regras pkfotos). Teste no ar logado: foto de TESTE
