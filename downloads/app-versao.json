@@ -1,24 +1,24 @@
 {
- "versao": "1.9.61",
+ "versao": "1.9.62",
  "data": "28/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "780540b4a39fc514dc7205c1b21fa84c8cfca415d2135f4b0dcfeee63f0845d4",
- "bytes": 51720163,
+ "sha256": "8a54877c52311b650cc80596ae0c14ee560448534bc5ba849e2c2d44806c3c71",
+ "bytes": 51767033,
  "novidades": [
   {
-   "titulo": "Mexer livre em todas as ferramentas",
-   "texto": "Janelas que se arrastam e mudam de tamanho; alças no item escolhido: livre, Shift proporcional, Alt do centro.",
-   "abrir": "fotos"
+   "titulo": "FOTO COLAGEM",
+   "texto": "41 modelos prontos de colagem (grades, polaroids, scrapbook, filme, coração) com as suas fotos; arraste uma até outra para trocar.",
+   "abrir": "colagem"
   },
   {
-   "titulo": "Press kit editado pela prévia",
-   "texto": "Toque na foto da prévia para ajustar ao vivo, ＋ INSERIR texto/ícone/forma, ↗ EM OUTRA IA e fotos guardadas na conta.",
-   "abrir": "presskit"
+   "titulo": "A colagem se montando em vídeo",
+   "texto": "11 entradas animadas, ícones, overlays e música; PNG, PDF para imprimir, partes do feed ou MP4.",
+   "abrir": "colagem"
   },
   {
-   "titulo": "Orçamentos com setas e cadastro",
-   "texto": "Cada parte abre e fecha pela seta e ＋ CADASTRAR SERVIÇO cria um botão novo com as opções prontas.",
-   "abrir": "orcamentos"
+   "titulo": "Direto para a linha do tempo",
+   "texto": "Imagem e vídeo da colagem vão para o Editor de vídeo; a FOTO COLAGEM está na caixa CRIAR de lá.",
+   "abrir": "video"
   }
  ]
 }

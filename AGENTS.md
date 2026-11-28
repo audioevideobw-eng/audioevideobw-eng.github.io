@@ -3086,7 +3086,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   voando, virando, pilha, flash…), 4 movimentos, 30 overlays e música; PNG, JPG, PDF no papel, ✂ PARTIR PARA O FEED (3 posts / grade 3×3), MP4 no
   aparelho e ➜ LINHA DO TEMPO (imagem e vídeo + atalho na caixa CRIAR do editor). Nada do Canva copiado. teste_colagem.py (novo, 0 falhas × 1280/390),
   criacoes, rolagem, layout 0 falhas; vigia ✅ (7.8r). Manual 79 → 80 p. layout.js v85, bw-criacoes v5, video-editor v45, sw v267. PENTE FINO 254.
+- 28/11/2026 17:50 · Claude: APP BW 1.9.62 a partir do pacote PUBLICADO 1.9.61 — cartão FOTO COLAGEM (destino colagem), página na cópia sem internet
+  (425 arquivos), tutorial e novidades; teste-app 0 falhas; pacote e app-versao.json publicados; arquivos copiados para Vídeos\bw-reels-studio.
 ## Pendências (dono)
+- [ ] (28/11) BW-Setup.exe 1.9.62: dono dar dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta) e avisar o Claude. Testar a FOTO COLAGEM
+      no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).
 - [x] (28/11 17:03) BW-Setup.exe 1.9.61 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [x] (28/11 15:10, dono: "Sim, pode rodar") SQL do balde privado presskit-fotos rodado (público = false · 4 regras pkfotos). Teste no ar logado: foto de TESTE
       enviada e baixada na própria pasta, pasta de outra conta recusada (RLS), endereço público = 400, teste apagado (0 arquivos). Falta o dono
