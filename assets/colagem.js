@@ -254,7 +254,7 @@
   var AM_URL = "https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/amostras/colagem/";
   var POOLS = { evento: 6, bastidores: 4, viagem: 6, amigos: 5, casamento: 5, culto: 4, show: 4, academia: 5, cafe: 5, loja: 5, horti: 5, salao: 5, equipe: 5, pet: 4, comida: 4, escola: 4, familia: 5, imovel: 4, formatura: 4 };
   /* versão de cada foto (upsert:false → foto nova = nome novo). 28/11: casamento 1,3,4,5 refeitas com diversidade (regra 259) pelo MAESTRO, gerador próprio da Adapta */
-  var AM_VER = { "casamento-1": 2, "casamento-3": 2, "casamento-4": 2 };
+  var AM_VER = { "casamento-1": 2, "casamento-3": 2, "casamento-4": 2, "casamento-5": 3, "evento-1": 2, "evento-4": 2, "evento-5": 2, "amigos-1": 2, "amigos-4": 2 };
   var PANO = { viagem: 1, casamento: 1, imovel: 1 };
   var CAT_POOL = { familia: "familia", viagem: "viagem", aniversario: "amigos", bebe: "familia", casamento: "casamento", formatura: "formatura", datas: "familia", evento: "evento", mood: "viagem", insta: "amigos", antes: "salao", pet: "pet", comida: "comida", esporte: "academia", moda: "salao", carrossel: "viagem" };
   var REAIS = {}, REAIS_T = 0;
