@@ -560,7 +560,7 @@
   }
   function desenharCel(x, p, est, ce, foto, cel, CW, CH, m, cant, forma, i, kz, kdx, kdy, X0, Y0, cs) {
     var aj = cel.aj, filtro = cel.f != null ? cel.f : p.filtro, alvo = Math.min(2400, Math.max(320, Math.round(Math.max(CW, CH) * 1.6)));
-    var src = foto ? (foto.vazia || foto.video ? foto.cv : processada(foto.fid, foto.cv, aj, filtro, alvo)) : null;
+    var src = foto ? ((foto.vazia && String(foto.fid).indexOf("re") !== 0) || foto.video ? foto.cv : processada(foto.fid, foto.cv, aj, filtro, alvo)) : null;
     function sombra(k) { if (p.sombra === false) return; x.shadowColor = "rgba(0,0,0," + (k || 0.35) + ")"; x.shadowBlur = m * 0.022; x.shadowOffsetY = m * 0.009; x.shadowOffsetX = m * 0.003; }
     function semSombra() { x.shadowColor = "transparent"; x.shadowBlur = 0; x.shadowOffsetX = x.shadowOffsetY = 0; }
     function foto0(X, Y, W, H, path) { x.save(); if (path) path(); else { x.beginPath(); x.rect(X, Y, W, H); } x.clip(); if (src) cobrir(x, src, X, Y, W, H, cel, kz, kdx, kdy); else { x.fillStyle = "#d9d4cc"; x.fillRect(X, Y, W, H); } x.restore(); }
