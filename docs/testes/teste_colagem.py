@@ -88,7 +88,7 @@ with sync_playwright() as p:
         pg.mouse.click(x0, y0); pg.wait_for_timeout(250)
         ok(pg.evaluate(f"{C}.sel().cel") == 0, "tocar num lugar escolhe a foto")
         if cel: aba("fot")
-        ok(pg.locator("#fcSel").is_visible() and pg.locator('#fcSel [data-cacao="girar"]').count() == 1, "painel FOTO ESCOLHIDA aparece com girar/espelhar/zoom")
+        ok(pg.locator("#fcSel").is_visible() and pg.locator('#fcSel [data-bwg="fcCel"] [data-g="cw"]').count() == 1, "painel FOTO ESCOLHIDA aparece com girar/espelhar/zoom")
         pg.locator('#fcSel [data-cfiltro="pb"]').click(); pg.wait_for_timeout(250)
         c0 = pg.evaluate(CELS)[0]
         ok(abs(c0[0] - c0[1]) < 12 and abs(c0[1] - c0[2]) < 12, f"filtro P&B só nesta foto ({c0})")

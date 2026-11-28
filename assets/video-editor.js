@@ -131,6 +131,9 @@
   function tx(loja, modo, fn) { return db().then(function (d) { return new Promise(function (ok, erro) { var t = d.transaction(loja, modo), q = fn(t.objectStore(loja)); t.oncomplete = function () { ok(q && q.result); }; t.onerror = function () { erro(t.error); }; }); }).catch(function () { return null; }); }
   var tSalvar = 0;
   var HIST = [], FUT = [], tHist = 0;
+  if (window.BWGirar) BWGirar.ao("veTake", { ler: function () { var c = sel(); return c ? { r: c.giro || 0, h: !!c.fh, v: !!c.fv } : null; },
+    mudar: function (v, passo) { var c = sel(); if (!c) return; c.giro = BWGirar.norm(v.r) || 0; c.fh = !!v.h; c.fv = !!v.v; if (!c.giro) delete c.giro; if (!c.fh) delete c.fh; if (!c.fv) delete c.fv; desenhar(); guardar(); if (passo) gravarHist(); else marcarHist(); },
+    fim: function () { gravarHist(); } });
   function marcarHist() { clearTimeout(tHist); tHist = setTimeout(gravarHist, 300); }
   function gravarHist() { clearTimeout(tHist); var s = JSON.stringify(P); if (HIST[HIST.length - 1] !== s) { HIST.push(s); if (HIST.length > 60) HIST.shift(); FUT = []; } }
   function desfazer() { gravarHist(); if (HIST.length < 2) { aviso("Nada para desfazer."); return; } FUT.push(HIST.pop()); P = JSON.parse(HIST[HIST.length - 1]); SEL = sel() ? SEL : null; tudo(true); aviso("↶ Desfeito."); }
@@ -434,7 +437,7 @@
   /* ⟲ REMOVER ATRIBUTOS (24/11, dono: "no vídeo também, no menu do clique com o mouse"): o take volta ao original — sai cor, efeitos, chroma,
      pessoa e fundo, máscara, divisão de tela, transição, rastreio, posição/tamanho/opacidade, entradas suaves e tratamento de som.
      FICAM: o arquivo, o lugar na linha do tempo, os cortes, a velocidade, o texto escrito e o conteúdo do motion. Entra no desfazer. */
-  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp"];
+  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
   function temAtrib(c) { return ATRIB_TIRAR.some(function (k) { return c[k] != null && c[k] !== "" && !(k === "esc" && c[k] === 100) && !(k === "op" && c[k] === 100) && !((k === "x" || k === "y") && !c[k]) && !(k === "vol" && c[k] === 100); }); }
   function removerAtrib(lst) { lst = (lst || []).filter(Boolean); if (!lst.length) return; lst.forEach(function (c) { ATRIB_TIRAR.forEach(function (k) { delete c[k]; });
       if (c.tipo === "texto") { c.tam = c.tam || 6; } if (c.tipo === "elemento" || c.tipo === "imagem" || c.tipo === "video") { c.esc = 100; c.op = 100; c.x = 0; c.y = 0; delete c.ex; delete c.ey; } if (c.tipo === "elemento" && String(c.el).indexOf("mo:") === 0) c.cor = "#FFC24A"; });
@@ -760,10 +763,12 @@
         var b = caixaTake(c); if (!b) return null; var r = cv.getBoundingClientRect(), sx = r.width / cv.width, sy = r.height / cv.height;
         return { x: r.left + b.x * sx, y: r.top + b.y * sy, w: b.w * sx, h: b.h * sy };
       },
+      giro: function () { var c = P.clips.filter(function (x) { return x.id === SEL; })[0]; return c ? c.giro || 0 : 0; },
       comecar: function () { var c = P.clips.filter(function (x) { return x.id === SEL; })[0], b = c && caixaTake(c); ALCV = c && b ? { c: c, b: b, ex: c.ex || 100, ey: c.ey || 100 } : null; },
-      mudar: function (n) {
+      mudar: function (n, i) {
         if (!ALCV) return; var r = cv.getBoundingClientRect(), sx = r.width / cv.width, sy = r.height / cv.height, W = cv.width, H = cv.height, c = ALCV.c;
-        var nx = (n.x - r.left) / sx, ny = (n.y - r.top) / sy, nw = n.w / sx, nh = n.h / sy;
+        var ccx = i && i.ini && i.dcx != null ? i.ini.x + i.ini.w / 2 + i.dcx : n.x + n.w / 2, ccy = i && i.ini && i.dcy != null ? i.ini.y + i.ini.h / 2 + i.dcy : n.y + n.h / 2;
+        var nw = n.w / sx, nh = n.h / sy, nx = (ccx - r.left) / sx - nw / 2, ny = (ccy - r.top) / sy - nh / 2;
         c.ex = Math.round(Math.max(5, Math.min(800, ALCV.ex * nw / ALCV.b.w)) * 10) / 10; c.ey = Math.round(Math.max(5, Math.min(800, ALCV.ey * nh / ALCV.b.h)) * 10) / 10;
         c.x = Math.round((nx - (W - nw) / 2) / W * 1000) / 10; c.y = Math.round((ny - (H - nh) / 2) / H * 1000) / 10; desenhar();
       },
@@ -772,6 +777,8 @@
   }
   function caixaTake(c) { var f = fonteDe(c, T, true); if (!f || !f.w) return null; var W = cv.width, H = cv.height, s = (c.encaixe === "caber" ? Math.min : Math.max)(W / f.w, H / f.h) * (c.esc || 100) / 100, w = f.w * s * (c.ex || 100) / 100, h = f.h * s * (c.ey || 100) / 100;
     return {x: (W - w) / 2 + (c.x || 0) / 100 * W, y: (H - h) / 2 + (c.y || 0) / 100 * H, w: w, h: h}; }
+  /* 28/11 (dono: girar, virar como espelho, 90/180 e livre com os dedos): giro do take em volta do próprio centro (c.giro em graus, c.fh/c.fv espelhos) */
+  function girarTake(c, x, y, w, h) { if (!c.giro && !c.fh && !c.fv) return; cx.translate(x + w / 2, y + h / 2); if (c.giro) cx.rotate(c.giro * Math.PI / 180); if (c.fh || c.fv) cx.scale(c.fh ? -1 : 1, c.fv ? -1 : 1); cx.translate(-(x + w / 2), -(y + h / 2)); }
   function desenharMidia(fonte, fw, fh, c, t, mod) {
     c = comRastro(c, t);
     if (!fw || !fh) return; mod = mod || {}; if (c.ck && !SEM_CK && window.BWChroma) { var semFundo = BWChroma.aplicar(fonte, fw, fh, c); if (semFundo) fonte = semFundo; }   /* chroma key: o fundo some antes de tudo */
@@ -785,10 +792,11 @@
     var x = (W - w) / 2 + (c.x || 0) / 100 * W, y = (H - h) / 2 + (c.y || 0) / 100 * H;
     cx.save(); if (mod.recorte) { cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); }
     if (mod.dx || mod.dy || (mod.k && mod.k !== 1) || mod.r) { cx.translate(W / 2 + (mod.dx || 0) * W, H / 2 + (mod.dy || 0) * H); if (mod.r) cx.rotate(mod.r); if (mod.k) cx.scale(mod.k, mod.k); cx.translate(-W / 2, -H / 2); }
+    girarTake(c, x, y, w, h);
     var fonteFinal = fonte;
     if (mod.borrar) { var pq = tela2(null, Math.max(8, Math.round(W / (2 + mod.borrar))), Math.max(8, Math.round(H / (2 + mod.borrar)))), q = pq.getContext("2d"); q.drawImage(fonte, x * pq.width / W, y * pq.height / H, w * pq.width / W, h * pq.height / H); cx.globalAlpha = a; cx.drawImage(pq, 0, 0, W, H); cx.restore(); return; }
     cx.globalAlpha = a; cx.drawImage(fonteFinal, x, y, w, h);
-    camadasFx(c).forEach(function (L) { var k = lim(intFx(L, t - c.ini, c.dur) / 100, 0, 1); if (k > 0.004) { var cc = Object.create(c); cc.efeito = L.k; var e = comEfeito(fonte, x, y, w, h, cc, t); cx.setTransform(1, 0, 0, 1, 0, 0); if (mod.recorte) { cx.restore(); cx.save(); cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); } if (mod.dx || mod.dy || (mod.k && mod.k !== 1) || mod.r) { cx.translate(W / 2 + (mod.dx || 0) * W, H / 2 + (mod.dy || 0) * H); if (mod.r) cx.rotate(mod.r); if (mod.k) cx.scale(mod.k, mod.k); cx.translate(-W / 2, -H / 2); } cx.globalAlpha = a * k; cx.drawImage(e, 0, 0); cx.setTransform(1, 0, 0, 1, 0, 0); } });
+    camadasFx(c).forEach(function (L) { var k = lim(intFx(L, t - c.ini, c.dur) / 100, 0, 1); if (k > 0.004) { var cc = Object.create(c); cc.efeito = L.k; var e = comEfeito(fonte, x, y, w, h, cc, t); cx.setTransform(1, 0, 0, 1, 0, 0); if (mod.recorte) { cx.restore(); cx.save(); cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); } if (mod.dx || mod.dy || (mod.k && mod.k !== 1) || mod.r) { cx.translate(W / 2 + (mod.dx || 0) * W, H / 2 + (mod.dy || 0) * H); if (mod.r) cx.rotate(mod.r); if (mod.k) cx.scale(mod.k, mod.k); cx.translate(-W / 2, -H / 2); } girarTake(c, x, y, w, h); cx.globalAlpha = a * k; cx.drawImage(e, 0, 0); cx.setTransform(1, 0, 0, 1, 0, 0); } });
     cx.restore(); cx.globalAlpha = 1;
   }
   // como cada transição mexe no clipe que SAI (A) e no que ENTRA (B), p de 0 a 1
@@ -1221,7 +1229,7 @@
       (c.anima === "anel" ? faixaR("raio", "Tamanho do anel", 15, 60, c.raio || 38, "%") + faixaR("velAnel", "Velocidade do giro", -2, 2, c.velAnel == null ? 0.7 : c.velAnel, "", 0.1) : "") +
       '<p class="ve-sub">EM RELAÇÃO À PESSOA</p><div class="ve-vchips"><button type="button" data-frente="0"' + (!c.frente ? ' class="on"' : "") + '>' + vv("ia:t=0", 160, 100) + '<span>Atrás da pessoa</span></button><button type="button" data-frente="1"' + (c.frente ? ' class="on"' : "") + '>' + vv("ia:t=1", 160, 100) + '<span>Na frente</span></button></div>' +
       '<p class="ve-nota" style="margin:4px 0 0">"Atrás da pessoa" funciona quando o take tem PESSOA E FUNDO (IA) analisado com "pessoa na frente" ligado.</p>');
-    if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, c.esc, "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") : "") +
+    if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, c.esc, "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") + ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar ? BWGirar.html("veTake", { r: c.giro || 0, h: !!c.fh, v: !!c.fv }) : "") : "") +
       faixaR("x", "Posição ↔", -60, 60, c.x || 0, "%") + faixaR("y", "Posição ↕", -60, 60, c.y || 0, "%") + faixaR("op", "Opacidade", 0, 100, c.op == null ? 100 : c.op, "%"));
     if (c.tipo === "video" || c.tipo === "audio") h += g("som", "SOM", '<label><span>Volume</span><input type="range" data-p="volDb" min="-40" max="12" step="0.5" value="' + dbDe(c) + '" aria-label="Volume em dB"><output>' + (dbDe(c) <= -40 ? "mudo" : String(dbDe(c)).replace(".", ",") + " dB") + '</output></label>' +
       '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="mudo">' + (c.vol === 0 ? "🔈 DEVOLVER O SOM" : "🔇 MUDO") + '</button><button class="ve-bt' + (c.normG ? " on" : "") + '" type="button" data-acao="normalizar" title="Deixa o volume deste take no padrão, sem estourar">🔊 NORMALIZAR' + (c.normG ? " ✓" : "") + '</button>' + (c.normG ? '<button class="ve-bt" type="button" data-acao="desnormalizar">✕</button>' : "") + (c.tipo === "video" ? '<button class="ve-bt" type="button" data-acao="extrair">🎵 EXTRAIR ÁUDIO</button>' : "") + '</div>' +
@@ -1706,17 +1714,21 @@
     c.selm.modo = c.selm.modo || "frente"; SELDES = null; tudo(); aviso("✓ Área marcada — o objeto fica na frente dos textos"); }, true);
   var DEDOS = {}; cv.style.touchAction = "none";
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { cv.addEventListener(ev, function (e) { e.preventDefault(); }, {passive: false}); });
-  function pinca() { var ids = Object.keys(DEDOS); if (ids.length < 2) return null; var a = DEDOS[ids[0]], b = DEDOS[ids[1]]; return {d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2}; }
+  function pinca() { var ids = Object.keys(DEDOS); if (ids.length < 2) return null; var a = DEDOS[ids[0]], b = DEDOS[ids[1]]; return {d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, an: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI}; }
   cv.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; DEDOS[e.pointerId] = {x: e.clientX, y: e.clientY};
     if (Object.keys(DEDOS).length !== 2) return; e.stopImmediatePropagation(); e.preventDefault();
     var c = (arr && arr.c) || sel(); if (!c || c.tipo === "audio") { arr = null; return; } var pz = pinca();
     if (arr && arr.tipo === "palco" && arr.moveu) { c.x = arr.px; c.y = arr.py; }
-    arr = {tipo: "pinca", c: c, d0: pz.d, mx: pz.mx, my: pz.my, esc0: c.esc || 100, tam0: c.tam || 8, px: c.x || 0, py: c.y || 0, moveu: false}; }, true);
+    arr = {tipo: "pinca", c: c, d0: pz.d, mx: pz.mx, my: pz.my, esc0: c.esc || 100, tam0: c.tam || 8, px: c.x || 0, py: c.y || 0, an0: pz.an, g0: c.giro || 0, girando: false, moveu: false}; }, true);
   window.addEventListener("pointermove", function (e) { if (!DEDOS[e.pointerId]) return; DEDOS[e.pointerId] = {x: e.clientX, y: e.clientY};
     if (!arr || arr.tipo !== "pinca") return; e.stopImmediatePropagation(); var pz = pinca(); if (!pz) return; var k = pz.d / arr.d0, c = arr.c, cr = cv.getBoundingClientRect(); arr.moveu = true;
     if (c.tipo === "texto") c.tam = Math.round(lim(arr.tam0 * k, 1, 60) * 10) / 10; else c.esc = Math.round(lim(arr.esc0 * k, 5, 800));
-    c.x = Math.round(lim(arr.px + (pz.mx - arr.mx) / cr.width * 100, -150, 150)); c.y = Math.round(lim(arr.py + (pz.my - arr.my) / cr.height * 100, -150, 150)); if (!TOCANDO) desenhar(); }, true);
-  function fimDedo(e) { if (!DEDOS[e.pointerId]) return; delete DEDOS[e.pointerId]; if (arr && arr.tipo === "pinca") { var a = arr; arr = null; if (a.moveu) { tudo(); aviso(a.c.tipo === "texto" ? "Tamanho do texto: " + a.c.tam : "Tamanho do take: " + a.c.esc + "%"); } } }
+    c.x = Math.round(lim(arr.px + (pz.mx - arr.mx) / cr.width * 100, -150, 150)); c.y = Math.round(lim(arr.py + (pz.my - arr.my) / cr.height * 100, -150, 150));
+    /* 28/11: girar com os dois dedos (só vídeo e foto; encaixa em 0/90/180 a ±4°) */
+    if ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar) { var dA = pz.an - arr.an0; dA = ((dA % 360) + 540) % 360 - 180; if (!arr.girando && Math.abs(dA) > 8) arr.girando = true;
+      if (arr.girando) { var rg = BWGirar.norm(arr.g0 + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = BWGirar.norm(qg); c.giro = rg; } }
+    if (!TOCANDO) desenhar(); }, true);
+  function fimDedo(e) { if (!DEDOS[e.pointerId]) return; delete DEDOS[e.pointerId]; if (arr && arr.tipo === "pinca") { var a = arr; arr = null; if (a.moveu) { tudo(); aviso(a.c.tipo === "texto" ? "Tamanho do texto: " + a.c.tam : "Tamanho do take: " + a.c.esc + "%" + (a.girando ? " · giro " + String(a.c.giro || 0).replace(".", ",") + "°" : "")); desenharProp(); } } }
   window.addEventListener("pointerup", fimDedo, true); window.addEventListener("pointercancel", fimDedo, true);
   cv.addEventListener("pointerdown", function (e) { if (e.button === 2) return; var F = window.BWFerr ? BWFerr.atual() : "v", cr = cv.getBoundingClientRect(), fx = (e.clientX - cr.left) / cr.width, fy = (e.clientY - cr.top) / cr.height;
     if (PEGAR_CK) { e.preventDefault(); pegarCor(fx, fy); return; }
@@ -1797,6 +1809,10 @@
       var vis = c.tipo !== "audio" && c.tipo !== "texto", itens = [
         {icone: "✂", rot: "Cortar na agulha", tecla: "Ctrl+K", off: !(T > c.ini + 0.05 && T < c.ini + c.dur - 0.05), fn: function () { return dividir.apply(this, arguments); }},
         {icone: "⧉", rot: "Duplicar", tecla: "Ctrl+Shift+D", fn: function () { return duplicar.apply(this, arguments); }}, {icone: "⎘", rot: "Copiar", tecla: "Ctrl+C", fn: copiar}, {icone: "📋", rot: "Colar na agulha", tecla: "Ctrl+V", off: !COPIA, fn: function () { return colar.apply(this, arguments); }}];
+      if (c.tipo === "video" || c.tipo === "imagem") { var gV = function (fn) { return function () { alvoD.filter(function (q) { return q.tipo === "video" || q.tipo === "imagem"; }).forEach(fn); desenhar(); guardar(); gravarHist(); desenharProp(); }; };
+        itens.push({icone: "⟳", rot: "Girar", sub: [{rot: "⟳ 90° horário", fn: gV(function (q) { q.giro = BWGirar.norm(Math.round((q.giro || 0) / 90) * 90 + 90); })}, {rot: "⟲ 90° anti-horário", fn: gV(function (q) { q.giro = BWGirar.norm(Math.round((q.giro || 0) / 90) * 90 - 90); })},
+          {rot: "↻ 180°", fn: gV(function (q) { q.giro = BWGirar.norm((q.giro || 0) + 180); })}, {rot: "⇋ Espelhar", fn: gV(function (q) { q.fh = !q.fh; })}, {rot: "⇅ Virar de cabeça para baixo", fn: gV(function (q) { q.fv = !q.fv; })},
+          {rot: "↺ Sem giro", fn: gV(function (q) { delete q.giro; delete q.fh; delete q.fv; })}]}); }
       if (c.tipo === "video" && temSom(c)) itens.push({icone: "🎵", rot: "Extrair o áudio", fn: function () { extrairAudio(c); }});
       itens.push({icone: "⏱", rot: (alvoD.length > 1 ? "Duração de cada um (" + alvoD.length + " takes)" : "Duração (" + durAtual + " s)"), sub: [1, 2, 3, 4, 5, 8].map(function (sg) { return {rot: sg + " s" + (alvoD.length > 1 ? " — em sequência" : "") + (alvoD.length === 1 && Math.abs(c.dur - sg) < 0.05 ? "  ✓" : ""), fn: function () { duracaoTakes(alvoD, sg); }}; }).concat([{rot: "Outra duração…", fn: function () { pedirDuracao(alvoD); }}])});
       itens.push({icone: "⇤", rot: "Cortar o começo até a agulha", tecla: "Q", off: !(T > c.ini + 0.05 && T < c.ini + c.dur - 0.05), fn: function () { aparar("ini"); }}, {icone: "⇥", rot: "Cortar o fim na agulha", tecla: "W", off: !(T > c.ini + 0.05 && T < c.ini + c.dur - 0.05), fn: function () { aparar("fim"); }},

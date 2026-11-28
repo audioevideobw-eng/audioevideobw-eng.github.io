@@ -542,7 +542,7 @@
   }
   function desenharAdesivo(ctx, a, P, lay) {
     var s = Math.max(10, P.w * a.tam / 100), cx = P.x + a.cx * P.w, cy = P.y + a.cy * P.h;
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate((a.rot || 0) * Math.PI / 180); if (a.esp) ctx.scale(-1, 1); ctx.globalAlpha = (a.op == null ? 100 : a.op) / 100;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate((a.rot || 0) * Math.PI / 180); if (a.esp || a.ev) ctx.scale(a.esp ? -1 : 1, a.ev ? -1 : 1); ctx.globalAlpha = (a.op == null ? 100 : a.op) / 100;
     var w = s, h = s;
     if (a.mix && a.mix !== "source-over") ctx.globalCompositeOperation = a.mix;
     if (a.img) {
@@ -757,7 +757,7 @@
       var i0 = FOTOS.indexOf(f), arq = new File([r.blob], f.nome + "-ia." + (r.blob.type === "image/png" ? "png" : "jpg"), { type: r.blob.type });
       await adicionar([arq], false);
       var nova = FOTOS.pop(); if (!nova) return;
-      Object.assign(nova, { rot: f.rot, esp: f.esp, incl: f.incl, aj: clone(f.aj), filtro: f.filtro, adesivos: clone(f.adesivos || []), iaNuvem: p });
+      Object.assign(nova, { rot: f.rot, esp: f.esp, ev: f.ev, incl: f.incl, aj: clone(f.aj), filtro: f.filtro, adesivos: clone(f.adesivos || []), iaNuvem: p });
       FOTOS.splice(i0 + 1, 0, nova); ATUAL = i0 + 1; atualizarTudo("✨ Nova versão criada ao lado da original");
     } catch (e) { toast("A IA criativa não respondeu agora."); }
     finally { $("ocup").hidden = true; criando = false; }
@@ -845,7 +845,7 @@
     return { sw: sw, sh: sh, s: s, dw: dw, dh: dh, x0: x0, y0: y0, ang: f.rot * Math.PI / 180 + ang, caber: caber };
   }
   function desenharFonte(ctx, img, g, f) {
-    ctx.save(); ctx.translate(g.x0 + g.dw / 2, g.y0 + g.dh / 2); ctx.rotate(g.ang); if (f.esp) ctx.scale(-1, 1); ctx.scale(g.s, g.s);
+    ctx.save(); ctx.translate(g.x0 + g.dw / 2, g.y0 + g.dh / 2); ctx.rotate(g.ang); if (f.esp || f.ev) ctx.scale(f.esp ? -1 : 1, f.ev ? -1 : 1); ctx.scale(g.s, g.s);
     ctx.drawImage(img, -g.sw / 2, -g.sh / 2, g.sw, g.sh); ctx.restore();
   }
   function camadaFoto(fonte, f, w, h, sem) {
@@ -1077,7 +1077,7 @@
       if (gesto && gesto.it) { var r0 = (gesto.it.o.rot || 0) * Math.PI / 180, vx = b.x - a.x, vy = b.y - a.y;
         gesto = { tipo: "pinca-it", it: gesto.it, d0: d0, an0: an0, tam0: gesto.it.o.tam, rot0: gesto.it.o.rot || 0, alt0: gesto.it.o.alt == null ? 100 : gesto.it.o.alt,
           lx0: Math.abs(vx * Math.cos(r0) + vy * Math.sin(r0)), ly0: Math.abs(-vx * Math.sin(r0) + vy * Math.cos(r0)), modo: null }; return; }
-      if (!COMPARAR && !trancada(f, "foto")) gesto = { tipo: "pinca", d0: d0, z0: f.zoom || 100 }; return;
+      if (!COMPARAR && !trancada(f, "foto")) gesto = { tipo: "pinca", d0: d0, z0: f.zoom || 100, an0: an0, r0: window.BWGirar ? giroFoto(f).r : 0, girando: false }; return;
     }
     if (ids.length > 2) return;
     clearTimeout(tSegura); segura0 = { x: ev.clientX, y: ev.clientY };
@@ -1105,7 +1105,11 @@
     var f = FOTOS[ATUAL], p = noCanvas(ev);
     if (gesto.tipo === "pinta") { var uv = localDaPintura(p), q = gesto.t.p; if (uv && (Math.abs(uv[0] - q[q.length - 2]) + Math.abs(uv[1] - q[q.length - 1]) > 0.004)) { q.push(uv[0], uv[1]); agendar(true); } return; }
     if (gesto.tipo === "pinca" || gesto.tipo === "pinca-it") { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]], esc = Math.hypot(a.x - b.x, a.y - b.y) / gesto.d0;
-      if (gesto.tipo === "pinca") { f.zoom = Math.round(lim(gesto.z0 * esc, 100, 400)); sincSlider("zoom", f.zoom); agendar(true); return; }
+      if (gesto.tipo === "pinca") { f.zoom = Math.round(lim(gesto.z0 * esc, 100, 400)); sincSlider("zoom", f.zoom);
+        if (window.BWGirar && gesto.an0 != null) { var dA = (Math.atan2(b.y - a.y, b.x - a.x) - gesto.an0) * 180 / Math.PI; dA = ((dA + 540) % 360) - 180;
+          if (!gesto.girando && Math.abs(dA) > 8) gesto.girando = true;
+          if (gesto.girando) { var rg = BWGirar.norm(gesto.r0 + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = qg; var gv = giroFoto(f); gv.r = rg; porGiroFoto(f, gv); sincSlider("incl", f.incl); } }
+        agendar(true); return; }
       /* 22/11 (dono: "para quem edita com os dedos é melhor esticar livre, sem manter a proporção"): nas CAMADAS/adesivos os dois dedos
          esticam LARGURA e ALTURA separadas (no sentido do próprio item); se os dedos começarem GIRANDO, o gesto vira girar (tamanho proporcional).
          Texto e logo continuam proporcionais (letra e marca não deformam). */
@@ -1140,7 +1144,7 @@
     if (PINTA.alvo === "foto") return [r4((p.x - P.x) / P.w), r4((p.y - P.y) / P.h)];
     var a = adsSel(), im = a && a.img && CAM_IMG[a.img]; if (!im) return null;
     var w = Math.max(10, P.w * a.tam / 100), h = w * im.height / im.width, dx = p.x - (P.x + a.cx * P.w), dy = p.y - (P.y + a.cy * P.h), rd = -(a.rot || 0) * Math.PI / 180;
-    var lx = dx * Math.cos(rd) - dy * Math.sin(rd), ly = dx * Math.sin(rd) + dy * Math.cos(rd); if (a.esp) lx = -lx;
+    var lx = dx * Math.cos(rd) - dy * Math.sin(rd), ly = dx * Math.sin(rd) + dy * Math.cos(rd); if (a.esp) lx = -lx; if (a.ev) ly = -ly;
     return [r4(lx / w + 0.5), r4(ly / h + 0.5)];
   }
   function soltar(ev) { delete ptrs[ev.pointerId]; if (!Object.keys(ptrs).length) { clearTimeout(tSegura); if (SEGURA) { SEGURA = false; gesto = null; previa(); return; } if (gesto) agendar(); gesto = null; } }
@@ -1152,7 +1156,7 @@
 
   /* ================= HISTÓRICO (desfazer / refazer) ================= */
   var HIST = [], HPOS = -1, tHist = 0;
-  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []) }; }
+  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []) }; }
   function snap() { return { g: JSON.stringify(G), f: JSON.stringify(FOTOS.map(foto2)), m: FOTOS.map(function (f) { return f.mask; }) }; }
   function igual(a, b) { return a && b && a.g === b.g && a.f === b.f && a.m.length === b.m.length && a.m.every(function (m, i) { return m === b.m[i]; }); }
   function marcarHist() { clearTimeout(tHist); tHist = setTimeout(gravarHist, 450); }
@@ -1202,7 +1206,7 @@
   /* 24/11 (dono: "botão direito → REMOVER ATRIBUTOS, volta ao original em tudo"): zera o visual geral e a foto atual (↶ desfaz) */
   function removerAtributos() {
     var S = G.saida, ev = G.vars, f = FOTOS[ATUAL]; G = normalizar({}); G.saida = S; G.vars = ev; TXT = null; ADS = null; SEL = null; CAM = null;
-    if (f) Object.assign(f, { rot: 0, incl: 0, esp: false, cx: 0, cy: 0, zoom: 100, aj: {}, filtro: null, fundo: { modo: "nenhum", cor: "#ffffff", blur: 18 }, mask: null, adesivos: [], ia: IA0(), ordem: [], ocultos: {}, travados: {}, masc: null, grupos: [], grupoDe: {}, efs: [] });
+    if (f) Object.assign(f, { rot: 0, incl: 0, esp: false, ev: false, cx: 0, cy: 0, zoom: 100, aj: {}, filtro: null, fundo: { modo: "nenhum", cor: "#ffffff", blur: 18 }, mask: null, adesivos: [], ia: IA0(), ordem: [], ocultos: {}, travados: {}, masc: null, grupos: [], grupoDe: {}, efs: [] });
     painel(); agendar(); toast("⟲ Foto de volta ao original — ↶ desfaz");
   }
   function notaLivre(L) { return L.w && L.h ? "Fica: <b>" + L.w + " × " + L.h + " px</b>" : L.w || L.h ? "Fica: <b>" + (L.w || "auto") + " × " + (L.h || "auto") + " px</b> (o outro lado segue a foto)" : "Digite a largura e a altura."; }
@@ -1333,8 +1337,8 @@
       if (G.formato === "livre" && !G.car.n) h += camposLivre("fL", G.livre, "FORMATO LIVRE (MEDIDA DA FOTO)");
       if (G.formato !== "original" && !G.car.n) h += '<div class="c-tit">ENCAIXE</div>' + chips("encaixe", [["cortar", "PREENCHER (CORTA)"], ["desfoque", "FOTO INTEIRA + FUNDO DESFOCADO"], ["cor", "FOTO INTEIRA + COR"]], G.encaixe) + (G.encaixe === "cor" ? coresHtml("encaixeCor", G.encaixeCor) : "");
       if (G.car.n) h += '<p class="c-nota">Carrossel ligado (' + G.car.n + ' partes) — mude em SALVAR.</p>';
-      h += '<div class="c-tit">ESTA FOTO</div><div class="c-linha"><button type="button" class="chip" data-k="girar">↻ GIRAR</button><button type="button" class="chip" data-k="espelhar">⇋ ESPELHAR</button><button type="button" class="chip" data-k="centro">⊙ CENTRALIZAR</button><button type="button" class="chip" data-k="corteTodas">USAR ESTE CORTE EM TODAS</button><button type="button" class="chip ok" data-k="maisFotos">+ MAIS FOTOS</button><button type="button" class="chip" data-k="opcoesFoto">⋯ OPÇÕES DA FOTO</button></div>';
-      h += sl("zoom", "Zoom", 100, 400, f.zoom, "%") + sl("incl", "Endireitar", -15, 15, f.incl || 0, "°", 0.5);
+      h += '<div class="c-tit">ESTA FOTO</div><div class="c-linha"><button type="button" class="chip" data-k="centro">⊙ CENTRALIZAR</button><button type="button" class="chip" data-k="corteTodas">USAR ESTE CORTE EM TODAS</button><button type="button" class="chip ok" data-k="maisFotos">+ MAIS FOTOS</button><button type="button" class="chip" data-k="opcoesFoto">⋯ OPÇÕES DA FOTO</button></div>';
+      h += sl("zoom", "Zoom", 100, 400, f.zoom, "%") + (window.BWGirar ? BWGirar.html("fotoBase", giroFoto(f), { titulo: "Girar e virar a foto" }) : "") + sl("incl", "Endireitar", -45, 45, f.incl || 0, "°", 0.5);
     } else if (ABA === "ajustes") {
       var ver = function (k) { return ESCOPO === "esta" ? (G.aj[k] || 0) + (f.aj[k] || 0) : (G.aj[k] || 0); };
       h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button><button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button><button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>';
@@ -1403,8 +1407,8 @@
     } else if (ABA === "adesivos") {
       var a = (f.adesivos || []).filter(function (x) { return x.id === ADS; })[0];
       if (a) {
-        h += '<div class="c-tit">ADESIVO SELECIONADO</div>' + sl("aTam", "Tamanho", 3, 80, a.tam, "%") + sl("aAlt", "Esticar na altura (100 = proporção original)", 15, 400, a.alt == null ? 100 : a.alt, "%") + sl("aRot", "Girar", -180, 180, a.rot || 0, "°") + sl("aOp", "Opacidade", 10, 100, a.op == null ? 100 : a.op, "%") +
-          '<div class="c-linha"><button type="button" class="chip" data-k="aEsp">⇋ ESPELHAR</button><button type="button" class="chip" data-k="aSombra">' + (a.sombra ? "SEM SOMBRA" : "COM SOMBRA") + '</button><button type="button" class="chip" data-k="aDup">⧉ DUPLICAR</button><button type="button" class="chip" data-k="aTodas">EM TODAS AS FOTOS</button><button type="button" class="chip" data-k="aFrente">⬆ NA FRENTE</button><button type="button" class="chip perigo" data-k="aDel">🗑 APAGAR</button></div>';
+        h += '<div class="c-tit">ADESIVO SELECIONADO</div>' + sl("aTam", "Tamanho", 3, 80, a.tam, "%") + sl("aAlt", "Esticar na altura (100 = proporção original)", 15, 400, a.alt == null ? 100 : a.alt, "%") + (window.BWGirar ? BWGirar.html("fotoCam", giroCam(a), { titulo: "Girar e virar" }) : sl("aRot", "Girar", -180, 180, a.rot || 0, "°")) + sl("aOp", "Opacidade", 10, 100, a.op == null ? 100 : a.op, "%") +
+          '<div class="c-linha"><button type="button" class="chip" data-k="aSombra">' + (a.sombra ? "SEM SOMBRA" : "COM SOMBRA") + '</button><button type="button" class="chip" data-k="aDup">⧉ DUPLICAR</button><button type="button" class="chip" data-k="aTodas">EM TODAS AS FOTOS</button><button type="button" class="chip" data-k="aFrente">⬆ NA FRENTE</button><button type="button" class="chip perigo" data-k="aDel">🗑 APAGAR</button></div>';
       }
       h += '<div class="c-tit">✨ IA: ACESSÓRIO NO ROSTO</div><div class="c-emoji">' + ["🕶️", "👓", "🎩", "👑", "🎓", "🧢", "👒", "🎀", "🎧", "😎"].map(function (e) { return '<button type="button" data-k="aRosto" data-v="' + e + '" aria-label="Pôr ' + e + ' nos rostos com IA">' + e + "</button>"; }).join("") +
         '</div><p class="c-nota" style="margin-top:4px">A IA acha os rostos da foto (no seu aparelho) e encaixa o acessório em cada um.</p>';
@@ -1419,10 +1423,10 @@
       h += '<div class="c-tit">ACRESCENTAR</div><div class="c-linha"><button type="button" class="chip" data-k="camImg">＋ IMAGEM</button><button type="button" class="chip" data-k="camTxt">＋ TEXTO</button><button type="button" class="chip" data-k="camAds">＋ ADESIVO</button></div>' + chips("camForma", FORMAS, null);
       if (selA && CAM === "a:" + selA.id && trancada(f, CAM)) h += '<div class="c-tit">CAMADA SELECIONADA</div><p class="cam-trancada">🔒 Trancada — não mexe nem com o dedo nem com os controles. Toque no cadeado da lista para destrancar.</p>';
       else if (selA && CAM === "a:" + selA.id) {
-        h += '<div class="c-tit">CAMADA SELECIONADA</div>' + sl("aTam", "Tamanho", 3, 150, selA.tam, "%") + sl("aAlt", selA.forma ? "Altura" : "Esticar na altura (100 = proporção original)", selA.forma ? 1 : 15, selA.forma ? 300 : 400, selA.alt == null ? 100 : selA.alt, "%") + sl("aRot", "Girar", -180, 180, selA.rot || 0, "°") + sl("aOp", "Opacidade", 5, 100, selA.op == null ? 100 : selA.op, "%");
+        h += '<div class="c-tit">CAMADA SELECIONADA</div>' + sl("aTam", "Tamanho", 3, 150, selA.tam, "%") + sl("aAlt", selA.forma ? "Altura" : "Esticar na altura (100 = proporção original)", selA.forma ? 1 : 15, selA.forma ? 300 : 400, selA.alt == null ? 100 : selA.alt, "%") + (window.BWGirar ? BWGirar.html("fotoCam", giroCam(selA), { titulo: "Girar e virar" }) : sl("aRot", "Girar", -180, 180, selA.rot || 0, "°")) + sl("aOp", "Opacidade", 5, 100, selA.op == null ? 100 : selA.op, "%");
         if (selA.forma) h += '<div class="c-tit">COR</div>' + coresHtml("aCor", selA.cor || "#FFB547") + '<div class="c-linha"><button type="button" class="chip' + (selA.vazado ? " on" : "") + '" data-k="aVazado">' + (selA.vazado ? "SÓ CONTORNO ✓" : "SÓ CONTORNO") + '</button></div>';
         h += '<div class="c-tit">MISTURA COM O QUE ESTÁ EMBAIXO</div>' + chips("aMix", MISTURAS, selA.mix || "source-over");
-        h += '<div class="c-linha"><button type="button" class="chip" data-k="aEsp">⇋ ESPELHAR</button><button type="button" class="chip" data-k="aSombra">' + (selA.sombra ? "SEM SOMBRA" : "COM SOMBRA") + '</button><button type="button" class="chip" data-k="aDup">⧉ DUPLICAR</button><button type="button" class="chip" data-k="aTodas">EM TODAS AS FOTOS</button><button type="button" class="chip perigo" data-k="aDel">🗑 APAGAR</button></div>';
+        h += '<div class="c-linha"><button type="button" class="chip" data-k="aSombra">' + (selA.sombra ? "SEM SOMBRA" : "COM SOMBRA") + '</button><button type="button" class="chip" data-k="aDup">⧉ DUPLICAR</button><button type="button" class="chip" data-k="aTodas">EM TODAS AS FOTOS</button><button type="button" class="chip perigo" data-k="aDel">🗑 APAGAR</button></div>';
       }
       var mAlvo = CAM === "foto" ? (f.masc || { forma: "nenhuma" }) : selA && selA.img && CAM === "a:" + selA.id ? (selA.masc || { forma: "nenhuma" }) : null;
       if (mAlvo) {
@@ -1658,6 +1662,15 @@
   };
   var tPainel = 0;
   function painelSe() { clearTimeout(tPainel); tPainel = setTimeout(function () { var a = document.activeElement; if (!(a && a.type === "color")) painel(); }, 60); }
+  /* 28/11 (dono: "rotação, virar verticalmente como espelho, girar 90/180 e rotação livre com os dedos"): bloco comum BWGirar.
+     Foto: o giro guardado em rot (múltiplo de 90, decide a orientação) + incl (o resto, −45…45); ev = virar de cabeça para baixo. */
+  function giroFoto(f) { return { r: BWGirar.norm((f.rot || 0) + (f.incl || 0)), h: !!f.esp, v: !!f.ev }; }
+  function porGiroFoto(f, v) { var r = BWGirar.norm(v.r), q = Math.round(r / 90) * 90; f.rot = ((q % 360) + 360) % 360; f.incl = Math.round((r - q) * 10) / 10; f.esp = !!v.h; f.ev = !!v.v; }
+  function giroCam(a) { return { r: a.rot || 0, h: !!a.esp, v: !!a.ev }; }
+  if (window.BWGirar) {
+    BWGirar.ao("fotoBase", { ler: function () { var f = fotoAtual(); return f ? giroFoto(f) : null; }, mudar: function (v, passo) { var f = fotoAtual(); if (!f || trancada(f, "foto")) return; porGiroFoto(f, v); sincSlider("incl", f.incl); agendar(!passo); if (passo) gravarHist(); }, fim: function () { agendar(); gravarHist(); } });
+    BWGirar.ao("fotoCam", { ler: function () { var a = adsSel(); return a ? giroCam(a) : null; }, mudar: function (v, passo) { var a = adsSel(); if (!a) return; a.rot = Math.round(v.r); a.esp = !!v.h; a.ev = !!v.v; agendar(!passo); if (passo) gravarHist(); }, fim: function () { agendar(); gravarHist(); } });
+  }
   function adsSel() { var f = fotoAtual(); return f && (f.adesivos || []).filter(function (x) { return x.id === ADS; })[0]; }
   function txtSel() { return G.textos.filter(function (t) { return t.id === TXT; })[0]; }
   function aplicarAcao(el, ehInput) {

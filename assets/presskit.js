@@ -71,6 +71,7 @@
     var k = src.length + "|" + src.slice(-48) + "|" + w + "x" + h + "|" + JSON.stringify(op);
     if (CORTES[k]) return CORTES[k];
     var im = await imgDe(src), c = document.createElement("canvas"); c.width = Math.round(w); c.height = Math.round(h);
+    if (op.g && window.BWGirar) im = girarImg(im, op.g);
     var x = c.getContext("2d"), s = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight) * Math.max(1, +op.z || 1), dw = im.naturalWidth * s, dh = im.naturalHeight * s;
     if (op.forma) {   /* foto redonda ou em arco: recorte no próprio canvas (o PDF não recorta imagem) */
       x.beginPath();
@@ -157,14 +158,18 @@
   }
   /* foto recortada inteira com LUZ E COR + MISTURA/MÁSCARA (mesma conta na janela, no PDF e no pacote) */
   async function retratoFx(src, e, cr) {
-    if (!src || !e) return src; var op = enqOpC(cr, e); if (!op.efx) return ajustarImg(src, e.aj);
-    var k = "r" + src.length + "|" + src.slice(-48) + "|" + JSON.stringify([e.aj || 0, op.efx]); if (CORTES[k]) return CORTES[k];
-    var im = await imgDe(src), c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
-    var x = c.getContext("2d"); x.drawImage(im, 0, 0); if (temAj(e.aj)) aplicarAj(x, c.width, c.height, e.aj); aplicarEfx(c, x, op.efx, false, true);
+    if (!src || !e) return src; var op = enqOpC(cr, e); if (!op.efx && !op.g) return ajustarImg(src, e.aj);
+    var k = "r" + src.length + "|" + src.slice(-48) + "|" + JSON.stringify([e.aj || 0, op.efx || 0, op.g || 0]); if (CORTES[k]) return CORTES[k];
+    var im = await imgDe(src); if (op.g && window.BWGirar) im = girarImg(im, op.g); var c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+    var x = c.getContext("2d"); x.drawImage(im, 0, 0); if (temAj(e.aj)) aplicarAj(x, c.width, c.height, e.aj); if (op.efx) aplicarEfx(c, x, op.efx, false, true);
     return (CORTES[k] = c.toDataURL("image/png"));
   }
+  /* 28/11 (dono: girar e virar em todas as ferramentas): e.g = { r: graus, h: espelho, v: virar } — a foto é girada ANTES do corte */
+  function temGiro(g) { return !!g && (!!+g.r || !!g.h || !!g.v); }
+  function girarImg(im, g) { var w = im.naturalWidth || im.width, h = im.naturalHeight || im.height, bx = BWGirar.caixaGirada(w, h, +g.r || 0), c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(bx.w)); c.height = Math.max(1, Math.round(bx.h)); var x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); BWGirar.aplicar(x, { r: +g.r || 0, h: g.h, v: g.v }); x.drawImage(im, -w / 2, -h / 2, w, h); c.naturalWidth = c.width; c.naturalHeight = c.height; return c; }
   function enqOpC(cr, e, op) { op = enqOp(e, op); if (e && !fxNeutro(e.fx)) { var f = e.fx; op.efx = { m: f.m || "normal", o: f.o == null ? 100 : +f.o, k: f.k || "nenhuma", s: f.s == null ? 50 : +f.s, cor: (cr || {})[f.c || "fundo"] || "#000000" }; } return op; }
-  function enqOp(e, op) { op = Object.assign({}, op || {}); if (e) { if (e.x != null) op.fx = +e.x; if (e.y != null) op.fy = +e.y; if (+e.z > 1) op.z = +e.z; if (temAj(e.aj)) op.aj = e.aj; } return op; }
+  function enqOp(e, op) { op = Object.assign({}, op || {}); if (e) { if (e.x != null) op.fx = +e.x; if (e.y != null) op.fy = +e.y; if (+e.z > 1) op.z = +e.z; if (temAj(e.aj)) op.aj = e.aj; if (temGiro(e.g)) op.g = e.g; } return op; }
   /* tamanho do corte de cada lugar (em pontos do PDF) — usado no PDF e na janela ENQUADRAR */
   function corteCapa(cap, G, t) {
     var W = G.W, H = G.H, cp = (t && t.corPura) || "#E8B54A";
@@ -1340,6 +1345,7 @@
     var NOVO = { k: k, src: src, cw: cw, ch: ch, op: op, e: e, inteira: inteira, antes: false, G: fm.G, bk: { tem: !!(IMGS.enq && k in IMGS.enq), v: clone((IMGS.enq || {})[k] || null), sobW: est0.sobW, sobR: est0.sobR, sobH: est0.sobH } };
     var nome = k === "capa" ? "foto da capa" : k === "sobre" ? "foto da página 2" : inteira ? "foto recortada" : k.indexOf("c:") === 0 ? "foto do cartão" : "foto " + (+alvo + 1);
     var abas = inteira ? [["luz", "☀ LUZ E COR"], ["look", "✦ LOOKS"], ["mix", "◑ MISTURA"], ["masc", "◌ MÁSCARA"]] : k === "sobre" ? [["pos", "✥ POSIÇÃO"], ["tam", "⤢ TAMANHO"], ["luz", "☀ LUZ E COR"], ["look", "✦ LOOKS"], ["mix", "◑ MISTURA"], ["masc", "◌ MÁSCARA"]] : [["pos", "✥ POSIÇÃO"], ["luz", "☀ LUZ E COR"], ["look", "✦ LOOKS"], ["mix", "◑ MISTURA"], ["masc", "◌ MÁSCARA"]];
+    if (window.BWGirar) abas.splice(inteira ? 0 : 1, 0, ["giro", "⟳ GIRAR"]);
     if (!abas.some(function (x) { return x[0] === ENQ_ABA; })) ENQ_ABA = abas[0][0];
     var painel = function (id, h) { return '<div class="pk-enqp" data-p="' + id + '"' + (id === ENQ_ABA ? "" : " hidden") + ">" + h + "</div>"; };
     modal('<button type="button" class="pk-mx" data-a="fecharModal" aria-label="Fechar">✕</button><h3>' + (inteira ? "🎚 Ajustar a " : "✥ Enquadrar e ajustar a ") + nome + "</h3>" +
@@ -1354,7 +1360,7 @@
         '<label class="pk-aj" id="enqAltLivre"' + ((KIT.est || {}).sobR === "livre" ? "" : " hidden") + '><span>↕ Altura (Y)</span><input type="range" min="10" max="100" step="1" data-enq="sh" value="' + sobreH(fm.G) + '"><b>' + sobreH(fm.G) + "%</b></label>" +
         '<div class="pk-sub-t">PROPORÇÃO</div><div class="pk-chips pk-lin" data-fxg="r">' + [["livre", "✎ LIVRE"], ["", "Foto inteira"]].concat(Object.keys(SOB_R).map(function (q) { return [q, SOB_R[q][1]]; })).map(function (q) { return '<button type="button" class="pk-chip' + (((KIT.est || {}).sobR || "") === q[0] ? " on" : "") + '" data-a="enqProp" data-v="' + q[0] + '">' + q[1] + "</button>"; }).join("") + "</div>" +
         '<p class="tf-sub" id="enqDimTxt" style="margin:6px 0 0"></p>') : "") +
-      fxHtml(e, painel) + "</div>" +
+      (window.BWGirar ? painel("giro", BWGirar.html("pkEnq", e.g || {}, { titulo: "Girar e virar a foto" })) : "") + fxHtml(e, painel) + "</div>" +
       '<div class="pk-chips pk-enq-pe">' + SETAS_HIST + '<button type="button" class="pk-chip" data-a="enqAntes">◐ SEGURE: ANTES</button><button type="button" class="pk-chip" data-a="enqVoltar">↺ COMO ESTAVA</button><button type="button" class="bw-btn pri" data-a="enqPronto">✓ PRONTO</button></div>');
     ENQ = NOVO; $("modalCx").classList.add("enq-app"); dock(); marcarAtiva();
     var cv = $("enqCv"), palco = $("enqPalco");
@@ -1390,6 +1396,8 @@
       cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext("2d").drawImage(im, 0, 0);
     });
   }
+  if (window.BWGirar) BWGirar.ao("pkEnq", { ler: function () { return ENQ ? ENQ.e.g || { r: 0 } : null; },
+    mudar: function (v) { if (!ENQ) return; ENQ.e.g = { r: BWGirar.norm(v.r), h: !!v.h, v: !!v.v }; if (!temGiro(ENQ.e.g)) delete ENQ.e.g; enqDesenhar(); } });
   function ligarEnquadrar(palco) {
     var cx = $("modalCx"), ini = null;
     if (!cx.__enq) { cx.__enq = 1;
@@ -1401,6 +1409,8 @@
       var antes = function (on) { return function (ev) { var b = ev.target.closest && ev.target.closest('[data-a="enqAntes"]'); if (!b || !ENQ) return; if (on) ev.preventDefault(); ENQ.antes = on; enqDesenhar(); }; };
       cx.addEventListener("pointerdown", antes(true)); ["pointerup", "pointerleave", "pointercancel"].forEach(function (t) { cx.addEventListener(t, function (ev) { if (ENQ && ENQ.antes) { ENQ.antes = false; enqDesenhar(); } }, true); });
     }
+    if (window.BWGirar) BWGirar.dedos(palco, { pode: function () { return !!ENQ; }, inicio: function () { return ENQ && ENQ.e.g ? +ENQ.e.g.r || 0 : 0; },
+      girar: function (r) { if (!ENQ) return; var g = Object.assign({ r: 0 }, ENQ.e.g || {}); g.r = r; ENQ.e.g = g; ini = null; enqDesenhar(); }, fim: function () { var b = document.querySelector('[data-bwg="pkEnq"]'); if (b) { var i = b.querySelector('[data-g="r"]'); if (i) { i.value = ENQ.e.g.r; b.querySelector("output").textContent = String(ENQ.e.g.r).replace(".", ",") + "°"; } } } });
     if (ENQ.inteira) return;
     palco.addEventListener("pointerdown", function (ev) { ev.preventDefault(); palco.setPointerCapture(ev.pointerId); var r = palco.getBoundingClientRect(); ini = { px: ev.clientX, py: ev.clientY, x: ENQ.e.x, y: ENQ.e.y, w: r.width, h: r.height }; palco.classList.add("pega"); });
     palco.addEventListener("pointermove", function (ev) {

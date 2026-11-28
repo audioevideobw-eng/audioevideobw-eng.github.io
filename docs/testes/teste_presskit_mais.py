@@ -318,7 +318,7 @@ with sync_playwright() as p:
         antes = pix(pg)
         pg.click('[data-a="enquadrar"][data-alvo="capa"]'); pg.wait_for_selector("#enqCv", timeout=5000)
         ok(pg.locator('#modal [data-a="enqFx"][data-c="m"]').count() >= 8 and pg.locator('#modal [data-a="enqFx"][data-c="k"]').count() >= 4, "✥ ENQUADRAR mostra MISTURA e MÁSCARA")
-        ok(pg.locator('#modal .pk-enq-aba').count() == 5 and pg.locator('#enqPalco').is_visible(), "✥ ENQUADRAR: abas POSIÇÃO/LUZ/LOOKS/MISTURA/MÁSCARA com a prévia fixa")
+        ok(pg.locator('#modal .pk-enq-aba').count() == 6 and pg.locator('#enqPalco').is_visible(), "✥ ENQUADRAR: abas POSIÇÃO/GIRAR/LUZ/LOOKS/MISTURA/MÁSCARA com a prévia fixa")
         pg.click('#modal [data-a="enqAba"][data-v="mix"]')
         _pc = pg.evaluate("() => { const p = document.getElementById('enqPalco').getBoundingClientRect(), c = document.querySelector('.pk-enq-corpo'); c.scrollTop = 9999; const q = document.getElementById('enqPalco').getBoundingClientRect(); return [p.top, q.top, p.bottom <= innerHeight]; }")
         ok(_pc[0] == _pc[1] and _pc[2], f"a prévia não sai do lugar ao rolar as opções ({_pc})")

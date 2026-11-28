@@ -62,6 +62,7 @@
     $("alMidias").innerHTML = ORDEM.map(function (id, i) { var m = MID[id]; if (!m) return "";
       return '<div class="al-mid' + (m.ruim ? " ruim" : "") + '" title="' + esc(m.nome) + '">' + (m.thumb ? '<img src="' + esc(m.thumb.src) + '" alt="">' : "") + '<span class="n">' + (i + 1) + "</span>" +
         (m.tipo === "video" ? '<span class="v">▶ ' + fmt(m.dur || 0) + "s</span>" : "") + '<button class="x" type="button" data-tirar="' + id + '" aria-label="Tirar">✕</button>' +
+        '<button class="g" type="button" data-girar="' + id + '" aria-label="Girar e virar" title="Girar e virar">⟳</button>' +
         '<span class="mv"><button type="button" data-mover="' + id + '" data-d="-1" aria-label="Antes">◀</button><button type="button" data-mover="' + id + '" data-d="1" aria-label="Depois">▶</button></span></div>'; }).join("");
   }
   async function tirarMidia(id) {
@@ -69,8 +70,23 @@
     ORDEM = ORDEM.filter(function (x) { return x !== id; }); P.ordem = ORDEM.slice(); limparCache(); mudou(); desenharMidias();
   }
   function limparCache() { CACHE = {}; MINIS.forEach(function (x) { x.cache = {}; }); }
-  function viva(i) { var m = MID[ORDEM[i]]; if (!m || !m.el || !m.w || m.ruim) return null; return { el: m.el, w: m.w, h: m.h }; }
-  function mini(i) { var m = MID[ORDEM[i]]; if (!m || !m.thumb || !m.thumb.naturalWidth) return null; return { el: m.thumb, w: m.thumb.naturalWidth, h: m.thumb.naturalHeight }; }
+  /* 28/11 (dono: girar e virar em todas as ferramentas): giro por foto/vídeo em P.giros[id] = {r,h,v}; a mídia girada vira uma cópia em canvas
+     (foto: guardada; vídeo: refeita a cada quadro, só quando tem giro) */
+  var GCACHE = {};
+  function giroDe(id) { return (P && P.giros && P.giros[id]) || null; }
+  function girada(id, src, vivo) { var g = giroDe(id); if (!g || !src || (!g.r && !g.h && !g.v) || !window.BWGirar) return src;
+    var k = [g.r, !!g.h, !!g.v, src.w, src.h, vivo ? "v" : "f"].join(","), c = GCACHE[id + (vivo ? "v" : "f")];
+    if (c && c.k === k && !vivo) return c.s; var bx = BWGirar.caixaGirada(src.w, src.h, g.r || 0), cv = c && c.cv || document.createElement("canvas");
+    cv.width = Math.max(2, Math.round(bx.w)); cv.height = Math.max(2, Math.round(bx.h)); var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.translate(cv.width / 2, cv.height / 2); BWGirar.aplicar(x, g);
+    try { x.drawImage(src.el, -src.w / 2, -src.h / 2, src.w, src.h); } catch (e) { return src; }
+    var out = { el: cv, w: cv.width, h: cv.height }; GCACHE[id + (vivo ? "v" : "f")] = { k: k, cv: cv, s: out }; return out; }
+  function viva(i) { var m = MID[ORDEM[i]]; if (!m || !m.el || !m.w || m.ruim) return null; return girada(ORDEM[i], { el: m.el, w: m.w, h: m.h }, m.tipo === "video"); }
+  function mini(i) { var m = MID[ORDEM[i]]; if (!m || !m.thumb || !m.thumb.naturalWidth) return null; return girada(ORDEM[i], { el: m.thumb, w: m.thumb.naturalWidth, h: m.thumb.naturalHeight }, false); }
+  function menuGiro(id, x, y) { if (!window.BWFerr || !window.BWGirar) return; var g0 = function () { P.giros = P.giros || {}; return P.giros[id] = P.giros[id] || { r: 0 }; };
+    var feito = function (fn) { return function () { var g = g0(); fn(g); g.r = BWGirar.norm(g.r || 0); if (!g.r && !g.h && !g.v) delete P.giros[id]; limparCache(); desenharMidias(); mudou(); }; };
+    BWFerr.menu(x, y, [{ icone: "⟳", rot: "Girar 90° horário", fn: feito(function (g) { g.r = Math.round((g.r || 0) / 90) * 90 + 90; }) }, { icone: "⟲", rot: "Girar 90° anti-horário", fn: feito(function (g) { g.r = Math.round((g.r || 0) / 90) * 90 - 90; }) },
+      { icone: "↻", rot: "Girar 180°", fn: feito(function (g) { g.r = (g.r || 0) + 180; }) }, { icone: "⇋", rot: "Espelhar", fn: feito(function (g) { g.h = !g.h; }) }, { icone: "⇅", rot: "Virar de cabeça para baixo", fn: feito(function (g) { g.v = !g.v; }) },
+      "-", { icone: "↺", rot: "Sem giro", fn: feito(function (g) { g.r = 0; g.h = false; g.v = false; }) }], "GIRAR E VIRAR"); }
   function chave(i) { var m = MID[ORDEM[i]]; return m && m.tipo === "video" && m.el ? m.el.currentTime.toFixed(2) : ""; }
 
   /* ---------- vídeos no quadro certo ---------- */
@@ -324,6 +340,7 @@
     $("alMidias").addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-tirar")) tirarMidia(b.getAttribute("data-tirar"));
+      if (b.hasAttribute("data-girar")) { var rr = b.getBoundingClientRect(); menuGiro(b.getAttribute("data-girar"), rr.left, rr.bottom + 4); return; }
       if (b.hasAttribute("data-mover")) { var id = b.getAttribute("data-mover"), i = ORDEM.indexOf(id), j = i + Number(b.getAttribute("data-d")); if (j < 0 || j >= ORDEM.length) return; ORDEM.splice(i, 1); ORDEM.splice(j, 0, id); P.ordem = ORDEM.slice(); limparCache(); desenharMidias(); mudou(); }
     });
     $("alVisual").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;

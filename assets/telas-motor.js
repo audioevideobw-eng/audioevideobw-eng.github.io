@@ -42,11 +42,13 @@
     var e = E.suave(q), z = 1, px = 0, py = 0;
     if (mov === "zoom") z = 1 + 0.16 * e; else if (mov === "afasta") z = 1.16 - 0.16 * e;
     else if (mov === "esq") { z = 1.14; px = 1 - 2 * e; } else if (mov === "dir") { z = 1.14; px = -1 + 2 * e; } else if (mov === "sobe") { z = 1.14; py = 1 - 2 * e; }
-    var k = Math.max(r.w / m.w, r.h / m.h) * z, dw = m.w * k, dh = m.h * k;
+    /* 28/11: giro e espelhos por tela (aj.r em graus, aj.h / aj.v) — 90°/270° trocam largura e altura para continuar cobrindo */
+    var gr = aj ? +aj.r || 0 : 0, q90 = Math.round(gr / 90), deit = Math.abs(q90) % 2 === 1, res = (gr - q90 * 90) * Math.PI / 180, kz = res ? Math.abs(Math.cos(res)) + Math.abs(Math.sin(res)) * Math.max(r.w / r.h, r.h / r.w) : 1;
+    var k = Math.max(r.w / (deit ? m.h : m.w), r.h / (deit ? m.w : m.h)) * z * kz, dw = m.w * k, dh = m.h * k;
     var x = r.x + (r.w - dw) / 2 + px * (dw - r.w) / 2, y = r.y + (r.h - dh) / 2 + py * (dh - r.h) / 2;
     if (aj) { var ex = aj.ex == null ? 1 : +aj.ex, ey = aj.ey == null ? 1 : +aj.ey, cx0 = x + dw / 2 + (+aj.dx || 0) * r.w, cy0 = y + dh / 2 + (+aj.dy || 0) * r.h; dw *= ex; dh *= ey; x = cx0 - dw / 2; y = cy0 - dh / 2; }
     if (chave) REG[chave] = { x: x, y: y, w: dw, h: dh, pw: r.w, ph: r.h, W: ctx.canvas.width };
-    try { ctx.drawImage(m.el, x, y, dw, dh); } catch (err) { ctx.fillStyle = "#1c2230"; ctx.fillRect(r.x, r.y, r.w, r.h); }
+    try { if (gr || (aj && (aj.h || aj.v))) { ctx.save(); ctx.translate(x + dw / 2, y + dh / 2); if (gr) ctx.rotate(gr * Math.PI / 180); if (aj.h || aj.v) ctx.scale(aj.h ? -1 : 1, aj.v ? -1 : 1); ctx.drawImage(m.el, -dw / 2, -dh / 2, dw, dh); ctx.restore(); } else ctx.drawImage(m.el, x, y, dw, dh); } catch (err) { ctx.fillStyle = "#1c2230"; ctx.fillRect(r.x, r.y, r.w, r.h); }
   }
 
   /* ---------- painéis de cada divisão ---------- */

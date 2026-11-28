@@ -233,7 +233,15 @@
     $("desc").value = E.desc || "";
     $("fotoModoBox").hidden = !FOTO;
     if (FOTO) chips("fotoModo", [["ia", "✨ A IA COLOCA A PESSOA NA ARTE"], ["moldura", "FOTO EM MOLDURA"], ["fundo", "FOTO DE FUNDO"]], E.fotoModo, "fotoModo");
+    if ($("fotoGiroBox")) $("fotoGiroBox").innerHTML = FOTO && window.BWGirar ? BWGirar.html("crFoto", E.fotoGiro || {}, { titulo: "Girar e virar a foto" }) : "";
   }
+  /* 28/11: giro e espelhos da foto (E.fotoGiro {r,h,v}) — a foto girada fica pronta numa cópia (cache) e é ela que entra na arte e vai para a IA */
+  var FOTO_G = { src: null, k: "", cv: null };
+  function fotoG() { var g = E.fotoGiro || {}, r = +g.r || 0; if (!FOTO || (!r && !g.h && !g.v)) return FOTO; var k = [r, !!g.h, !!g.v].join(",");
+    if (FOTO_G.src === FOTO && FOTO_G.k === k) return FOTO_G.cv; var w = FOTO.naturalWidth || FOTO.width, h = FOTO.naturalHeight || FOTO.height, bx = BWGirar.caixaGirada(w, h, r), c = document.createElement("canvas");
+    c.width = Math.round(bx.w); c.height = Math.round(bx.h); var x = c.getContext("2d"); x.translate(c.width / 2, c.height / 2); BWGirar.aplicar(x, { r: r, h: g.h, v: g.v }); x.drawImage(FOTO, -w / 2, -h / 2, w, h);
+    FOTO_G = { src: FOTO, k: k, cv: c }; return c; }
+  if (window.BWGirar) BWGirar.ao("crFoto", { ler: function () { return E.fotoGiro || { r: 0 }; }, mudar: function (v) { E.fotoGiro = { r: BWGirar.norm(v.r), h: !!v.h, v: !!v.v }; agendar(); } });
   function estiloAtual() { return ESTILOS.filter(function (x) { return x[0] === E.estilo; })[0] || ESTILOS[0]; }
   function cores() { var p = PALETAS.filter(function (x) { return x[0] === E.paleta; })[0]; if (E.paleta === "marca" && KIT.cores && KIT.cores.length) return KIT.cores.concat(KIT.cores).slice(0, 3); return (p && p[2]) || estiloAtual()[4]; }
   function par() { return PARES[E.aj.par] || PARES[estiloAtual()[3]] || PARES.classico; }
@@ -616,7 +624,7 @@
     var c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
     var a = E.aj, m = Math.min(W, H), cs = cores(), dest = a.destaque || cs[2] || "#E8C26A", pos = posTexto(), cartaoH = E.tipo === "cartao" && W / H > 1.25;
     /* 1. fundo */
-    if (FOTO && E.fotoModo === "fundo") capa(x, FOTO, 0, 0, W, H);
+    if (FOTO && E.fotoModo === "fundo") capa(x, fotoG(), 0, 0, W, H);
     else if (SEL >= 0 && OPS[SEL]) capa(x, OPS[SEL], 0, 0, W, H);
     else x.drawImage(fundoCache(Math.round(W / 2), Math.round(H / 2)), 0, 0, W, H);
     if (a.escurecer) { x.fillStyle = "rgba(0,0,0," + a.escurecer / 100 + ")"; x.fillRect(0, 0, W, H); }
@@ -734,12 +742,12 @@
     x.save(); x.shadowColor = "rgba(0,0,0,.45)"; x.shadowBlur = f.s * 0.06; x.shadowOffsetY = f.s * 0.02;
     if (mold === "polaroid") {
       var b = f.s * 0.05; x.fillStyle = "#fff"; x.translate(f.x + f.s / 2, f.y + f.s / 2); x.rotate(-0.04); x.fillRect(-f.s / 2 - b, -f.s / 2 - b, f.s + 2 * b, f.s + b * 4.2); x.shadowColor = "transparent";
-      x.beginPath(); x.rect(-f.s / 2, -f.s / 2, f.s, f.s); x.clip(); capa(x, FOTO, -f.s / 2, -f.s / 2, f.s, f.s); x.restore(); return;
+      x.beginPath(); x.rect(-f.s / 2, -f.s / 2, f.s, f.s); x.clip(); capa(x, fotoG(), -f.s / 2, -f.s / 2, f.s, f.s); x.restore(); return;
     }
     x.fillStyle = dest; if (mold === "circulo") { x.beginPath(); x.arc(f.x + f.s / 2, f.y + f.s / 2, f.s / 2 + f.s * 0.025, 0, 7); x.fill(); }
     else { rr(x, f.x - f.s * 0.02, f.y - f.s * 0.02, f.s * 1.04, f.s * 1.04, f.s * 0.1); x.fill(); }
     x.shadowColor = "transparent"; if (mold === "circulo") { x.beginPath(); x.arc(f.x + f.s / 2, f.y + f.s / 2, f.s / 2, 0, 7); } else rr(x, f.x, f.y, f.s, f.s, f.s * 0.085);
-    x.clip(); capa(x, FOTO, f.x, f.y, f.s, f.s); x.restore();
+    x.clip(); capa(x, fotoG(), f.x, f.y, f.s, f.s); x.restore();
   }
   function digitos(t) { var d = String(t || "").replace(/\D/g, ""); if (!d) return ""; return d.length <= 11 ? "55" + d : d; }
   function urlQr(tipo) {
@@ -814,7 +822,7 @@
     criando = true; $("btnCriarIA").disabled = true;
     var t = tamanho(), r0 = t.W / t.H, aw, ah; if (r0 >= 1) { aw = 1440; ah = 1440 / r0; } else { ah = 1440; aw = 1440 * r0; }
     aw = lim(Math.round(aw / 16) * 16, 256, 1440); ah = lim(Math.round(ah / 16) * 16, 256, 1440);
-    var blob = null; if (comPessoa) blob = await jpegPequeno(FOTO);
+    var blob = null; if (comPessoa) blob = await jpegPequeno(fotoG());
     var esp = E.tipo === "cartao" && r0 > 1.25 ? "esquerda" : posTexto();
     OPS = ["...", "...", "..."]; SEL = -1; OP_MODO = "ia"; desenharOps(); msg("✨ A IA está criando 3 opções (10 a 30 s)…");
     var erros = [], feitas = 0;
@@ -1147,7 +1155,7 @@
   var U_QUAL = (function () { try { return localStorage.getItem("ui_criador_qual") || (innerWidth < 900 ? "1280" : "1920"); } catch (e) { return "1280"; } })();
   function desenharSel() {
     var b = $("animSel"), it = E.anim.itens[ITEM_SEL]; if (!b) return; b.hidden = !it; if (!it) return;
-    b.innerHTML = "<span>" + esc(window.BWConviteAnim.ITENS[it.id].nome) + ":</span>" + [["menor", "− MENOR"], ["maior", "＋ MAIOR"], ["virar", "⇋ VIRAR"], ["tirar", "✕ TIRAR"], ["ok", "✓ PRONTO"]].map(function (q) { return '<button type="button" class="cr-chip" data-asel="' + q[0] + '">' + q[1] + "</button>"; }).join("");
+    b.innerHTML = "<span>" + esc(window.BWConviteAnim.ITENS[it.id].nome) + ":</span>" + [["menor", "− MENOR"], ["maior", "＋ MAIOR"], ["girarA", "⟲ 90°"], ["girar", "⟳ 90°"], ["virar", "⇋ ESPELHAR"], ["virarV", "⇅ VIRAR"], ["tirar", "✕ TIRAR"], ["ok", "✓ PRONTO"]].map(function (q) { return '<button type="button" class="cr-chip" data-asel="' + q[0] + '">' + q[1] + "</button>"; }).join("");
   }
   function mudouAnim() { MOD_ON = MOD_ON && E.anim ? MOD_ON : ""; desenharAnim(); agendar(); }
   document.addEventListener("click", function (ev) {
@@ -1162,7 +1170,8 @@
     if (b.dataset.ait) { var vg = VAGAS[an.itens.length % VAGAS.length]; an.itens.push({ id: b.dataset.ait, x: vg[0], y: vg[1], s: 0.22, f: an.itens.length * 0.7 }); ITEM_SEL = an.itens.length - 1; mudouAnim(); toast("Arraste o " + window.BWConviteAnim.ITENS[b.dataset.ait].nome.toLowerCase() + " na prévia para o lugar que quiser."); return; }
     if (b.dataset.aef) { var i = an.over.indexOf(b.dataset.aef); if (i >= 0) an.over.splice(i, 1); else an.over.push(b.dataset.aef); mudouAnim(); return; }
     if (b.dataset.asel) { var it = an.itens[ITEM_SEL]; if (!it) return; var q = b.dataset.asel;
-      if (q === "menor") it.s = Math.max(0.08, it.s - 0.04); else if (q === "maior") it.s = Math.min(0.6, it.s + 0.04); else if (q === "virar") it.esp = !it.esp;
+      if (q === "menor") it.s = Math.max(0.08, it.s - 0.04); else if (q === "maior") it.s = Math.min(0.6, it.s + 0.04); else if (q === "virar") it.esp = !it.esp; else if (q === "virarV") it.ev = !it.ev;
+      else if (q === "girar" || q === "girarA") it.r = BWGirar.norm(Math.round((+it.r || 0) / 90) * 90 + (q === "girar" ? 90 : -90));
       else if (q === "tirar") { an.itens.splice(ITEM_SEL, 1); ITEM_SEL = -1; } else ITEM_SEL = -1; mudouAnim(); }
   });
   /* arrastar os bichinhos na prévia (medida em FRAÇÃO da tela — PENTE FINO 48) */
@@ -1180,6 +1189,7 @@
     /* 28/11 (dono: "mexer livre em tudo"): ALÇAS no objeto escolhido — sem tecla estica LIVRE (it.ex / it.ey), Shift proporcional, Alt do centro */
     var AL = null;
     if (window.BWLivre) window.__crAlcas = BWLivre.alcas({
+      giro: function () { var it = E.anim && E.anim.itens[ITEM_SEL]; return it ? +it.r || 0 : 0; },
       caixa: function () { var it = E.anim && E.anim.ligado && E.anim.itens[ITEM_SEL]; if (!it || !cv.getClientRects().length) return null; var r = cv.getBoundingClientRect(), m = Math.min(r.width, r.height) * it.s * 1.1;
         var w = m * (it.ex == null ? 1 : +it.ex), h = m * (it.ey == null ? 1 : +it.ey); return { x: r.left + it.x * r.width - w / 2, y: r.top + it.y * r.height - h / 2, w: w, h: h }; },
       comecar: function () { var it = E.anim.itens[ITEM_SEL]; AL = it ? { it: it, ex: it.ex == null ? 1 : +it.ex, ey: it.ey == null ? 1 : +it.ey, x: it.x, y: it.y } : null; },
@@ -1255,10 +1265,13 @@
       painelGravar: function (S) { try { localStorage.setItem("ui_criador_paineis", JSON.stringify(S)); } catch (e) {} },
       aoMedir: function (cel) { var c = $("cv"), pc = document.querySelector(".cr-palco"); if (!c || !pc) return; if (cel) { c.style.maxHeight = ""; return; } c.style.maxHeight = Math.max(160, pc.clientHeight - 22) + "px"; } });
     var cv = $("cv"); if (!cv) return;
+    if (window.BWGirar) BWGirar.dedos(cv.parentNode, { pode: function () { return ITEM_SEL >= 0 && E.anim && !!E.anim.itens[ITEM_SEL]; }, inicio: function () { return +E.anim.itens[ITEM_SEL].r || 0; },
+      girar: function (r) { var it = E.anim.itens[ITEM_SEL]; if (it) { it.r = r; agendar(); } }, fim: function () { gravar(); } });
     function itemEm(ev) { if (!E.anim || !E.anim.ligado || !E.anim.itens.length) return -1; var r = cv.getBoundingClientRect(), fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height, m = Math.min(r.width, r.height);
       for (var i = E.anim.itens.length - 1; i >= 0; i--) { var it = E.anim.itens[i], r0 = it.s * m * 0.6; if (Math.abs((fx - it.x) * r.width) < r0 && Math.abs((fy - it.y) * r.height) < r0) return i; } return -1; }
     function acao(q, i) { var an = E.anim, it = an.itens[i]; if (!it) return;
-      if (q === "menor") it.s = Math.max(0.08, it.s - 0.04); else if (q === "maior") it.s = Math.min(0.6, it.s + 0.04); else if (q === "virar") it.esp = !it.esp;
+      if (q === "menor") it.s = Math.max(0.08, it.s - 0.04); else if (q === "maior") it.s = Math.min(0.6, it.s + 0.04); else if (q === "virar") it.esp = !it.esp; else if (q === "virarV") it.ev = !it.ev;
+      else if (q === "girar" || q === "girarA" || q === "g180") it.r = BWGirar.norm(Math.round((+it.r || 0) / 90) * 90 + (q === "girar" ? 90 : q === "g180" ? 180 : -90));
       else if (q === "dup") { var c = JSON.parse(JSON.stringify(it)); c.x = lim(c.x + 0.06, 0, 1); c.y = lim(c.y + 0.04, 0, 1); an.itens.push(c); ITEM_SEL = an.itens.length - 1; }
       else if (q === "frente") { an.itens.splice(i, 1); an.itens.push(it); ITEM_SEL = an.itens.length - 1; }
       else if (q === "tras") { an.itens.splice(i, 1); an.itens.unshift(it); ITEM_SEL = 0; }
@@ -1266,7 +1279,7 @@
       mudouAnim(); gravar(); }
     function menuDe(i, x, y, toque) { if (!window.BWFerr) return; var nome = window.BWConviteAnim && BWConviteAnim.ITENS[E.anim.itens[i].id] ? BWConviteAnim.ITENS[E.anim.itens[i].id].nome : "Objeto";
       ITEM_SEL = i; desenharSel(); agendar();
-      BWFerr.menu(x, y, [{icone: "＋", rot: "Maior", fn: function () { acao("maior", i); }}, {icone: "−", rot: "Menor", fn: function () { acao("menor", i); }}, {icone: "⇋", rot: "Virar", fn: function () { acao("virar", i); }},
+      BWFerr.menu(x, y, [{icone: "＋", rot: "Maior", fn: function () { acao("maior", i); }}, {icone: "−", rot: "Menor", fn: function () { acao("menor", i); }}, {icone: "⟳", rot: "Girar 90° horário", fn: function () { acao("girar", i); }}, {icone: "⟲", rot: "Girar 90° anti-horário", fn: function () { acao("girarA", i); }}, {icone: "↻", rot: "Girar 180°", fn: function () { acao("g180", i); }}, {icone: "⇅", rot: "Virar de cabeça para baixo", fn: function () { acao("virarV", i); }}, {icone: "⇋", rot: "Virar", fn: function () { acao("virar", i); }},
         {icone: "⧉", rot: "Duplicar", tecla: "Ctrl+D", fn: function () { acao("dup", i); }}, "-", {icone: "⬆", rot: "Trazer para a frente", fn: function () { acao("frente", i); }}, {icone: "⬇", rot: "Mandar para trás", fn: function () { acao("tras", i); }},
         "-", {icone: "🗑", rot: "Apagar", tecla: "Delete", perigo: true, fn: function () { acao("tirar", i); }}], nome.toUpperCase(), toque); }
     var seg = null;

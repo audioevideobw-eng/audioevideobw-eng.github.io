@@ -276,13 +276,17 @@
   }
   /* desenha a foto "cobrindo" o retângulo, com ponto de foco, zoom, giro de 90° e espelho */
   function cobrir(x, src, X, Y, W, H, cel, extraZ, dx, dy) {
-    var g90 = ((cel.g || 0) % 4 + 4) % 4, iw = g90 % 2 ? src.height : src.width, ih = g90 % 2 ? src.width : src.height;
-    var z = (cel.z || 1) * (extraZ || 1), s = Math.max(W / iw, H / ih) * z, dw = iw * s, dh = ih * s;
+    var tot = giroCel(cel).r, q90 = Math.round(tot / 90), g90 = ((q90 % 4) + 4) % 4, res = (tot - q90 * 90) * Math.PI / 180, iw = g90 % 2 ? src.height : src.width, ih = g90 % 2 ? src.width : src.height;
+    var kz = res ? Math.abs(Math.cos(res)) + Math.abs(Math.sin(res)) * Math.max(W / H, H / W) : 1;
+    var z = (cel.z || 1) * (extraZ || 1) * kz, s = Math.max(W / iw, H / ih) * z, dw = iw * s, dh = ih * s;
     var ox = (W - dw) * (cel.x == null ? 0.5 : cel.x) + (dx || 0), oy = (H - dh) * (cel.y == null ? 0.5 : cel.y) + (dy || 0);
-    x.save(); x.translate(X + ox + dw / 2, Y + oy + dh / 2); if (cel.e) x.scale(-1, 1); x.rotate(g90 * Math.PI / 2);
+    x.save(); x.translate(X + ox + dw / 2, Y + oy + dh / 2); if (res) x.rotate(res); if (cel.e || cel.v) x.scale(cel.e ? -1 : 1, cel.v ? -1 : 1); x.rotate(g90 * Math.PI / 2);
     var w0 = g90 % 2 ? dh : dw, h0 = g90 % 2 ? dw : dh; x.drawImage(src, -w0 / 2, -h0 / 2, w0, h0); x.restore();
     return { dw: dw, dh: dh };
   }
+  /* giro da foto no lugar: { r: graus totais, h: espelho, v: virar } — g (90° antigos) continua valendo */
+  function giroCel(cel) { cel = cel || {}; return { r: (window.BWGirar ? BWGirar.norm : function (a) { return a; })((cel.g || 0) * 90 + (cel.r || 0)), h: !!cel.e, v: !!cel.v }; }
+  function porGiroCel(cel, v) { delete cel.g; cel.r = window.BWGirar ? BWGirar.norm(v.r) : v.r; cel.e = !!v.h; cel.v = !!v.v; if (!cel.r) delete cel.r; if (!cel.e) delete cel.e; if (!cel.v) delete cel.v; }
   function fita(x, cx, cy, w, hh, ang, cor) {
     x.save(); x.translate(cx, cy); x.rotate(ang); x.fillStyle = cor || "rgba(244,232,196,.78)"; x.beginPath(); x.moveTo(-w / 2, -hh / 2);
     for (var i = 0; i <= 6; i++) x.lineTo(-w / 2 + i * w / 6, -hh / 2 + (i % 2 ? hh * 0.08 : 0)); x.lineTo(w / 2 - hh * 0.06, 0); x.lineTo(w / 2, hh / 2);
@@ -606,7 +610,7 @@
       var cel = (P.cel && P.cel[CSEL]) || {}, aj = cel.aj || {}, temF = !!FOTOS[(P.ordem || [])[CSEL]];
       box.innerHTML = '<p class="fc-sub">FOTO ' + (CSEL + 1) + (temF ? "" : " (exemplo)") + '</p>' +
         '<div class="fc-linha"><label class="fc-bt mini pri fc-imp">＋ ' + (temF ? "TROCAR" : "PÔR") + ' FOTO<input type="file" accept="image/*" data-trocar="' + CSEL + '"></label>' + (temF ? '<button type="button" class="fc-bt mini" data-cacao="tirar">TIRAR</button>' : "") +
-        '<button type="button" class="fc-bt mini" data-cacao="girar">⟳ 90°</button><button type="button" class="fc-bt mini" data-cacao="espelhar">⇋</button><button type="button" class="fc-bt mini" data-cacao="centro">⊕</button></div>' +
+        '<button type="button" class="fc-bt mini" data-cacao="centro" title="Centralizar">⊕ CENTRO</button></div>' + (window.BWGirar ? BWGirar.html("fcCel", giroCel(cel), { titulo: "Girar e virar a foto" }) : "") +
         faixa("Zoom", "c.z", 1, 4, 0.05, cel.z || 1, "×") + faixa("Brilho", "a.b", -60, 60, 1, aj.b || 0) + faixa("Contraste", "a.c", -60, 60, 1, aj.c || 0) + faixa("Saturação", "a.s", -100, 80, 1, aj.s || 0) + faixa("Temperatura", "a.t", -50, 50, 1, aj.t || 0) +
         '<p class="fc-sub">Filtro só nesta</p>' + chips([["*", "Igual às outras"]].concat(FILTROS), cel.f == null ? "*" : cel.f, "data-cfiltro") +
         '<div class="fc-linha"><button type="button" class="fc-bt mini" data-cacao="todas">⇉ AJUSTES EM TODAS</button><button type="button" class="fc-bt mini" data-cacao="zerar">↺ ZERAR</button><button type="button" class="fc-bt mini" data-cacao="soltar">✓ PRONTO</button></div>' +
@@ -687,7 +691,7 @@
   }
   function acaoCel(q) {
     if (CSEL < 0) return; var c = cel(CSEL);
-    if (q === "girar") c.g = ((c.g || 0) + 1) % 4; else if (q === "espelhar") c.e = !c.e; else if (q === "centro") { c.x = 0.5; c.y = 0.5; c.z = 1; }
+    if (q === "girar") { var gg = giroCel(c); gg.r += 90; porGiroCel(c, gg); } else if (q === "girarA") { var ga = giroCel(c); ga.r -= 90; porGiroCel(c, ga); } else if (q === "espelhar") c.e = !c.e; else if (q === "virar") c.v = !c.v; else if (q === "centro") { c.x = 0.5; c.y = 0.5; c.z = 1; }
     else if (q === "tirar") { P.ordem[CSEL] = null; delete P.cel[CSEL]; }
     else if (q === "zerar") { delete P.cel[CSEL]; }
     else if (q === "todas") { var aj = c.aj ? JSON.parse(JSON.stringify(c.aj)) : null; for (var i = 0; i < nCels(); i++) { var o = cel(i); o.aj = aj ? JSON.parse(JSON.stringify(aj)) : undefined; o.f = c.f; } aviso("✓ Ajustes em todas as fotos."); }
@@ -695,6 +699,9 @@
     desenharSel(); desenharFotos(); mudou();
   }
   async function trocarFotoDa(i, arq) { CSEL = i; var antes = (P.fotos || []).length; await importar([arq]); var novo = (P.fotos || [])[(P.fotos || []).length - 1]; if ((P.fotos || []).length > antes && novo) { P.ordem = P.ordem || []; P.ordem[i] = novo; delete (P.cel || {})[i]; CSEL = i; desenharFotos(); desenharSel(); mudou(); } }
+
+  if (window.BWGirar) BWGirar.ao("fcCel", { ler: function () { return CSEL >= 0 ? giroCel(cel(CSEL)) : null; },
+    mudar: function (v, passo) { if (CSEL < 0) return; porGiroCel(cel(CSEL), v); if (passo) { mudou(true); gravarHist(); } else mudou(true); }, fim: function () { gravarHist(); } });
 
   /* ================= MÚSICA (só no aparelho) ================= */
   var SOM = null;
@@ -802,7 +809,7 @@
     cv.addEventListener("pointerdown", function (ev) {
       if (ev.button > 0) return; if (TOCANDO || TEMPO > 0) { pararNoFim(); ver(); }
       DEDOS[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-      if (Object.keys(DEDOS).length === 2 && CSEL >= 0) { var ks = Object.keys(DEDOS), a = DEDOS[ks[0]], b = DEDOS[ks[1]]; PINCA = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cel(CSEL).z || 1 }; ARR = null; return; }
+      if (Object.keys(DEDOS).length === 2 && CSEL >= 0) { var ks = Object.keys(DEDOS), a = DEDOS[ks[0]], b = DEDOS[ks[1]]; PINCA = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cel(CSEL).z || 1, an: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, g0: giroCel(cel(CSEL)), girando: false }; ARR = null; return; }
       var p = fr(ev), it = itemEm(p.fx, p.fy);
       try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
       if (it) { var o = (it.k === "t" ? P.textos : P.ades)[it.i]; ISEL = it; CSEL = -1; ARR = { k: "item", x0: ev.clientX, y0: ev.clientY, ox: o.x, oy: o.y, r: p.r, mexeu: false }; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); ev.preventDefault(); return; }
@@ -813,11 +820,14 @@
     });
     cv.addEventListener("pointermove", function (ev) {
       if (DEDOS[ev.pointerId]) DEDOS[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-      if (PINCA && CSEL >= 0) { var ks = Object.keys(DEDOS); if (ks.length >= 2) { var a = DEDOS[ks[0]], b = DEDOS[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y); cel(CSEL).z = lim(PINCA.z * d / Math.max(10, PINCA.d), 1, 4); ver(); } return; }
+      if (PINCA && CSEL >= 0) { var ks = Object.keys(DEDOS); if (ks.length >= 2) { var a = DEDOS[ks[0]], b = DEDOS[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y); cel(CSEL).z = lim(PINCA.z * d / Math.max(10, PINCA.d), 1, 4);
+        if (window.BWGirar) { var dA = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - PINCA.an; dA = ((dA % 360) + 540) % 360 - 180; if (!PINCA.girando && Math.abs(dA) > 8) PINCA.girando = true;
+          if (PINCA.girando) { var gv = Object.assign({}, PINCA.g0), rg = BWGirar.norm(gv.r + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = BWGirar.norm(qg); gv.r = rg; porGiroCel(cel(CSEL), gv); } }
+        ver(); } return; }
       if (!ARR) return; var dx = ev.clientX - ARR.x0, dy = ev.clientY - ARR.y0; if (!ARR.mexeu && Math.hypot(dx, dy) < 5) return; ARR.mexeu = true; ev.preventDefault();
       if (ARR.k === "item") { var o = (ISEL.k === "t" ? P.textos : P.ades)[ISEL.i]; if (!o) return; var nx = ARR.ox + dx / ARR.r.width, ny = ARR.oy + dy / ARR.r.height; if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) ny = ARR.oy; else nx = ARR.ox; } o.x = lim(nx, -0.2, 1.2); o.y = lim(ny, -0.2, 1.2); ver(); return; }
       if (ARR.k === "pan") { var c = cel(ARR.i), g = ARR.g, k = cv.width / ARR.r.width, src = fotoDaCel(P, ARR.i, {}), z = c.z || 1;
-        if (!src || !g) return; var gg = ((c.g || 0) % 2), iw = gg ? src.cv.height : src.cv.width, ih = gg ? src.cv.width : src.cv.height, s = Math.max(g.fw / iw, g.fh / ih) * z, sobraX = g.fw - iw * s, sobraY = g.fh - ih * s;
+        if (!src || !g) return; var gg = Math.abs(Math.round(giroCel(c).r / 90)) % 2, iw = gg ? src.cv.height : src.cv.width, ih = gg ? src.cv.width : src.cv.height, s = Math.max(g.fw / iw, g.fh / ih) * z, sobraX = g.fw - iw * s, sobraY = g.fh - ih * s;
         c.x = sobraX < -1 ? lim(ARR.cx + dx * k / sobraX * (c.e ? -1 : 1), 0, 1) : 0.5; c.y = sobraY < -1 ? lim(ARR.cy + dy * k / sobraY, 0, 1) : 0.5; ver(); return; }
       if (ARR.k === "troca") {
         if (!FANT) { var fc = fotoDaCel(P, ARR.i, {}); FANT = document.createElement("div"); FANT.className = "fc-fant"; if (fc) { var mini = reduzir(fc.cv, 140); FANT.style.backgroundImage = "url(" + mini.toDataURL("image/jpeg", 0.7) + ")"; } document.body.appendChild(FANT); }
@@ -845,7 +855,7 @@
         BWFerr.menu(ev.clientX, ev.clientY, [{ icone: "⧉", rot: "Duplicar", tecla: "Ctrl+D", fn: function () { acaoItem("dup"); } }, { icone: "⬆", rot: "Trazer para a frente", fn: function () { acaoItem("frente"); } }, { icone: "⬇", rot: "Mandar para trás", fn: function () { acaoItem("tras"); } },
           { icone: "⊕", rot: "Centralizar", fn: function () { acaoItem("centro"); } }, "-", { icone: "🗑", rot: "Apagar", tecla: "Delete", perigo: true, fn: function () { acaoItem("apagar"); } }], it.k === "t" ? "TEXTO" : "ÍCONE", toque); return; }
       CSEL = ci; ISEL = null; desenharSel(); ver(); var temF = !!FOTOS[(P.ordem || [])[ci]];
-      BWFerr.menu(ev.clientX, ev.clientY, [{ icone: "⟳", rot: "Girar 90°", fn: function () { acaoCel("girar"); } }, { icone: "⇋", rot: "Espelhar", fn: function () { acaoCel("espelhar"); } }, { icone: "⊕", rot: "Centralizar e tirar o zoom", fn: function () { acaoCel("centro"); } },
+      BWFerr.menu(ev.clientX, ev.clientY, [{ icone: "⟳", rot: "Girar 90° horário", fn: function () { acaoCel("girar"); } }, { icone: "⟲", rot: "Girar 90° anti-horário", fn: function () { acaoCel("girarA"); } }, { icone: "⇋", rot: "Espelhar", fn: function () { acaoCel("espelhar"); } }, { icone: "⇅", rot: "Virar de cabeça para baixo", fn: function () { acaoCel("virar"); } }, { icone: "⊕", rot: "Centralizar e tirar o zoom", fn: function () { acaoCel("centro"); } },
         { icone: "⇉", rot: "Estes ajustes em todas", fn: function () { acaoCel("todas"); } }, { icone: "↺", rot: "Remover ajustes", fn: function () { acaoCel("zerar"); } }, "-", { icone: "✕", rot: "Tirar a foto", off: !temF, perigo: true, fn: function () { acaoCel("tirar"); } }], "FOTO " + (ci + 1), toque);
     });
     /* soltar arquivos e fotos da lista na colagem */

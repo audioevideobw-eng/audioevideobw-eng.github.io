@@ -107,6 +107,7 @@
     window.__tlAlcas = BWLivre.alcas({
       caixa: function () { var c = cenaParada(), cv = $("tlCv"); if (!c || !cv || !cv.getClientRects().length) return null; var g = T.REG[c.id + ":" + PSEL] || T.REG[c.id + ":0"]; if (!g) return null;
         var r = cv.getBoundingClientRect(), sx = r.width / cv.width, sy = r.height / cv.height; return { x: r.left + g.x * sx, y: r.top + g.y * sy, w: g.w * sx, h: g.h * sy }; },
+      giro: function () { var c = cenaParada(); var a = c && (c.enq || [])[PSEL]; return a ? +a.r || 0 : 0; },
       comecar: function () { var c = cenaParada(), cv = $("tlCv"); if (!c) { ALT_ = null; return; } var g = T.REG[c.id + ":" + PSEL], r = cv.getBoundingClientRect(); c.enq = c.enq || []; var a = c.enq[PSEL] = c.enq[PSEL] || {};
         ALT_ = { a: a, ex: a.ex == null ? 1 : +a.ex, ey: a.ey == null ? 1 : +a.ey, dx: +a.dx || 0, dy: +a.dy || 0, pw: g.pw * r.width / cv.width, ph: g.ph * r.height / cv.height }; },
       mudar: function (n, i) { if (!ALT_) return; var a = ALT_.a; a.ex = Math.round(Math.max(0.1, ALT_.ex * i.rw) * 1000) / 1000; a.ey = Math.round(Math.max(0.1, ALT_.ey * i.rh) * 1000) / 1000;
@@ -117,6 +118,9 @@
       var ps = T.paineis(c.layout || "cheia", cv.width, cv.height, +(P.gap === undefined ? 10 : P.gap) * cv.width / 1080);
       for (var k = ps.length - 1; k >= 0; k--) { var q = ps[k]; if (x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h) { PSEL = k; break; } } }, true);
   }
+  if (window.BWGirar) setTimeout(function () { var cv = $("tlCv"); if (!cv) return; BWGirar.dedos(cv.parentNode, { pode: function () { return !!cenaParada(); },
+    inicio: function () { var c = cenaParada(); var a = c && (c.enq || [])[PSEL]; return a ? +a.r || 0 : 0; },
+    girar: function (r) { var c = cenaParada(); if (!c) return; c.enq = c.enq || []; var a = c.enq[PSEL] = c.enq[PSEL] || {}; a.r = r; if (!a.r) delete a.r; desenharAgora(); }, fim: function () { mudou({}); desenharPainel(); } }); }, 0);
   function desenharAgora() { var cv = $("tlCv"); T.desenhar(cv.getContext("2d"), P, TEMPO, cv.width, cv.height, fonteViva); }
   function relogio() { var d = T.duracao(P); $("tlTempo").textContent = fmt(TEMPO) + " / " + fmt(d) + " s"; $("tlScrub").max = String(Math.max(0.1, d)); if (document.activeElement !== $("tlScrub")) $("tlScrub").value = String(TEMPO); }
   var VER_T = 0;
@@ -180,7 +184,11 @@
     h += '<div class="tl-g"><h4 data-seta="tl_div">DIVISÃO DA TELA</h4><div><div class="tl-chips">' + Object.keys(T.LAYOUTS).map(function (k) { return '<button type="button" data-lay="' + k + '"' + (c.layout === k ? ' class="on"' : "") + ">" + esc(T.LAYOUTS[k].nome) + "</button>"; }).join("") + "</div>";
     for (var i = 0; i < n; i++) { var id = (c.midias || [])[i] || "", m = MID[id];
       h += '<label class="um">' + (n > 1 ? "Tela " + (i + 1) : "Mídia") + '<select data-mid="' + i + '">' + opc(id) + "</select></label>";
-      if (m && m.tipo === "video") h += '<label>Começa no (s)<input type="range" data-desde="' + i + '" min="0" max="' + Math.max(0, (m.dur || 1) - 0.3).toFixed(1) + '" step="0.1" value="' + (+((c.desde || [])[i] || 0)) + '"><output>' + fmt(+((c.desde || [])[i] || 0)) + "</output></label>"; }
+      if (m && m.tipo === "video") h += '<label>Começa no (s)<input type="range" data-desde="' + i + '" min="0" max="' + Math.max(0, (m.dur || 1) - 0.3).toFixed(1) + '" step="0.1" value="' + (+((c.desde || [])[i] || 0)) + '"><output>' + fmt(+((c.desde || [])[i] || 0)) + "</output></label>"; 
+      if (m && window.BWGirar) { var aj0 = (c.enq || [])[i] || {}; h += BWGirar.html("tlTela" + i, { r: +aj0.r || 0, h: !!aj0.h, v: !!aj0.v }, { titulo: "Girar e virar" + (n > 1 ? " — tela " + (i + 1) : "") });
+        (function (ii) { BWGirar.ao("tlTela" + ii, { ler: function () { var cc = P.cenas[SEL]; var a = cc && (cc.enq || [])[ii] || {}; return { r: +a.r || 0, h: !!a.h, v: !!a.v }; },
+          mudar: function (v, passo) { var cc = P.cenas[SEL]; if (!cc) return; cc.enq = cc.enq || []; var a = cc.enq[ii] = cc.enq[ii] || {}; a.r = BWGirar.norm(v.r); a.h = !!v.h; a.v = !!v.v; if (!a.r) delete a.r; if (!a.h) delete a.h; if (!a.v) delete a.v; PSEL = ii; ver(TEMPO); if (passo) mudou({}); },
+          fim: function () { mudou({}); } }); })(i); } }
     h += "</div></div>";
     h += '<div class="tl-g"><h4 data-seta="tl_tempo">TEMPO E MOVIMENTO</h4><div><label>Duração<input type="range" id="tlDurC" min="0.3" max="8" step="0.1" value="' + c.dur + '"><output>' + fmt(c.dur) + ' s</output></label><div class="tl-chips">' +
       Object.keys(T.MOVS).map(function (k) { return '<button type="button" data-mov="' + k + '"' + (c.mov === k ? ' class="on"' : "") + ">" + esc(T.MOVS[k]) + "</button>"; }).join("") + "</div></div></div>";

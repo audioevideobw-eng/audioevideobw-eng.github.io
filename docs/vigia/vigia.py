@@ -557,6 +557,13 @@ if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesD
 if _fc and not re.search(r'<label class="fc-bt[^"]*fc-imp"[^>]*>[^<]*<input type="file"', todos.get("colagem.html", "")):
     problemas.append("colagem.html: o ＋ PÔR FOTOS precisa ser um <label> com o input de arquivo por cima (iPhone, regra 203)")
 
+# 7.8s GIRAR E VIRAR (28/11/2026): bloco comum em toda ferramenta que ajusta imagem; só desenha (sem rede nem conta)
+_bg = _arq("assets/bw-girar.js")
+if not _bg or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage|indexedDB", _bg):
+    problemas.append("assets/bw-girar.js: falta ou faz mais do que girar/virar (sem rede, conta nem armazenamento)")
+for _pg in ("fotos.html", "video.html", "motion.html", "telas.html", "album3d.html", "criador.html", "colagem.html", "presskit.html"):
+    if "assets/bw-girar.js" not in todos.get(_pg, ""): problemas.append(f"{_pg}: sem assets/bw-girar.js (girar 90/180, espelhar, virar e girar com os dedos)")
+
 # 7.10 SEGURANÇA DAS PÁGINAS (23/11/2026, análise de segurança pedida pelo dono — docs/automacoes/seguranca-paginas.py)
 #   a) toda página com a CSP (meta logo depois do charset); b) <script> de CDN com versão EXATA e selo integrity;
 #   c) nenhuma biblioteca com falha conhecida (pdf.js < 4.2.67 → CVE-2024-4367; node-forge < 1.3.2; xlsx 0.18.x);

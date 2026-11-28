@@ -1193,6 +1193,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (achou 8 textos com os argumentos trocados — y e tamanho — que saíam gigantes). Prévia sticky no celular ocupa no máximo ~1/3 da tela: o
      canvas tem touch-action:none e, maior que isso, o dedo no meio da tela não rolava a página (teste_rolagem). Teste: docs/testes/teste_colagem.py.
 
+255. GIRAR E VIRAR EM TODA FERRAMENTA (dono, 28/11: "rotação, virar verticalmente como espelho, rotação livre com os dedos, girar anti-horário e
+     horário 90 e 180"): bloco comum assets/bw-girar.js (BWGirar.html + BWGirar.ao: ⟲ 90° ⟳ 90° ↻ 180° ⇋ ⇅ ↺ 0° + barra −180…180; valor {r,h,v} que
+     cada ferramenta guarda nos campos dela) e BWGirar.dedos (dois dedos giram, encaixa em 0/90/180 a ±4°; quem já tem pinça põe o giro DENTRO da
+     pinça dela: fotos, vídeo, colagem). O registro é por id e o clique é delegado no document — vale depois de o painel ser redesenhado por innerHTML.
+     Foto que precisa continuar COBRINDO o lugar: o giro vira 90°·n (troca largura/altura) + resto, e o resto aumenta o zoom por |cos|+|sin|·proporção
+     (fotos f.rot+f.incl, colagem, telas). Alças (BWLivre) recebem giro() e o centro anda por info.dcx/dcy. Teste no PIXEL com foto metade vermelha/
+     metade azul e faixa verde de lado (docs/testes/teste_girar.py; vigia 7.8s). Testes que contavam abas/botões antigos atualizados no mesmo commit.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3088,6 +3096,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   criacoes, rolagem, layout 0 falhas; vigia ✅ (7.8r). Manual 79 → 80 p. layout.js v85, bw-criacoes v5, video-editor v45, sw v267. PENTE FINO 254.
 - 28/11/2026 17:50 · Claude: APP BW 1.9.62 a partir do pacote PUBLICADO 1.9.61 — cartão FOTO COLAGEM (destino colagem), página na cópia sem internet
   (425 arquivos), tutorial e novidades; teste-app 0 falhas; pacote e app-versao.json publicados; arquivos copiados para Vídeos\bw-reels-studio.
+- 28/11/2026 18:40 · Claude (dono: "no ajuste de imagens em todas as ferramentas, rotação e virar verticalmente como espelho, rotação livre com os dedos no
+  celular e girar anti-horário e horário 90 e 180"): novo assets/bw-girar.js — bloco GIRAR E VIRAR (⟲ 90°, ⟳ 90°, ↻ 180°, ⇋ ESPELHAR, ⇅ VIRAR, barra
+  GIRAR LIVRE, ↺ 0°) no Editor de fotos (foto e camadas), Editor de vídeo (take de vídeo/foto, + menu do take), Motion (item; motor do site e do app com
+  fh/fv), Telas (cada tela), Criador IA (foto e objetos), Foto colagem (cada lugar, + menu) e Press kit (aba ⟳ GIRAR no ENQUADRAR); Álbum 3D com ⟳ em
+  cada foto. Dois dedos giram no celular (fotos, vídeo, colagem, motion, telas, criador, press kit). teste_girar.py (novo, pixel, 0 falhas × 1280/390);
+  colagem, livre, fotos, video, telas, album, criador, presskit, presskit_mais, convites 0 falhas (motion: as 2 falhas antigas, iguais sem a mudança).
+  Vigia 7.8s. Manual 80 p. (Mexer livre + Girar e virar). sw v268. PENTE FINO 255.
 ## Pendências (dono)
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [ ] (28/11) Testar a FOTO COLAGEM

@@ -892,3 +892,9 @@ Nada é enviado pelo site. Teste: set_input_files no input do modal e conferir o
 - Teste de pixel: centro de cada lugar via `geo().cels[i].cx/cy` numa renderização parada; troca por arraste com o mouse do Playwright;
   MP4 com ffprobe + cor do 1º lugar no começo (vazio) e no fim (foto).
 - Undo com debounce: no teste, espere > 0,3 s entre um passo e o desfazer (senão desfaz o passo errado).
+
+## Girar e virar comum (28/11/2026)
+- Bloco: `BWGirar.html(id, {r,h,v}, {titulo})` dentro do painel + `BWGirar.ao(id, {ler, mudar(v, passo), fim})` uma vez (o clique é delegado; vale depois de innerHTML).
+- Dedos: `BWGirar.dedos(alvo, {pode, inicio, girar, fim})`; se a ferramenta já tem pinça, calcular o ângulo (atan2) dentro dela e só girar depois de 8°.
+- Cobrir o lugar com giro livre: orientação por 90° (troca w/h) + resto com zoom extra |cos|+|sin|·max(W/H,H/W).
+- Teste no pixel: imagem metade de cima vermelha / de baixo azul + faixa verde à esquerda → virar = azul em cima; espelhar = verde à direita.
