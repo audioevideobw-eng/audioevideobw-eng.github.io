@@ -1254,7 +1254,8 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      conferiu, arquivos no nome final e textos no formato final, terminando com "✅ PRONTO PARA O CLAUDE" ou "❓ DÚVIDA PARA O CLAUDE". O Claude verifica
      a cada 30 min lendo só o fim da conversa (send_later), olha a folha uma vez e amplia só o suspeito; respostas ao dono curtas.
      TEMPO (dono, 29/11): o MAESTRO responde cada tarefa com "⏱ PREVISÃO: N min" (média da tabela TEMPOS dele) e entrega com "⏱ LEVOU: N min";
-     o Claude marca a volta (send_later) para a previsão + 5 min, em vez de 30 min fixos.
+     o Claude marca a volta (send_later) para a previsão + 2 min, em vez de 30 min fixos. A previsão = MÉDIA das 3 últimas entregas
+     do mesmo tipo (ele recalcula a cada ⏱ LEVOU) — em 29/11 ele previa 15 min e entregava em 6–10 (dono: "ele está bem mais rápido").
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3214,6 +3215,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 29/11/2026 09:45 · Claude: tutorial LANÇAR O CACHÊ DA EQUIPE E MARCAR COMO PAGO (gestão, 11 passos) — rascunho do MAESTRO (⏱ 6 min) conferido no
   código (botões e avisos certos); exemplo trocado para os dados da Produtora Exemplo (Carla Dias, Convenção Alfa — o nome dele não existia, L9 de novo);
   telas reais e narração na voz do dono (11 MP3). teste_tutoriais 0 falhas; vigia ✅. sw v282.
+- 29/11/2026 09:50 · Claude: tutorial VER O PAINEL FINANCEIRO PJ E PF E BAIXAR A PLANILHA (gestão, 11 passos) — rascunho do MAESTRO (⏱ 10 min) conferido no
+  código ("Ano todo" → "Tudo", que é o que a tela mostra); telas reais com uma empresa e uma casa fictícias só na captura (o SEED tinha 1 lançamento e
+  deixava o painel vazio), planilha baixada e o resumo do ENVIAR PLANILHA de verdade; narração na voz do dono (11 MP3). Captura: o supabase simulado
+  ganhou maybeSingle/range/channel e o xlsx é servido por um endereço próprio (o selo de integridade do script criado por JS não bate). Dono: MAESTRO
+  "bem mais rápido" → previsão = média das 3 últimas entregas. sw v283.
 ## Pendências (dono)
 - [ ] (29/11) MAESTRO: próxima tarefa de tutorial a combinar.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).

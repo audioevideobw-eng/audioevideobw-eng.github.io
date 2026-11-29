@@ -18,7 +18,9 @@ W, H = 390, 766
 # sessão de EXEMPLO (só na captura): o stub do supabase devolve um usuário logado, para a tela mostrar LOGADO e as áreas de conta
 STUB_LOGADO = T.STUB_SB.replace("getSession:async()=>({data:{session:null}})",
     "getSession:async()=>({data:{session:{access_token:'demo',user:{id:'demo',email:'exemplo@produtoraexemplo.com',user_metadata:{full_name:'Produtora Exemplo'},app_metadata:{provider:'email'},created_at:'2026-01-10'}}}})").replace(
-    "getUser:async()=>({data:{user:null}})", "getUser:async()=>({data:{user:{id:'demo',email:'exemplo@produtoraexemplo.com'}}})")
+    "getUser:async()=>({data:{user:null}})", "getUser:async()=>({data:{user:{id:'demo',email:'exemplo@produtoraexemplo.com'}}})").replace(
+    "not(){return q},", "not(){return q},range(){return q},insert(){return q},upsert(){return q},update(){return q},delete(){return q},maybeSingle(){return Promise.resolve({data:null,error:null})},single(){return Promise.resolve({data:null,error:null})},").replace(
+    "from(){return q},", "from(){return q},channel(){const ch={on(){return ch},subscribe(){return ch},send(){},unsubscribe(){}};return ch},removeChannel(){},")   # 29/11: o PAINEL FINANCEIRO usa maybeSingle/range/channel
 
 # REGRA (dono, 25/11): o exemplo de cada tutorial mostra o RESULTADO REAL do que o passo pede.
 # foto-ia: pessoa INVENTADA criada pela IA da plataforma (modo pers) + o resultado REAL da bw-ia-imagem para "cabelo cacheado ruivo"
@@ -147,6 +149,8 @@ def rota(r):
     if "pdfmake.min.js" in u: return r.fulfill(path=PMK + "pdfmake/build/pdfmake.min.js", content_type="application/javascript", headers=cab)
     if "vfs_fonts" in u: return r.fulfill(path=PMK + "pdfmake/build/vfs_fonts.js", content_type="application/javascript", headers=cab)
     if "qrcode-generator@1.4.4" in u: return r.fulfill(path=PMK + "qrcode-generator/qrcode.js", content_type="application/javascript", headers=cab)
+    if "chart.js@4.4.1/dist/chart.umd.js" in u: return r.fulfill(path=PMK + "chart.js/dist/chart.umd.js", content_type="application/javascript", headers=cab)
+    if "cdn.sheetjs.com/captura/xlsx.full.min.js" in u: return r.fulfill(path=PMK + "xlsx/dist/xlsx.full.min.js", content_type="application/javascript", headers=cab)
     if "pdf-lib@1.17.1/dist/pdf-lib.min.js" in u: return r.fulfill(path=os.path.join(LIBS, "pdf-lib.min.js"), content_type="application/javascript", headers=cab)
     if "pdfjs-dist@4.10.38/build/" in u:
         n = u.rsplit("/", 1)[1]; return r.fulfill(path=os.path.join(LIBS, n), content_type="text/javascript", headers=cab)
@@ -287,6 +291,20 @@ CA_N = CA_B + [PR_CK("#lcNovo"), ("espera", 400), PR_CK('[data-que="cache"]'), (
 CA_F = CA_N + [CA_V("fxDesc", "Carla Dias"), CA_V("fxEv", "500"), CA_V("fxValor", "450,00"), CA_V("fxObs", "Diária de 1 dia")]
 CA_OK = CA_F + [PR_CK("#fxLancar"), ("espera", 1200)]
 CA_IT = '.lc-item:has-text("Carla Dias")'
+FP_EMP = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};"
+  "var g=function(k){return JSON.parse(localStorage.getItem('bw_'+k+'_v1')||'[]')},p=function(k,v){localStorage.setItem('bw_'+k+'_v1',JSON.stringify(v))};"
+  "var e=g('neg_eventos');e.push({id:499,nome:'Workshop Alfa',data:D(-24),local:'Centro de Convenções',cliente:'Cliente Alfa',tipo:'Corporativo',status:'Realizado',equipeId:'10',equipeNome:'Equipe Convenção',contratado:6000,recebido:6000,"
+  "gastos:[{id:'ct_9',desc:'Aluguel de LED',valor:900,data:D(-24)},{id:'ct_8',desc:'Alimentação',valor:220,data:D(-24)}]});p('neg_eventos',e);"
+  "var q=g('neg_equipe_pagamentos');q.push({id:7,equipeId:10,colabId:3,colab:'Carla Dias',eventoId:'499',evento:'Workshop Alfa',valor:450,data:D(-24),pago:true});p('neg_equipe_pagamentos',q);"
+  "var f=g('neg_fluxo');f.push({id:'b1',c0:D(-35),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b2',c0:D(-5),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b3',c0:D(-15),c1:'Saída',c2:'1200',c3:'Equipamento'},"
+  "{id:'b4',c0:D(-10),c1:'Saída',c2:'800',c3:'Pró-labore'},{id:'receita_499',c0:D(-24),c1:'Entrada',c2:'6000',c3:'Evento: Workshop Alfa'},{id:'gasto_499_ct_9',c0:D(-24),c1:'Saída',c2:'900',c3:'Gasto — Workshop Alfa: Aluguel de LED'},{id:'gasto_499_ct_8',c0:D(-24),c1:'Saída',c2:'220',c3:'Gasto — Workshop Alfa: Alimentação'},{id:'cache_7',c0:D(-24),c1:'Saída',c2:'450',c3:'Pago — cachê de Carla Dias (Workshop Alfa)'},{id:'b5',c0:D(-40),c1:'Entrada',c2:'3800',c3:'Venda de serviço'});p('neg_fluxo',f);setTimeout(function(){location.reload()},60)")   # empresa fictícia mais completa, só na captura
+FP_PJ = [("abrir", "financeiro-painel.html?a=pj"), FP_EMP, ("espera", 2200)]
+FP_XLSX = ("js", "new Promise(function(r){var s=document.createElement('script');s.src='https://cdn.sheetjs.com/captura/xlsx.full.min.js';s.onload=r;s.onerror=r;document.head.append(s)})")
+FP_PF = [("abrir", "financeiro-painel.html?a=pf"), ("espera", 1800)]
+FP_CASA = ("js", "var h=new Date(),m=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2),d=function(n){return m+'-'+('0'+Math.min(n,h.getDate())).slice(-2)};"
+  "localStorage.setItem('bw_casa_orcamento_v1',JSON.stringify([{id:1,c0:'Salário',c1:'Salário',c2:'Receita',c3:'5200',data:d(5)},{id:2,c0:'Mercado',c1:'Alimentação',c2:'Gasto',c3:'950',data:d(9)},"
+  "{id:3,c0:'Combustível',c1:'Transporte',c2:'Gasto',c3:'300',data:d(14)},{id:4,c0:'Farmácia',c1:'Saúde',c2:'Gasto',c3:'120',data:d(20)}]));"
+  "localStorage.setItem('bw_casa_reserva_v1',JSON.stringify([{id:1,c0:m,c1:'400'}]))")   # casa fictícia da Produtora Exemplo, só na captura
 
 ROTEIROS = {
   "diretor": {
@@ -488,6 +506,19 @@ ROTEIROS = {
     8: CA_F + [("rolar", "#fxLancarOutro"), ("toque", "#fxLancarOutro"), ("espera", 1200)],
     9: CA_OK + [("rolar", CA_IT + " [data-cg]"), ("toque", CA_IT + " [data-cg]"), ("espera", 900)],
     10: CA_OK + [("rolar", CA_IT + " [data-ed]"), ("toque", CA_IT + " [data-ed]"), ("espera", 900)],
+  },
+  "painel": {
+    0: [("abrir", "negocio.html"), FP_EMP, ("espera", 1500), ("rolar", "a.amb-principal[href*=financeiro-painel]"), ("toque", "a.amb-principal[href*=financeiro-painel]"), ("espera", 1800)],
+    1: FP_PJ + [("rolar", "#fpAbas"), ("foto",)],
+    2: FP_PJ + [("rolar", "#kpis"), ("foto",)],
+    3: FP_PJ + [("rolar", "#fPeriodo"), ("toque", "#fPeriodo")],
+    4: FP_PJ + [("rolar", "#aneis"), ("foto",)],
+    5: FP_PJ + [("rolar", "#gMensal"), ("foto",), ("rolar", "#gDestino"), ("foto",)],
+    6: FP_PJ + [("rolar", "#bClientes"), ("foto",)],
+    7: FP_PJ + [("rolar", "#verLancamentos"), ("foto",)],
+    8: FP_PJ + [FP_CASA, ("rolar", "#fpAbas"), ("toque", '#fpAbas [data-amb="pf"]'), ("espera", 1800), ("rolar", "#kpis"), ("foto",)],
+    9: FP_PJ + [FP_XLSX, ("rolar", '[data-acao="baixar"]'), ("toque", '[data-acao="baixar"]'), ("espera", 1500), ("rolar", "#msgPlanilha"), ("foto",)],
+    10: FP_PJ + [FP_XLSX, ("rolar", '#painel [data-acao="enviar"]'), ("toque", '#painel [data-acao="enviar"]'), ("arquivo", "#arqPlanilha", ["/tmp/painel-editada.xlsx"]), ("espera", 1500), ("rolar", "#previa"), ("foto",)],
   },
   "ler-conta": {
     0: [("abrir", "leitor.html"), ("rolar", "#ltDest"), ("toque", '#ltDest [data-d="conta"]'), ("rolar", '[data-a="colar"]'), ("toque", '[data-a="colar"]'),

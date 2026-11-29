@@ -315,6 +315,22 @@
         { t: "Marque como pago", d: "Na lista, toque no botão NÃO PAGO do cachê: ele fica verde, escrito PAGO, e aparece o aviso Cachê pago. Tocar de novo volta para NÃO PAGO." },
         { t: "Corrija se precisar", d: "Toque em ALTERAR no cachê: abre ALTERAR LANÇAMENTO, onde dá para trocar valor, evento, situação ou observação e tocar em ✓ SALVAR, ou apagar com ✕ EXCLUIR." }
       ] },
+    { id: "painel", cat: "gestao", ic: "📊", titulo: "Ver o Painel Financeiro PJ e PF e baixar a planilha", ensina: "ler os números do mês, trocar entre empresa e casa e levar tudo para o Excel", min: 4, nivel: "Fácil",
+      resumo: "O PAINEL PJ e o PAINEL PF mostram os números do período; BAIXAR PLANILHA gera o Excel e ENVIAR PLANILHA devolve o que você editou, só depois de você conferir o resumo.",
+      link: ["financeiro-painel.html?a=pj", "ABRIR O PAINEL PJ"],
+      passos: [
+        { t: "Abra o Painel PJ", d: "Em MINHA EMPRESA, toque em PAINEL FINANCEIRO. Abre o PAINEL PJ, montado sozinho com os seus lançamentos da plataforma." },
+        { t: "Veja as duas abas", d: "Em cima ficam as abas PAINEL PJ (MINHA EMPRESA) e PAINEL PF (MINHA CASA). Cada uma mostra só os números do seu ambiente: nada da empresa aparece na casa, e nada da casa na empresa." },
+        { t: "Leia os seis cartões", d: "Os seis cartões são Receita, Custos dos eventos, Despesas e contas, Lucro da empresa, Pró-labore e retiradas e Sobra no período. Embaixo de cada número, uma frase diz o que entra nele." },
+        { t: "Escolha o período", d: "Em Período, escolha Tudo ou um mês. Os cartões, os anéis e os gráficos mudam juntos. O painel conta só o que já aconteceu: cachê não pago e conta futura ficam de fora até acontecerem." },
+        { t: "Veja os anéis", d: "Os três anéis mostram a Margem de lucro, o Reinvestido em equipamento e a Dependência dos 2 maiores clientes, com a porcentagem no meio." },
+        { t: "Veja os gráficos", d: "No gráfico de receita e saídas por mês, as linhas comparam o que entrou, o que saiu e o lucro de cada mês. Em Para onde foi o dinheiro, a rosca divide as saídas por destino, com o total no meio." },
+        { t: "Veja quem pagou e o que mais pesou", d: "Em Maiores clientes aparece de onde veio a receita do período; em Maiores saídas por categoria, o que mais consumiu dinheiro." },
+        { t: "Veja os pagamentos de eventos", d: "Em Pagamentos de eventos ficam a quantidade, o Total recebido e o Ticket médio. O botão VER OS PAGAMENTOS NOS LANÇAMENTOS leva à lista completa." },
+        { t: "Troque para o Painel PF", d: "Toque na aba PAINEL PF: o título vira PAINEL PF · MINHA CASA e os cartões passam a falar de Receitas da casa, Contas pagas, Gastos do dia a dia, Sobrou no período, Guardado na reserva e Saldo livre." },
+        { t: "Baixe a planilha", d: "Toque em ⬇ BAIXAR PLANILHA. No PJ sai a planilha de lançamentos da empresa, com as abas Lançamentos, Categorias e Como usar; no PF, a planilha da casa. Aparece ✓ Planilha baixada com o número de lançamentos." },
+        { t: "Devolva a planilha editada", d: "Depois de editar no Excel, volte ao PAINEL PJ, toque em ⬆ ENVIAR PLANILHA e escolha o arquivo. Esse botão existe só na empresa. Antes de gravar aparece Conferir antes de gravar, com novos, alterados, apagados e automáticos ignorados; nada muda até você tocar em CONFIRMAR E GRAVAR." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],
