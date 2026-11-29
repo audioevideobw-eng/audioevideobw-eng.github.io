@@ -3199,8 +3199,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 28/11/2026 22:20 · Claude: tarefa 3 do MAESTRO conferida — 26 fotos novas no ar (culto, academia, salão, equipe, bastidores, show; v2,
   pessoas negras, pardas, brancas, asiáticas e indígenas misturadas); academia-4 recusada (aluna com uma perna só) e devolvida com a lição L5
   (contar membros, não só dedos). colagem.js v12, sw v277. teste_colagem 0 falhas; vigia ✅.
+- 28/11/2026 22:15 · Claude: academia-4 refeita pelo MAESTRO e publicada (v2). TUTORIAL "GERAR UM ORÇAMENTO" (gestão, 11 passos) — rascunho do
+  MAESTRO, corrigido pelo Claude (não existe aba ENVIADOS; "50%…" é opção do ☰ da Condição de pagamento → lição L7) e capturado nas telas reais
+  (Produtora Exemplo, cliente Cooperativa Exemplo, PDF de verdade). Captura: no celular a prévia presa cobre os botões e o clique forçado caía nela →
+  PR_CK (click por JS) nos passos de base. Narração na voz do dono PENDENTE (sobe pela aba ADM do PC; até lá, voz do aparelho).
 ## Pendências (dono)
-- [ ] (28/11, Claude) MAESTRO: academia-4 PUBLICADA (v2); falta capturar e publicar o do tutorial do ORÇAMENTO (respostas dadas: um toque por passo, cat gestao, botão ✕).
+- [ ] (28/11, Claude — quando o PC voltar) NARRAÇÃO do tutorial ORÇAMENTO (11 MP3, ElevenLabs → trends/narracao) + MAESTRO: tarefa nova = tutorial EVENTO de vários dias (já pedida). Antes: do tutorial do ORÇAMENTO (respostas dadas: um toque por passo, cat gestao, botão ✕).
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.

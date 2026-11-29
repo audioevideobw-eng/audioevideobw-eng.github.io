@@ -269,6 +269,22 @@
         { t: "Valor e LANÇAR", d: "Digite o valor e o que foi, confira a data e toque em LANÇAR. Ele aparece na lista na hora." },
         { t: "Alterar ou excluir", d: "Na lista, ALTERAR muda o valor, a data e para onde foi. O X exclui, e sempre pede confirmação." }
       ] },
+    { id: "orcamento", cat: "gestao", ic: "🧾", titulo: "Gerar um orçamento", ensina: "montar um orçamento com a sua marca, mandar em PDF e transformar o aprovado em evento", min: 4, nivel: "Fácil",
+      resumo: "Abra o Gerador de orçamento, escolha o serviço que você já faz, preencha cliente, datas e valor, baixe o PDF e marque APROVADO para virar evento.",
+      link: ["propostas.html", "ABRIR O GERADOR DE ORÇAMENTO"],
+      passos: [
+        { t: "Abra o Gerador de orçamento", d: "Em Minha empresa, role até as ferramentas e toque em GERADOR DE ORÇAMENTO." },
+        { t: "Comece um orçamento novo", d: "Toque em ＋ NOVO ORÇAMENTO. Abre o editor com a prévia do PDF; o número sai quando você salva a primeira informação." },
+        { t: "Escolha o serviço que você já faz", d: "Em O que você vai fazer?, toque em TRANSMISSÃO PARA TELÃO DE LED. Ele já preenche o que será feito, a equipe, os equipamentos e sugere 8.500 reais." },
+        { t: "Preencha o cliente", d: "Em Nome do contato escreva o nome e em Empresa o nome da empresa, no exemplo Cooperativa Exemplo. Depois o WhatsApp e o e-mail." },
+        { t: "Ajuste as listas", d: "Em O que será feito, Equipe e Equipamentos ficam os itens do serviço. Para tirar um item, toque no xis ao lado dele; a setinha para cima sobe o item na lista." },
+        { t: "Datas e local", d: "Em Datas e local, preencha a Data do evento, o Local (no exemplo, Expominas, Belo Horizonte), a Montagem e o Horário." },
+        { t: "Valor e pagamento", d: "Confira o Valor total. Em Pagamento e validade, toque em Condição de pagamento, opções, escolha 50% na assinatura e 50% no dia do evento e ponha 15 em Validade da proposta." },
+        { t: "Baixe o PDF", d: "Toque em PDF. O arquivo sai com a sua marca, o número e o campo de aceite, pronto para mandar ao cliente." },
+        { t: "Marque como enviado", d: "Toque em MARCAR ENVIADO: o orçamento muda de Rascunho para Enviado e continua na aba Pendentes." },
+        { t: "O cliente aprovou? Toque em APROVADO", d: "Com o orçamento enviado, toque em ✓ APROVADO. Ele vai para a aba Aprovados e abre a janela dos próximos passos." },
+        { t: "Vire evento", d: "Na janela, toque em CRIAR O EVENTO EM EVENTOS. O evento nasce na agenda com a data, o local e o valor do orçamento." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],

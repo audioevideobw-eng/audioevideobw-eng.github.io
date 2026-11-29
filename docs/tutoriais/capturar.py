@@ -265,6 +265,15 @@ CR_EST = CR_FOTO + [("clique", "[data-k=estilo][data-v=corporativo]"), ("clique"
 CR_ARTE = CR_EST + [("clique", "#btnProntos"), ("espera", 2500), ("clique", "[data-op='1']"), ("espera", 1200)]
 CR_AJ = CR_ARTE + [("clique", "[data-k=caixa][data-v=vidro]"), ("clique", "[data-seta=cra_qr]"), ("clique", "[data-k=qr][data-v=zap]"), ("espera", 1500)]
 
+def PR_K(k, v): return ("js", "var e=document.querySelector('.pr-in[data-k=\"%s\"]');if(e){e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}))}" % (k, json.dumps(v)))
+def PR_CK(sel): return ("js", "document.querySelector(%s).click()" % json.dumps(sel))
+PR_EMP = ("js", "__prop.salvarCfg('empresa',Object.assign(__prop.empresa(),{fantasia:'Produtora Exemplo',cidade:'Belo Horizonte — MG',tel:'(31) 90000-0000',email:'contato@produtoraexemplo.com'}))")
+PR_B1 = [("abrir", "propostas.html"), ("espera", 800), PR_EMP, PR_CK("#btnNovo"), ("espera", 600)]
+PR_B2 = PR_B1 + [PR_CK('[data-a="botao"][data-v="b_led"]'), ("espera", 600), PR_CK('[data-a="dobrasTudo"][data-v="1"]'), ("espera", 300)]
+PR_B3 = PR_B2 + [PR_K("cliente.nome", "Juliana Costa"), PR_K("cliente.empresa", "Cooperativa Exemplo"), PR_K("cliente.tel", "(31) 98888-0000"), PR_K("cliente.email", "eventos@cooperativaexemplo.com")]
+PR_B5 = PR_B3 + [PR_K("datas.ini", "2026-12-12"), PR_K("datas.local", "Expominas, Belo Horizonte"), PR_K("datas.montagem", "No dia anterior"), PR_K("datas.horario", "Diária de serviço")]
+PR_B6 = PR_B5 + [PR_K("pagamento", "50% na assinatura e 50% no dia do evento"), PR_K("validade", "15"), ("espera", 600)]
+
 ROTEIROS = {
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
@@ -422,6 +431,20 @@ ROTEIROS = {
     2: [("abrir", "lancamentos.html?a=pj"), ("clique", "#lcNovo"), ("clique", '[data-que="gasto"]'), ("clique", '[data-dest="neg_saida"]'),
         ("digita", "#fxValor", "150,00"), ("digita", "#fxDesc", "Almoço da equipe"), ("rolar", "#fxLancar"), ("toque", "#fxLancar"), ("rolar", "text=Almoço da equipe")],
     3: [("abrir", "lancamentos.html?a=pj"), ("rolar", "[data-ed] >> nth=0"), ("toque", "[data-ed] >> nth=0")],
+  },
+  "orcamento": {
+    0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="propostas.html"]'), ("toque", 'a.bw-tool-card[href="propostas.html"]')],
+    1: [("abrir", "propostas.html"), ("espera", 800), PR_EMP, ("toque", "#btnNovo")],
+    2: PR_B1 + [("rolar", '[data-a="botao"][data-v="b_led"]'), ("toque", '[data-a="botao"][data-v="b_led"]'), ("rolar", ".pr-itens")],
+    3: PR_B2 + [("rolar", '.pr-in[data-k="cliente.nome"]'), ("digita", '.pr-in[data-k="cliente.nome"]', "Juliana Costa"), ("digita", '.pr-in[data-k="cliente.empresa"]', "Cooperativa Exemplo")],
+    4: PR_B3 + [("rolar", '[data-a="tira"][data-l="equip"] >> nth=1'), ("toque", '[data-a="tira"][data-l="equip"] >> nth=1')],
+    5: PR_B3 + [("rolar", '.pr-in[data-k="datas.ini"]'), PR_K("datas.ini", "2026-12-12"), ("digita", '.pr-in[data-k="datas.local"]', "Expominas, Belo Horizonte"), PR_K("datas.montagem", "No dia anterior")],
+    6: PR_B5 + [("rolar", '[data-a="opcoesCampo"][data-k="pagamento"]'), ("toque", '[data-a="opcoesCampo"][data-k="pagamento"]'), ("toque", '.pr-opc-it[data-v="50% na assinatura e 50% no dia do evento"]'),
+        ("espera", 500), PR_K("validade", "15"), ("rolar", '.pr-in[data-k="validade"]')],
+    7: PR_B6 + [("rolar", '[data-a="pdfEd"]'), ("baixa", '[data-a="pdfEd"]', 2)],
+    8: PR_B6 + [("rolar", '[data-a="stEd"][data-v="enviado"]'), ("toque", '[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("js", "scrollTo(0,0)"), ("foto",)],
+    9: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("rolar", '[data-a="stEd"][data-v="aprovado"]'), ("toque", '[data-a="stEd"][data-v="aprovado"]'), ("espera", 900)],
+    10: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), PR_CK('[data-a="stEd"][data-v="aprovado"]'), ("espera", 900), ("toque", '[data-a="evento"]'), ("espera", 1200)],
   },
   "ler-conta": {
     0: [("abrir", "leitor.html"), ("rolar", "#ltDest"), ("toque", '#ltDest [data-d="conta"]'), ("rolar", '[data-a="colar"]'), ("toque", '[data-a="colar"]'),
