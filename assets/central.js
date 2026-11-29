@@ -38,9 +38,9 @@
   try { ABA = localStorage.getItem("ui_central_aba") || "meus"; } catch (e) { }
 
   function cartao(a, inst) {
-    return '<button type="button" class="ct-app' + (inst ? " inst" : "") + '" data-app="' + a.id + '" style="--c:' + a.cor + '">' +
-      A.icone(a, 64) + '<b>' + esc(a.nome) + '</b><small>' + esc(a.sub) + '</small>' +
-      '<span class="ct-est">' + (inst ? "✓ INSTALADO" : "＋ INSTALAR") + '</span></button>';
+    /* 29/11 (dono: "É COMO ÍCONES DE APP"): ícone de app como na tela do celular — quadrado arredondado na cor do app, desenho branco, nome embaixo */
+    return '<button type="button" class="ct-app' + (inst ? " inst" : "") + '" data-app="' + a.id + '" style="--c:' + a.cor + ';--c2:' + (a.cor2 || a.cor) + '" title="' + esc(a.sub) + '">' +
+      '<span class="ct-tile">' + A.glifo(a) + '<i class="ct-est">' + (inst ? "✓" : "＋") + '</i></span><b>' + esc(a.nome.replace(/^BW /, "")) + '</b></button>';
   }
   function desenhar() {
     var inst = A.instalados(), tot = A.APPS.length, n = inst.length;

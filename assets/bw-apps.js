@@ -31,27 +31,28 @@
       i: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>' },
     { id: "prompt",   nome: "BW PROMPT",      sub: "Prompt IA e trends",       g: "criar",   cor: "#8BE04E", cor2: "#3C7A0E", p: ["promptia"],
       i: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/>' },
-    { id: "presskit", nome: "BW PRESS KIT",   sub: "Apresentação pessoal",     g: "criar",   cor: "#E8B54A", cor2: "#8A5E0A", p: ["presskit"],
+    { id: "presskit", nome: "BW PRESS KIT",   sub: "Apresentação pessoal",     g: "docs",   cor: "#E8B54A", cor2: "#8A5E0A", p: ["presskit"],
       i: '<rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.6"/><path d="M8 17c.6-2 2-3 4-3s3.4 1 4 3"/>' },
-    { id: "texto",    nome: "BW TEXTO",       sub: "Assistente de texto",      g: "criar",   cor: "#9FA8FF", cor2: "#3F4AB3", p: ["assistente"],
+    { id: "texto",    nome: "BW TEXTO",       sub: "Assistente de texto",      g: "docs",   cor: "#9FA8FF", cor2: "#3F4AB3", p: ["assistente"],
       i: '<path d="M4 6h16M4 10h16M4 14h10M4 18h7"/><path d="m17 15 3 3-3 3"/>' },
-    { id: "legendas", nome: "BW LEGENDAS",    sub: "Transcrição e legendas",   g: "criar",   cor: "#5CE1E6", cor2: "#0B7F85", p: ["transcricao"],
+    { id: "legendas", nome: "BW LEGENDAS",    sub: "Transcrição e legendas",   g: "docs",   cor: "#5CE1E6", cor2: "#0B7F85", p: ["transcricao"],
       i: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h3M12 12h5M7 15.5h6M15 15.5h2"/>' },
-    { id: "orcamento",nome: "BW ORÇAMENTO",   sub: "Orçamentos e recibos",     g: "negocio", cor: "#2FD08A", cor2: "#0B6E46", p: ["propostas", "preco"],
+    { id: "orcamento",nome: "BW ORÇAMENTO",   sub: "Orçamentos e recibos",     g: "docs", cor: "#2FD08A", cor2: "#0B6E46", p: ["propostas", "preco"],
       i: '<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/>' },
-    { id: "eventos",  nome: "BW EVENTOS",     sub: "Eventos e equipe",         g: "negocio", cor: "#FFB547", cor2: "#9E5B00", p: ["eventos", "equipe"],
+    { id: "eventos",  nome: "BW EVENTOS",     sub: "Eventos e equipe",         g: "gestao", cor: "#FFB547", cor2: "#9E5B00", p: ["eventos", "equipe"],
       i: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>' },
-    { id: "crm",      nome: "BW CRM",         sub: "Funil de clientes",        g: "negocio", cor: "#FF5470", cor2: "#9E1830", p: ["crm", "captacao", "resultados"],
+    { id: "crm",      nome: "BW CRM",         sub: "Funil de clientes",        g: "gestao", cor: "#FF5470", cor2: "#9E1830", p: ["crm", "captacao", "resultados"],
       i: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>' },
-    { id: "leitor",   nome: "BW LEITOR",      sub: "Contas e comprovantes",    g: "negocio", cor: "#62D2A2", cor2: "#16714A", p: ["leitor"],
+    { id: "leitor",   nome: "BW LEITOR",      sub: "Contas e comprovantes",    g: "docs", cor: "#62D2A2", cor2: "#16714A", p: ["leitor"],
       i: '<path d="M4 7V4h3M17 4h3v3M20 17v3h-3M7 20H4v-3"/><path d="M7 9v6M10 9v6M13 9v6M16 9v6"/>' },
-    { id: "pdf",      nome: "BW PDF",         sub: "Juntar, assinar e converter", g: "negocio", cor: "#FF4D4D", cor2: "#9E1414", p: ["pdf"],
+    { id: "pdf",      nome: "BW PDF",         sub: "Juntar, assinar e converter", g: "docs", cor: "#FF4D4D", cor2: "#9E1414", p: ["pdf"],
       i: '<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><text x="12.5" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="5.6" fill="#fff" stroke="none">PDF</text>' },
-    { id: "invest",   nome: "BW INVESTIMENTOS", sub: "Investimentos e câmbio", g: "negocio", cor: "#36C2FF", cor2: "#0A5E8A",
+    { id: "invest",   nome: "BW INVESTIMENTOS", sub: "Investimentos e câmbio", g: "gestao", cor: "#36C2FF", cor2: "#0A5E8A",
       p: ["investimentos-painel", "invest", "cambio", "comparador", "serie", "calc", "viagem", "diario", "alertas", "evento", "milhas", "meta", "recs", "noticias"],
       i: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' }
   ];
-  var GRUPOS = { criar: "Criar e editar", negocio: "Negócio e gestão" };
+  /* 29/11 (dono): PACOTES, como na Adobe — instalar um pacote traz todos os apps dele */
+  var GRUPOS = { criar: "Pacote Criação", docs: "Pacote Documentos", gestao: "Pacote Gestão" };
   var POR_ID = {}, DA_PAGINA = {};
   APPS.forEach(function (a) { POR_ID[a.id] = a; a.p.forEach(function (pg) { DA_PAGINA[pg] = a.id; }); a.abrir = a.p[0] + ".html"; });
 
@@ -123,6 +124,7 @@
       var a = PRIMEIRA[paginaDe(cs[i].getAttribute("href"))], ic = cs[i].querySelector(".ico");
       if (!a || !ic || ic.getAttribute("data-bwa-ico") === a.id) continue;
       ic.innerHTML = glifo(a); ic.classList.add("bwa-ico-app"); ic.setAttribute("data-bwa-ico", a.id);
+      cs[i].style.setProperty("--g1", a.cor); cs[i].style.setProperty("--g2", a.cor2); cs[i].style.setProperty("--gs", a.cor + "80");
     }
   }
   /* 29/11 (dono: "que eles possam trocar de lugar igual o Tio Cláudio"): segurar e arrastar troca de lugar (assets/bw-arrumar.js) */
@@ -161,8 +163,8 @@
     if (document.getElementById("bwaCss")) return;
     var s = document.createElement("style"); s.id = "bwaCss";
     s.textContent = "html.bwa-trava,html.bwa-trava body{overflow:hidden!important}" +
-      "body a.menu-card .ico.bwa-ico-app,body a.bw-tool-card .ico.bwa-ico-app,.bw-acao .ico.bwa-ico-app{width:58px;height:58px;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}" +
-      ".ico.bwa-ico-app svg.bwa-ico{width:44px!important;height:44px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}" +
+      ".bw-acao .ico.bwa-ico-app{width:58px;height:58px;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}" +
+      ".bw-acao .ico.bwa-ico-app svg.bwa-ico{filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}" +
       ".bw-acao .ico.bwa-ico-app svg.bwa-ico{width:34px!important;height:34px!important}" +
       "#bwaPortao{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(5,8,16,.94)}" +
       ".bwa-pt-caixa{max-width:380px;width:100%;text-align:center;display:grid;gap:10px;justify-items:center;background:#0f1729;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 22px;color:#eef2ff;font-family:inherit}" +
@@ -174,7 +176,7 @@
 
   window.BWApps = { APPS: APPS, GRUPOS: GRUPOS, porId: function (id) { return POR_ID[id] || null; }, appDaPagina: appDaPagina,
     instalados: instalados, instalado: instalado, completo: completo, instalar: instalar, desinstalar: desinstalar,
-    instalarTudo: instalarTudo, icone: icone, aplicar: aplicar, CHAVE: CHAVE };
+    instalarTudo: instalarTudo, icone: icone, glifo: glifo, aplicar: aplicar, CHAVE: CHAVE };
 
   estilo();
   function iniciar() { aplicar(); setTimeout(aplicar, 400); setTimeout(aplicar, 1500); }

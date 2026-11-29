@@ -874,3 +874,37 @@ html.bw-foco :is(.bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt)[disab
   html.bw-foco :is(.ve-sel,.mo-sel,.tl-sel,.d3-sel,.al-sel){min-height:30px;border-radius:8px;font-weight:600;font-size:12px}
 }
 html.bw-arrastando,html.bw-arrastando *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none}
+
+/* 29/11 (dono, com referência de "Mobile apps icons": "LAYOUT NÃO É ASSIM… É COMO ÍCONES DE APP"): os botões de acesso das galerias viram
+   ÍCONES DE APP, como a tela de um celular — quadrado arredondado colorido com o desenho branco e o NOME EMBAIXO, sem cartão largo.
+   A cor do quadrado = a do app (BWApps põe --g1/--g2 no cartão); sem app, gira nos 8 tons pela posição (bloco de 18/11 acima).
+   Desenho próprio da marca (nada copiado da referência). Para voltar aos cartões largos, apagar este bloco. */
+body a.menu-card, body a.bw-tool-card{background:none!important;border:0!important;box-shadow:none!important;aspect-ratio:auto!important;
+  min-height:0!important;padding:6px 2px 4px!important;display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-start!important;gap:9px!important;text-align:center;overflow:visible!important}
+body a.menu-card::before, body a.bw-tool-card::before, body a.menu-card::after, body a.bw-tool-card::after{display:none!important}
+body a.menu-card .ico, body a.bw-tool-card .ico, body a.menu-card .ico.bwa-ico-app, body a.bw-tool-card .ico.bwa-ico-app{
+  position:relative;width:76px!important;height:76px!important;padding:0!important;border-radius:22px!important;display:grid!important;place-items:center;
+  background:linear-gradient(145deg,var(--g1),var(--g2))!important;border:1px solid rgba(255,255,255,.18)!important;backdrop-filter:none!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.18),0 12px 22px -12px var(--gs),0 3px 8px rgba(0,0,0,.28)!important;
+  transition:transform .18s ease,box-shadow .18s ease}
+body a.menu-card .ico::after, body a.bw-tool-card .ico::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%)}
+body a.menu-card .ico svg, body a.bw-tool-card .ico svg{width:38px!important;height:38px!important;stroke:#fff!important;position:relative;z-index:1;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))!important}
+body a.menu-card .nome, body a.bw-tool-card .nome{color:var(--txt,#F5F1EA)!important;text-shadow:none!important;font:700 11.5px/1.25 Inter,sans-serif!important;
+  letter-spacing:.04em!important;max-width:112px;overflow-wrap:normal;word-break:normal;hyphens:none}
+body a.menu-card:hover, body a.bw-tool-card:hover{transform:none!important;box-shadow:none!important}
+body a.menu-card:hover .ico, body a.bw-tool-card:hover .ico{transform:translateY(-4px) scale(1.04);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -4px 0 rgba(0,0,0,.18),0 18px 28px -12px var(--gs),0 4px 10px rgba(0,0,0,.3)!important}
+body a.menu-card:active .ico, body a.bw-tool-card:active .ico{transform:scale(.94)}
+body a.menu-card:focus-visible, body a.bw-tool-card:focus-visible{outline:0}
+body a.menu-card:focus-visible .ico, body a.bw-tool-card:focus-visible .ico{outline:2px solid #FFB547;outline-offset:3px}
+.ferr-lista:has(> a.menu-card), .bw-grid:has(> a.menu-card), .bw-grid:has(> a.bw-tool-card), .ferr-lista:has(> a.bw-tool-card){
+  grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:18px 8px!important}
+@media (max-width:480px){.ferr-lista:has(> a.menu-card), .bw-grid:has(> a.menu-card), .bw-grid:has(> a.bw-tool-card){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 4px!important}
+  body a.menu-card .ico, body a.bw-tool-card .ico, body a.menu-card .ico.bwa-ico-app, body a.bw-tool-card .ico.bwa-ico-app{width:56px!important;height:56px!important;border-radius:16px!important}
+  body a.menu-card .ico svg, body a.bw-tool-card .ico svg, body a.menu-card .ico svg.bwa-ico, body a.bw-tool-card .ico svg.bwa-ico{width:28px!important;height:28px!important}
+  body a.menu-card .nome, body a.bw-tool-card .nome{font-size:9.5px!important;letter-spacing:.01em!important}}
+@media (prefers-reduced-motion:reduce){body a.menu-card .ico, body a.bw-tool-card .ico{transition:none}}
+body a[data-bwa-oculto]{display:none!important}  /* app desinstalado continua escondido (a regra de ícone acima usa display:flex!important) */

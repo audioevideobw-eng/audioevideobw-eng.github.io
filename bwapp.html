@@ -18,13 +18,15 @@
   var m = /[?&]a=([\w-]+)/.exec(location.search), id = m && L[m[1]] ? m[1] : "app", a = L[id];
   window.__BWA = { id: id, nome: a[0], abrir: a[1] };
   var sozinho = /[?&]abrir=1/.test(location.search) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  if (sozinho && !/[?&]ficar=1/.test(location.search)) { location.replace(a[1]); return; }
+  var SOLO = { pdf: 1, orcamento: 1, colagem: 1 };   /* 29/11: apps que já abrem SOZINHOS (sem a plataforma) */
+  window.__BWA.abrir = a[1] + (SOLO[id] ? "?app=" + id : "");
+  if (sozinho && !/[?&]ficar=1/.test(location.search)) { location.replace(window.__BWA.abrir); return; }
   var b = "icons/apps/" + id + "/";
   document.write('<title>' + a[0] + '</title><link rel="manifest" href="' + b + 'manifest.webmanifest"><link rel="icon" type="image/png" href="' + b + '192.png">' +
     '<link rel="apple-touch-icon" href="' + b + '180.png"><meta name="apple-mobile-web-app-title" content="' + a[0] + '">');
 })();
 </script>
-<link rel="stylesheet" href="assets/brightway.css?v=40">
+<link rel="stylesheet" href="assets/brightway.css?v=41">
 <style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:radial-gradient(circle at 50% 0%,#1a2347,#06080d 70%);color:#eef2ff;font-family:Inter,sans-serif}
 .bp{width:min(440px,100%);text-align:center;display:grid;gap:12px;justify-items:center}
@@ -51,7 +53,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-
 (function () {
   var a = window.__BWA, $ = function (i) { return document.getElementById(i); };
   $("bpIco").src = "icons/apps/" + a.id + "/192.png"; $("bpNome").textContent = a.nome; $("bpNome2").textContent = a.nome;
-  $("bpAbrir").href = a.abrir;
+  $("bpAbrir").href = a.abrir;   /* já com ?app= quando o app abre sozinho */
   var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && "ontouchend" in document),
       and = /Android/.test(ua), pedido = null;
   function passos() {

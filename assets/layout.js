@@ -88,6 +88,21 @@ window.BWAssistente = window.BWAssistente || {
   function init(){
   var PAGINA = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
   if (PAGINA === "index" || PAGINA === "") PAGINA = "index";
+  /* 29/11 (dono): APP INDEPENDENTE — ?app=ID abre a página como app sozinho (bw-solo.js): só a ferramenta + a Conta BW, sem a plataforma.
+     Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
+  var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem" };
+  (function () {
+    var m = /[?&]app=([\w-]+)/.exec(location.search), id = null, k = "bw_solo_" + PAGINA,
+        janela = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone || window.BW_APP;
+    try { if (m) { id = m[1]; sessionStorage.setItem(k, id); } else if (janela) id = sessionStorage.getItem(k); } catch (e) { if (m) id = m[1]; }
+    if (!id || SOLO_PAG[PAGINA] !== id) return;
+    window.__BWSOLO = { id: id };
+    document.documentElement.classList.add("bw-solo");
+    var st = document.createElement("style");
+    st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra,html.bw-solo .bwg-fab{display:none!important}";
+    document.head.appendChild(st);
+    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=1"; document.head.appendChild(s);
+  })();
   if (PAGINA === "login" || PAGINA === "cadastro") return;   // sem menu lateral
 
   var CATEGORIAS = [
@@ -654,7 +669,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW CENTRAL (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=3"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=4"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */

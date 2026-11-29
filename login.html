@@ -220,10 +220,20 @@ footer b{color:var(--gold)}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 @media(max-width:899px){#loginGrid{grid-template-columns:1fr!important;min-height:0!important;margin-top:20px!important;gap:24px!important}}
 </style>
-<link rel="stylesheet" href="assets/brightway.css?v=40">
+<link rel="stylesheet" href="assets/brightway.css?v=41">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="assets/modos.js?v=12"></script>
+<script>
+/* 29/11 (dono): APP INDEPENDENTE — ?app=ID&volta=PAGINA: a mesma Conta BW, com o nome do app; depois de entrar volta para o app.
+   Só aceita volta para uma página deste site (sem "//", sem ":"). */
+window.BWVolta = (function () {
+  var q = new URLSearchParams(location.search), v = q.get("volta") || "", app = q.get("app") || "";
+  if (!/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(v)) v = "";
+  if (!/^[\w-]+$/.test(app)) app = "";
+  return { app: app, url: v || "./", extra: app ? ("&app=" + encodeURIComponent(app) + (v ? "&volta=" + encodeURIComponent(v) : "")) : "" };
+})();
+</script>
 </head>
 <body>
 <header><div class="hd">
@@ -232,6 +242,8 @@ footer b{color:var(--gold)}
 </div></header>
 
 <div class="wrap">
+  <div id="lApp" hidden style="display:flex;align-items:center;gap:14px;margin:22px 0 0"><img id="lAppIco" alt="" width="56" height="56" style="border-radius:14px"><div><div id="lAppNome" style="font:800 18px Inter,sans-serif;letter-spacing:.1em;color:var(--txt)"></div><div style="font:500 13.5px Inter,sans-serif;color:var(--mut)">Entre com a sua <b>Conta BW</b>: o mesmo login vale para todos os apps.</div></div></div>
+  <script>(function(){var a=window.BWVolta.app;if(!a)return;var N={pdf:"BW PDF",orcamento:"BW ORÇAMENTO",colagem:"BW COLAGEM"};var e=document.getElementById("lApp");e.hidden=false;document.getElementById("lAppIco").src="icons/apps/"+a+"/192.png";document.getElementById("lAppNome").textContent=N[a]||("BW "+a.toUpperCase());document.title=(N[a]||"BW")+" · Conta BW";})();</script>
   <div id="lTop"></div>
 
   <div style="display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center;margin-top:40px;min-height:56vh" id="loginGrid" class="login-limpo">
@@ -425,7 +437,7 @@ async function entrarComGoogle() {
   const sb = clienteSB(); if (!sb) throw new Error("Autenticação não configurada.");
   const { error } = await sb.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: location.origin + location.pathname + "?google=1" },
+    options: { redirectTo: location.origin + location.pathname + "?google=1" + window.BWVolta.extra },
   });
   if (error) throw error;
 }
@@ -528,7 +540,7 @@ async function agir() {
     if (modo === "entrar") {
       await auth.entrar(email, senha);
       mostrar("Entrou! Voltando ao painel…", true);
-      setTimeout(() => { location.href = "./"; }, 600);
+      setTimeout(() => { location.href = window.BWVolta.url; }, 600);
     } else if (modo === "cadastrar") {
       if (senha.length < 6) throw new Error("A senha precisa de pelo menos 6 caracteres.");
       await auth.cadastrar(email, senha, nome);
@@ -639,9 +651,11 @@ async function boot() {
         : `<div class="note" style="color:var(--up);font-size:14px">✓ E-mail confirmado! Agora entre com seu e-mail e senha${/iPhone|iPad/.test(navigator.userAgent) ? " — se você instalou o app, abra o app Brightway e entre por lá" : ""}.</div>`;
       history.replaceState(null, "", location.pathname);
     }
-    if (u && qs.has("confirmado")) { location.replace("./"); return; }
+    if (u && qs.has("confirmado")) { location.replace(window.BWVolta.url); return; }
     /* voltou do Google já logado → vai direto para o painel */
-    if (u && /[?&]google=1/.test(location.search) && !location.hash.startsWith("#recuperar")) { location.replace("./"); return; }
+    if (u && /[?&]google=1/.test(location.search) && !location.hash.startsWith("#recuperar")) { location.replace(window.BWVolta.url); return; }
+    /* 29/11: app sozinho e já logado na Conta BW → volta direto para o app */
+    if (u && window.BWVolta.app && !location.hash.startsWith("#recuperar")) { location.replace(window.BWVolta.url); return; }
     if (u) {
       top.innerHTML = `
         <div class="card" style="margin:16px 0 14px">
@@ -650,7 +664,7 @@ async function boot() {
             <span style="color:var(--mut);font-size:12.5px">${esc(u.email)}</span>
           </div>
           <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
-            <a href="./" class="bw-btn bw-btn--primario">Ir para o painel</a>
+            <a href="${window.BWVolta.url}" class="bw-btn bw-btn--primario">${window.BWVolta.app ? "Abrir o app" : "Ir para o painel"}</a>
             <button class="bw-btn bw-btn--vidro" id="lSair">Sair</button>
           </div>
           <details style="margin-top:14px">

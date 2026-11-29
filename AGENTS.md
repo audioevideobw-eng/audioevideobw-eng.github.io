@@ -1285,6 +1285,10 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      assistente) vira UM cartão. Ícone de app nos cartões coloridos = só o desenho branco (BWApps glifo), sem o quadrado. Teste que mexe num cartão
      dentro de bloco abre o bloco antes (h3.fechada → click).
 
+266. APP INDEPENDENTE (dono, 29/11): página de ferramenta com ?app=ID (lista SOLO_PAG no layout.js) vira o app sozinho — bw-solo.js esconde a plataforma,
+     exige a Conta BW (login.html?app=&volta= valida volta por regex) e o nome guardado em sessionStorage só vale em janela instalada/app do PC. Regra de
+     visual com display:…!important em cartão de galeria precisa da exceção a[data-bwa-oculto]{display:none!important} (app desinstalado reaparecia).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3306,6 +3310,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (app/index.html, app/bw-arrumar.js, motor/app.mjs, instalador.iss, TUTORIAL, teste-app) — o próximo BW-Setup.exe sai 1.9.69. Manual 83 p.:
   "Conhecendo a tela" com os blocos do Marketing, DOWNLOADS/BW CENTRAL no menu e segurar-e-arrastar os cartões. Ideia BW VÍDEO CREATOR / BW FOTO
   CREATOR (um ambiente com laboratórios e a mesma mídia) AGUARDA o dono avaliar.
+- 29/11/2026 17:50 · Claude (dono: "comece com PDF, ORÇAMENTO e FOTO COLAGEM, separe cada um e torne independente" + referência de ícones de app: "LAYOUT NÃO É
+  ASSIM… É COMO ÍCONES DE APP"): (1) APPS INDEPENDENTES — pdf.html?app=pdf, propostas.html?app=orcamento, colagem.html?app=colagem abrem SÓ o app
+  (assets/bw-solo.js: sem menu/topo/abas da plataforma, barra própria com ícone, nome e a CONTA BW; sem login vai para login.html?app=…&volta=…, que
+  mostra a marca do app e volta para ele; no ícone instalado bwapp.html leva direto). (2) ÍCONES DE APP em todas as galerias (Marketing, Ferramentas,
+  Minha empresa/casa, CRM) e na BW CENTRAL: quadrado arredondado na cor do app, desenho branco, nome embaixo; na Central flutuam e mostram ✓/＋;
+  apps agrupados em PACOTE CRIAÇÃO / DOCUMENTOS / GESTÃO. Achado: display:flex!important do ícone mostrava app desinstalado → regra
+  a[data-bwa-oculto]. teste_central, arrumar, layout 0 falhas; vigia ✅. brightway.css v41, layout.js v89, bw-apps v4, central.js v2, sw v294. PENTE FINO 266.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [ ] (29/11) BW-Setup.exe 1.9.69: dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
