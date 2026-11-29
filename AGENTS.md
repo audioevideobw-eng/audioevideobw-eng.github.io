@@ -3211,6 +3211,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   código (botões certos), datas trocadas para 03–05/12 (o sino só mostra os próximos 7 dias), dados da Produtora Exemplo, status Confirmado; telas reais
   (agenda com o risco âmbar, sino, LEMBRAR EQUIPE) e narração na voz do dono (11 MP3). Fala: "(R$)" e "03/12 (3 dias)" reescritos para a voz ler bem.
   teste_tutoriais 0 falhas; vigia ✅. sw v281.
+- 29/11/2026 09:45 · Claude: tutorial LANÇAR O CACHÊ DA EQUIPE E MARCAR COMO PAGO (gestão, 11 passos) — rascunho do MAESTRO (⏱ 6 min) conferido no
+  código (botões e avisos certos); exemplo trocado para os dados da Produtora Exemplo (Carla Dias, Convenção Alfa — o nome dele não existia, L9 de novo);
+  telas reais e narração na voz do dono (11 MP3). teste_tutoriais 0 falhas; vigia ✅. sw v282.
 ## Pendências (dono)
 - [ ] (29/11) MAESTRO: próxima tarefa de tutorial a combinar.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).

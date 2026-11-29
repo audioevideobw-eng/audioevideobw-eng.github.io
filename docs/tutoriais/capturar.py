@@ -281,6 +281,13 @@ EV_F = EV_B + [EV_V("evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-
                EV_V("evFStatus", "Confirmado"), EV_V("evFContratado", "12000")]
 EV_OK = EV_F + [PR_CK("#evFAdd"), ("espera", 900)]
 
+def CA_V(i, v): return EV_V(i, v)
+CA_B = [("abrir", "lancamentos.html?a=pj"), ("espera", 800)]
+CA_N = CA_B + [PR_CK("#lcNovo"), ("espera", 400), PR_CK('[data-que="cache"]'), ("espera", 400)]
+CA_F = CA_N + [CA_V("fxDesc", "Carla Dias"), CA_V("fxEv", "500"), CA_V("fxValor", "450,00"), CA_V("fxObs", "Diária de 1 dia")]
+CA_OK = CA_F + [PR_CK("#fxLancar"), ("espera", 1200)]
+CA_IT = '.lc-item:has-text("Carla Dias")'
+
 ROTEIROS = {
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
@@ -468,6 +475,19 @@ ROTEIROS = {
     8: EV_OK + [("abrir", "negocio.html"), ("rolar", '[data-nav="1"]'), ("toque", '[data-nav="1"]'), ("espera", 700), ("rolar", ".ag-risco")],
     9: EV_OK + [("js", "scrollTo(0,0)"), ("toque", "#bwSino"), ("espera", 700)],
     10: EV_OK + [("js", "scrollTo(0,0)"), PR_CK("#bwSino"), ("espera", 700), ("rolar", "text=Congresso Exemplo 2026"), ("toque", '[data-lembrar] >> nth=-1'), ("espera", 900)],
+  },
+  "cache": {
+    0: [("abrir", "negocio.html"), ("rolar", "a.amb-principal[href*=lancamentos]"), ("toque", "a.amb-principal[href*=lancamentos]")],
+    1: CA_B + [("toque", "#lcNovo")],
+    2: CA_B + [PR_CK("#lcNovo"), ("espera", 400), ("toque", '[data-que="cache"]')],
+    3: CA_N + [("rolar", "#fxDesc"), ("digita", "#fxDesc", "Carla Dias")],
+    4: CA_N + [CA_V("fxDesc", "Carla Dias"), ("rolar", "#fxEv"), ("toque", "#fxEv"), CA_V("fxEv", "500")],
+    5: CA_N + [CA_V("fxDesc", "Carla Dias"), CA_V("fxEv", "500"), ("rolar", "#fxValor"), ("digita", "#fxValor", "450,00"), ("toque", "#fxData")],
+    6: CA_N + [CA_V("fxDesc", "Carla Dias"), CA_V("fxEv", "500"), CA_V("fxValor", "450,00"), ("rolar", "#fxPago"), ("toque", "#fxPago"), ("digita", "#fxObs", "Diária de 1 dia")],
+    7: CA_F + [("rolar", "#fxLancar"), ("toque", "#fxLancar"), ("espera", 1200), ("rolar", CA_IT)],
+    8: CA_F + [("rolar", "#fxLancarOutro"), ("toque", "#fxLancarOutro"), ("espera", 1200)],
+    9: CA_OK + [("rolar", CA_IT + " [data-cg]"), ("toque", CA_IT + " [data-cg]"), ("espera", 900)],
+    10: CA_OK + [("rolar", CA_IT + " [data-ed]"), ("toque", CA_IT + " [data-ed]"), ("espera", 900)],
   },
   "ler-conta": {
     0: [("abrir", "leitor.html"), ("rolar", "#ltDest"), ("toque", '#ltDest [data-d="conta"]'), ("rolar", '[data-a="colar"]'), ("toque", '[data-a="colar"]'),

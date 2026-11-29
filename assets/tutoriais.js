@@ -300,6 +300,21 @@
         { t: "Abra os avisos pelo sino", d: "Toque no sino no topo da tela. Em EVENTOS NOS PRÓXIMOS 7 DIAS aparece o congresso com a data, a montagem, o local e o botão LEMBRAR EQUIPE." },
         { t: "Lembre a equipe", d: "Toque em LEMBRAR EQUIPE: aparece cada pessoa com a resposta (confirmou, não vai ou aguardando) e o botão WHATSAPP, com a mensagem pronta e o link de confirmação. MANDAR NO GRUPO manda uma mensagem só para todos." }
       ] },
+    { id: "cache", cat: "gestao", ic: "👥", titulo: "Lançar o cachê da equipe e marcar como pago", ensina: "lançar o cachê de quem trabalhou no evento e marcar como pago quando o dinheiro sai", min: 3, nivel: "Fácil",
+      link: ["lancamentos.html?a=pj", "ABRIR LANÇAMENTOS PJ"],
+      passos: [
+        { t: "Abra os LANÇAMENTOS PJ", d: "Em MINHA EMPRESA, toque em LANÇAMENTOS PJ. Abre a lista de lançamentos da empresa, com a aba LANÇAMENTOS PJ acesa." },
+        { t: "Comece um lançamento", d: "Toque em ＋ NOVO LANÇAMENTO. Sobe a folha NOVO LANÇAMENTO, começando pela pergunta O QUE É." },
+        { t: "Escolha CACHÊ DA EQUIPE", d: "Toque em CACHÊ DA EQUIPE, o cartão roxo escrito quem trabalhou no evento. Como o cachê tem um lugar só, a folha vai direto para QUANTO E QUANDO." },
+        { t: "Diga quem recebe", d: "Em Quem recebe, escolha o nome da sua equipe ou digite (no exemplo, Carla Dias)." },
+        { t: "Escolha o evento", d: "Em Qual evento, escolha o evento da lista (no exemplo, a Convenção Alfa). Sem evento não dá para lançar: aparece o aviso Escolha o evento." },
+        { t: "Valor e data", d: "Em Valor, digite 450 reais. Em Data do pagamento, deixe o dia em que o dinheiro sai, ou a data prevista." },
+        { t: "Diga se já foi pago", d: "Em Situação, deixe NÃO PAGO para quem ainda vai receber, ou escolha PAGO quando o dinheiro já saiu. Em Observação, se quiser, escreva algo curto, como diária de 1 dia." },
+        { t: "Lance o cachê", d: "Toque em ✓ LANÇAR. A folha fecha, aparece o aviso de lançado em Equipe, Cachê, e o cachê entra na lista com a etiqueta NÃO PAGO." },
+        { t: "Lance o resto da equipe", d: "Faltou alguém? Use ✓ LANÇAR E FAZER OUTRO: a folha continua aberta com o mesmo evento, e você só troca o nome e o valor." },
+        { t: "Marque como pago", d: "Na lista, toque no botão NÃO PAGO do cachê: ele fica verde, escrito PAGO, e aparece o aviso Cachê pago. Tocar de novo volta para NÃO PAGO." },
+        { t: "Corrija se precisar", d: "Toque em ALTERAR no cachê: abre ALTERAR LANÇAMENTO, onde dá para trocar valor, evento, situação ou observação e tocar em ✓ SALVAR, ou apagar com ✕ EXCLUIR." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],
