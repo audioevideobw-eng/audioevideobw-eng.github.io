@@ -1253,6 +1253,8 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      como auxiliar"): criação vai para o MAESTRO; ele entrega em LOTE, com FOLHA DE CONFERÊNCIA (um JPG com o lote e os nomes), tabela curta do que
      conferiu, arquivos no nome final e textos no formato final, terminando com "✅ PRONTO PARA O CLAUDE" ou "❓ DÚVIDA PARA O CLAUDE". O Claude verifica
      a cada 30 min lendo só o fim da conversa (send_later), olha a folha uma vez e amplia só o suspeito; respostas ao dono curtas.
+     TEMPO (dono, 29/11): o MAESTRO responde cada tarefa com "⏱ PREVISÃO: N min" (média da tabela TEMPOS dele) e entrega com "⏱ LEVOU: N min";
+     o Claude marca a volta (send_later) para a previsão + 5 min, em vez de 30 min fixos.
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
