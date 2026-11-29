@@ -3252,8 +3252,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   docs/tutoriais/exemplos/colagem/ foram atualizadas pelas capturas de tela do navegador (aqui a rede recusa o Supabase): foto aberta a 380×475 css na
   aba do MAESTRO, tela tirada em escala 1 (o arquivo salvo da tela tem 800 px de largura) e recortada para 448×560. Narração igual (texto não mudou).
   quadros.js v16, sw v289. teste_tutoriais 0 falhas; vigia ✅.
+- 29/11/2026 15:40 · Claude: tarefa 17 do MAESTRO conferida (⏱ levou 76 min, 55 créditos) — 6 PERSONAGENS PRONTOS refeitos com diversidade (5 ângulos
+  cada, -v2 no bucket): cinegrafista (jovem negro), DJ (asiática-brasileira), médica (indígena), chef (parda mais velha, corpo cheio), bombeiro (pardo
+  ~50, barba grisalha), professora (parda); fichas e pedidos em inglês atualizados (VER no personagens-prontos.js). Editor de vídeo: amostras
+  verde-v2 (apresentador negro no fundo verde) e cena-v2 (grupo diverso). teste_personagens e teste_video_vivo 0 falhas; vigia ✅.
+  personagens-prontos v2, video-editor v47, sw v290.
 ## Pendências (dono)
-- [~] (29/11) DIVERSIDADE (regra 259): Foto colagem COMPLETA (todos os nichos com pessoas) e os 2 tutoriais dela refeitos. Falta revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
+- [~] (29/11) DIVERSIDADE (regra 259): Foto colagem COMPLETA (todos os nichos com pessoas) e os 2 tutoriais dela refeitos. Personagens prontos: 6 de 12 refeitos (faltam futebol, pirata, palhaço, astronauta, surfista, bailarina); faltam os exemplos dos tutoriais diretor e foto com IA.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
 - [x] (29/11 13:22) BW-Setup.exe 1.9.65 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe).
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).

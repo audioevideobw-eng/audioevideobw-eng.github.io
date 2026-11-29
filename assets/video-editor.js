@@ -1001,7 +1001,7 @@
   var AMOSTRA = "https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/amostras/";
   function vvCarregar() { if (VV.ini) return; VV.ini = 1; VV.img = {}; ["palco", "verde", "cena"].forEach(function (k) { var im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
     im.onload = function () { VV.img[k] = im; if (VV.img.palco && VV.img.verde && VV.img.cena) { VV.F = null; VV.real = true; [].forEach.call(document.querySelectorAll("canvas[data-vivo]"), function (c) { if (c.getClientRects().length) vvPintar(c, VV.calmo ? 1.2 : (performance.now() - VV.t0) / 1000); }); } };
-    im.src = AMOSTRA + k + "-v1.webp"; }); }
+    im.src = AMOSTRA + k + "-v" + ({ verde: 2, cena: 2 }[k] || 1) + ".webp"; }); }
   function vvCobrir(x, im, W, H, z, dx) { var iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, k = Math.max(W / iw, H / ih) * (z || 1), w = iw * k, h = ih * k; x.drawImage(im, (W - w) / 2 + (dx || 0), (H - h) / 2, w, h); }
   function vvPilula(x, txt, X, Y, cor, dir) { x.save(); x.font = "800 " + Math.round(Math.max(9, x.canvas.height * 0.085)) + "px Inter,system-ui,sans-serif"; x.textBaseline = "middle"; var w = x.measureText(txt).width + 12, h = Math.round(Math.max(13, x.canvas.height * 0.13)), X0 = dir === "right" ? X - w : X;
     x.fillStyle = cor || "rgba(8,10,16,.62)"; x.beginPath(); if (x.roundRect) x.roundRect(X0, Y, w, h, h / 2); else x.rect(X0, Y, w, h); x.fill(); x.strokeStyle = "rgba(255,255,255,.18)"; x.lineWidth = 1; x.stroke();
