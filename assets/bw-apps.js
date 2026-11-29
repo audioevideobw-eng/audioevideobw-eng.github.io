@@ -108,7 +108,34 @@
       var n = alvo.querySelectorAll("a.menu-card:not([data-bwa-oculto]), a.bw-tool-card:not([data-bwa-oculto])").length;
       blocos[b].textContent = n + (n === 1 ? " ferramenta" : " ferramentas");
     }
+    trocarIcones(); arrumar();
     portao();
+  }
+  /* 29/11 (dono: "troque o designer atual pelos ícones criados agora"): os cartões das galerias que abrem um app usam o ícone dele */
+  var PRIMEIRA = {}; APPS.forEach(function (a) { PRIMEIRA[a.p[0]] = a; });
+  function trocarIcones() {
+    var cs = document.querySelectorAll("a.menu-card, a.bw-tool-card, a.bw-acao");
+    for (var i = 0; i < cs.length; i++) {
+      var a = PRIMEIRA[paginaDe(cs[i].getAttribute("href"))], ic = cs[i].querySelector(".ico");
+      if (!a || !ic || ic.getAttribute("data-bwa-ico") === a.id) continue;
+      ic.innerHTML = icone(a, 64); ic.classList.add("bwa-ico-app"); ic.setAttribute("data-bwa-ico", a.id);
+    }
+  }
+  /* 29/11 (dono: "que eles possam trocar de lugar igual o Tio Cláudio"): segurar e arrastar troca de lugar (assets/bw-arrumar.js) */
+  var carregandoArr = false;
+  function arrumar() {
+    if (!window.BWArrumar) {
+      if (carregandoArr) return; carregandoArr = true;
+      var sc = document.createElement("script"); sc.src = "assets/bw-arrumar.js?v=1"; sc.onload = arrumar;
+      (document.head || document.documentElement).appendChild(sc); return;
+    }
+    var pg = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
+    var cs = document.querySelectorAll("a.menu-card, a.bw-tool-card"), caixas = [];
+    for (var i = 0; i < cs.length; i++) if (caixas.indexOf(cs[i].parentNode) < 0) caixas.push(cs[i].parentNode);
+    caixas.forEach(function (cx, n) {
+      if (cx.closest("#bwMenu, .bw-menu, nav")) return;
+      window.BWArrumar.ligar({ caixa: cx, itens: "a.menu-card, a.bw-tool-card", chave: pg + ":" + n });
+    });
   }
   function portao() {
     var pg = (location.pathname.split("/").pop() || "index.html").replace(/\.html$/, "") || "index";
@@ -130,6 +157,9 @@
     if (document.getElementById("bwaCss")) return;
     var s = document.createElement("style"); s.id = "bwaCss";
     s.textContent = "html.bwa-trava,html.bwa-trava body{overflow:hidden!important}" +
+      "body a.menu-card .ico.bwa-ico-app,body a.bw-tool-card .ico.bwa-ico-app,.bw-acao .ico.bwa-ico-app{width:58px;height:58px;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}" +
+      ".ico.bwa-ico-app svg.bwa-ico{width:58px!important;height:58px!important;stroke:none!important;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}" +
+      ".bw-acao .ico.bwa-ico-app,.bw-acao .ico.bwa-ico-app svg.bwa-ico{width:46px!important;height:46px!important}" +
       "#bwaPortao{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(5,8,16,.94)}" +
       ".bwa-pt-caixa{max-width:380px;width:100%;text-align:center;display:grid;gap:10px;justify-items:center;background:#0f1729;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 22px;color:#eef2ff;font-family:inherit}" +
       ".bwa-pt-caixa b{font-size:20px;letter-spacing:.06em}.bwa-pt-caixa span{color:#9aa7c7;font-size:13px}.bwa-pt-caixa p{margin:4px 0 8px;color:#c9d2ea;font-size:14px;line-height:1.5}" +

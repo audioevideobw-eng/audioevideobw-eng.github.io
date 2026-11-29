@@ -1271,6 +1271,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      devolve {ok, valor}: o resultado da ação está em valor (a Central lia r.erro e perdia a mensagem). Janela com fundo próprio (folha da Central,
      portão) fixa a cor dos botões: no modo PRETO E BRANCO o .bw-btn.pri sumia sobre o fundo escuro (auto: vigia 7.8v, docs/testes/teste_central.py).
 
+264. ÍCONES DOS APPS E TROCAR DE LUGAR (dono, 29/11: "troque o designer atual pelos ícones criados agora" + "que eles possam trocar de lugar igual
+     o Tio Cláudio"): os cartões de galeria que abrem um app (1ª página de cada app em BWApps) recebem o ícone do app pelo próprio bw-apps.js
+     (trocarIcones, sem mexer no HTML); no app do PC, app/apps/ID.png (192 px). Segurar ~0,35 s e arrastar troca o cartão de lugar
+     (assets/bw-arrumar.js, cópia igual em app/bw-arrumar.js): ordem no APARELHO (ui_apps_ordem, chave página:nº da galeria); o cartão pego
+     leva animation:none (o .fer do PC tem animação com fill "both", que apagava o transform do arraste); clique depois de soltar é engolido uma vez
+     (auto: docs/testes/teste_arrumar.py, motor/teste-app.mjs).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3278,6 +3285,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   appAtalhoTirar, cartão BW CENTRAL, --bw-app, cópia sem internet, tutorial, novidades). Testes: teste_central (novo, 0 falhas × 1280/390), teste-electron
   (+3: ícone pedido pela plataforma, id recusado, --bw-app abre o app), teste-app, layout, rolagem, ambientes 0 falhas; vigia ✅ (7.8v). Manual 82 → 83 p.
   layout.js v86, bw-sync.js ?v=20261129, sw v291. PENTE FINO 263. NÃO testado no Windows de verdade (o atalho .lnk) nem o ícone separado num celular.
+- 29/11/2026 16:10 · Claude (dono: "no app atual e no software, troque o designer atual pelos ícones criados agora" + "que eles possam trocar de lugar
+  igual o Tio Cláudio"): galerias da plataforma (Marketing, Ferramentas…) e a tela do app do PC com os ícones dos apps da BW CENTRAL; segurar e arrastar
+  troca o cartão de lugar (ordem guardada no aparelho). teste_arrumar (novo, 0 falhas × 1280/390 com mouse e dedo), central, layout, ambientes,
+  teste-app (+2) 0 falhas; vigia ✅. App BW 1.9.68 (ícones, arrastar, cópia sem internet, tutorial, novidades). layout.js v87, bw-apps v2, sw v292. PENTE FINO 264.
 ## Pendências (dono)
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro

@@ -1,19 +1,18 @@
 {
- "versao": "1.9.67",
+ "versao": "1.9.68",
  "data": "29/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "d62be8f71aab1fffe77ae2c4e2b4931fc4eb4614c77d18d06fd8e385a0e6ddf8",
- "bytes": 76992615,
+ "sha256": "a5216121fcb6b2ca27e0e862ced611ff2cea03f808070096dc6ff29b28c2917c",
+ "bytes": 75353112,
  "novidades": [
   {
-   "titulo": "BW CENTRAL",
-   "texto": "Todas as ferramentas viraram apps separados — BW VÍDEO, BW REELS, BW FOTOS, BW IMAGEM, BW 3D, BW PDF, BW ORÇAMENTO e outros — e o BW APP é o combo com tudo. Instale só o que usa: cada app ganha ícone próprio na Área de Trabalho e abre direto nele.",
+   "titulo": "Ícones novos dos apps",
+   "texto": "As ferramentas aparecem com os ícones dos apps da BW CENTRAL — aqui no BW e nas galerias da plataforma.",
    "abrir": "central"
   },
   {
-   "titulo": "Desinstalar sem perder nada",
-   "texto": "Desinstalar um app só tira ele da tela, do menu e da Área de Trabalho. Seus projetos e dados continuam guardados na conta.",
-   "abrir": "central"
+   "titulo": "Troque os apps de lugar",
+   "texto": "Segure um cartão por meio segundo e arraste: ele troca de lugar, como o botão do assistente. A ordem fica guardada neste computador."
   }
  ]
 }
