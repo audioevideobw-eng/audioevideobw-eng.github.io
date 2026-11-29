@@ -1,24 +1,19 @@
 {
- "versao": "1.9.65",
- "data": "28/11/2026",
+ "versao": "1.9.66",
+ "data": "29/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "0e502bd73af8fa5108ec4477c414a38e834381946830c356272451f5adebad8a",
- "bytes": 60172095,
+ "sha256": "e9aa1078107ed7f201a088f3a0d4ffc479d162b7f4f488430ca8d25fc1a4cdc6",
+ "bytes": 72181177,
  "novidades": [
   {
-   "titulo": "Tutorial do Álbum 3D",
-   "texto": "Passo a passo com as telas de verdade: modelo, fotos, música, título e o vídeo pronto.",
+   "titulo": "Tutoriais de gestão",
+   "texto": "Orçamento, evento de vários dias, cachê da equipe, painel financeiro PJ e PF, agenda, funil do CRM, indicadores e a fila do agente de vendas — com as telas de verdade e narração.",
    "abrir": "tutoriais"
   },
   {
-   "titulo": "Tutorial do Flyer",
-   "texto": "Um flyer de curso no Criador IA, do zero ao PDF em A4 com QR code do WhatsApp.",
-   "abrir": "tutoriais"
-  },
-  {
-   "titulo": "Exemplos com mais diversidade",
-   "texto": "Fotos de exemplo novas nos modelos da Foto colagem e do Álbum 3D.",
-   "abrir": "colagem"
+   "titulo": "Agenda entende \"15 horas\"",
+   "texto": "A barra da agenda agora entende horas escritas por extenso, como \"dentista sexta 15 horas\".",
+   "abrir": "plataforma"
   }
  ]
 }

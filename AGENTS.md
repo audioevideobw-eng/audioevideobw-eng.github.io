@@ -3239,11 +3239,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   MANDAR/FEITO/ADIAR 2 DIAS/ABRIR, link de pedir orçamento); fila de 4 ações da conta de exemplo; ✨ IA ESCREVER AS MENSAGENS com a resposta REAL da
   bw-ia para o pedido exato da fila (capturado por fetch na página e mandado no navegador do dono). No print do link, o endereço local do teste
   trocado pelo endereço do site. Narração na voz do dono (11 MP3). teste_tutoriais 0 falhas; vigia ✅. tutoriais.js v18, quadros v15, narracao v11, sw v287.
+- 29/11/2026 13:40 · Claude (dono: "inicie os trabalhos"): APP BW 1.9.66 a partir do pacote PUBLICADO 1.9.65 — cópia sem internet refeita com o site de hoje
+  (882 arquivos: os 8 tutoriais de gestão de hoje com as telas e o agenda.js v4), novidades; teste-app 0 falhas; pacote 72 MB (era 60: as fotos dos tutoriais —
+  o limite de arquivo do GitHub é 100 MB, ficar de olho). BW-Setup.exe 1.9.65 gerado pelo dono (25 MB, versão conferida dentro do .exe) e publicado; baixar.html
+  "25 MB". No PC foram só app.mjs e instalador.iss da 1.9.66 (o site-offline.zip de 33 MB passa do limite de 25 MB da cópia para o PC — o app instalado
+  atualiza sozinho pelo site). MAESTRO: tarefa 15 (diversidade nas fotos de viagem, cafeteria, loja, hortifrúti, escola e pet da Foto colagem) em andamento.
 ## Pendências (dono)
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
-- [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
-- [ ] (28/11) BW-Setup.exe 1.9.64: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar o Claude (os arquivos da 1.9.64 já estão no PC).
+- [x] (29/11 13:22) BW-Setup.exe 1.9.65 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe).
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
 - [ ] (28/11) Testar a FOTO COLAGEM
       no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).
