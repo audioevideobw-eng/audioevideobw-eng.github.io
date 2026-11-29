@@ -3302,7 +3302,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (sem quadrado) no site e no app do PC. BW-Setup.exe 1.9.66 publicado (gerado pelo dono); arquivos da 1.9.68 copiados para Vídeos\bw-reels-studio.
   App BW 1.9.69 publicado. teste_arrumar, central, layout, rolagem, modos, ambientes, crm, teste-app 0 falhas; vigia ✅. layout v88, bw-apps v3,
   sw v293. PENTE FINO 265. Reels piloto do orçamento (só tela, 24 s) montado em /tmp/reel — enviado ao dono.
+- 29/11/2026 17:05 · Claude (dono: "primeiro siga com o planejado; depois avalio a junção"): arquivos da 1.9.69 copiados para Vídeos\bw-reels-studio
+  (app/index.html, app/bw-arrumar.js, motor/app.mjs, instalador.iss, TUTORIAL, teste-app) — o próximo BW-Setup.exe sai 1.9.69. Manual 83 p.:
+  "Conhecendo a tela" com os blocos do Marketing, DOWNLOADS/BW CENTRAL no menu e segurar-e-arrastar os cartões. Ideia BW VÍDEO CREATOR / BW FOTO
+  CREATOR (um ambiente com laboratórios e a mesma mídia) AGUARDA o dono avaliar.
 ## Pendências (dono)
+- [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
+- [ ] (29/11) BW-Setup.exe 1.9.69: dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro
