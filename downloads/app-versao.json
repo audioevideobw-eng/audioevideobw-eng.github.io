@@ -1,18 +1,23 @@
 {
- "versao": "1.9.64",
+ "versao": "1.9.65",
  "data": "28/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "99b6d4f7d0331f9c758f107a06581cfc03fa9a07ae77d5e782bf39d17294a362",
- "bytes": 51790668,
+ "sha256": "0e502bd73af8fa5108ec4477c414a38e834381946830c356272451f5adebad8a",
+ "bytes": 60172095,
  "novidades": [
   {
-   "titulo": "Carrossel contínuo para o Instagram",
-   "texto": "Na Foto colagem: 2 a 10 slides que formam uma imagem só, com um JPG e um vídeo por slide.",
-   "abrir": "colagem"
+   "titulo": "Tutorial do Álbum 3D",
+   "texto": "Passo a passo com as telas de verdade: modelo, fotos, música, título e o vídeo pronto.",
+   "abrir": "tutoriais"
   },
   {
-   "titulo": "Trilhas da casa e vídeos na colagem",
-   "texto": "8 músicas livres feitas pela plataforma e takes de vídeo dentro dos lugares da colagem.",
+   "titulo": "Tutorial do Flyer",
+   "texto": "Um flyer de curso no Criador IA, do zero ao PDF em A4 com QR code do WhatsApp.",
+   "abrir": "tutoriais"
+  },
+  {
+   "titulo": "Exemplos com mais diversidade",
+   "texto": "Fotos de exemplo novas nos modelos da Foto colagem e do Álbum 3D.",
    "abrir": "colagem"
   }
  ]
