@@ -1,19 +1,19 @@
 {
- "versao": "1.9.66",
+ "versao": "1.9.67",
  "data": "29/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "e9aa1078107ed7f201a088f3a0d4ffc479d162b7f4f488430ca8d25fc1a4cdc6",
- "bytes": 72181177,
+ "sha256": "d62be8f71aab1fffe77ae2c4e2b4931fc4eb4614c77d18d06fd8e385a0e6ddf8",
+ "bytes": 76992615,
  "novidades": [
   {
-   "titulo": "Tutoriais de gestão",
-   "texto": "Orçamento, evento de vários dias, cachê da equipe, painel financeiro PJ e PF, agenda, funil do CRM, indicadores e a fila do agente de vendas — com as telas de verdade e narração.",
-   "abrir": "tutoriais"
+   "titulo": "BW CENTRAL",
+   "texto": "Todas as ferramentas viraram apps separados — BW VÍDEO, BW REELS, BW FOTOS, BW IMAGEM, BW 3D, BW PDF, BW ORÇAMENTO e outros — e o BW APP é o combo com tudo. Instale só o que usa: cada app ganha ícone próprio na Área de Trabalho e abre direto nele.",
+   "abrir": "central"
   },
   {
-   "titulo": "Agenda entende \"15 horas\"",
-   "texto": "A barra da agenda agora entende horas escritas por extenso, como \"dentista sexta 15 horas\".",
-   "abrir": "plataforma"
+   "titulo": "Desinstalar sem perder nada",
+   "texto": "Desinstalar um app só tira ele da tela, do menu e da Área de Trabalho. Seus projetos e dados continuam guardados na conta.",
+   "abrir": "central"
   }
  ]
 }

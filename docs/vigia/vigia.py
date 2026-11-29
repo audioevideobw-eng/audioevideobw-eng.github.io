@@ -577,6 +577,20 @@ if not _bg or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage|in
 for _pg in ("fotos.html", "video.html", "motion.html", "telas.html", "album3d.html", "criador.html", "colagem.html", "presskit.html"):
     if "assets/bw-girar.js" not in todos.get(_pg, ""): problemas.append(f"{_pg}: sem assets/bw-girar.js (girar 90/180, espelhar, virar e girar com os dedos)")
 
+# 7.8v BW CENTRAL (29/11/2026): o BW APP (combo) e os apps separados. bw-apps.js e central.js só mostram/escondem (sem rede);
+#   a lista instalada vai na CONTA (apps_inst em CHAVES); o layout carrega o catálogo; cada app tem ícone e manifesto próprios
+_ba, _ce, _bs = _arq("assets/bw-apps.js"), _arq("assets/central.js"), _arq("assets/bw-sync.js") or ""
+for _n, _t in (("assets/bw-apps.js", _ba), ("assets/central.js", _ce)):
+    if not _t or re.search(r"fetch\(|XMLHttpRequest|supabase|https?://", _t): problemas.append(_n + ": falta ou fala com a internet (a BW CENTRAL só mostra/esconde)")
+if '"apps_inst"' not in _bs: problemas.append("assets/bw-sync.js: apps_inst fora de CHAVES (a lista de apps instalados tem de ir na conta)")
+if "bw-apps.js" not in (_arq("assets/layout.js") or ""): problemas.append("assets/layout.js: não carrega o catálogo da BW CENTRAL (bw-apps.js)")
+for _pg in ("central.html", "bwapp.html"):
+    if _pg not in todos: problemas.append(_pg + ": página da BW CENTRAL faltando")
+if _ba:
+    for _id in re.findall(r'\{ id: "([\w-]+)",', _ba):
+        for _f in ("192.png", "512.png", "180.png", "icone.ico", "manifest.webmanifest"):
+            if not os.path.exists(os.path.join("icons", "apps", _id, _f)): problemas.append(f"icons/apps/{_id}/{_f}: ícone/manifesto do app faltando (rodar o gerador de ícones)")
+
 # 7.10 SEGURANÇA DAS PÁGINAS (23/11/2026, análise de segurança pedida pelo dono — docs/automacoes/seguranca-paginas.py)
 #   a) toda página com a CSP (meta logo depois do charset); b) <script> de CDN com versão EXATA e selo integrity;
 #   c) nenhuma biblioteca com falha conhecida (pdf.js < 4.2.67 → CVE-2024-4367; node-forge < 1.3.2; xlsx 0.18.x);
@@ -629,7 +643,7 @@ if "bw-escudo--topo" not in ler("assets/layout.js") or "bw-escudo--menu" not in 
     problemas.append("layout.js: o ESCUDO de segurança ao lado do LOGADO (topo e menu) sumiu")
 
 # 7.9 páginas com o visual novo (menu lateral) — exceto as de propósito
-SEM_MENU = {"controle.html", "login.html", "cadastro.html", "pedido.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
+SEM_MENU = {"controle.html", "bwapp.html", "login.html", "cadastro.html", "pedido.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
 for p, t in todos.items():
     if p not in SEM_MENU and "assets/layout.js" not in t:
         problemas.append(f"{p}: sem o visual novo (não carrega assets/layout.js)")

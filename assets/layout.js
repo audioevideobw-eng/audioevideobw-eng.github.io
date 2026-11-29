@@ -92,6 +92,7 @@ window.BWAssistente = window.BWAssistente || {
 
   var CATEGORIAS = [
     { id: "inicio",  nome: "Início",           href: "./", icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/>' },
+    { id: "central", nome: "BW Central",        href: "central.html", icon: '<rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><path d="M17 13v8M13 17h8"/>' },
     { id: "lanc",    nome: "Lançamentos",       href: "lancamentos.html", icon: '<path d="M12 5v14M5 12h14"/><rect x="3" y="3" width="18" height="18" rx="4"/>' },
     { id: "negocio", nome: "Minha empresa",     href: "negocio.html", icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
     { id: "casa",    nome: "Minha casa",        href: "casa.html", icon: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>' },
@@ -113,6 +114,7 @@ window.BWAssistente = window.BWAssistente || {
   };
   function categoriaDe(p){
     if (p === "index") return "inicio";
+    if (p === "central") return "central";
     if (p === "lancamentos") return "lanc";
     if (["negocio","financeiro-painel","eventos","equipe","leitor","preco","fluxo","custos"].indexOf(p) > -1) return "negocio";
     if (["orcamento","casa","contas","reserva"].indexOf(p) > -1) return "casa";
@@ -123,7 +125,7 @@ window.BWAssistente = window.BWAssistente || {
     return "conta";
   }
   var CAT = categoriaDe(PAGINA);
-  var TITULOS = { index:"Início", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
+  var TITULOS = { index:"Início", central:"BW Central", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
     equipe:"Gestão de pessoas", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
     lancamentos:"Lançamentos", fluxo:"Fluxo de caixa", custos:"Cachês e custos", orcamento:"Orçamento familiar", casa:"Minha casa", contas:"Contas a pagar",
     reserva:"Reserva de emergência", milhas:"Mercado de milhas", meta:"Meta de milhas",
@@ -647,6 +649,12 @@ window.BWAssistente = window.BWAssistente || {
     },
     aviso: aviso, acender: acender
   };
+})();
+
+/* ===== BW CENTRAL (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
+(function () {
+  if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=1"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */

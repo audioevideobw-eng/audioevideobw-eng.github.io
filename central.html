@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://zdtnetplvdonogmdvarx.supabase.co wss://zdtnetplvdonogmdvarx.supabase.co https://cdn.jsdelivr.net https://cdn.sheetjs.com https://open.er-api.com https://olinda.bcb.gov.br https://raw.githubusercontent.com https://storage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://tessdata.projectnaptha.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; frame-src 'self' blob: data: https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style id="bwAntiMoldura">html{display:none!important}</style><script>(function(){var ok=self===top;if(!ok){try{ok=top.location.origin===location.origin}catch(e){ok=false}}if(ok){var s=document.getElementById("bwAntiMoldura");if(s)s.parentNode.removeChild(s)}else{try{top.location.href=location.href}catch(e){}}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BW CENTRAL — Brightway</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06080D">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brightway">
+<link rel="stylesheet" href="assets/brightway.css?v=40">
+<style>
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px}
+.ct-hero{margin:8px 0 16px;padding:22px;border-radius:22px;background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(232,181,74,.12));border:1px solid var(--bw-card-borda)}
+.ct-hero h1{margin:0 0 6px;font:900 clamp(24px,4vw,34px) Inter,sans-serif;letter-spacing:.05em;color:var(--bw-marfim)}
+.ct-hero p{margin:0;font:500 15px/1.55 Inter,sans-serif;color:var(--bw-texto-2)}
+.ct-como{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 0}
+.ct-como div{min-width:0;padding:12px;border-radius:14px;background:rgba(0,0,0,.16);border:1px solid var(--bw-card-borda);font:500 13px/1.5 Inter,sans-serif;color:var(--bw-texto-2)}
+.ct-como b{display:block;margin-bottom:2px;font:900 12px Inter,sans-serif;letter-spacing:.08em;color:var(--bw-marfim)}
+.ct-bwapp{display:flex;gap:16px;align-items:center;margin:0 0 18px;padding:18px;border-radius:22px;background:linear-gradient(135deg,#101a33,#1c1240);border:1px solid rgba(232,181,74,.45);color:#eef2ff}
+.ct-bwapp img{flex:none;width:76px;height:76px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.ct-bwapp .tx{flex:1;min-width:0}.ct-bwapp b{display:block;font:900 20px Inter,sans-serif;letter-spacing:.08em}
+.ct-bwapp small{display:block;margin:4px 0 8px;font:500 13px/1.5 Inter,sans-serif;color:#c9d2ea}
+.ct-bwapp #ctAppEst{font:800 12px Inter,sans-serif;letter-spacing:.06em;color:#9aa7c7}.ct-ok{color:#2FD08A}
+.ct-bwapp .bw-btn{flex:none}
+.ct-barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.ct-abas{display:flex;gap:6px;flex-wrap:wrap}
+.ct-abas button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--bw-card-borda);background:var(--bw-card-bg);color:var(--bw-marfim);font:800 12px Inter,sans-serif;letter-spacing:.06em;cursor:pointer}
+.ct-abas button.on{background:var(--gold,#E8B54A);color:#111;border-color:transparent}.ct-abas i{font-style:normal;opacity:.75;margin-left:4px}
+.ct-barra input{flex:1;min-width:180px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--bw-card-borda);background:rgba(0,0,0,.18);color:var(--bw-marfim);font:600 16px Inter,sans-serif;box-sizing:border-box}
+.ct-grupo{margin:4px 0 22px}.ct-grupo h2{margin:0 0 10px;font:900 13px Inter,sans-serif;letter-spacing:.12em;color:var(--bw-marfim);text-transform:uppercase}
+.ct-grupo h2 small{font:700 12px Inter,sans-serif;color:var(--bw-texto-3);letter-spacing:0}
+.ct-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.ct-app{min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 10px 12px;border-radius:18px;background:var(--bw-card-bg);border:1px solid var(--bw-card-borda);color:inherit;cursor:pointer;font:inherit;text-align:center;transition:transform .15s,border-color .15s}
+.ct-app:hover{transform:translateY(-2px);border-color:var(--c)}
+.ct-app b{font:900 13px Inter,sans-serif;letter-spacing:.05em;color:var(--bw-marfim)}.ct-app small{font:500 12px/1.35 Inter,sans-serif;color:var(--bw-texto-3)}
+.ct-est{margin-top:4px;padding:5px 10px;border-radius:999px;font:900 10.5px Inter,sans-serif;letter-spacing:.07em;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--bw-marfim)}
+.ct-app.inst .ct-est{background:rgba(47,208,138,.18);color:#2FD08A}
+.ct-vazio{font:600 15px/1.5 Inter,sans-serif;color:var(--bw-texto-3)}
+#ctFolha{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:16px;background:rgba(4,7,14,.72)}
+#ctFolha[hidden]{display:none}
+.ct-f-caixa{position:relative;width:min(460px,100%);max-height:88vh;overflow:auto;padding:22px;border-radius:22px;background:#0f1729;border:1px solid rgba(255,255,255,.12);border-top:4px solid var(--c);color:#eef2ff;box-sizing:border-box}
+.ct-f-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:transparent;color:#eef2ff;font-size:16px;cursor:pointer}
+.ct-f-cab{display:flex;gap:14px;align-items:center;margin-bottom:6px}.ct-f-cab b{display:block;font:900 19px Inter,sans-serif;letter-spacing:.06em}
+.ct-f-cab small{display:block;color:#9aa7c7;font:500 13px Inter,sans-serif}.ct-est2{display:inline-block;margin-top:6px;font:900 11px Inter,sans-serif;letter-spacing:.07em;color:var(--c)}
+.ct-f-caixa h3{margin:14px 0 6px;font:900 11px Inter,sans-serif;letter-spacing:.14em;color:#9aa7c7}
+.ct-f-caixa ul{margin:0;padding-left:18px;font:500 14px/1.6 Inter,sans-serif;color:#dfe5f5}.ct-f-caixa p{margin:0;font:500 14px/1.55 Inter,sans-serif;color:#c9d2ea}
+.ct-f-bts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.ct-f-bts .bw-btn{flex:1 1 140px;justify-content:center;text-align:center;text-decoration:none}
+#ctFolha .ct-f-bts .bw-btn{background:rgba(255,255,255,.08)!important;color:#eef2ff!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none!important}
+#ctFolha .ct-f-bts .bw-btn.pri{background:var(--c)!important;color:#fff!important;border-color:transparent!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+@media (max-width:640px){.ct-como{grid-template-columns:1fr}.ct-bwapp{flex-wrap:wrap}.ct-bwapp .bw-btn{width:100%}.ct-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script src="assets/modos.js?v=12"></script>
+</head>
+<body>
+<header><div class="hd"><button id="btnVoltar" type="button" title="Voltar">‹</button><div id="userBox"></div></div></header>
+<div class="wrap">
+  <section class="ct-hero">
+    <h1>⬢ BW CENTRAL</h1>
+    <p>Aqui ficam todas as ferramentas da Brightway, cada uma como um app separado, e também o <b>BW APP</b>: o combo com tudo dentro. Instale o combo ou só os apps que você usa. Cada um ganha ícone próprio e todos conversam entre si.</p>
+    <div class="ct-como">
+      <div><b>1 · INSTALE</b>Toque num app e em ＋ INSTALAR. Entra na hora — nada é baixado, o BW APP já traz tudo.</div>
+      <div><b>2 · ABRA</b>O app aparece em MEUS APPS, no menu e com ícone próprio no computador ou na tela do celular.</div>
+      <div><b>3 · DESINSTALE QUANDO QUISER</b>Ele só some da tela. Seus projetos e dados continuam guardados na conta.</div>
+    </div>
+  </section>
+  <section class="ct-bwapp">
+    <img src="icons/apps/app/192.png" alt="" width="76" height="76">
+    <div class="tx"><b>BW APP · O COMBO</b><small>Todas as ferramentas num app só: gestão da empresa e da casa, CRM, eventos e todos os apps de criação, juntos e ligados pela mesma biblioteca.</small><div id="ctAppEst"></div></div>
+    <button type="button" class="bw-btn pri" id="ctAppBt">＋ INSTALAR O COMBO BW APP</button>
+  </section>
+  <div class="ct-barra">
+    <div class="ct-abas" role="tablist" aria-label="Apps">
+      <button type="button" data-aba="meus">MEUS APPS<i id="ctNMeus"></i></button>
+      <button type="button" data-aba="disp">DISPONÍVEIS<i id="ctNDisp"></i></button>
+      <button type="button" data-aba="todos">TODOS</button>
+    </div>
+    <input type="search" id="ctBusca" placeholder="Procurar app (ex.: vídeo, PDF, orçamento)" autocomplete="off" aria-label="Procurar app">
+  </div>
+  <div id="ctLista"></div>
+</div>
+<div id="ctFolha" hidden></div>
+<script src="assets/layout.js?v=86"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/bw-sync.js?v=20261129"></script>
+<script src="assets/bw-apps.js?v=1"></script>
+<script src="assets/central.js?v=1"></script>
+<script>(function(){var vb=document.getElementById("btnVoltar");if(vb)vb.onclick=function(){if(history.length>1)history.back();else location.href="./";};})();</script>
+</body>
+</html>

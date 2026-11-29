@@ -924,3 +924,17 @@ Nada é enviado pelo site. Teste: set_input_files no input do modal e conferir o
 Pedido com nome do arquivo, formato (4:5, JPG 1024 px), descrição com a DIVERSIDADE escrita e "sem texto/marca/logo". Ele entrega em
 maestro.adapta.one/api/assistants/<id>/artifacts/<nome>.jpg. Trazer para cá: fetch na aba dele → canvas 900 px → toDataURL (o resultado grande
 cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regra 261). Subir: canvas → webp → PUT no link assinado do bucket trends.
+
+## BW CENTRAL — apps instaláveis como a Creative Cloud (29/11/2026)
+- **Catálogo único** (assets/bw-apps.js): cada app = id, nome, o que faz, cor, páginas, desenho do ícone. Esconder = marcar `data-bwa-oculto` em
+  a.bw-sub/.menu-card/.bw-tool-card/.bw-acao cujo href é página de app não instalado (sem mexer no HTML das páginas); a página do app mostra o
+  portão "＋ INSTALAR" por cima. O layout.js carrega o catálogo em todas as páginas.
+- **Ícones:** `python3 docs/automacoes/icones-apps.py` desenha cada ícone no Chromium pelo mesmo `BWApps.icone()` (screenshot com fundo transparente)
+  → 512/192/180 PNG + .ico (Pillow, 7 tamanhos) + manifesto próprio. O combo usa o ícone da marca com cantos arredondados.
+- **Ícone separado no navegador/celular:** uma página só (bwapp.html?a=ID) põe no `<head>` (document.write antes de carregar) o manifesto, o
+  apple-touch-icon e o título do app; manifesto com `id` e `start_url` próprios (`bwapp.html?a=ID&abrir=1`), escopo a raiz. Chrome/Edge:
+  beforeinstallprompt → CRIAR ÍCONE; sem ele (iPhone, já instalado), os passos de cada aparelho.
+- **Ícone no PC:** ponte appAtalho → PowerShell com WScript.Shell (Desktop + Programs\BW), valores por variável de ambiente; alvo = process.execPath
+  (BW.exe) com `--bw-app=ID`; main.mjs abre a janela do app (ícone do app na janela) na 1ª abertura e no second-instance.
+- **Teste:** teste_central.py (instalar/desinstalar sem mexer em nenhum outro dado do localStorage, galerias, portão, manifesto, ponte simulada) e
+  teste-electron.mjs (ponte recusa id de fora; `--bw-app=fotos` abre o fotos.html).
