@@ -938,3 +938,14 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
   (BW.exe) com `--bw-app=ID`; main.mjs abre a janela do app (ícone do app na janela) na 1ª abertura e no second-instance.
 - **Teste:** teste_central.py (instalar/desinstalar sem mexer em nenhum outro dado do localStorage, galerias, portão, manifesto, ponte simulada) e
   teste-electron.mjs (ponte recusa id de fora; `--bw-app=fotos` abre o fotos.html).
+
+## App independente e ícones de app (29/11/2026)
+- **App sozinho:** página com `?app=ID` (lista SOLO_PAG no layout.js — hoje pdf, propostas/preco → orcamento, colagem) liga html.bw-solo e carrega
+  assets/bw-solo.js: esconde menu/topo/abas, põe a barra do app (ícone, nome, Conta BW) e confere a sessão (sem sessão → login.html?app=&volta=).
+  O nome fica em sessionStorage só quando a janela é instalada (display-mode standalone) ou o app do PC — no navegador comum, sem ?app volta ao normal.
+  login.html valida `volta` por regex (só `pagina.html?...` do próprio site) e, com app, esconde "Voltar ao painel" e a frase da plataforma.
+  App novo sozinho = uma linha em SOLO_PAG + nome em APPS do bw-solo.js + SOLO no bwapp.html + `?app=` no abrir do app/apps/lista.json do PC.
+- **Ícone de app nas galerias:** bloco no fim do brightway.css (quadrado arredondado 76 px / 56 px no celular, nome embaixo, grade 4 colunas no
+  celular); a cor vem do app (BWApps.trocarIcones põe --g1/--g2/--gs no cartão). Toda regra com `display:…!important` em cartão de galeria precisa
+  da exceção `a[data-bwa-oculto]{display:none!important}` — senão o app desinstalado volta a aparecer (teste_central pegou).
+- **Pacotes da Central:** GRUPOS em bw-apps.js (criar/docs/gestao); a Central agrupa por eles sozinha.

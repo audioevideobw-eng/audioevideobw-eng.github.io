@@ -3317,9 +3317,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Minha empresa/casa, CRM) e na BW CENTRAL: quadrado arredondado na cor do app, desenho branco, nome embaixo; na Central flutuam e mostram ✓/＋;
   apps agrupados em PACOTE CRIAÇÃO / DOCUMENTOS / GESTÃO. Achado: display:flex!important do ícone mostrava app desinstalado → regra
   a[data-bwa-oculto]. teste_central, arrumar, layout 0 falhas; vigia ✅. brightway.css v41, layout.js v89, bw-apps v4, central.js v2, sw v294. PENTE FINO 266.
+- 29/11/2026 18:45 · Claude (dono: "faça as etapas"): FECHAMENTO dos apps independentes — login do app sem "Voltar ao painel" nem a frase da plataforma;
+  manual 83 → 84 p. (página nova "Apps que abrem sozinhos" + BW CENTRAL com os ícones e pacotes); METODOS; APP BW 1.9.70 (ícones PDF/ORÇAMENTO/COLAGEM no
+  PC abrem o app sozinho, cópia sem internet de hoje, tutorial, novidades; teste-app 0 falhas). sw v295.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
-- [ ] (29/11) BW-Setup.exe 1.9.69: dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
+- [ ] (29/11) BW-Setup.exe 1.9.70 (arquivos copiados para a pasta): dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro
