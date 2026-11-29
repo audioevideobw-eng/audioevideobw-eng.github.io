@@ -158,6 +158,8 @@ def rota(r):
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and _dir_ia(corpo):
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(_dir_ia(corpo), ensure_ascii=False), "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia-imagem" in u and _dir_img(corpo): return r.fulfill(status=200, body=json.dumps({"imagem": _dir_img(corpo)}), content_type="application/json", headers=cab)
+    if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "Para cada ação numerada" in corpo:
+        return r.fulfill(status=200, body=json.dumps({"texto": AG2_RESP, "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "analista comercial" in corpo:
         return r.fulfill(status=200, body=json.dumps({"texto": IN_RESP, "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "do próximo retorno" in corpo:
@@ -337,7 +339,27 @@ IN_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);re
 IN_RESP = "**DESCOBERTAS**  \n1. A taxa de conversão está em **67 %** – boa, mas ainda tem espaço pra melhorar.  \n2. O ticket médio é de **R$ 7.350**, e o valor total em aberto chega a **R$ 25.300** (4 oportunidades).  \n3. Instagram gerou **3 contatos** e **1 fechamento**, sendo responsável por **50 %** dos negócios fechados até agora.\n\n**O QUE FAZER ESTA SEMANA**  \n1. Fazer follow‑up imediato nas **4 oportunidades abertas**, priorizando as de maior valor (R$ 25.300).  \n2. Concentrar investimento em conteúdo e anúncios no **Instagram**, já que trouxe mais contatos e um fechamento.  \n3. Revisar a proposta de preço dos serviços que perderam por “Preço” (1 caso) para ajustar a competitividade.  "   # resposta REAL da bw-ia (29/11, conta do dono, os totais exatos desta captura)
 IN_B = [("abrir", "resultados.html"), IN_SEED, ("espera", 1800)]
 
+AG2_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};"
+  "var l=JSON.parse(localStorage.getItem('bw_mkt_leads_v1')||'[]');l.forEach(function(x){if(x.id==='ld_2')x.prox={data:D(-2),oque:'Retornar a proposta'}});"
+  "localStorage.setItem('bw_mkt_leads_v1',JSON.stringify(l));setTimeout(function(){location.reload()},60)")   # retorno vencido do Rafael, só na captura (L12 do MAESTRO)
+AG2_RESP = "[\n  {\n    \"n\": 1,\n    \"mensagem\": \"Oi Rafael, tudo bem?\\nRecebeu a proposta de R$7.800 para o casamento em 04/03/2027?\\nPodemos ajustar algo ou seguir com a aprovação?\\nAbraço, Equipe da Produtora Exemplo\"\n  },\n  {\n    \"n\": 2,\n    \"mensagem\": \"Oi Paula, tudo certo?\\nSobre a transmissão corporativa em 17/12/2026, vamos fechar o valor de R$12.000?\\nPreciso da sua confirmação para as 3 câmeras e telão.\\nObrigado, Equipe da Produtora Exemplo\"\n  },\n  {\n    \"n\": 3,\n    \"mensagem\": \"Oi Júlia, tudo bem?\\nSou da Produtora Exemplo e vi seu interesse na formatura do Colégio Horizonte.\\nPodemos conversar sobre como podemos ajudar?\\nAguardo seu retorno, Equipe da Produtora Exemplo\"\n  },\n  {\n    \"n\": 4,\n    \"mensagem\": \"Olá!\\nO evento corporativo de 24/11/2026 foi um sucesso e gostaríamos muito da sua avaliação.\\nPoderia nos enviar um depoimento?\\nAgradecemos, Equipe da Produtora Exemplo\"\n  }\n]"   # resposta REAL da bw-ia (29/11, conta do dono, o pedido exato da fila desta captura)
+AG2_B = [("abrir", "captacao.html"), AG2_SEED, ("espera", 1800), ("js", "document.getElementById('agente').scrollIntoView({block:'start'})")]
+AG2_NOWA = ("js", "document.querySelectorAll('[data-fwa]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})})")
+
 ROTEIROS = {
+  "agente": {
+    0: [("abrir", "index.html"), ("toque", MAIS)],
+    1: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=CRM"), ("toque", "#bwMenu >> text=CRM"), ("espera", 1200)],
+    2: [("abrir", "captacao.html"), AG2_SEED, ("espera", 1500), ("abrir", "crm.html"), ("espera", 1200), ("rolar", 'a[href="captacao.html#agente"]')],
+    3: [("abrir", "captacao.html"), AG2_SEED, ("espera", 1500), ("abrir", "crm.html"), ("espera", 1200), ("rolar", 'a[href="captacao.html#agente"]'), ("toque", 'a[href="captacao.html#agente"]'), ("espera", 1800)],
+    4: AG2_B + [("rolar", "#fila .crm-acao >> nth=1")],
+    5: AG2_B + [("rolar", "#fila .msg >> nth=0")],
+    6: AG2_B + [("rolar", "#btIAFila"), ("toque", "#btIAFila"), ("espera", 1500), ("rolar", "#fila .msg >> nth=0")],
+    7: AG2_B + [AG2_NOWA, ("rolar", "[data-fwa='0']"), ("toque", "[data-fwa='0']"), ("espera", 900)],
+    8: AG2_B + [("rolar", "[data-ffeito='0']"), ("toque", "[data-ffeito='0']"), ("espera", 900), ("rolar", "[data-fadiar='0']")],
+    9: AG2_B + [("js", "document.querySelectorAll('#lkBox *').forEach(function(e){if(e.children.length===0&&e.textContent.indexOf('127.0.0.1')>=0)e.textContent=e.textContent.replace(/http:\\/\\/127\\.0\\.0\\.1:\\d+/g,'https://audioevideobw-eng.github.io')})"), ("rolar", "#lkNome"), ("rolar", "#lkGerar")],
+    10: AG2_B + [("js", "document.querySelectorAll('#lkBox *').forEach(function(e){if(e.children.length===0&&e.textContent.indexOf('127.0.0.1')>=0)e.textContent=e.textContent.replace(/http:\\/\\/127\\.0\\.0\\.1:\\d+/g,'https://audioevideobw-eng.github.io')})"), ("rolar", "#lkBox")],
+  },
   "indicadores": {
     0: [("abrir", "index.html"), ("toque", MAIS)],
     1: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=CRM"), ("toque", "#bwMenu >> text=CRM"), ("espera", 1200)],

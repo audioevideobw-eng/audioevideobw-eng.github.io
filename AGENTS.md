@@ -3235,8 +3235,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (mais um fechamento e um mês a mais de redes) entram só na captura; ANALISTA IA com a resposta REAL da IA para os totais exatos da tela (pedido tirado
   da própria página por /tmp/pedido.py e mandado à bw-ia no navegador do dono). Telas reais e narração na voz do dono (11 MP3; tokens passados de uma aba
   para a outra por window.name). sw v286.
+- 29/11/2026 11:40 · Claude: tutorial AGENTE DE VENDAS: A FILA DO DIA (gestão, 11 passos) — rascunho do MAESTRO conferido no código (botões
+  MANDAR/FEITO/ADIAR 2 DIAS/ABRIR, link de pedir orçamento); fila de 4 ações da conta de exemplo; ✨ IA ESCREVER AS MENSAGENS com a resposta REAL da
+  bw-ia para o pedido exato da fila (capturado por fetch na página e mandado no navegador do dono). No print do link, o endereço local do teste
+  trocado pelo endereço do site. Narração na voz do dono (11 MP3). teste_tutoriais 0 falhas; vigia ✅. tutoriais.js v18, quadros v15, narracao v11, sw v287.
 ## Pendências (dono)
-- [ ] (29/11) MAESTRO: rascunho do tutorial AGENTE DE VENDAS: A FILA DO DIA em andamento (pedido 11:00).
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.

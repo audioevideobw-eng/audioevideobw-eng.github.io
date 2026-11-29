@@ -379,6 +379,22 @@
         { t: "Lance o mês das redes", d: "No fim da página, em redes sociais, preencha o mês, a rede, os seguidores, o alcance, as visualizações e as interações, que estão nas estatísticas do próprio aplicativo, e toque em salvar mês." },
         { t: "Veja a curva das redes", d: "Depois de salvar, o gráfico de linhas mostra cada rede mês a mês, e a tabela embaixo traz os seguidores, o crescimento, o alcance, os contatos e os clientes de cada mês." }
       ] },
+    { id: "agente", cat: "gestao", ic: "🤖", titulo: "Agente de vendas: a fila do dia", ensina: "usar a fila que o agente monta sozinho, mandar as mensagens e espalhar o link de pedir orçamento", min: 5, nivel: "Fácil",
+      resumo: "O AGENTE DE VENDAS revisa seus contatos e monta a fila do dia: cada ação traz o motivo, a mensagem pronta e os botões MANDAR, FEITO, ADIAR 2 DIAS e ABRIR.",
+      link: ["captacao.html#agente", "ABRIR A FILA DO DIA"],
+      passos: [
+        { t: "Abra o menu completo", d: "Na barra de baixo, toque em Mais. Abre o menu com todas as áreas da plataforma." },
+        { t: "Entre no CRM", d: "Toque em CRM. Abre o painel do CRM, com os números do mês no topo." },
+        { t: "Veja quem precisa de você", d: "No cartão agente de vendas aparecem as primeiras ações, cada uma com o nome do contato e o motivo. Tocar numa delas já abre a ficha daquela pessoa." },
+        { t: "Abra a fila do dia", d: "Toque em abrir a fila do dia. A página vai até o agente de vendas, com quantas ações há para hoje e um cartão para cada uma." },
+        { t: "Entenda o que entrou na fila", d: "Cada cartão traz o motivo: um retorno combinado que venceu, o primeiro contato de quem chegou, uma proposta parada, a data do evento chegando, o pedido de depoimento ou de indicação depois do evento, ou um cliente antigo para chamar de novo." },
+        { t: "Leia a mensagem pronta", d: "Abaixo do motivo vem o texto, já com o nome, o serviço e a data daquele contato." },
+        { t: "Peça as mensagens à IA", d: "No alto da seção, toque em IA escrever as mensagens. Ela escreve de uma vez as mensagens de toda a fila, e cada cartão ganha o selo IA." },
+        { t: "Mande pelo WhatsApp", d: "Em cada ação, toque em mandar. O WhatsApp abre com o texto pronto para aquele contato, e a conversa fica registrada no histórico da pessoa." },
+        { t: "Resolva ou deixe para depois", d: "Resolveu? Toque em feito e a ação sai da fila. Se não é para hoje, toque em adiar 2 dias. Em abrir, você vai para a ficha do contato." },
+        { t: "Crie o link de pedir orçamento", d: "Mais abaixo, no cartão link pedir orçamento, escreva o nome que aparece no link e, se quiser, o seu WhatsApp, e toque em gerar meu link." },
+        { t: "Copie e compartilhe", d: "Com o link pronto, use copiar link, compartilhar, ver como o cliente vê ou mandar no WhatsApp. Todo pedido que chegar por ele entra no funil como novo contato." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],
