@@ -3290,6 +3290,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   troca o cartão de lugar (ordem guardada no aparelho). teste_arrumar (novo, 0 falhas × 1280/390 com mouse e dedo), central, layout, ambientes,
   teste-app (+2) 0 falhas; vigia ✅. App BW 1.9.68 (ícones, arrastar, cópia sem internet, tutorial, novidades). layout.js v87, bw-apps v2, sw v292. PENTE FINO 264.
 ## Pendências (dono)
+- [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro
       (hoje) ou só com alguns apps? BW-Setup.exe 1.9.67 depende do PC do dono (quem tem o BW atualiza sozinho).
