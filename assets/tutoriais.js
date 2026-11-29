@@ -363,6 +363,22 @@
         { t: "Peça a sugestão da IA", d: "Toque em IA: o que fazer agora. Ela diz o próximo passo, o motivo e já escreve a mensagem, com os botões para mandar no WhatsApp, copiar e marcar o retorno." },
         { t: "Feche o negócio", d: "Toque em fechar negócio, confira o nome do evento, a data, o local e o valor fechado, e toque em confirmar fechamento. O cliente e o evento confirmado já ficam prontos. Se o cliente desistir, use marcar perdido." }
       ] },
+    { id: "indicadores", cat: "gestao", ic: "📈", titulo: "Indicadores do CRM e redes sociais", ensina: "ler a taxa de fechamento, os motivos de perda e o crescimento de cada rede, e pedir a análise da IA", min: 5, nivel: "Fácil",
+      resumo: "Em INDICADORES DE CLIENTES você vê quantos contatos entram, quantos fecham e de onde vêm; embaixo, lança os números das redes uma vez por mês e vê a curva.",
+      link: ["resultados.html", "ABRIR OS INDICADORES"],
+      passos: [
+        { t: "Abra o menu completo", d: "Na barra de baixo, toque em Mais. Abre o menu com todas as áreas da plataforma." },
+        { t: "Entre no CRM", d: "Toque em CRM. Abre o painel do CRM, com os números do mês, a fila do agente de vendas e os cartões das ferramentas." },
+        { t: "Abra os indicadores", d: "Toque no cartão indicadores. Abre a página dos indicadores de clientes, com o seletor de período ao lado do título." },
+        { t: "Escolha o período", d: "Toque no seletor, que vem em últimos 6 meses, e escolha este mês, 3 meses, 12 meses ou este ano. Tudo na página muda junto: os cartões, o funil, as tabelas e o gráfico." },
+        { t: "Leia os seis cartões", d: "Em cima ficam contatos novos, propostas, fechados com o valor fechado embaixo, taxa de fechamento, ticket médio e o tempo até fechar, em dias." },
+        { t: "Veja o funil e as perdas", d: "No funil do período, as barras mostram quantos contatos entraram, conversaram, receberam proposta e fecharam. Ao lado, por que não fechou mostra os motivos dos perdidos, do maior para o menor." },
+        { t: "Veja o mês a mês", d: "O gráfico mês a mês compara, em cada mês, os contatos novos e os fechados. Toque numa coluna para ver os números exatos." },
+        { t: "Veja de onde vêm os clientes", d: "As tabelas de onde vêm os clientes, por serviço e por campanha mostram os contatos, os fechados, a taxa e o valor fechado. A de campanha só enche quando o campo campanha é preenchido no contato." },
+        { t: "Peça a análise da IA", d: "No cartão analista IA, toque em analisar meus números. Ela lê só os totais do período, sem nome de cliente, e devolve as descobertas e o que fazer esta semana." },
+        { t: "Lance o mês das redes", d: "No fim da página, em redes sociais, preencha o mês, a rede, os seguidores, o alcance, as visualizações e as interações, que estão nas estatísticas do próprio aplicativo, e toque em salvar mês." },
+        { t: "Veja a curva das redes", d: "Depois de salvar, o gráfico de linhas mostra cada rede mês a mês, e a tabela embaixo traz os seguidores, o crescimento, o alcance, os contatos e os clientes de cada mês." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],

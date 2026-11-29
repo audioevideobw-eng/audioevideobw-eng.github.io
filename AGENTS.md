@@ -3231,8 +3231,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Exemplo, R$ 8.500, 300 convidados) com a resposta REAL da IA do CRM (BWCRM.proximaAcaoIA no navegador do dono; assinatura trocada pela da conta de exemplo) e
   narração na voz do dono (11 MP3). A voz fala CRM como "cê erre eme" (SIGLAS + troca no limpaGravado). Dono: "ele está ocioso" → regra 262 ganhou a ESPERA ATIVA
   (conferir que a tarefa chegou e ler o fim da conversa no mesmo turno até o PRONTO). sw v285.
+- 29/11/2026 11:05 · Claude: tutorial INDICADORES DO CRM E REDES SOCIAIS (gestão, 11 passos) — rascunho do MAESTRO (⏱ 7 min); os 2 dados que ele apontou
+  (mais um fechamento e um mês a mais de redes) entram só na captura; ANALISTA IA com a resposta REAL da IA para os totais exatos da tela (pedido tirado
+  da própria página por /tmp/pedido.py e mandado à bw-ia no navegador do dono). Telas reais e narração na voz do dono (11 MP3; tokens passados de uma aba
+  para a outra por window.name). sw v286.
 ## Pendências (dono)
-- [ ] (29/11) MAESTRO: rascunho do tutorial INDICADORES DO CRM E REDES SOCIAIS em andamento (pedido 10:40).
+- [ ] (29/11) MAESTRO: rascunho do tutorial AGENTE DE VENDAS: A FILA DO DIA em andamento (pedido 11:00).
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.

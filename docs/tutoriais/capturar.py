@@ -158,6 +158,8 @@ def rota(r):
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and _dir_ia(corpo):
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(_dir_ia(corpo), ensure_ascii=False), "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia-imagem" in u and _dir_img(corpo): return r.fulfill(status=200, body=json.dumps({"imagem": _dir_img(corpo)}), content_type="application/json", headers=cab)
+    if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "analista comercial" in corpo:
+        return r.fulfill(status=200, body=json.dumps({"texto": IN_RESP, "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "do próximo retorno" in corpo:
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(CRM_RESP, ensure_ascii=False), "modelo": "openai/gpt-oss-20b", "nivel": "rapido"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "Produtora Exemplo em BH" in (r.request.post_data_buffer or b"").decode("utf-8", "ignore"):
@@ -325,7 +327,31 @@ CRM_CAD = CRM_NOVO + CRM_DADOS + [PR_CK('[data-prox="3"]'), EV_V("fProxOque", "M
 CRM_CARTAO = '.crm-cartao:has-text("Juliana Rocha")'
 CRM_FICHA = CRM_CAD + [CRM_NOWA, ("js", "[...document.querySelectorAll('.crm-cartao')].find(e=>e.innerText.includes('Juliana Rocha')).click()"), ("espera", 600)]
 
+IN_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};"
+  "var M=function(k){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)};"
+  "var g=function(k){return JSON.parse(localStorage.getItem('bw_'+k+'_v1')||'[]')},p=function(k,v){localStorage.setItem('bw_'+k+'_v1',JSON.stringify(v))};"
+  "var l=g('mkt_leads');l.push({id:'ld_7',nome:'Bruno Teixeira',empresa:'Clínica Horizonte',tel:'(31) 90000-1007',servico:'Transmissão ao vivo',origem:'Instagram',etapa:'fechado',criadoEm:D(-32),fechadoEm:D(-20),"
+  "etapas:{novo:D(-32),conversa:D(-31),proposta:D(-27),fechado:D(-20)},valor:6200,dataEvento:D(10),hist:[]});p('mkt_leads',l);"
+  "var r=g('mkt_redes');r.push({id:'rd_e',mes:M(3),rede:'Instagram',seguidores:1710,alcance:7600},{id:'rd_f',mes:M(3),rede:'TikTok',seguidores:430,alcance:9800});p('mkt_redes',r);"
+  "setTimeout(function(){location.reload()},60)")   # mais um fechamento e um mês a mais de redes, só na captura (L12 do MAESTRO)
+IN_RESP = "**DESCOBERTAS**  \n1. A taxa de conversão está em **67 %** – boa, mas ainda tem espaço pra melhorar.  \n2. O ticket médio é de **R$ 7.350**, e o valor total em aberto chega a **R$ 25.300** (4 oportunidades).  \n3. Instagram gerou **3 contatos** e **1 fechamento**, sendo responsável por **50 %** dos negócios fechados até agora.\n\n**O QUE FAZER ESTA SEMANA**  \n1. Fazer follow‑up imediato nas **4 oportunidades abertas**, priorizando as de maior valor (R$ 25.300).  \n2. Concentrar investimento em conteúdo e anúncios no **Instagram**, já que trouxe mais contatos e um fechamento.  \n3. Revisar a proposta de preço dos serviços que perderam por “Preço” (1 caso) para ajustar a competitividade.  "   # resposta REAL da bw-ia (29/11, conta do dono, os totais exatos desta captura)
+IN_B = [("abrir", "resultados.html"), IN_SEED, ("espera", 1800)]
+
 ROTEIROS = {
+  "indicadores": {
+    0: [("abrir", "index.html"), ("toque", MAIS)],
+    1: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=CRM"), ("toque", "#bwMenu >> text=CRM"), ("espera", 1200)],
+    2: [("abrir", "crm.html"), ("espera", 1200), ("rolar", 'a.menu-card[href="resultados.html"]'), ("toque", 'a.menu-card[href="resultados.html"]'), ("espera", 1500)],
+    3: IN_B + [("toque", "#periodo"), ("escolhe", "#periodo", "ano"), ("espera", 900)],
+    4: IN_B + [("rolar", "#kpis")],
+    5: IN_B + [("rolar", "#gFunil")],
+    6: IN_B + [("rolar", "#gMes")],
+    7: IN_B + [("rolar", "#tOrigem")],
+    8: IN_B + [("rolar", "#btIA"), ("toque", "#btIA"), ("espera", 2500), ("rolar", "#iaSaida")],
+    9: IN_B + [("rolar", "#rdMes"), EV_V("rdMes", __import__("datetime").date.today().strftime("%Y-%m")), ("digita", "#rdSeg", "2140"), ("digita", "#rdAlc", "14800"),
+        ("digita", "#rdViews", "52000"), ("digita", "#rdInt", "3100"), ("toque", "#rdSalvar"), ("espera", 900)],
+    10: IN_B + [EV_V("rdMes", __import__("datetime").date.today().strftime("%Y-%m")), EV_V("rdSeg", "2140"), EV_V("rdAlc", "14800"), PR_CK("#rdSalvar"), ("espera", 900), ("rolar", "#gRedes")],
+  },
   "crm": {
     0: [("abrir", "index.html"), ("toque", MAIS)],
     1: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=CRM"), ("toque", "#bwMenu >> text=CRM"), ("espera", 1200)],
