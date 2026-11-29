@@ -1249,6 +1249,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      braço e a uma pessoa, rostos, olhos, dentes, pés, objetos segurados (nada flutuando, duplicado ou derretido — a casamento-5 tinha taças sem
      mão), roupa e fundo com sentido, nenhuma letra falsa. Defeito = refazer; até a nova chegar, fica a anterior. O MAESTRO tem a mesma regra.
 
+262. ECONOMIA (regra do dono, 28/11: "diminuir seu trabalho e seus gastos de crédito; trabalhe sempre otimizado e direto ao ponto, usando o MAESTRO
+     como auxiliar"): criação vai para o MAESTRO; ele entrega em LOTE, com FOLHA DE CONFERÊNCIA (um JPG com o lote e os nomes), tabela curta do que
+     conferiu, arquivos no nome final e textos no formato final, terminando com "✅ PRONTO PARA O CLAUDE" ou "❓ DÚVIDA PARA O CLAUDE". O Claude verifica
+     a cada 30 min lendo só o fim da conversa (send_later), olha a folha uma vez e amplia só o suspeito; respostas ao dono curtas.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
