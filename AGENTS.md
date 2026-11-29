@@ -3203,8 +3203,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   MAESTRO, corrigido pelo Claude (não existe aba ENVIADOS; "50%…" é opção do ☰ da Condição de pagamento → lição L7) e capturado nas telas reais
   (Produtora Exemplo, cliente Cooperativa Exemplo, PDF de verdade). Captura: no celular a prévia presa cobre os botões e o clique forçado caía nela →
   PR_CK (click por JS) nos passos de base. Narração na voz do dono PENDENTE (sobe pela aba ADM do PC; até lá, voz do aparelho).
+- 29/11/2026 08:55 · Claude (dono: "pode tocar"): narração do tutorial GERAR UM ORÇAMENTO na voz do dono — 11 MP3 (ElevenLabs, ~1,7 mil caracteres)
+  em trends/narracao, manifesto narracao.js?v=4. teste_tutoriais 0 falhas; vigia ✅. sw v280.
 ## Pendências (dono)
-- [ ] (28/11, Claude — quando o PC voltar) NARRAÇÃO do tutorial ORÇAMENTO (11 MP3, ElevenLabs → trends/narracao) + MAESTRO: tarefa nova = tutorial EVENTO de vários dias (já pedida). Antes: do tutorial do ORÇAMENTO (respostas dadas: um toque por passo, cat gestao, botão ✕).
+- [ ] (29/11) MAESTRO: tarefa nova = tutorial EVENTO de vários dias (já pedida) — conferir a entrega.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
