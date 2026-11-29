@@ -3320,6 +3320,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 29/11/2026 18:45 · Claude (dono: "faça as etapas"): FECHAMENTO dos apps independentes — login do app sem "Voltar ao painel" nem a frase da plataforma;
   manual 83 → 84 p. (página nova "Apps que abrem sozinhos" + BW CENTRAL com os ícones e pacotes); METODOS; APP BW 1.9.70 (ícones PDF/ORÇAMENTO/COLAGEM no
   PC abrem o app sozinho, cópia sem internet de hoje, tutorial, novidades; teste-app 0 falhas). sw v295.
+- 29/11/2026 19:30 · Claude (parte comercial do "FAÇA AS ETAPAS"): FOTO COLAGEM ganhou 4 modelos de carrossel para outros ramos — CLÍNICA
+  (serviços), MODA (coleção), OFICINA (serviços do carro) e OBRA (etapas) — com 16 fotos reais do MAESTRO (pessoas inventadas e diversas,
+  conferidas ampliadas, trends/amostras/colagem/*-v1). ORÇAMENTO: 12 ramos (SEU RAMO). PDF já serve a qualquer ramo (sem mudança).
+  teste_colagem, carrossel, orcamento_ramos 0 falhas; vigia ✅. colagem.js v15, sw v297. Tutoriais desses ramos só depois do dono validar.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [ ] (29/11) BW-Setup.exe 1.9.70 (arquivos copiados para a pasta): dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
