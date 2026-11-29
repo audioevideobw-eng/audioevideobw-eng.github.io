@@ -1258,7 +1258,7 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      do mesmo tipo (ele recalcula a cada ⏱ LEVOU) — em 29/11 ele previa 15 min e entregava em 6–10 (dono: "ele está bem mais rápido").
      ESPERA ATIVA (dono, 29/11: "ele está ocioso" / "vamos acertar este tempo"): depois de mandar a tarefa, CONFERIR que ela chegou (se aparecer
      "O assistente está reiniciando", mandar de novo na hora) e ficar lendo o fim da conversa a cada 30 s no MESMO turno até "✅ PRONTO PARA O CLAUDE"
-     (laço no javascript da aba, até ~previsão + 3 min) — nunca deixar o dono avisar que ele terminou nem que ficou parado.
+     (cada leitura da aba tem limite de 45 s: ler, esperar ~40 s com sleep no Bash e ler de novo, até ~previsão + 3 min) — nunca deixar o dono avisar que ele terminou nem que ficou parado.
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
