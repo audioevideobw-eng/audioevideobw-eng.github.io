@@ -725,8 +725,28 @@ window.BWAssistente = window.BWAssistente || {
     CX.classList.add("sai");
     SAI = setTimeout(function () { EL.hidden = true; CX.classList.remove("sai"); }, 220);
   }
+  /* 29/11 (dono: "ao clicar ou passar o mouse o botão ILUMINA; o botão de SALVAR fica VERDE ao salvar"): o toque acende o botão (.bw-luz, ~0,4 s —
+     no dedo o :active some rápido demais); botão de salvar tocado + aviso de sucesso em até 6 s = .bw-salvo (verde). Botão que salva sem a
+     palavra no texto usa data-bw-salvar; quem quiser pode chamar BWSalvo(botão) direto. */
+  var BOTAO = "button,[role=button],a.bw-btn,label.fc-bt,label.bw-btn", SALVA = null,
+    SALVA_RE = /SALVAR|GUARDAR|LAN[ÇC]AR|APLICAR|CONFIRMAR|PRONTO|💾/i, OK_RE = /^✓|salv|guardad|lan[çc]ad|pronto|aplicad|confirmad|baixad|enviad|atualizad|criad|conectad/i;
+  function salvo(el) {
+    if (!el) return; if (!el.isConnected && el.id) el = document.getElementById(el.id) || el;
+    el.classList.remove("bw-salvo", "bw-luz"); void el.offsetWidth; el.classList.add("bw-salvo");
+    clearTimeout(el.__bwSalvo); el.__bwSalvo = setTimeout(function () { el.classList.remove("bw-salvo"); }, 1800);
+  }
+  window.BWSalvo = salvo;
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(BOTAO); if (!b || b.disabled) return;
+    b.classList.add("bw-luz"); clearTimeout(b.__bwLuz); b.__bwLuz = setTimeout(function () { b.classList.remove("bw-luz"); }, 420);
+  }, true);
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest(BOTAO); if (!b) return;
+    if (b.hasAttribute("data-bw-salvar") || SALVA_RE.test((b.textContent || "") + " " + (b.getAttribute("aria-label") || ""))) SALVA = { el: b, t: Date.now() };
+  }, true);
   function mostrar(texto, tipo, ms) {
     if (!texto) return fechar();
+    if (SALVA) { if (Date.now() - SALVA.t > 6000 || tipo === "erro") SALVA = null; else if (OK_RE.test(String(texto))) { salvo(SALVA.el); SALVA = null; } }
     montar(); clearTimeout(T); clearTimeout(SAI);
     CX.className = "bw-av" + (tipo ? " " + tipo : "");
     CX.textContent = String(texto);

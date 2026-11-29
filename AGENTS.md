@@ -1289,6 +1289,25 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      exige a Conta BW (login.html?app=&volta= valida volta por regex) e o nome guardado em sessionStorage só vale em janela instalada/app do PC. Regra de
      visual com display:…!important em cartão de galeria precisa da exceção a[data-bwa-oculto]{display:none!important} (app desinstalado reaparecia).
 
+**Aprendidos em 29/11 à noite (ROLETA DE MODELOS e BOTÕES DE VIDRO — regras do dono)**
+267. ROLETA DE MODELOS (dono, 29/11: "as opções abrem para baixo e você rola a tela para escolher — isso tira a visão… rolagem dos modelos para o lado e
+     tela fixa… a cada rolagem já altera… adote como padrão nas ferramentas"): lista de MODELOS numa ferramenta visual = BWFerr.roleta(caixa, {escolher(el),
+     atual()}) (bw-ferramentas.js). No celular/tablet (≤ 1100 px) vira faixa que rola para o LADO, em blocos (.rl-bloco por assunto), o cartão do meio
+     acende e, quando a faixa para, é APLICADO na tela (que fica presa e inteira à vista; nada de rolar a página); tocar num cartão aplica e centraliza;
+     no PC continua a grade com toque. Cartão = [data-rl]. A faixa usa a rolagem própria (faixaFirme): a nativa NÃO rolava com a folga lateral (padding
+     para o 1º cartão ficar no meio) — descoberto no teste de dedo pelo CDP; dedo na vertical sobe/desce a página (o.vertical). Quem redesenha a lista
+     NÃO refaz o HTML se nada mudou (só troca o .on), senão a rolagem volta ao começo; faixa escondida (outra aba) não mede nem escolhe (o teste do
+     carrossel pegou a roleta escolhendo o 1º modelo sozinha ao trocar de aba); fileira de chips que rola para o lado NÃO leva touch-action:pan-x (prende
+     a rolagem vertical da página — teste_rolagem). Aba MODELOS no celular: prévia um pouco menor (27% da altura; 24% em tela baixa) para a faixa caber
+     (auto: docs/testes/teste_roleta.py, 390/375/1280).
+268. BOTÃO DAS FERRAMENTAS = VIDRO EM RELEVO, SEM FUNDO COLORIDO (dono, 29/11: "ao clicar ou passar o mouse ele ILUMINA… o botão de SALVAR fica VERDE ao salvar…
+     estilo meio de vidro em relevo, elegante, sem o fundo de cor"): brightway.css (bloco 29/11, classes .bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt,
+     .fc-bt,.pi-bt,.pr-bt,.ps-bt,.ed-b — botão novo de ferramenta usa uma delas): vidro claro com luz em cima e sombra embaixo; principal = letra âmbar,
+     ligado = borda/letra âmbar com brilho, perigo = letra vermelha — nunca fundo colorido. Hover = luz âmbar em volta; toque/clique = luz mais forte
+     (.bw-luz, posta pelo layout.js no pointerdown — no dedo o :active some rápido). SALVAR: botão com SALVAR/GUARDAR/LANÇAR/APLICAR/CONFIRMAR/PRONTO
+     (ou data-bw-salvar) tocado + aviso de SUCESSO em até 6 s = .bw-salvo (verde 1,8 s); erro não fica verde; BWSalvo(botão) direto também vale.
+     O verde tem especificidade maior que a luz do toque (senão ficava âmbar) (auto: docs/testes/teste_botoes.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3324,6 +3343,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (serviços), MODA (coleção), OFICINA (serviços do carro) e OBRA (etapas) — com 16 fotos reais do MAESTRO (pessoas inventadas e diversas,
   conferidas ampliadas, trends/amostras/colagem/*-v1). ORÇAMENTO: 12 ramos (SEU RAMO). PDF já serve a qualquer ramo (sem mudança).
   teste_colagem, carrossel, orcamento_ramos 0 falhas; vigia ✅. colagem.js v15, sw v297. Tutoriais desses ramos só depois do dono validar.
+- 29/11/2026 20:05 · Claude (dono: "no carrossel e foto colagem os modelos abrem para baixo e você rola a tela… faça o padrão do editor de fotos, rolagem
+  dos modelos para o lado e tela fixa… a cada rolagem já altera… adote como padrão" + "padronize todos os botões das ferramentas: ao clicar ou passar o mouse
+  ele ilumina; salvar fica verde ao salvar" + "vidro em relevo, elegante, sem o fundo de cor"): (1) ROLETA DE MODELOS (BWFerr.roleta, comum): FOTO COLAGEM no
+  celular com os 85 modelos numa faixa lateral em blocos por assunto, o do meio entra sozinho na tela, assuntos e grades também em fileira lateral, prévia
+  inteira à vista; PC com a grade em blocos. (2) BOTÕES de todas as ferramentas em vidro sem fundo colorido, acendendo no mouse e no toque; salvar fica verde
+  com o aviso de sucesso; chips e abas da colagem no mesmo vidro. Testes novos teste_roleta (390/375/1280) e teste_botoes; colagem, carrossel, rolagem,
+  aviso, layout, painéis, video_layout, fotos_inicio, livre, girar 0 falhas; vigia ✅. Manual 84 p. brightway.css v42, layout.js v90, bw-ferramentas v12,
+  colagem.js v17, sw v300. PENTE FINO 267–268. Próximas ferramentas na roleta: criador (biblioteca de convites), álbum 3D, telas, editor de fotos (filtros já são faixa).
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [ ] (29/11) BW-Setup.exe 1.9.70 (arquivos copiados para a pasta): dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).

@@ -477,7 +477,75 @@
     document.addEventListener("touchcancel", function () { ini = null; ult = null; }, {capture: true});
   }
 
-  window.BWFerr = { faixaFirme: faixaFirme, travarBorda: travarBorda, toqueDuplo: toqueDuplo, previa: previa, barra: barra, trocar: trocar, atalhos: atalhos, menu: menu, fecharMenu: fecharMenu, contexto: contexto, ajuda: ajuda, telaFixa: telaFixa, mostrarAjuda: mostrarAjuda, preso: preso, digitando: digitando,
+  /* ROLETA DE MODELOS (padrão do dono, 29/11): no celular as opções de modelos ficam numa faixa que rola para o LADO, em blocos;
+     o cartão que para no meio já é aplicado na tela (que continua à vista). Tocar num cartão também aplica e centraliza.
+     o = { item: seletor dos cartões (padrão [data-rl]), media: quando vale (padrão celular/tablet), escolher(el), atual() → el, espera } */
+  function roletaEstilo() {
+    if (document.getElementById("bwRoletaCss")) return;
+    var st = document.createElement("style"); st.id = "bwRoletaCss";
+    st.textContent = ".bw-roleta{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;gap:10px!important;padding-top:8px;padding-bottom:10px;touch-action:pan-x;scroll-behavior:auto}" +
+      ".bw-roleta::-webkit-scrollbar{display:none}" +
+      ".bw-roleta>[data-rl]{flex:none;transition:transform .22s ease,opacity .22s ease;transform:scale(.88);opacity:.62}" +
+      ".bw-roleta>.rl-meio{transform:scale(1);opacity:1}" +
+      ".bw-roleta>.rl-bloco{flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font:800 9px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFB547;padding:0 3px;margin:0 2px;border-right:1px solid rgba(255,181,71,.35);grid-column:auto}" +
+      "@media (prefers-reduced-motion:reduce){.bw-roleta>[data-rl]{transition:none}}";
+    document.head.appendChild(st);
+  }
+  function roleta(box, o) {
+    o = o || {}; roletaEstilo();
+    var sel = o.item || "[data-rl]", mq = window.matchMedia(o.media || "(max-width:1100px)"), tim = 0, ult = null, quieto = 0;
+    function ligado() { return mq.matches; }
+    function vis() { return box.clientWidth > 0 && box.getClientRects().length > 0; }   /* faixa escondida (outra aba): não mede nem escolhe */
+    function itens() { return [].slice.call(box.querySelectorAll(":scope > " + sel)); }
+    function meio() {
+      var r = box.getBoundingClientRect(), c = r.left + r.width / 2, best = null, bd = 1e9;
+      itens().forEach(function (el) { var q = el.getBoundingClientRect(), d = Math.abs(q.left + q.width / 2 - c); if (d < bd) { bd = d; best = el; } });
+      return best;
+    }
+    function marcar() { if (!vis()) return null; var m = meio(); itens().forEach(function (el) { el.classList.toggle("rl-meio", el === m); }); return m; }
+    function folga() {
+      if (!ligado()) { box.style.paddingLeft = box.style.paddingRight = ""; return; }
+      var it = itens()[0], w = it ? it.offsetWidth : 120, p = Math.max(0, Math.round((box.clientWidth - w) / 2));
+      box.style.paddingLeft = box.style.paddingRight = p + "px";
+    }
+    function aplicar() { box.classList.toggle("bw-roleta", ligado()); folga(); if (!ligado()) itens().forEach(function (el) { el.classList.remove("rl-meio"); }); }
+    function centrar(el, suave) {
+      if (!el || !ligado() || !vis()) return;
+      ult = el; quieto = Date.now() + (suave ? 800 : 300);
+      var r = box.getBoundingClientRect(), q = el.getBoundingClientRect(), alvo = box.scrollLeft + (q.left + q.width / 2) - (r.left + r.width / 2);
+      try { box.scrollTo({ left: alvo, behavior: suave ? "smooth" : "auto" }); } catch (e) { box.scrollLeft = alvo; }
+      setTimeout(marcar, suave ? 420 : 30);
+    }
+    box.addEventListener("scroll", function () {
+      if (!ligado()) return;
+      requestAnimationFrame(marcar);
+      clearTimeout(tim);
+      tim = setTimeout(function () {
+        if (!vis()) return;
+        var m = marcar(); if (!m) return;
+        var novo = m !== ult && Date.now() >= quieto;
+        var r = box.getBoundingClientRect(), q = m.getBoundingClientRect();
+        if (Math.abs((q.left + q.width / 2) - (r.left + r.width / 2)) > 3) centrar(m, true);   /* encaixa o cartão no meio */
+        else ult = m;
+        if (novo && o.escolher) o.escolher(m);
+      }, o.espera || 200);
+    }, { passive: true });
+    box.addEventListener("click", function (ev) { var el = ev.target.closest(sel); if (el && el.parentNode === box && ligado()) centrar(el, true); });
+    /* o dedo move a faixa pela rolagem própria (faixaFirme): sem o "quique" do iPhone e sem depender da rolagem nativa, que travava a faixa
+       quando ela tinha a folga lateral para o 1º cartão ficar no meio */
+    faixaFirme(box, { setas: o.setas === true, pai: o.pai, vertical: o.vertical || document.scrollingElement || document.documentElement });   /* dedo na vertical sobe/desce a página */
+    if (mq.addEventListener) mq.addEventListener("change", aplicar); else if (mq.addListener) mq.addListener(aplicar);
+    window.addEventListener("resize", folga);
+    var larg0 = -1;   /* voltou a aparecer (troca de aba) ou mudou de largura: refaz a folga e volta ao modelo atual, sem escolher outro */
+    try { new ResizeObserver(function () { var w = box.clientWidth; if (w === larg0) return; larg0 = w; if (!vis() || !ligado()) return; folga(); var at = o.atual ? o.atual() : null; if (at) centrar(at, false); }).observe(box); } catch (e) {}
+    aplicar();
+    return {
+      ligado: ligado, centrar: centrar, marcar: marcar,
+      atualizar: function () { aplicar(); var at = o.atual ? o.atual() : null; centrar(at || itens()[0], false); }
+    };
+  }
+
+  window.BWFerr = { roleta: roleta, faixaFirme: faixaFirme, travarBorda: travarBorda, toqueDuplo: toqueDuplo, previa: previa, barra: barra, trocar: trocar, atalhos: atalhos, menu: menu, fecharMenu: fecharMenu, contexto: contexto, ajuda: ajuda, telaFixa: telaFixa, mostrarAjuda: mostrarAjuda, preso: preso, digitando: digitando,
     atual: function () { return BARRA ? (BARRA.temp || BARRA.atual) : "v"; }, alt: function () { return !!(BARRA && BARRA.alt); },
     ICONES: { v: "➤", c: "✂", h: "✋", z: "🔍", t: "T", b: "🖌", e: "⌫", i: "💧", m: "⬚", r: "⟳", p: "✒" } };
 })();

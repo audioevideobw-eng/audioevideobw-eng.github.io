@@ -949,3 +949,13 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
   celular); a cor vem do app (BWApps.trocarIcones põe --g1/--g2/--gs no cartão). Toda regra com `display:…!important` em cartão de galeria precisa
   da exceção `a[data-bwa-oculto]{display:none!important}` — senão o app desinstalado volta a aparecer (teste_central pegou).
 - **Pacotes da Central:** GRUPOS em bw-apps.js (criar/docs/gestao); a Central agrupa por eles sozinha.
+
+## Roleta de modelos e botão de vidro (29/11/2026)
+- Roleta: `ROL = BWFerr.roleta(caixa, { escolher: el => aplicar(el.dataset.x), atual: () => caixa.querySelector('[data-x="'+atual+'"]') })`, cartões com
+  `data-rl`, separadores `.rl-bloco`. Depois de refazer a lista: `ROL.atualizar()`. Ao trocar o modelo por outro caminho (sorteio, desfazer): não refazer o HTML,
+  só o `.on` e `ROL.centrar(el, true)`.
+- Teste de dedo numa faixa lateral: CDP `Input.dispatchTouchEvent` start → 12 moves → end, e conferir `scrollLeft` + o modelo aplicado. `synthesizeScrollGesture` e a
+  rodinha não serviram de prova (nem a rolagem nativa andava com padding lateral — por isso a roleta usa a faixaFirme).
+- Botão: só a classe da ferramenta (lista do bloco 29/11 no brightway.css); "salvar" fica verde sozinho se o texto tiver SALVAR/GUARDAR/LANÇAR/APLICAR e o
+  aviso de sucesso vier pelo BWAviso; para outro texto, `data-bw-salvar` ou `BWSalvo(botão)`. Conferir cor com espera > 0,2 s (transição de 0,18 s).
+

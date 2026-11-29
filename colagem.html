@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=41">
+<link rel="stylesheet" href="assets/brightway.css?v=42">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:wght@500;800&family=Pacifico&family=Playfair+Display:wght@700&family=Michroma&family=Inter:wght@400;600;700&family=Poppins:wght@500;800&family=Anton&family=Righteous&family=Cinzel:wght@700&family=Lobster&family=Dancing+Script:wght@700&family=Great+Vibes&family=Caveat:wght@700&family=Fredoka:wght@600&family=Russo+One&family=Bungee&family=Permanent+Marker&family=Rye&family=Bangers&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
@@ -41,13 +41,16 @@
 .fc-g > h4{margin:0 0 6px;font:800 10.5px Inter,sans-serif;letter-spacing:.12em;color:#F5F1EA;padding:6px 0;border-bottom:1px solid rgba(245,241,234,.07)}
 .fc-cats{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 8px}
 .fc-cats button,.fc-chips button{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(245,241,234,.16);background:transparent;color:#cfd5de;font:800 10px Inter,sans-serif;letter-spacing:.04em;cursor:pointer;touch-action:manipulation}
-.fc-cats button.on,.fc-chips button.on{background:#FFB547;border-color:#FFB547;color:#140b06}
+.fc-cats button.on,.fc-chips button.on{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));border-color:rgba(255,181,71,.75);color:#FFC46B;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 12px rgba(255,181,71,.28)}
+.fc-cats button:hover,.fc-chips button:hover{border-color:rgba(255,196,107,.6);box-shadow:0 0 14px rgba(255,181,71,.25)}
 .fc-chips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px}
 .fc-mods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .fc-md{min-width:0;border-radius:12px;border:2px solid transparent;background:#0B0E14;padding:0;cursor:pointer;overflow:hidden;color:#cfd5de;font:800 9.5px/1.2 Inter,sans-serif;text-align:left;touch-action:manipulation;position:relative}
 .fc-md.on{border-color:#FFB547;box-shadow:0 0 0 2px rgba(255,181,71,.25)}
 .fc-md img{display:block;width:100%;aspect-ratio:4/5;object-fit:contain;background:#07080c}
 .fc-md span{display:block;padding:5px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc-mods .rl-bloco{grid-column:1/-1;font:800 9.5px Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#FFB547;margin:6px 0 0;padding-bottom:3px;border-bottom:1px solid rgba(255,181,71,.25)}
+.fc-dica .so-cel{display:none}
 .fc-md i{position:absolute;right:5px;top:5px;font:800 8px Inter,sans-serif;font-style:normal;padding:3px 5px;border-radius:6px;background:rgba(0,0,0,.6);color:#FFB547}
 .fc-lays{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .fc-lay{position:relative;min-width:0;border-radius:10px;border:2px solid rgba(245,241,234,.1);background:#0B0E14;padding:6px 4px 4px;cursor:pointer;color:#9aa3b2;font:700 8.5px/1.15 Inter,sans-serif;touch-action:manipulation}
@@ -118,14 +121,27 @@
   .fc-lado{max-height:none}
   .fc-abas{display:flex;gap:6px;margin:4px 0 8px}
   .fc-abas button{flex:1;min-height:40px;border-radius:12px;border:1px solid rgba(245,241,234,.16);background:transparent;color:#B9C0CC;font:800 10.5px Inter,sans-serif;letter-spacing:.04em;touch-action:manipulation;padding:0 4px}
-  .fc-abas button.on{background:#FFB547;color:#140b06;border-color:#FFB547}
+  .fc-abas button.on{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));color:#FFC46B;border-color:rgba(255,181,71,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 12px rgba(255,181,71,.28)}
   .fc-grade[data-aba="mod"] #fcDir,.fc-grade[data-aba="fot"] #fcEsq,.fc-grade[data-aba="aju"] #fcEsq,.fc-grade[data-aba="mov"] #fcEsq{display:none}
   .fc-grade[data-aba="fot"] #fcAju,.fc-grade[data-aba="fot"] #fcMovCx,.fc-grade[data-aba="aju"] #fcFot,.fc-grade[data-aba="aju"] #fcMovCx,.fc-grade[data-aba="mov"] #fcFot,.fc-grade[data-aba="mov"] #fcAju{display:none}
   .fc-mods{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .fc-lays{grid-template-columns:repeat(6,minmax(0,1fr))}
+  /* ROLETA (padrão do dono, 29/11): modelos numa faixa para o lado; o do meio já entra na tela, que fica à vista */
+  .fc-mods.bw-roleta{margin:0 -12px}
+  .fc-mods.bw-roleta .fc-md{width:clamp(88px,24vw,140px)}
+  .fc-mods.bw-roleta{padding-top:4px!important;padding-bottom:6px!important}
+  .fc-grade[data-aba="mod"] #fcEsq .fc-dica{margin:0;font-size:11px}
+  .fc-mods.bw-roleta .fc-md.rl-meio{border-color:#FFB547;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 2px rgba(255,181,71,.3)}
+  .fc-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
+  .fc-cats::-webkit-scrollbar,.fc-lays::-webkit-scrollbar{display:none}
+  .fc-cats button{flex:none}.fc-tipos{flex:none;flex-basis:auto;margin:0}.fc-tipos button{flex:none}
+  .fc-lays{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;gap:6px}
+  .fc-lays .fc-lay{flex:none;width:68px}
+  .fc-dica .so-pc{display:none}.fc-dica .so-cel{display:inline}
+  .fc-grade[data-aba="mod"] .fc-info{display:none}
+  .fc-grade[data-aba="mod"] .fc-palco{gap:4px}
   .fc-in.nome{width:120px}
 }
-@media (max-width:600px){ .fc-topo{gap:6px;margin-bottom:6px} .fc-topo h1{display:none} .fc-in.nome{flex:1 1 120px;width:auto} .fc-topo .fc-bt{min-height:38px;padding:0 10px} .fc-topo .fc-sel{max-width:150px} .fc-lays{grid-template-columns:repeat(4,minmax(0,1fr))} .fc-play .fc-bt{min-height:36px;padding:0 10px} }
+@media (max-width:600px){ .fc-topo{gap:6px;margin-bottom:6px} .fc-topo h1{display:none} .fc-in.nome{flex:1 1 120px;width:auto} .fc-topo .fc-bt{min-height:38px;padding:0 10px} .fc-topo .fc-sel{max-width:150px} .fc-play .fc-bt{min-height:36px;padding:0 10px} }
 </style>
 <script src="assets/modos.js?v=12"></script>
 </head>
@@ -149,7 +165,7 @@
       <div class="fc-g"><h4 data-seta="fc_modelos">MODELOS PRONTOS <span id="fcQtd" style="color:#8d95a3;font-weight:700"></span></h4><div>
         <div class="fc-cats" id="fcCats"></div>
         <div class="fc-mods" id="fcMods"></div>
-        <p class="fc-dica">Toque num modelo: ele já entra com as SUAS fotos. Os ▶ se montam com animação.</p></div></div>
+        <p class="fc-dica"><span class="so-pc">Toque num modelo: ele já entra com as SUAS fotos. Os ▶ se montam com animação.</span><span class="so-cel">Passe para o lado: o modelo do meio já entra na tela com as SUAS fotos.</span></p></div></div>
       <div class="fc-g"><h4 data-seta="fc_layouts">GRADES E FORMAS</h4><div><div class="fc-lays" id="fcLayouts"></div></div></div>
     </aside>
     <section class="fc-palco">
@@ -200,19 +216,19 @@
   <div class="fc-linha"><button class="fc-bt" id="fcFechar" type="button">FECHAR</button></div>
 </div></div>
 
-<script src="assets/layout.js?v=89"></script>
+<script src="assets/layout.js?v=90"></script>
 <script src="assets/bw-livre.js?v=3"></script>
 <script src="assets/bw-girar.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="assets/convite-anim.js?v=6"></script>
 <script src="assets/reels-celular.js?v=6"></script>
-<script src="assets/bw-ferramentas.js?v=11"></script>
+<script src="assets/bw-ferramentas.js?v=12"></script>
 <script src="assets/bw-criacoes.js?v=5"></script>
 <script src="assets/bw-heic.js?v=1"></script>
 <script src="assets/bw-proxy.js?v=6"></script>
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/bw-trilhas.js?v=1"></script>
-<script src="assets/colagem.js?v=16"></script>
+<script src="assets/colagem.js?v=17"></script>
 </body>
 </html>
