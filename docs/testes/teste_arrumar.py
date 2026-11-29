@@ -41,6 +41,7 @@ with sync_playwright() as p:
         pg = ctx.new_page(); erros = []
         pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(URL + "marketing.html"); pg.wait_for_timeout(1500)
+        if pg.locator("#bloco-edicao>h3.fechada").count(): pg.locator("#bloco-edicao>h3").click(); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelectorAll('[data-seta]').forEach(()=>0)")
         ok(pg.locator("a.menu-card[href='video.html'] svg.bwa-ico").count() == 1, "EDITOR DE VÍDEO com o ícone do BW VÍDEO")
         n = pg.locator("a.menu-card svg.bwa-ico").count()
@@ -69,6 +70,7 @@ with sync_playwright() as p:
         ok(o1[2] == o0[0] or o1.index(o0[0]) > 0, f"1º cartão mudou de lugar ({o0[0]} → posição {o1.index(o0[0]) + 1})")
         ok(sorted(o1) == sorted(o0), "nenhum cartão sumiu")
         pg.reload(); pg.wait_for_timeout(1500)
+        if pg.locator("#bloco-edicao>h3.fechada").count(): pg.locator("#bloco-edicao>h3").click(); pg.wait_for_timeout(400)
         ok(pg.evaluate(ORD) == o1, "recarregar mantém a ordem")
         ok(pg.evaluate("!!JSON.parse(localStorage.getItem('ui_apps_ordem')||'{}')['marketing:0']"), "ordem guardada no aparelho (ui_apps_ordem)")
         # clique rápido abre

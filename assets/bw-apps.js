@@ -89,6 +89,10 @@
       '<text x="32" y="56" text-anchor="middle" font-family="Montserrat,Arial,sans-serif" font-weight="800" font-size="8.5" letter-spacing="1.2" fill="#fff" opacity=".92">BW</text></svg>';
   }
 
+  /* 29/11 (dono: "elimine o quadrado e deixe só o ícone"): nos cartões coloridos vai só o desenho, em branco, sem o quadrado */
+  function glifo(a) {
+    return '<svg class="bwa-ico" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + a.i + '</g></svg>';
+  }
   /* esconde do menu e das galerias o que não está instalado; na página de um app não instalado, oferece instalar na hora */
   function aplicar() {
     var nao = {}; APPS.forEach(function (a) { if (!instalado(a.id)) a.p.forEach(function (pg) { nao[pg] = 1; }); });
@@ -118,7 +122,7 @@
     for (var i = 0; i < cs.length; i++) {
       var a = PRIMEIRA[paginaDe(cs[i].getAttribute("href"))], ic = cs[i].querySelector(".ico");
       if (!a || !ic || ic.getAttribute("data-bwa-ico") === a.id) continue;
-      ic.innerHTML = icone(a, 64); ic.classList.add("bwa-ico-app"); ic.setAttribute("data-bwa-ico", a.id);
+      ic.innerHTML = glifo(a); ic.classList.add("bwa-ico-app"); ic.setAttribute("data-bwa-ico", a.id);
     }
   }
   /* 29/11 (dono: "que eles possam trocar de lugar igual o Tio Cláudio"): segurar e arrastar troca de lugar (assets/bw-arrumar.js) */
@@ -158,8 +162,8 @@
     var s = document.createElement("style"); s.id = "bwaCss";
     s.textContent = "html.bwa-trava,html.bwa-trava body{overflow:hidden!important}" +
       "body a.menu-card .ico.bwa-ico-app,body a.bw-tool-card .ico.bwa-ico-app,.bw-acao .ico.bwa-ico-app{width:58px;height:58px;padding:0;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}" +
-      ".ico.bwa-ico-app svg.bwa-ico{width:58px!important;height:58px!important;stroke:none!important;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}" +
-      ".bw-acao .ico.bwa-ico-app,.bw-acao .ico.bwa-ico-app svg.bwa-ico{width:46px!important;height:46px!important}" +
+      ".ico.bwa-ico-app svg.bwa-ico{width:44px!important;height:44px!important;filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))}" +
+      ".bw-acao .ico.bwa-ico-app svg.bwa-ico{width:34px!important;height:34px!important}" +
       "#bwaPortao{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:20px;background:rgba(5,8,16,.94)}" +
       ".bwa-pt-caixa{max-width:380px;width:100%;text-align:center;display:grid;gap:10px;justify-items:center;background:#0f1729;border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:26px 22px;color:#eef2ff;font-family:inherit}" +
       ".bwa-pt-caixa b{font-size:20px;letter-spacing:.06em}.bwa-pt-caixa span{color:#9aa7c7;font-size:13px}.bwa-pt-caixa p{margin:4px 0 8px;color:#c9d2ea;font-size:14px;line-height:1.5}" +

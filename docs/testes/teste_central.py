@@ -68,6 +68,7 @@ with sync_playwright() as p:
         ok("NÃO" not in pg.inner_text("#ctAppEst").upper() and str(n - 1) in pg.inner_text("#ctAppEst"), "cartão do combo mostra quantos estão instalados")
         # galerias e menu
         pg.goto(URL + "marketing.html"); pg.wait_for_timeout(900)
+        if pg.locator("#bloco-edicao>h3.fechada").count(): pg.locator("#bloco-edicao>h3").click(); pg.wait_for_timeout(400)
         vis = pg.evaluate("[...document.querySelectorAll('a.menu-card[href=\"fotos.html\"], a.bw-sub[href=\"fotos.html\"]')].filter(a=>a.getClientRects().length).length")
         ok(vis == 0, "Marketing: cartão e menu do editor de fotos escondidos")
         vis2 = pg.evaluate("[...document.querySelectorAll('a.menu-card[href=\"video.html\"]')].filter(a=>a.getClientRects().length).length")

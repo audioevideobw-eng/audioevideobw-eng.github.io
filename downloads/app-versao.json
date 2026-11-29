@@ -1,18 +1,17 @@
 {
- "versao": "1.9.68",
+ "versao": "1.9.69",
  "data": "29/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "a5216121fcb6b2ca27e0e862ced611ff2cea03f808070096dc6ff29b28c2917c",
- "bytes": 75353112,
+ "sha256": "969c091f4fee9699db7b20d9c59bd4639a46abf3e09caa4fa24f136450547b1c",
+ "bytes": 75354679,
  "novidades": [
   {
-   "titulo": "Ícones novos dos apps",
-   "texto": "As ferramentas aparecem com os ícones dos apps da BW CENTRAL — aqui no BW e nas galerias da plataforma.",
-   "abrir": "central"
+   "titulo": "Ícones mais limpos",
+   "texto": "Os cartões das ferramentas mostram só o desenho do ícone, sem o quadrado por trás."
   },
   {
-   "titulo": "Troque os apps de lugar",
-   "texto": "Segure um cartão por meio segundo e arraste: ele troca de lugar, como o botão do assistente. A ordem fica guardada neste computador."
+   "titulo": "Blocos lado a lado",
+   "texto": "Em Marketing e Ferramentas os blocos ficaram compactos e lado a lado: toque num bloco para abrir as ferramentas dele."
   }
  ]
 }

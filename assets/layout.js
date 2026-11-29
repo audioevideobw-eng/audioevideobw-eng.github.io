@@ -654,7 +654,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW CENTRAL (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=2"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=3"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */

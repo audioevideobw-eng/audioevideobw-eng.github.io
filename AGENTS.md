@@ -1278,6 +1278,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      leva animation:none (o .fer do PC tem animação com fill "both", que apagava o transform do arraste); clique depois de soltar é engolido uma vez
      (auto: docs/testes/teste_arrumar.py, motor/teste-app.mjs).
 
+265. BLOCOS DE GALERIA COMPACTOS (dono, 29/11: "cada bloco resumido e um ao lado do outro… tire a redundância… uma cor por tipo, só no ícone"
+     + "elimine o quadrado e deixe só o ícone"): Marketing e Ferramentas = grade de blocos neutros (.ferr-lista em grid), a cor do tipo só no
+     desenho SVG do ícone (stroke var(--c)), começam fechados (data-seta-padrao="fechada", chaves novas mkt2_/ferr2_) e o bloco aberto ocupa a
+     largura toda; abrir um fecha o outro. Saíram a fileira de atalhos e o ABRIR/FECHAR TUDO; cartão repetido (mesma página duas vezes, modos do
+     assistente) vira UM cartão. Ícone de app nos cartões coloridos = só o desenho branco (BWApps glifo), sem o quadrado. Teste que mexe num cartão
+     dentro de bloco abre o bloco antes (h3.fechada → click).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3289,6 +3296,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   igual o Tio Cláudio"): galerias da plataforma (Marketing, Ferramentas…) e a tela do app do PC com os ícones dos apps da BW CENTRAL; segurar e arrastar
   troca o cartão de lugar (ordem guardada no aparelho). teste_arrumar (novo, 0 falhas × 1280/390 com mouse e dedo), central, layout, ambientes,
   teste-app (+2) 0 falhas; vigia ✅. App BW 1.9.68 (ícones, arrastar, cópia sem internet, tutorial, novidades). layout.js v87, bw-apps v2, sw v292. PENTE FINO 264.
+- 29/11/2026 16:55 · Claude (dono: blocos lado a lado, sem redundância, cor só no ícone + "elimine o quadrado e deixe só o ícone"): Marketing e
+  Ferramentas com blocos compactos em grade (cor do tipo só no desenho do ícone; um aberto por vez); saíram a fileira de atalhos, ABRIR/FECHAR TUDO e
+  os cartões repetidos de Ferramentas de texto (9 → 3: PRESS KIT, ASSISTENTE DE TEXTO, TRANSCRIÇÃO E LEGENDAS). Ícones dos apps só com o desenho
+  (sem quadrado) no site e no app do PC. BW-Setup.exe 1.9.66 publicado (gerado pelo dono); arquivos da 1.9.68 copiados para Vídeos\bw-reels-studio.
+  App BW 1.9.69 publicado. teste_arrumar, central, layout, rolagem, modos, ambientes, crm, teste-app 0 falhas; vigia ✅. layout v88, bw-apps v3,
+  sw v293. PENTE FINO 265. Reels piloto do orçamento (só tela, 24 s) montado em /tmp/reel — enviado ao dono.
 ## Pendências (dono)
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
