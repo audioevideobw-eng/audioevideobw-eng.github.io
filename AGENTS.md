@@ -3244,6 +3244,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   o limite de arquivo do GitHub é 100 MB, ficar de olho). BW-Setup.exe 1.9.65 gerado pelo dono (25 MB, versão conferida dentro do .exe) e publicado; baixar.html
   "25 MB". No PC foram só app.mjs e instalador.iss da 1.9.66 (o site-offline.zip de 33 MB passa do limite de 25 MB da cópia para o PC — o app instalado
   atualiza sozinho pelo site). MAESTRO: tarefa 15 (diversidade nas fotos de viagem, cafeteria, loja, hortifrúti, escola e pet da Foto colagem) em andamento.
+- 29/11/2026 14:05 · Claude: tarefa 15 do MAESTRO conferida (⏱ previu 45, levou 14 min) — 20 fotos da Foto colagem refeitas com pessoas de vários tons de
+  pele (viagem 1–6, cafeteria 2/4/5, loja 2, hortifrúti 1/2/4/5, escola 1/3, pet 1–4); as 9 sem pessoa ficaram. Conferidas ampliadas (mãos, membros, nada
+  flutuando, sem letra falsa) e subidas como -v2 (upsert:false, PUT pelo link assinado). Com isso TODOS os nichos com pessoas da Foto colagem estão
+  com diversidade. colagem.js v14, sw v288. teste_colagem e teste_colagem_carrossel 0 falhas; vigia ✅.
 ## Pendências (dono)
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
