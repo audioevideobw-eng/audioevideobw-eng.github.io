@@ -285,6 +285,21 @@
         { t: "O cliente aprovou? Toque em APROVADO", d: "Com o orçamento enviado, toque em ✓ APROVADO. Ele vai para a aba Aprovados e abre a janela dos próximos passos." },
         { t: "Vire evento", d: "Na janela, toque em CRIAR O EVENTO EM EVENTOS. O evento nasce na agenda com a data, o local e o valor do orçamento." }
       ] },
+    { id: "evento", cat: "gestao", ic: "📅", titulo: "Criar um evento de vários dias e chamar a equipe", ensina: "cadastrar um evento de vários dias, ver o risco na agenda em todos os dias e chamar a equipe pelo sino", min: 4, nivel: "Fácil",
+      link: ["eventos.html", "ABRIR EVENTOS"],
+      passos: [
+        { t: "Abra EVENTOS", d: "Em MINHA EMPRESA, toque em EVENTOS. Abre a central de eventos, com a lista dos eventos e o formulário Novo evento logo abaixo." },
+        { t: "Veja a agenda de eventos", d: "Na aba AGENDA DE EVENTOS ficam os que ainda vão acontecer; ao lado, EVENTOS REALIZADOS guarda os que já terminaram." },
+        { t: "Dê o nome e o primeiro dia", d: "Em Novo evento, escreva o Nome do evento (no exemplo, Congresso Exemplo 2026) e, em Data (1º dia), escolha 3 de dezembro." },
+        { t: "Diga até quando vai", d: "Em Tipo, escolha Corporativo. Em Termina em (último dia), escolha 5 de dezembro: a agenda passa a marcar os três dias." },
+        { t: "Local e cliente", d: "Em Local, escreva Expominas, Belo Horizonte. O cliente você escolhe em Cliente (da lista) ou digita no campo de baixo; no exemplo, Cooperativa Exemplo." },
+        { t: "Equipe e montagem", d: "Em Equipe (da Gestão de Equipe), escolha a equipe que vai trabalhar (no exemplo, Equipe Convenção). Em Montagem (data), ponha o dia anterior, 2 de dezembro." },
+        { t: "Situação e valor", d: "Em Status, escolha Confirmado. Em Contratado, escreva 12.000 reais. O Recebido você preenche quando o pagamento entrar." },
+        { t: "Cadastre o evento", d: "Toque em Cadastrar evento. O cartão do evento mostra o período: de 3 a 5 de dezembro, 3 dias." },
+        { t: "Veja o risco na agenda", d: "Em MINHA EMPRESA, na agenda, avance para dezembro: o congresso aparece nos três dias, ligados por um risco âmbar. Concluir em um dia conclui o evento inteiro." },
+        { t: "Abra os avisos pelo sino", d: "Toque no sino no topo da tela. Em EVENTOS NOS PRÓXIMOS 7 DIAS aparece o congresso com a data, a montagem, o local e o botão LEMBRAR EQUIPE." },
+        { t: "Lembre a equipe", d: "Toque em LEMBRAR EQUIPE: aparece cada pessoa com a resposta (confirmou, não vai ou aguardando) e o botão WHATSAPP, com a mensagem pronta e o link de confirmação. MANDAR NO GRUPO manda uma mensagem só para todos." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],

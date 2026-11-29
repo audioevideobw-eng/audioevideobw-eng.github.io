@@ -274,6 +274,13 @@ PR_B3 = PR_B2 + [PR_K("cliente.nome", "Juliana Costa"), PR_K("cliente.empresa", 
 PR_B5 = PR_B3 + [PR_K("datas.ini", "2026-12-12"), PR_K("datas.local", "Expominas, Belo Horizonte"), PR_K("datas.montagem", "No dia anterior"), PR_K("datas.horario", "Diária de serviço")]
 PR_B6 = PR_B5 + [PR_K("pagamento", "50% na assinatura e 50% no dia do evento"), PR_K("validade", "15"), ("espera", 600)]
 
+def EV_V(i, v): return ("js", "var e=document.getElementById(%s);if(e){e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}" % (json.dumps(i), json.dumps(v)))
+EV_B = [("abrir", "eventos.html"), ("espera", 800)]
+EV_F = EV_B + [EV_V("evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), EV_V("evFTipo", "Corporativo"), EV_V("evFFim", "2026-12-05"),
+               EV_V("evFLocal", "Expominas, Belo Horizonte"), EV_V("evFCliente", "Cooperativa Exemplo"), EV_V("evFEquipe", "10"), EV_V("evFMontagem", "2026-12-02"),
+               EV_V("evFStatus", "Confirmado"), EV_V("evFContratado", "12000")]
+EV_OK = EV_F + [PR_CK("#evFAdd"), ("espera", 900)]
+
 ROTEIROS = {
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
@@ -445,6 +452,22 @@ ROTEIROS = {
     8: PR_B6 + [("rolar", '[data-a="stEd"][data-v="enviado"]'), ("toque", '[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("js", "scrollTo(0,0)"), ("foto",)],
     9: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("rolar", '[data-a="stEd"][data-v="aprovado"]'), ("toque", '[data-a="stEd"][data-v="aprovado"]'), ("espera", 900)],
     10: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), PR_CK('[data-a="stEd"][data-v="aprovado"]'), ("espera", 900), ("toque", '[data-a="evento"]'), ("espera", 1200)],
+  },
+  "evento": {
+    0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="eventos.html"]'), ("toque", 'a.bw-tool-card[href="eventos.html"]')],
+    1: EV_B + [("rolar", '[data-aba="agenda"]'), ("toque", '[data-aba="realizados"]'), ("espera", 600), ("toque", '[data-aba="agenda"]')],
+    2: EV_B + [("rolar", "#evFNome"), ("digita", "#evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), ("toque", "#evFData")],
+    3: EV_B + [EV_V("evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), ("rolar", "#evFTipo"), EV_V("evFTipo", "Corporativo"), ("toque", "#evFTipo"),
+        EV_V("evFFim", "2026-12-05"), ("toque", "#evFFim")],
+    4: EV_B + [EV_V("evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), EV_V("evFTipo", "Corporativo"), EV_V("evFFim", "2026-12-05"),
+        ("rolar", "#evFLocal"), ("digita", "#evFLocal", "Expominas, Belo Horizonte"), ("digita", "#evFCliente", "Cooperativa Exemplo")],
+    5: EV_F + [("rolar", "#evFEquipe"), ("toque", "#evFEquipe"), ("rolar", "#evFMontagem"), ("toque", "#evFMontagem")],
+    6: EV_F + [EV_V("evFContratado", ""), EV_V("evFStatus", "Orçamento"), ("rolar", "#evFStatus"), EV_V("evFStatus", "Confirmado"), ("toque", "#evFStatus"),
+        ("rolar", "#evFContratado"), ("digita", "#evFContratado", "12000")],
+    7: EV_F + [("rolar", "#evFAdd"), ("toque", "#evFAdd"), ("espera", 900), ("rolar", "text=(3 dias)")],
+    8: EV_OK + [("abrir", "negocio.html"), ("rolar", '[data-nav="1"]'), ("toque", '[data-nav="1"]'), ("espera", 700), ("rolar", ".ag-risco")],
+    9: EV_OK + [("js", "scrollTo(0,0)"), ("toque", "#bwSino"), ("espera", 700)],
+    10: EV_OK + [("js", "scrollTo(0,0)"), PR_CK("#bwSino"), ("espera", 700), ("rolar", "text=Congresso Exemplo 2026"), ("toque", '[data-lembrar] >> nth=-1'), ("espera", 900)],
   },
   "ler-conta": {
     0: [("abrir", "leitor.html"), ("rolar", "#ltDest"), ("toque", '#ltDest [data-d="conta"]'), ("rolar", '[data-a="colar"]'), ("toque", '[data-a="colar"]'),
