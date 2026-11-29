@@ -3179,8 +3179,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Claude (regra 260): sabe o que ele faz, aprendeu as regras (só o Claude publica; imagens pelo gerador próprio; pessoas inventadas e diversas;
   conferir defeitos) e já entregou as fotos de casamento 1/3/4 e formatura-4 com diversidade (no ar como -v2/-v1; POOLS.formatura = 4). A casamento-5
   dele tinha taças flutuando → recusada (regra 261), está sendo refeita. colagem.js v8, tutoriais.js v10, sw v273. 24 tutoriais.
+- 28/11/2026 21:35 · Claude: MAESTRO entregou casamento, evento, amigos e formatura-4 com diversidade; recusei 4 com defeito (taças flutuando, mãos
+  emboladas no troféu, braços demais no abraço, faixa vazia) e ele mesmo recusou 3 e achou que tinha ACHATADO as fotos (909×1024 em vez de 4:5) —
+  todas refeitas e trocadas (16 no ar, AM_VER). Telas dos tutoriais do álbum e da colagem refeitas com elas. Regra 261 vale também para
+  proporção: conferir que a foto não foi esticada/achatada (pessoas mais largas). colagem.js v10, sw v275.
 ## Pendências (dono)
-- [ ] (28/11, Claude) MAESTRO: receber a casamento-5 refeita e as 11 fotos de evento/amigos conferidas; conferir ampliado, subir (AM_VER), recapturar os tutoriais da colagem e do álbum.
+- [ ] (28/11, Claude) MAESTRO: 3ª tarefa em andamento (32 fotos: família, culto, academia, salão, equipe, bastidores, show) — conferir ampliado, subir (AM_VER), sem distorcer.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
