@@ -397,8 +397,8 @@ function entender(txt) {
   }
   if (!data) DIAS_SEM.some((nomes, i) => nomes.some(nm => { const re = P("(?:na |no |nesta |neste |pr[óo]xim[ao] )?" + nm + "(?:-feira)?");
     if (!re.test(t)) return false; let dd = (i - base.getDay() + 7) % 7; if (dd === 0) dd = 7; data = somar(dd); tira(re); return true; }));
-  if ((m = t.match(P("(?:[àa]s )?(\\d{1,2})(?:h(\\d{2})?|:(\\d{2}))(?:min)?")))) {
-    const hh = +m[2], mm = +(m[3] || m[4] || 0);
+  if ((m = t.match(P("(?:[àa]s )?(\\d{1,2})(?:h(\\d{2})?|:(\\d{2})| ?horas?(?: e (\\d{1,2}))?)(?:min| minutos)?")))) {   /* 29/11: "15 horas" também é hora */
+    const hh = +m[2], mm = +(m[3] || m[4] || m[5] || 0);
     if (hh < 24 && mm < 60) { hora = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0"); tira(m[0]); }
   }
   if ((m = t.match(/R\$\s*([\d.]+(?:,\d{1,2})?)/i)) || (m = t.match(P("([\\d.]+(?:,\\d{1,2})?) ?(?:reais|conto)")))) { valor = num(m[1] && /\d/.test(m[1]) ? m[1] : m[2]); tira(m[0]); }

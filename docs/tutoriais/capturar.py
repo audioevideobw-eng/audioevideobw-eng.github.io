@@ -299,6 +299,12 @@ FP_EMP = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);ret
   "var f=g('neg_fluxo');f.push({id:'b1',c0:D(-35),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b2',c0:D(-5),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b3',c0:D(-15),c1:'Saída',c2:'1200',c3:'Equipamento'},"
   "{id:'b4',c0:D(-10),c1:'Saída',c2:'800',c3:'Pró-labore'},{id:'receita_499',c0:D(-24),c1:'Entrada',c2:'6000',c3:'Evento: Workshop Alfa'},{id:'gasto_499_ct_9',c0:D(-24),c1:'Saída',c2:'900',c3:'Gasto — Workshop Alfa: Aluguel de LED'},{id:'gasto_499_ct_8',c0:D(-24),c1:'Saída',c2:'220',c3:'Gasto — Workshop Alfa: Alimentação'},{id:'cache_7',c0:D(-24),c1:'Saída',c2:'450',c3:'Pago — cachê de Carla Dias (Workshop Alfa)'},{id:'b5',c0:D(-40),c1:'Entrada',c2:'3800',c3:'Venda de serviço'});p('neg_fluxo',f);setTimeout(function(){location.reload()},60)")   # empresa fictícia mais completa, só na captura
 FP_PJ = [("abrir", "financeiro-painel.html?a=pj"), FP_EMP, ("espera", 2200)]
+AG_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};"
+  "var f=JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]');f.push({id:'cache_6',c0:D(3),c1:'Saída',c2:'400',c3:'A pagar — cachê de Bruno Lima (Convenção Alfa)',fonte:'pendente'});"
+  "localStorage.setItem('bw_neg_fluxo_v1',JSON.stringify(f));setTimeout(function(){location.reload()},60)")   # cachê a pagar do SEED, só na captura (L12 do MAESTRO)
+AG_B = [("abrir", "negocio.html"), AG_SEED, ("espera", 1800)]
+AG_D2 = '[data-dia="%s"]' % T.D(2)
+AG_F = AG_B + [PR_CK(AG_D2), ("espera", 500), PR_CK('[data-tile="tarefa"]'), ("espera", 400)]
 FP_XLSX = ("js", "new Promise(function(r){var s=document.createElement('script');s.src='https://cdn.sheetjs.com/captura/xlsx.full.min.js';s.onload=r;s.onerror=r;document.head.append(s)})")
 FP_PF = [("abrir", "financeiro-painel.html?a=pf"), ("espera", 1800)]
 FP_CASA = ("js", "var h=new Date(),m=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).slice(-2),d=function(n){return m+'-'+('0'+Math.min(n,h.getDate())).slice(-2)};"
@@ -519,6 +525,20 @@ ROTEIROS = {
     8: FP_PJ + [FP_CASA, ("rolar", "#fpAbas"), ("toque", '#fpAbas [data-amb="pf"]'), ("espera", 1800), ("rolar", "#kpis"), ("foto",)],
     9: FP_PJ + [FP_XLSX, ("rolar", '[data-acao="baixar"]'), ("toque", '[data-acao="baixar"]'), ("espera", 1500), ("rolar", "#msgPlanilha"), ("foto",)],
     10: FP_PJ + [FP_XLSX, ("rolar", '#painel [data-acao="enviar"]'), ("toque", '#painel [data-acao="enviar"]'), ("arquivo", "#arqPlanilha", ["/tmp/painel-editada.xlsx"]), ("espera", 1500), ("rolar", "#previa"), ("foto",)],
+  },
+  "agenda": {
+    0: [("abrir", "index.html"), AG_SEED, ("espera", 1800), ("toque", '.bw-abas a[href*="negocio"]'), ("espera", 1500), ("rolar", ".ag-titulo")],
+    1: AG_B + [("rolar", '[data-aba="pend"]'), ("foto",)],
+    2: AG_B + [("rolar", '[data-aba="ag"]'), ("foto",)],
+    3: AG_B + [("rolar", ".ag-filtros"), ("toque", '[data-filtro="pagamento"]'), ("espera", 500), ("rolar", ".ag-filtros")],
+    4: AG_B + [("rolar", ".ag-barra"), ("toque", '[data-vista="lista"]'), ("espera", 600), ("rolar", ".ag-barra")],
+    5: AG_B + [("rolar", AG_D2), ("toque", AG_D2), ("espera", 700)],
+    6: AG_B + [PR_CK(AG_D2), ("espera", 500), ("toque", '[data-tile="tarefa"]'), ("espera", 500)],
+    7: AG_F + [("digita", "#fTit", "Conferir microfones"), ("toque", '[data-cat="trabalho"]'), EV_V("fHora", "09:00"), EV_V("fRep", "semanal"),
+        ("rolar", "[data-salvar]"), ("toque", "[data-salvar]"), ("espera", 1200)],
+    8: AG_B + [("rolar", "#agMagica"), ("digita", "#agMagica", "reunião com cliente sexta 15 horas"), ("espera", 500), ("foto",), ("toque", "#agMagicaBtn"), ("espera", 1200)],
+    9: AG_B + [("rolar", '.ag-item:has-text("Enviar fotos ao cliente") [data-ok]'), ("toque", '.ag-item:has-text("Enviar fotos ao cliente") [data-ok]'), ("espera", 1200)],
+    10: AG_B + [PR_CK(AG_D2), ("espera", 600), ("rolar", '[data-tile="evento"]'), ("toque", '[data-tile="evento"]'), ("espera", 1800)],
   },
   "ler-conta": {
     0: [("abrir", "leitor.html"), ("rolar", "#ltDest"), ("toque", '#ltDest [data-d="conta"]'), ("rolar", '[data-a="colar"]'), ("toque", '[data-a="colar"]'),

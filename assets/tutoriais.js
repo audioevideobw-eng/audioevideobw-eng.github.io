@@ -331,6 +331,22 @@
         { t: "Baixe a planilha", d: "Toque em ⬇ BAIXAR PLANILHA. No PJ sai a planilha de lançamentos da empresa, com as abas Lançamentos, Categorias e Como usar; no PF, a planilha da casa. Aparece ✓ Planilha baixada com o número de lançamentos." },
         { t: "Devolva a planilha editada", d: "Depois de editar no Excel, volte ao PAINEL PJ, toque em ⬆ ENVIAR PLANILHA e escolha o arquivo. Esse botão existe só na empresa. Antes de gravar aparece Conferir antes de gravar, com novos, alterados, apagados e automáticos ignorados; nada muda até você tocar em CONFIRMAR E GRAVAR." }
       ] },
+    { id: "agenda", cat: "gestao", ic: "🗓️", titulo: "Usar a agenda: criar tarefa, lembrete e concluir", ensina: "lançar tarefa e compromisso pelo dia ou escrevendo, repetir toda semana e concluir com um toque", min: 4, nivel: "Fácil",
+      resumo: "A AGENDA DA EMPRESA fica em MINHA EMPRESA: PENDENTES mostra o que atrasou, o calendário mostra o mês, e tocar num dia abre a folha para lançar tarefa, reunião, conta, entrada, saída ou evento.",
+      link: ["negocio.html", "ABRIR MINHA EMPRESA"],
+      passos: [
+        { t: "Abra a agenda", d: "Na barra de baixo, toque em Minha empresa. No meio da página fica a AGENDA DA EMPRESA; embaixo do título aparece quantos itens estão pendentes." },
+        { t: "Veja o que atrasou", d: "Na aba PENDENTES fica o que passou ou é de hoje e não foi concluído — no exemplo, Enviar fotos ao cliente, atrasado, em vermelho. Toque no nome da aba para abrir e fechar a lista." },
+        { t: "Veja o que vem pela frente", d: "Na aba AGENDA fica o que vem nos próximos dias e o que já foi concluído, em verde — no exemplo, a Reunião com Cliente Alfa e a Convenção Alfa." },
+        { t: "Mostre só o que interessa", d: "Nos chips Pagamentos, Eventos e Tarefas você mostra ou esconde cada tipo de item. O chip apagado é o que está escondido." },
+        { t: "Troque entre calendário e lista", d: "Na barra de cima ficam as setas de mês, os campos de Mês e Ano, o botão HOJE e os dois botões de vista: o da grade mostra o calendário e o das linhas mostra a lista do mês." },
+        { t: "Toque num dia", d: "Toque no número de um dia. Abre a folha do dia, com o que já está marcado nele e os cartões TAREFA, REUNIÃO, CONTA A PAGAR, ENTRADA, SAÍDA e EVENTO." },
+        { t: "Escolha TAREFA", d: "Toque em TAREFA. O formulário pede o que precisa ser feito, a categoria, a hora e se a tarefa se repete." },
+        { t: "Escreva e repita toda semana", d: "Escreva Conferir microfones, toque em Trabalho, ponha 9 horas na hora e em Repetir escolha Toda semana. Toque em ADICIONAR TAREFA: cai confete e a tarefa entra no dia com a marca toda semana." },
+        { t: "Ou escreva do seu jeito", d: "Na BARRA MÁGICA, acima do calendário, escreva reunião com cliente sexta 15 horas. A linha de baixo mostra o que ela entendeu; toque na seta ou aperte Enter e o compromisso entra no dia certo." },
+        { t: "Conclua com um toque", d: "No item, toque no botão do visto, o de concluir: cai confete, o item fica verde e sai dos pendentes. Tocar no mesmo botão de novo devolve o item para pendente." },
+        { t: "Leve um dia para EVENTOS", d: "Na folha do dia, toque em EVENTO: abre a página EVENTOS com o formulário de novo evento já com a data daquele dia." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],

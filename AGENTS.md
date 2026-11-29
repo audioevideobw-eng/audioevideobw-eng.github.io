@@ -3220,6 +3220,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   deixava o painel vazio), planilha baixada e o resumo do ENVIAR PLANILHA de verdade; narração na voz do dono (11 MP3). Captura: o supabase simulado
   ganhou maybeSingle/range/channel e o xlsx é servido por um endereço próprio (o selo de integridade do script criado por JS não bate). Dono: MAESTRO
   "bem mais rápido" → previsão = média das 3 últimas entregas. sw v283.
+- 29/11/2026 10:15 · Claude: tutorial USAR A AGENDA: CRIAR TAREFA, LEMBRETE E CONCLUIR (gestão, 11 passos) — rascunho do MAESTRO (⏱ 8 min) conferido no
+  código e na tela: a barra de baixo diz "Minha empresa" (não EMPRESA), o que é de hoje fica em PENDENTES (não na AGENDA), voz sem "09:00"/"✓"/"15h";
+  cachê a pagar do Bruno só na captura (dado que ele mesmo apontou, L12). Telas reais e narração na voz do dono (11 MP3). sw v284. Achado no caminho: a barra mágica não entendia "15 horas" (só "15h"/"15:00") → agenda.js v4 entende "N horas" e "N horas e M". teste_agenda: as 2 falhas "só futuros" já existiam antes (iguais sem a mudança).
 ## Pendências (dono)
 - [ ] (29/11) MAESTRO: próxima tarefa de tutorial a combinar.
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
