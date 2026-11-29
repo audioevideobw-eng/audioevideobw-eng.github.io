@@ -158,6 +158,8 @@ def rota(r):
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and _dir_ia(corpo):
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(_dir_ia(corpo), ensure_ascii=False), "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia-imagem" in u and _dir_img(corpo): return r.fulfill(status=200, body=json.dumps({"imagem": _dir_img(corpo)}), content_type="application/json", headers=cab)
+    if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "do próximo retorno" in corpo:
+        return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(CRM_RESP, ensure_ascii=False), "modelo": "openai/gpt-oss-20b", "nivel": "rapido"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "Produtora Exemplo em BH" in (r.request.post_data_buffer or b"").decode("utf-8", "ignore"):
         return r.fulfill(status=200, body=json.dumps({"texto": LEGENDA, "modelo": "openai/gpt-oss-20b", "nivel": "rapido"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia"):   # IA de texto do assistente (resposta no formato real)
@@ -312,7 +314,31 @@ FP_CASA = ("js", "var h=new Date(),m=h.getFullYear()+'-'+('0'+(h.getMonth()+1)).
   "{id:3,c0:'Combustível',c1:'Transporte',c2:'Gasto',c3:'300',data:d(14)},{id:4,c0:'Farmácia',c1:'Saúde',c2:'Gasto',c3:'120',data:d(20)}]));"
   "localStorage.setItem('bw_casa_reserva_v1',JSON.stringify([{id:1,c0:m,c1:'400'}]))")   # casa fictícia da Produtora Exemplo, só na captura
 
+CRM_RESP = {"acao": "Mandar a proposta", "porque": "Estamos na etapa de conversa e o cliente já demonstrou interesse na transmissão ao vivo",
+  "mensagem": "Oi Juliana, tudo bem? Segue a proposta para a transmissão ao vivo no dia 22/01/2027, conforme combinamos. Qualquer dúvida, estou à disposição!\n\nAbraço,\nEquipe da Produtora Exemplo",
+  "quando": "2026-12-02"}   # resposta REAL da bw-ia (29/11, conta do dono, BWCRM.proximaAcaoIA para o contato do exemplo); só a assinatura trocada pela da conta de exemplo
+CRM_NOWA = ("js", "window.open=function(){return null}")
+CRM_DADOS = [EV_V("fNome", "Juliana Rocha"), EV_V("fEmpresa", "Cooperativa Exemplo"), EV_V("fTel", "(31) 99876-5432"), EV_V("fServico", "Transmissão ao vivo"),
+  EV_V("fData", "2027-01-22"), EV_V("fLocal", "Centro de Convenções"), EV_V("fConv", "300"), EV_V("fValor", "8500"), EV_V("fOrigem2", "Instagram")]
+CRM_NOVO = [("abrir", "captacao.html"), ("espera", 1500), CRM_NOWA, PR_CK("#btNovo"), ("espera", 500)]
+CRM_CAD = CRM_NOVO + CRM_DADOS + [PR_CK('[data-prox="3"]'), EV_V("fProxOque", "Mandar a proposta"), PR_CK("#fSalvar"), ("espera", 700)]
+CRM_CARTAO = '.crm-cartao:has-text("Juliana Rocha")'
+CRM_FICHA = CRM_CAD + [CRM_NOWA, ("js", "[...document.querySelectorAll('.crm-cartao')].find(e=>e.innerText.includes('Juliana Rocha')).click()"), ("espera", 600)]
+
 ROTEIROS = {
+  "crm": {
+    0: [("abrir", "index.html"), ("toque", MAIS)],
+    1: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=CRM"), ("toque", "#bwMenu >> text=CRM"), ("espera", 1200)],
+    2: [("abrir", "crm.html"), ("espera", 1200), ("rolar", 'a.menu-card[href="captacao.html#funil"]'), ("toque", 'a.menu-card[href="captacao.html#funil"]'), ("espera", 1500), TOPO],
+    3: [("abrir", "captacao.html"), ("espera", 1500), ("rolar", "#btNovo"), ("toque", "#btNovo"), ("espera", 600)],
+    4: CRM_NOVO + [("digita", "#fNome", "Juliana Rocha"), ("digita", "#fEmpresa", "Cooperativa Exemplo")] + CRM_DADOS[2:] + [("rolar", "#fOrigem2")],
+    5: CRM_NOVO + CRM_DADOS + [("rolar", '[data-prox="3"]'), ("toque", '[data-prox="3"]'), ("digita", "#fProxOque", "Mandar a proposta")],
+    6: CRM_NOVO + CRM_DADOS + [PR_CK('[data-prox="3"]'), EV_V("fProxOque", "Mandar a proposta"), ("rolar", "#fSalvar"), ("toque", "#fSalvar"), ("espera", 900), ("rolar", CRM_CARTAO)],
+    7: CRM_CAD + [("rolar", CRM_CARTAO), ("toque", CRM_CARTAO), ("espera", 700), TOPO],
+    8: CRM_FICHA + [("rolar", '[data-c="wa"]'), ("toque", '[data-c="wa"]'), ("espera", 500), ("toque", '[data-m="mdl_primeiro"]'), ("espera", 900)],
+    9: CRM_FICHA + [("rolar", '[data-c="ia"]'), ("toque", '[data-c="ia"]'), ("espera", 5000), ("rolar", "#fIA")],
+    10: CRM_FICHA + [("rolar", "#fFechar"), ("toque", "#fFechar"), ("espera", 600), ("rolar", "#xOk"), ("toque", "#xOk"), ("espera", 900)],
+  },
   "diretor": {
     0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
     1: [("abrir", "reels.html"), ("espera", 1200), ("talvez", "#btFecharModelos"), TOPO, ("toque", "#btQuadro"), ("espera", 900), ("toque", "#qdBtDir"), ("esperasel", "#qdDirIdeia")],

@@ -347,6 +347,22 @@
         { t: "Conclua com um toque", d: "No item, toque no botão do visto, o de concluir: cai confete, o item fica verde e sai dos pendentes. Tocar no mesmo botão de novo devolve o item para pendente." },
         { t: "Leve um dia para EVENTOS", d: "Na folha do dia, toque em EVENTO: abre a página EVENTOS com o formulário de novo evento já com a data daquele dia." }
       ] },
+    { id: "crm", cat: "gestao", ic: "🎯", titulo: "Cadastrar um contato no funil e fechar o negócio", ensina: "colocar um contato no funil, conversar pelo WhatsApp com mensagem pronta e fechar virando cliente e evento", min: 5, nivel: "Fácil",
+      resumo: "No Funil de clientes o contato anda pelas etapas até fechar; FECHAR NEGÓCIO cria o cliente e o evento Confirmado de uma vez, sem digitar duas vezes.",
+      link: ["captacao.html", "ABRIR O FUNIL"],
+      passos: [
+        { t: "Abra o menu completo", d: "Na barra de baixo, toque em Mais. Abre o menu com todas as áreas da plataforma." },
+        { t: "Entre no CRM", d: "Toque em CRM. Abre o painel do CRM, que mostra os números do mês, a fila do agente de vendas e os cartões das ferramentas." },
+        { t: "Abra o funil", d: "Toque no cartão funil. As colunas são as etapas: novo contato, conversando, proposta enviada, negociando, fechado e perdido." },
+        { t: "Comece um contato", d: "Toque em mais novo contato. Abre a ficha do contato. Se a pessoa te mandou mensagem, dá para colar a conversa em colar mensagem do cliente e a IA preenche para você." },
+        { t: "Preencha os dados", d: "Escreva o nome, Juliana Rocha, e a empresa, Cooperativa Exemplo. Ponha o WhatsApp dela, escolha o serviço Transmissão ao vivo, a data e o local, 300 convidados, o valor e a origem Instagram." },
+        { t: "Marque o próximo passo", d: "Mais abaixo, toque num atalho de data, como em 3 dias, e escreva o que fazer, por exemplo mandar a proposta. É isso que o agente e o sino vão te lembrar." },
+        { t: "Cadastre", d: "Toque em cadastrar contato. O cartão de Juliana Rocha aparece na coluna novo contato, com o valor, o serviço, a data e a origem." },
+        { t: "Abra a ficha do contato", d: "Toque no cartão. A ficha mostra a etapa, a temperatura do contato, frio, morno ou quente, com o motivo ao lado, os botões de contato e todos os dados para corrigir." },
+        { t: "Mande a mensagem pronta", d: "Toque em WhatsApp e escolha primeiro contato. A mensagem já vem com o nome dela, o WhatsApp abre com o texto, a conversa fica no histórico e o contato vai para conversando." },
+        { t: "Peça a sugestão da IA", d: "Toque em IA: o que fazer agora. Ela diz o próximo passo, o motivo e já escreve a mensagem, com os botões para mandar no WhatsApp, copiar e marcar o retorno." },
+        { t: "Feche o negócio", d: "Toque em fechar negócio, confira o nome do evento, a data, o local e o valor fechado, e toque em confirmar fechamento. O cliente e o evento confirmado já ficam prontos. Se o cliente desistir, use marcar perdido." }
+      ] },
     { id: "ler-conta", cat: "gestao", ic: "🧾", titulo: "Ler uma conta pela foto ou PDF", ensina: "lançar uma conta só com a foto, o PDF ou o código do boleto", min: 2, nivel: "Fácil",
       resumo: "O leitor acha valor, vencimento e código do boleto sozinho.",
       link: ["leitor.html", "ABRIR O LEITOR DE CONTAS"],
@@ -516,14 +532,14 @@
   var NARRA_URL = "https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/narracao/";
   /*NARRA-INI*/
   function h8(s) { var h = 5381; for (var ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return ("0000000" + h.toString(16)).slice(-8); }
-  var SIGLAS = {BW: 1, IA: 1, LED: 1, PDF: 1, PJ: 1, PF: 1, API: 1, HD: 1, QR: 1, CPF: 1, CNH: 1, PIX: 1, UGC: 1, DJ: 1, AI: 1, BH: 1, USB: 1, GB: 1, MP4: 1, CDB: 1, PNG: 1, JPG: 1, A3: 1, A4: 1};
+  var SIGLAS = {BW: 1, IA: 1, LED: 1, PDF: 1, PJ: 1, PF: 1, API: 1, HD: 1, QR: 1, CPF: 1, CNH: 1, PIX: 1, UGC: 1, DJ: 1, AI: 1, BH: 1, USB: 1, GB: 1, MP4: 1, CDB: 1, PNG: 1, JPG: 1, A3: 1, A4: 1, CRM: 1};
   function limpaGravado(x) {   /* o texto que a voz gravada fala: sem símbolos, sem palavras em MAIÚSCULAS (a voz leria como sigla), siglas de verdade ficam */
     x = String(x).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/(\d)\s*[×:]\s*(\d)/g, "$1 por $2").replace(/R\$\s?(\d+)/g, "$1 reais").replace(/\b3D\b/gi, "3 dê").replace(/[＋+✓✕⧉·→↗↺▸▾⬇📋×]/g, " ");
     x = x.replace(/(^|[^A-Za-zÀ-ÿ0-9])([A-ZÀ-Ý0-9]+(?: [A-ZÀ-Ý0-9]+)*)(?![A-Za-zÀ-ÿ0-9])/g, function (m0, antes, run) {
       var ws = run.split(" "); if (!ws.some(function (w) { return w.length > 1 && /[A-ZÀ-Ý]/.test(w); })) return m0;
       return antes + ws.map(function (w) { return SIGLAS[w] || /^\d+$/.test(w) ? w : w === "IAS" ? "IAs" : w.toLowerCase(); }).join(" ");
     });
-    return x.replace(/\s+/g, " ").trim().replace(/([.!?]\s+)([a-zà-ÿ])/g, function (m0, a, b) { return a + b.toUpperCase(); }).replace(/(^|[^A-Za-z])BW(?![A-Za-z])/g, "$1bê dáblio");   /* a marca se fala "bê dáblio" */
+    return x.replace(/\s+/g, " ").trim().replace(/([.!?]\s+)([a-zà-ÿ])/g, function (m0, a, b) { return a + b.toUpperCase(); }).replace(/(^|[^A-Za-z])BW(?![A-Za-z])/g, "$1bê dáblio").replace(/(^|[^A-Za-z])CRM(?![A-Za-z])/g, "$1cê erre eme");   /* a marca se fala "bê dáblio" */
   }
   function textoGravado(t, i) {
     var p = t.passos[i], d = limpaGravado(p.d), ult = i === t.passos.length - 1;

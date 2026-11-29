@@ -1256,6 +1256,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      TEMPO (dono, 29/11): o MAESTRO responde cada tarefa com "⏱ PREVISÃO: N min" (média da tabela TEMPOS dele) e entrega com "⏱ LEVOU: N min";
      o Claude marca a volta (send_later) para a previsão + 2 min, em vez de 30 min fixos. A previsão = MÉDIA das 3 últimas entregas
      do mesmo tipo (ele recalcula a cada ⏱ LEVOU) — em 29/11 ele previa 15 min e entregava em 6–10 (dono: "ele está bem mais rápido").
+     ESPERA ATIVA (dono, 29/11: "ele está ocioso" / "vamos acertar este tempo"): depois de mandar a tarefa, CONFERIR que ela chegou (se aparecer
+     "O assistente está reiniciando", mandar de novo na hora) e ficar lendo o fim da conversa a cada 30 s no MESMO turno até "✅ PRONTO PARA O CLAUDE"
+     (laço no javascript da aba, até ~previsão + 3 min) — nunca deixar o dono avisar que ele terminou nem que ficou parado.
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3223,8 +3226,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 29/11/2026 10:15 · Claude: tutorial USAR A AGENDA: CRIAR TAREFA, LEMBRETE E CONCLUIR (gestão, 11 passos) — rascunho do MAESTRO (⏱ 8 min) conferido no
   código e na tela: a barra de baixo diz "Minha empresa" (não EMPRESA), o que é de hoje fica em PENDENTES (não na AGENDA), voz sem "09:00"/"✓"/"15h";
   cachê a pagar do Bruno só na captura (dado que ele mesmo apontou, L12). Telas reais e narração na voz do dono (11 MP3). sw v284. Achado no caminho: a barra mágica não entendia "15 horas" (só "15h"/"15:00") → agenda.js v4 entende "N horas" e "N horas e M". teste_agenda: as 2 falhas "só futuros" já existiam antes (iguais sem a mudança).
+- 29/11/2026 10:45 · Claude: tutorial CADASTRAR UM CONTATO NO FUNIL E FECHAR O NEGÓCIO (gestão, 11 passos) — rascunho do MAESTRO (⏱ 7 min) conferido no código:
+  no celular, tocar em CRM abre o painel e o cartão de lá se chama FUNIL; "Em próximo passo" virou "Mais abaixo" (voz). Telas reais (Juliana Rocha, Cooperativa
+  Exemplo, R$ 8.500, 300 convidados) com a resposta REAL da IA do CRM (BWCRM.proximaAcaoIA no navegador do dono; assinatura trocada pela da conta de exemplo) e
+  narração na voz do dono (11 MP3). A voz fala CRM como "cê erre eme" (SIGLAS + troca no limpaGravado). Dono: "ele está ocioso" → regra 262 ganhou a ESPERA ATIVA
+  (conferir que a tarefa chegou e ler o fim da conversa no mesmo turno até o PRONTO). sw v285.
 ## Pendências (dono)
-- [ ] (29/11) MAESTRO: próxima tarefa de tutorial a combinar.
+- [ ] (29/11) MAESTRO: rascunho do tutorial INDICADORES DO CRM E REDES SOCIAIS em andamento (pedido 10:40).
 - [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) FOTO COLAGEM: 4ª foto de formatura (limite de 100 imagens do dia acabou) — gerar amanhã e subir POOLS.formatura para 4.
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
