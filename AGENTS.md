@@ -3248,8 +3248,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   pele (viagem 1–6, cafeteria 2/4/5, loja 2, hortifrúti 1/2/4/5, escola 1/3, pet 1–4); as 9 sem pessoa ficaram. Conferidas ampliadas (mãos, membros, nada
   flutuando, sem letra falsa) e subidas como -v2 (upsert:false, PUT pelo link assinado). Com isso TODOS os nichos com pessoas da Foto colagem estão
   com diversidade. colagem.js v14, sw v288. teste_colagem e teste_colagem_carrossel 0 falhas; vigia ✅.
+- 29/11/2026 14:30 · Claude: telas dos 2 tutoriais da Foto colagem (carrossel e post) refeitas com as fotos novas. As cópias locais em
+  docs/tutoriais/exemplos/colagem/ foram atualizadas pelas capturas de tela do navegador (aqui a rede recusa o Supabase): foto aberta a 380×475 css na
+  aba do MAESTRO, tela tirada em escala 1 (o arquivo salvo da tela tem 800 px de largura) e recortada para 448×560. Narração igual (texto não mudou).
+  quadros.js v16, sw v289. teste_tutoriais 0 falhas; vigia ✅.
 ## Pendências (dono)
-- [ ] (28/11, Claude — amanhã, limite de imagens renova) DIVERSIDADE (regra 259): refazer as fotos de exemplo da Foto colagem com pessoas (evento, amigos, família, casamento, culto, academia, salão, equipe, formatura, bastidores, show) pedindo pessoas negras, pardas, brancas e asiáticas; depois recapturar os 2 tutoriais da colagem e revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
+- [~] (29/11) DIVERSIDADE (regra 259): Foto colagem COMPLETA (todos os nichos com pessoas) e os 2 tutoriais dela refeitos. Falta revisar os outros exemplos com pessoas (personagens prontos, press kit, foto com IA).
 - [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
 - [x] (29/11 13:22) BW-Setup.exe 1.9.65 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe).
 - [x] (28/11 17:49) BW-Setup.exe 1.9.62 gerado pelo dono e publicado (17,9 MB, versão conferida dentro do .exe).
