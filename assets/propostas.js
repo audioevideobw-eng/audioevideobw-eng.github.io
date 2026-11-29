@@ -97,7 +97,13 @@
       escopo: [], equipe: ["01 técnico de áudio e vídeo"], equip: [], check: ["Fixar e ligar os equipamentos no rack", "Passar e organizar o cabeamento", "Conferir resolução e sinal de vídeo nas telas", "Testar níveis de áudio (sem clip), ruído e cobertura", "Testar videoconferência e entrada de visitante (vídeo e áudio)"],
       obs: [], montagem: "conforme cronograma", horario: "a combinar", valor: 4500, por: "" }
   ];
-  function botoes() { var b = cfg("botoes", null); return Array.isArray(b) && b.length ? b : BOTOES_PADRAO; }
+  function botoes() {
+    var b = cfg("botoes", null), base = NICHOS[nicho()].botoes || BOTOES_PADRAO;
+    if (!(Array.isArray(b) && b.length)) return base;
+    if (nicho() === "audiovisual") return b;
+    var nomes = b.map(function (x) { return x.nome; });
+    return b.concat(base.filter(function (x) { return nomes.indexOf(x.nome) < 0; }));
+  }
   var SUG = {
     escopo: ["Depoimentos e entrevistas (a combinar)", "Aftermovie vertical (Reels) de 1'", "Gravação na íntegra do evento", "Fotos tratadas em alta resolução", "Imagens aéreas com drone", "Transmissão ao vivo no YouTube", "Legendas no vídeo", "Edição no mesmo dia (same day edit)", "Entrega em até 7 dias úteis"],
     equipe: ["01 cinegrafista", "01 fotógrafo", "01 editor de vídeo", "01 diretor de imagens", "01 técnico de vídeo", "01 operador de áudio", "01 assistente técnico", "01 piloto de drone"],
@@ -108,12 +114,118 @@
     horario: ["Diária de serviço", "Meia diária", "07h às 13h", "a combinar"]
   };
 
+  /* 29/11 (dono: "agora são comerciais e precisam abranger todos os nichos"): RAMOS DE NEGÓCIO. Cada ramo traz os próprios botões de
+     serviço, as opções prontas e os nomes das seções do PDF. Ramo novo = uma entrada em NICHOS. Valores são só exemplos editáveis. */
+  function B(id, nome, desc, escopo, equipe, equip, obs, valor, por, horario, extra) {
+    return Object.assign({ id: id, nome: nome, desc: desc, escopo: escopo, equipe: equipe, equip: equip, obs: obs || [], montagem: "", horario: horario || "", valor: valor, por: por || "" }, extra || {});
+  }
+  var NICHOS = {
+    audiovisual: { nome: "Audiovisual e eventos corporativos", ico: "🎬", botoes: BOTOES_PADRAO, rot: { equipe: "Equipe", equip: "Equipamentos", data: "evento" } },
+    fotografia: { nome: "Fotografia", ico: "📷", rot: { equipe: "Equipe", equip: "Equipamentos", data: "ensaio" },
+      botoes: [
+        B("f_ensaio", "ENSAIO FOTOGRÁFICO", "Ensaio externo ou em estúdio", ["Ensaio de até 2 horas", "Até 2 trocas de roupa", "Direção de poses", "30 fotos tratadas em alta resolução"], ["01 fotógrafo"], ["Câmera mirrorless full frame", "Lentes 35 mm e 85 mm", "Rebatedor"], ["Fotos entregues por link em até 10 dias úteis."], 650),
+        B("f_casamento", "CASAMENTO COMPLETO", "Making of, cerimônia e festa", ["Making of dos noivos", "Cerimônia completa", "Festa até o corte do bolo", "Galeria online com todas as fotos tratadas", "Álbum 30×30 com 30 lâminas"], ["01 fotógrafo principal", "01 segundo fotógrafo"], ["2 câmeras full frame", "Lentes zoom e fixas", "Flash e iluminação de apoio"], ["Deslocamento acima de 50 km cobrado à parte."], 4800, "", "Até 10 horas de cobertura"),
+        B("f_produto", "FOTO DE PRODUTO", "Fundo branco ou ambientada", ["Fotos em fundo branco para loja virtual", "Fotos ambientadas para redes sociais", "Tratamento e recorte"], ["01 fotógrafo de produto"], ["Câmera e lente macro", "Mesa still e fundo infinito", "Kit de iluminação"], ["Valor por produto; pacote a partir de 10 produtos."], 45, "por produto"),
+        B("f_evento", "COBERTURA DE EVENTO", "Aniversário, formatura, festa", ["Cobertura fotográfica do evento", "Fotos dos convidados e da decoração", "Fotos tratadas em alta resolução"], ["01 fotógrafo"], ["Câmera full frame", "Flash profissional"], ["Material entregue por link em até 7 dias úteis."], 900, "até 4 horas")
+      ],
+      sug: { escopo: ["Fotos impressas 15×21", "Álbum 30×30", "Galeria online privada", "Ensaio pré-casamento", "Making of", "Fotos com drone", "Edição de cor personalizada", "Entrega expressa em 48 h"], equipe: ["01 fotógrafo", "01 segundo fotógrafo", "01 assistente de iluminação", "01 maquiadora"], equip: ["Câmera full frame", "Lente 35 mm", "Lente 85 mm", "Lente macro", "Flash profissional", "Kit de iluminação de estúdio", "Fundo infinito", "Drone", "Rebatedor"] } },
+    festas: { nome: "Festas, buffet e decoração", ico: "🎉", rot: { equipe: "Equipe", equip: "Itens inclusos", data: "evento" },
+      botoes: [
+        B("e_buffet", "BUFFET COMPLETO", "Salgados, jantar e bebidas", ["Recepção com salgados variados", "Jantar com 2 opções de prato principal", "Sobremesa", "Refrigerante, suco e água à vontade"], ["01 maître", "Garçons (1 para cada 20 convidados)", "Copeiras"], ["Louças, talheres e taças", "Toalhas e guardanapos", "Rechaud e réchauds"], ["Valor por convidado; mínimo de 80 convidados.", "Bebida alcoólica à parte."], 120, "por convidado", "Até 5 horas de serviço"),
+        B("e_decor", "DECORAÇÃO DE FESTA", "Tema, mesa principal e flores", ["Mesa principal decorada no tema", "Painel e arranjos de flores", "Centros de mesa", "Montagem e desmontagem"], ["01 decoradora", "02 montadores"], ["Painel cenográfico", "Mobiliário provençal", "Flores naturais e artificiais", "Iluminação decorativa"], [], 3500, "", "", { montagem: "no dia do evento, 5 horas antes" }),
+        B("e_cerimonial", "CERIMONIAL E ASSESSORIA", "Planejamento e coordenação no dia", ["Reuniões de planejamento", "Cronograma do evento", "Coordenação no dia do evento", "Contato com todos os fornecedores"], ["01 cerimonialista", "02 assistentes"], ["Rádios comunicadores", "Kit de emergência"], [], 3200),
+        B("e_doces", "DOCES E BOLO", "Bolo decorado e doces finos", ["Bolo decorado para 100 pessoas", "300 doces finos", "Forminhas e bandejas"], ["01 confeiteira"], ["Bandejas e suportes"], ["Encomenda com 15 dias de antecedência."], 1800)
+      ],
+      sug: { escopo: ["Open bar", "Mesa de frios", "Ilha gastronômica", "Bolo cenográfico", "Lembrancinhas", "Iluminação cênica", "Pista de dança", "Recepção com welcome drink"], equipe: ["01 maître", "Garçons", "Copeiras", "01 cerimonialista", "01 decoradora", "Montadores", "Seguranças", "Recepcionistas"], equip: ["Louças e talheres", "Mobiliário", "Toalhas e guardanapos", "Painel cenográfico", "Flores naturais", "Iluminação decorativa", "Tenda", "Gerador"] } },
+    beleza: { nome: "Beleza e estética", ico: "💄", rot: { equipe: "Profissionais", equip: "Produtos e materiais", data: "atendimento" },
+      botoes: [
+        B("b_noiva", "DIA DA NOIVA", "Maquiagem, penteado e prova", ["Prova de maquiagem e penteado", "Maquiagem com produtos de alta durabilidade", "Penteado", "Retoque antes da cerimônia"], ["01 maquiadora", "01 cabeleireira"], ["Maquiagem profissional", "Cílios postiços", "Fixador de longa duração"], ["Atendimento no local com taxa de deslocamento."], 1500, "", "Manhã do evento"),
+        B("b_grupo", "MAQUIAGEM PARA GRUPO", "Madrinhas, formandas ou equipe", ["Maquiagem social para cada pessoa", "Penteado simples (opcional)"], ["02 maquiadoras"], ["Maquiagem profissional", "Cílios"], ["Valor por pessoa; mínimo de 4 pessoas."], 180, "por pessoa"),
+        B("b_pele", "PACOTE LIMPEZA DE PELE", "4 sessões com avaliação", ["Avaliação da pele", "4 sessões de limpeza de pele profunda", "Máscara calmante e hidratação"], ["01 esteticista"], ["Produtos dermatológicos", "Vapor de ozônio", "Alta frequência"], ["Sessões a cada 30 dias."], 520, "pacote com 4 sessões"),
+        B("b_corpo", "PACOTE CORPORAL", "Drenagem e modeladora", ["Avaliação corporal", "10 sessões de drenagem linfática ou massagem modeladora"], ["01 esteticista"], ["Óleos e cremes", "Maca"], [], 900, "pacote com 10 sessões")
+      ],
+      sug: { escopo: ["Prova de maquiagem", "Penteado", "Unhas (pé e mão)", "Design de sobrancelha", "Cílios fio a fio", "Hidratação capilar", "Retoque no evento", "Atendimento a domicílio"], equipe: ["01 maquiadora", "01 cabeleireira", "01 manicure", "01 esteticista", "01 designer de sobrancelha"], equip: ["Maquiagem profissional", "Cílios postiços", "Produtos dermatológicos", "Esmaltes", "Ferramentas esterilizadas", "Maca portátil"] } },
+    obras: { nome: "Construção e reforma", ico: "🏗️", rot: { equipe: "Equipe", equip: "Materiais e ferramentas", data: "serviço" },
+      botoes: [
+        B("o_pintura", "PINTURA", "Paredes e tetos", ["Proteção de pisos e móveis", "Correção de pequenas fissuras", "Massa corrida onde necessário", "Duas demãos de tinta acrílica", "Limpeza ao final"], ["01 pintor", "01 ajudante"], ["Tinta acrílica premium", "Massa corrida", "Lixa, rolo e pincéis", "Lona de proteção"], ["Material incluso conforme cor escolhida pelo cliente.", "Valor por m² de parede."], 28, "por m²", "Segunda a sexta, 8h às 17h"),
+        B("o_eletrica", "INSTALAÇÃO ELÉTRICA", "Pontos, quadro e revisão", ["Revisão do quadro de distribuição", "Instalação de novos pontos de tomada e iluminação", "Troca de disjuntores", "Teste de todos os circuitos"], ["01 eletricista"], ["Cabos e eletrodutos", "Disjuntores", "Tomadas e interruptores", "Multímetro"], ["Serviço conforme a NBR 5410."], 1200),
+        B("o_hidraulica", "HIDRÁULICA", "Vazamentos e instalações", ["Localização e conserto de vazamentos", "Troca de registros e sifões", "Instalação de louças e metais"], ["01 encanador"], ["Tubos e conexões", "Registros", "Vedantes"], [], 650),
+        B("o_reforma", "REFORMA DE BANHEIRO", "Piso, revestimento e louças", ["Demolição e retirada de entulho", "Impermeabilização do box", "Assentamento de piso e revestimento", "Instalação de louças, metais e box"], ["01 pedreiro", "01 ajudante", "01 encanador"], ["Argamassa e rejunte", "Impermeabilizante", "Caçamba de entulho"], ["Piso, revestimento e louças por conta do cliente.", "Prazo estimado: 15 dias úteis."], 6500)
+      ],
+      sug: { escopo: ["Retirada de entulho", "Impermeabilização", "Gesso e drywall", "Textura e grafiato", "Troca de piso", "Instalação de luminárias", "Limpeza pós-obra", "ART do responsável técnico"], equipe: ["01 pedreiro", "01 ajudante", "01 pintor", "01 eletricista", "01 encanador", "01 gesseiro", "01 mestre de obras"], equip: ["Tinta acrílica", "Argamassa", "Cimento e areia", "Cabos e disjuntores", "Tubos e conexões", "Caçamba de entulho", "Andaime", "Ferramentas elétricas"], obs: ["Material por conta do cliente.", "Material incluso.", "Prazo sujeito às condições do local.", "Garantia de 90 dias no serviço."] } },
+    tecnico: { nome: "Serviços técnicos e manutenção", ico: "🔧", rot: { equipe: "Técnicos", equip: "Peças e equipamentos", data: "serviço" },
+      botoes: [
+        B("t_ar", "AR-CONDICIONADO", "Instalação ou limpeza", ["Instalação de ar-condicionado split até 12.000 BTUs", "Tubulação de até 3 metros", "Teste de funcionamento"], ["01 técnico de refrigeração"], ["Tubulação de cobre", "Suporte para condensadora", "Vácuo e manifold"], ["Metro adicional de tubulação cobrado à parte.", "Garantia de 90 dias na instalação."], 550),
+        B("t_preventiva", "MANUTENÇÃO PREVENTIVA", "Contrato mensal", ["Visita técnica mensal", "Checklist de equipamentos", "Relatório com fotos", "Atendimento de emergência em até 24 h"], ["01 técnico"], ["Ferramentas e instrumentos de medição"], ["Peças de reposição à parte."], 890, "por mês"),
+        B("t_cftv", "CÂMERAS DE SEGURANÇA", "Instalação de CFTV", ["Instalação de 4 câmeras Full HD", "Gravador digital (DVR) com HD", "Acesso pelo celular", "Treinamento de uso"], ["01 técnico de segurança eletrônica"], ["4 câmeras Full HD", "DVR 4 canais", "HD 1 TB", "Cabos e conectores"], [], 2400),
+        B("t_ti", "SUPORTE DE INFORMÁTICA", "Computadores e rede", ["Formatação e backup", "Instalação de programas", "Configuração de rede e Wi-Fi", "Limpeza interna"], ["01 técnico de informática"], ["Ferramentas e cabos"], [], 180, "por equipamento")
+      ],
+      sug: { escopo: ["Visita técnica", "Laudo técnico", "Relatório com fotos", "Atendimento 24 h", "Troca de peças", "Limpeza e higienização", "Treinamento de uso"], equipe: ["01 técnico", "01 auxiliar técnico", "01 técnico de refrigeração", "01 técnico de informática"], equip: ["Peças originais", "Ferramentas e instrumentos de medição", "Cabos e conectores", "Gás refrigerante"], obs: ["Garantia de 90 dias no serviço.", "Peças à parte.", "Taxa de visita abatida se o serviço for aprovado."] } },
+    marketing: { nome: "Design e marketing digital", ico: "📱", rot: { equipe: "Equipe", equip: "Entregáveis", data: "início" },
+      botoes: [
+        B("m_identidade", "IDENTIDADE VISUAL", "Logo e manual da marca", ["Briefing e pesquisa", "3 propostas de logo", "2 rodadas de ajustes", "Manual da marca com cores e fontes"], ["01 designer"], ["Logo em PNG, PDF e vetor", "Manual da marca em PDF", "Kit para redes sociais"], [], 2200),
+        B("m_redes", "GESTÃO DE REDES SOCIAIS", "Conteúdo mensal", ["Planejamento mensal de conteúdo", "12 posts no feed", "8 stories por semana", "Relatório mensal de resultados"], ["01 social media", "01 designer"], ["Calendário de conteúdo", "Artes prontas", "Legendas"], ["Contrato mínimo de 3 meses."], 1600, "por mês"),
+        B("m_site", "SITE PROFISSIONAL", "Até 5 páginas", ["Layout personalizado", "Até 5 páginas", "Versão para celular", "Formulário de contato e WhatsApp", "Otimização básica para o Google"], ["01 web designer"], ["Site publicado", "Treinamento de uso"], ["Domínio e hospedagem por conta do cliente."], 3500),
+        B("m_trafego", "TRÁFEGO PAGO", "Anúncios no Instagram e Google", ["Configuração das campanhas", "Criação dos anúncios", "Acompanhamento semanal", "Relatório mensal"], ["01 gestor de tráfego"], ["Campanhas configuradas", "Relatório de resultados"], ["Verba dos anúncios paga direto às plataformas."], 1200, "por mês")
+      ],
+      sug: { escopo: ["Reels editados", "Fotografia de produto", "Copywriting", "Cardápio digital", "Landing page", "E-mail marketing", "Relatório de resultados"], equipe: ["01 designer", "01 social media", "01 gestor de tráfego", "01 copywriter", "01 web designer", "01 videomaker"], equip: ["Artes prontas", "Arquivos editáveis", "Manual da marca", "Relatório mensal", "Site publicado"] } },
+    consultoria: { nome: "Consultoria, cursos e aulas", ico: "🎓", rot: { equipe: "Responsáveis", equip: "Materiais e entregáveis", data: "início" },
+      botoes: [
+        B("c_consult", "CONSULTORIA", "Diagnóstico e plano de ação", ["Reunião de diagnóstico", "Análise dos processos atuais", "Plano de ação com prioridades", "Reunião de acompanhamento após 30 dias"], ["01 consultor"], ["Relatório de diagnóstico", "Plano de ação em PDF"], [], 3800),
+        B("c_mentoria", "MENTORIA", "Encontros individuais", ["4 encontros de 1 hora", "Material de apoio", "Suporte por WhatsApp entre os encontros"], ["01 mentor"], ["Material de apoio em PDF"], ["Encontros online ou presenciais."], 1200, "pacote com 4 encontros"),
+        B("c_incompany", "CURSO IN COMPANY", "Treinamento para equipes", ["Treinamento de 8 horas", "Material didático", "Certificado de participação", "Avaliação de satisfação"], ["01 instrutor"], ["Apostila", "Certificados", "Apresentação"], ["Até 25 participantes."], 4500),
+        B("c_aulas", "AULAS PARTICULARES", "Pacote mensal", ["8 aulas de 1 hora", "Material personalizado", "Exercícios entre as aulas"], ["01 professor"], ["Material das aulas"], [], 640, "por mês")
+      ],
+      sug: { escopo: ["Diagnóstico", "Workshop", "Palestra", "Certificado", "Gravação das aulas", "Suporte por WhatsApp", "Relatório final"], equipe: ["01 consultor", "01 instrutor", "01 professor", "01 mentor", "01 palestrante"], equip: ["Apostila", "Certificados", "Relatório", "Plano de ação", "Acesso à plataforma de aulas"] } },
+    limpeza: { nome: "Limpeza e conservação", ico: "🧽", rot: { equipe: "Equipe", equip: "Produtos e equipamentos", data: "serviço" },
+      botoes: [
+        B("l_posobra", "LIMPEZA PÓS-OBRA", "Imóvel pronto para morar", ["Retirada de resíduos de tinta e cimento", "Limpeza de vidros e esquadrias", "Limpeza de pisos e azulejos", "Limpeza de armários"], ["02 profissionais de limpeza"], ["Produtos específicos para pós-obra", "Lavadora de alta pressão", "Escadas"], ["Valor para até 100 m²."], 1100),
+        B("l_residencial", "FAXINA RESIDENCIAL", "Limpeza completa", ["Limpeza de todos os cômodos", "Banheiros e cozinha", "Troca de roupa de cama"], ["01 diarista"], ["Produtos de limpeza"], [], 220, "por diária", "8h às 17h"),
+        B("l_comercial", "LIMPEZA COMERCIAL", "Contrato mensal", ["Limpeza de escritório 3 vezes por semana", "Reposição de materiais", "Supervisão mensal"], ["01 auxiliar de limpeza"], ["Produtos e materiais de limpeza"], ["Contrato mínimo de 6 meses."], 1900, "por mês"),
+        B("l_estofado", "HIGIENIZAÇÃO DE ESTOFADOS", "Sofá, colchão e tapete", ["Higienização a seco ou com extração", "Eliminação de ácaros e odores"], ["01 técnico"], ["Extratora", "Produtos hipoalergênicos"], [], 280, "por sofá de 3 lugares")
+      ],
+      sug: { escopo: ["Limpeza de vidros", "Higienização de estofados", "Limpeza de caixa-d'água", "Dedetização", "Jardinagem", "Lavagem de fachada"], equipe: ["01 diarista", "02 profissionais de limpeza", "01 supervisor", "01 técnico"], equip: ["Produtos de limpeza", "Lavadora de alta pressão", "Extratora", "Aspirador profissional", "Escadas"] } },
+    saude: { nome: "Saúde e bem-estar", ico: "💪", rot: { equipe: "Profissionais", equip: "Materiais", data: "início" },
+      botoes: [
+        B("s_personal", "PERSONAL TRAINER", "Treinos acompanhados", ["Avaliação física", "Treino individual 3 vezes por semana", "Ajuste do treino a cada mês"], ["01 personal trainer"], ["Elásticos e acessórios de treino"], ["Pacote mensal."], 900, "por mês"),
+        B("s_nutri", "ACOMPANHAMENTO NUTRICIONAL", "Consulta e retornos", ["Consulta inicial com avaliação", "Plano alimentar personalizado", "2 retornos", "Suporte por mensagem"], ["01 nutricionista"], ["Plano alimentar em PDF", "Lista de compras"], [], 450),
+        B("s_fisio", "FISIOTERAPIA DOMICILIAR", "Sessões em casa", ["Avaliação", "10 sessões de fisioterapia em casa"], ["01 fisioterapeuta"], ["Aparelhos de eletroterapia", "Faixas e pesos"], [], 1500, "pacote com 10 sessões"),
+        B("s_massagem", "MASSAGEM E QUICK MASSAGE", "Para empresas e eventos", ["Quick massage para colaboradores", "Cadeira ergonômica", "Sessões de 15 minutos"], ["02 massoterapeutas"], ["Cadeiras de quick massage", "Óleos"], [], 800, "por período de 4 horas")
+      ],
+      sug: { escopo: ["Avaliação física", "Bioimpedância", "Plano de treino", "Plano alimentar", "Retorno", "Atendimento online", "Ginástica laboral"], equipe: ["01 personal trainer", "01 nutricionista", "01 fisioterapeuta", "01 massoterapeuta"], equip: ["Acessórios de treino", "Plano em PDF", "Aparelhos de eletroterapia", "Cadeira de quick massage"] } },
+    transporte: { nome: "Transporte e fretes", ico: "🚚", rot: { equipe: "Equipe", equip: "Veículos e materiais", data: "serviço" },
+      botoes: [
+        B("tr_mudanca", "MUDANÇA RESIDENCIAL", "Desmontagem, transporte e montagem", ["Embalagem de louças e objetos", "Desmontagem e montagem de móveis", "Transporte com caminhão baú", "Seguro da carga"], ["01 motorista", "03 ajudantes"], ["Caminhão baú", "Cobertores e plástico-bolha", "Caixas de papelão"], ["Valor dentro da cidade."], 2200),
+        B("tr_frete", "FRETE", "Carga pequena ou média", ["Retirada e entrega no endereço combinado", "Carga e descarga"], ["01 motorista", "01 ajudante"], ["Utilitário ou caminhão 3/4"], [], 350, "por viagem"),
+        B("tr_translado", "TRANSLADO PARA EVENTO", "Van ou micro-ônibus", ["Transporte de convidados ida e volta", "Motorista à disposição durante o evento"], ["01 motorista"], ["Van executiva com 15 lugares"], ["Pedágios e estacionamento à parte."], 1300, "por diária")
+      ],
+      sug: { escopo: ["Seguro da carga", "Embalagem", "Içamento", "Guarda-móveis", "Montagem de móveis", "Motorista bilíngue"], equipe: ["01 motorista", "02 ajudantes", "01 montador"], equip: ["Caminhão baú", "Utilitário", "Van executiva", "Caixas de papelão", "Plástico-bolha", "Carrinho de carga"] } },
+    musica: { nome: "Música, DJ e shows", ico: "🎵", rot: { equipe: "Músicos e equipe", equip: "Som e luz", data: "evento" },
+      botoes: [
+        B("mu_dj", "DJ PARA FESTA", "Som, luz e playlist", ["DJ por 5 horas", "Playlist montada com o cliente", "Iluminação de pista"], ["01 DJ", "01 técnico de som"], ["Caixas de som ativas", "Controladora", "Microfone sem fio", "Moving heads e laser"], [], 2200, "", "5 horas"),
+        B("mu_banda", "BANDA PARA CASAMENTO", "Cerimônia e festa", ["Músicas da cerimônia (entrada e saída)", "Show de 3 horas na festa", "Repertório escolhido com os noivos"], ["Banda com 5 músicos", "01 técnico de som"], ["Sistema de som completo", "Iluminação de palco"], [], 7500),
+        B("mu_cerimonia", "MÚSICA NA CERIMÔNIA", "Voz e instrumentos", ["Repertório de entrada, assinaturas e saída", "Ensaio com os noivos"], ["01 cantora", "01 violinista", "01 tecladista"], ["Som para cerimônia", "Microfones"], [], 1800),
+        B("mu_som", "SONORIZAÇÃO DE EVENTO", "Som e microfones", ["Sonorização do ambiente", "Microfones para discursos", "Técnico durante o evento"], ["01 técnico de som"], ["Caixas line array", "Mesa de som digital", "4 microfones sem fio"], [], 2800)
+      ],
+      sug: { escopo: ["Ensaio", "Playlist personalizada", "Iluminação de pista", "Pista de LED", "Telão com vídeos", "Hora extra"], equipe: ["01 DJ", "01 técnico de som", "01 cantor", "01 violinista", "01 saxofonista", "Banda completa"], equip: ["Caixas de som", "Mesa de som digital", "Microfones sem fio", "Moving heads", "Máquina de fumaça", "Pista de LED"] } }
+  };
+  var SUG_BASE = SUG;
+  function nicho() { var n = cfg("nicho", "audiovisual"); return NICHOS[n] ? n : "audiovisual"; }
+  function rotDe(d) { var n = NICHOS[(d && d.nicho) || nicho()] || NICHOS.audiovisual; return n.rot; }
+  function aplicarNicho() {
+    var n = NICHOS[nicho()], s = n.sug || {}, o = {};
+    Object.keys(SUG_BASE).forEach(function (k) { o[k] = SUG_BASE[k]; });
+    Object.keys(s).forEach(function (k) { o[k] = s[k]; });
+    if (nicho() !== "audiovisual") { o.montagem = ["SEM NECESSIDADE", "a combinar", "no dia anterior"]; o.horario = ["Horário comercial", "Manhã", "Tarde", "Noite", "a combinar"]; if (!s.obs) o.obs = ["Valores sujeitos à alteração conforme local e prazo.", "Deslocamento acima de 30 km cobrado à parte.", "Garantia conforme o Código de Defesa do Consumidor."]; }
+    SUG = o;
+  }
+
   /* ================= DOCUMENTO ================= */
   function novoDoc(tipo) {
     var e = empresa(), t = textos();
     var d = { id: "pr_" + Date.now() + Math.random().toString(36).slice(2, 6), tipo: tipo || "proposta", numero: "", status: tipo === "recibo" ? "emitido" : "rascunho", criado: hoje(), atualizado: new Date().toISOString(),
       cliente: { trat: "A", nome: "", empresa: "", doc: "", tel: "", email: "" }, objeto: "", escopo: [], equipe: [], equip: [], check: [],
-      datas: { ini: "", fim: "", local: "", montagem: "SEM NECESSIDADE", ensaio: "", horario: "Diária de serviço" },
+      nicho: nicho(), datas: { ini: "", fim: "", local: "", montagem: nicho() === "audiovisual" ? "SEM NECESSIDADE" : "", ensaio: "", horario: nicho() === "audiovisual" ? "Diária de serviço" : "" },
       valor: { modo: "total", total: "", por: "", itens: [], desc: "", mostrar: true }, pagamento: "", validade: 15, obs: [], pix: false, aceite: true,
       estilo: e.estilo || "classico", abertura: t.abertura, encerramento: t.encerramento, botoes: [], leadId: "", eventoId: "", refId: "" };
     if (tipo === "recibo") d.recibo = { valor: "", referente: "", forma: "Pix", data: hoje() };
@@ -162,10 +274,11 @@
     m.secoes = [];
     if (d.escopo.length) m.secoes.push({ tit: "O que será feito", tipo: "lista", itens: d.escopo });
     if (d.check.length) m.secoes.push({ tit: "Checklist de execução", tipo: "check", itens: d.check });
-    if (d.equipe.length) m.secoes.push({ tit: "Equipe", tipo: "lista", itens: d.equipe });
-    if (d.equip.length) m.secoes.push({ tit: "Equipamentos", tipo: d.equip.length > 3 ? "duas" : "lista", itens: d.equip });
+    var ROT = rotDe(d);
+    if (d.equipe.length) m.secoes.push({ tit: ROT.equipe, tipo: "lista", itens: d.equipe });
+    if (d.equip.length) m.secoes.push({ tit: ROT.equip, tipo: d.equip.length > 3 ? "duas" : "lista", itens: d.equip });
     var dt = d.datas, kv = [];
-    if (dt.ini) kv.push([dt.fim && dt.fim !== dt.ini ? "Datas do evento" : "Data do evento", periodo(dt.ini, dt.fim)]);
+    if (dt.ini) kv.push([(dt.fim && dt.fim !== dt.ini ? "Datas do " : "Data do ") + ROT.data, periodo(dt.ini, dt.fim)]);
     if (dt.local) kv.push(["Local", dt.local]);
     if (dt.montagem) kv.push(["Montagem", dt.montagem]);
     if (dt.ensaio) kv.push(["Testes / ensaios", dt.ensaio]);
@@ -348,11 +461,14 @@
       '</div><div class="pr-sugs" style="margin-top:14px"><button type="button" class="bw-btn" data-a="fecharModal">✓ PRONTO</button></div>');
   }
   function desenharForm() {
+    aplicarNicho();
     var d = DOC, rec = d.tipo === "recibo", h = "";
     h += '<div class="tf-card" style="margin-top:0"><div class="pr-tit"><span>' + (rec ? "RECIBO" : "ORÇAMENTO") + " " + esc(d.numero || "(número sai ao salvar)") + '</span><span class="pr-st st-' + d.status + '">' + esc(STATUS[d.status]) + "</span></div>" +
       '<div class="pr-sugs" style="margin-top:0"><button type="button" class="pr-chip" data-a="voltar">‹ VOLTAR À LISTA</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="0">▸ FECHAR TUDO</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="1">▾ ABRIR TUDO</button>' + (rec ? "" : '<button type="button" class="pr-chip" data-a="ia">✨ MONTAR COM IA</button><button type="button" class="pr-chip" data-a="caprichar">✨ CAPRICHAR NO TEXTO</button>') + "</div></div>";
     if (!rec) {
-      h += '<div class="tf-card"><div class="pr-tit">O que você vai fazer? <small style="color:rgba(245,241,234,.5);letter-spacing:0;text-transform:none;font-weight:600">toque para preencher</small></div><div class="pr-botoes">' +
+      h += '<div class="tf-card"><div class="pr-tit">O que você vai fazer? <small style="color:rgba(245,241,234,.5);letter-spacing:0;text-transform:none;font-weight:600">toque para preencher</small></div>' +
+        '<label class="pr-ramo"><span>SEU RAMO</span><select data-a="ramo" aria-label="Seu ramo de negócio">' + Object.keys(NICHOS).map(function (k) { return '<option value="' + k + '"' + (k === nicho() ? " selected" : "") + ">" + NICHOS[k].ico + " " + esc(NICHOS[k].nome) + "</option>"; }).join("") + "</select></label>" +
+        '<div class="pr-botoes">' +
         botoes().map(function (b) { return '<button type="button" class="pr-bt" data-a="botao" data-v="' + esc(b.id) + '">' + esc(b.nome) + "<small>" + esc(b.desc || "") + "</small></button>"; }).join("") +
         '<button type="button" class="pr-bt pr-bt-novo" data-a="cadServico">＋ CADASTRAR SERVIÇO<small>Crie o seu botão com as opções prontas</small></button>' + "</div></div>";
     }
@@ -371,11 +487,11 @@
     } else {
       h += '<div class="tf-card"><div class="pr-tit">Abertura</div>' + '<div class="pr-campos">' + campoTxt("Texto de abertura", "abertura", d.abertura, "textarea", true) + campoTxt("Objeto / título do serviço (opcional)", "objeto", d.objeto, "textarea", true, "Ex.: Gravação e projeção de curso (ponto A → ponto B)") + "</div></div>";
       h += listaEd("escopo", "O que será feito", "Ex.: Captação de takes com 01 câmera 4K UHD");
-      h += listaEd("equipe", "Equipe", "Ex.: 01 cinegrafista / editor de vídeo");
-      h += listaEd("equip", "Equipamentos", "Ex.: Gimbal Ronin RS3 Pro");
+      h += listaEd("equipe", rotDe(d).equipe, nicho() === "audiovisual" ? "Ex.: 01 cinegrafista / editor de vídeo" : "Ex.: " + ((SUG.equipe || [])[0] || "01 profissional"));
+      h += listaEd("equip", rotDe(d).equip, nicho() === "audiovisual" ? "Ex.: Gimbal Ronin RS3 Pro" : "Ex.: " + ((SUG.equip || [])[0] || ""));
       h += listaEd("check", "Checklist técnico (opcional)", "Ex.: Conferir resolução 1080p60 no painel");
       var dt = d.datas;
-      h += '<div class="tf-card"><div class="pr-tit">Datas e local</div><div class="pr-campos">' + campoTxt("Data do evento (início)", "datas.ini", dt.ini, "date") + campoTxt("Até (se for mais de um dia)", "datas.fim", dt.fim, "date") +
+      h += '<div class="tf-card"><div class="pr-tit">Datas e local</div><div class="pr-campos">' + campoTxt("Data do " + rotDe(d).data + " (início)", "datas.ini", dt.ini, "date") + campoTxt("Até (se for mais de um dia)", "datas.fim", dt.fim, "date") +
         campoTxt("Local", "datas.local", dt.local, "text", true, "Expominas (Belo Horizonte, MG)") + campoTxt("Montagem", "datas.montagem", dt.montagem, "text", false, "SEM NECESSIDADE") + campoTxt("Testes / ensaios", "datas.ensaio", dt.ensaio, "text", false, "17/11 (equipe completa)") +
         campoTxt("Horário", "datas.horario", dt.horario, "text", true, "Diária de serviço") + "</div>" + '<div class="pr-sugs pr-opc-linha">' + chipsCampo("datas.montagem", SUG.montagem, dt.montagem, "Montagem").replace(/^<div class="pr-sugs">|<\/div>$/g, "") + chipsCampo("datas.horario", SUG.horario, dt.horario, "Horário").replace(/^<div class="pr-sugs">|<\/div>$/g, "") + "</div>" + "</div>";
       var v = d.valor;
@@ -988,6 +1104,12 @@
   });
   document.addEventListener("change", function (ev) {
     var el = ev.target; if (!DOC) return;
+    if (el.dataset.a === "ramo") {   /* troca o ramo: botões, opções prontas e nomes das seções do PDF */
+      salvarCfg("nicho", el.value); DOC.nicho = el.value;
+      var vaz = !DOC.escopo.length && !DOC.equipe.length && !DOC.equip.length;
+      if (vaz && el.value !== "audiovisual") { if (DOC.datas.montagem === "SEM NECESSIDADE") DOC.datas.montagem = ""; if (DOC.datas.horario === "Diária de serviço") DOC.datas.horario = ""; }
+      mudou(true); toast(NICHOS[el.value].ico + " " + NICHOS[el.value].nome); return;
+    }
     if (el.type === "checkbox" && el.dataset.k) { setPath(DOC, el.dataset.k, el.checked); mudou(false); }
     if (el.tagName === "SELECT" && el.dataset.k) { setPath(DOC, el.dataset.k, el.value); mudou(false); }
     if (el.dataset.k === "cliente.nome" || el.dataset.k === "cliente.empresa") { if (preencherCliente(el.dataset.k.split(".")[1])) { mudou(true); toast("✓ Dados do cliente completados."); } }
