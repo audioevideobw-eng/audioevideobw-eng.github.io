@@ -3465,6 +3465,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   cabeçalho em degradê âmbar→coral com o sino balançando e a data, 4 números (atrasados, para hoje, eventos 7 dias, total), seções com ícone e contagem,
   cartões brancos com faixa de cor (vermelho atrasado, âmbar hoje/amanhã), selo ATRASADA/HOJE/AMANHÃ/EM N DIAS, "tudo em dia" em verde e chaves liga/desliga
   nos avisos automáticos. Mesmos ids (sino, lembrar equipe, e-mail). layout, crm, aviso, ambientes 0 falhas; vigia ✅. layout.js v94, brightway.css v44, sw v312.
+- 30/11/2026 08:30 · Claude (dono: "faça o que está pendente"): APP BW 1.9.73 a partir do pacote PUBLICADO 1.9.72 — cópia sem internet com o site de hoje
+  (conferência das contas, investimentos por unidade, sino claro), destino investimentos, tutorial e novidades; teste-app ✓; pacote e app-versao.json publicados.
 ## Pendências (dono)
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
 - [ ] (30/11) Conferência ONLINE na conta do dono (com o PC ligado): abrir Lançamentos PJ, Minha empresa, Painel PJ e Indicadores e comparar os números.

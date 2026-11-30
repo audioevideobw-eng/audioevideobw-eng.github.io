@@ -1,29 +1,23 @@
 {
- "versao": "1.9.72",
+ "versao": "1.9.73",
  "data": "30/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "745ef5069549228542789ed1e387666394c9b00abbae8c0057c9cdc0706e497b",
- "bytes": 75980347,
+ "sha256": "32b4cbbb0439364c52fe17641ed23af2087c5515c2a9bfef885aed536a57a05d",
+ "bytes": 75988545,
  "novidades": [
   {
-   "titulo": "Indicadores da empresa",
-   "texto": "Lucro do mês, ponto de equilíbrio, margens, cascata do faturamento ao lucro e a matriz dos serviços: no que apostar e o que melhorar.",
+   "titulo": "Investimentos com quantidade",
+   "texto": "Cotas e unidades agora multiplicam (4 × R$ 355,21 = R$ 1.420,84). Lançamentos antigos ganham um aviso com dois botões para confirmar.",
+   "abrir": "investimentos"
+  },
+  {
+   "titulo": "Mesmos números em todas as telas",
+   "texto": "Painel PJ, Minha empresa, agenda e Indicadores mostram os mesmos valores dos Lançamentos logo ao abrir.",
    "abrir": "indicadores"
   },
   {
-   "titulo": "BW Gestão Negócio e BW Gestão Casa",
-   "texto": "Dois apps novos na BW CENTRAL, cada um com ícone próprio, os seus lançamentos e o seu painel, sem misturar empresa e casa.",
-   "abrir": "central"
-  },
-  {
-   "titulo": "Cada app com a sua página de abertura",
-   "texto": "O ícone de cada app abre uma página própria com o que ele faz, atalhos e pedidos prontos para o assistente.",
-   "abrir": "central"
-  },
-  {
-   "titulo": "Um padrão só e 9 modos novos",
-   "texto": "O modo escolhido vale em todas as páginas. Novo grupo PAINÉIS MODERNOS: Suave, Nuvem, Petróleo, Índigo, Mostarda, Noite índigo, Grafite, Lima e Ouro escuro.",
-   "abrir": "config"
+   "titulo": "Avisos do sino mais claros",
+   "texto": "Resumo no alto, cartões coloridos por prazo (atrasado, hoje, amanhã) e chaves de liga/desliga."
   }
  ]
 }
