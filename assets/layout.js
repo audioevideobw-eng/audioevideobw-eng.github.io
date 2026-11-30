@@ -111,7 +111,7 @@ window.BWAssistente = window.BWAssistente || {
     st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra" + (SOLO_ASSIST[id] || PAGINA === "app-inicio" ? "" : ",html.bw-solo .bwg-fab") + "{display:none!important}";
     if (SOLO_ASSIST[id] || PAGINA === "app-inicio") window.__BWSOLO.assistente = true;
     document.head.appendChild(st);
-    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=4"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=5"; document.head.appendChild(s);
   })();
   if (PAGINA === "login" || PAGINA === "cadastro") return;   // sem menu lateral
 
