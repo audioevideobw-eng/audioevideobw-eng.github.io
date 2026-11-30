@@ -98,7 +98,7 @@
         "Toque em INSTALAR: ele entra na hora em MEUS APPS, no menu e nas galerias, e ganha ícone próprio. Nada é baixado — o BW APP já traz tudo.") +
       ' Desinstalar só esconde o app; nenhum dado seu é apagado.</p>' +
       '<div class="ct-f-bts">' + (inst ?
-        '<a class="bw-btn pri" href="' + a.abrir + '">▶ ABRIR</a><button type="button" class="bw-btn" data-f="icone">↗ CRIAR ÍCONE</button>' +
+        '<a class="bw-btn pri" href="app-inicio.html?app=' + a.id + '">▶ ABRIR</a><button type="button" class="bw-btn" data-f="icone">↗ CRIAR ÍCONE</button>' +
         '<button type="button" class="bw-btn" data-f="tirar">DESINSTALAR</button>' :
         '<button type="button" class="bw-btn pri" data-f="instalar">＋ INSTALAR ' + esc(a.nome) + '</button>') + '</div></div>';
     d.hidden = false; d.setAttribute("data-app", a.id);

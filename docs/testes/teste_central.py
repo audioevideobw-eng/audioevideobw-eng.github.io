@@ -3,7 +3,7 @@
   1. sem lista salva = combo completo (ninguém perde nada); a Central abre sem erro em 1280 e 390 px, sem estouro;
   2. DESINSTALAR um app → some de MEUS APPS, aparece em DISPONÍVEIS, some do menu e das galerias; nada além da lista muda;
   3. página de app não instalado → oferece ＋ INSTALAR na hora; instalar libera a página;
-  4. ícone próprio no navegador: bwapp.html?a=ID tem manifesto, nome e ícone do app; aberta pelo ícone (?abrir=1) vai direto ao app;
+  4. ícone próprio no navegador: bwapp.html?a=ID tem manifesto, nome e ícone do app; aberta pelo ícone (?abrir=1) vai para a página de abertura do app (app-inicio);
   5. no app BW do PC (ponte simulada): instalar cria o atalho (appAtalho) e desinstalar tira (appAtalhoTirar);
   6. combo: INSTALAR O COMBO BW APP volta tudo.
 Uso (na raiz): python3 docs/testes/teste_central.py"""
@@ -90,7 +90,7 @@ with sync_playwright() as p:
         r = pg.evaluate("fetch(new URL(" + json.dumps(man["icons"][0]["src"]) + ", location.origin + '/icons/apps/fotos/').href).then(r=>r.status)")
         ok(r == 200, "ícone do manifesto existe")
         pg.goto(URL + "bwapp.html?a=fotos&abrir=1"); pg.wait_for_timeout(900)
-        ok(pg.url.endswith("fotos.html"), "aberta pelo ícone vai direto ao BW FOTOS")
+        ok("app-inicio.html?app=fotos" in pg.url, "aberta pelo ícone vai para a página de abertura do BW FOTOS (29/11)")
         # 5. ponte do PC simulada
         pg2 = ctx.new_page(); pg2.on("pageerror", lambda e: erros.append(str(e))); pg2.on("dialog", lambda d: d.accept())
         pg2.add_init_script("window.BW_APP={canal:'electron'};window.__chamadas=[];window.bwNode=function(a,d){__chamadas.push([a,d&&d.id]);return Promise.resolve({ok:true,valor:{ok:true}});};")

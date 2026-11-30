@@ -92,14 +92,14 @@ window.BWAssistente = window.BWAssistente || {
      Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
   var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem",
     /* 29/11 (dono): BW GESTÃO NEGÓCIO e BW GESTÃO CASA — cada um com o seu ambiente; a página dos lançamentos é dos dois (abre travada no ambiente) */
-    negocio: "negocio", indicadores: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"] };
-  var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* apps de gestão continuam com o assistente virtual */
+    negocio: "negocio", indicadores: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"], "app-inicio": "*" };
+  var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* + a página de abertura de todo app (app-inicio) */   /* apps de gestão continuam com o assistente virtual */
   (function () {
     var m = /[?&]app=([\w-]+)/.exec(location.search), id = null, k = "bw_solo_" + PAGINA,
         janela = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone || window.BW_APP;
     try { if (m) { id = m[1]; sessionStorage.setItem(k, id); } else if (janela) id = sessionStorage.getItem(k); } catch (e) { if (m) id = m[1]; }
     var sp = SOLO_PAG[PAGINA];
-    if (!id || !(sp === id || (Array.isArray(sp) && sp.indexOf(id) >= 0))) return;
+    if (!id || !(sp === id || sp === "*" || (Array.isArray(sp) && sp.indexOf(id) >= 0))) return;
     /* app de gestão: a página dos lançamentos abre SEMPRE no ambiente do app (empresa = pj, casa = pf) */
     var AMB_APP = { negocio: "pj", casa: "pf" }[id];
     if (AMB_APP && PAGINA === "lancamentos" && !new RegExp("[?&]a=" + AMB_APP + "(&|$)").test(location.search)) {
@@ -108,10 +108,10 @@ window.BWAssistente = window.BWAssistente || {
     window.__BWSOLO = { id: id };
     document.documentElement.classList.add("bw-solo");
     var st = document.createElement("style");
-    st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra" + (SOLO_ASSIST[id] ? "" : ",html.bw-solo .bwg-fab") + "{display:none!important}";
-    if (SOLO_ASSIST[id]) window.__BWSOLO.assistente = true;
+    st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra" + (SOLO_ASSIST[id] || PAGINA === "app-inicio" ? "" : ",html.bw-solo .bwg-fab") + "{display:none!important}";
+    if (SOLO_ASSIST[id] || PAGINA === "app-inicio") window.__BWSOLO.assistente = true;
     document.head.appendChild(st);
-    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=3"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=4"; document.head.appendChild(s);
   })();
   if (PAGINA === "login" || PAGINA === "cadastro") return;   // sem menu lateral
 

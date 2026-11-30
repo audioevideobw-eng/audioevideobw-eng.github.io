@@ -9,11 +9,28 @@
   if (!SOLO) return;
   /* nome, cor e páginas de cada app — a mesma lista da BW CENTRAL (bw-apps.js); aqui só o necessário para a barra nascer na hora */
   var APPS = {
-    pdf: ["BW PDF", "#FF4D4D", "Juntar, assinar e converter"],
-    orcamento: ["BW ORÇAMENTO", "#2FD08A", "Orçamentos e recibos"],
+    video: ["BW VÍDEO", "#7C5CFF", "Editor de vídeo"],
+    reels: ["BW REELS", "#FF3D7F", "Reels com IA e motor"],
+    fotos: ["BW FOTOS", "#2BB8FF", "Editor de fotos"],
     colagem: ["BW COLAGEM", "#FF9F1C", "Colagem e carrossel"],
-    negocio: ["BW GESTÃO NEGÓCIO", "#5B7CFF", "Minha empresa"],
-    casa: ["BW GESTÃO CASA", "#3DDC97", "Minha casa"]
+    imagem: ["BW IMAGEM", "#F5C542", "Convites, posts e flyers"],
+    motion: ["BW MOTION", "#B455FF", "Estúdio de motion"],
+    telas: ["BW TELAS", "#00D1B2", "Telas em movimento"],
+    "3d": ["BW 3D", "#4C8DFF", "Estúdio 3D e palco de LED"],
+    album: ["BW ÁLBUM 3D", "#FF6B5B", "Álbuns e efeitos 3D"],
+    personagens: ["BW PERSONAGENS", "#FF7AC6", "Personagens com IA"],
+    prompt: ["BW PROMPT", "#8BE04E", "Prompt IA e trends"],
+    presskit: ["BW PRESS KIT", "#E8B54A", "Apresentação pessoal"],
+    texto: ["BW TEXTO", "#9FA8FF", "Assistente de texto"],
+    legendas: ["BW LEGENDAS", "#5CE1E6", "Transcrição e legendas"],
+    orcamento: ["BW ORÇAMENTO", "#2FD08A", "Orçamentos e recibos"],
+    negocio: ["BW GESTÃO NEGÓCIO", "#5B7CFF", "Lançamentos PJ, painel e agenda da empresa"],
+    casa: ["BW GESTÃO CASA", "#3DDC97", "Lançamentos PF, contas e reserva da casa"],
+    eventos: ["BW EVENTOS", "#FFB547", "Eventos e equipe"],
+    crm: ["BW CRM", "#FF5470", "Funil de clientes"],
+    leitor: ["BW LEITOR", "#62D2A2", "Contas e comprovantes"],
+    pdf: ["BW PDF", "#FF4D4D", "Juntar, assinar e converter"],
+    invest: ["BW INVESTIMENTOS", "#36C2FF", "Investimentos e câmbio"]
   };
   /* 29/11 (dono): apps de GESTÃO — cada um é o seu ecossistema: página inicial, ambiente dos lançamentos/painel e as páginas que são dele.
      Assistente virtual e modos de aparência continuam valendo (o assistente não some e os modos vêm do modos.js de sempre). */
@@ -23,6 +40,7 @@
   };
   var G = GESTAO[SOLO.id] || null;
   var INICIO = G ? G.inicio : (location.pathname.split("/").pop() || "index.html");
+  var HOME = "app-inicio.html?app=" + SOLO.id;   /* 29/11 (dono): cada app tem a sua página de abertura */
   var a = APPS[SOLO.id] || [SOLO.nome || ("BW " + SOLO.id.toUpperCase()), "#E8B54A", ""];
   var html = document.documentElement;
   html.classList.add("bw-solo");
@@ -75,7 +93,7 @@
   function barra() {
     if (document.getElementById("bwSoloBarra")) return;
     var b = document.createElement("div"); b.className = "bw-solo-barra"; b.id = "bwSoloBarra";
-    b.innerHTML = '<img alt="" src="' + ICONE + '"><div class="bw-solo-nome"><a href="' + comApp(INICIO) + '" title="Início do app">' + a[0] + (a[2] ? '<small>' + a[2] + '</small>' : '') + '</a></div>' +
+    b.innerHTML = '<img alt="" src="' + ICONE + '"><div class="bw-solo-nome"><a href="' + HOME + '" title="Início do app">' + a[0] + (a[2] ? '<small>' + a[2] + '</small>' : '') + '</a></div>' +
       '<button type="button" class="bw-solo-conta" id="bwSoloConta" aria-haspopup="menu" title="Conta BW"><i>•</i><span>Conta BW</span></button>';
     var alvo = document.querySelector(".bw-conteudo") || document.body;
     alvo.insertBefore(b, alvo.firstChild);
@@ -90,7 +108,7 @@
     m.innerHTML = '<div class="em"><b>CONTA BW</b>' + (EMAIL ? esc(EMAIL) : "não conectada") + '</div>' +
       '<a href="central.html" role="menuitem">▦ BW CENTRAL · meus apps</a>' +
       '<a href="index.html" role="menuitem">⌂ Abrir o BW APP (tudo junto)</a>' +
-      (G ? '<a href="' + comApp(INICIO) + '" role="menuitem">⌂ Início do ' + esc(a[0]) + '</a>' : '') +
+      '<a href="' + HOME + '" role="menuitem">⌂ Início do ' + esc(a[0]) + '</a>' + (G ? '<a href="' + comApp(INICIO) + '" role="menuitem">▤ ' + esc(a[2] || "Painel") + '</a>' : '') +
       '<a href="config.html" role="menuitem">🎨 Aparência e modos</a>' +
       '<a href="meu-assistente.html" role="menuitem">🤖 Meu assistente</a>' +
       '<a href="config.html" role="menuitem">⚙ Configurações</a>' +

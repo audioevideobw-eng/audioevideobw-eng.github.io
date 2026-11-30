@@ -20,6 +20,7 @@
   var sozinho = /[?&]abrir=1/.test(location.search) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
   var SOLO = { pdf: 1, orcamento: 1, colagem: 1, negocio: 1, casa: 1 };   /* 29/11: apps que já abrem SOZINHOS (sem a plataforma) */
   window.__BWA.abrir = a[1] + (SOLO[id] ? "?app=" + id : "");
+  if (id !== "app") window.__BWA.abrir = "app-inicio.html?app=" + id;   /* 29/11 (dono): cada app abre na sua página de abertura */
   if (sozinho && !/[?&]ficar=1/.test(location.search)) { location.replace(window.__BWA.abrir); return; }
   var b = "icons/apps/" + id + "/";
   document.write('<title>' + a[0] + '</title><link rel="manifest" href="' + b + 'manifest.webmanifest"><link rel="icon" type="image/png" href="' + b + '192.png">' +

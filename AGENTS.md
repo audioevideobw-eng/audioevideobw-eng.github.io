@@ -1327,6 +1327,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Importância = curva ABC; a MESMA régua (A) decide o veredito e a divisória da matriz (o gráfico e a tabela não podem discordar — achado na folha).
      Sem eventos = EXEMPLO só na tela. Texto de recomendação diz o número e a ação ("subir uns 21% ≈ R$ 6.675") (auto: docs/testes/teste_indicadores.py).
 
+272. INÍCIO DE CADA APP (app-inicio.html?app=ID + assets/app-inicio.js; dono, 29/11: "a página principal será reformulada para cada app… moderno e
+     comercial, mantendo a pegada de assistente e scroll"): UM desenho para todos os apps, conteúdo por app numa entrada de C (h frase, f o que é,
+     d cartões, p 3 passos, a atalhos, q 3 pedidos ao assistente) — app novo = linha no bw-apps.js + entrada em C (o teste percorre TODOS os ids do
+     catálogo). Abre como app sozinho (layout SOLO_PAG "app-inicio": "*", assistente sempre à vista), com a caixa do assistente (bw-pede.js) e os pedidos
+     prontos, cartões numa faixa que rola para o lado, apps do mesmo pacote e, nos de gestão, os números do mês (ambiente.js). O nome do app na barra
+     (bw-solo HOME) e o ícone próprio (bwapp.html) levam a ela; ▶ ABRIR da Central também. Modo PRETO E BRANCO continua o padrão e os modos continuam
+     valendo (cores da página = cor do app em --ai-cor) (auto: docs/testes/teste_app_inicio.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3387,6 +3395,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   conhecimento, custo por evento fechado), indicadores de gestão (ticket, peso da equipe, a receber, conversão, maior cliente, crescimento), MATRIZ dos
   serviços (apostar/crescer/melhorar preço/rever) + tabelas de serviços e clientes com curva ABC, e ENTENDA OS NÚMEROS. Testes teste_indicadores (novo),
   apps_gestao, central, layout, ambientes, numeros, rolagem, modos 0 falhas; vigia ✅. layout v92, bw-apps v6, bw-solo v3, sw v304. PENTE FINO 271.
+- 29/11/2026 23:05 · Claude (dono: "página principal reformulada para cada app… moderna e comercial, com assistente e scroll" → escolheu "Início de cada app"):
+  nova página de ABERTURA para os 22 apps (vitrine com ícone que flutua na cor do app, frase, ▶ COMEÇAR AGORA e ↓ ÍCONE NA TELA; PEÇA AO ASSISTENTE com 3
+  pedidos prontos; O QUE DÁ PARA FAZER em faixa lateral; COMO FUNCIONA; ATALHOS; apps do mesmo pacote; números do mês nos apps de gestão). Ícone próprio,
+  nome do app na barra e ▶ ABRIR da Central levam a ela. Preto e branco segue como modo base. Testes teste_app_inicio (novo, 22 apps × 1280/390), central
+  (ajustado), apps_gestao, layout, rolagem, arrumar 0 falhas; vigia ✅. layout v93, bw-solo v4, central v3, sw v305. PENTE FINO 272.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).
