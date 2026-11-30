@@ -529,28 +529,57 @@ window.BWAssistente = window.BWAssistente || {
     var a = coletar();
     var d = document.createElement("div"); d.id = "bwAv"; d.className = "bw-fb-fundo";
     var notifOk = "Notification" in window, ligado = notifOk && Notification.permission === "granted" && localStorage.getItem("ui_avisos_notif") === "1";
+    var IC = {
+      conta: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg>',
+      evento: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>',
+      cliente: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.5 20c1.3-3.6 4.2-5.4 7.5-5.4s6.2 1.8 7.5 5.4"/></svg>',
+      auto: '<svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      ok: '<svg viewBox="0 0 24 24"><path d="m6 12.5 4 4 8-9"/></svg>'
+    };
+    function selo(n, ev) {
+      if (n === null || n === undefined) return "";
+      var cls = n < 0 ? "dn" : n === 0 ? "hj" : n <= (ev ? 2 : 1) ? "am" : "az";
+      var t = n < 0 ? "ATRASADA " + (-n) + "D" : n === 0 ? "HOJE" : n === 1 ? "AMANHÃ" : "EM " + n + " DIAS";
+      return '<i class="bw-av-selo ' + cls + '">' + t + "</i>";
+    }
+    function secao(tipo, tit, qtd) {
+      return '<div class="bw-av-tit ' + tipo + '"><span class="bw-av-ic">' + IC[tipo] + "</span>" + tit + (qtd ? '<b class="bw-av-qt">' + qtd + "</b>" : "") + "</div>";
+    }
+    function vazio(t) { return '<div class="bw-av-vazio"><span>' + IC.ok + "</span>" + t + "</div>"; }
+    var atras = a.contas.filter(function (c) { return c.n < 0; }).length + a.clientes.filter(function (c) { return c.n < 0; }).length;
+    var hoje = a.contas.filter(function (c) { return c.n === 0; }).length + a.eventos.filter(function (x) { return x.n === 0; }).length + a.clientes.filter(function (c) { return c.n >= 0; }).length;
+    var hj = new Date(), dHoje = hj.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); dHoje = dHoje.charAt(0).toUpperCase() + dHoje.slice(1);
+    var total = a.contas.length + a.eventos.length + a.clientes.length;
     d.innerHTML = '<div class="bw-fb-caixa bw-av" role="dialog" aria-modal="true" aria-labelledby="bwAvT"><button type="button" class="bw-fb-x" aria-label="Fechar">×</button>' +
-      '<h3 id="bwAvT">AVISOS</h3>' +
-      '<div class="bw-av-tit">CONTAS A VENCER</div>' +
+      '<div class="bw-av-cab"><span class="bw-av-sino">' + IC.auto + '</span><div><h3 id="bwAvT">AVISOS</h3><small>' + esc(dHoje) + "</small></div></div>" +
+      '<div class="bw-av-resumo">' +
+        '<div class="r dn"><b>' + atras + "</b><span>atrasados</span></div>" +
+        '<div class="r hj"><b>' + hoje + "</b><span>para hoje</span></div>" +
+        '<div class="r az"><b>' + a.eventos.length + "</b><span>eventos 7 dias</span></div>" +
+        '<div class="r ok"><b>' + total + "</b><span>no total</span></div>" +
+      "</div>" +
+      '<div class="bw-av-corpo">' +
+      secao("conta", "CONTAS A VENCER", a.contas.length) +
       (a.contas.length ? a.contas.map(function (c) {
-        return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : c.n <= 1 ? "urg" : "") + '" href="' + c.onde + '"><span><b>' + esc(c.nome) + "</b><small>" + esc(dataBR(c.venc)) + " · " + quando(c.n) + "</small></span><em>" + esc(moeda(c.valor)) + "</em></a>";
-      }).join("") : '<div class="bw-av-sub">Nenhuma conta vencida ou vencendo nos próximos 3 dias. ✓</div>') +
-      '<div class="bw-av-tit">EVENTOS NOS PRÓXIMOS 7 DIAS</div>' +
+        return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : c.n <= 1 ? "urg" : "") + '" href="' + c.onde + '"><span class="bw-av-tile conta">' + IC.conta + '</span><span class="bw-av-txt"><b>' + esc(c.nome) + "</b><small>" + esc(dataBR(c.venc)) + " · " + quando(c.n) + "</small></span><span class=\"bw-av-dir\"><em>" + esc(moeda(c.valor)) + "</em>" + selo(c.n) + "</span></a>";
+      }).join("") : vazio("Nenhuma conta vencida ou vencendo nos próximos 3 dias.")) +
+      secao("evento", "EVENTOS NOS PRÓXIMOS 7 DIAS", a.eventos.length) +
       (a.eventos.length ? a.eventos.map(function (x) {
         var e = x.ev;
-        return '<div class="bw-av-ev ' + (x.min <= 1 ? "urg" : "") + '"><div class="bw-av-evtop"><a href="eventos.html?ev=' + encodeURIComponent(e.id) + '"><b>' + esc(e.nome || "Evento") + "</b><small>" +
-          esc(dataBR(e.data)) + (x.n !== null && x.n >= 0 ? " · " + quandoEv(x.n) : "") + (e.montagem && e.montagem !== e.data ? " · montagem " + esc(dataBR(e.montagem)) : "") + " · " + esc(e.local || "local a definir") + "</small></a>" +
-          '<button type="button" class="bw-av-bt" data-lembrar="' + esc(e.id) + '">LEMBRAR EQUIPE</button></div><div class="bw-av-equipe" id="bwAvEq_' + esc(e.id) + '"></div></div>';
-      }).join("") : '<div class="bw-av-sub">Nenhum evento nos próximos 7 dias.</div>') +
-      (a.clientes.length ? '<div class="bw-av-tit">RETORNOS DE CLIENTES (CRM)</div>' + a.clientes.map(function (c) {
-        return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : "urg") + '" href="captacao.html?lead=' + encodeURIComponent(c.id) + '"><span><b>' + esc(c.nome) + "</b><small>" + esc(c.oque) + " · " + (c.n < 0 ? "atrasado " + (-c.n) + (c.n === -1 ? " dia" : " dias") : "HOJE") + "</small></span><em>ABRIR</em></a>";
+        return '<div class="bw-av-ev ' + (x.min <= 1 ? "urg" : "") + '"><div class="bw-av-evtop"><span class="bw-av-tile evento">' + IC.evento + '</span><a href="eventos.html?ev=' + encodeURIComponent(e.id) + '"><b>' + esc(e.nome || "Evento") + "</b><small>" +
+          esc(dataBR(e.data)) + (e.montagem && e.montagem !== e.data ? " · montagem " + esc(dataBR(e.montagem)) : "") + " · " + esc(e.local || "local a definir") + "</small></a>" + selo(x.n, true) +
+          '</div><div class="bw-av-acoes"><button type="button" class="bw-av-bt" data-lembrar="' + esc(e.id) + '">LEMBRAR EQUIPE</button></div><div class="bw-av-equipe" id="bwAvEq_' + esc(e.id) + '"></div></div>';
+      }).join("") : vazio("Nenhum evento nos próximos 7 dias.")) +
+      (a.clientes.length ? secao("cliente", "RETORNOS DE CLIENTES", a.clientes.length) + a.clientes.map(function (c) {
+        return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : "urg") + '" href="captacao.html?lead=' + encodeURIComponent(c.id) + '"><span class="bw-av-tile cliente">' + IC.cliente + '</span><span class="bw-av-txt"><b>' + esc(c.nome) + "</b><small>" + esc(c.oque) + "</small></span><span class=\"bw-av-dir\">" + selo(c.n < 0 ? c.n : 0) + "</span></a>";
       }).join("") : "") +
-      '<div class="bw-av-tit">AVISOS AUTOMÁTICOS (GRÁTIS)</div>' +
-      (notifOk ? '<label class="bw-av-notif"><input type="checkbox" id="bwAvNotif"' + (ligado ? " checked" : "") + '> Avisar no aparelho (1 vez por dia, ao abrir o app)</label>' : "") +
-      '<label class="bw-av-notif"><input type="checkbox" id="bwAvMail" disabled> Resumo por e-mail todo dia às 7h (contas e eventos)</label>' +
-      '<label class="bw-av-notif"><input type="checkbox" id="bwAvEquipe" disabled> Lembrar a equipe por e-mail na véspera do evento (quem tem e-mail no cadastro)</label>' +
+      secao("auto", "AVISOS AUTOMÁTICOS (GRÁTIS)") +
+      '<div class="bw-av-auto">' +
+      (notifOk ? '<label class="bw-av-notif"><input type="checkbox" id="bwAvNotif"' + (ligado ? " checked" : "") + '><span class="bw-av-chave"></span><span>Avisar no aparelho <small>1 vez por dia, ao abrir o app</small></span></label>' : "") +
+      '<label class="bw-av-notif"><input type="checkbox" id="bwAvMail" disabled><span class="bw-av-chave"></span><span>Resumo por e-mail <small>todo dia às 7h: contas e eventos</small></span></label>' +
+      '<label class="bw-av-notif"><input type="checkbox" id="bwAvEquipe" disabled><span class="bw-av-chave"></span><span>Lembrar a equipe por e-mail <small>na véspera do evento, para quem tem e-mail</small></span></label>' +
       '<div class="bw-av-acoes"><button type="button" class="bw-av-bt" id="bwAvTeste">MANDAR TESTE PARA MEU E-MAIL</button></div><div class="bw-av-sub" id="bwAvMsg"></div>' +
-      "</div>";
+      "</div></div></div>";
     document.body.appendChild(d);
     function fechar() { d.remove(); document.removeEventListener("keydown", tecla); }
     function tecla(ev) { if (ev.key === "Escape") fechar(); }

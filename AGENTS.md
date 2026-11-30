@@ -3461,6 +3461,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   no mês e agora explicam a diferença para o caixa; (5) cachê "500" somado como texto (equipe, dossiê) e valor da agenda "1.500" = 1,5. Teste novo
   teste_conferencia_pj (0 falhas × 1280/390) + numeros (+12), lancamentos, indicadores, ambientes, apps_gestao, evento_dias, concluir, layout 0 falhas
   (agenda: as 2 falhas antigas). modos.js v15, agenda.js v6, ambiente.js v2, lancamentos.js v11, indicadores.js v6, sw v311. PENTE FINO 275.
+- 30/11/2026 08:20 · Claude (dono: "os avisos no sino abrem com layout escuro e difícil de ler; deixe mais visual e bonito"): painel AVISOS refeito — claro em qualquer modo,
+  cabeçalho em degradê âmbar→coral com o sino balançando e a data, 4 números (atrasados, para hoje, eventos 7 dias, total), seções com ícone e contagem,
+  cartões brancos com faixa de cor (vermelho atrasado, âmbar hoje/amanhã), selo ATRASADA/HOJE/AMANHÃ/EM N DIAS, "tudo em dia" em verde e chaves liga/desliga
+  nos avisos automáticos. Mesmos ids (sino, lembrar equipe, e-mail). layout, crm, aviso, ambientes 0 falhas; vigia ✅. layout.js v94, brightway.css v44, sw v312.
 ## Pendências (dono)
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
 - [ ] (30/11) Conferência ONLINE na conta do dono (com o PC ligado): abrir Lançamentos PJ, Minha empresa, Painel PJ e Indicadores e comparar os números.
