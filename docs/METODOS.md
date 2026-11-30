@@ -959,3 +959,9 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
 - Botão: só a classe da ferramenta (lista do bloco 29/11 no brightway.css); "salvar" fica verde sozinho se o texto tiver SALVAR/GUARDAR/LANÇAR/APLICAR e o
   aviso de sucesso vier pelo BWAviso; para outro texto, `data-bw-salvar` ou `BWSalvo(botão)`. Conferir cor com espera > 0,2 s (transição de 0,18 s).
 
+
+## Padrão único por modo e auditoria de contraste (29/11/2026)
+- O modo claro vale em todas as páginas (modos.js `FORA_CLARO` lista só editores e páginas públicas). Página nova: cores só por variável
+  (`var(--m-texto,#E6ECF7)` com o valor do DARK de reserva), situação por `--up/--dn/--warn`, botão ligado = fundo `--m-dest` + letra `--m-tinta`.
+- Conferir: `python3 docs/testes/auditoria_contraste.py pag1,pag2` (modo PRETO E BRANCO) → lista textos com contraste < 3 e salva fotos em /tmp/aud.
+  Armadilha: página com vários `<style>` (o 1º é o anti-moldura) — trocar cores no bloco que tem a regra, não no primeiro.

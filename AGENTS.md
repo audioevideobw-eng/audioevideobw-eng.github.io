@@ -1342,6 +1342,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      combustível/alimentação/hospedagem/frete/imposto é custo VARIÁVEL (RE_VAR); cachê de evento excluído continua custo; evento realizado sem
      valor contratado vira aviso e serviço "SEM VALOR" (não "prejuízo").
 
+274. UM PADRÃO SÓ POR MODO (regra do dono, 29/11: "cada página do modelo escolhido segue o padrão — botões, paleta, estilo gráfico"): o modo claro
+     vale em TODAS as páginas (modos.js FORA_CLARO = só os EDITORES, área de trabalho escura como todo editor, e as páginas PÚBLICAS de visitante).
+     Página nova não escreve cor: usa --m-texto/--m-texto2/--m-texto3/--m-cartao/--m-linha/--m-dest/--m-tinta (com o valor do DARK de reserva:
+     var(--m-texto,#E6ECF7)) e --up/--dn/--warn para situação. Botão/aba LIGADA = fundo --m-dest e letra --m-tinta (no PRETO E BRANCO o destaque é
+     preto: "#1a1205" fixo sumia). Camada PADRÃO ÚNICO no fim do modos.css cobre abas, campos, notas, cartões e etiquetas das páginas antigas.
+     Conferir com docs/testes/auditoria_contraste.py (lista letra com contraste < 3) e olhar a folha de fotos. Modos novos dos PAINÉIS MODERNOS
+     (estilo "suave" nos claros, "grafite" nos escuros) vieram das referências do dono — paleta e jeito, nada copiado.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3413,6 +3421,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   imposto passam de custo fixo para variável; cachê de R$ 950 do EVENTO SICOOB (evento excluído) volta a contar; aviso de "Mina Vale 17/11" realizado
   sem valor. MINHA EMPRESA/CASA: botões principais lado a lado, mais baixos, com brilho ao passar o mouse (3 numa linha também no celular).
   brightway.css v43, lancamentos.js v10, indicadores.js v2, sw v306. PENTE FINO 273.
+- 29/11/2026 23:55 · Claude (dono, com 9 referências de painéis: "regra de layout — cada página do modelo escolhido segue o padrão; tá uma mistura;
+  crie os modelos que enviei e some com os já criados"): (1) o modo escolhido agora vale em TODAS as páginas (antes o claro só clareava 11 e as outras
+  ficavam escuras com o menu claro — a "mistura"); ficam escuros só os editores (vídeo, motion, telas, 3D, álbum, colagem, criador, reels, fotos, press kit,
+  personagens, Prompt IA) e as páginas públicas. (2) Camada PADRÃO ÚNICO: abas, botões ligados, campos, notas, cartões, etiquetas e cores de situação
+  iguais em todas; INDICADORES passou a usar as variáveis do modo. Auditoria de contraste: de ~600 textos ruins em 40 páginas para poucos (rótulos coloridos).
+  (3) Grupo novo PAINÉIS MODERNOS com 9 modos: SUAVE, NUVEM, PETRÓLEO, ÍNDIGO, PETRÓLEO E MOSTARDA (claros, cartões macios) e NOITE ÍNDIGO, GRAFITE,
+  GRAFITE E LIMA, OURO ESCURO (escuros, cartões grafite). modos.js v14 (modos.css v6), sw v307. PENTE FINO 274. Manual e pacote do app: pendentes.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

@@ -55,6 +55,26 @@ window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? 
       cores: {fundo: "#FAF5F5", cartao: "#FFFFFF", linha: "#EBD9DA", texto: "#190D0E", destaque: "#D92D3A", destaque2: "#F2757E", menu: "#0D0909"}},
     {id: "laranjabranco", nome: "LARANJA E BRANCO", grupo: "SIMPLES", base: "claro", frase: "Branco, menu escuro e laranja nos destaques.",
       cores: {fundo: "#FBF7F2", cartao: "#FFFFFF", linha: "#ECDFD0", texto: "#1A120A", destaque: "#E8650E", destaque2: "#F5A04D", menu: "#120D08"}},
+    /* PAINÉIS MODERNOS (29/11, referências do dono): cartões arredondados, sombra macia, uma cor de destaque só. estilo "suave" (claros) ou "grafite" (escuros) */
+    {id: "suave", nome: "SUAVE", grupo: "PAINÉIS MODERNOS", base: "claro", estilo: "suave", frase: "Cinza claro, cartões macios, botões pretos e verde no progresso.",
+      cores: {fundo: "#ECECEE", cartao: "#FAFAFA", linha: "#E0E0E4", texto: "#1B1B1F", destaque: "#1E1F23", destaque2: "#2DB84B", menu: "#1A1B1E"}},
+    {id: "nuvem", nome: "NUVEM", grupo: "PAINÉIS MODERNOS", base: "claro", estilo: "suave", frase: "Azul-acinzentado leve, cartões brancos e azul nos destaques.",
+      cores: {fundo: "#E8ECF1", cartao: "#FFFFFF", linha: "#DCE2EA", texto: "#262A33", destaque: "#2F7CF6", destaque2: "#22C55E", menu: "#33363F"}},
+    {id: "petroleo", nome: "PETRÓLEO", grupo: "PAINÉIS MODERNOS", base: "claro", estilo: "suave", frase: "Menu verde-petróleo, fundo claro e verde nos números.",
+      cores: {fundo: "#EEF1F3", cartao: "#FFFFFF", linha: "#DCE3E6", texto: "#12343B", destaque: "#1E4E55", destaque2: "#4CC26B", menu: "#1C474D"}},
+    {id: "indigo", nome: "ÍNDIGO", grupo: "PAINÉIS MODERNOS", base: "claro", estilo: "suave", frase: "Menu azul-marinho, fundo branco e índigo nos gráficos.",
+      cores: {fundo: "#F3F4F8", cartao: "#FFFFFF", linha: "#E5E7EF", texto: "#1C2033", destaque: "#5157D6", destaque2: "#1E2236", menu: "#1C2034"}},
+    {id: "mostarda", nome: "PETRÓLEO E MOSTARDA", grupo: "PAINÉIS MODERNOS", base: "claro", estilo: "suave", frase: "Cinza azulado, azul-petróleo e mostarda nos destaques.",
+      cores: {fundo: "#D9DFE4", cartao: "#FFFFFF", linha: "#CBD3DA", texto: "#1E2A3A", destaque: "#0B4F63", destaque2: "#F2B04F", menu: "#232A45"}},
+    {id: "noiteindigo", nome: "NOITE ÍNDIGO", grupo: "PAINÉIS MODERNOS", base: "escuro", estilo: "grafite", frase: "Azul-noite, cartões grafite e lilás nos destaques.",
+      cores: {fundo: "#1A1B29", cartao: "#252737", linha: "#343649", texto: "#F1F2F8", destaque: "#7C83F5", destaque2: "#E5C05C", menu: "#14151F"}},
+    {id: "grafite", nome: "GRAFITE", grupo: "PAINÉIS MODERNOS", base: "escuro", estilo: "grafite", frase: "Grafite liso, cartões com borda fina e ícones coloridos.",
+      cores: {fundo: "#16171B", cartao: "#212227", linha: "#33343B", texto: "#ECECEF", destaque: "#3B82F6", destaque2: "#22C55E", menu: "#101114"}},
+    {id: "lima", nome: "GRAFITE E LIMA", grupo: "PAINÉIS MODERNOS", base: "escuro", estilo: "grafite", frase: "Escuro com verde-limão nos gráficos e roxo nos detalhes.",
+      cores: {fundo: "#121417", cartao: "#1B1E22", linha: "#2A2E34", texto: "#F2F4F6", destaque: "#9BE15D", destaque2: "#A78BFA", menu: "#16191C"}},
+    {id: "ouroescuro", nome: "OURO ESCURO", grupo: "PAINÉIS MODERNOS", base: "escuro", estilo: "grafite", frase: "Preto profundo, cartões grafite e dourado nos números.",
+      cores: {fundo: "#0B0B0C", cartao: "#161616", linha: "#2C2820", texto: "#F3EFE6", destaque: "#C9A45C", destaque2: "#E9D39C", menu: "#0E0E0F"},
+      fundoCss: "radial-gradient(900px 520px at 85% -10%,rgba(201,164,92,.12),transparent 60%),#0B0B0C"},
     /* VIDRO E LUZ: o mesmo layout de vidro com borda de luz, numa cor por modo — para quem quer a cara da própria marca */
     vidro("vidrociano", "VIDRO CIANO", "Preto azulado com vidro e luz ciano.", "#050B10", "#3FE0E0", "#5B9DFF"),
     vidro("pretodourado", "PRETO E DOURADO", "Preto, branco e detalhes em dourado.", "#08070A", "#D9B24C", "#F6E3A6"),
@@ -92,7 +112,14 @@ window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? 
   ];
   /* páginas já ajustadas para fundo CLARO. Nas outras (e nos editores, onde a mídia pede fundo escuro) um modo claro muda o menu e os
      destaques, e o miolo da ferramenta continua escuro. Página nova ajustada → acrescentar aqui. */
-  var CLARO_OK = {index: 1, negocio: 1, casa: 1, lancamentos: 1, config: 1, "meu-assistente": 1, ferramentas: 1, marketing: 1, crm: 1, "financeiro-painel": 1, "investimentos-painel": 1};
+  /* 29/11/2026 (regra do dono: "cada página do modelo escolhido deve seguir o padrão; botões, paleta e estilo gráfico iguais em todas"):
+     o modo claro vale em TODAS as páginas da plataforma. Ficam de fora só as telas de EDIÇÃO (a mídia é o assunto: área de trabalho escura,
+     como todo editor profissional — botões e destaques seguem o modo) e as páginas PÚBLICAS de visitante (a marca Brightway). */
+  var FORA_CLARO = {video: 1, motion: 1, telas: 1, "3d": 1, album3d: 1, colagem: 1, criador: 1, reels: 1, fotos: 1, presskit: 1, kit: 1, personagens: 1, promptia: 1,
+    login: 1, cadastro: 1, pedido: 1, politica: 1, privacidade: 1, termos: 1, baixar: 1, downloads: 1, bwapp: 1, controle: 1};
+  var CLARO_OK = {};
+  (function () { var pg = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index"; if (!FORA_CLARO[pg]) CLARO_OK[pg] = 1;
+    try { if (localStorage.getItem("ui_claro_teste")) CLARO_OK[pg] = 1; } catch (e) { } })();   /* ui_claro_teste: só para a auditoria de contraste */
   var R = document.documentElement, PAG = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index";
 
   function ler(k, p) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? p : v; } catch (e) { return p; } }
@@ -115,7 +142,7 @@ window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? 
   }
   function paleta(m) {
     var c = m.cores, claro = m.base === "claro", tx = c.texto, mt = luz(c.menu) > 0.6;
-    return {fundo: c.fundo, cartao: c.cartao, cartao2: mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.06), linha: c.linha, texto: tx, texto2: mix(tx, c.fundo, 0.25), texto3: mix(tx, c.fundo, 0.48),
+    return {fundo: c.fundo, cartao: c.cartao, cartao2: mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.06), linha: c.linha, texto: tx, texto2: mix(tx, c.fundo, claro ? 0.2 : 0.25), texto3: mix(tx, c.fundo, claro ? 0.4 : 0.48),
       dest: c.destaque, dest2: c.destaque2 || c.destaque, destRgb: rgb(c.destaque).join(","), dest2Rgb: rgb(c.destaque2 || c.destaque).join(","), tinta: luz(c.destaque) > 0.6 ? "#0B0D14" : "#FFFFFF",
       menu: c.menu, menuTxt: mt ? mix(c.menu, "#000000", 0.7) : mix(c.menu, "#ffffff", 0.74), menuForte: mt ? "#0B0D14" : "#FFFFFF", menuLinha: mix(c.menu, mt ? "#000000" : "#ffffff", 0.12),
       fundoCss: m.fundoCss || c.fundo, claro: claro};
@@ -148,10 +175,10 @@ window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? 
     def({"--m-menu": p.menu, "--m-menu-txt": p.menuTxt, "--m-menu-forte": p.menuForte, "--m-menu-linha": p.menuLinha, "--m-dest": p.dest, "--m-dest2": p.dest2, "--m-dest-rgb": p.destRgb, "--m-dest2-rgb": p.dest2Rgb, "--m-tinta": p.tinta});
     if (miolo) def({"--m-fundo": p.fundo, "--m-fundo-css": p.fundoCss, "--m-cartao": p.cartao, "--m-cartao2": p.cartao2, "--m-linha": p.linha, "--m-texto": p.texto, "--m-texto2": p.texto2, "--m-texto3": p.texto3,
       /* nomes que as páginas já usam */
-      "--navy": p.fundo, "--navy2": p.cartao, "--navy3": p.cartao2, "--line": p.linha, "--gold": p.dest, "--gold2": p.claro ? mix(p.dest, "#000000", 0.18) : mix(p.dest, "#ffffff", 0.6), "--txt": p.texto, "--mut": p.texto3,
+      "--navy": p.fundo, "--navy2": p.cartao, "--navy3": p.cartao2, "--line": p.linha, "--gold": p.dest, "--gold2": p.claro ? mix(p.dest, "#000000", 0.18) : mix(p.dest, "#ffffff", 0.6), "--txt": p.texto, "--txt2": p.texto2, "--txt3": p.texto3, "--mut": p.texto3, "--muted": p.texto3, "--sub": p.texto2,
       "--ciano": p.dest2, "--bw-noite": p.claro ? p.tinta : p.fundo, "--bw-grafite": p.cartao, "--bw-marfim": p.texto, "--bw-texto-2": p.texto2, "--bw-texto-3": p.texto3, "--bw-ambar": p.dest,
       "--bw-ambar-escuro": mix(p.dest, "#000000", 0.3), "--bw-brilho": p.claro ? p.texto : mix(p.dest, "#ffffff", 0.8), "--bw-ciano": p.dest2,
-      "--bw-card-bg": p.claro ? p.cartao : "rgba(255,255,255,.04)", "--bw-card-borda": p.linha, "--card-bg": p.claro ? p.cartao : "rgba(255,255,255,.04)", "--card-borda": p.linha});
+      "--up": p.claro ? "#15803D" : "#22C55E", "--dn": p.claro ? "#DC2626" : "#F87171", "--warn": p.claro ? "#B45309" : "#FFB547", "--bw-card-bg": p.claro ? p.cartao : "rgba(255,255,255,.04)", "--bw-card-borda": p.linha, "--card-bg": p.claro ? p.cartao : "rgba(255,255,255,.04)", "--card-borda": p.linha});
     else def({"--gold": p.claro ? mix(p.dest, "#ffffff", 0.35) : p.dest, "--bw-ambar": p.claro ? mix(p.dest, "#ffffff", 0.35) : p.dest});
     var fx = ler("ui_modo_fx", 1) && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) ? (m.fx || []) : [];
     R.setAttribute("data-fx", fx.join(" "));
@@ -212,7 +239,7 @@ window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? 
   }
 
   /* folha de estilo dos modos (as regras só valem quando há data-modo) */
-  try { var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "assets/modos.css?v=5"; (document.head || R).appendChild(lk); } catch (e) { }
+  try { var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "assets/modos.css?v=6"; (document.head || R).appendChild(lk); } catch (e) { }
   /* cor de uma variável da página (gráficos desenhados em canvas não leem CSS sozinhos) */
   window.__cv = function (v, p) { try { return getComputedStyle(R).getPropertyValue(v).trim() || p; } catch (e) { return p; } };
   window.BWModos = {lista: lista, achar: achar, aplicar: aplicar, paleta: paleta, montar: montar, atual: function () { return achar(ler("ui_modo", PADRAO)).id; },

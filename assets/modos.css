@@ -233,3 +233,65 @@ html[data-cena="arcade"][data-fonte] .bw-home-frase{font-size:clamp(13px,2vw,20p
 html[data-cena="arcade"][data-fonte] .hub-tela b,html[data-cena="arcade"][data-fonte] .hub-txt b,html[data-cena="arcade"][data-fonte] .hub-entrar,html[data-cena="arcade"][data-fonte] .amb-principal b,html[data-cena="arcade"][data-fonte] .cfg-cx>h2,html[data-cena="arcade"][data-fonte] .hero h1{font-size:clamp(8px,1.25vw,13px);letter-spacing:0}
 html[data-cena="neon80"] .hub-tela:not(.na-frente),html[data-cena="arcade"] .hub-tela:not(.na-frente){background:linear-gradient(160deg,rgba(var(--t-rgb),.42),rgba(13,8,28,.86) 62%)}
 html[data-cena="neon80"] .hub-tela.na-frente,html[data-cena="arcade"] .hub-tela.na-frente{background:linear-gradient(160deg,rgba(var(--t-rgb),.5),rgba(13,8,28,.9) 62%)}
+
+/* =====================================================================================================================
+   PADRÃO ÚNICO (29/11/2026, regra do dono: "cada página do modelo escolhido segue o padrão: botões, paleta e estilo gráfico
+   iguais em todas"). Peças que as páginas antigas desenhavam com cor escrita: abas, campos, notas, cartões e etiquetas.
+   Vale em TODAS as páginas com miolo no modo (data-conteudo). Peça nova = usar estas classes ou as variáveis --m-*.
+   ===================================================================================================================== */
+/* abas e chips ligados: fundo na cor do modo, letra na "tinta" do modo (no PRETO E BRANCO o destaque é preto → letra branca) */
+html[data-modo][data-conteudo] :is(.tf-abas button,.bw-cambio-abas a,.pi-abas button,.cr-abas button,.tut-filtros button,.ct-abas button,.pk-abas button,.chips button,.filtros button).ativo,
+html[data-modo][data-conteudo] :is(.tf-abas button,.bw-cambio-abas a,.pi-abas button,.cr-abas button,.tut-filtros button,.ct-abas button,.chips button,.filtros button).on,
+html[data-modo][data-conteudo] .ct-abas button.on,html[data-modo][data-conteudo] .tu-chips button.on{background:var(--m-dest);border-color:var(--m-dest);color:var(--m-tinta)}
+html[data-modo][data-conteudo] :is(.tf-abas button,.bw-cambio-abas a):hover:not(.ativo){color:var(--m-dest);border-color:var(--m-dest)}
+/* claros: o que era "vidro escuro" vira cartão claro */
+html[data-conteudo="claro"] :is(.tf-abas button,.bw-cambio-abas a):not(.ativo){background:var(--m-cartao);border-color:var(--m-linha);color:var(--m-texto2)}
+html[data-conteudo="claro"] .tf-campo>span,html[data-conteudo="claro"] .tf-sub,html[data-conteudo="claro"] .tf-nota{color:var(--m-texto2)}
+html[data-conteudo="claro"] .tf-nota b,html[data-conteudo="claro"] .tf-sub b{color:var(--m-texto)}
+html[data-conteudo="claro"] .tf-soltar{background:rgba(var(--m-dest-rgb),.04);border-color:rgba(var(--m-dest-rgb),.35);color:var(--m-texto2)}
+html[data-conteudo="claro"] .wrap :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background-color:var(--m-cartao2);color:var(--m-texto);border-color:var(--m-linha)}
+html[data-conteudo="claro"] .wrap :is(input,textarea)::placeholder{color:var(--m-texto3)}
+html[data-conteudo="claro"] .wrap select option{background:#fff;color:#111}
+html[data-conteudo="claro"] .wrap :is(.card,.tf-card,.tf-cx,.cx,.box,.painel){background-color:var(--m-cartao);border-color:var(--m-linha);color:var(--m-texto)}
+html[data-conteudo="claro"] .wrap :is(.verdict,.vtag,.nota){color:var(--m-texto)}
+html[data-conteudo="claro"] .wrap :is(.tag,.selo,.chip){border-color:var(--m-linha)}
+html[data-conteudo="claro"] .wrap :is(h1,h2,h3,h4){color:var(--m-texto)}
+html[data-conteudo="claro"] .wrap :is(.mut,.muted,.sub,small.nota){color:var(--m-texto3)}
+html[data-conteudo="claro"] .wrap .btn:not(.pri):not(.ok):not(.perigo):not(.danger){background:var(--m-cartao2);color:var(--m-texto);border-color:var(--m-linha)}
+html[data-conteudo="claro"] .wrap :is(.btn.pri,.btn.gold,.tf-gerar,button.pri){background:var(--m-dest);border-color:var(--m-dest);color:var(--m-tinta)}
+html[data-conteudo="claro"] .wrap table th{color:var(--m-texto3)}html[data-conteudo="claro"] .wrap table :is(td,th){border-color:var(--m-linha)}
+
+/* ---------- estilo SUAVE (claros dos PAINÉIS MODERNOS): sem bordas duras, cantos grandes, sombra macia ---------- */
+html[data-estilo="suave"][data-conteudo="claro"] :is(.amb-sec,.ag,.lc-cx,.lc-kpi,.amb-kpi,.cfg-cx,.ferr-bloco,.in-cx,.in-kpi,.wrap .card,main .card,main .hero,.ai-card){border-color:transparent!important;border-radius:22px;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 10px 30px -18px rgba(20,24,32,.35)}
+html[data-estilo="suave"][data-conteudo="claro"] :is(.amb-kpi,.lc-kpi,.in-kpi){background:var(--m-cartao)!important}
+html[data-estilo="suave"][data-conteudo="claro"] .amb-kpi small,html[data-estilo="suave"][data-conteudo="claro"] .lc-kpi small{color:var(--m-texto3)}
+html[data-estilo="suave"][data-conteudo="claro"] .amb-principal{background:linear-gradient(180deg,color-mix(in srgb,var(--m-dest) 82%,#fff),var(--m-dest));color:var(--m-tinta);box-shadow:0 12px 26px -16px rgba(var(--m-dest-rgb),.9)}
+html[data-estilo="suave"][data-conteudo="claro"] .amb-principal .ico{background:rgba(255,255,255,.14)}
+
+/* ---------- estilo GRAFITE (escuros dos PAINÉIS MODERNOS): cartões lisos, borda fina, sem vidro ---------- */
+html[data-estilo="grafite"][data-conteudo="escuro"] :is(.amb-sec,.ag,.lc-cx,.lc-kpi,.amb-kpi,.cfg-cx,.in-cx,.in-kpi,main .card,main .hero,.ai-card){background:var(--m-cartao)!important;border:1px solid var(--m-linha)!important;border-radius:20px;box-shadow:0 18px 40px -28px rgba(0,0,0,.8)}
+html[data-estilo="grafite"][data-conteudo="escuro"] .amb-principal{background:linear-gradient(180deg,color-mix(in srgb,var(--m-dest) 85%,#fff),var(--m-dest));color:var(--m-tinta)}
+html[data-estilo="grafite"][data-conteudo="escuro"] .bw-titulo-pagina{background:none;color:var(--m-texto)}
+/* cores de situação (ganhou/perdeu/atenção) mais escuras no fundo claro — verde-claro e âmbar sumiam no branco */
+html[data-conteudo="claro"] .wrap :is(.up,.pos,b.up,span.up,td.up){color:#15803D}
+html[data-conteudo="claro"] .wrap :is(.dn,.neg,b.dn,span.dn,td.dn){color:#DC2626}
+html[data-conteudo="claro"] .wrap :is(.mid,.warn){color:#B45309}
+html[data-conteudo="claro"] .in-dica.up b{color:#15803D}html[data-conteudo="claro"] .in-dica.dn b{color:#DC2626}html[data-conteudo="claro"] .in-dica.mid b{color:#B45309}
+html[data-conteudo="claro"] .in-dica.azul b{color:#0369A1}html[data-conteudo="claro"] .in-dica.cinza b{color:#475569}
+html[data-conteudo="claro"] .in-faixa{color:#92400E;background:rgba(255,181,71,.14)}
+html[data-conteudo="claro"] .in-kpi{background:var(--m-cartao)}
+html[data-conteudo="claro"] .in-medidor>u{background:var(--m-texto)}
+html[data-conteudo="claro"] .sg-tag.nuvem{color:#1D4ED8}html[data-conteudo="claro"] .sg-tag.apar{color:#047857}html[data-conteudo="claro"] .sg-tag.priv{color:#B45309}html[data-conteudo="claro"] .sg-ok{color:#15803D}
+html[data-conteudo="claro"] .wrap .bw-chip--ok{color:#15803D}
+/* botão/aba LIGADA (fundo na cor de destaque): letra na tinta do modo em toda página — as páginas antigas escreviam #1a1205 (preto sobre o preto do PRETO E BRANCO) */
+html[data-modo][data-conteudo] :is(button,a).ativo:not(.bw-item):not(.amb-aba):not(.lt-dest button):not(.bw-btn),html[data-modo][data-conteudo] button.on:not(.amb-aba):not(.lc-chip):not(.ag-btn):not([class*="-bt"]):not(.bw-btn){color:var(--m-tinta)}
+html[data-modo][data-conteudo] .crm-etapas button.ativo{color:#0b0d12}
+html[data-conteudo="claro"] .in-cx h3{color:var(--m-texto2)}
+html[data-conteudo="claro"] .lt-dest button{background:var(--m-cartao);border-color:var(--m-linha);color:var(--m-texto)}
+html[data-conteudo="claro"] .lt-dest button small{color:var(--m-texto3)}
+html[data-conteudo="claro"] .lt-dest button.on{color:var(--m-texto);border-color:var(--m-dest);background:rgba(var(--m-dest-rgb),.08)}html[data-conteudo="claro"] .lt-dest button.on b{color:var(--m-dest)}
+html[data-conteudo="claro"] .lt-b:not(.pri):not(.ok){background:var(--m-cartao2);border-color:var(--m-linha);color:var(--m-texto)}
+html[data-conteudo="claro"] .lt-st{color:var(--m-texto2)}
+html[data-conteudo="claro"] .meta{color:color-mix(in srgb,var(--c,var(--m-texto3)) 70%,#000)}
+html[data-conteudo="claro"] .in-kpi small,html[data-conteudo="claro"] .in-nota b{color:color-mix(in srgb,var(--c,var(--m-dest)) 68%,#000)}
