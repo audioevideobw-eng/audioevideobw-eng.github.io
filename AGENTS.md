@@ -3513,6 +3513,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   de cada lado corta só aquela borda; folga em volta para as alças não ficarem cortadas. teste_pdf_fotos (+12 × 1280/390, dois dedos pelo CDP, PDF
   com 3 páginas A4 em pé) 0 falhas; vigia ✅. Manual 87 p. pdf-fotos.js v2, sw v319. PENTE FINO 278.
 ## Pendências (dono)
+- [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [x] (30/11 10:35) BW-Setup.exe 1.9.74 gerado pelo Claude no PC do dono e publicado (41,2 MB, versão conferida dentro do .exe).
 - [ ] (30/11) PDF: dono testar FOTOS E DOCUMENTOS → PDF no celular com uma foto de verdade de um recibo (folha achada sozinha?) e dizer se faltou algo.
