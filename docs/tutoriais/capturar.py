@@ -50,7 +50,11 @@ LEGENDA = ("🚀 A convenção de vendas da Produtora Exemplo bombou em BH!  \nM
 TEMA_LEGENDA = "Transmissão ao vivo da convenção de vendas da Produtora Exemplo em BH: 800 pessoas, 3 câmeras e telão de LED"
 LIBS = os.environ.get("BW_LIBS_PDF", "/tmp/libs")   # pdf-lib 1.17.1 e pdfjs-dist 4.10.38 (npm), servidos no lugar do CDN só na captura
 RECIBOS = [os.path.join(EXEMPLOS, f"recibo-{i}.jpg") for i in (1, 2, 3)]
-ORCAMENTO = os.path.join(EXEMPLOS, "orcamento.pdf"); CONTRATO = os.path.join(EXEMPLOS, "contrato.pdf")
+ORCAMENTO = os.path.join(EXEMPLOS, "orcamento.pdf"); CONTRATO = os.path.join(EXEMPLOS, "contrato.pdf"); LOGO = os.path.join(EXEMPLOS, "logo-exemplo.png")
+PF_BASE = [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500)]
+PF_ED = PF_BASE + [("rolar", ".pf-folha"), ("toque", ".pf-folha"), ("espera", 700)]
+SP_BASE = [("abrir", "pdf.html#separar"), ("arquivo", "#sArq", [CONTRATO]), ("espera", 1500)]
+MK_BASE = [("abrir", "pdf.html#marca"), ("arquivo", "#mArq", [ORCAMENTO]), ("espera", 1500), ("js", "localStorage.removeItem('ui_pdf_marca')")]
 
 # MODO DIRETOR: respostas REAIS da IA da plataforma (26/11, conta do dono, bw-ia nível inteligente + bw-ia-imagem) para a ideia do exemplo,
 # na ordem em que vieram: roteiro → textos das imagens → 4 imagens → pedido de mudança → textos de novo → imagem nova da cena 2.
@@ -513,15 +517,35 @@ ROTEIROS = {
   "fotos-pdf": {
     0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-ferr2"]'), ("toque", 'h3[data-seta="emp-ferr2"]'), ("rolar", 'a.bw-tool-card[href="pdf.html"]'), ("toque", 'a.bw-tool-card[href="pdf.html"]')],
     1: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="fotos"]'), ("toque", "#pfSolta"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("js", "document.getElementById('fLista').scrollIntoView({block:'center'})")],
-    2: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", ".pf-folha"), ("toque", ".pf-folha"), ("espera", 700),
-        ("rolar", "#pfCtC"), ("toque", "#pfCtC"), ("js", "var r=document.getElementById('pfCtC');r.value=4;r.oninput()"), ("espera", 700),
-        ("rolar", '#pfModos [data-modo="doc"]'), ("toque", '#pfModos [data-modo="doc"]'), ("espera", 700), ("rolar", "#pfPronto"), ("toque", "#pfPronto")],
-    3: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", "#pfNova"), ("toque", "#pfNova"), ("espera", 700), ("js", "document.getElementById('pfNova').scrollIntoView({block:'center'})")],
-    4: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", "#fGo"), ("baixa", "#fGo")],
+    2: PF_BASE + [("rolar", "#fTam"), ("toque", "#fTam"), ("escolhe", "#fTam", "a4"), ("espera", 600), ("js", "scrollBy(0, document.getElementById('fTam').getBoundingClientRect().top - 90)")],
+    3: PF_ED + [("rolar", "#pfZoom"), ("toque", "#pfZoom"), ("js", "var r=document.getElementById('pfZoom');r.value=130;r.dispatchEvent(new Event('input'))"), ("espera", 700),
+                ("rolar", "#pfCentro"), ("toque", "#pfCentro"), ("espera", 600), ("rolar", "#pfEncx"), ("toque", "#pfEncx"), ("espera", 700)],
+    4: PF_ED + [("rolar", "#pfCtC"), ("toque", "#pfCtC"), ("js", "var r=document.getElementById('pfCtC');r.value=4;r.oninput()"), ("espera", 700),
+                ("toque", "#pfCtE"), ("js", "var r=document.getElementById('pfCtE');r.value=3;r.oninput()"), ("espera", 700)],
+    5: PF_ED + [("rolar", '#pfModos [data-modo="doc"]'), ("toque", '#pfModos [data-modo="doc"]'), ("espera", 700), ("rolar", "#pfTodas"), ("toque", "#pfTodas"), ("espera", 700),
+                ("rolar", "#pfPronto"), ("toque", "#pfPronto")],
+    6: PF_BASE + [("rolar", "#pfNova"), ("toque", "#pfNova"), ("espera", 700), ("js", "document.getElementById('pfNova').scrollIntoView({block:'center'})")],
+    7: PF_BASE + [("rolar", "#fGo"), ("baixa", "#fGo")],
   },
   "juntar-pdf": {
-    0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="juntar"]'), ("toque", '.tf-soltar[data-alvo="jArq"]'), ("arquivo", "#jArq", [ORCAMENTO, CONTRATO]), ("js", "document.getElementById('jLista').scrollIntoView({block:'center'})")],
-    1: [("abrir", "pdf.html#juntar"), ("arquivo", "#jArq", [ORCAMENTO, CONTRATO]), ("rolar", "#jGo"), ("baixa", "#jGo")],
+    0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="juntar"]'), ("toque", '.tf-soltar[data-alvo="jArq"]'), ("arquivo", "#jArq", [ORCAMENTO, CONTRATO]), ("espera", 1500), ("js", "document.getElementById('jLista').scrollIntoView({block:'start'})")],
+    1: [("abrir", "pdf.html#juntar"), ("arquivo", "#jArq", [ORCAMENTO, CONTRATO]), ("espera", 1500), ("rolar", "#jGo"), ("baixa", "#jGo")],
+  },
+  "separar-pdf": {
+    0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="separar"]'), ("toque", '.tf-soltar[data-alvo="sArq"]'), ("arquivo", "#sArq", [CONTRATO]), ("espera", 1500), ("js", "document.getElementById('sVer').scrollIntoView({block:'center'})")],
+    1: SP_BASE + [("rolar", "#sVer .pv-pg >> nth=1"), ("toque", "#sVer .pv-pg >> nth=1"), ("espera", 600), ("rolar", "#sPag"), ("js", "document.getElementById('sVer').scrollIntoView({block:'center'})")],
+    2: SP_BASE + [("clique", "#sVer .pv-pg >> nth=1"), ("espera", 500), ("rolar", "#sGo"), ("baixa", "#sGo")],
+  },
+  "marca-pdf": {
+    0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="marca"]'), ("toque", '.tf-soltar[data-alvo="mArq"]'), ("arquivo", "#mArq", [ORCAMENTO]), ("espera", 1500), ("js", "document.getElementById('mVer').scrollIntoView({block:'center'})")],
+    1: MK_BASE + [("rolar", '#mProntos [data-mp="CÓPIA"]'), ("toque", '#mProntos [data-mp="CÓPIA"]'), ("espera", 500), ("rolar", "#mPos"), ("toque", "#mPos"), ("escolhe", "#mPos", "mosaico"), ("espera", 600),
+                  ("js", "document.getElementById('mVer').scrollIntoView({block:'center'})")],
+    2: MK_BASE + [("rolar", '#mTipo [data-mt="imagem"]'), ("toque", '#mTipo [data-mt="imagem"]'), ("espera", 400), ("arquivo", "#mImgArq", [LOGO]), ("espera", 1200), ("rolar", "#mPos"),
+                  ("toque", "#mPos"), ("js", "var e=document.getElementById('mPos');e.value='br';e.dispatchEvent(new Event('change'))"), ("js", "var r=document.getElementById('mOp');r.value=70;r.dispatchEvent(new Event('input'));r=document.getElementById('mTam');r.value=60;r.dispatchEvent(new Event('input'))"),
+                  ("espera", 600), ("js", "document.getElementById('mVer').scrollIntoView({block:'center'})")],
+    3: MK_BASE + [("clique", '#mTipo [data-mt="imagem"]'), ("arquivo", "#mImgArq", [LOGO]), ("espera", 1200), ("js", "var e=document.getElementById('mPos');e.value='br';e.dispatchEvent(new Event('change'))"),
+                  ("js", "var r=document.getElementById('mOp');r.value=70;r.dispatchEvent(new Event('input'));r=document.getElementById('mTam');r.value=60;r.dispatchEvent(new Event('input'))"),
+                  ("espera", 500), ("rolar", "#mGo"), ("baixa", "#mGo")],
   },
   "assinar-pdf": {
     0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="assinar"]'), ("toque", '.tf-soltar[data-alvo="aArq"]'), ("arquivo", "#aArq", [CONTRATO]), ("espera", 1500), ("js", "document.getElementById('aVer').scrollIntoView({block:'center'})")],

@@ -67,3 +67,15 @@ c.setStrokeColor(HexColor("#333333")); c.line(w/2 - 150, h/2 - 52, w/2 + 150, h/
 c.setFont("Helvetica", 10); c.setFillColor(HexColor("#555555")); c.drawCentredString(w/2, h/2 - 68, "Construtora Horizonte — contratante")
 c.line(w/2 - 150, h/2 - 190, w/2 + 150, h/2 - 190); c.drawCentredString(w/2, h/2 - 206, "Produtora Exemplo — contratada")
 c.showPage(); c.save()
+
+# logo de exemplo da Produtora Exemplo (marca d'água do PDF) — PNG transparente, cores da marca (regra 237)
+def logo_exemplo():
+    W, H = 900, 300
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([20, 20, 280, 280], fill=(232, 181, 74, 255))
+    d.ellipse([60, 60, 240, 240], fill=(11, 18, 34, 255))
+    d.text((150, 150), "PE", font=fnt(FB, 96), fill=(232, 181, 74, 255), anchor="mm")
+    d.text((320, 110), "PRODUTORA", font=fnt(FB, 78), fill=(11, 18, 34, 255), anchor="lm")
+    d.text((322, 200), "EXEMPLO", font=fnt(FB, 78), fill=(232, 181, 74, 255), anchor="lm")
+    im.save(os.path.join(OUT, "logo-exemplo.png"))
+logo_exemplo()

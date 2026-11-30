@@ -228,22 +228,42 @@
         { t: "Baixe a colagem", d: "Toque em BAIXAR e escolha PNG ou JPG para postar, ou PDF para imprimir. A colagem fica guardada em MINHAS COLAGENS para abrir de novo depois." }
       ] },
 
-    { id: "fotos-pdf", cat: "ferramentas", ic: "📄", titulo: "Transformar fotos em PDF", ensina: "transformar fotos de recibos e documentos em um PDF", min: 3, nivel: "Fácil",
-      resumo: "Cada foto vira uma página que você já vê na hora. A folha torta fica reta sozinha e o texto fica mais nítido. Nada sai do seu aparelho.",
+    { id: "fotos-pdf", cat: "ferramentas", ic: "📄", titulo: "Transformar fotos em PDF", ensina: "transformar fotos de recibos e documentos em um PDF", min: 4, nivel: "Fácil",
+      resumo: "Cada foto vira uma página de verdade, no tamanho de folha que você escolher. Você mexe na foto dentro da folha, corta as bordas e deixa o texto nítido. Nada sai do seu aparelho.",
       link: ["pdf.html#fotos", "ABRIR AS FERRAMENTAS DE PDF"],
       passos: [
         { t: "Abra as ferramentas de PDF", d: "Em MINHA EMPRESA, role até FERRAMENTAS DA EMPRESA, toque no título para abrir e toque em PDF." },
         { t: "Ponha as fotos", d: "Toque na aba FOTOS E DOCUMENTOS PARA PDF e depois em ADICIONAR FOTOS OU PDF. No exemplo, três fotos de recibo: o almoço da equipe, o combustível e o aluguel de refletores. Cada foto já aparece como uma página, e a folha fotografada torta fica reta sozinha." },
-        { t: "Confira e ajuste a página", d: "Toque na página para abrir o ajuste. Em CORTAR AS BORDAS, puxe a barra do lado que sobrou, e a borda vai sendo cortada. Em MELHORAR O TEXTO, toque em DOCUMENTO para deixar o fundo branco e as letras nítidas. Toque em PRONTO." },
+        { t: "Escolha a folha", d: "Em Tamanho da página, escolha A4 em pé, A4 deitada, Carta ou do tamanho da foto. A folha fica sempre do tamanho escolhido: é a foto que se ajusta dentro dela." },
+        { t: "Mexa na foto dentro da folha", d: "Toque na página para abrir o ajuste. Arraste a foto na prévia para mudar o lugar e use a barra ZOOM, a rodinha do mouse ou dois dedos para aumentar. CABER NA FOLHA mostra a foto inteira, PREENCHER A FOLHA ocupa tudo e CENTRALIZAR põe no meio." },
+        { t: "Corte as bordas", d: "Em CORTAR AS BORDAS, puxe a barra do lado que sobrou, em cima, embaixo, na esquerda ou na direita, e a borda vai sendo cortada. SEM CORTE volta tudo." },
+        { t: "Deixe o texto nítido", d: "Em MELHORAR O TEXTO, toque em DOCUMENTO para deixar o fundo branco e as letras nítidas. Brilho, contraste e nitidez fazem o ajuste fino. USAR EM TODAS AS PÁGINAS repete o mesmo nos outros recibos. Toque em PRONTO." },
         { t: "Junte mais coisas", d: "Cada página tem MÍDIA NESTA PÁGINA, para pôr duas fotos na mesma folha. E NOVA PÁGINA cria uma página vazia, onde você toca em ADICIONAR MÍDIA." },
-        { t: "Gere o PDF", d: "Toque em GERAR PDF. Pronto: os recibos viram um PDF só, uma página para cada um, já salvo no seu aparelho." }
+        { t: "Gere o PDF", d: "Toque em GERAR PDF. Pronto: os recibos viram um PDF só, uma página A4 para cada um, já salvo no seu aparelho." }
       ] },
     { id: "juntar-pdf", cat: "ferramentas", ic: "📎", titulo: "Juntar vários PDFs em um", ensina: "juntar vários PDFs em um arquivo só", min: 2, nivel: "Fácil",
-      resumo: "Orçamento, contrato e o que mais precisar viram um arquivo só, na ordem que você escolher.",
+      resumo: "Orçamento, contrato e o que mais precisar viram um arquivo só, na ordem que você escolher, vendo as páginas antes.",
       link: ["pdf.html#juntar", "ABRIR AS FERRAMENTAS DE PDF"],
       passos: [
-        { t: "Escolha os PDFs", d: "Nas ferramentas de PDF, toque na aba JUNTAR e em ESCOLHA OS PDFS. No exemplo, o orçamento e o contrato do mesmo cliente. As setinhas mudam a ordem." },
+        { t: "Escolha os PDFs", d: "Nas ferramentas de PDF, toque na aba JUNTAR e em ESCOLHA OS PDFS. No exemplo, o orçamento e o contrato do mesmo cliente. As páginas aparecem embaixo, na ordem em que vão ficar, e as setinhas mudam a ordem." },
         { t: "Junte e baixe", d: "Toque em JUNTAR E BAIXAR. Pronto: sai um PDF só com três páginas, primeiro o orçamento e depois as duas páginas do contrato." }
+      ] },
+    { id: "separar-pdf", cat: "ferramentas", ic: "✂️", titulo: "Separar páginas de um PDF", ensina: "tirar só as páginas que você quer de um PDF", min: 2, nivel: "Fácil",
+      resumo: "Veja as páginas do PDF, toque nas que você quer e baixe um arquivo só com elas, ou sem elas.",
+      link: ["pdf.html#separar", "ABRIR AS FERRAMENTAS DE PDF"],
+      passos: [
+        { t: "Escolha o PDF", d: "Nas ferramentas de PDF, toque na aba SEPARAR e escolha o arquivo. No exemplo, o contrato da convenção, com duas páginas. As páginas aparecem embaixo para você ver." },
+        { t: "Toque nas páginas", d: "Toque na página que você quer, no exemplo a página 2, a das assinaturas. Ela fica marcada e entra sozinha no campo Páginas. Tocar de novo tira. Em O que fazer, escolha gerar só com essas páginas ou sem elas." },
+        { t: "Gere e baixe", d: "Toque em GERAR E BAIXAR. Pronto: sai um PDF só com a página das assinaturas." }
+      ] },
+    { id: "marca-pdf", cat: "ferramentas", ic: "💧", titulo: "Marca d'água no PDF", ensina: "pôr uma marca d'água pronta ou a sua logo em todas as páginas de um PDF", min: 3, nivel: "Fácil",
+      resumo: "Escolha uma marca pronta, escreva a sua ou use a sua logo. Você vê como fica em cada página antes de baixar.",
+      link: ["pdf.html#marca", "ABRIR AS FERRAMENTAS DE PDF"],
+      passos: [
+        { t: "Escolha o PDF", d: "Nas ferramentas de PDF, toque na aba MARCA D'ÁGUA e escolha o arquivo. No exemplo, o orçamento para o cliente. As páginas aparecem embaixo, já com a marca." },
+        { t: "Use uma marca pronta", d: "Em TEXTO, toque numa marca pronta, como CONFIDENCIAL, CÓPIA, RASCUNHO ou PAGO, ou escreva a sua. Escolha onde ela fica, como diagonal no centro ou repetida pela folha, o tamanho, a transparência e a cor. A prévia muda na hora." },
+        { t: "Ou ponha a sua logo", d: "Toque em LOGO OU IMAGEM e depois em CARREGAR LOGO OU IMAGEM. Uma logo em PNG com fundo transparente fica melhor. No exemplo, a logo da Produtora Exemplo, embaixo à direita, como um carimbo da empresa." },
+        { t: "Aplique e baixe", d: "Toque em APLICAR E BAIXAR. Pronto: o PDF sai com a marca em todas as páginas, igual à prévia." }
       ] },
     { id: "assinar-pdf", cat: "ferramentas", ic: "✍️", titulo: "Assinar um PDF com o dedo", ensina: "assinar um contrato em PDF com o dedo", min: 2, nivel: "Fácil",
       resumo: "Desenhe a assinatura, toque onde ela fica e baixe o PDF assinado, com a data embaixo.",

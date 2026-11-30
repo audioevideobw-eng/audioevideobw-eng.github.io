@@ -3523,8 +3523,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   conforme puxa. VISOR das páginas também em JUNTAR, SEPARAR (tocar escolhe as páginas) e MARCA D'ÁGUA. MARCA D'ÁGUA nova: TEXTO (10 prontas ou o seu, cor) ou
   IMAGEM / LOGO (carregada do aparelho, PNG transparente), onde (diagonal, centro, repetida, cantos), tamanho e transparência, com a prévia em todas as páginas
   igual ao arquivo. teste_pdf_visor (novo) e teste_pdf_fotos 0 falhas; vigia ✅. Dono (11:57): tutoriais só no fim → regra 279. pdf-fotos v3, sw v320.
+- 30/11/2026 15:00 · Claude (dono: "FERRAMENTA PDF APROVADA. FAZER O TUTORIAL MOSTRANDO AS FUNÇÕES"): TUTORIAIS → Ferramentas: TRANSFORMAR FOTOS EM PDF
+  refeito com 8 passos (folha A4 fixa, mexer a foto dentro da folha com zoom/caber/preencher/centralizar, cortar as bordas, deixar o texto nítido, montar
+  páginas, gerar), JUNTAR com as páginas à vista, e 2 tutoriais novos — SEPARAR PÁGINAS DE UM PDF e MARCA D'ÁGUA NO PDF (marca pronta repetida e a logo da
+  Produtora Exemplo embaixo à direita, PDF de verdade no fim). Telas reais, narração na voz do dono (14 MP3). Botão da marca virou "LOGO OU IMAGEM" (a voz
+  lia a barra). Captura: toque num <select> que o scroll deixa atrás da barra de abas do celular cai na aba e troca de página → "rolar" antes de tocar.
+  teste_tutoriais, pdf_visor, pdf_fotos 0 falhas; vigia ✅. Manual 87 p. sw v321.
 ## Pendências (dono)
-- [ ] (30/11) TUTORIAIS A REFAZER no fim (regra 279): Transformar fotos em PDF e Juntar PDFs (telas já refeitas hoje); marca d'água do PDF (ainda sem tutorial).
+- [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [x] (30/11 10:35) BW-Setup.exe 1.9.74 gerado pelo Claude no PC do dono e publicado (41,2 MB, versão conferida dentro do .exe).
