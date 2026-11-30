@@ -1,22 +1,22 @@
 {
- "versao": "1.9.74",
+ "versao": "1.9.75",
  "data": "30/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "a23b4da192e5d1ec12c7385cad90e188baa1c7e5c14f8b526fb232a4ffe5a733",
- "bytes": 76476143,
+ "sha256": "e63cafbc7b2ef1cfca68c9a6047dabab90a30b7c2521fb5ecfb917bf8c379db2",
+ "bytes": 76432243,
  "novidades": [
   {
-   "titulo": "Fotos e documentos em PDF",
-   "texto": "Cada foto já aparece como página, a folha torta fica reta sozinha, recorte pelos 4 cantos, texto mais nítido e várias fotos por página.",
+   "titulo": "PDF com a folha fixa",
+   "texto": "A folha escolhida (A4 ou Carta, em pé ou deitada) não muda mais sozinha: a foto se ajusta dentro dela.",
    "abrir": "pdf"
   },
   {
-   "titulo": "Cores em harmonia",
-   "texto": "Avisos e cartões seguem o modo escolhido: nada de letra escura em fundo escuro."
+   "titulo": "Foto livre na folha",
+   "texto": "Arraste a foto, dê zoom (rodinha, dois dedos ou barra) e use Caber, Preencher ou Centralizar."
   },
   {
-   "titulo": "Assinar com certificado",
-   "texto": "A janela de assinatura digital voltou a abrir com o visual certo."
+   "titulo": "Cortar uma borda",
+   "texto": "Em Recortar, a barrinha do meio de cada lado corta só aquela borda."
   }
  ]
 }
