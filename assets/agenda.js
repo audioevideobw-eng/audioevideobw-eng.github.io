@@ -97,7 +97,7 @@ function itensEntre(ini, fim, amb) {
       onde: "contas.html", sub: "Conta da casa", chave: "cc|" + c.id });
   });
   /* pagamentos do negócio: custos fixos e cachês a pagar (Fluxo de caixa) */
-  if (PJ) ler("neg_fluxo").forEach(f => {
+  if (PJ) (window.__bwFluxoPJ ? __bwFluxoPJ(ler("neg_fluxo"), ler("neg_eventos"), ler("neg_equipe_pagamentos"), HOJE()) : ler("neg_fluxo")).forEach(f => {
     const id = String(f.id || ""), d = String(f.c0 || "").slice(0, 10);
     if (!dentro(d) || f.c1 !== "Saída") return;
     if (/^fixo_/.test(id)) out.push({ tipo: "pagamento", data: d, titulo: String(f.c3 || "Custo fixo").replace(/ \(fixo\)$/, ""), valor: num(f.c2), onde: "lancamentos.html?a=pj#lcFixos", sub: "Custo fixo do negócio", chave: "fx|" + id, feito: !!FEITOS["fx|" + id] });
@@ -338,7 +338,7 @@ function ligarForm(raiz) {
   raiz.querySelectorAll("#agFForm input").forEach(i => i.onkeydown = e => { if (e.key === "Enter") s.click(); });
   s.onclick = () => {
     const t = FOLHA_TILE, tit = (raiz.querySelector("#fTit").value || "").trim();
-    const val = raiz.querySelector("#fVal") ? parseFloat(raiz.querySelector("#fVal").value) || 0 : 0;
+    const val = raiz.querySelector("#fVal") ? num(raiz.querySelector("#fVal").value) : 0;
     if ((t === "tarefa" || t === "reuniao" || t === "conta") && !tit) { raiz.querySelector("#fTit").focus(); return; }
     if ((t === "conta" || t === "entrada" || t === "saida") && !val) { raiz.querySelector("#fVal").focus(); return; }
     let msg = "";

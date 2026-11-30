@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=14"></script>
+<script src="assets/modos.js?v=15"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -1608,8 +1608,8 @@ function renderPagamentos(eq) {
   const box = $("#pgLista"); if (!box) return;
   const lista = pagamentos().filter(p => String(p.equipeId) === String(eq.id));
   if (!lista.length) { box.innerHTML = '<div class="note">Nenhum cachê lançado para esta equipe.</div>'; return; }
-  const total = lista.reduce((t, p) => t + p.valor, 0);
-  const pago = lista.filter(p => p.pago).reduce((t, p) => t + p.valor, 0);
+  const total = lista.reduce((t, p) => t + __bwNum(p.valor), 0);
+  const pago = lista.filter(p => p.pago).reduce((t, p) => t + __bwNum(p.valor), 0);
   box.innerHTML = `<div class="row"><span>Total da equipe</span><b>R$ ${fmt(total, 2)}</b></div>
     <div class="row"><span>Pago</span><b style="color:var(--up)">R$ ${fmt(pago, 2)}</b></div>
     <div class="row"><span>A pagar</span><b style="color:var(--dn)">R$ ${fmt(total - pago, 2)}</b></div>
@@ -3746,7 +3746,7 @@ async function comporGaleria(fotos) {
    O dono escolhe o que entra: só evento + equipe, equipe + gastos, financeiro, completo… ou marca item a item.
    A escolha fica lembrada no aparelho (ui_pdf_*). */
 const PDF_TH = t => ({ text: t, bold: true, color: "#fff", fillColor: "#0b1220", fontSize: 8 });
-const PDF_RS = v => "R$ " + fmt(parseFloat(v || 0) || 0, 2);
+const PDF_RS = v => "R$ " + fmt(window.__bwNum ? __bwNum(v) : (parseFloat(v || 0) || 0), 2);
 const PDF_DT = iso => (iso || "").split("-").reverse().join("/") || "—";
 /* 19/11 (dono): evento de vários dias — dataFim é o último dia (vazio = um dia só) */
 window.__evFim = (ini, fim) => (/^\d{4}-\d{2}-\d{2}$/.test(fim || "") && /^\d{4}-\d{2}-\d{2}$/.test(ini || "") && fim > ini) ? fim : "";
@@ -3892,7 +3892,7 @@ async function gerarDossiePDF(id, S) {
   }
   if (S.has("caches")) {
     C.push(PDF_SEC("Cachês da equipe"));
-    const tp = caches.filter(p => p.pago).reduce((t, p) => t + (+p.valor || 0), 0), ta = caches.filter(p => !p.pago).reduce((t, p) => t + (+p.valor || 0), 0);
+    const tp = caches.filter(p => p.pago).reduce((t, p) => t + __bwNum(p.valor), 0), ta = caches.filter(p => !p.pago).reduce((t, p) => t + __bwNum(p.valor), 0);
     C.push(caches.length ? { table: { headerRows: 1, widths: ["40%", "18%", "20%", "22%"], body: [["Colaborador", "Data", "Valor", "Situação"].map(PDF_TH),
       ...caches.map(p => [{ text: p.colab + (p.obs ? " — " + p.obs : ""), fontSize: 9 }, { text: PDF_DT(p.data), fontSize: 9 },
         { text: PDF_RS(p.valor), fontSize: 9, alignment: "right" }, { text: p.pago ? "PAGO" : "A PAGAR", fontSize: 9, bold: true, color: p.pago ? "#1e8e5a" : "#c0392b" }]),
@@ -4021,7 +4021,7 @@ function gerarRelatorioGestao(S, ano, mes) {
   }
   if (S.has("caches")) {
     const por = {};
-    pags.forEach(p => { const k = p.colab || "—"; por[k] = por[k] || { pago: 0, aPagar: 0, n: 0 }; por[k][p.pago ? "pago" : "aPagar"] += +p.valor || 0; por[k].n++; });
+    pags.forEach(p => { const k = p.colab || "—"; por[k] = por[k] || { pago: 0, aPagar: 0, n: 0 }; por[k][p.pago ? "pago" : "aPagar"] += __bwNum(p.valor); por[k].n++; });
     const linhas = Object.entries(por).sort((a, b) => (b[1].pago + b[1].aPagar) - (a[1].pago + a[1].aPagar));
     C.push(PDF_SEC("Cachês por colaborador"));
     C.push(linhas.length ? { table: { headerRows: 1, widths: ["40%", "12%", "24%", "24%"], body: [["Colaborador", "Cachês", "Pago", "A pagar"].map(PDF_TH),

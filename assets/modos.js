@@ -2,6 +2,29 @@
    As páginas antigas faziam parseFloat(x.replace(",", ".")) e liam "1.500,00" como 1,5 (o mesmo valor dava um número em cada tela). */
 window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? x : 0; var s = String(x == null ? "" : x).replace(/[^\d,.-]/g, ""); if (!s) return 0;
   if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); var n = parseFloat(s); return isFinite(n) ? n : 0; };
+/* 30/11 (conferência geral): o FLUXO DA EMPRESA completo, igual em toda tela que soma (Minha empresa, Painel PJ): as linhas automáticas
+   receita_/gasto_/cache_ saem dos EVENTOS e dos CACHÊS na hora (mesma regra de ids do espelharEventos de lancamentos.js), com o valor da
+   ORIGEM, e cópia que ficou sem origem é ignorada. Antes, Minha empresa e o Painel só viam o recebido/gastos depois de alguém abrir os
+   LANÇAMENTOS (que gravam as cópias). Só lê: não grava nada. */
+window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
+  var N = window.__bwNum, tem = {}, vivos = {}, extra = [], pg = {};
+  fluxo = fluxo || []; evs = evs || []; pags = pags || [];
+  fluxo.forEach(function (o) { if (o) tem[String(o.id)] = 1; });
+  pags.forEach(function (p) { if (p && p.id != null) pg["cache_" + p.id] = p; });
+  evs.forEach(function (e) { if (!e) return;
+    (e.gastos || []).forEach(function (g) { var gid = g.id || ("gasto_" + e.id + "_" + (g.desc || "") + "_" + (g.data || "")), fid = "gasto_" + gid; vivos[fid] = 1;
+      if (fid.indexOf("gasto_pag_") === 0 || tem[fid]) return;
+      extra.push({id: fid, c0: g.data || e.data, c1: "Saída", c2: String(g.valor || 0), c3: "Custos variáveis — " + (g.desc || "") + " (" + (e.nome || "") + ")", fonte: "pago"}); });
+    var rec = N(e.recebido), fr = "receita_" + e.id; if (rec > 0) { vivos[fr] = 1; if (!tem[fr]) extra.push({id: fr, c0: e.data, c1: "Entrada", c2: String(rec), c3: "Receita de evento — " + (e.nome || ""), fonte: "recebido"}); } });
+  Object.keys(pg).forEach(function (fid) { var p = pg[fid]; vivos[fid] = 1; if (tem[fid]) return; var ev = evs.filter(function (e) { return e && String(e.id) === String(p.eventoId); })[0];
+    extra.push({id: fid, c0: p.data || hoje, c1: "Saída", c2: String(p.valor || 0), c3: (p.pago ? "Custos variáveis — cachê de " : "A pagar — cachê de ") + (p.colab || "") + " (" + (ev ? ev.nome : (p.evento || "evento")) + ")", fonte: p.pago ? "pago" : "pendente"}); });
+  var porEv = {}; evs.forEach(function (e) { if (e) porEv["receita_" + e.id] = e; });
+  return fluxo.filter(function (o) { if (!o) return false; var id = String(o.id); if (/^(cache_|receita_)/.test(id) || (/^gasto_/.test(id) && !/^gasto_pag_/.test(id))) return !!vivos[id]; return true; })
+    .map(function (o) { var id = String(o.id), p = pg[id], e = porEv[id];
+      if (p) return Object.assign({}, o, {c2: String(p.valor || 0), fonte: p.pago ? "pago" : "pendente"});
+      if (e) return Object.assign({}, o, {c0: e.data || o.c0, c2: String(N(e.recebido))});
+      return o; }).concat(extra);
+};
 /* TESTES E SOLUÇÕES (22/11): quando esta página roda DENTRO da página teste.html (iframe da mesma origem), cada erro de JavaScript é
    avisado à página de testes — modos.js é o 1º script de toda página, então pega até erro do começo do carregamento. Fora disso, não faz nada. */
 (function () { try { if (window.parent === window || !window.parent.__bwDiag) return; var avisa = window.parent.__bwDiag;

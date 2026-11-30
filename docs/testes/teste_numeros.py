@@ -76,6 +76,27 @@ with sync_playwright() as p:
     pg.select_option("#fModo", "u"); pg.click("#fAdd"); pg.wait_for_timeout(600)
     L = pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_inv_lancamentos_v1'))"); e = [x for x in L if x["id"] == 777]
     ok(len(L) == 2 and e and abs(e[0]["valor"] - 105) < .01, f"altera NO LUGAR (mesmo id) e multiplica: 10 × 10,50 = 105 ({e[0]['valor'] if e else '-'})")
+    # 30/11 (dono): o padrão para cotas é POR UNIDADE; lançamento antigo sem "modo" pede a confirmação com um toque
+    pg.evaluate("()=>localStorage.removeItem('ui_inv_modo')"); pg.reload(); pg.wait_for_timeout(1800); pg.locator('#abas button:has-text("OUTROS")').click(); pg.wait_for_timeout(400)
+    ok(pg.input_value("#fModo") == "u", "OUTROS abre com 'Por unidade' (o valor digitado é de uma cota)")
+    pg.locator('#abas button:has-text("MOEDAS")').click(); pg.wait_for_timeout(400)
+    ok(pg.input_value("#fModo") == "t", "MOEDAS continua com 'Total' (quanto pagou em reais)")
+    pg.locator('#abas button:has-text("OUTROS")').click(); pg.wait_for_timeout(300)
+    pg.fill("#fAtivo", "Imóvel"); pg.fill("#fQtd", "4"); pg.fill("#fValor", "355,21"); pg.click("#fAdd"); pg.wait_for_timeout(600)
+    L = pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_inv_lancamentos_v1'))"); e = [x for x in L if x["ativo"] == "Imóvel"]
+    ok(e and abs(e[0]["valor"] - 1420.84) < .01 and e[0].get("modo") == "u" and abs(e[0].get("vu", 0) - 355.21) < .01, f"Imóvel 4 × 355,21 grava 1.420,84 ({e[0]['valor'] if e else '-'})")
+    t = pg.inner_text("#tPosicoes")
+    ok("1.420,84" in t and "355,21" in t, "posições: aplicado 1.420,84 e preço médio 355,21")
+    ok("4 × R$ 355,21 = R$ 1.420,84" in pg.inner_text("#tLanc").replace("\xa0", " "), "lista mostra a conta 4 × R$ 355,21 = R$ 1.420,84")
+    pg.evaluate("()=>{var l=JSON.parse(localStorage.getItem('bw_inv_lancamentos_v1'));l.push({id:888,c0:'2026-11-02',classe:'Outros',ativo:'Consórcio',op:'Aplicação',qtd:3,valor:327.39,obs:''});localStorage.setItem('bw_inv_lancamentos_v1',JSON.stringify(l));}")
+    pg.reload(); pg.wait_for_timeout(1800)
+    ok(pg.locator("#invRevisar").is_visible() and "Consórcio" in pg.inner_text("#invRevisar"), "lançamento antigo com quantidade: aparece o aviso para conferir")
+    pg.click('#invRevisar [data-inv-rev="u"]'); pg.wait_for_timeout(600)
+    L = pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_inv_lancamentos_v1'))"); e = [x for x in L if x["id"] == 888]
+    ok(e and abs(e[0]["valor"] - 982.17) < .01 and e[0]["modo"] == "u", f"POR UNIDADE multiplica 3 × 327,39 = 982,17 ({e[0]['valor'] if e else '-'})")
+    ok(not pg.locator("#invRevisar").is_visible(), "o aviso some depois de responder")
+    pg.click('[data-inv-ed="888"]'); pg.wait_for_timeout(300)
+    ok(pg.input_value("#fModo") == "u" and pg.input_value("#fValor") == "327,39", "✎ de um lançamento por unidade traz o preço da cota, não o total")
     # contas das posições
     P = pg.evaluate("""()=>{var L=[{id:1,c0:'2026-01-01',classe:'Ações e ETFs',ativo:'PETR4',op:'Aplicação',qtd:100,valor:3000},
        {id:2,c0:'2026-02-01',classe:'Ações e ETFs',ativo:'PETR4',op:'Resgate',qtd:50,valor:2000},

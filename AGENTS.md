@@ -1350,6 +1350,17 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Conferir com docs/testes/auditoria_contraste.py (lista letra com contraste < 3) e olhar a folha de fotos. Modos novos dos PAINÉIS MODERNOS
      (estilo "suave" nos claros, "grafite" nos escuros) vieram das referências do dono — paleta e jeito, nada copiado.
 
+**Aprendidos em 30/11 (CONFERÊNCIA GERAL das contas — pedido do dono antes de dormir)**
+275. TODA TELA QUE SOMA abre SOZINHA com os mesmos números: Minha empresa, Painel PJ e a agenda só viam recebido/gastos/cachês de evento DEPOIS de
+     alguém abrir os LANÇAMENTOS (que gravam as cópias receita_/gasto_/cache_ no fluxo). Agora as três montam as cópias na hora pela ORIGEM com
+     window.__bwFluxoPJ (modos.js, mesma regra de ids do espelharEventos) e ignoram cópia sem origem. Teste = abrir CADA tela com localStorage limpo
+     + os dados semeados, nunca uma depois da outra (docs/testes/teste_conferencia_pj.py: conta feita à mão de TODOS os tipos de lançamento PJ).
+     Sobras de parseFloat em valor gravado (o recebido "6.000" virava R$ 6,00 na lista; cachê "500" somado como texto no PDF/equipe; valor digitado na
+     agenda) → __bwNum/num (regra 269). INDICADORES: custo fixo do período = linhas fixo_ que de fato venceram no período (antes "fixo × meses" contava
+     6 aluguéis para um fixo criado no mês); o cartão do lucro diz o resultado NO CAIXA e de onde vem a diferença (a receber, cachês a pagar).
+     INVESTIMENTOS (dono: "4 cotas e aparece um valor menor"): com quantidade, o padrão é POR UNIDADE (Milhas e Moedas continuam Total); lançamento grava
+     modo + vu; coluna Preço médio; lançamento antigo sem modo e com quantidade > 1 → aviso com DOIS botões (por unidade / é o total) — nada muda sem o toque.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3441,7 +3452,18 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   cópia sem internet com indicadores/app-inicio/modos novos, tutorial 1.9.72 e novidades; teste-app ✓. Gerado o BW-Setup.exe 1.9.72 no PC (40,7 MB,
   versão conferida) e publicado. Manual 84 → 86 p. (Indicadores da empresa; página de abertura de cada app; modos PAINÉIS MODERNOS).
   Arquivo > 25 MB para o PC: SendUserFile → fileUuid → device_commit_files (stagedPath recusa).
+- 30/11/2026 01:30 · Claude (dono, antes de dormir: "painel sem lógica — 4 cotas e aparece um valor menor… faça um teste em tudo, cada lançamento, cada tipo,
+  todas as fórmulas e automações, tudo batendo com indicadores e gráficos; faça online"): ONLINE não deu — o PC do dono desconectou (dormindo) e não há
+  navegador ligado, então a conferência foi feita com o código publicado e TODOS os tipos de lançamento semeados, cada tela aberta sozinha. Corrigidos:
+  (1) INVESTIMENTOS com quantidade multiplicam (Por unidade é o padrão; Preço médio; aviso de 1 toque para os lançamentos antigos — os do dono NÃO foram
+  mexidos); (2) recebido de evento escrito "6.000" aparecia R$ 6,00 nos Lançamentos; (3) Painel PJ, Minha empresa e agenda dependiam de abrir os
+  Lançamentos antes (Painel mostrava receita 1.000 em vez de 12.000) → leem a origem (__bwFluxoPJ); (4) Indicadores contavam o fixo × 6 meses mesmo criado
+  no mês e agora explicam a diferença para o caixa; (5) cachê "500" somado como texto (equipe, dossiê) e valor da agenda "1.500" = 1,5. Teste novo
+  teste_conferencia_pj (0 falhas × 1280/390) + numeros (+12), lancamentos, indicadores, ambientes, apps_gestao, evento_dias, concluir, layout 0 falhas
+  (agenda: as 2 falhas antigas). modos.js v15, agenda.js v6, ambiente.js v2, lancamentos.js v11, indicadores.js v6, sw v311. PENTE FINO 275.
 ## Pendências (dono)
+- [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
+- [ ] (30/11) Conferência ONLINE na conta do dono (com o PC ligado): abrir Lançamentos PJ, Minha empresa, Painel PJ e Indicadores e comparar os números.
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).

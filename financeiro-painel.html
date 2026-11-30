@@ -131,7 +131,7 @@ html[data-amb] .hero h1 span{color:var(--amb)}
 html[data-amb] .hero .take b{color:var(--amb-2)}
 @media (max-width:520px){.amb-aba{min-height:56px;padding:8px;gap:8px;font-size:11px;letter-spacing:.05em}.amb-aba svg{width:22px;height:22px}.amb-aba small{font-size:9.5px}}
 </style>
-<script src="assets/modos.js?v=14"></script>
+<script src="assets/modos.js?v=15"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -379,6 +379,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
 
   function montarNativo() {
     var fluxo = ler("neg_fluxo"), evs = ler("neg_eventos"), hoje = hojeISO();
+    fluxo = window.__bwFluxoPJ ? __bwFluxoPJ(fluxo, evs, ler("neg_equipe_pagamentos"), hoje) : fluxo;   /* 30/11: linhas automáticas montadas da ORIGEM (modos.js) */
     var L = fluxo.filter(function (o) { return o.c0 && String(o.c0) <= hoje && o.fonte !== "pendente" && num(o.c2); })
       .map(function (o) { return classificar(o, evs); });
     L.forEach(function (r) { r.mes = per(r.data); });

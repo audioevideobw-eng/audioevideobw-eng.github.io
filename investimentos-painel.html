@@ -92,6 +92,11 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
 .carregando{opacity:.55;transition:opacity .2s}
 .acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .acoes .btn{font-size:11px;letter-spacing:.08em;font-weight:600;padding:9px 14px}
+.rev{margin:10px 0 12px;padding:12px 14px;border:1px solid var(--warn,#FFB547);border-radius:14px;background:rgba(255,181,71,.08)}
+.rev-t{margin:0 0 8px;font-weight:600}
+.rev-l{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}
+.rev-l span{flex:1 1 260px;min-width:0}
+.rev-l .btn{font-size:11px;font-weight:700;letter-spacing:.04em}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{font:inherit;font-size:11px;letter-spacing:.06em;font-weight:600;padding:8px 12px;background:var(--navy2);color:var(--mut);border:0;cursor:pointer}
 .seg button.on{background:var(--gold);color:#1a1205}
@@ -122,7 +127,7 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
 .x{background:none;border:0;color:var(--dn);cursor:pointer;font-size:16px;padding:0 6px}
 .tag{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 </style>
-<script src="assets/modos.js?v=14"></script>
+<script src="assets/modos.js?v=15"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -187,7 +192,8 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
 
   <section class="card" style="margin-top:14px">
     <h2>Minhas posições</h2><p class="cap">Cada investimento: quanto entrou, quanto vale hoje e o resultado</p>
-    <div class="tw"><table><thead><tr><th>Investimento</th><th>Tipo</th><th class="n">Quantidade</th><th class="n">Aplicado</th><th class="n">Vale hoje</th><th class="n">Rendimentos</th><th class="n">Resultado</th></tr></thead><tbody id="tPosicoes"></tbody></table></div>
+    <div id="invRevisar" hidden></div>
+    <div class="tw"><table><thead><tr><th>Investimento</th><th>Tipo</th><th class="n">Quantidade</th><th class="n">Preço médio</th><th class="n">Aplicado</th><th class="n">Vale hoje</th><th class="n">Rendimentos</th><th class="n">Resultado</th></tr></thead><tbody id="tPosicoes"></tbody></table></div>
   </section>
 
   <section class="card" style="margin-top:14px" id="lancar">
@@ -370,12 +376,12 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
   }
   function tabelaPosicoes(P) {
     var tb = $("tPosicoes");
-    if (!P.length) { tb.innerHTML = '<tr><td colspan="7" class="muted">Nenhum investimento lançado ainda.</td></tr>'; return; }
+    if (!P.length) { tb.innerHTML = '<tr><td colspan="8" class="muted">Nenhum investimento lançado ainda.</td></tr>'; return; }
     tb.replaceChildren.apply(tb, P.sort(function (a, b) { return b.atual - a.atual; }).map(function (p) {
       var tr = document.createElement("tr");
       var cel = function (t, cls, title) { var td = document.createElement("td"); td.textContent = t; if (cls) td.className = cls; if (title) td.title = title; tr.append(td); return td; };
       cel(p.ativo); var tdc = cel(""); var tg = document.createElement("span"); tg.className = "tag"; tg.style.borderColor = COR[p.classe]; tg.style.color = COR[p.classe]; tg.textContent = p.classe; tdc.append(tg);
-      cel(p.qtd ? nf(Math.round(p.qtd * 1e6) / 1e6) : "—", "n"); cel(brl(p.aplicado), "n"); cel(brl(p.atual), "n", p.fonte); cel(p.rend ? brl(p.rend) : "—", "n");
+      cel(p.qtd ? nf(Math.round(p.qtd * 1e6) / 1e6) : "—", "n"); cel(p.qtd > 0 && p.aplicado > 0 && p.classe !== "Milhas" ? brl(p.aplicado / p.qtd) : "—", "n"); cel(brl(p.aplicado), "n"); cel(brl(p.atual), "n", p.fonte); cel(p.rend ? brl(p.rend) : "—", "n");
       var r = cel(brl(p.resultado) + (p.aplicado > 0 ? " (" + pct(p.resultado / p.aplicado * 100) + ")" : ""), "n " + (p.resultado >= 0 ? "pos" : "neg"));
       return tr;
     }));
@@ -408,6 +414,8 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
     var d = box.querySelector("datalist"); c.sug.forEach(function (s) { var o = document.createElement("option"); o.value = s; d.append(o); });
     $("fData").value = hoje();
     var modoChave = "ui_inv_modo";
+    var MODO_PAD = (c.id === "Milhas" || c.id === "Moedas") ? "t" : "u";   /* 30/11 (dono): "4 cotas" = o valor digitado é o de UMA cota */
+    if ($("fModo")) $("fModo").value = MODO_PAD;
     function modo() { return $("fModo") ? $("fModo").value : "t"; }
     function total() { var v = num($("fValor").value), q = $("fQtd") ? num($("fQtd").value) : 0; return modo() === "u" ? Math.round(v * q * 100) / 100 : v; }
     function mostrar() {   /* mostra a conta na hora: 120 cotas × R$ 10,50 = R$ 1.260,00 */
@@ -421,8 +429,9 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
     var editando = null;
     window.__invEditar = function (o) {   /* ✎ da lista: traz o lançamento para o formulário; SALVAR troca no lugar (mesmo id) */
       editando = o.id; $("fData").value = o.c0 || hoje(); $("fAtivo").value = o.ativo || ""; $("fOp").value = o.op || OPS[0];
-      if ($("fQtd")) $("fQtd").value = o.qtd ? String(o.qtd).replace(".", ",") : ""; if ($("fModo")) $("fModo").value = "t";
-      $("fValor").value = o.valor ? String(num(o.valor)).replace(".", ",") : ""; $("fObs").value = o.obs || "";
+      var porUn = o.modo === "u" && num(o.vu) > 0;
+      if ($("fQtd")) $("fQtd").value = o.qtd ? String(o.qtd).replace(".", ",") : ""; if ($("fModo")) $("fModo").value = porUn ? "u" : "t";
+      $("fValor").value = porUn ? String(num(o.vu)).replace(".", ",") : (o.valor ? String(num(o.valor)).replace(".", ",") : ""); $("fObs").value = o.obs || "";
       $("fAdd").textContent = "SALVAR ALTERAÇÃO"; mostrar(); $("fMsg").textContent = "Alterando o lançamento de " + dt(o.c0) + ". Dica: se você digitou o preço de UMA cota, troque \"O valor é\" para Por unidade."; $("fMsg").style.color = "var(--txt)";
       box.scrollIntoView({behavior: "smooth", block: "center"});
     };
@@ -432,6 +441,7 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
       if (modo() === "u" && !qtd) { $("fMsg").textContent = "Por unidade precisa da quantidade."; $("fMsg").style.color = "var(--dn)"; return; }
       if (!valor && !qtd) { $("fMsg").textContent = "Informe o valor" + (c.qtd ? " ou a quantidade." : "."); $("fMsg").style.color = "var(--dn)"; return; }
       var it = {id: editando || Date.now(), c0: $("fData").value, classe: c.id, ativo: ativo, op: op, qtd: qtd, valor: valor, obs: $("fObs").value.trim()};
+      if ($("fModo") && qtd) { it.modo = modo(); if (it.modo === "u") it.vu = num($("fValor").value); }
       var lista = ler(), i = editando ? lista.findIndex(function (y) { return String(y.id) === String(editando); }) : -1;
       if (i >= 0) lista[i] = it; else lista.push(it);
       gravar(lista); carregarLocal();
@@ -445,7 +455,7 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
     if (!L.length) { tb.innerHTML = '<tr><td colspan="7" class="muted">Nenhum lançamento em ' + ABA + ' ainda.</td></tr>'; return; }
     tb.replaceChildren.apply(tb, L.map(function (o) {
       var tr = document.createElement("tr");
-      [dt(o.c0), o.ativo, o.op, o.qtd ? nf(o.qtd) : "—", brl(num(o.valor)), o.obs || ""].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (i === 3 || i === 4) td.className = "n"; tr.append(td); });
+      [dt(o.c0), o.ativo, o.op, o.qtd ? nf(o.qtd) : "—", (o.modo === "u" && num(o.vu) > 0 && o.qtd ? nf(o.qtd) + " × " + brl(num(o.vu)) + " = " : "") + brl(num(o.valor)), o.obs || ""].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (i === 3 || i === 4) td.className = "n"; tr.append(td); });
       var td = document.createElement("td"), ed = document.createElement("button"); ed.className = "x"; ed.type = "button"; ed.title = "Alterar"; ed.textContent = "✎"; ed.setAttribute("data-inv-ed", o.id);
       ed.onclick = function () { if (window.__invEditar) window.__invEditar(o); }; td.append(ed);
       var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.title = "Apagar"; x.textContent = "×";
@@ -537,8 +547,28 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
   }
 
   /* ---------- carregar ---------- */
+  /* 30/11 (dono: "4 cotas e aparece um valor menor"): lançamentos com quantidade gravados antes de existir "O valor é" (sem o campo modo)
+     são ambíguos. O painel pergunta UMA vez, com um toque: POR COTA (multiplica) ou É O TOTAL. Nada muda sem o toque. */
+  function revisar(L) {
+    var box = $("invRevisar"); if (!box) return;
+    var amb = L.filter(function (o) { return !o.modo && num(o.qtd) > 1 && num(o.valor) > 0 && o.classe !== "Milhas" && o.classe !== "Moedas" && (o.op === "Aplicação" || o.op === "Resgate" || o.op === "Saldo atual"); });
+    box.hidden = !amb.length; if (!amb.length) { box.replaceChildren(); return; }
+    box.className = "rev";
+    var h = document.createElement("p"); h.className = "rev-t"; h.textContent = "Confira " + (amb.length === 1 ? "este lançamento" : "estes " + amb.length + " lançamentos") + " com quantidade: o valor que você digitou é de UMA unidade ou o TOTAL?";
+    box.replaceChildren(h);
+    amb.forEach(function (o) {
+      var q = num(o.qtd), v = num(o.valor), li = document.createElement("div"); li.className = "rev-l";
+      var t = document.createElement("span"); t.textContent = dt(o.c0) + " · " + o.ativo + " · " + o.op.toLowerCase() + " · " + nf(q) + " × " + brl(v) + "?";
+      var bu = document.createElement("button"); bu.type = "button"; bu.className = "btn"; bu.setAttribute("data-inv-rev", "u"); bu.textContent = "POR UNIDADE: TOTAL " + brl(Math.round(q * v * 100) / 100);
+      var bt = document.createElement("button"); bt.type = "button"; bt.className = "btn ghost"; bt.setAttribute("data-inv-rev", "t"); bt.textContent = "É O TOTAL: " + brl(v);
+      var fazer = function (m) { var lista = ler(), i = lista.findIndex(function (y) { return String(y.id) === String(o.id); }); if (i < 0) return;
+        var y = lista[i]; y.modo = m; if (m === "u") { y.vu = v; y.valor = Math.round(q * v * 100) / 100; } lista[i] = y; gravar(lista); carregarLocal(); };
+      bu.onclick = function () { fazer("u"); }; bt.onclick = function () { fazer("t"); };
+      li.append(t, bu, bt); box.append(li);
+    });
+  }
   function carregarLocal() {
-    var L = ler(); DEMO = !L.length; LISTA = DEMO ? exemplo() : L;
+    var L = ler(); DEMO = !L.length; LISTA = DEMO ? exemplo() : L; revisar(DEMO ? [] : L);
     $("demoAviso").hidden = !DEMO;
     desenhar(); listaLanc();
   }

@@ -17,7 +17,7 @@
   function numeros(amb) {
     var h = hoje(), mes = h.slice(0, 7), r = {ent: 0, sai: 0, pagar: 0, extra: 0};
     if (amb === "pj") {
-      ler("neg_fluxo").forEach(function (o) { var d = String(o.c0 || "").slice(0, 10); if (!o || d.slice(0, 7) !== mes) return; var v = num(o.c2), ent = /^entrada/i.test(o.c1 || "");
+      (window.__bwFluxoPJ ? __bwFluxoPJ(ler("neg_fluxo"), ler("neg_eventos"), ler("neg_equipe_pagamentos"), h) : ler("neg_fluxo")).forEach(function (o) { var d = String(o.c0 || "").slice(0, 10); if (!o || d.slice(0, 7) !== mes) return; var v = num(o.c2), ent = /^entrada/i.test(o.c1 || "");
         if (d > h || o.fonte === "pendente") { if (!ent) r.pagar += v; return; }
         if (ent) r.ent += v; else r.sai += v; });
       r.extra = ler("neg_eventos").filter(function (e) { return e && !/cancel/i.test(e.status || "") && String(e.dataFim || e.data || "") >= h; }).length;

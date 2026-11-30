@@ -54,10 +54,10 @@
       return {total: g, cache: cache};
     }
     function bloco(a, b) {
-      var r = {fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, cvAvulso: 0, evs: [], porServ: {}, porCli: {}};
+      var r = {rec: 0, naoPago: 0, fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, cvAvulso: 0, evs: [], porServ: {}, porCli: {}};
       eventos.forEach(function (e) { if (!dentro(e.dataFim || e.data, a, b)) return;
         var rec = num(e.recebido), cont = num(e.contratado), fat = cont > 0 ? cont : rec, c = custoEvento(e), serv = servicoDoEvento(e, props), cli = String(e.cliente || "").trim() || "Sem cliente";
-        r.n++; r.fatEv += fat; r.cv += c.total; r.cache += c.cache; if (cont > rec) r.receber += cont - rec;
+        r.n++; r.fatEv += fat; r.cv += c.total; r.rec += rec; pags.forEach(function (p) { if (!p.pago && String(p.eventoId) === String(e.id)) r.naoPago += num(p.valor); }); r.cache += c.cache; if (cont > rec) r.receber += cont - rec;
         var it = {id: e.id, nome: e.nome || "Evento", data: e.dataFim || e.data, serv: serv, cli: cli, fat: fat, cv: c.total, mc: fat - c.total, aReceber: Math.max(0, cont - rec)};
         r.evs.push(it);
         [[r.porServ, serv], [r.porCli, cli]].forEach(function (g) { var x = g[0][g[1]] = g[0][g[1]] || {nome: g[1], n: 0, fat: 0, cv: 0}; x.n++; x.fat += fat; x.cv += c.total; }); });
@@ -69,11 +69,28 @@
       r.fat = r.fatEv + r.outras; return r;
     }
     var A = bloco(J.ini, J.fim), ANT = bloco(J.antIni, J.antFim);
+    /* 30/11 (conferência geral): custo fixo do período = o que os FIXOS de fato lançaram no período (linhas fixo_<id>_<data> já vencidas,
+       iguais às dos Lançamentos PJ e do Painel PJ). Antes era "valor do fixo × meses do período", o que contava meses anteriores à criação
+       do fixo (um aluguel criado em novembro virava 6 aluguéis em "últimos 6 meses"). Fixo sem nenhuma linha lançada (dado antigo) conta a
+       partir da criação (id = carimbo de hora) ou o período inteiro. */
+    var FX = (D.neg_fixos || []).filter(function (f) { return f && f.c5 !== "Entrada"; });
+    function fixoNoPeriodo(a, b) {
+      return FX.reduce(function (s, f) {
+        var pre = "fixo_" + f.id + "_", linhas = (D.neg_fluxo || []).filter(function (o) { return o && String(o.id || "").indexOf(pre) === 0; });
+        if (linhas.length) return s + linhas.reduce(function (t, o) { return t + (dentro(o.c0, a, b) ? num(o.c2) : 0); }, 0);
+        var v = num(f.c1), mes = f.c2 === "anual" ? v / 12 : v, ini = a;
+        if (Number(f.id) > 1e12) { var d = new Date(Number(f.id)), c = d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-01"; if (c > ini) ini = c; }
+        var fimR = b < h ? b : h; if (ini > fimR) return s;
+        var n = (+fimR.slice(0, 4) - +ini.slice(0, 4)) * 12 + (+fimR.slice(5, 7) - +ini.slice(5, 7)) + 1;
+        return s + mes * Math.max(0, n);
+      }, 0);
+    }
     var fixoMesSerie = (D.neg_fixos || []).reduce(function (s, f) { if (!f || f.c5 === "Entrada") return s; var v = num(f.c1); return s + (f.c2 === "anual" ? v / 12 : v); }, 0);
     var serie = []; for (var k = 5; k >= 0; k--) { var y = +h.slice(0, 4), mm = +h.slice(5, 7) - k; while (mm < 1) { mm += 12; y--; } var a0 = y + "-" + p2(mm) + "-01", nx = mm === 12 ? (y + 1) + "-01-01" : y + "-" + p2(mm + 1) + "-01";
-      var b0 = bloco(a0, nx < h ? nx : h); serie.push({mes: a0.slice(0, 7), fat: b0.fat, lucro: b0.fat - b0.cv - fixoMesSerie - b0.gerais, n: b0.n}); }
+      var fimM = nx < h ? (function () { var d = new Date(+nx.slice(0, 4), +nx.slice(5, 7) - 1, 0); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); })() : h;
+      var b0 = bloco(a0, fimM); serie.push({mes: a0.slice(0, 7), fat: b0.fat, lucro: b0.fat - b0.cv - fixoNoPeriodo(a0, fimM) - b0.gerais, n: b0.n}); }
     var fixoMes = (D.neg_fixos || []).reduce(function (s, f) { if (!f || f.c5 === "Entrada") return s; var v = num(f.c1); return s + (f.c2 === "anual" ? v / 12 : v); }, 0);
-    var cf = fixoMes * J.meses + A.gerais, cfMes = cf / J.meses, mc = A.fat - A.cv, mcp = A.fat ? mc / A.fat : 0, lucro = mc - cf;
+    var cfFix = fixoNoPeriodo(J.ini, J.fim), cf = cfFix + A.gerais, cfMes = fixoMes + A.gerais / J.meses, mc = A.fat - A.cv, mcp = A.fat ? mc / A.fat : 0, lucro = mc - cf;
     var fatMes = A.fat / J.meses, pe = mcp > 0 ? cfMes / mcp : Infinity, ticket = A.n ? A.fatEv / A.n : 0, mcEv = A.n ? (A.fatEv - A.cv) / A.n : 0;
     var decididos = props.filter(function (d) { return d && d.tipo !== "recibo" && /aprovado|recusado|enviado/.test(d.status || "") && dentro(d.criado || (d.datas && d.datas.ini), J.ini, J.fim); });
     var aprov = decididos.filter(function (d) { return d.status === "aprovado"; }).length;
@@ -90,7 +107,7 @@
       : x.mcp < 0 ? {t: "PREJUÍZO", c: "dn", txt: "O que você gasta para atender passa do que ele paga: reveja o preço para ele."}
       : x.mcp < mcp * 0.7 ? {t: "MARGEM BAIXA", c: "mid", txt: "Paga menos do que custa em média: no próximo orçamento, ajuste o valor."}
       : {t: "SAUDÁVEL", c: "up", txt: "Margem dentro da média da empresa."}; });
-    var R = {cvAvulso: A.cvAvulso, semValor: A.evs.filter(function (x) { return !x.fat; }).map(function (x) { return x.nome; }), per: J, fat: A.fat, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
+    var R = {caixa: A.rec + A.outras - (A.cv - A.naoPago) - cf, naoPago: A.naoPago, cvAvulso: A.cvAvulso, semValor: A.evs.filter(function (x) { return !x.fat; }).map(function (x) { return x.nome; }), per: J, fat: A.fat, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
       lucro: lucro, ml: A.fat ? lucro / A.fat : 0, fatMes: fatMes, pe: pe, peEv: mcEv > 0 ? Math.ceil(cfMes / mcEv) : Infinity, evMes: A.n / J.meses,
       seg: isFinite(pe) && fatMes ? (fatMes - pe) / fatMes : -Infinity, ticket: ticket, mcEv: mcEv, n: A.n, receber: A.receber, cacheP: A.fat ? A.cache / A.fat : 0,
       conv: decididos.length ? aprov / decididos.length : null, propostas: decididos.length, aprovadas: aprov,
@@ -248,7 +265,9 @@
       '<span class="in-hero-chip">' + (luc ? "▲ " : "▼ ") + 'margem líquida ' + pc(R.ml) + '</span></div>' +
       '<svg class="in-hero-linha" viewBox="0 -2 200 62" preserveAspectRatio="none" aria-hidden="true"><path d="' + linha + ' L200 60 L0 60 Z" fill="currentColor" opacity=".08"/><path d="' + linha + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
       '<div class="in-hero-st">' + st("FATURAMENTO", brl0(R.fat), R.n + " eventos") + st("CUSTOS", brl0(R.cv + R.cf), pc(R.fat ? (R.cv + R.cf) / R.fat : 0) + " do faturamento") +
-      st("PONTO DE EQUILÍBRIO", isFinite(R.pe) ? brl0(R.pe) : "—", "por mês") + '</div></section>';
+      st("PONTO DE EQUILÍBRIO", isFinite(R.pe) ? brl0(R.pe) : "—", "por mês") + '</div>' +
+      (Math.abs(R.caixa - R.lucro) >= 1 ? '<p class="in-hero-nota">No caixa (o que já entrou e saiu, como no Painel PJ) o resultado é <b>' + brl0(R.caixa) + '</b>. A diferença vem de ' +
+        [R.receber ? brl0(R.receber) + " ainda a receber" : "", R.naoPago ? brl0(R.naoPago) + " de cachês a pagar" : ""].filter(Boolean).join(" e ") + '.</p>' : "") + '</section>';
   }
   function desenhar() {
     var box = $("inCorpo"); if (!box) return;
