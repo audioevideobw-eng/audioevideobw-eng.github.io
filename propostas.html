@@ -105,6 +105,18 @@ textarea.pr-in{min-height:70px;resize:vertical;font-size:15px}
 .pr-ocup[hidden]{display:none}
 .pr-logo-mini{max-height:56px;max-width:160px;border-radius:8px;padding:4px;background:#fff repeating-conic-gradient(#d9d9d9 0 25%,#fff 0 50%) 0 0/14px 14px}
 .pr-in::placeholder,.pr-tab input::placeholder{color:var(--m-texto3,rgba(245,241,234,.45));opacity:.7;font-style:italic}
+.pr-cab-logo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.pr-cab-sem{font:600 12.5px Inter,sans-serif;color:var(--m-texto3,rgba(245,241,234,.55))}
+.pr-up{position:relative;overflow:hidden}.pr-up input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px}
+.pr-cabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.pr-cab-op{display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:14px;border:1px solid var(--m-linha,rgba(245,241,234,.14));background:var(--m-cartao2,rgba(255,255,255,.03));color:var(--m-texto,#F5F1EA);cursor:pointer;text-align:left;min-width:0}
+.pr-cab-op b{font:800 11px Inter,sans-serif;letter-spacing:.05em}.pr-cab-op small{font:500 10.5px Inter,sans-serif;color:var(--m-texto3,rgba(245,241,234,.55))}
+.pr-cab-t{font:800 11px Inter,system-ui,sans-serif;letter-spacing:.1em;color:var(--m-dest,#FFB547);margin:14px 0 8px;text-transform:uppercase}
+.pr-cab-op.sel{border-color:var(--m-dest,#FFB547);box-shadow:0 0 0 2px rgba(var(--m-dest-rgb,255,181,71),.35)}
+.pr-cm{display:flex;align-items:center;justify-content:space-between;gap:6px;height:44px;padding:0 9px;border-radius:8px 8px 0 0;border:1px solid transparent;border-bottom:0;overflow:hidden}
+.pr-cm.col{flex-direction:column;justify-content:center;gap:3px}.pr-cm.so{justify-content:center}.pr-cm img{object-fit:contain}
+.pr-cm-d{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}.pr-cm.col .pr-cm-d{flex:none;width:60%}
+.pr-cm-l{display:block;height:3px;width:70%;border-radius:2px;opacity:.55}.pr-cm-l.c{width:45%;opacity:.35}
+.pr-cm-f{display:block;height:3px;border-radius:0 0 4px 4px;margin-top:-5px}
 /* modo claro: cores de situação legíveis (30/11) */
 html[data-conteudo="claro"] .st-enviado{color:#1c64c4;background:rgba(28,100,196,.12)}html[data-conteudo="claro"] .st-aprovado{color:#0f8a52;background:rgba(15,138,82,.12)}
 html[data-conteudo="claro"] .st-recusado{color:#c42b2b;background:rgba(196,43,43,.1)}html[data-conteudo="claro"] .st-rascunho{background:rgba(0,0,0,.07)}
@@ -183,6 +195,6 @@ html[data-conteudo="claro"] .ag-aba.ab-apr .cont{color:#0f8a52}html[data-conteud
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="assets/bw-assinar.js?v=2"></script>
-<script src="assets/propostas.js?v=13"></script>
+<script src="assets/propostas.js?v=15"></script>
 </body>
 </html>

@@ -257,7 +257,7 @@
   /* ================= MODELO ÚNICO (prévia, PDF e Word usam o mesmo) ================= */
   function saudacao(c) { var nome = [c.nome, c.empresa ? "(" + c.empresa + ")" : ""].filter(Boolean).join(" "); return nome ? (c.trat ? c.trat + ", " : "") + nome : ""; }
   function modelo(d) {
-    var e = empresa(), m = { tipo: d.tipo, numero: d.numero || "(sem número)", emp: e, estilo: d.estilo || e.estilo || "classico", cor: e.cor || "#C9A227", logo: cfg("logo", "") };
+    var e = empresa(), m = { tipo: d.tipo, numero: d.numero || "(sem número)", emp: e, estilo: d.estilo || e.estilo || "classico", cor: e.cor || "#C9A227", logo: cfg("logo", ""), cab: cabDe(d) };
     m.cidadeData = [e.cidade, dataExtenso(d.tipo === "recibo" ? (d.recibo.data || d.criado) : d.criado)].filter(Boolean).join(", ");
     m.contatos = [e.tel, e.email, e.site].filter(Boolean);
     if (d.tipo === "recibo") {
@@ -293,7 +293,33 @@
     m.cnpj = e.cnpj; m.pix = d.pix && e.pix && tot > 0 ? pixPayload(e, tot, d.numero) : "";
     return m;
   }
-  function paleta(m) {
+  /* CABEÇALHO E LOGO (30/11, dono: "aba com a alteração de cabeçalho e logo, upload do usuário e opções prontas"): posição da logo, fundo e tamanho
+     por documento (d.cab) ou padrão da empresa (empresa().cab) — a MESMA conta vale na prévia, no PDF e no Word (regra 57). */
+  var CAB_PRONTOS = [
+    ["auto", "AUTOMÁTICO", "segue o estilo do PDF", { lay: "esq", fundo: "auto", tam: "m" }],
+    ["escuro", "CLÁSSICO ESCURO", "logo à esquerda", { lay: "esq", fundo: "escuro", tam: "m" }],
+    ["branco", "BRANCO ELEGANTE", "fundo branco", { lay: "esq", fundo: "branco", tam: "m" }],
+    ["marca", "FAIXA DA MARCA", "na cor da empresa", { lay: "esq", fundo: "cor", tam: "m" }],
+    ["centro", "CENTRALIZADO", "logo e dados no meio", { lay: "centro", fundo: "branco", tam: "m" }],
+    ["destaque", "LOGO EM DESTAQUE", "só a logo, grande", { lay: "logo", fundo: "escuro", tam: "g" }],
+    ["minimo", "MINIMALISTA", "logo pequena à direita", { lay: "dir", fundo: "cinza", tam: "p" }],
+    ["nome", "SÓ O NOME", "sem logo", { lay: "nome", fundo: "branco", tam: "m" }]
+  ];
+  var CAB_LAY = [["esq", "LOGO À ESQUERDA"], ["dir", "LOGO À DIREITA"], ["centro", "LOGO NO CENTRO"], ["logo", "SÓ A LOGO"], ["nome", "SÓ O NOME"]];
+  var CAB_FUNDO = [["auto", "AUTOMÁTICO"], ["escuro", "ESCURO"], ["branco", "BRANCO"], ["cinza", "CINZA CLARO"], ["cor", "COR DA MARCA"]];
+  var CAB_TAM = { p: [48, 160, [130, 46], 18], m: [72, 220, [190, 70], 22], g: [104, 300, [270, 100], 28] };
+  function cabDe(d) { var e = empresa(); var c = Object.assign({ lay: "esq", fundo: "auto", tam: "m" }, e.cab || {}, (d && d.cab) || {}); if (!CAB_TAM[c.tam]) c.tam = "m"; return c; }
+  function cabCores(m, p) {
+    var f = (m.cab || {}).fundo, c = m.cor || "#C9A227";
+    if (f === "escuro") return { bg: "#0B0E14", txt: "#F5F1EA" };
+    if (f === "branco") return { bg: "#FFFFFF", txt: "#1d222b" };
+    if (f === "cinza") return { bg: "#F3F4F6", txt: "#1d222b" };
+    if (f === "cor") return { bg: c, txt: corContraste(c) };
+    return { bg: p.topo, txt: p.topoTxt };
+  }
+  function cabIgual(a, b) { return a.lay === b.lay && a.fundo === b.fundo && a.tam === b.tam; }
+  function paleta(m) { var p = paletaBase(m); if (m.cab) { var k = cabCores(m, p); p.topo = k.bg; p.topoTxt = k.txt; } return p; }
+  function paletaBase(m) {
     var c = m.cor || "#C9A227";
     if (m.estilo === "moderno") return { topo: "#FFFFFF", topoTxt: "#1d222b", faixa: c, tit: c, cli: hexA(c, 0.08), inv: c, invTxt: corContraste(c), rod: "#F3F4F6", rodTxt: "#4b5563" };
     if (m.estilo === "limpo") return { topo: "#FFFFFF", topoTxt: "#111111", faixa: "#111111", tit: "#111111", cli: "#F3F4F6", inv: "#111111", invTxt: "#FFFFFF", rod: "#FFFFFF", rodTxt: "#6b7280" };
@@ -304,10 +330,20 @@
   function corContraste(hex) { var h = String(hex).replace("#", ""); if (h.length !== 6) return "#fff"; var l = (0.299 * parseInt(h.slice(0, 2), 16) + 0.587 * parseInt(h.slice(2, 4), 16) + 0.114 * parseInt(h.slice(4, 6), 16)) / 255; return l > 0.62 ? "#111318" : "#FFFFFF"; }
 
   /* ---------- prévia em HTML (igual ao PDF) ---------- */
+  function cabHTML(m, p) {
+    var e = m.emp, c = m.cab || { lay: "esq", tam: "m" }, t = CAB_TAM[c.tam] || CAB_TAM.m, lay = c.lay;
+    var logo = m.logo && lay !== "nome" ? '<img alt="" src="' + m.logo + '" style="max-height:' + t[0] + "px;max-width:" + t[1] + 'px">' : '<b style="font:800 ' + t[3] + 'px Inter,Arial;letter-spacing:.04em">' + esc(e.fantasia || "SUA EMPRESA") + "</b>";
+    var al = lay === "dir" ? "left" : lay === "centro" ? "center" : "right";
+    var dados = '<div class="emp" style="text-align:' + al + '"><b>' + esc(e.fantasia || e.razao || "") + "</b>" + esc([e.razao && e.fantasia ? e.razao : "", e.cnpj ? "CNPJ " + e.cnpj : ""].filter(Boolean).join(" · ")) + "<br>" + esc(m.contatos.join(" · ")) + "</div>";
+    var st = "background:" + p.topo + ";color:" + p.topoTxt;
+    if (lay === "centro") return '<div class="cab" style="' + st + ';flex-direction:column;justify-content:center;gap:8px">' + logo + dados + "</div>";
+    if (lay === "logo") return '<div class="cab" style="' + st + ';justify-content:center">' + logo + "</div>";
+    if (lay === "dir") return '<div class="cab" style="' + st + '">' + dados + logo + "</div>";
+    return '<div class="cab" style="' + st + '">' + logo + dados + "</div>";
+  }
   function folhaHTML(m) {
     var p = paleta(m), e = m.emp, h = "";
-    h += '<div class="fl"><div class="cab" style="background:' + p.topo + ';color:' + p.topoTxt + '">' + (m.logo ? '<img alt="" src="' + m.logo + '">' : '<b style="font:800 22px Inter,Arial;letter-spacing:.04em">' + esc(e.fantasia || "SUA EMPRESA") + "</b>") +
-      '<div class="emp"><b>' + esc(e.fantasia || e.razao || "") + "</b>" + esc([e.razao && e.fantasia ? e.razao : "", e.cnpj ? "CNPJ " + e.cnpj : ""].filter(Boolean).join(" · ")) + "<br>" + esc(m.contatos.join(" · ")) + "</div></div>";
+    h += '<div class="fl">' + cabHTML(m, p);
     h += '<div class="faixa" style="background:' + p.faixa + '"></div><div class="corpo">';
     h += '<h1 style="color:' + p.tit + '">' + esc(m.titulo) + '</h1><div class="meta"><span>Nº ' + esc(m.numero) + "</span><span>" + esc(m.cidadeData) + "</span></div>";
     if (m.tipo === "recibo") {
@@ -460,11 +496,40 @@
       lista.map(function (o) { var on = atual.indexOf(o.toLowerCase()) >= 0; return '<button type="button" class="pr-opc-it' + (on ? " on" : "") + '" data-a="' + (tipo === "lista" ? "opcLista" : "opcCampo") + '" data-l="' + esc(k) + '" data-v="' + esc(o) + '" data-t="' + esc(tit || "") + '" aria-pressed="' + on + '"><i>' + (on ? "✓" : "+") + "</i><span>" + esc(o) + "</span></button>"; }).join("") +
       '</div><div class="pr-sugs" style="margin-top:14px"><button type="button" class="bw-btn" data-a="fecharModal">✓ PRONTO</button></div>');
   }
+  function cabMini(c, logo) {
+    var cor = (empresa().cor || "#C9A227"), bg = { escuro: "#0B0E14", branco: "#FFFFFF", cinza: "#F3F4F6", cor: cor }[c.fundo] || ((DOC && (DOC.estilo || empresa().estilo)) === "classico" || !(DOC && (DOC.estilo || empresa().estilo)) ? "#0B0E14" : "#FFFFFF");
+    var tx = bg === "#0B0E14" ? "#F5F1EA" : bg === cor ? corContraste(cor) : "#1d222b", t = { p: 12, m: 18, g: 26 }[c.tam] || 18;
+    var lg = logo && c.lay !== "nome" ? '<img alt="" src="' + logo + '" style="max-height:' + t + 'px;max-width:' + (t * 3) + 'px">' : '<i style="display:block;width:' + (t * 2) + "px;height:" + Math.round(t * 0.55) + "px;border-radius:2px;background:" + tx + ';opacity:.85"></i>';
+    var ln = '<span class="pr-cm-l" style="background:' + tx + '"></span><span class="pr-cm-l c" style="background:' + tx + '"></span>';
+    var ali = c.lay === "dir" ? "flex-start" : c.lay === "centro" ? "center" : "flex-end";
+    var dd = '<span class="pr-cm-d" style="align-items:' + ali + '">' + ln + "</span>";
+    var dentro = c.lay === "centro" ? lg + dd : c.lay === "logo" ? lg : c.lay === "dir" ? dd + lg : lg + dd;
+    return '<span class="pr-cm' + (c.lay === "centro" ? " col" : c.lay === "logo" ? " so" : "") + '" style="background:' + bg + (bg === "#FFFFFF" ? ";border-color:#d7dbe2" : "") + '">' + dentro + '</span><span class="pr-cm-f" style="background:' + (c.fundo === "cor" ? "#0B0E14" : cor) + '"></span>';
+  }
+  function cardCab(d) {
+    var c = cabDe(d), logo = cfg("logo", ""), chip = function (k, lista) { return '<div class="pr-sugs">' + lista.map(function (o) { return '<button type="button" class="pr-chip' + (c[k] === o[0] ? " on" : "") + '" data-a="cab" data-k="' + k + '" data-v="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>"; };
+    var ehPadrao = cabIgual(c, Object.assign({ lay: "esq", fundo: "auto", tam: "m" }, empresa().cab || {}));
+    return '<div class="tf-card" id="prCab"><div class="pr-tit">Cabeçalho e logo</div>' +
+      '<div class="pr-cab-logo">' + (logo ? '<img class="pr-logo-mini" alt="Logo" src="' + logo + '">' : '<span class="pr-cab-sem">Sem logo — aparece o nome da empresa</span>') +
+      '<label class="pr-chip pr-up">' + (logo ? "⇪ TROCAR LOGO" : "⇪ ENVIAR LOGO") + '<input type="file" accept="image/*" data-up="logo" aria-label="Enviar logo"></label>' +
+      '<button type="button" class="pr-chip" data-a="logoKit">★ DA MINHA MARCA</button>' +
+      (logo ? '<button type="button" class="pr-chip" data-a="logoFundo" data-v="borda" title="Tira o fundo liso em volta da logo">✂ TIRAR FUNDO</button>' + (cfg("logoOrig", "") ? '<button type="button" class="pr-chip" data-a="logoOriginal">↺ ORIGINAL</button>' : "") + '<button type="button" class="pr-chip" data-a="logoTirar">✕ TIRAR</button>' : "") + "</div>" +
+      '<p class="tf-sub" style="margin:6px 0 0">A logo vale para todos os orçamentos e recibos. PNG sem fundo fica melhor; com fundo liso, o ✂ tira sozinho.</p>' +
+      '<div class="pr-cab-t">Opções prontas</div><div class="pr-cabs">' + CAB_PRONTOS.map(function (o) {
+        return '<button type="button" class="pr-cab-op' + (cabIgual(c, o[3]) ? " sel" : "") + '" data-a="cabPronto" data-v="' + o[0] + '">' + cabMini(o[3], logo) + "<b>" + o[1] + "</b><small>" + o[2] + "</small></button>";
+      }).join("") + "</div>" +
+      '<div class="pr-cab-t">Posição da logo</div>' + chip("lay", CAB_LAY) +
+      '<div class="pr-cab-t">Fundo do cabeçalho</div>' + chip("fundo", CAB_FUNDO) +
+      '<div class="pr-cab-t">Tamanho da logo</div>' + chip("tam", [["p", "PEQUENA"], ["m", "MÉDIA"], ["g", "GRANDE"]]) +
+      '<div class="pr-sugs" style="margin-top:12px"><button type="button" class="pr-chip" data-a="cabPadrao"' + (ehPadrao ? " disabled" : "") + '>' + (ehPadrao ? "✓ É O PADRÃO DOS ORÇAMENTOS" : "⇉ USAR EM TODOS OS ORÇAMENTOS") + "</button></div></div>";
+  }
+  function depoisLogo(b) { if (b && b.closest && b.closest("#form")) { desenharForm(); previa(); } else { abrirEmpresa(); if (DOC) previa(); } }
   function desenharForm() {
     aplicarNicho();
     var d = DOC, rec = d.tipo === "recibo", h = "";
     h += '<div class="tf-card" style="margin-top:0"><div class="pr-tit"><span>' + (rec ? "RECIBO" : "ORÇAMENTO") + " " + esc(d.numero || "(número sai ao salvar)") + '</span><span class="pr-st st-' + d.status + '">' + esc(STATUS[d.status]) + "</span></div>" +
       '<div class="pr-sugs" style="margin-top:0"><button type="button" class="pr-chip" data-a="voltar">‹ VOLTAR À LISTA</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="0">▸ FECHAR TUDO</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="1">▾ ABRIR TUDO</button>' + (rec ? "" : '<button type="button" class="pr-chip" data-a="ia">✨ MONTAR COM IA</button><button type="button" class="pr-chip" data-a="caprichar">✨ CAPRICHAR NO TEXTO</button>') + "</div></div>";
+    h += cardCab(d);
     if (!rec) {
       h += '<div class="tf-card"><div class="pr-tit">O que você vai fazer? <small style="color:var(--m-texto3,rgba(245,241,234,.5));letter-spacing:0;text-transform:none;font-weight:600">toque para preencher</small></div>' +
         '<label class="pr-ramo"><span>SEU RAMO</span><select data-a="ramo" aria-label="Seu ramo de negócio">' + Object.keys(NICHOS).map(function (k) { return '<option value="' + k + '"' + (k === nicho() ? " selected" : "") + ">" + NICHOS[k].ico + " " + esc(NICHOS[k].nome) + "</option>"; }).join("") + "</select></label>" +
@@ -569,12 +634,20 @@
   }
 
   /* ================= SAÍDAS: PDF (pdfMake), WORD (docx), ENVIAR ================= */
-  async function preparar(d) { if (d.pix) { try { await carregar("qr"); } catch (e) { } } return modelo(d); }
+  async function preparar(d) { if (d.pix) { try { await carregar("qr"); } catch (e) { } } var m = modelo(d); if (m.logo) { try { var li = await imgDe(m.logo); if (li.naturalWidth) m.logoDim = { w: li.naturalWidth, h: li.naturalHeight }; } catch (e) { } } return m; }
   function defPdf(m) {
     var p = paleta(m), e = m.emp, cont = [], destaque = p.invDestaque || p.invTxt;
-    var cab = { columns: [m.logo ? { image: m.logo, fit: [190, 70], margin: [0, 0, 0, 0] } : { text: e.fantasia || "SUA EMPRESA", fontSize: 20, bold: true, color: p.topoTxt },
-      { stack: [{ text: e.fantasia || e.razao || "", bold: true, fontSize: 13, color: p.topoTxt, alignment: "right" }, { text: [e.razao && e.fantasia ? e.razao : "", e.cnpj ? "CNPJ " + e.cnpj : ""].filter(Boolean).join(" · "), fontSize: 8.5, color: p.topoTxt, alignment: "right", margin: [0, 2, 0, 0] },
-        { text: m.contatos.join(" · "), fontSize: 8.5, color: p.topoTxt, alignment: "right", margin: [0, 2, 0, 0] }], width: "*" }], margin: [0, 0, 0, 0] };
+    var cb = m.cab || { lay: "esq", tam: "m" }, ct = CAB_TAM[cb.tam] || CAB_TAM.m, lay = cb.lay, al = lay === "dir" ? "left" : lay === "centro" ? "center" : "right";
+    var temLogo = !!(m.logo && lay !== "nome");
+    var logoP = temLogo ? { image: m.logo, fit: ct[2] } : { text: e.fantasia || "SUA EMPRESA", fontSize: ct[3] - 2, bold: true, color: p.topoTxt };
+    var dadosP = [{ text: e.fantasia || e.razao || "", bold: true, fontSize: 13, color: p.topoTxt, alignment: al }, { text: [e.razao && e.fantasia ? e.razao : "", e.cnpj ? "CNPJ " + e.cnpj : ""].filter(Boolean).join(" · "), fontSize: 8.5, color: p.topoTxt, alignment: al, margin: [0, 2, 0, 0] },
+        { text: m.contatos.join(" · "), fontSize: 8.5, color: p.topoTxt, alignment: al, margin: [0, 2, 0, 0] }];
+    var logoH = temLogo ? (m.logoDim ? Math.min(ct[2][1], ct[2][0] * m.logoDim.h / m.logoDim.w) : ct[2][1]) : 26, cab, cabH;
+    if (lay === "centro") { cab = { stack: [Object.assign({ alignment: "center" }, logoP), { stack: dadosP, margin: [0, 6, 0, 0] }] }; cabH = logoH + 50; }
+    else if (lay === "logo") { cab = Object.assign({ alignment: "center" }, logoP); cabH = logoH; }
+    else if (lay === "dir") { cab = { columns: [{ stack: dadosP, width: "*" }, Object.assign({ width: "auto" }, logoP)], columnGap: 16 }; cabH = Math.max(logoH, 44); }
+    else { cab = { columns: [logoP, { stack: dadosP, width: "*" }], margin: [0, 0, 0, 0] }; cabH = Math.max(logoH, 44); }
+    m.cabAlt = Math.round(cabH + 46);
     cont.push(cab, { canvas: [{ type: "rect", x: -48, y: 20, w: 595.28, h: 3, color: p.faixa }], margin: [0, 0, 0, 18] });
     cont.push({ columns: [{ text: m.titulo.toUpperCase(), style: "h1", color: p.tit }, { text: "Nº " + m.numero, alignment: "right", fontSize: 9, bold: true, color: "#6b7280", width: 140, margin: [0, 5, 0, 0] }] });
     cont.push({ text: m.cidadeData, fontSize: 9, color: "#6b7280", margin: [0, 2, 0, 12] });
@@ -617,7 +690,7 @@
     }
     return {
       pageSize: "A4", pageMargins: [48, 34, 48, 54], info: { title: m.titulo + " " + m.numero, author: e.razao || e.fantasia || "Brightway", creator: "Brightway — Gerador de orçamento" },
-      background: function (pg) { return pg === 1 && p.topo !== "#FFFFFF" ? { canvas: [{ type: "rect", x: 0, y: 0, w: 595.28, h: 116, color: p.topo }] } : null; },
+      background: function (pg) { return pg === 1 && p.topo !== "#FFFFFF" ? { canvas: [{ type: "rect", x: 0, y: 0, w: 595.28, h: Math.max(116, m.cabAlt || 116), color: p.topo }] } : null; },
       footer: function (pg, n) { return { columns: [{ text: [e.email, e.tel].filter(Boolean).join(" · "), fontSize: 8, color: p.rodTxt }, { text: (e.cnpj ? "CNPJ: " + e.cnpj + "   " : "") + pg + "/" + n, fontSize: 8, color: p.rodTxt, alignment: "right" }], margin: [48, 18, 48, 0] }; },
       content: cont, defaultStyle: { fontSize: 10.5, lineHeight: 1.25, color: "#1d222b" },
       styles: { h1: { fontSize: 17, bold: true, characterSpacing: 0.6 }, h2: { fontSize: 9.5, bold: true, characterSpacing: 1.2, margin: [0, 12, 0, 0] }, th: { fontSize: 8, bold: true, color: "#6b7280" } }
@@ -643,7 +716,7 @@
       await carregar("docx"); if (!d.numero) { d.numero = proxNumero(d.tipo === "recibo" ? "REC" : "ORC"); salvarDoc(d); }
       var m = await preparar(d), D = window.docx, P = function (txt, o) { o = o || {}; return new D.Paragraph({ alignment: o.al, spacing: { after: o.after == null ? 120 : o.after }, bullet: o.bullet ? { level: 0 } : undefined, children: [new D.TextRun({ text: txt || "", bold: !!o.b, size: o.size || 22, color: o.color })] }); };
       var filhos = [], cor = (m.estilo === "limpo" ? "111111" : (m.cor || "#C9A227").replace("#", ""));
-      if (m.logo) { try { var bin = atob(m.logo.split(",")[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); var im = await new Promise(function (ok) { var x = new Image(); x.onload = function () { ok(x); }; x.onerror = function () { ok(null); }; x.src = m.logo; }); if (im) { var lw = Math.min(200, im.naturalWidth), lh = Math.round(lw * im.naturalHeight / im.naturalWidth); if (lh > 80) { lw = Math.round(lw * 80 / lh); lh = 80; } filhos.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.ImageRun({ type: /jpe?g/.test(m.logo.slice(5, 20)) ? "jpg" : "png", data: arr, transformation: { width: lw, height: lh } })] })); } } catch (e) { } }
+      if (m.logo && m.cab.lay !== "nome") { try { var bin = atob(m.logo.split(",")[1]), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); var im = await new Promise(function (ok) { var x = new Image(); x.onload = function () { ok(x); }; x.onerror = function () { ok(null); }; x.src = m.logo; }); if (im) { var wt = { p: [140, 55], m: [200, 80], g: [280, 110] }[m.cab.tam] || [200, 80], lw = Math.min(wt[0], im.naturalWidth), lh = Math.round(lw * im.naturalHeight / im.naturalWidth); if (lh > wt[1]) { lw = Math.round(lw * wt[1] / lh); lh = wt[1]; } filhos.push(new D.Paragraph({ alignment: m.cab.lay === "dir" ? D.AlignmentType.RIGHT : m.cab.lay === "esq" && m.cab.fundo !== "auto" ? D.AlignmentType.LEFT : D.AlignmentType.CENTER, children: [new D.ImageRun({ type: /jpe?g/.test(m.logo.slice(5, 20)) ? "jpg" : "png", data: arr, transformation: { width: lw, height: lh } })] })); } } catch (e) { } }
       filhos.push(P([m.emp.fantasia || m.emp.razao, m.emp.cnpj ? "CNPJ " + m.emp.cnpj : ""].filter(Boolean).join(" · "), { al: D.AlignmentType.CENTER, size: 18, color: "6b7280" }));
       filhos.push(P(m.titulo.toUpperCase(), { al: D.AlignmentType.CENTER, b: true, size: 30, color: cor, after: 40 }), P("Nº " + m.numero + " · " + m.cidadeData, { al: D.AlignmentType.CENTER, size: 18, color: "6b7280", after: 240 }));
       var h2 = function (t) { filhos.push(P(t.toUpperCase(), { b: true, size: 20, color: cor, after: 80 })); };
@@ -1041,6 +1114,9 @@
       case "add": var inp = $("form").querySelector('[data-novo="' + l + '"]'); if (inp && inp.value.trim()) { DOC[l].push(inp.value.trim()); mudou(true); var n2 = $("form").querySelector('[data-novo="' + l + '"]'); if (n2) n2.focus(); } break;
       case "sug": DOC[l].push(v); mudou(true); break;
       case "poe": setPath(DOC, b.dataset.k, v); mudou(true); break;
+      case "cab": { var cc = cabDe(DOC); cc[b.dataset.k] = v; DOC.cab = cc; mudou(true); break; }
+      case "cabPronto": { var op = CAB_PRONTOS.filter(function (o) { return o[0] === v; })[0]; if (!op) break; DOC.cab = Object.assign({}, op[3]); mudou(true); toast("✓ Cabeçalho " + op[1].toLowerCase()); break; }
+      case "cabPadrao": salvarEmpresaCampo("cab", cabDe(DOC)); mudou(true); toast("✓ Padrão para os próximos orçamentos"); break;
       case "opcoes": abrirOpcoes("lista", l, b.dataset.t); break;
       case "opcoesCampo": abrirOpcoes("campo", b.dataset.k, b.dataset.t); break;
       case "opcLista": { var arr = DOC[l] = DOC[l] || [], ix = arr.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()); if (ix >= 0) arr.splice(ix, 1); else arr.push(v); mudou(true); abrirOpcoes("lista", l, b.dataset.t); break; }
@@ -1080,10 +1156,10 @@
       case "cor": salvarEmpresaCampo("cor", v); abrirEmpresa(); if (DOC) previa(); break;
       case "estiloPadrao": salvarEmpresaCampo("estilo", v); abrirEmpresa(); break;
       case "logoEnviar": $("arqLogo").click(); break;
-      case "logoKit": var u = await lerKitLogo(); if (!u) { toast("Nenhuma logo em ★ MINHA MARCA (Editor de fotos) neste aparelho."); break; } var bl = await (await fetch(u)).blob(); await receberLogo(bl); abrirEmpresa(); if (DOC) previa(); break;
-      case "logoTirar": salvarCfg("logo", ""); salvarCfg("logoOrig", ""); abrirEmpresa(); if (DOC) previa(); break;
-      case "logoFundo": { var base = cfg("logoOrig", "") || cfg("logo", ""); if (!base) break; var sf = await logoSemFundo(base, v === "tudo"); if (!sf) { toast("Não achei fundo liso para tirar nesta logo"); break; } if (!cfg("logoOrig", "")) salvarCfg("logoOrig", base); salvarCfg("logo", sf); abrirEmpresa(); if (DOC) previa(); toast("✓ Fundo tirado — a logo agora é PNG transparente."); break; }
-      case "logoOriginal": { var o = cfg("logoOrig", ""); if (!o) break; salvarCfg("logo", o); salvarCfg("logoOrig", ""); abrirEmpresa(); if (DOC) previa(); toast("Logo original de volta."); break; }
+      case "logoKit": var u = await lerKitLogo(); if (!u) { toast("Nenhuma logo em ★ MINHA MARCA (Editor de fotos) neste aparelho."); break; } var bl = await (await fetch(u)).blob(); await receberLogo(bl); depoisLogo(b); break;
+      case "logoTirar": salvarCfg("logo", ""); salvarCfg("logoOrig", ""); depoisLogo(b); break;
+      case "logoFundo": { var base = cfg("logoOrig", "") || cfg("logo", ""); if (!base) break; var sf = await logoSemFundo(base, v === "tudo"); if (!sf) { toast("Não achei fundo liso para tirar nesta logo"); break; } if (!cfg("logoOrig", "")) salvarCfg("logoOrig", base); salvarCfg("logo", sf); depoisLogo(b); toast("✓ Fundo tirado — a logo agora é PNG transparente."); break; }
+      case "logoOriginal": { var o = cfg("logoOrig", ""); if (!o) break; salvarCfg("logo", o); salvarCfg("logoOrig", ""); depoisLogo(b); toast("Logo original de volta."); break; }
       case "bSobe": if (i > 0) { var lb2 = botoes().slice(), t2 = lb2[i - 1]; lb2[i - 1] = lb2[i]; lb2[i] = t2; salvarBotoes(lb2); abrirBotoes(); } break;
       case "bTira": var lb3 = botoes().slice(); if (confirm("Excluir o botão " + lb3[i].nome + "?")) { lb3.splice(i, 1); salvarBotoes(lb3.length ? lb3 : []); abrirBotoes(); } break;
       case "bPadrao": if (confirm("Voltar aos 7 botões padrão? Os seus botões serão apagados.")) { salvarBotoes([]); abrirBotoes(); } break;
@@ -1103,7 +1179,9 @@
     if (el.dataset.it) { DOC.valor.itens[+el.dataset.i][el.dataset.it] = el.value; mudou(false); }
   });
   document.addEventListener("change", function (ev) {
-    var el = ev.target; if (!DOC) return;
+    var el = ev.target;
+    if (el.dataset && el.dataset.up === "logo") { var f = el.files && el.files[0]; el.value = ""; if (!f) return; (async function () { try { await receberLogo(new Blob([await f.arrayBuffer()], { type: f.type })); if (DOC) { desenharForm(); previa(); } toast("✓ Logo no cabeçalho"); } catch (e) { toast("Não deu para abrir essa imagem."); } })(); return; }
+    if (!DOC) return;
     if (el.dataset.a === "ramo") {   /* troca o ramo: botões, opções prontas e nomes das seções do PDF */
       salvarCfg("nicho", el.value); DOC.nicho = el.value;
       var vaz = !DOC.escopo.length && !DOC.equipe.length && !DOC.equip.length;

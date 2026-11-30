@@ -1391,6 +1391,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      são refeitos de uma vez quando o dono aprovar a ferramenta. Visor das páginas (PDF): a prévia usa a MESMA conta de lugar do arquivo (mLugares
      para miniatura e pdf-lib); BWHeic.converterSePreciso devolve null quando não precisa converter (guardar o original nesse caso).
 
+280. Classe de estado genérica (.on) é repintada pela camada PADRÃO ÚNICO do modo: cartão escolhido dentro de uma ferramenta usa classe própria (.sel).
+     Subtítulo dentro de cartão que já tem seta não usa a classe de título agrupada pelo BWDobras (.pr-tit) — vira seção nova com seta (usar .pr-cab-t).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3535,6 +3538,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   claro; texto de exemplo dos campos em itálico mais apagado (parecia valor preenchido: o recibo saía "R$ 0,00" e "Recebemos de ____"). Conferido em PB,
   branco e dourado, suave, azul, dark e grafite (lista e editor): 0 texto ilegível (só o dourado do próprio modo, 3:1). teste_propostas, abas 0 falhas; vigia ✅.
   propostas.js v13, sw v322.
+- 30/11/2026 15:45 · Claude (dono: "no orçamento, uma aba com a alteração de cabeçalho e logo, com upload do usuário e opções prontas"): GERADOR DE ORÇAMENTO
+  ganhou o cartão CABEÇALHO E LOGO no editor: enviar/trocar a logo ali, ★ DA MINHA MARCA, ✂ TIRAR FUNDO, ↺ ORIGINAL, ✕ TIRAR; 8 OPÇÕES PRONTAS com
+  miniatura feita com a logo da pessoa (automático, clássico escuro, branco elegante, faixa da marca, centralizado, logo em destaque, minimalista, só o
+  nome) + posição da logo, fundo e tamanho; ⇉ USAR EM TODOS OS ORÇAMENTOS vira o padrão da empresa. Prévia, PDF e Word seguem o mesmo cabeçalho (regra 57).
+  teste_orcamento_cabecalho (novo, 0 falhas × 1280/390), propostas, abas, logo_fundo 0 falhas; vigia ✅. Manual 87 p. propostas.js v15, sw v323. PENTE FINO 280.
 ## Pendências (dono)
 - [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
