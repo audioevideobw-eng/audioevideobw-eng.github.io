@@ -1,23 +1,22 @@
 {
- "versao": "1.9.73",
+ "versao": "1.9.74",
  "data": "30/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "32b4cbbb0439364c52fe17641ed23af2087c5515c2a9bfef885aed536a57a05d",
- "bytes": 75988545,
+ "sha256": "a23b4da192e5d1ec12c7385cad90e188baa1c7e5c14f8b526fb232a4ffe5a733",
+ "bytes": 76476143,
  "novidades": [
   {
-   "titulo": "Investimentos com quantidade",
-   "texto": "Cotas e unidades agora multiplicam (4 × R$ 355,21 = R$ 1.420,84). Lançamentos antigos ganham um aviso com dois botões para confirmar.",
-   "abrir": "investimentos"
+   "titulo": "Fotos e documentos em PDF",
+   "texto": "Cada foto já aparece como página, a folha torta fica reta sozinha, recorte pelos 4 cantos, texto mais nítido e várias fotos por página.",
+   "abrir": "pdf"
   },
   {
-   "titulo": "Mesmos números em todas as telas",
-   "texto": "Painel PJ, Minha empresa, agenda e Indicadores mostram os mesmos valores dos Lançamentos logo ao abrir.",
-   "abrir": "indicadores"
+   "titulo": "Cores em harmonia",
+   "texto": "Avisos e cartões seguem o modo escolhido: nada de letra escura em fundo escuro."
   },
   {
-   "titulo": "Avisos do sino mais claros",
-   "texto": "Resumo no alto, cartões coloridos por prazo (atrasado, hoje, amanhã) e chaves de liga/desliga."
+   "titulo": "Assinar com certificado",
+   "texto": "A janela de assinatura digital voltou a abrir com o visual certo."
   }
  ]
 }

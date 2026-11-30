@@ -7,6 +7,7 @@ html[data-modo] .bw-menu a.bw-item{color:var(--m-menu-txt)}
 html[data-modo] .bw-menu a.bw-item:hover{color:var(--m-menu-forte);background:rgba(var(--m-dest-rgb),.12)}
 html[data-modo] .bw-menu a.bw-item.ativo{color:var(--m-tinta);border-color:transparent;background:linear-gradient(135deg,var(--m-dest),rgba(var(--m-dest2-rgb),.9));box-shadow:0 10px 24px -12px rgba(var(--m-dest-rgb),.9)}
 html[data-modo] .bw-menu a.bw-sub{color:var(--m-menu-txt)}
+html[data-modo] .bw-menu a.bw-sub.ativo{color:var(--m-menu-forte);font-weight:700;box-shadow:inset 3px 0 0 var(--m-dest2,var(--m-dest))}
 html[data-modo] .bw-menu .logo [role="img"]{color:var(--m-menu-forte)!important}
 html[data-modo] .bw-menu .sync-card{background:rgba(var(--m-dest-rgb),.08);border-color:var(--m-menu-linha)}
 html[data-modo] .bw-menu .sync-card .info{color:var(--m-menu-txt)}

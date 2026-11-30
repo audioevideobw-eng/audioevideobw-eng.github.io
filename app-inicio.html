@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=45">
+<link rel="stylesheet" href="assets/brightway.css?v=46">
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:0 18px 120px}
 .ai-hero{position:relative;text-align:center;padding:64px 12px 40px;overflow:hidden;isolation:isolate}
@@ -33,21 +33,21 @@
 .ai-sec h2{margin:0 0 14px;font:800 12px Inter,sans-serif;letter-spacing:.2em;color:var(--m-texto3,#8ea0bf)}
 .ai-sec .bp-pede{margin:0;max-width:none}
 .ai-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.ai-chip{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(245,241,234,.14);background:rgba(255,255,255,.035);color:var(--m-texto,#D6DEEE);font:600 12.5px Inter,sans-serif;cursor:pointer}
-.ai-chip:hover{border-color:var(--ai-cor);color:#fff}
+.ai-chip{min-height:38px;padding:0 15px;border-radius:999px;border:1px solid color-mix(in srgb,var(--ai-cor) 34%,var(--m-linha,rgba(245,241,234,.14)));background:color-mix(in srgb,var(--ai-cor) 9%,var(--m-cartao,#111827));color:var(--m-texto,#D6DEEE);font:600 12.5px Inter,sans-serif;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+.ai-chip:hover{border-color:var(--ai-cor);box-shadow:0 8px 22px -12px var(--ai-cor);transform:translateY(-1px)}
 .ai-faixa{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;scrollbar-width:thin;overscroll-behavior-x:contain}
-.ai-card{flex:0 0 clamp(220px,28vw,280px);scroll-snap-align:start;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--ai-cor) 16%,#111827),#0c1220 62%);border:1px solid color-mix(in srgb,var(--ai-cor) 30%,rgba(255,255,255,.06));transition:transform .25s,box-shadow .25s;animation:aiEntra .6s calc(var(--i)*.07s) both}
+.ai-card{flex:0 0 clamp(220px,28vw,280px);scroll-snap-align:start;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--ai-cor) 13%,var(--m-cartao,#111827)),var(--m-cartao,#0c1220) 68%);border:1px solid color-mix(in srgb,var(--ai-cor) 28%,var(--m-linha,rgba(245,241,234,.1)));transition:transform .25s,box-shadow .25s;animation:aiEntra .6s calc(var(--i)*.07s) both}
 .ai-card:hover{transform:translateY(-5px);box-shadow:0 22px 44px -22px var(--ai-cor)}
-.ai-card i{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;font-style:normal;font-size:24px;background:rgba(255,255,255,.07);margin-bottom:14px}
+.ai-card i{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;font-style:normal;font-size:24px;color:var(--ai-cor);background:color-mix(in srgb,var(--ai-cor) 14%,transparent);border:1px solid color-mix(in srgb,var(--ai-cor) 26%,transparent);margin-bottom:14px}
 .ai-card b{display:block;font:800 16px Montserrat,Inter,sans-serif;color:var(--m-texto,#F5F1EA)}.ai-card p{margin:6px 0 0;font:500 13.5px/1.5 Inter,sans-serif;color:var(--m-texto2,#A9B5CB)}
 .ai-passos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;counter-reset:p}
-.ai-passos li{position:relative;display:flex;gap:12px;align-items:center;padding:18px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(245,241,234,.08)}
+.ai-passos li{position:relative;display:flex;gap:12px;align-items:center;padding:18px;border-radius:18px;background:var(--m-cartao,rgba(255,255,255,.03));border:1px solid var(--m-linha,rgba(245,241,234,.08))}
 .ai-passos em{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 16px Montserrat,Inter,sans-serif;font-style:normal;color:#fff;background:linear-gradient(135deg,var(--ai-cor),var(--ai-cor2))}
 .ai-passos span{font:700 14px/1.4 Inter,sans-serif;color:var(--m-texto,#E6ECF7)}
 .ai-atalhos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
-.ai-at{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border-radius:16px;text-decoration:none;color:var(--m-texto,#F5F1EA);font:700 14px Inter,sans-serif;background:rgba(255,255,255,.035);border:1px solid var(--m-linha,rgba(245,241,234,.1));transition:border-color .2s,transform .2s}
+.ai-at{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:0 18px;border-radius:16px;text-decoration:none;color:var(--m-texto,#F5F1EA);font:700 14px Inter,sans-serif;background:var(--m-cartao,rgba(255,255,255,.035));border:1px solid var(--m-linha,rgba(245,241,234,.1));transition:border-color .2s,transform .2s}
 .ai-at:hover{border-color:var(--ai-cor);transform:translateX(3px)}.ai-at i{font-style:normal;color:var(--ai-cor)}
-.ai-apps .ai-app{flex:0 0 150px;scroll-snap-align:start;display:grid;justify-items:center;gap:6px;text-align:center;padding:16px 10px;border-radius:18px;text-decoration:none;background:rgba(255,255,255,.03);border:1px solid rgba(245,241,234,.08)}
+.ai-apps .ai-app{flex:0 0 150px;scroll-snap-align:start;display:grid;justify-items:center;gap:6px;text-align:center;padding:16px 10px;border-radius:18px;text-decoration:none;background:var(--m-cartao,rgba(255,255,255,.03));border:1px solid var(--m-linha,rgba(245,241,234,.08))}
 .ai-app img{width:62px;height:62px;border-radius:17px}.ai-app b{font:800 12.5px Inter,sans-serif;color:var(--m-texto,#F5F1EA);letter-spacing:.06em}.ai-app small{font:500 11px/1.35 Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
 .ai-rodape{margin:40px 0 0;text-align:center;font:500 12px Inter,sans-serif;color:var(--m-texto3,#6f7b92)}.ai-rodape a{color:var(--ai-cor)}
 .ai-vazio{padding:60px 0;text-align:center;color:var(--m-texto2,#B9C3D6)}
@@ -57,14 +57,14 @@
 @media (prefers-reduced-motion:reduce){.ai-ico,.ai-luz,.ai-card{animation:none}}
 @media (max-width:720px){.ai-hero{padding:40px 4px 28px}.ai-ico{width:100px;height:100px;border-radius:26px}.ai-ico img{border-radius:23px}.ai-passos{grid-template-columns:minmax(0,1fr)}.ai-card{flex-basis:78%}.ai-cta .bw-btn{flex:1 1 100%}}
 </style>
-<script src="assets/modos.js?v=15"></script>
+<script src="assets/modos.js?v=16"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>
 <div class="wrap" id="aiCorpo"></div>
-<script src="assets/layout.js?v=97"></script>
+<script src="assets/layout.js?v=98"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
-<script src="assets/app-inicio.js?v=1"></script>
+<script src="assets/app-inicio.js?v=2"></script>
 </body>
 </html>

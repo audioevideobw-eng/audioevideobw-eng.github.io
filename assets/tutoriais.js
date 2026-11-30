@@ -228,13 +228,15 @@
         { t: "Baixe a colagem", d: "Toque em BAIXAR e escolha PNG ou JPG para postar, ou PDF para imprimir. A colagem fica guardada em MINHAS COLAGENS para abrir de novo depois." }
       ] },
 
-    { id: "fotos-pdf", cat: "ferramentas", ic: "📄", titulo: "Transformar fotos em PDF", ensina: "transformar fotos de recibos e documentos em um PDF", min: 2, nivel: "Fácil",
-      resumo: "Fotos de recibos ou documentos viram um PDF só, uma foto por página. Nada sai do seu aparelho.",
+    { id: "fotos-pdf", cat: "ferramentas", ic: "📄", titulo: "Transformar fotos em PDF", ensina: "transformar fotos de recibos e documentos em um PDF", min: 3, nivel: "Fácil",
+      resumo: "Cada foto vira uma página que você já vê na hora. A folha torta fica reta sozinha e o texto fica mais nítido. Nada sai do seu aparelho.",
       link: ["pdf.html#fotos", "ABRIR AS FERRAMENTAS DE PDF"],
       passos: [
         { t: "Abra as ferramentas de PDF", d: "Em MINHA EMPRESA, role até FERRAMENTAS DA EMPRESA, toque no título para abrir e toque em PDF." },
-        { t: "Escolha as fotos", d: "Toque na aba FOTOS PARA PDF e depois em ESCOLHA AS FOTOS. No exemplo, três fotos de recibo: o almoço da equipe, o combustível e o aluguel de refletores. A ordem da lista é a ordem das páginas." },
-        { t: "Gere o PDF", d: "Toque em GERAR PDF. Pronto: os três recibos viram um PDF de três páginas, uma foto por página, já salvo no seu aparelho." }
+        { t: "Ponha as fotos", d: "Toque na aba FOTOS E DOCUMENTOS PARA PDF e depois em ADICIONAR FOTOS OU PDF. No exemplo, três fotos de recibo: o almoço da equipe, o combustível e o aluguel de refletores. Cada foto já aparece como uma página, e a folha fotografada torta fica reta sozinha." },
+        { t: "Confira e ajuste a página", d: "Toque na página para abrir o ajuste. Em RECORTAR, arraste os quatro cantos até a borda da folha. Em MELHORAR O TEXTO, toque em DOCUMENTO para deixar o fundo branco e as letras nítidas. Toque em PRONTO." },
+        { t: "Junte mais coisas", d: "Cada página tem MÍDIA NESTA PÁGINA, para pôr duas fotos na mesma folha. E NOVA PÁGINA cria uma página vazia, onde você toca em ADICIONAR MÍDIA." },
+        { t: "Gere o PDF", d: "Toque em GERAR PDF. Pronto: os recibos viram um PDF só, uma página para cada um, já salvo no seu aparelho." }
       ] },
     { id: "juntar-pdf", cat: "ferramentas", ic: "📎", titulo: "Juntar vários PDFs em um", ensina: "juntar vários PDFs em um arquivo só", min: 2, nivel: "Fácil",
       resumo: "Orçamento, contrato e o que mais precisar viram um arquivo só, na ordem que você escolher.",

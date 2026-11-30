@@ -169,9 +169,9 @@ window.BWAssistente = window.BWAssistente || {
       '<span>' + c.nome + '</span></a>';
     if (c.id === CAT && SUBPAGINAS[c.id]) {
       html += SUBPAGINAS[c.id].map(function(s){
-        var a = s[0] === PAGINA ? ' style="color:var(--gold)"' : "";
+        var a = s[0] === PAGINA ? ' aria-current="page"' : "";
         var adm = (s[0] === "configadm") ? " so-admin" : "";
-        return '<a class="bw-sub' + adm + '" href="' + (s[2] || s[0] + ".html") + '"' + a + '>' + s[1] + '</a>';
+        return '<a class="bw-sub' + adm + (s[0] === PAGINA ? " ativo" : "") + '" href="' + (s[2] || s[0] + ".html") + '"' + a + '>' + s[1] + '</a>';
       }).join("");
     }
     return html;

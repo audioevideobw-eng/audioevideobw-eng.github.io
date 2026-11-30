@@ -91,7 +91,7 @@
       p: ["Tire a foto ou envie o PDF", "Confira o que foi lido", "Lance"], a: [["Ler uma conta", "leitor.html"]],
       q: ["Como leio um boleto pelo celular?", "Lança este comprovante no evento", "Quais contas vencem esta semana?"]},
     pdf: {h: "Tudo de PDF, sem mandar arquivo para ninguém.", f: "Juntar, separar, assinar, converter fotos e marca d'água — tudo no seu aparelho.",
-      d: [["➕", "Juntar", "Vários PDFs em um, na ordem que quiser."], ["✂", "Separar", "Só as páginas que precisa."], ["✍", "Assinar", "Com o dedo ou com certificado digital."], ["🖼", "Fotos em PDF", "Recibos e documentos fotografados."]],
+      d: [["➕", "Juntar", "Vários PDFs em um, na ordem que quiser."], ["✂", "Separar", "Só as páginas que precisa."], ["✍", "Assinar", "Com o dedo ou com certificado digital."], ["🖼", "Fotos em PDF", "Vê na hora, a folha fica reta sozinha e o texto mais nítido."]],
       p: ["Escolha o que fazer", "Ponha os arquivos", "Baixe o PDF pronto"], a: [["Abrir o PDF", "pdf.html"]],
       q: ["Como assino um contrato em PDF?", "Junto vários recibos num PDF só?", "Como deixo o PDF mais leve?"]},
     invest: {h: "Seus investimentos e moedas num painel só.", f: "Carteira com cotações ao vivo, milhas, renda fixa, ações, câmbio e simuladores.",

@@ -558,6 +558,22 @@ if _fc and (re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesD
 if _fc and not re.search(r'<label class="fc-bt[^"]*fc-imp"[^>]*>[^<]*<input type="file"', todos.get("colagem.html", "")):
     problemas.append("colagem.html: o ＋ PÔR FOTOS precisa ser um <label> com o input de arquivo por cima (iPhone, regra 203)")
 
+# 7.8w FOTOS E DOCUMENTOS → PDF (30/11/2026): páginas, recorte e melhoria do texto no aparelho — nada sai; seletor por <label> (regra 203)
+_pf = _arq("assets/pdf-fotos.js")
+if not _pf or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|antesDeSalvar|sendBeacon|https?://", _pf):
+    problemas.append("assets/pdf-fotos.js: falta ou passou a enviar algo (fotos → PDF é só no aparelho)")
+if _pf and "position=\"relative\"" not in _pf.replace("'", '"') and 'style.position = "relative"' not in _pf:
+    problemas.append("assets/pdf-fotos.js: o <label> do seletor precisa de position:relative (o input cobriria outros botões)")
+if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-fotos.js")
+
+# 7.8x (30/11/2026) id de <style> criado por JS é único entre os arquivos: o bw-apps.js e o bw-assinar.js usavam "bwaCss" e a janela de assinar abria sem estilo
+_ids_css = {}
+for _f in sorted(glob.glob("assets/*.js")):
+    for _i in set(re.findall(r'getElementById\("([\w-]+)"\)\)\s*return;\s*var \w+ = document\.createElement\("style"\)', open(_f, encoding="utf-8", errors="ignore").read())):
+        _ids_css.setdefault(_i, []).append(_f)
+for _i, _fs in _ids_css.items():
+    if len(_fs) > 1: problemas.append("id de <style> repetido entre arquivos (um deixa o outro sem estilo): " + _i + " em " + ", ".join(_fs))
+
 # 7.8t TRILHAS DA CASA (28/11/2026): músicas compostas no aparelho (sem direito autoral de terceiros) — só som, sem rede, conta nem arquivo de fora
 _tr = _arq("assets/bw-trilhas.js")
 if not _tr or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|https?://|\.mp3|\.wav|localStorage", _tr):

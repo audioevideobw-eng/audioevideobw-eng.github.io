@@ -270,6 +270,7 @@ html:not(.bw-admin) .so-admin{display:none!important}
 /* 14/11 · submenu do menu lateral no arquivo comum (algumas páginas não tinham o estilo e o submenu aparecia sem formato) */
 .bw-menu .bw-sub{display:block;padding:2px 12px 2px 24px;font-size:14px;color:var(--txt2,#9aa0ab);text-decoration:none;min-height:34px;line-height:34px;font-weight:400;letter-spacing:0}
 .bw-menu .bw-sub:hover{color:var(--gold,#FFB547)}
+.bw-menu .bw-sub.ativo{color:var(--gold,#FFB547);font-weight:700}
 /* 14/11 · Início no celular: a estrada vira fundo discreto e não fica por cima dos botões */
 @media (max-width:700px){.bw-estrada{width:100%!important;opacity:.18!important}}
 
@@ -887,15 +888,15 @@ html.bw-foco :is(.bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt,.fc-bt
 #bwAviso .bw-av{
   max-width:min(520px,86vw);padding:14px 24px;border-radius:16px;text-align:center;
   font:600 15px/1.45 Inter,system-ui,sans-serif;letter-spacing:.01em;
-  color:var(--m-txt,var(--txt,#EAF0FF));
-  background:color-mix(in srgb,var(--m-card,#0E1320) 88%,transparent);
-  border:1px solid color-mix(in srgb,var(--m-txt,#EAF0FF) 14%,transparent);
-  box-shadow:0 18px 50px rgba(0,0,0,.45);
+  color:var(--m-texto,#EAF0FF);   /* 30/11: antes --m-txt/--m-card (não existem) → letra escura do modo claro sobre o fundo escuro de reserva */
+  background:color-mix(in srgb,var(--m-cartao,#0E1320) 94%,transparent);
+  border:1px solid var(--m-linha,rgba(234,240,255,.14));
+  box-shadow:0 18px 50px rgba(0,0,0,.28);
   -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
   animation:bwAvIn .18s cubic-bezier(.2,.8,.3,1)
 }
-#bwAviso .bw-av.ok{border-color:color-mix(in srgb,var(--m-ok,#2FD08A) 55%,transparent)}
-#bwAviso .bw-av.erro{border-color:color-mix(in srgb,var(--m-erro,#FF6B6B) 55%,transparent);color:var(--m-erro,#FFD9DA)}
+#bwAviso .bw-av.ok{border-color:color-mix(in srgb,var(--up,#2FD08A) 60%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 4px 0 0 var(--up,#2FD08A)}
+#bwAviso .bw-av.erro{border-color:color-mix(in srgb,var(--dn,#FF6B6B) 60%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.28),inset 4px 0 0 var(--dn,#FF6B6B)}
 #bwAviso .bw-av.sai{animation:bwAvOut .2s ease-in forwards}
 @keyframes bwAvIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes bwAvOut{to{opacity:0;transform:translateY(-5px) scale(.99)}}

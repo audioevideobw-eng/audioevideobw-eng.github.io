@@ -511,9 +511,12 @@ ROTEIROS = {
         ("toque", '#edFotos button[data-i="0"]'), ("espera", 600), ("toque", '#edFotos button[data-i="1"]'), ("espera", 600), ("toque", "#edSalvar")],
   },
   "fotos-pdf": {
-    0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-ferr"]'), ("toque", 'h3[data-seta="emp-ferr"]'), ("rolar", 'a.bw-tool-card[href="pdf.html"]'), ("toque", 'a.bw-tool-card[href="pdf.html"]')],
-    1: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="fotos"]'), ("toque", '.tf-soltar[data-alvo="fArq"]'), ("arquivo", "#fArq", RECIBOS), ("js", "document.getElementById('fLista').scrollIntoView({block:'center'})")],
-    2: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("rolar", "#fGo"), ("baixa", "#fGo")],
+    0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-ferr2"]'), ("toque", 'h3[data-seta="emp-ferr2"]'), ("rolar", 'a.bw-tool-card[href="pdf.html"]'), ("toque", 'a.bw-tool-card[href="pdf.html"]')],
+    1: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="fotos"]'), ("toque", "#pfSolta"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("js", "document.getElementById('fLista').scrollIntoView({block:'center'})")],
+    2: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", ".pf-folha"), ("toque", ".pf-folha"), ("espera", 700),
+        ("toque", '#pfVistas [data-vista="recorte"]'), ("espera", 700), ("toque", '#pfModos [data-modo="doc"]'), ("espera", 700), ("toque", '#pfVistas [data-vista="pagina"]'), ("espera", 600), ("toque", "#pfPronto")],
+    3: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", "#pfNova"), ("toque", "#pfNova"), ("espera", 700), ("js", "document.getElementById('pfNova').scrollIntoView({block:'center'})")],
+    4: [("abrir", "pdf.html#fotos"), ("arquivo", "#fArq", RECIBOS), ("espera", 1500), ("rolar", "#fGo"), ("baixa", "#fGo")],
   },
   "juntar-pdf": {
     0: [("abrir", "pdf.html"), ("toque", '#abas [data-aba="juntar"]'), ("toque", '.tf-soltar[data-alvo="jArq"]'), ("arquivo", "#jArq", [ORCAMENTO, CONTRATO]), ("js", "document.getElementById('jLista').scrollIntoView({block:'center'})")],

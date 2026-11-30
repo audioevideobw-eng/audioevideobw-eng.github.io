@@ -262,7 +262,7 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
   }
 
   /* folha de estilo dos modos (as regras só valem quando há data-modo) */
-  try { var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "assets/modos.css?v=6"; (document.head || R).appendChild(lk); } catch (e) { }
+  try { var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "assets/modos.css?v=7"; (document.head || R).appendChild(lk); } catch (e) { }
   /* cor de uma variável da página (gráficos desenhados em canvas não leem CSS sozinhos) */
   window.__cv = function (v, p) { try { return getComputedStyle(R).getPropertyValue(v).trim() || p; } catch (e) { return p; } };
   window.BWModos = {lista: lista, achar: achar, aplicar: aplicar, paleta: paleta, montar: montar, atual: function () { return achar(ler("ui_modo", PADRAO)).id; },

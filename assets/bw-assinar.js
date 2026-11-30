@@ -131,7 +131,7 @@
     ".bwa-cert{border:1px solid rgba(46,160,90,.45);background:rgba(46,160,90,.08);border-radius:12px;padding:10px 12px;margin:8px 0}.bwa-cert.ruim{border-color:rgba(255,107,107,.55);background:rgba(255,107,107,.08)}" +
     ".bwa-msg{margin-top:10px;font-weight:700}.bwa-msg.erro{color:#FF6B6B}.bwa-msg.ok{color:#5BD08A}.bwa-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}" +
     ".bwa-chk{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;color:#cfcabd}.bwa-chk input{width:18px;height:18px;margin-top:2px}";
-  function estilo() { if (document.getElementById("bwaCss")) return; var s = document.createElement("style"); s.id = "bwaCss"; s.textContent = CSS; document.head.appendChild(s); }
+  function estilo() { if (document.getElementById("bwaAssCss")) return; var s = document.createElement("style"); s.id = "bwaAssCss"; s.textContent = CSS; document.head.appendChild(s); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   var MSG = { SENHA: "Senha incorreta. Confira e tente de novo (maiúsculas contam).", ARQUIVO: "Este arquivo não é um certificado .pfx/.p12 válido.", SEM_CHAVE: "O arquivo não tem a chave para assinar (precisa ser o certificado A1 completo, .pfx).", SEM_CERT: "Não achei o certificado que combina com a chave dentro do arquivo.", VENCIDO: "Este certificado está VENCIDO — a assinatura não teria validade. Renove o certificado.", PDF_PLACEHOLDER: "Não deu para preparar este PDF para assinatura.", GRANDE: "A cadeia do certificado é grande demais para o espaço reservado." };
 

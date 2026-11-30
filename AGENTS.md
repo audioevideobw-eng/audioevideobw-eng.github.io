@@ -1367,6 +1367,17 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Valor novo em tela nova não precisa de nada: o observador marca sozinho. Blocos de galeria dos ambientes (negocio/casa) = .amb-secs lado a lado
      (regra 265; chaves de seta novas com "2" para começarem fechados) (auto: teste_layout.py).
 
+**Aprendidos em 30/11 (APP PDF: harmonia de cores e fotos → PDF com páginas)**
+277. VARIÁVEL DE MODO QUE NÃO EXISTE = cor de reserva em TODOS os modos: o BWAviso usava --m-txt/--m-card (os nomes certos são --m-texto/--m-cartao/
+     --m-linha) e no PRETO E BRANCO saía letra escura sobre caixa escura no ecossistema inteiro. Antes de usar uma --m-*, conferir o nome no modos.js;
+     conferir com foto em pb, dark, suave e grafite (claro e escuro), não só no modo de sempre. Item ativo do menu lateral NUNCA com style="color:var(--gold)"
+     (no pb o dourado é quase preto sobre o menu preto) → classe .ativo com a cor do modo. FOTOS E DOCUMENTOS → PDF (assets/pdf-fotos.js): cada mídia
+     já aparece como PÁGINA (prévia e PDF saem do MESMO desenharPagina), a folha fotografada é achada e endireitada sozinha (Otsu + maior mancha +
+     quatro cantos + perspectiva), MELHORAR O TEXTO (documento = dividir pelo fundo desfocado), várias mídias por página, NOVA PÁGINA com ADICIONAR MÍDIA;
+     nada sai do aparelho (vigia 7.8w). <label> de seletor de arquivo com o input por cima precisa de position:relative (senão o input cobre os botões
+     de baixo — o PRETO E BRANCO do editor "não clicava"). Id de <style> injetado por JS é ÚNICO entre arquivos (bw-apps.js e bw-assinar.js usavam
+     "bwaCss" e a janela 🔏 ASSINAR abria sem estilo desde 29/11) (auto: teste_pdf_fotos.py, teste_assinatura.py, vigia 7.8x).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3477,6 +3488,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 30/11/2026 09:35 · Claude (dono: "vamos testar o novo ecossistema"): teste no ar dos 22 apps (abertura de cada um + a página que ele abre, 390 px): 0 erro, 0 estouro, 0 tela vazia; os que já abrem sozinhos (PDF, ORÇAMENTO, COLAGEM, GESTÃO NEGÓCIO/CASA) sem menu nem abas. Achado: no modo PRETO E BRANCO o nome do app na barra e o texto da abertura saíam quase brancos no fundo branco (cor escrita) → variáveis do modo (regra 274). bw-solo v5, layout.js v97, sw v317.
 - 30/11/2026 09:15 · Claude (dono: "tire o aviso quando você utiliza o olho"): o olho não mostra mais aviso ao tocar. layout.js v96, sw v316.
 - 30/11/2026 09:05 · Claude (dono: "botões um do lado do outro, como combinado" + "botão de privacidade, olho, como nos apps de banco"): MINHA EMPRESA e MINHA CASA com os blocos (Gestão, CRM, Marketing, Ferramentas / Gestão da casa, Investimentos, Ferramentas) lado a lado, com ícone e quantidade, começando fechados, um aberto por vez. Olho 👁 no topo de todas as páginas: esconde todos os valores em R$ ("R$ •••••") e desfoca os gráficos das telas de dinheiro; vale só no aparelho. teste_layout (atualizado), ambientes, aviso 0 falhas; vigia ✅. brightway.css v45, layout.js v95, sw v315. PENTE FINO 276.
+- 30/11/2026 10:30 · Claude (dono, print do app PDF: "reformule o fundo de avisos e botões, cuidado com fundo escuro e letra escura, sempre harmonia" + "ao inserir
+  foto não aparece o documento; quero ver na hora, ajuste de recorte, reenquadramento automático, melhorar o texto, adicionar páginas, cada página com adicionar
+  mídia"): (1) HARMONIA — o aviso do centro da tela de TODAS as páginas usava variáveis que não existem e ficava escuro com letra escura no preto e branco →
+  caixa na cor do cartão do modo com letra do modo e faixa verde/vermelha; cartões, chips e atalhos da abertura de cada app na cor do modo (claro e escuro);
+  subitem ativo do menu lateral visível em todos os modos. (2) FOTOS E DOCUMENTOS → PDF refeito: cada foto/PDF já aparece como página; folha torta achada e
+  endireitada sozinha (✦ enquadrada sozinha); toque na página abre o ajuste com ✂ RECORTAR (arrastar os 4 cantos), ENQUADRAR SOZINHO, MÍDIA INTEIRA, girar 90°,
+  MELHORAR O TEXTO (original, automático, documento, cinza, preto e branco) + brilho, contraste e nitidez, USAR EM TODAS AS PÁGINAS; várias mídias na mesma
+  página (＋ MÍDIA NESTA PÁGINA), ＋ NOVA PÁGINA com ADICIONAR MÍDIA, ordem ↑ ↓, tamanho A4/Carta/do tamanho da foto, margem e encaixe. Tudo no aparelho.
+  Tutorial "Transformar fotos em PDF" refeito (5 passos, telas reais, narração na voz do dono). teste_pdf_fotos (novo, 0 falhas × 1280/390), aviso, app_inicio,
+  layout, tutoriais, assinatura 0 falhas; vigia ✅ (7.8w, 7.8x). Achado no caminho: a janela 🔏 ASSINAR COM CERTIFICADO (orçamento e PDF) abria sem
+  estilo desde 29/11 (id de estilo repetido com o bw-apps.js) → corrigido. brightway.css v46, layout.js v98, modos.js v16 (modos.css v7), sw v318. PENTE FINO 277.
 ## Pendências (dono)
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.

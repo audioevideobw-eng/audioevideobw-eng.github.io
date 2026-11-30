@@ -968,3 +968,14 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
   (`var(--m-texto,#E6ECF7)` com o valor do DARK de reserva), situação por `--up/--dn/--warn`, botão ligado = fundo `--m-dest` + letra `--m-tinta`.
 - Conferir: `python3 docs/testes/auditoria_contraste.py pag1,pag2` (modo PRETO E BRANCO) → lista textos com contraste < 3 e salva fotos em /tmp/aud.
   Armadilha: página com vários `<style>` (o 1º é o anti-moldura) — trocar cores no bloco que tem a regra, não no primeiro.
+
+## Fotos e documentos → PDF com páginas, recorte e texto melhorado (30/11/2026)
+- assets/pdf-fotos.js (montado dentro de `section[data-painel="fotos"]` do pdf.html; usa window.__pdfFerr = lib, pdfjs, baixar, aviso, hoje).
+- Modelo: páginas `{id, itens[]}`; item `{src canvas ≤ 2600 px, rot, quad (4 cantos em fração: TL TR BR BL), modo, bri, con, nit}`. A PRÉVIA e o PDF saem do mesmo
+  `desenharPagina(pg, ladoMaior)` (prévia ~420 px, PDF 2339 px JPEG 0,9, uma imagem por página).
+- Achar a folha: reduzir a 320 px → desfoque 3×3 → limiar de Otsu → maior mancha clara (depois escura) ligada → cantos por mín/máx de x+y e x−y → aceitar só se a área
+  for 12–97%, ângulos 55–125° e não for a foto inteira. Endireitar: homografia quadrado → quadrilátero (Heckbert) com amostragem bilinear; retângulo reto = drawImage direto.
+- Melhorar o texto: "documento" = dividir pelo fundo desfocado (reduzir e ampliar, sem ctx.filter → vale no iPhone) e elevar ao quadrado; "automático" = esticar 1%–99%;
+  "preto e branco" = limiar suave; nitidez = máscara de desfoque. Girar remapeia os cantos ([3,0,1,2] horário).
+- Teste: docs/testes/teste_pdf_fotos.py gera uma folha torta sobre "madeira" e confere o erro dos cantos (< 0,02), madeira sumida, PB com poucos tons, o PDF (pypdf).
+- Cuidado: <label> com input de arquivo por cima precisa de position:relative; e conferir --m-* pelo nome no modos.js (--m-txt não existe).
