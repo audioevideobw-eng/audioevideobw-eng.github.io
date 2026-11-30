@@ -863,7 +863,6 @@ window.BWAssistente = window.BWAssistente || {
   window.bwOlho = function () {
     try { localStorage.setItem(CH, on() ? "0" : "1"); } catch (e) {}
     aplicar();
-    if (window.BWAviso) window.BWAviso(on() ? "🙈 Valores escondidos" : "👁 Valores à mostra");
   };
   window.addEventListener("storage", function (e) { if (e.key === CH) aplicar(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
