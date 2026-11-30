@@ -478,6 +478,17 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
 
   function soma(rows, f) { return rows.reduce(function (s, r) { return f(r) ? s + r.valor : s; }, 0); }
   function nomeCliente(q) { return String(q || "Sem nome").split(" (")[0].split(" —")[0].trim(); }
+  // mesma pessoa/categoria escrita com maiúscula diferente vira UMA linha (fica o 1º jeito escrito)
+  function chaveNome(t) { return String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+  function juntarPorNome(obj) {
+    var out = {}, nomes = {};
+    Object.keys(obj).forEach(function (k) {
+      var c = chaveNome(k), alvo = nomes[c] || (nomes[c] = k), v = obj[k];
+      if (typeof v === "number") out[alvo] = (out[alvo] || 0) + v;
+      else { out[alvo] = out[alvo] || {v: 0, n: 0}; out[alvo].v += v.v; out[alvo].n += v.n; }
+    });
+    return out;
+  }
 
   function desenhar() {
     var mes = $("fPeriodo").value;
@@ -500,6 +511,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
       var k = nomeCliente(r.quem); porCli[k] = porCli[k] || {v: 0, n: 0}; porCli[k].v += r.valor; porCli[k].n++;
     });
     if (PF) { porCli = {}; L.filter(function (r) { return r.grupo === "Receita"; }).forEach(function (r) { var k = nomeCliente(r.quem); porCli[k] = porCli[k] || {v: 0, n: 0}; porCli[k].v += r.valor; porCli[k].n++; }); }
+    porCli = juntarPorNome(porCli);
     var cli = Object.keys(porCli).map(function (k) { return {nome: k, v: porCli[k].v, n: porCli[k].n}; }).sort(function (a, b) { return b.v - a.v; });
     var top2 = cli.filter(function (x) { return x.nome !== "Outras entradas"; }).slice(0, 2).reduce(function (s, x) { return s + x.v; }, 0);
     var p = function (v) { return receita ? v / receita * 100 : 0; };
@@ -529,6 +541,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
     L.filter(function (r) { return r.valor < 0 && r.grupo !== "Terceiros" && !/RDC/.test(r.categoria || ""); }).forEach(function (r) {
       var k = r.categoria || "Outros"; cat[k] = (cat[k] || 0) - r.valor;
     });
+    cat = juntarPorNome(cat);
     barras("bCategorias", Object.keys(cat).map(function (k) { return {nome: k, v: cat[k]}; }).sort(function (a, b) { return b.v - a.v; }).slice(0, 8), "#f472b6", "#FFB547");
     tabela();
   }

@@ -3467,10 +3467,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   nos avisos automáticos. Mesmos ids (sino, lembrar equipe, e-mail). layout, crm, aviso, ambientes 0 falhas; vigia ✅. layout.js v94, brightway.css v44, sw v312.
 - 30/11/2026 08:30 · Claude (dono: "faça o que está pendente"): APP BW 1.9.73 a partir do pacote PUBLICADO 1.9.72 — cópia sem internet com o site de hoje
   (conferência das contas, investimentos por unidade, sino claro), destino investimentos, tutorial e novidades; teste-app ✓; pacote e app-versao.json publicados.
+- 30/11/2026 08:45 · Claude: conferência ONLINE na conta do dono (só leitura): Lançamentos PJ, Minha empresa e Painel PJ de novembro batem (entradas R$ 20.650, saídas R$ 5.066,08, resultado R$ 15.583,92, a pagar R$ 2.400); Indicadores (6 meses) fecham com o caixa (lucro 25.834 − 2.800 a receber + 1.350 de cachês a pagar = 24.384). Painel: cliente/categoria escritos com maiúscula diferente ("Escolinha Na TV" × "na TV", "COMBUSTÍVEL" × "Combustível") viravam 2 linhas → juntados. sw v313.
 ## Pendências (dono)
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
-- [ ] (30/11) Conferência ONLINE na conta do dono (com o PC ligado): abrir Lançamentos PJ, Minha empresa, Painel PJ e Indicadores e comparar os números.
+- [x] (30/11 08:45) Conferência ONLINE: os números batem nas 4 telas.
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
