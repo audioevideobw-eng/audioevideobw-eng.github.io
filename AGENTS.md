@@ -3360,7 +3360,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   teste-app ✓). criador.js v17, album.js v11, bw-ferramentas v13, sw v301.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
-- [ ] (29/11) BW-Setup.exe 1.9.71: gerar no PC do dono ("5 - GERAR INSTALADOR EXE").
+- [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro
