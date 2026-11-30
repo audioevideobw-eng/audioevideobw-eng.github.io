@@ -189,9 +189,9 @@
       resumo: "Escolha o carrossel, um modelo e as suas fotos; ajuste foto, estilo, fundo, textos, adesivos, movimento e música; baixe os slides e o vídeo.",
       link: ["colagem.html", "ABRIR A FOTO COLAGEM"],
       passos: [
-        { t: "Abra a FOTO COLAGEM", d: "Na barra de baixo, toque em MARKETING, role até EDIÇÃO DE FOTO E VÍDEO e toque em FOTO COLAGEM." },
+        { t: "Abra a FOTO COLAGEM", d: "Na barra de baixo, toque em MARKETING. Toque no bloco EDIÇÃO DE FOTO E VÍDEO para abrir e toque em FOTO COLAGEM." },
         { t: "Escolha o carrossel", d: "No alto, toque no formato e escolha Carrossel contínuo 4:5. Ao lado, diga quantos slides: no exemplo, 5. A colagem vira uma faixa comprida que passa de um slide para o outro." },
-        { t: "Escolha um modelo", d: "Em MODELOS, toque no assunto Carrossel contínuo. Use ANIMADOS ou ESTÁTICOS para filtrar e toque em Resumo do evento. Cada modelo já mostra fotos de exemplo de como fica." },
+        { t: "Escolha um modelo", d: "Em MODELOS, toque no assunto Carrossel contínuo e em ANIMADOS ou ESTÁTICOS para filtrar. Passe o dedo nos modelos para o lado: o do meio já entra na tela. No exemplo, Resumo do evento. Cada modelo mostra fotos de exemplo." },
         { t: "Ponha as suas fotos", d: "Toque em FOTOS e em PÔR FOTOS E VÍDEOS e escolha as fotos do evento. Elas entram nos lugares sozinhas. ENCHER OS VAZIOS completa o que faltar e EMBARALHAR troca a ordem." },
         { t: "Ajuste uma foto", d: "Toque numa foto da colagem. Abre o ajuste dela: zoom, brilho, contraste, girar e virar, e um filtro só nesta. Arraste a foto para enquadrar ou até outra para trocar de lugar. Toque em PRONTO." },
         { t: "Estilo, espaços e fundo", d: "Toque em AJUSTES. Em ESTILO E ESPAÇOS escolha o jeito das fotos, como Polaroid, e mexa no espaço entre elas, margem e cantos. Logo abaixo, em FUNDO, escolha a cor ou a textura." },
@@ -220,9 +220,9 @@
       link: ["colagem.html", "ABRIR A FOTO COLAGEM"],
       passos: [
         { t: "Escolha o formato", d: "Na FOTO COLAGEM, toque no formato e escolha Feed 4:5. Há também Story, Quadrado, Paisagem, A4 e A3 para imprimir e Personalizado." },
-        { t: "Escolha um modelo pronto", d: "Em MODELOS, toque no assunto Aniversário e no modelo Festa de aniversário. Ele já mostra fotos de exemplo; o SURPRESA escolhe um modelo qualquer." },
+        { t: "Escolha um modelo pronto", d: "Em MODELOS, toque no assunto Aniversário e passe o dedo nos modelos para o lado: o do meio já entra na tela. No exemplo, Festa de aniversário. O SURPRESA escolhe um modelo qualquer." },
         { t: "Ponha as suas fotos", d: "Toque em FOTOS, em PÔR FOTOS E VÍDEOS, e escolha as fotos da festa. Para trocar uma, toque nela na colagem e em TROCAR FOTO." },
-        { t: "Troque a grade e a forma", d: "Em MODELOS, role até GRADES E FORMAS e toque em outra montagem, como o mosaico de 5. Em AJUSTES, em Forma das fotos, escolha Arredondada, Círculo ou Coração." },
+        { t: "Troque a grade e a forma", d: "Em MODELOS, logo abaixo, em GRADES E FORMAS, passe para o lado e toque em outra montagem, como o mosaico de 5. Em AJUSTES, em Forma das fotos, escolha Arredondada, Círculo ou Coração." },
         { t: "Estilo, filtro e fundo", d: "Em AJUSTES, escolha o estilo, como Scrapbook com fita, um filtro para todas as fotos, como Quente, e o fundo, como Papel kraft." },
         { t: "Escreva o texto", d: "Em TEXTOS, toque em TEXTO e escreva. No exemplo, Feliz aniversário, Ana. Escolha a letra, a cor e o fundo do texto." },
         { t: "Baixe a colagem", d: "Toque em BAIXAR e escolha PNG ou JPG para postar, ou PDF para imprimir. A colagem fica guardada em MINHAS COLAGENS para abrir de novo depois." }

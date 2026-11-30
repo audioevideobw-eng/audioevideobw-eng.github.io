@@ -417,7 +417,7 @@ ROTEIROS = {
     5: PK_PRONTO + [("toque", "#abaPrev"), ("esperasel", "#paginas canvas, #paginas img"), ("espera", 2500), ("foto",), ("rolar", "[data-a=pdf]"), ("baixa", "[data-a=pdf]", -2)],
   },
   "colagem-carrossel": {
-    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="colagem.html"]'), ("toque", 'a.menu-card[href="colagem.html"]')],
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_edicao]"), ("toque", "h3[data-seta=mkt2_edicao]"), ("espera", 500), ("rolar", 'a.menu-card[href="colagem.html"]'), ("toque", 'a.menu-card[href="colagem.html"]')],
     1: [("abrir", "colagem.html"), FC_ESPERA, ("toque", "#fcFmt"), ("escolhe", "#fcFmt", "car45"), ("toque", "#fcSlides"), ("js", "__colagem.mudarSlides(5)"), ("espera", 800), TOPO],
     2: FC_CAR + [("rolar", "[data-cat=carrossel]"), ("toque", "[data-cat=carrossel]"), ("toque", "[data-tipo=anim]"), ("rolar", "[data-mod=recap-evento]"), ("toque", "[data-mod=recap-evento]"), ("espera", 900), TOPO],
     3: FC_MOD + [("toque", "#fcAbas [data-aba=fot]"), ("toque", "label.fc-imp:has(#fcArq)"), ("arquivo", "#fcArq", FC_EVENTO), ("espera", 2500), ("toque", "[data-acao=encher]"), ("espera", 800), TOPO],
@@ -436,7 +436,7 @@ ROTEIROS = {
     2: FP_BASE + [("toque", "#fcAbas [data-aba=fot]"), ("toque", "label.fc-imp:has(#fcArq)"), ("arquivo", "#fcArq", FC_AMIGOS), ("espera", 2500), TOPO],
     3: FP_FOT + [("toque", "#fcAbas [data-aba=mod]"), ("rolar", "[data-lay='5m']"), ("toque", "[data-lay='5m']"), ("toque", "#fcAbas [data-aba=aju]"), ("rolar", "[data-forma=redondo]"), ("toque", "[data-forma=redondo]"), TOPO],
     4: FP_GRA + [("rolar", "[data-est=scrap]"), ("toque", "[data-est=scrap]"), ("rolar", "[data-filtro=quente]"), ("toque", "[data-filtro=quente]"), ("rolar", "[data-fundo=kraft]"), ("toque", "[data-fundo=kraft]"), TOPO],
-    5: FP_EST + [("rolar", "#fcTextos [data-acao=novotexto]"), ("toque", "#fcTextos [data-acao=novotexto]"), ("espera", 500), ("digita", "#fcTextos .fc-tx.on textarea", "Feliz aniversário, Ana!"), ("js", "var T=__colagem.P().textos;T[T.length-1].y=0.9;__colagem.ver()"), ("espera", 600), TOPO],
+    5: FP_EST + [("rolar", "#fcTextos [data-acao=novotexto]"), ("toque", "#fcTextos [data-acao=novotexto]"), ("espera", 500), ("digita", "#fcTextos .fc-tx.on textarea", "Feliz aniversário, Ana!"), ("js", "var T=__colagem.P().textos;T[T.length-1].y=0.9;__colagem.ver()"), ("espera", 600), ("js", "__colagem.tocar();__colagem.tocar();__colagem.ver()"), ("espera", 400), TOPO],
     6: FP_TXT + [("toque", "#fcBaixar"), ("espera", 800), ("toque", "#fcPng"), ("espera", 1500)],
   },
   "album3d": {

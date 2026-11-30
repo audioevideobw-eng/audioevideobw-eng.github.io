@@ -3547,7 +3547,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   cartão Cabeçalho e logo, enviar logo, opção pronta, ajustes, prévia, usar em todos, PDF de verdade), telas reais (24 fotos) e narração na voz do dono
   (7 MP3). Ficaram 3 MP3 sem uso no bucket com nome antigo (orcamento-cab-1-68b205b5, -5-63fff38e, -6-0666ef04; o bucket não tem regra de apagar).
   tutoriais.js v22, quadros v20, narracao v15, sw v324.
+- 30/11/2026 17:20 · Claude (dono: "BW COLAGEM — fazer o tutorial sem a locução por enquanto, só o visual"): os 2 tutoriais da Foto colagem (carrossel e
+  colagem para post) com as telas de hoje — roleta de modelos que passa para o lado, blocos do Marketing que abrem pelo toque, ícones de app; textos
+  dos 4 passos que mudaram (abrir, escolher o modelo, grade) reescritos; o texto sai da seleção antes do último quadro. Narração NOVA não gravada:
+  esses 4 passos falam com a voz do aparelho (o teste avisa a narração faltando, como esperado). Fotos velhas que sobravam apagadas.
+  tutoriais.js v23, quadros v21, sw v325.
 ## Pendências (dono)
+- [ ] (30/11) Gravar na voz do dono os 4 passos novos da Foto colagem (colagem-carrossel 0 e 2, colagem-post 1 e 3) quando houver crédito no ElevenLabs.
 - [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
