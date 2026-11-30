@@ -18,7 +18,7 @@
   /* 29/11 (dono): apps de GESTÃO — cada um é o seu ecossistema: página inicial, ambiente dos lançamentos/painel e as páginas que são dele.
      Assistente virtual e modos de aparência continuam valendo (o assistente não some e os modos vêm do modos.js de sempre). */
   var GESTAO = {
-    negocio: { inicio: "negocio.html", amb: "pj", pags: ["negocio"] },
+    negocio: { inicio: "negocio.html", amb: "pj", pags: ["negocio", "indicadores"] },
     casa: { inicio: "casa.html", amb: "pf", pags: ["casa", "contas", "orcamento", "reserva"] }
   };
   var G = GESTAO[SOLO.id] || null;

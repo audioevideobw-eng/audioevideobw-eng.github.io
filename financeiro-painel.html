@@ -15,7 +15,7 @@ try{if(m){id=m[1];sessionStorage.setItem(k,id);}else if(j)id=sessionStorage.getI
 if(id!=="negocio"&&id!=="casa")return;var amb=id==="casa"?"pf":"pj";
 if(!new RegExp("[?&]a="+amb+"(&|$)").test(location.search)){location.replace("financeiro-painel.html?a="+amb+"&app="+id+location.hash);return;}
 window.__BWSOLO={id:id,assistente:true};document.documentElement.classList.add("bw-solo","bw-solo-gestao");
-var s=document.createElement("script");s.src="assets/bw-solo.js?v=2";document.head.appendChild(s);})();</script>
+var s=document.createElement("script");s.src="assets/bw-solo.js?v=3";document.head.appendChild(s);})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06080D">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -185,6 +185,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
         <a class="btn" id="demoLanc" href="lancamentos.html?a=pj&amp;novo=1">COMEÇAR NOS LANÇAMENTOS</a><a class="btn" data-so="pj" href="eventos.html">EVENTOS</a></div>
       <div class="acoes">
         <a class="btn" id="irLanc" href="lancamentos.html?a=pj">▤ LANÇAMENTOS PJ</a>
+        <a class="btn" data-so="pj" href="indicadores.html">📊 INDICADORES DA EMPRESA</a>
         <button class="btn" type="button" data-acao="baixar">⬇ BAIXAR PLANILHA</button>
         <button class="btn" type="button" data-acao="enviar" data-so="pj">⬆ ENVIAR PLANILHA</button>
         <button class="btn" type="button" id="btnAjuda" data-so="pj">? COMO FUNCIONA</button>

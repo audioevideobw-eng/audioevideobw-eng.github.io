@@ -41,7 +41,7 @@
       i: '<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/>' },
     /* 29/11 (dono): "crie e separe BW GESTÃO CASA e BW GESTÃO NEGÓCIO, ambos independentes — vários usuários não possuem negócios".
        Cada um é o seu ambiente (agenda, lançamentos e painel só dele); a página dos lançamentos e o painel são de todos e ficam fora de p. */
-    { id: "negocio",  nome: "BW GESTÃO NEGÓCIO", sub: "Lançamentos PJ, painel e agenda da empresa", g: "gestao", cor: "#5B7CFF", cor2: "#2236A8", p: ["negocio"],
+    { id: "negocio",  nome: "BW GESTÃO NEGÓCIO", sub: "Lançamentos PJ, painel e agenda da empresa", g: "gestao", cor: "#5B7CFF", cor2: "#2236A8", p: ["negocio", "indicadores"],
       i: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/><path d="M11 12.5v2h2v-2"/>' },
     { id: "casa",     nome: "BW GESTÃO CASA", sub: "Lançamentos PF, contas e reserva da casa", g: "gestao", cor: "#3DDC97", cor2: "#0E7A4E", p: ["casa", "contas", "orcamento", "reserva"],
       i: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-5.5h5V21"/>' },

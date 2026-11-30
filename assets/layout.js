@@ -92,7 +92,7 @@ window.BWAssistente = window.BWAssistente || {
      Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
   var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem",
     /* 29/11 (dono): BW GESTÃO NEGÓCIO e BW GESTÃO CASA — cada um com o seu ambiente; a página dos lançamentos é dos dois (abre travada no ambiente) */
-    negocio: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"] };
+    negocio: "negocio", indicadores: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"] };
   var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* apps de gestão continuam com o assistente virtual */
   (function () {
     var m = /[?&]app=([\w-]+)/.exec(location.search), id = null, k = "bw_solo_" + PAGINA,
@@ -111,7 +111,7 @@ window.BWAssistente = window.BWAssistente || {
     st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra" + (SOLO_ASSIST[id] ? "" : ",html.bw-solo .bwg-fab") + "{display:none!important}";
     if (SOLO_ASSIST[id]) window.__BWSOLO.assistente = true;
     document.head.appendChild(st);
-    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=2"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=3"; document.head.appendChild(s);
   })();
   if (PAGINA === "login" || PAGINA === "cadastro") return;   // sem menu lateral
 
@@ -129,7 +129,7 @@ window.BWAssistente = window.BWAssistente || {
   ];
   var SUBPAGINAS = {
     /* 20/11 (dono): dois ecossistemas — MINHA EMPRESA (PJ) e MINHA CASA (PF); o 3º item, quando existe, é o endereço completo */
-    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
+    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
     casa: [["casa","Minha casa (PF)"],["lancamentos-pf","Lançamentos PF","lancamentos.html?a=pf"],["financeiro-painel-pf","Painel PF","financeiro-painel.html?a=pf"],["orcamento","Orçamento familiar"],["contas","Contas a pagar"],["reserva","Reserva de emergência"]],
     invest: [["investimentos-painel","Painel de Investimentos"],["cambio","Câmbio"],["evento","Evento no exterior"],["milhas","Mercado de milhas"],["meta","Meta de milhas"],["recs","★ Recomendações"],["noticias","Notícias"]],
     crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"]],
@@ -679,7 +679,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW CENTRAL (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=5"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=6"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */

@@ -1319,6 +1319,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 270. APPS BW GESTÃO NEGÓCIO e BW GESTÃO CASA (dono, 29/11): independentes (?app=negocio|casa), com o assistente e os modos; Lançamentos e Painel
      abrem travados no ambiente do app (sem a aba do outro); links das páginas do app levam o ?app= (BWSolo.comApp) (auto: docs/testes/teste_apps_gestao.py).
 
+271. INDICADORES DA EMPRESA (indicadores.html + assets/indicadores.js; dono, 29/11: "ponto de equilíbrio, lucro, custo fixo e variável… cruzar serviços,
+     margens e importância… deixar claro no que apostar ou melhorar… marketing e cursos como investimento"): só LÊ o que já existe (nenhuma chave nova);
+     as contas ficam em calcular(dados, período, hoje), PURA e testada contra conta feita à mão. Evento = serviço vendido (faturamento = contratado, ou o
+     recebido se não houver); custo variável = gastos do evento + cachê ainda não pago; custo fixo = neg_fixos (anual ÷ 12) × meses + saídas manuais do fluxo;
+     espelhos (receita_/gasto_/cache_/ev_) nunca contam duas vezes; marketing e conhecimento saem das saídas pela palavra da descrição (RE_MKT/RE_SABER).
+     Importância = curva ABC; a MESMA régua (A) decide o veredito e a divisória da matriz (o gráfico e a tabela não podem discordar — achado na folha).
+     Sem eventos = EXEMPLO só na tela. Texto de recomendação diz o número e a ação ("subir uns 21% ≈ R$ 6.675") (auto: docs/testes/teste_indicadores.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3372,6 +3380,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   única em 13 telas (104 trocas; "1.500,00" lido como 1,5 nas páginas antigas), investimentos com Total/Por unidade + ✎ ALTERAR + custo médio no resgate +
   aplicação depois do saldo, fixo com os 6 próximos. Testes novos teste_numeros e teste_apps_gestao 0 falhas; lancamentos, ambientes, central, layout, crm,
   propostas 0 falhas (agenda: as 2 falhas antigas). Dados do dono NÃO alterados: a entrada da Porto Seguro se corrige pelo ✎. sw v303.
+- 29/11/2026 22:50 · Claude (dono: "aba INDICADORES DA EMPRESA… cruzar serviços e margens… no que apostar ou melhorar… marketing e cursos… visual moderno"):
+  nova página INDICADORES DA EMPRESA (menu Minha empresa, botão em Minha empresa e no Painel PJ, app BW GESTÃO NEGÓCIO): nota de SAÚDE 0–100, cascata do
+  faturamento ao lucro, NO QUE APOSTAR E O QUE MELHORAR (frases com número e ação), resultado (faturamento, custo variável, margem de contribuição, custo
+  fixo, lucro), PONTO DE EQUILÍBRIO (R$ e eventos/mês, margem de segurança), 6 meses, para onde foi cada real, INVESTIMENTO NO FUTURO (marketing,
+  conhecimento, custo por evento fechado), indicadores de gestão (ticket, peso da equipe, a receber, conversão, maior cliente, crescimento), MATRIZ dos
+  serviços (apostar/crescer/melhorar preço/rever) + tabelas de serviços e clientes com curva ABC, e ENTENDA OS NÚMEROS. Testes teste_indicadores (novo),
+  apps_gestao, central, layout, ambientes, numeros, rolagem, modos 0 falhas; vigia ✅. layout v92, bw-apps v6, bw-solo v3, sw v304. PENTE FINO 271.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

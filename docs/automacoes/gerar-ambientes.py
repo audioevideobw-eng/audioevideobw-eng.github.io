@@ -6,7 +6,7 @@ Mudou ferramenta ou molde? Rode na raiz:  python3 docs/automacoes/gerar-ambiente
 import html, json, os
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 CART = json.load(open(os.path.join(AQUI, "cartoes.json"), encoding="utf8"))
-V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 42, 91, 4, 1   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
+V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 42, 92, 4, 1   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
 
 I_EMP = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'
 I_CASA = '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'
@@ -25,6 +25,8 @@ def secao(chave, titulo, cartoes, fechada=False):
             % (chave, ' data-seta-padrao="fechada"' if fechada else "", titulo, "\n".join(cartoes)))
 
 
+EXTRA_PJ = ('\n    <a class="amb-principal" href="indicadores.html" title="Ponto de equilíbrio, lucro, margens, serviços e clientes — no que apostar e o que melhorar.">'
+            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nome">INDICADORES DA EMPRESA</span></a>')
 AMBIENTES = {
     "pj": dict(arquivo="negocio.html", titulo="Minha empresa — Brightway", h1="MINHA <b>EMPRESA</b>", selo="PJ · PESSOA JURÍDICA", outro="pf", outro_href="casa.html",
                outro_nome="IR PARA MINHA CASA", outro_ico=I_CASA, lanc="LANÇAMENTOS PJ",
@@ -82,7 +84,7 @@ MOLDE = '''<!DOCTYPE html>
   <div class="amb-kpis" id="ambKpis" aria-live="polite"></div>
   <nav class="amb-principais" aria-label="Lançamentos e painel">
     <a class="amb-principal" href="lancamentos.html?a={amb}" title="{lanc_title}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i_lanc}</svg></span><span class="nome">{lanc}</span></a>
-    <a class="amb-principal" href="financeiro-painel.html?a={amb}" title="{painel_title}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i_painel}</svg></span><span class="nome">PAINEL FINANCEIRO</span></a>
+    <a class="amb-principal" href="financeiro-painel.html?a={amb}" title="{painel_title}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i_painel}</svg></span><span class="nome">PAINEL FINANCEIRO</span></a>{extra_principal}
   </nav>
   <div id="bwAgenda" data-amb="{amb}"></div>
 {secoes}
@@ -97,7 +99,7 @@ MOLDE = '''<!DOCTYPE html>
 '''
 
 for amb, a in AMBIENTES.items():
-    pagina = MOLDE.format(amb=amb, v_css=V_CSS, v_layout=V_LAYOUT, v_agenda=V_AGENDA, v_amb=V_AMB, i_lanc=I_LANC, i_painel=I_PAINEL,
+    pagina = MOLDE.format(extra_principal=(EXTRA_PJ if amb == "pj" else ""), amb=amb, v_css=V_CSS, v_layout=V_LAYOUT, v_agenda=V_AGENDA, v_amb=V_AMB, i_lanc=I_LANC, i_painel=I_PAINEL,
                           secoes="\n".join(secao(*s) for s in a["secoes"]), **{k: v for k, v in a.items() if k not in ("secoes", "arquivo")})
     open(os.path.join(RAIZ, a["arquivo"]), "w", encoding="utf8").write(pagina)
     print("✓", a["arquivo"], "gerado")
