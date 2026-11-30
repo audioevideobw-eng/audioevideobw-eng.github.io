@@ -1394,6 +1394,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 280. Classe de estado genérica (.on) é repintada pela camada PADRÃO ÚNICO do modo: cartão escolhido dentro de uma ferramenta usa classe própria (.sel).
      Subtítulo dentro de cartão que já tem seta não usa a classe de título agrupada pelo BWDobras (.pr-tit) — vira seção nova com seta (usar .pr-cab-t).
 
+281. ALÇAS POR CIMA DE JANELA (30/11, achado na captura do tutorial das Telas: as 8 alças da tela escolhida ficavam por cima do GERAR VÍDEO): BWLivre.alcas
+     esconde a caixa enquanto qualquer janela da lista FUNDOS está aberta (folhaAberta, conferida a cada 200 ms) — vale para todas as ferramentas.
+     ITEM QUE MUDA DE TEXTO (Número contando do Motion): o motor mede a caixa UMA vez ao montar; texto que cresce depois ("+0" → "+1.000 eventos")
+     saía da tela pela direita. Quem muda de conteúdo nasce já com o MAIOR texto (contador: o número final) — motor do site e do app iguais.
+     CAPTURA DE TUTORIAL: botão cujo clique de mouse abre e fecha a folha na mesma hora (CRIAR COM O AGENTE) usa a ação "toquejs" (foto + clique por JS).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3552,7 +3558,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   dos 4 passos que mudaram (abrir, escolher o modelo, grade) reescritos; o texto sai da seleção antes do último quadro. Narração NOVA não gravada:
   esses 4 passos falam com a voz do aparelho (o teste avisa a narração faltando, como esperado). Fotos velhas que sobravam apagadas.
   tutoriais.js v23, quadros v21, sw v325.
+- 30/11/2026 22:30 · Claude (dono: "faça para cada ferramenta e um geral sobre os app e ferramentas" → "os dois", só o visual): TUTORIAIS novos nas telas de
+  verdade (sem narração, a voz do aparelho fala): BW CENTRAL (7 passos: abrir, meus apps, disponíveis, instalar, abrir, criar ícone, combo), Legendas
+  (com a transcrição REAL da bw-ia de um áudio gravado do dono), Prompt IA, Personagens (o mascote Bitinho: ficha e imagem REAIS da IA da plataforma),
+  Investimentos (4 cotas × R$ 98,50 = R$ 394), Minha casa, Telas em movimento, Logo 3D e Estúdio de motion — 32 tutoriais. REELS de divulgação
+  (visual, 9:16, trilhas da casa) para 23 apps + BW CENTRAL em docs/reels (gerar.py lê quadros.js + apps.json). Achados no caminho: alças de tamanho
+  por cima da folha GERAR VÍDEO (bw-livre v4) e número do modelo TÍTULO DE IMPACTO saindo da tela (motion-motor v7). App BW 1.9.76 (motor igual,
+  cópia sem internet de hoje, tutorial, novidades; pacote 84,9 MB — perto do limite de 100 MB do GitHub). PENTE FINO 281.
 ## Pendências (dono)
+- [ ] (30/11) BW-Setup.exe 1.9.76: o gerador não abriu pelo clique remoto (arquivos já em Vídeos\\bw-reels-studio). Dono: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar. Quem tem o BW atualiza sozinho.
+- [ ] (30/11) Gravar na voz do dono os 9 tutoriais novos (central, legendas, prompt, personagens, invest, casa, telas, logo3d, motion) e os Reels narrados (créditos do ElevenLabs ~26/12).
 - [ ] (30/11) Gravar na voz do dono os 4 passos novos da Foto colagem (colagem-carrossel 0 e 2, colagem-post 1 e 3) quando houver crédito no ElevenLabs.
 - [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).

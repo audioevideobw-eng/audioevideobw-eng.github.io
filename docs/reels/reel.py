@@ -3,7 +3,9 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W,H,FPS,DUR=1080,1920,30,24.0
 T='/home/claude/audioevideobw-eng.github.io/assets/tutoriais/'
 F='/home/claude/audioevideobw-eng.github.io/assets/fontes/'
-MI=lambda s: ImageFont.truetype('/tmp/reel/michroma.woff',s)
+import os
+AQUI=os.path.dirname(os.path.abspath(__file__))
+MI=lambda s: ImageFont.truetype(AQUI+'/michroma.woff',s)
 f800=lambda s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf',s)
 f500=lambda s: ImageFont.truetype('/usr/share/fonts/opentype/inter/Inter-Medium.otf',s)
 # paleta BW (versão positiva): Marfim, Noite, Âmbar Luz, Âmbar Escuro, Ciano Tech
@@ -30,7 +32,7 @@ moldura=Image.new('RGBA',(SW+36,SH+36),(0,0,0,0)); ImageDraw.Draw(moldura).round
 sombra=Image.new('RGBA',(W,H),(0,0,0,0)); ImageDraw.Draw(sombra).rounded_rectangle([PX-10,PY+30,PX+SW+46,PY+SH+70],70,fill=(60,40,10,110)); sombra=sombra.filter(ImageFilter.GaussianBlur(40))
 # cenas: (inicio, fim, imagem, texto, r(toque em px css do 390), passo)
 import sys, json
-CFG=json.load(open(sys.argv[1])); FIM=CFG['fim']; PASSOS=CFG['passos']; dt=(FIM-3.0)/len(PASSOS)
+CFG=json.load(open(sys.argv[1])); FIM=CFG['fim']; DUR=CFG.get('dur',min(24.0,FIM+3.2)); PASSOS=CFG['passos']; dt=(FIM-3.0)/len(PASSOS)
 C=[(3.0+i*dt,3.0+(i+1)*dt,p[0],p[1],p[2],i+1) for i,p in enumerate(PASSOS)]
 IMG={c[2]:tela(c[2]) for c in C}
 pdf=Image.open(CFG['resultado']).convert('RGB'); pdf=pdf.resize((CFG.get('larg',760),int(pdf.height*CFG.get('larg',760)/pdf.width)),Image.LANCZOS)
@@ -74,15 +76,15 @@ def quadro(t):
     im=Image.alpha_composite(im,sombra)
     im.paste(moldura,(PX-18,PY-18),moldura)
     s=IMG[c[2]]; z=1+0.035*min(1,u/3.5); ss=s.resize((int(SW*z),int(s.height*z)),Image.LANCZOS)
-    cy=int(c[4][1]*2*SW/780*z); off=max(0,min(ss.height-SH,cy-SH//2)); crop=ss.crop((int((ss.width-SW)/2),off,int((ss.width-SW)/2)+SW,off+SH))
+    cy=int(((c[4][1]+c[4][3]/2) if c[4] else 0)*2*SW/780*z); off=max(0,min(ss.height-SH,cy-SH//2)); crop=ss.crop((int((ss.width-SW)/2),off,int((ss.width-SW)/2)+SW,off+SH))
     # troca suave entre telas
     a=ease(u/0.25)
     if c[5]>1 and a<1:
-        pv=[x for x in C if x[5]==c[5]-1][0]; ps=IMG[pv[2]]; pcy=int(pv[4][1]*2*SW/780); po=max(0,min(ps.height-SH,pcy-SH//2))
+        pv=[x for x in C if x[5]==c[5]-1][0]; ps=IMG[pv[2]]; pcy=int(((pv[4][1]+pv[4][3]/2) if pv[4] else 0)*2*SW/780); po=max(0,min(ps.height-SH,pcy-SH//2))
         crop=Image.blend(ps.crop((0,po,SW,po+SH)).resize(crop.size),crop,a)
     im.paste(crop,(PX,PY),mask)
     # toque
-    if 1.1<u<2.4:
+    if c[4] and 1.1<u<2.4:
         k=(u-1.1)/1.3; r=c[4]; sx=SW/390*z
         cx=PX+(r[0]+r[2]/2)*sx-(ss.width-SW)/2; cyy=PY+(r[1]+r[3]/2)*sx-off
         R=26+60*k; d.ellipse([cx-R,cyy-R,cx+R,cyy+R],outline=CIA+(int(255*(1-k)),),width=7)
@@ -94,11 +96,16 @@ def quadro(t):
     # barra de progresso
     d.rounded_rectangle([140,120,940,128],4,fill=(6,8,13,40)); d.rounded_rectangle([140,120,140+800*(t-3)/(FIM-3),128],4,fill=AMB+(255,))
     return Image.alpha_composite(im,ov).convert('RGB')
+TRI=CFG.get('trilha','corporativa'); MUS='/tmp/reel/musica-%s.wav'%TRI
 if __name__=='__main__':
+    os.makedirs('/tmp/reel',exist_ok=True)
+    if not os.path.exists(MUS) and len(sys.argv)<=2:
+        subprocess.run(['python3',AQUI+'/musica.py',TRI,MUS],check=True)
     if len(sys.argv)>2:
         for t in [0.6,1.8,2.7]+[c[0]+1.6 for c in C]+[FIM+1.5]: quadro(t).save(f'/tmp/reel/q{t:.1f}.jpg',quality=85)
+        print('quadros em /tmp/reel/q*.jpg')
     else:
-        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i','/tmp/reel/musica.wav',
+        p=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','-','-i',MUS,
           '-af','afade=t=out:st=%.1f:d=1.2'%(DUR-1.2)+'','-c:v','libx264','-preset','medium','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','160k','-shortest','-movflags','+faststart',CFG['saida']],stdin=subprocess.PIPE)
         for i in range(int(DUR*FPS)): p.stdin.write(quadro(i/FPS).tobytes())
         p.stdin.close(); p.wait()

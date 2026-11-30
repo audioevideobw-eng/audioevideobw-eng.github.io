@@ -109,6 +109,11 @@
     }
     return { x: x, y: y, w: w, h: h };
   }
+  var FA = { t: 0, v: false };
+  function folhaAberta() {
+    var t = Date.now(); if (t - FA.t < 200) return FA.v; FA.t = t;
+    FA.v = FUNDOS.some(function (sel) { return [].some.call(document.querySelectorAll(sel), visivel); }); return FA.v;
+  }
   function alcas(o) {
     var box = document.createElement("div"); box.className = "bwl-caixa"; box.hidden = true; document.body.appendChild(box);
     var Q = ["nw", "n", "ne", "e", "se", "s", "sw", "w"], P = { nw: [0, 0], n: [50, 0], ne: [100, 0], e: [100, 50], se: [100, 100], s: [50, 100], sw: [0, 100], w: [0, 50] };
@@ -117,7 +122,7 @@
     var D = null, vivo = true, ultimo = "";
     function atualizar() {
       if (!vivo) return; var r = null; try { r = o.caixa(); } catch (e) { r = null; }
-      if (!r || !(r.w > 2) || !(r.h > 2)) { box.hidden = true; ultimo = ""; return; }
+      if (!r || !(r.w > 2) || !(r.h > 2) || folhaAberta()) { box.hidden = true; ultimo = ""; return; }   /* janela/folha aberta por cima: as alças somem (30/11: ficavam por cima do GERAR VÍDEO das Telas) */
       var s = Math.round(r.x) + "," + Math.round(r.y) + "," + Math.round(r.w) + "," + Math.round(r.h) + "," + (o.giro ? o.giro() || 0 : 0);
       box.hidden = false; if (s === ultimo) return; ultimo = s;
       box.style.left = r.x + "px"; box.style.top = r.y + "px"; box.style.width = r.w + "px"; box.style.height = r.h + "px";

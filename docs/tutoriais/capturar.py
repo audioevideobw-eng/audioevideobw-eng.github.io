@@ -83,9 +83,22 @@ def _dir_ia(corpo):
     if "Recebe o roteiro atual" in corpo: return DIR_MUDOU
     if "diretor de arte de Reels" in corpo and "convenç" in corpo.lower(): return DIR_ARTE2 if "azul" in corpo else DIR_ARTE1
     return None
+
+# TRANSCRIÇÃO: resposta REAL da bw-ia (30/11, conta do dono) para o áudio de exemplo recado-da-equipe.mp3 (narração gravada do dono, 12,6 s)
+TRANSC_RESP = {"texto": " Olá, eu sou o Marcos da Brightway e vou te ensinar a lançar um gasto ou um recebimento. Primeiro, em minha empresa, toque em lançamentos PJ. Em minha casa é lançamentos PF. Empresa e casa nunca se misturam.",
+  "trechos": [{"i": 0, "f": 4.74, "t": " Olá, eu sou o Marcos da Brightway e vou te ensinar a lançar um gasto ou um recebimento."}, {"i": 4.86, "f": 7.78, "t": " Primeiro, em minha empresa, toque em lançamentos PJ."},
+              {"i": 8.26, "f": 10.22, "t": " Em minha casa é lançamentos PF."}, {"i": 10.48, "f": 12.52, "t": " Empresa e casa nunca se misturam."}]}
+# PERSONAGENS: as 2 respostas REAIS do agente (30/11, conta do dono) para as frases do exemplo; a imagem real é exemplos/bitinho.webp
+PERS_RESP = [
+  {"tipo": "ficha", "nome": "", "papel": "mascote da produtora de eventos", "aparencia": "robô pequeno, corpo compacto, cor azul‑marinho com detalhes dourados, olhos luminosos", "roupa": "sem roupa, mas com detalhes dourados no corpo e segurando uma câmera de vídeo", "personalidade": "simpático, animado, adora festas, expressão alegre", "estilo": "desenho cartoon 2D colorido", "prompt": "full body character, front view, plain light background, a small friendly navy blue robot with golden details, holding a video camera, cheerful expression, cartoon 2D style, no text", "resposta": "Montei o mascote robô simpático para sua produtora.", "pergunta": "Qual nome você quer dar ao mascote?"},
+  {"tipo": "ficha", "nome": "Bitinho", "papel": "mascote da produtora de eventos", "aparencia": "robô pequeno, corpo compacto, cor azul‑marinho com detalhes dourados, olhos luminosos", "roupa": "sem roupa, mas com detalhes dourados no corpo e segurando uma câmera de vídeo", "personalidade": "simpático, animado, adora festas, expressão alegre", "estilo": "desenho cartoon 2D colorido", "prompt": "full body character, front view, plain light background, a small friendly navy blue robot with golden details, holding a video camera, cheerful expression, cartoon 2D style, no text", "resposta": "Montei o Bitinho, mascote robô simpático da sua produtora.", "pergunta": "Quer acrescentar algum acessório ou detalhe extra ao Bitinho?"}]
+def _pers(corpo):
+    return PERS_RESP[1] if "Bitinho" in corpo else PERS_RESP[0]
 def _dir_img(corpo):
     """A imagem REAL que a IA criou para cada cena, achada pelo prompt em inglês que a página manda."""
     c = corpo.lower()
+    if "navy blue robot" in c:
+        im = Image.open(os.path.join(EXEMPLOS, "bitinho.webp")).convert("RGB"); bio = io.BytesIO(); im.save(bio, "JPEG", quality=90); import base64; return base64.b64encode(bio.getvalue()).decode()
     for chave, nome in (("blue-lit", "diretor-c2-noite"), ("empty convention", "diretor-c1"), ("crowd", "diretor-c2-dia"), ("led screen", "diretor-c3"), ("close-up", "diretor-c4")):
         if chave in c:
             im = Image.open(os.path.join(EXEMPLOS, nome + ".webp")).convert("RGB").resize((576, 1024), Image.LANCZOS)
@@ -159,6 +172,9 @@ def rota(r):
     if "pdfjs-dist@4.10.38/build/" in u:
         n = u.rsplit("/", 1)[1]; return r.fulfill(path=os.path.join(LIBS, n), content_type="text/javascript", headers=cab)
     corpo = (r.request.post_data_buffer or b"").decode("utf-8", "ignore")
+    if "functions/v1/bw-ia?lang=" in u: return r.fulfill(status=200, body=json.dumps(TRANSC_RESP, ensure_ascii=False), content_type="application/json", headers=cab)
+    if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and "agente de criação de personagens" in corpo:
+        return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(_pers(corpo.split("Pessoa:")[-1]), ensure_ascii=False), "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if ("functions/v1/bw-ia?" in u or u.endswith("functions/v1/bw-ia")) and _dir_ia(corpo):
         return r.fulfill(status=200, body=json.dumps({"texto": json.dumps(_dir_ia(corpo), ensure_ascii=False), "modelo": "openai/gpt-oss-120b", "nivel": "inteligente"}), content_type="application/json", headers=cab)
     if "functions/v1/bw-ia-imagem" in u and _dir_img(corpo): return r.fulfill(status=200, body=json.dumps({"imagem": _dir_img(corpo)}), content_type="application/json", headers=cab)
@@ -311,6 +327,20 @@ FP_EMP = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);ret
   "var f=g('neg_fluxo');f.push({id:'b1',c0:D(-35),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b2',c0:D(-5),c1:'Saída',c2:'1500',c3:'Aluguel do estúdio'},{id:'b3',c0:D(-15),c1:'Saída',c2:'1200',c3:'Equipamento'},"
   "{id:'b4',c0:D(-10),c1:'Saída',c2:'800',c3:'Pró-labore'},{id:'receita_499',c0:D(-24),c1:'Entrada',c2:'6000',c3:'Evento: Workshop Alfa'},{id:'gasto_499_ct_9',c0:D(-24),c1:'Saída',c2:'900',c3:'Gasto — Workshop Alfa: Aluguel de LED'},{id:'gasto_499_ct_8',c0:D(-24),c1:'Saída',c2:'220',c3:'Gasto — Workshop Alfa: Alimentação'},{id:'cache_7',c0:D(-24),c1:'Saída',c2:'450',c3:'Pago — cachê de Carla Dias (Workshop Alfa)'},{id:'b5',c0:D(-40),c1:'Entrada',c2:'3800',c3:'Venda de serviço'});p('neg_fluxo',f);setTimeout(function(){location.reload()},60)")   # empresa fictícia mais completa, só na captura
 FP_PJ = [("abrir", "financeiro-painel.html?a=pj"), FP_EMP, ("espera", 2200)]
+
+CT_SEED = ("js", "localStorage.setItem('bw_apps_inst_v1',JSON.stringify({lista:['video','reels','fotos','imagem','orcamento','negocio','casa','eventos','crm','leitor','pdf','invest'],t:Date.now()}));localStorage.setItem('ui_central_aba','meus')")
+CT_SEED2 = ("js", "localStorage.setItem('bw_apps_inst_v1',JSON.stringify({lista:['video','reels','fotos','imagem','colagem','orcamento','negocio','casa','eventos','crm','leitor','pdf','invest'],t:Date.now()}));localStorage.setItem('ui_central_aba','meus')")
+PG_FRASE1 = "Um mascote para a minha produtora de eventos: um robô simpático e pequeno, azul-marinho com detalhes dourados, que segura uma câmera de vídeo e adora festas"
+PG_JS1 = "document.getElementById('agTexto').value=" + json.dumps(PG_FRASE1) + ";document.getElementById('agEnviar').click()"
+PG_JS2 = "document.getElementById('agTexto').value='O nome dele é Bitinho';document.getElementById('agEnviar').click()"
+IV_JS = "var f=function(i,v){var e=document.getElementById(i);e.value=v;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))};f('fAtivo','Fundo imobiliário de exemplo');f('fQtd','4');f('fModo','u');f('fValor','98,50')"
+CS_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};var m=D(0).slice(0,7);"
+  "localStorage.setItem('bw_casa_orcamento_v1',JSON.stringify([{id:'c1',c0:'Salário',c1:'Salário',c2:'Receita',c3:'6500',c4:m,data:D(-3)},{id:'c2',c0:'Supermercado',c1:'Alimentação',c2:'Despesa',c3:'820,40',c4:m,data:D(-2)},{id:'c3',c0:'Farmácia',c1:'Saúde',c2:'Despesa',c3:'96,30',c4:m,data:D(-1)},{id:'c4',c0:'Escola das crianças',c1:'Educação',c2:'Despesa',c3:'1.150,00',c4:m,data:D(-4)}]));"
+  "localStorage.setItem('bw_casa_reserva_v1',JSON.stringify([{id:'r1',c0:m,c1:'500'}]))")
+TL_FOTOS = [os.path.join(EXEMPLOS, "colagem", "evento-%d.jpg" % i) for i in (1, 2, 3, 4)]
+D3_ACAB = '[id="logo.acabamento"], [data-k="logo.acabamento"]'
+D3_MOV = '[id="giro.mov"], [data-k="giro.mov"]'
+MO_MOD = "document.querySelector('[data-modelo=impacto]').click()"
 AG_SEED = ("js", "var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)};"
   "var f=JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]');f.push({id:'cache_6',c0:D(3),c1:'Saída',c2:'400',c3:'A pagar — cachê de Bruno Lima (Convenção Alfa)',fonte:'pendente'});"
   "localStorage.setItem('bw_neg_fluxo_v1',JSON.stringify(f));setTimeout(function(){location.reload()},60)")   # cachê a pagar do SEED, só na captura (L12 do MAESTRO)
@@ -567,6 +597,68 @@ ROTEIROS = {
         ("rolar", "[data-ait=\"borboleta\"]"), ("toque", "[data-ait=\"borboleta\"]"), ("js", "scrollTo(0,0)")],
     3: [("abrir", "criador.html"), ("clique", ".cr-tipo >> text=CONVITE"), ("clique", "#bib .cr-mod >> nth=0"), ("rolar", "#btnVideo"), ("toque", "#btnVideo"), ("espera", 1500)],
   },
+  "central": {
+    0: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=BW Central"), ("toque", "#bwMenu >> text=BW Central")],
+    1: [CT_SEED, ("abrir", "central.html"), ("espera", 800), ("rolar", ".ct-grupo >> nth=1")],
+    2: [CT_SEED, ("abrir", "central.html"), ("espera", 800), ("toque", ".ct-abas [data-aba=disp]"), ("toque", ".ct-app[data-app=colagem]")],
+    3: [CT_SEED, ("abrir", "central.html?app=colagem"), ("espera", 900), ("toque", "#ctFolha [data-f=instalar]"), ("espera", 900)],
+    4: [CT_SEED2, ("abrir", "central.html?app=colagem"), ("espera", 900), ("toque", "#ctFolha a[href*=app-inicio]"), ("espera", 1500)],
+    5: [CT_SEED2, ("abrir", "central.html?app=colagem"), ("espera", 900), ("toque", "#ctFolha [data-f=icone]"), ("espera", 1500)],
+    6: [CT_SEED2, ("abrir", "central.html"), ("espera", 800), ("toque", "#ctAppBt"), ("espera", 1200), ("rolar", ".ct-abas")],
+  },
+  "legendas": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_texto]"), ("toque", "h3[data-seta=mkt2_texto]"), ("espera", 500), ("rolar", 'a.menu-card[href="transcricao.html"]'), ("toque", 'a.menu-card[href="transcricao.html"]')],
+    1: [("abrir", "transcricao.html"), ("espera", 1200), ("toque", "#motor"), ("escolhe", "#motor", "nuvem"), ("toque", "#idioma")],
+    2: [("abrir", "transcricao.html"), ("espera", 1200), ("toque", "#soltar"), ("arquivo", "#arq", [os.path.join(EXEMPLOS, "recado-da-equipe.mp3")]), ("esperasel", "#resultado:not([hidden])"), ("espera", 800), ("rolar", "#resultado")],
+    3: [("abrir", "transcricao.html"), ("espera", 1200), ("arquivo", "#arq", [os.path.join(EXEMPLOS, "recado-da-equipe.mp3")]), ("esperasel", "#resultado:not([hidden])"), ("espera", 800), ("rolar", "#bSrt"), ("toque", "#bSrt")],
+  },
+  "prompt": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_ia]"), ("toque", "h3[data-seta=mkt2_ia]"), ("espera", 500), ("rolar", 'a.menu-card[href="promptia.html"]'), ("toque", 'a.menu-card[href="promptia.html"]')],
+    1: [("abrir", "promptia.html"), ("espera", 1200), ("toque", "#piCats [data-cat] >> nth=2"), ("espera", 700), ("rolar", "#piCar")],
+    2: [("abrir", "promptia.html"), ("espera", 1200), ("clipboard", ""), ("rolar", ".pi-card [data-copiar] >> nth=0"), ("toque", "[data-copiar] >> nth=0"), ("espera", 700)],
+    3: [("abrir", "promptia.html"), ("espera", 1200), ("rolar", ".pi-pill[data-aba=como] >> nth=0"), ("toque", ".pi-pill[data-aba=como] >> nth=0"), ("espera", 600), ("toque", ".pi-pill[data-aba=onde] >> nth=0")],
+  },
+  "personagens": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_ia]"), ("toque", "h3[data-seta=mkt2_ia]"), ("espera", 500), ("rolar", 'a.menu-card[href="personagens.html"]'), ("toque", 'a.menu-card[href="personagens.html"]')],
+    1: [("abrir", "personagens.html"), ("espera", 1200), ("toquejs", "#pgNovo"), ("espera", 600), ("digita", "#agTexto", PG_FRASE1), ("toque", "#agEnviar"), ("espera", 1500)],
+    2: [("abrir", "personagens.html"), ("espera", 1200), ("js", "document.getElementById('pgNovo').click()"), ("espera", 600), ("js", PG_JS1), ("espera", 1500), ("digita", "#agTexto", "O nome dele é Bitinho"), ("toque", "#agEnviar"), ("espera", 1500), ("rolar", "#fxNome")],
+    3: [("abrir", "personagens.html"), ("espera", 1200), ("js", "document.getElementById('pgNovo').click()"), ("espera", 600), ("js", PG_JS1), ("espera", 1500), ("js", PG_JS2), ("espera", 1500), ("rolar", "#fxImagem"), ("toque", "#fxImagem"), ("espera", 3000), ("rolar", "#fxImg")],
+    4: [("abrir", "personagens.html"), ("espera", 1200), ("js", "document.getElementById('pgNovo').click()"), ("espera", 600), ("js", PG_JS1), ("espera", 1500), ("js", PG_JS2), ("espera", 1500), ("clique", "#fxImagem"), ("espera", 3000), ("rolar", "#fxSalvar"), ("toque", "#fxSalvar"), ("espera", 1800), TOPO],
+  },
+  "invest": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Minha casa"), ("espera", 1200), ("rolar", "h3[data-seta=casa-invest2]"), ("toque", "h3[data-seta=casa-invest2]"), ("espera", 500), ("rolar", 'a.bw-tool-card[href="investimentos-painel.html"]'), ("toque", 'a.bw-tool-card[href="investimentos-painel.html"]')],
+    1: [("abrir", "investimentos-painel.html"), ("espera", 1200), ("rolar", "#abas"), ("toque", "#abas >> text=FIIS"), ("espera", 600), ("rolar", "#fAtivo")],
+    2: [("abrir", "investimentos-painel.html"), ("espera", 1200), ("clique", "#abas >> text=FIIS"), ("espera", 600), ("digita", "#fAtivo", "Fundo imobiliário de exemplo"), ("digita", "#fQtd", "4"), ("toque", "#fModo"), ("escolhe", "#fModo", "u"), ("digita", "#fValor", "98,50"), ("rolar", "#fTotal")],
+    3: [("abrir", "investimentos-painel.html"), ("espera", 1200), ("clique", "#abas >> text=FIIS"), ("espera", 600), ("js", IV_JS), ("espera", 300), ("rolar", "#fAdd"), ("toque", "#fAdd"), ("espera", 1200), ("rolar", "#tLanc")],
+    4: [("abrir", "investimentos-painel.html"), ("espera", 1200), ("clique", "#abas >> text=FIIS"), ("espera", 600), ("js", IV_JS), ("clique", "#fAdd"), ("espera", 1200), TOPO, ("rolar", "#gClasse")],
+  },
+  "casa": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Minha casa")],
+    1: [CS_SEED, ("abrir", "casa.html"), ("espera", 1200), ("rolar", "a.amb-principal >> nth=0")],
+    2: [CS_SEED, ("abrir", "casa.html"), ("espera", 1200), ("rolar", "h3[data-seta=casa-gestao2]"), ("toque", "h3[data-seta=casa-gestao2]"), ("espera", 600)],
+    3: [CS_SEED, ("abrir", "casa.html"), ("espera", 1200), ("rolar", "#bwAgenda")],
+  },
+  "telas": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_motion]"), ("toque", "h3[data-seta=mkt2_motion]"), ("espera", 500), ("rolar", 'a.menu-card[href="telas.html"]'), ("toque", 'a.menu-card[href="telas.html"]')],
+    1: [("abrir", "telas.html"), ("espera", 1500), ("toque", "#tlImportar"), ("arquivo", "#tlArq", TL_FOTOS), ("espera", 1500), ("rolar", "#tlMidias")],
+    2: [("abrir", "telas.html"), ("espera", 1500), ("arquivo", "#tlArq", TL_FOTOS), ("espera", 1500), ("rolar", "#tlMusica"), ("toque", "#tlSomEscolher"), ("arquivo", "#tlArqSom", [os.path.join(EXEMPLOS, "trilha-exemplo.mp3")]), ("espera", 2500), ("rolar", "#tlMusica")],
+    3: [("abrir", "telas.html"), ("espera", 1500), ("arquivo", "#tlArq", TL_FOTOS), ("espera", 1500), ("rolar", "#tlPacote"), ("toque", "#tlPacote"), ("escolhe", "#tlPacote", "suave"), ("rolar", "#tlMontar"), ("toque", "#tlMontar"), ("espera", 1800), TOPO],
+    4: [("abrir", "telas.html"), ("espera", 1500), ("arquivo", "#tlArq", TL_FOTOS), ("espera", 1500), ("js", "document.getElementById('tlMontar').click()"), ("espera", 1500), ("rolar", "#tlExportar"), ("toque", "#tlExportar"), ("espera", 800), ("toque", "#tlGerar"), ("esperasel", "#tlBaixar:visible"), ("espera", 800)],
+  },
+  "logo3d": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_3d]"), ("toque", "h3[data-seta=mkt2_3d]"), ("espera", 500), ("rolar", 'a.menu-card[href="3d.html"]'), ("toque", 'a.menu-card[href="3d.html"]')],
+    1: [("abrir", "3d.html"), ("espera", 1500), ("toque", "[data-m=logo]"), ("espera", 800), ("rolar", "#d3AbrirImg"), ("toque", "#d3AbrirImg"), ("arquivo", "#d3Img", [os.path.join(EXEMPLOS, "logo-exemplo.png")]), ("espera", 1500), TOPO],
+    2: [("abrir", "3d.html"), ("espera", 1500), ("js", "document.querySelector('[data-m=logo]').click()"), ("espera", 800), ("arquivo", "#d3Img", [os.path.join(EXEMPLOS, "logo-exemplo.png")]), ("espera", 1500), ("rolar", D3_ACAB), ("toque", D3_ACAB), ("espera", 600), ("js", "document.getElementById('d3Cv').scrollIntoView({block:'center'})"), ("espera", 1500)],
+    3: [("abrir", "3d.html"), ("espera", 1500), ("js", "document.querySelector('[data-m=logo]').click()"), ("espera", 800), ("arquivo", "#d3Img", [os.path.join(EXEMPLOS, "logo-exemplo.png")]), ("espera", 1500), ("toque", "[data-aba=cena] >> visible=true"), ("espera", 600), ("rolar", D3_MOV), ("toque", D3_MOV), ("escolhe", D3_MOV, "vaivem"), ("espera", 900)],
+    4: [("abrir", "3d.html"), ("espera", 1500), ("js", "document.querySelector('[data-m=logo]').click()"), ("espera", 800), ("arquivo", "#d3Img", [os.path.join(EXEMPLOS, "logo-exemplo.png")]), ("espera", 1500), ("toque", "[data-aba=exportar] >> visible=true"), ("espera", 600), ("rolar", "#d3Png"), ("toque", "#d3Png"), ("espera", 900)],
+  },
+  "motion": {
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", "h3[data-seta=mkt2_motion]"), ("toque", "h3[data-seta=mkt2_motion]"), ("espera", 500), ("rolar", 'a.menu-card[href="motion.html"]'), ("toque", 'a.menu-card[href="motion.html"]')],
+    1: [("abrir", "motion.html"), ("espera", 2000), ("toque", "#maModelos"), ("espera", 900), ("toque", "[data-modelo=impacto]"), ("espera", 1200), ("js", "BWMotionEditor.ver(2.6)"), ("espera", 500)],
+    2: [("abrir", "motion.html"), ("espera", 2000), ("js", MO_MOD), ("espera", 1200), ("toque", "#maPlay"), ("espera", 1600)],
+    3: [("abrir", "motion.html"), ("espera", 2000), ("js", MO_MOD), ("espera", 1200), ("toque", "#moPistas [data-barra] >> nth=1"), ("js", "var e=BWMotionEditor;e.selecionar(e.projeto().itens[1].id)"), ("espera", 900), ("toque", "#maFaixa .ma-f >> text=Entrada"), ("espera", 1000), ("toque", "text=Elástico >> visible=true"), ("espera", 1200)],
+    4: [("abrir", "motion.html"), ("espera", 2000), ("js", MO_MOD), ("espera", 1200), ("toque", "#maExportar"), ("espera", 1200)],
+  },
   "lancamento": {
     0: [("abrir", "negocio.html"), ("toque", "a.amb-principal[href*=lancamentos]")],
     1: [("abrir", "lancamentos.html?a=pj"), ("toque", "#lcNovo"), ("toque", '[data-que="gasto"]'), ("toque", '[data-dest="neg_saida"]')],
@@ -720,6 +812,11 @@ def main(so):
                         bb = el.bounding_box(); x, y = bb["x"] + bb["width"] * a[2], bb["y"] + bb["height"] * a[3]
                         foto("toque"); lista[-1]["r"] = [round(x - 22), round(y - 22), 44, 44]
                         pg.mouse.click(x, y); pg.wait_for_timeout(900)
+                    elif k == "toquejs":   # foto do toque + clique pelo JS (botão cujo clique de mouse fecha a folha logo depois)
+                        el = pg.locator(a[1]).first
+                        try: el.scroll_into_view_if_needed(timeout=3000)
+                        except Exception: pass
+                        foto("toque", a[1]); el.evaluate("e=>e.click()"); pg.wait_for_timeout(900)
                     elif k == "escolhe": pg.select_option(a[1], a[2]); pg.wait_for_timeout(900)
                     elif k == "toque":
                         el = pg.locator(a[1]).first

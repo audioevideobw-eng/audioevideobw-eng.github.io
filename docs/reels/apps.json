@@ -1,0 +1,888 @@
+{
+ "video": {
+  "passos": [
+   [
+    "decupar",
+    0,
+    "Importe os takes"
+   ],
+   [
+    "decupar",
+    1,
+    "Decupe com IA"
+   ],
+   [
+    "decupar",
+    3,
+    "Monte com os melhores"
+   ],
+   [
+    "exportar-redes",
+    0,
+    "Proxy leve para editar"
+   ],
+   [
+    "exportar-redes",
+    2,
+    "Exporte para as redes"
+   ]
+  ],
+  "resultado": [
+   "decupar",
+   3
+  ],
+  "gancho": [
+   "SEUS TAKES",
+   "VIRAM VÍDEO",
+   "a IA acha os melhores trechos",
+   "decupagem + exportar para as redes"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW VÍDEO",
+   "editor de vídeo no celular e no PC"
+  ],
+  "trilha": "epica"
+ },
+ "reels": {
+  "passos": [
+   [
+    "diretor",
+    2,
+    "Conte a ideia"
+   ],
+   [
+    "diretor",
+    3,
+    "A IA escreve o roteiro"
+   ],
+   [
+    "diretor",
+    4,
+    "O quadro se monta"
+   ],
+   [
+    "diretor",
+    5,
+    "Imagem de cada cena"
+   ],
+   [
+    "diretor",
+    7,
+    "Baixe o storyboard"
+   ]
+  ],
+  "resultado": [
+   "diretor",
+   7
+  ],
+  "gancho": [
+   "DA IDEIA",
+   "AO ROTEIRO",
+   "o modo diretor monta as cenas",
+   "roteiro + imagens + storyboard"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW REELS",
+   "reels com IA, do roteiro ao vídeo"
+  ],
+  "trilha": "eletronica"
+ },
+ "fotos": {
+  "passos": [
+   [
+    "foto-ia",
+    0,
+    "Abra a foto"
+   ],
+   [
+    "foto-ia",
+    1,
+    "Aba IA"
+   ],
+   [
+    "foto-ia",
+    2,
+    "Peça o que quer"
+   ],
+   [
+    "foto-ia",
+    3,
+    "Compare e salve"
+   ]
+  ],
+  "resultado": [
+   "foto-ia",
+   3
+  ],
+  "gancho": [
+   "MUDE A FOTO",
+   "COM UMA FRASE",
+   "cabelo, roupa e fundo com IA",
+   "antes e depois na hora"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW FOTOS",
+   "editor de fotos com camadas e IA"
+  ],
+  "trilha": "lofi"
+ },
+ "colagem": {
+  "passos": [
+   [
+    "colagem-carrossel",
+    1,
+    "Formato carrossel"
+   ],
+   [
+    "colagem-carrossel",
+    2,
+    "Escolha o modelo"
+   ],
+   [
+    "colagem-carrossel",
+    3,
+    "Ponha as fotos"
+   ],
+   [
+    "colagem-carrossel",
+    6,
+    "Troque os textos"
+   ],
+   [
+    "colagem-carrossel",
+    8,
+    "Movimento e música"
+   ],
+   [
+    "colagem-carrossel",
+    9,
+    "Baixe os slides"
+   ]
+  ],
+  "resultado": [
+   "colagem-carrossel",
+   8
+  ],
+  "gancho": [
+   "CARROSSEL",
+   "CONTÍNUO",
+   "as fotos passam de um slide ao outro",
+   "5 slides prontos para o Instagram"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW COLAGEM",
+   "colagens, carrosséis e vídeos"
+  ],
+  "trilha": "animada"
+ },
+ "imagem": {
+  "passos": [
+   [
+    "convite-animado",
+    1,
+    "Escolha o convite"
+   ],
+   [
+    "convite-animado",
+    2,
+    "Ligue o animado"
+   ],
+   [
+    "flyer",
+    2,
+    "Preencha os dados"
+   ],
+   [
+    "flyer",
+    5,
+    "Crie a arte"
+   ],
+   [
+    "flyer",
+    7,
+    "Baixe em PDF"
+   ]
+  ],
+  "resultado": [
+   "flyer",
+   6
+  ],
+  "gancho": [
+   "CONVITE E FLYER",
+   "PRONTOS",
+   "modelos animados e para imprimir",
+   "vídeo, PNG e PDF"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW IMAGEM",
+   "convites, posts e flyers"
+  ],
+  "trilha": "animada"
+ },
+ "album": {
+  "passos": [
+   [
+    "album3d",
+    2,
+    "Escolha o modelo"
+   ],
+   [
+    "album3d",
+    3,
+    "Ponha as fotos"
+   ],
+   [
+    "album3d",
+    4,
+    "Ponha a música"
+   ],
+   [
+    "album3d",
+    7,
+    "Escreva o título"
+   ],
+   [
+    "album3d",
+    9,
+    "Gere o vídeo"
+   ]
+  ],
+  "resultado": [
+   "album3d",
+   8
+  ],
+  "gancho": [
+   "SUAS FOTOS",
+   "EM 3D",
+   "um álbum animado em vídeo",
+   "casamento, festa, formatura"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW ÁLBUM 3D",
+   "álbuns e efeitos 3D"
+  ],
+  "trilha": "romantica"
+ },
+ "presskit": {
+  "passos": [
+   [
+    "presskit",
+    1,
+    "Escolha o modelo"
+   ],
+   [
+    "presskit",
+    2,
+    "Nome e profissão"
+   ],
+   [
+    "presskit",
+    3,
+    "Ponha a sua foto"
+   ],
+   [
+    "presskit",
+    4,
+    "Tire o que não usa"
+   ],
+   [
+    "presskit",
+    5,
+    "Baixe o PDF"
+   ]
+  ],
+  "resultado": [
+   "presskit",
+   5
+  ],
+  "gancho": [
+   "SEU PRESS KIT",
+   "PROFISSIONAL",
+   "apresentação pessoal em PDF",
+   "ator, DJ, palestrante, freelancer"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW PRESS KIT",
+   "seu portfólio com fotos e links"
+  ],
+  "trilha": "corporativa"
+ },
+ "texto": {
+  "passos": [
+   [
+    "assistente-texto",
+    0,
+    "Abra o assistente"
+   ],
+   [
+    "assistente-texto",
+    1,
+    "Conte o que houve"
+   ],
+   [
+    "assistente-texto",
+    2,
+    "Copie e poste"
+   ]
+  ],
+  "resultado": [
+   "assistente-texto",
+   2
+  ],
+  "gancho": [
+   "LEGENDA",
+   "PRONTA",
+   "conte o que houve e a IA escreve",
+   "post, e-mail, resumo"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW TEXTO",
+   "textos com IA em segundos"
+  ],
+  "trilha": "lofi"
+ },
+ "orcamento": {
+  "cfg": "orc.json"
+ },
+ "pdf": {
+  "cfg": "pdf.json"
+ },
+ "negocio": {
+  "passos": [
+   [
+    "lancamento",
+    1,
+    "Novo lançamento"
+   ],
+   [
+    "lancamento",
+    2,
+    "Valor e LANÇAR"
+   ],
+   [
+    "painel",
+    2,
+    "Os números do mês"
+   ],
+   [
+    "painel",
+    5,
+    "Gráficos na hora"
+   ],
+   [
+    "painel",
+    9,
+    "Baixe a planilha"
+   ]
+  ],
+  "resultado": [
+   "painel",
+   5
+  ],
+  "gancho": [
+   "SUA EMPRESA",
+   "NO CONTROLE",
+   "lançamentos, painel e agenda",
+   "entradas, saídas e lucro do mês"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW GESTÃO",
+   "a empresa inteira no celular"
+  ],
+  "trilha": "corporativa"
+ },
+ "eventos": {
+  "passos": [
+   [
+    "evento",
+    2,
+    "Nome e primeiro dia"
+   ],
+   [
+    "evento",
+    3,
+    "Até quando vai"
+   ],
+   [
+    "evento",
+    5,
+    "Equipe e montagem"
+   ],
+   [
+    "evento",
+    8,
+    "Tudo na agenda"
+   ],
+   [
+    "evento",
+    10,
+    "Lembre a equipe"
+   ],
+   [
+    "cache",
+    9,
+    "Cachê pago"
+   ]
+  ],
+  "resultado": [
+   "evento",
+   8
+  ],
+  "gancho": [
+   "EVENTO",
+   "ORGANIZADO",
+   "agenda, equipe e cachês",
+   "vários dias, tudo junto"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW EVENTOS",
+   "eventos e equipe num lugar só"
+  ],
+  "trilha": "epica"
+ },
+ "crm": {
+  "passos": [
+   [
+    "crm",
+    3,
+    "Novo contato"
+   ],
+   [
+    "crm",
+    5,
+    "Próximo passo"
+   ],
+   [
+    "crm",
+    9,
+    "Sugestão da IA"
+   ],
+   [
+    "crm",
+    10,
+    "Feche o negócio"
+   ],
+   [
+    "agente",
+    3,
+    "Fila do dia"
+   ],
+   [
+    "agente",
+    7,
+    "Mande no WhatsApp"
+   ]
+  ],
+  "resultado": [
+   "crm",
+   10
+  ],
+  "gancho": [
+   "NENHUM CLIENTE",
+   "ESQUECIDO",
+   "funil e fila do dia",
+   "a IA diz o que fazer agora"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW CRM",
+   "o funil de clientes que vende"
+  ],
+  "trilha": "corporativa"
+ },
+ "leitor": {
+  "passos": [
+   [
+    "ler-conta",
+    0,
+    "Mande a conta"
+   ],
+   [
+    "ler-conta",
+    1,
+    "Confira"
+   ],
+   [
+    "ler-conta",
+    2,
+    "Lance"
+   ]
+  ],
+  "resultado": [
+   "ler-conta",
+   2
+  ],
+  "gancho": [
+   "FOTO DA CONTA",
+   "LANÇADA",
+   "valor e vencimento lidos sozinhos",
+   "boleto, PIX e comprovante"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW LEITOR",
+   "contas e comprovantes sem digitar"
+  ],
+  "trilha": "lofi"
+ },
+ "central": {
+  "passos": [
+   [
+    "central",
+    2,
+    "Escolha um app"
+   ],
+   [
+    "central",
+    3,
+    "Instale"
+   ],
+   [
+    "central",
+    4,
+    "Abra"
+   ],
+   [
+    "central",
+    5,
+    "Ícone na tela"
+   ],
+   [
+    "central",
+    6,
+    "Ou o combo"
+   ]
+  ],
+  "resultado": [
+   "central",
+   6
+  ],
+  "gancho": [
+   "TODOS OS APPS",
+   "NUM LUGAR SÓ",
+   "instale só o que você usa",
+   "22 apps · nada é baixado"
+  ],
+  "final": [
+   "CONHEÇA HOJE",
+   "A BW CENTRAL",
+   "seus apps, do seu jeito"
+  ],
+  "trilha": "corporativa"
+ },
+ "legendas": {
+  "passos": [
+   [
+    "legendas",
+    1,
+    "Escolha o idioma"
+   ],
+   [
+    "legendas",
+    2,
+    "Mande o áudio"
+   ],
+   [
+    "legendas",
+    3,
+    "Baixe a legenda"
+   ]
+  ],
+  "resultado": [
+   "legendas",
+   2
+  ],
+  "gancho": [
+   "ÁUDIO VIRA",
+   "LEGENDA",
+   "texto e .srt em segundos",
+   "vídeo, reunião, entrevista"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW LEGENDAS",
+   "transcrição e legendas"
+  ],
+  "trilha": "lofi"
+ },
+ "prompt": {
+  "passos": [
+   [
+    "prompt",
+    1,
+    "Filtre as trends"
+   ],
+   [
+    "prompt",
+    2,
+    "Copie o prompt"
+   ],
+   [
+    "prompt",
+    3,
+    "Saiba onde fazer"
+   ]
+  ],
+  "resultado": [
+   "prompt",
+   3
+  ],
+  "gancho": [
+   "A TREND DO MOMENTO",
+   "SEM ADIVINHAR",
+   "prompt pronto e passo a passo",
+   "imagem e vídeo com IA"
+  ],
+  "final": [
+   "FAÇA A SUA HOJE",
+   "NO BW PROMPT",
+   "trends com o prompt pronto"
+  ],
+  "trilha": "eletronica"
+ },
+ "personagens": {
+  "passos": [
+   [
+    "personagens",
+    1,
+    "Conte como ele é"
+   ],
+   [
+    "personagens",
+    2,
+    "Dê um nome"
+   ],
+   [
+    "personagens",
+    3,
+    "Crie a imagem"
+   ],
+   [
+    "personagens",
+    4,
+    "Guarde"
+   ]
+  ],
+  "resultado": [
+   "personagens",
+   4
+  ],
+  "gancho": [
+   "SEU MASCOTE",
+   "EM 1 MINUTO",
+   "conte como ele é, a IA desenha",
+   "ficha e prompt prontos"
+  ],
+  "final": [
+   "CRIE O SEU HOJE",
+   "NO BW PERSONAGENS",
+   "personagens para as suas histórias"
+  ],
+  "trilha": "animada"
+ },
+ "invest": {
+  "passos": [
+   [
+    "invest",
+    1,
+    "Escolha o tipo"
+   ],
+   [
+    "invest",
+    2,
+    "Quantidade e valor"
+   ],
+   [
+    "invest",
+    3,
+    "Salve"
+   ],
+   [
+    "invest",
+    4,
+    "Veja o patrimônio"
+   ]
+  ],
+  "resultado": [
+   "invest",
+   4
+  ],
+  "gancho": [
+   "SEU PATRIMÔNIO",
+   "NUMA TELA",
+   "milhas, moedas, FIIs e mais",
+   "a conta feita sozinha"
+  ],
+  "final": [
+   "COMECE HOJE",
+   "NO BW INVESTIMENTOS",
+   "tudo o que você investe"
+  ],
+  "trilha": "calma"
+ },
+ "casa": {
+  "passos": [
+   [
+    "casa",
+    1,
+    "Veja o mês"
+   ],
+   [
+    "casa",
+    2,
+    "Abra um bloco"
+   ],
+   [
+    "casa",
+    3,
+    "Agenda da casa"
+   ]
+  ],
+  "resultado": [
+   "casa",
+   1
+  ],
+  "gancho": [
+   "A CASA",
+   "EM DIA",
+   "contas, reserva e agenda",
+   "separado da empresa"
+  ],
+  "final": [
+   "ORGANIZE HOJE",
+   "NO BW GESTÃO CASA",
+   "a casa inteira no celular"
+  ],
+  "trilha": "calma"
+ },
+ "telas": {
+  "passos": [
+   [
+    "telas",
+    1,
+    "Ponha as fotos"
+   ],
+   [
+    "telas",
+    2,
+    "Escolha a música"
+   ],
+   [
+    "telas",
+    3,
+    "Monte sozinho"
+   ],
+   [
+    "telas",
+    4,
+    "Gere o vídeo"
+   ]
+  ],
+  "resultado": [
+   "telas",
+   4
+  ],
+  "gancho": [
+   "FOTOS VIRAM",
+   "VÍDEO NA BATIDA",
+   "transições prontas",
+   "o app corta no ritmo"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW TELAS",
+   "telas em movimento"
+  ],
+  "trilha": "eletronica"
+ },
+ "logo3d": {
+  "passos": [
+   [
+    "logo3d",
+    1,
+    "Envie a logo"
+   ],
+   [
+    "logo3d",
+    2,
+    "Acabamento"
+   ],
+   [
+    "logo3d",
+    3,
+    "Movimento"
+   ],
+   [
+    "logo3d",
+    4,
+    "Salve"
+   ]
+  ],
+  "resultado": [
+   "logo3d",
+   3
+  ],
+  "gancho": [
+   "SUA LOGO",
+   "EM 3D",
+   "dourado, prata ou cromado",
+   "imagem e vídeo"
+  ],
+  "final": [
+   "FAÇA A SUA HOJE",
+   "NO BW 3D",
+   "logo, palco e LED em 3D"
+  ],
+  "trilha": "epica"
+ },
+ "motion": {
+  "passos": [
+   [
+    "motion",
+    1,
+    "Escolha um modelo"
+   ],
+   [
+    "motion",
+    2,
+    "Veja tocando"
+   ],
+   [
+    "motion",
+    3,
+    "Troque a entrada"
+   ],
+   [
+    "motion",
+    4,
+    "Exporte"
+   ]
+  ],
+  "resultado": [
+   "motion",
+   2
+  ],
+  "gancho": [
+   "TEXTO QUE",
+   "SE MEXE",
+   "modelos prontos de motion",
+   "sem programa no PC"
+  ],
+  "final": [
+   "FAÇA O SEU HOJE",
+   "NO BW MOTION",
+   "textos e números animados"
+  ],
+  "trilha": "eletronica"
+ }
+}

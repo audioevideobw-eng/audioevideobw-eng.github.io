@@ -175,6 +175,7 @@
     },
     contador: function (box, it) {
       var p = it.props; box._num = txt("div", "", "font-family:" + FONTES.titulo + ";font-size:" + (+p.tamanho || 160) + "px;line-height:1;color:" + p.cor + ";white-space:nowrap;font-variant-numeric:tabular-nums", box);
+      box._num.textContent = (p.prefixo || "") + fmtNum(Math.max(Math.abs(+p.de || 0), Math.abs(+p.ate || 0)), +p.casas || 0) + (p.sufixo || "");   /* 30/11: mede com o número final (com "+0" a caixa ficava estreita e o texto saía da tela pela direita) */
     },
     selo: function (box, it) {
       var p = it.props; txt("div", p.texto, "font:800 36px/1 " + FONTES.mono + ";color:#fff;background:" + p.cor + ";padding:14px 22px;border-radius:12px;white-space:nowrap", box);

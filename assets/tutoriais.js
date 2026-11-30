@@ -22,6 +22,18 @@
        abre: "topo" + folha {titulo, itens, alvo} = folha que sobe; campo {rot, texto} = o dedo digita.
      `ensina` = o que a narração promete no começo: "Olá, sou o seu assistente virtual e vou te ensinar a <ensina>." */
   var TUT = [
+    { id: "central", cat: "comecar", ic: "🧩", titulo: "Instalar e abrir apps na BW CENTRAL", ensina: "instalar e abrir os apps na BW CENTRAL", min: 3, nivel: "Fácil",
+      resumo: "A BW CENTRAL mostra os apps que você usa e os que pode instalar. Instalar não baixa nada e não apaga dado nenhum.",
+      link: ["central.html", "ABRIR A BW CENTRAL"],
+      passos: [
+        { t: "Abra a BW CENTRAL", d: "Na barra de baixo, toque em MAIS, arraste o menu para cima e toque em BW CENTRAL." },
+        { t: "Veja os seus apps", d: "Em MEUS APPS ficam os apps que você já usa, separados em pacotes: criação, documentos e gestão. Cada um tem o ícone próprio." },
+        { t: "Escolha um app novo", d: "Toque em DISPONÍVEIS e toque no app que quer conhecer. No exemplo, BW COLAGEM. A folha mostra o que ele faz e como funciona." },
+        { t: "Toque em INSTALAR", d: "Na folha, toque em INSTALAR. O app entra na hora no menu e nas galerias. Desinstalar só esconde: seus projetos ficam guardados." },
+        { t: "Abra o app", d: "Toque em ABRIR. Ele abre na página de começo dele, com o que dá para fazer, os passos e o assistente." },
+        { t: "Crie o ícone na tela", d: "Na folha do app, toque em CRIAR ÍCONE. No celular, siga o passo a passo para pôr o ícone na tela de início. No computador, o ícone vai para a Área de Trabalho." },
+        { t: "Quer tudo? O combo BW APP", d: "No alto da BW CENTRAL, toque em INSTALAR O COMBO BW APP e confirme: todos os apps entram de uma vez." }
+      ] },
     { id: "instalar-app", cat: "comecar", ic: "📲", titulo: "Instalar o app BW", ensina: "instalar o app BW no seu aparelho", min: 3, nivel: "Fácil",
       resumo: "No computador, no Android ou no iPhone — cada um tem o seu jeito.",
       precisa: ["Internet", "Uns 3 minutos"],
@@ -106,6 +118,26 @@
         ["Quero voltar a usar a da plataforma.", "Toque em USAR A DA PLATAFORMA. A chave continua salva para quando quiser."]
       ] },
 
+    { id: "motion", cat: "video", ic: "✨", titulo: "Animar textos no ESTÚDIO DE MOTION", ensina: "usar um modelo pronto do Estúdio de motion e mudar a animação", min: 3, nivel: "Fácil",
+      resumo: "Escolha um modelo, veja tocando, troque a entrada de um item e exporte o vídeo.",
+      link: ["motion.html", "ABRIR O ESTÚDIO DE MOTION"],
+      passos: [
+        { t: "Abra o ESTÚDIO DE MOTION", d: "Na barra de baixo, toque em MARKETING. Abra o bloco MOTION e toque em ESTÚDIO DE MOTION." },
+        { t: "Escolha um modelo", d: "No alto, toque em MODELOS e escolha um. No exemplo, TÍTULO DE IMPACTO MAIS NÚMERO: o emoji, o título e o número contando já entram animados." },
+        { t: "Veja tocando", d: "Toque no botão de tocar embaixo da tela. Cada barra da linha do tempo é um item, e a agulha mostra o momento do vídeo." },
+        { t: "Troque a animação", d: "Toque na barra de um item para escolher. Na faixa de baixo, toque em ENTRADA e escolha outro jeito de entrar, como Elástico. A tela já mostra o novo movimento." },
+        { t: "Exporte o vídeo", d: "Toque em EXPORTAR, escolha o fundo e a qualidade e toque em GERAR NESTE APARELHO. No computador, dá para gerar no app BW, até com fundo transparente." }
+      ] },
+    { id: "telas", cat: "video", ic: "🎞️", titulo: "Fotos e vídeos nas TELAS EM MOVIMENTO", ensina: "montar um vídeo com transições nas telas em movimento", min: 3, nivel: "Fácil",
+      resumo: "Ponha as fotos e a música, escolha o estilo e o app monta o vídeo cortando na batida.",
+      link: ["telas.html", "ABRIR AS TELAS EM MOVIMENTO"],
+      passos: [
+        { t: "Abra as TELAS EM MOVIMENTO", d: "Na barra de baixo, toque em MARKETING. Abra o bloco MOTION e toque em TELAS EM MOVIMENTO." },
+        { t: "Ponha as fotos e os vídeos", d: "Em FOTOS E TAKES, toque em ESCOLHER e escolha os arquivos. A ordem deles é a ordem do vídeo; as setas embaixo de cada um mudam a ordem." },
+        { t: "Escolha a música", d: "Em MÚSICA, toque em ESCOLHER MÚSICA. O app acha a batida sozinho, e as trocas de tela caem no ritmo." },
+        { t: "Monte sozinho", d: "No alto, escolha o estilo das transições, como Suave, e toque em MONTAR SOZINHO. O vídeo já começa a tocar na tela." },
+        { t: "Gere o vídeo", d: "Toque em GERAR VÍDEO, escolha a qualidade e toque em GERAR AGORA. Quando terminar, toque em SALVAR VÍDEO." }
+      ] },
     { id: "diretor", cat: "video", ic: "🎬", titulo: "Modo diretor: do roteiro ao storyboard", ensina: "transformar uma ideia de vídeo em roteiro, imagens e storyboard com o modo diretor", min: 5, nivel: "Médio",
       resumo: "Conte a ideia do vídeo, a IA escreve o roteiro em cenas, monta o quadro e desenha cada cena. Peça mudanças por frase e baixe o storyboard 3×3.",
       link: ["reels.html?quadro=1", "ABRIR O QUADRO DE HISTÓRIA"],
@@ -138,6 +170,35 @@
         { t: "Toque em Exportar", d: "No canto de cima, Exportar abre os prontos: YouTube, Instagram Reels, WhatsApp, telão. Escolha um e toque em EXPORTAR. No fim, salve ou compartilhe." }
       ] },
 
+    { id: "logo3d", cat: "fotos", ic: "🧊", titulo: "Transformar a sua logo em 3D", ensina: "transformar a logo da sua empresa num letreiro 3D animado", min: 3, nivel: "Fácil",
+      resumo: "Envie a logo em PNG, escolha o acabamento e o movimento e salve a imagem ou o vídeo.",
+      link: ["3d.html", "ABRIR O ESTÚDIO 3D"],
+      passos: [
+        { t: "Abra o ESTÚDIO 3D", d: "Na barra de baixo, toque em MARKETING. Abra o bloco 3D E ÁLBUNS 3D e toque em ESTÚDIO 3D." },
+        { t: "Escolha LOGO 3D e envie a logo", d: "Toque em LOGO 3D e em ESCOLHER PNG DA LOGO. Logo com fundo transparente fica melhor. Se a logo já está em MINHA MARCA, é só tocar nesse botão." },
+        { t: "Escolha o acabamento", d: "Em Acabamento, escolha dourado, prata, cromado, cobre ou uma cor. No exemplo, Dourado. Abaixo dá para mudar a espessura e o bisel, e a prévia mostra o relevo na hora." },
+        { t: "Escolha o movimento", d: "Toque na aba CENA E CÂMERA. Em Movimento, VAI E VOLTA é o melhor para logo: ela balança sem mostrar a parte de trás." },
+        { t: "Salve a imagem ou o vídeo", d: "Toque na aba EXPORTAR. SALVAR PNG baixa a imagem; GERAR VÍDEO NESTE APARELHO faz o vídeo; MANDAR PARA A LINHA DO TEMPO leva para o editor de vídeo." }
+      ] },
+    { id: "prompt", cat: "fotos", ic: "💡", titulo: "Usar uma trend do PROMPT IA", ensina: "copiar o prompt de uma trend e saber onde fazer", min: 2, nivel: "Fácil",
+      resumo: "A biblioteca de trends traz o prompt pronto, o passo a passo e em qual IA fazer.",
+      link: ["promptia.html", "ABRIR O PROMPT IA"],
+      passos: [
+        { t: "Abra o PROMPT IA", d: "Na barra de baixo, toque em MARKETING. Abra o bloco CRIAÇÃO COM IA e toque em PROMPT IA." },
+        { t: "Passe pelas trends", d: "Toque num filtro do alto, como ILUSTRAÇÃO, para ver só aquele tipo de trend. Depois passe o dedo nos cartões para o lado." },
+        { t: "Copie o prompt", d: "No cartão da trend, toque em COPIAR PROMPT. Troque o que está entre colchetes pelo que você quer, como a pose e a roupa." },
+        { t: "Veja como e onde fazer", d: "Toque em COMO FAZER para o passo a passo e as dicas. Em ONDE FAZER, toque na IA indicada para abrir e cole o prompt lá." }
+      ] },
+    { id: "personagens", cat: "fotos", ic: "🤖", titulo: "Criar um personagem com o agente", ensina: "criar um personagem com o agente e guardar na sua biblioteca", min: 4, nivel: "Fácil",
+      resumo: "Conte como é o personagem; o agente monta a ficha e o prompt, e a IA cria a imagem.",
+      link: ["personagens.html", "ABRIR PERSONAGENS"],
+      passos: [
+        { t: "Abra PERSONAGENS", d: "Na barra de baixo, toque em MARKETING. Abra o bloco CRIAÇÃO COM IA e toque em PERSONAGENS." },
+        { t: "Conte como ele é", d: "Toque em CRIAR COM O AGENTE e escreva, do seu jeito, como é o personagem. No exemplo, um mascote robô azul-marinho com detalhes dourados. Toque em ENVIAR: o agente monta a ficha." },
+        { t: "Responda o agente", d: "O agente pergunta o que falta. No exemplo, o nome: Bitinho. A ficha se atualiza com nome, aparência, roupa, jeito, estilo e o prompt em inglês." },
+        { t: "Crie a imagem", d: "Toque em CRIAR IMAGEM e confirme. A IA desenha o personagem pela ficha, e o fundo liso sai sozinho." },
+        { t: "Guarde o personagem", d: "Gostou? Toque em SALVAR. Ele vai para MEUS PERSONAGENS e pode ser usado no Quadro de História e no BW Reels." }
+      ] },
     { id: "foto-ia", cat: "fotos", ic: "✨", titulo: "Nova versão da foto com IA", ensina: "criar uma versão nova da sua foto com inteligência artificial", min: 2, nivel: "Fácil",
       resumo: "Peça uma mudança na foto (cabelo, roupa, fundo) e receba uma versão nova ao lado.",
       link: ["fotos.html", "ABRIR O EDITOR DE FOTOS"],
@@ -228,6 +289,15 @@
         { t: "Baixe a colagem", d: "Toque em BAIXAR e escolha PNG ou JPG para postar, ou PDF para imprimir. A colagem fica guardada em MINHAS COLAGENS para abrir de novo depois." }
       ] },
 
+    { id: "legendas", cat: "ferramentas", ic: "📝", titulo: "Transcrever um áudio e gerar legendas", ensina: "transcrever um áudio ou vídeo e baixar as legendas", min: 3, nivel: "Fácil",
+      resumo: "Envie um áudio ou vídeo e receba o texto e as legendas prontas para o vídeo.",
+      link: ["transcricao.html", "ABRIR A TRANSCRIÇÃO"],
+      passos: [
+        { t: "Abra a TRANSCRIÇÃO", d: "Na barra de baixo, toque em MARKETING. Abra o bloco FERRAMENTAS DE TEXTO e toque em TRANSCRIÇÃO E LEGENDAS." },
+        { t: "Escolha como transcrever", d: "Em ONDE TRANSCREVER, a IA Brightway é a mais precisa. No aparelho é a mais privada: nada sai do celular. Em IDIOMA FALADO, escolha a língua da fala." },
+        { t: "Envie o áudio", d: "Toque em Escolha um áudio ou vídeo e escolha o arquivo. No exemplo, um recado de 13 segundos. Em instantes o texto aparece em RESULTADO, já com o tempo de cada frase." },
+        { t: "Baixe as legendas", d: "Toque em LEGENDA SRT para baixar as legendas do vídeo. Também dá para COPIAR o texto, baixar em TXT ou VTT, ou RESUMIR NO ASSISTENTE." }
+      ] },
     { id: "fotos-pdf", cat: "ferramentas", ic: "📄", titulo: "Transformar fotos em PDF", ensina: "transformar fotos de recibos e documentos em um PDF", min: 4, nivel: "Fácil",
       resumo: "Cada foto vira uma página de verdade, no tamanho de folha que você escolher. Você mexe na foto dentro da folha, corta as bordas e deixa o texto nítido. Nada sai do seu aparelho.",
       link: ["pdf.html#fotos", "ABRIR AS FERRAMENTAS DE PDF"],
@@ -282,6 +352,25 @@
         { t: "Copie e poste", d: "Toque em COPIAR e cole no Instagram. Se quiser outro jeito, mude o tom e toque em GERAR de novo." }
       ] },
 
+    { id: "invest", cat: "gestao", ic: "📈", titulo: "Lançar um investimento", ensina: "lançar um investimento e ver o patrimônio", min: 3, nivel: "Fácil",
+      resumo: "No Painel de investimentos: escolha o tipo, lance a aplicação e acompanhe o patrimônio.",
+      link: ["investimentos-painel.html", "ABRIR OS INVESTIMENTOS"],
+      passos: [
+        { t: "Abra os INVESTIMENTOS", d: "Na barra de baixo, toque em MINHA CASA. Abra o bloco INVESTIMENTOS e toque em PAINEL DE INVESTIMENTOS." },
+        { t: "Escolha o tipo", d: "Nas abas, toque no tipo de investimento. No exemplo, FIIs, os fundos imobiliários." },
+        { t: "Preencha a aplicação", d: "Escreva o nome, a quantidade e o valor. Com quantidade, escolha Por unidade: a tela mostra a conta. No exemplo, 4 cotas de 98 reais e 50 centavos dão 394 reais." },
+        { t: "Toque em SALVAR", d: "Toque em SALVAR. A aplicação aparece na lista de lançamentos, onde dá para alterar ou excluir." },
+        { t: "Acompanhe o patrimônio", d: "No alto ficam o patrimônio, o aplicado e o ganho. O gráfico mostra quanto você tem em cada tipo." }
+      ] },
+    { id: "casa", cat: "gestao", ic: "🏡", titulo: "Organizar a casa em MINHA CASA", ensina: "acompanhar as contas e os números da casa", min: 2, nivel: "Fácil",
+      resumo: "MINHA CASA junta os números do mês, os lançamentos PF, as ferramentas e a agenda da casa.",
+      link: ["casa.html", "ABRIR MINHA CASA"],
+      passos: [
+        { t: "Abra MINHA CASA", d: "Na barra de baixo, toque em MINHA CASA." },
+        { t: "Veja o mês", d: "No alto ficam os números do mês: entradas, saídas, o resultado, o que está a pagar e a reserva guardada. Os botões levam aos LANÇAMENTOS PF e ao PAINEL FINANCEIRO." },
+        { t: "Abra um bloco", d: "Toque num bloco para abrir as ferramentas dele. No exemplo, GESTÃO DA CASA, com orçamento, contas e reserva." },
+        { t: "Confira a agenda da casa", d: "Mais abaixo fica a agenda só da casa: contas e tarefas pessoais. A agenda da empresa fica em MINHA EMPRESA." }
+      ] },
     { id: "lancamento", cat: "gestao", ic: "💸", titulo: "Lançar um gasto ou um recebimento", ensina: "lançar um gasto ou um recebimento", min: 2, nivel: "Fácil",
       resumo: "Em LANÇAMENTOS: o que é, de onde e quanto. Empresa e casa nunca se misturam.",
       link: ["lancamentos.html", "ABRIR LANÇAMENTOS"],
