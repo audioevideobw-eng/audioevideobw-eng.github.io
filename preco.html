@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -318,7 +318,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=90"></script>
+<script src="assets/layout.js?v=91"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1113,7 +1113,7 @@ function sincronizarTudo() {
   /* 3) RECEITAS de eventos (quando marcado recebido) */
   const idsRec = new Set();
   eventos.forEach(e => {
-    const recebido = parseFloat(e.recebido || 0) || 0;
+    const recebido = __bwNum(e.recebido) || 0;
     const fid = "receita_" + e.id;
     if (recebido > 0) {
       idsRec.add(fid);
@@ -1176,7 +1176,7 @@ function desenhoBarras(dados) {
   dados.forEach(o => {
     if (!(o.c2 || "").toLowerCase().startsWith("despesa")) return;
     const cat = o.c1 || "Sem categoria";
-    porCat[cat] = (porCat[cat] || 0) + (parseFloat((o.c3 || "0").replace(",", ".")) || 0);
+    porCat[cat] = (porCat[cat] || 0) + (__bwNum(o.c3) || 0);
   });
   const pares = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 8);
   if (!pares.length) return null;
@@ -1203,7 +1203,7 @@ function desenhoEvolucao() {
   const porMes = {};
   orc.forEach(o => {
     const m = (o.c4 || "").slice(0, 7);
-    const v = parseFloat((o.c3 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c3) || 0;
     if (!porMes[m]) porMes[m] = { rec: 0, desp: 0 };
     if ((o.c2 || "").toLowerCase().startsWith("receita")) porMes[m].rec += v;
     else porMes[m].desp += v;
@@ -1270,7 +1270,7 @@ function resumoOrcamento() {
   const dados = load("casa_orcamento", 1, []);
   let rec = 0, desp = 0;
   dados.forEach(o => {
-    const v = parseFloat((o.c3 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c3) || 0;
     if ((o.c2 || "").toLowerCase().startsWith("receita")) rec += v; else desp += v;
   });
   return [["Receitas", "R$ " + fmt(rec, 2)], ["Despesas", "R$ " + fmt(desp, 2)], ["Saldo", "R$ " + fmt(rec - desp, 2)]];
@@ -1279,13 +1279,13 @@ function resumoOrcamento() {
 function resumoContas() {
   const dados = load("casa_contas", 1, []);
   const abertas = dados.filter(o => (o.c3 || "").toLowerCase() !== "s");
-  const total = abertas.reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+  const total = abertas.reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
   return [["Total de contas", String(dados.length)], ["Em aberto", `${abertas.length} (R$ ${fmt(total, 2)})`]];
 }
 
 function resumoReserva() {
   const dados = load("casa_reserva", 1, []);
-  const total = dados.reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+  const total = dados.reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
   return [["Total acumulado", "R$ " + fmt(total, 2)]];
 }
 
@@ -1293,7 +1293,7 @@ function resumoFluxo() {
   const dados = load("neg_fluxo", 1, []);
   let ent = 0, sai = 0;
   dados.forEach(o => {
-    const v = parseFloat((o.c2 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c2) || 0;
     if ((o.c1 || "").toLowerCase().startsWith("entrada")) ent += v; else sai += v;
   });
   return [["Entradas", "R$ " + fmt(ent, 2)], ["Saídas", "R$ " + fmt(sai, 2)], ["Saldo", "R$ " + fmt(ent - sai, 2)]];
@@ -1315,10 +1315,10 @@ const {  sincronizarTudo, contagem  } = MOD['modules/sincronia'];
 /* ---- calculadora de preço (Simples Nacional) ---- */
 function calcularPreco() {
   const el = $("#nPrecoOut"); if (!el) return;
-  const custo = parseFloat(($("#nCusto").value || "0").replace(",", ".")) || 0;
-  const aliq = parseFloat(($("#nAliq").value || "0").replace(",", ".")) || 0;  // % Simples
-  const margem = parseFloat(($("#nMargem").value || "0").replace(",", ".")) || 0; // % desejada
-  const outros = parseFloat(($("#nOutros").value || "0").replace(",", ".")) || 0; // R$ fixos (frete, embalagem)
+  const custo = __bwNum($("#nCusto").value) || 0;
+  const aliq = __bwNum($("#nAliq").value) || 0;  // % Simples
+  const margem = __bwNum($("#nMargem").value) || 0; // % desejada
+  const outros = __bwNum($("#nOutros").value) || 0; // R$ fixos (frete, embalagem)
   if (custo <= 0) { el.innerHTML = '<div class="note">Informe o custo do produto/serviço.</div>'; return; }
   /* preço que preserva a margem líquida: P = (custo + outros) / (1 - aliq% - margem%) */
   const denominador = 1 - aliq / 100 - margem / 100;
@@ -1443,7 +1443,7 @@ function renderFluxo() {
   const dados = load(FLUXO, 1, []);
   let ent = 0, sai = 0;
   dados.forEach(o => {
-    const v = parseFloat((o.c2 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c2) || 0;
     if ((o.c1 || "").toLowerCase().startsWith("entrada")) ent += v; else sai += v;
   });
   el.innerHTML = `<div class="row"><span>Entradas</span><b style="color:var(--up)">${fmt(ent, 2)}</b></div>
@@ -1454,7 +1454,7 @@ function renderFluxo() {
       <tbody>${dados.length ? dados.slice().sort((a, b) => String(b.c0 || "").localeCompare(String(a.c0 || ""))).map(o => {
         /* 15/11: valor em R$, data dd/mm/aaaa; lançamentos automáticos (evento, equipe, fixo) mostram "auto" — antes o ✕ deles dava erro */
         const auto = /^(cache_|gasto_|receita_|fixo_|ev_)/.test(String(o.id));
-        const v = parseFloat(String(o.c2 || "0").replace(",", ".")) || 0;
+        const v = __bwNum(o.c2) || 0;
         return `<tr><td style="white-space:nowrap">${esc(String(o.c0 || "").split("-").reverse().join("/"))}</td><td>${esc(o.c1 || "")}</td><td>${esc(o.c3 || "")}</td><td style="text-align:right;white-space:nowrap">R$ ${fmt(v, 2)}</td><td>${auto
           ? '<span title="Lançado automaticamente — altere no evento, na equipe ou no pagamento fixo" style="color:var(--mut);font-size:11.5px">auto</span>'
           : `<a href="#" onclick="window.__delFluxo('${esc(String(o.id))}');return false" style="color:var(--dn)" title="Apagar">✕</a>`}</td></tr>`;
@@ -1493,7 +1493,7 @@ function initFluxo() {
   };
   window.__delFluxo = id => {
     const o = load(FLUXO, 1, []).find(x => String(x.id) === String(id));
-    if (!o || !confirm("Apagar o lançamento \"" + (o.c3 || "") + "\" de R$ " + fmt(parseFloat(String(o.c2 || "0").replace(",", ".")) || 0, 2) + "?")) return;
+    if (!o || !confirm("Apagar o lançamento \"" + (o.c3 || "") + "\" de R$ " + fmt(__bwNum(o.c2) || 0, 2) + "?")) return;
     save(FLUXO, 1, load(FLUXO, 1, []).filter(x => String(x.id) !== String(id))); renderFluxo();
   };
 }

@@ -231,7 +231,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -328,7 +328,7 @@ footer b{color:var(--gold)}
 </div>
 
 </div>
-<script src="assets/layout.js?v=90"></script>
+<script src="assets/layout.js?v=91"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="assets/agenda.js?v=4"></script>
@@ -1090,14 +1090,14 @@ const {  fmt  } = MOD['core/format'];
   try {
     const fluxo = load("neg_fluxo", 1, []);
     let entradas = 0, saidas = 0;
-    fluxo.forEach(o => { const v = parseFloat(o.c2 || 0) || 0; if (o.c1 === "Entrada") entradas += v; else saidas += v; });
+    fluxo.forEach(o => { const v = __bwNum(o.c2) || 0; if (o.c1 === "Entrada") entradas += v; else saidas += v; });
     const kn = document.querySelector("#kNeg"); if (kn) kn.textContent = "R$ " + fmt(entradas - saidas, 2);
   } catch (e) { }
   try {
     const mes = new Date().toISOString().slice(0, 7);
     const orc = load("casa_orcamento", 1, []).filter(o => (o.c4 || "").slice(0, 7) === mes);
     let rec = 0, desp = 0;
-    orc.forEach(o => { const v = parseFloat(o.c3 || 0) || 0; if ((o.c2 || "").toLowerCase().startsWith("receita")) rec += v; else desp += v; });
+    orc.forEach(o => { const v = __bwNum(o.c3) || 0; if ((o.c2 || "").toLowerCase().startsWith("receita")) rec += v; else desp += v; });
     const kc = document.querySelector("#kCasa"); if (kc) kc.textContent = "R$ " + fmt(rec - desp, 2);
   } catch (e) { }
   try {
@@ -1108,7 +1108,7 @@ const {  fmt  } = MOD['core/format'];
   try {
     /* 15/11: casa_contas = c0 nome, c1 valor, c2 vencimento, c3 pago ("Sim"/"Não") */
     const contas = load("casa_contas", 1, []).filter(c => String(c.c3 || "").toLowerCase() !== "sim");
-    const total = contas.reduce((t, c) => t + (parseFloat(String(c.c1 || 0).replace(",", ".")) || 0), 0);
+    const total = contas.reduce((t, c) => t + (__bwNum(c.c1) || 0), 0);
     const kc = document.querySelector("#kContas"); if (kc) kc.textContent = "R$ " + fmt(total, 2);
   } catch (e) { }
 })();

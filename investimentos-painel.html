@@ -122,7 +122,7 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
 .x{background:none;border:0;color:var(--dn);cursor:pointer;font-size:16px;padding:0 6px}
 .tag{display:inline-block;font-size:10px;letter-spacing:.06em;padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--mut)}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -212,7 +212,7 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
   var brl0 = function (v) { return (v < 0 ? "−" : "") + "R$ " + Math.abs(Math.round(v)).toLocaleString("pt-BR"); };
   var pct = function (v) { return (v >= 0 ? "+" : "−") + Math.abs(Math.round(v * 10) / 10).toLocaleString("pt-BR", {minimumFractionDigits: 1, maximumFractionDigits: 1}) + "%"; };
   var nf = function (v) { return Number(v || 0).toLocaleString("pt-BR", {maximumFractionDigits: 8}); };
-  var num = function (v) { if (typeof v === "number") return v; var t = String(v == null ? "" : v).trim(); if (/,\d{1,8}$/.test(t)) t = t.replace(/\./g, "").replace(",", "."); return parseFloat(t.replace(/[^0-9.\-]/g, "")) || 0; };
+  var num = function (v) { return window.__bwNum ? window.__bwNum(v) : (parseFloat(v) || 0); };   /* 29/11: a mesma leitura de todas as telas ("1.500" = 1500) */
   var dt = function (s) { var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + "/" + m[2] + "/" + m[1] : (s || ""); };
   var hoje = function () { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
   var MESES = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
@@ -270,8 +270,14 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
       var k = o.classe + "|" + String(o.ativo || "").trim();
       var p = P[k] = P[k] || {classe: o.classe, ativo: String(o.ativo || "").trim() || o.classe, qtd: 0, aplicado: 0, rend: 0, saldo: null, dataSaldo: ""};
       var v = num(o.valor), q = num(o.qtd);
-      if (o.op === "Aplicação") { p.aplicado += v; p.qtd += q; }
-      else if (o.op === "Resgate") { p.aplicado -= v; p.qtd -= q; }
+      /* 29/11: (a) resgate com quantidade tira do aplicado o CUSTO MÉDIO das cotas vendidas e o lucro/prejuízo vira rendimento realizado
+         (antes tirava o valor da venda e o aplicado ficava negativo); (b) aplicação/resgate depois do último "Saldo atual" muda o valor de hoje */
+      if (o.op === "Aplicação") { p.aplicado += v; p.qtd += q; if (p.saldo !== null) p.saldo += v; }
+      else if (o.op === "Resgate") {
+        if (q > 0 && p.qtd > 0) { var custo = p.aplicado * Math.min(q / p.qtd, 1); p.aplicado -= custo; p.realizado = (p.realizado || 0) + (v - custo); p.qtd -= q; }
+        else { p.aplicado -= v; p.qtd -= q; }
+        if (p.saldo !== null) p.saldo = Math.max(p.saldo - v, 0);
+      }
       else if (o.op === "Rendimento") { p.rend += v; }
       else if (o.op === "Saldo atual") { p.saldo = v; p.dataSaldo = o.c0; if (q) p.qtd = q; }
     });
@@ -281,7 +287,8 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
       if (p.classe === "Milhas") { var pr = programaDe(p.ativo); if (pr && MIL[pr]) { atual = p.qtd / 1000 * MIL[pr]; fonte = "milheiro ao vivo"; } }
       if (atual === null && p.saldo !== null) { atual = p.saldo; fonte = "saldo de " + dt(p.dataSaldo); }
       if (atual === null) { atual = Math.max(p.aplicado, 0); fonte = "sem saldo atual (usando o aplicado)"; }
-      p.atual = atual; p.fonte = fonte; p.resultado = atual - p.aplicado + p.rend;
+      if (Math.abs(p.aplicado) < 0.005) p.aplicado = 0;
+      p.atual = atual; p.fonte = fonte; p.resultado = atual - p.aplicado + p.rend + (p.realizado || 0);
       return p;
     }).filter(function (p) { return Math.abs(p.atual) > 0.004 || Math.abs(p.aplicado) > 0.004 || p.qtd; });
   }
@@ -392,21 +399,45 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
       '<div><label for="fAtivo">Investimento</label><input id="fAtivo" list="' + dl + '" placeholder="' + c.sug[0] + '"><datalist id="' + dl + '"></datalist></div>' +
       '<div><label for="fOp">Operação</label><select id="fOp">' + OPS.map(function (o) { return "<option>" + o + "</option>"; }).join("") + '</select></div>' +
       (c.qtd ? '<div><label for="fQtd">' + c.qtd + '</label><input id="fQtd" inputmode="decimal" placeholder="0"></div>' : "") +
-      '<div><label for="fValor">Valor (R$)</label><input id="fValor" inputmode="decimal" placeholder="0,00"></div>' +
+      (c.qtd ? '<div><label for="fModo">O valor é</label><select id="fModo"><option value="t">Total (R$)</option><option value="u">Por unidade (× quantidade)</option></select></div>' : "") +
+      '<div><label for="fValor" id="fValorL">Valor (R$)</label><input id="fValor" inputmode="decimal" placeholder="0,00"><small id="fTotal" class="dica" style="display:block;margin:4px 0 0"></small></div>' +
       '<div><label for="fObs">Observação</label><input id="fObs" placeholder="opcional"></div>' +
       '<div style="align-self:end"><button class="btn" type="button" id="fAdd" style="width:100%;justify-content:center;padding:11px">SALVAR</button></div></div>' +
       '<p class="dica"></p><div class="msg" id="fMsg"></div>';
     box.querySelector(".dica").textContent = c.dica;
     var d = box.querySelector("datalist"); c.sug.forEach(function (s) { var o = document.createElement("option"); o.value = s; d.append(o); });
     $("fData").value = hoje();
+    var modoChave = "ui_inv_modo";
+    function modo() { return $("fModo") ? $("fModo").value : "t"; }
+    function total() { var v = num($("fValor").value), q = $("fQtd") ? num($("fQtd").value) : 0; return modo() === "u" ? Math.round(v * q * 100) / 100 : v; }
+    function mostrar() {   /* mostra a conta na hora: 120 cotas × R$ 10,50 = R$ 1.260,00 */
+      var q = $("fQtd") ? num($("fQtd").value) : 0, v = num($("fValor").value);
+      $("fValorL").textContent = modo() === "u" ? "Preço por unidade (R$)" : "Valor total (R$)";
+      $("fTotal").textContent = modo() === "u" && q && v ? nf(q) + " × " + brl(v) + " = " + brl(total()) : (modo() === "t" && q > 1 && v ? "≈ " + brl(v / q) + " por unidade" : "");
+    }
+    if ($("fModo")) { try { var m = JSON.parse(localStorage.getItem(modoChave) || "{}"); if (m[c.id]) $("fModo").value = m[c.id]; } catch (e) {}
+      $("fModo").onchange = function () { try { var m = JSON.parse(localStorage.getItem(modoChave) || "{}"); m[c.id] = modo(); localStorage.setItem(modoChave, JSON.stringify(m)); } catch (e) {} mostrar(); }; }
+    ["fValor", "fQtd"].forEach(function (id) { if ($(id)) $(id).addEventListener("input", mostrar); }); mostrar();
+    var editando = null;
+    window.__invEditar = function (o) {   /* ✎ da lista: traz o lançamento para o formulário; SALVAR troca no lugar (mesmo id) */
+      editando = o.id; $("fData").value = o.c0 || hoje(); $("fAtivo").value = o.ativo || ""; $("fOp").value = o.op || OPS[0];
+      if ($("fQtd")) $("fQtd").value = o.qtd ? String(o.qtd).replace(".", ",") : ""; if ($("fModo")) $("fModo").value = "t";
+      $("fValor").value = o.valor ? String(num(o.valor)).replace(".", ",") : ""; $("fObs").value = o.obs || "";
+      $("fAdd").textContent = "SALVAR ALTERAÇÃO"; mostrar(); $("fMsg").textContent = "Alterando o lançamento de " + dt(o.c0) + ". Dica: se você digitou o preço de UMA cota, troque \"O valor é\" para Por unidade."; $("fMsg").style.color = "var(--txt)";
+      box.scrollIntoView({behavior: "smooth", block: "center"});
+    };
     $("fAdd").onclick = function () {
-      var ativo = $("fAtivo").value.trim() || c.sug[0], op = $("fOp").value, valor = num($("fValor").value), qtd = $("fQtd") ? num($("fQtd").value) : 0;
+      var ativo = $("fAtivo").value.trim() || c.sug[0], op = $("fOp").value, valor = total(), qtd = $("fQtd") ? num($("fQtd").value) : 0;
       if (!$("fData").value) { $("fMsg").textContent = "Escolha a data."; $("fMsg").style.color = "var(--dn)"; return; }
+      if (modo() === "u" && !qtd) { $("fMsg").textContent = "Por unidade precisa da quantidade."; $("fMsg").style.color = "var(--dn)"; return; }
       if (!valor && !qtd) { $("fMsg").textContent = "Informe o valor" + (c.qtd ? " ou a quantidade." : "."); $("fMsg").style.color = "var(--dn)"; return; }
-      var lista = ler(); lista.push({id: Date.now(), c0: $("fData").value, classe: c.id, ativo: ativo, op: op, qtd: qtd, valor: valor, obs: $("fObs").value.trim()});
+      var it = {id: editando || Date.now(), c0: $("fData").value, classe: c.id, ativo: ativo, op: op, qtd: qtd, valor: valor, obs: $("fObs").value.trim()};
+      var lista = ler(), i = editando ? lista.findIndex(function (y) { return String(y.id) === String(editando); }) : -1;
+      if (i >= 0) lista[i] = it; else lista.push(it);
       gravar(lista); carregarLocal();
-      $("fMsg").textContent = "✓ Salvo: " + op.toLowerCase() + " em " + ativo + "."; $("fMsg").style.color = "var(--up)";
-      $("fValor").value = ""; if ($("fQtd")) $("fQtd").value = ""; $("fObs").value = "";
+      $("fMsg").textContent = "✓ " + (editando ? "Alterado" : "Salvo") + ": " + op.toLowerCase() + " em " + ativo + " (" + brl(valor) + ")."; $("fMsg").style.color = "var(--up)";
+      editando = null; $("fAdd").textContent = "SALVAR";
+      $("fValor").value = ""; if ($("fQtd")) $("fQtd").value = ""; $("fObs").value = ""; mostrar();
     };
   }
   function listaLanc() {
@@ -415,7 +446,9 @@ input.busca{font:inherit;font-size:13px;background:var(--navy2);color:var(--txt)
     tb.replaceChildren.apply(tb, L.map(function (o) {
       var tr = document.createElement("tr");
       [dt(o.c0), o.ativo, o.op, o.qtd ? nf(o.qtd) : "—", brl(num(o.valor)), o.obs || ""].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (i === 3 || i === 4) td.className = "n"; tr.append(td); });
-      var td = document.createElement("td"), x = document.createElement("button"); x.className = "x"; x.type = "button"; x.title = "Apagar"; x.textContent = "×";
+      var td = document.createElement("td"), ed = document.createElement("button"); ed.className = "x"; ed.type = "button"; ed.title = "Alterar"; ed.textContent = "✎"; ed.setAttribute("data-inv-ed", o.id);
+      ed.onclick = function () { if (window.__invEditar) window.__invEditar(o); }; td.append(ed);
+      var x = document.createElement("button"); x.className = "x"; x.type = "button"; x.title = "Apagar"; x.textContent = "×";
       x.onclick = function () { if (x.dataset.ok !== "1") { x.dataset.ok = "1"; x.textContent = "apagar?"; x.style.fontSize = "11px"; return; } gravar(ler().filter(function (y) { return String(y.id) !== String(o.id); })); carregarLocal(); };
       td.append(x); tr.append(td); return tr;
     }));

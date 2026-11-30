@@ -43,7 +43,7 @@
     return dataBR(a) + " a " + dataBR(b);
   }
   function somaDias(iso, n) { var p = partes(iso) || partes(hoje()), d = new Date(p[0], p[1] - 1, p[2] + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
-  function num(v) { if (typeof v === "number") return isFinite(v) ? v : 0; var s = String(v || "").replace(/[^\d,.-]/g, ""); if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", "."); var n = parseFloat(s); return isFinite(n) ? n : 0; }
+  function num(v) { if (typeof v === "number") return isFinite(v) ? v : 0; var s = String(v || "").replace(/[^\d,.-]/g, ""); if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); var n = parseFloat(s); return isFinite(n) ? n : 0; }
   function moeda(v) { return num(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
   function extenso(v) {   /* 8500 → "oito mil e quinhentos reais" */
     v = Math.round(num(v) * 100) / 100; var reais = Math.floor(v), cent = Math.round((v - reais) * 100);

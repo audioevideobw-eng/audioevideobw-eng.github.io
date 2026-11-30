@@ -1,3 +1,7 @@
+/* 29/11: UMA leitura de número para todas as telas de dinheiro — "1.500,00" e "1.500" = 1500, "1500.5" = 1500,5, "R$ 2.300" = 2300.
+   As páginas antigas faziam parseFloat(x.replace(",", ".")) e liam "1.500,00" como 1,5 (o mesmo valor dava um número em cada tela). */
+window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? x : 0; var s = String(x == null ? "" : x).replace(/[^\d,.-]/g, ""); if (!s) return 0;
+  if (s.indexOf(",") >= 0) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); var n = parseFloat(s); return isFinite(n) ? n : 0; };
 /* TESTES E SOLUÇÕES (22/11): quando esta página roda DENTRO da página teste.html (iframe da mesma origem), cada erro de JavaScript é
    avisado à página de testes — modos.js é o 1º script de toda página, então pega até erro do começo do carregamento. Fora disso, não faz nada. */
 (function () { try { if (window.parent === window || !window.parent.__bwDiag) return; var avisa = window.parent.__bwDiag;

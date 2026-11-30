@@ -11,18 +11,32 @@
   var APPS = {
     pdf: ["BW PDF", "#FF4D4D", "Juntar, assinar e converter"],
     orcamento: ["BW ORÇAMENTO", "#2FD08A", "Orçamentos e recibos"],
-    colagem: ["BW COLAGEM", "#FF9F1C", "Colagem e carrossel"]
+    colagem: ["BW COLAGEM", "#FF9F1C", "Colagem e carrossel"],
+    negocio: ["BW GESTÃO NEGÓCIO", "#5B7CFF", "Minha empresa"],
+    casa: ["BW GESTÃO CASA", "#3DDC97", "Minha casa"]
   };
+  /* 29/11 (dono): apps de GESTÃO — cada um é o seu ecossistema: página inicial, ambiente dos lançamentos/painel e as páginas que são dele.
+     Assistente virtual e modos de aparência continuam valendo (o assistente não some e os modos vêm do modos.js de sempre). */
+  var GESTAO = {
+    negocio: { inicio: "negocio.html", amb: "pj", pags: ["negocio"] },
+    casa: { inicio: "casa.html", amb: "pf", pags: ["casa", "contas", "orcamento", "reserva"] }
+  };
+  var G = GESTAO[SOLO.id] || null;
+  var INICIO = G ? G.inicio : (location.pathname.split("/").pop() || "index.html");
   var a = APPS[SOLO.id] || [SOLO.nome || ("BW " + SOLO.id.toUpperCase()), "#E8B54A", ""];
   var html = document.documentElement;
   html.classList.add("bw-solo");
+  if (G) html.classList.add("bw-solo-gestao");
   html.style.setProperty("--solo-cor", a[1]);
 
   var css = document.createElement("style");
   css.id = "bwSoloCss";
   css.textContent =
     "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra," +
-    "html.bw-solo .bwg-fab,html.bw-solo .bwg-p,html.bw-solo .bw-fb-topo{display:none!important}" +
+    (SOLO.assistente || G ? "html.bw-solo .bw-fb-topo" : "html.bw-solo .bwg-fab,html.bw-solo .bwg-p,html.bw-solo .bw-fb-topo") + "{display:none!important}" +
+    /* gestão: sem as abas do OUTRO ambiente (os dados de empresa e casa não se misturam) e sem o atalho para o início da plataforma */
+    "html.bw-solo-gestao #lcAbas,html.bw-solo-gestao #fpAbas,html.bw-solo-gestao .hd-lado a[href='./']{display:none!important}" +
+    ".bw-solo-nome a{color:inherit;text-decoration:none}" +
     "html.bw-solo .bw-pagina{max-width:none}" +
     "html.bw-solo body{padding-bottom:0}" +
     ".bw-solo-barra{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;" +
@@ -61,7 +75,7 @@
   function barra() {
     if (document.getElementById("bwSoloBarra")) return;
     var b = document.createElement("div"); b.className = "bw-solo-barra"; b.id = "bwSoloBarra";
-    b.innerHTML = '<img alt="" src="' + ICONE + '"><div class="bw-solo-nome">' + a[0] + (a[2] ? '<small>' + a[2] + '</small>' : '') + '</div>' +
+    b.innerHTML = '<img alt="" src="' + ICONE + '"><div class="bw-solo-nome"><a href="' + comApp(INICIO) + '" title="Início do app">' + a[0] + (a[2] ? '<small>' + a[2] + '</small>' : '') + '</a></div>' +
       '<button type="button" class="bw-solo-conta" id="bwSoloConta" aria-haspopup="menu" title="Conta BW"><i>•</i><span>Conta BW</span></button>';
     var alvo = document.querySelector(".bw-conteudo") || document.body;
     alvo.insertBefore(b, alvo.firstChild);
@@ -76,6 +90,9 @@
     m.innerHTML = '<div class="em"><b>CONTA BW</b>' + (EMAIL ? esc(EMAIL) : "não conectada") + '</div>' +
       '<a href="central.html" role="menuitem">▦ BW CENTRAL · meus apps</a>' +
       '<a href="index.html" role="menuitem">⌂ Abrir o BW APP (tudo junto)</a>' +
+      (G ? '<a href="' + comApp(INICIO) + '" role="menuitem">⌂ Início do ' + esc(a[0]) + '</a>' : '') +
+      '<a href="config.html" role="menuitem">🎨 Aparência e modos</a>' +
+      '<a href="meu-assistente.html" role="menuitem">🤖 Meu assistente</a>' +
       '<a href="config.html" role="menuitem">⚙ Configurações</a>' +
       '<button type="button" role="menuitem" id="bwSoloSair">↩ Sair da conta</button>';
     document.body.appendChild(m);
@@ -84,6 +101,20 @@
     m.querySelector("#bwSoloSair").onclick = sair;
     setTimeout(function () { document.addEventListener("click", function f(ev) { if (!m.contains(ev.target)) { m.remove(); document.removeEventListener("click", f); } }); }, 0);
   }
+  /* link para uma página do próprio app continua dentro do app (?app=ID); lançamentos e painel vão travados no ambiente do app */
+  function comApp(href) {
+    var m = /^([\w-]+)\.html(\?[^#]*)?(#.*)?$/.exec(String(href || "")); if (!m) return href;
+    var pg = m[1], q = (m[2] || "").replace(/^\?/, "").split("&").filter(function (x) { return x && !/^(app|a)=/.test(x); }), h = m[3] || "";
+    var meu = G ? (G.pags.indexOf(pg) >= 0 || pg === "lancamentos" || pg === "financeiro-painel") : pg === (INICIO || "").replace(/\.html.*$/, "");
+    if (!meu) return href;
+    if (G && (pg === "lancamentos" || pg === "financeiro-painel")) q.unshift("a=" + G.amb);
+    q.push("app=" + SOLO.id);
+    return pg + ".html?" + q.join("&") + h;
+  }
+  document.addEventListener("click", function (e) {
+    var l = e.target && e.target.closest && e.target.closest("a[href]"); if (!l || l.target === "_blank") return;
+    var h = l.getAttribute("href"), n = comApp(h); if (n !== h) l.setAttribute("href", n);
+  }, true);
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function irLogin() {
@@ -122,6 +153,6 @@
     document.title = a[0];
     conferirConta();
   }
-  window.BWSolo = { id: SOLO.id, nome: a[0], sair: sair };
+  window.BWSolo = { id: SOLO.id, nome: a[0], sair: sair, comApp: comApp, gestao: !!G };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();

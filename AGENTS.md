@@ -1310,6 +1310,15 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (ou data-bw-salvar) tocado + aviso de SUCESSO em até 6 s = .bw-salvo (verde 1,8 s); erro não fica verde; BWSalvo(botão) direto também vale.
      O verde tem especificidade maior que a luz do toque (senão ficava âmbar) (auto: docs/testes/teste_botoes.py).
 
+**Aprendidos em 29/11 à noite (contas revisadas e apps de gestão)**
+269. UMA LEITURA DE NÚMERO (dono, 29/11: "números dos lançamentos errados"): toda tela de dinheiro lê valor por window.__bwNum (modos.js, no <head> de
+     todas): "1.500,00" e "1.500" = 1500, "129.9" = 129,9. As páginas antigas faziam parseFloat(x.replace(",", ".")) e liam "1.500,00" como 1,5 — o mesmo
+     lançamento dava um número em cada tela. Código novo NUNCA usa parseFloat direto em valor digitado/gravado. INVESTIMENTOS: "O valor é" Total ou Por unidade
+     (× quantidade, com a conta na tela); ✎ altera no lugar; resgate com quantidade tira o CUSTO MÉDIO (lucro vira realizado) e aplicação depois do último
+     "Saldo atual" entra no valor de hoje. FIXO novo gera os 6 PRÓXIMOS (o mês que já passou não conta) (auto: docs/testes/teste_numeros.py).
+270. APPS BW GESTÃO NEGÓCIO e BW GESTÃO CASA (dono, 29/11): independentes (?app=negocio|casa), com o assistente e os modos; Lançamentos e Painel
+     abrem travados no ambiente do app (sem a aba do outro); links das páginas do app levam o ?app= (BWSolo.comApp) (auto: docs/testes/teste_apps_gestao.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3358,6 +3367,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   corrigido no bw-ferramentas v13. Teste novo teste_roleta_ferr; roleta, colagem_carrossel, criador, convites, album, album_tamanho, telas, livre,
   painéis, video_app, motion_app, rolagem 0 falhas; vigia ✅. Manual 84 p. APP BW 1.9.71 publicado (cópia sem internet de hoje, tutorial, novidades;
   teste-app ✓). criador.js v17, album.js v11, bw-ferramentas v13, sw v301.
+- 29/11/2026 22:40 · Claude (dono: "BW GESTÃO CASA e BW GESTÃO NEGÓCIO independentes" + "revise os cálculos… a quantidade não multiplica (cotas da Porto Seguro)"):
+  (1) 2 apps novos na BW CENTRAL (23 apps), abrindo sozinhos com assistente e modos, lançamentos/painel travados no ambiente. (2) CONTAS: leitura de número
+  única em 13 telas (104 trocas; "1.500,00" lido como 1,5 nas páginas antigas), investimentos com Total/Por unidade + ✎ ALTERAR + custo médio no resgate +
+  aplicação depois do saldo, fixo com os 6 próximos. Testes novos teste_numeros e teste_apps_gestao 0 falhas; lancamentos, ambientes, central, layout, crm,
+  propostas 0 falhas (agenda: as 2 falhas antigas). Dados do dono NÃO alterados: a entrada da Porto Seguro se corrige pelo ✎. sw v303.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

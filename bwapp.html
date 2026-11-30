@@ -18,7 +18,7 @@
   var m = /[?&]a=([\w-]+)/.exec(location.search), id = m && L[m[1]] ? m[1] : "app", a = L[id];
   window.__BWA = { id: id, nome: a[0], abrir: a[1] };
   var sozinho = /[?&]abrir=1/.test(location.search) || (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  var SOLO = { pdf: 1, orcamento: 1, colagem: 1 };   /* 29/11: apps que já abrem SOZINHOS (sem a plataforma) */
+  var SOLO = { pdf: 1, orcamento: 1, colagem: 1, negocio: 1, casa: 1 };   /* 29/11: apps que já abrem SOZINHOS (sem a plataforma) */
   window.__BWA.abrir = a[1] + (SOLO[id] ? "?app=" + id : "");
   if (sozinho && !/[?&]ficar=1/.test(location.search)) { location.replace(window.__BWA.abrir); return; }
   var b = "icons/apps/" + id + "/";
@@ -36,7 +36,7 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;box-
 .bp ol{margin:4px 0 0;padding:14px 16px 14px 34px;text-align:left;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);font:500 14px/1.7 Inter,sans-serif;color:#dfe5f5;width:100%;box-sizing:border-box}
 .bp small{font:500 12px/1.5 Inter,sans-serif;color:#9aa7c7}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <div class="bp">

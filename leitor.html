@@ -204,7 +204,7 @@ footer b{color:var(--gold)}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -1070,7 +1070,7 @@ function sincronizarTudo() {
   /* 3) RECEITAS de eventos (quando marcado recebido) */
   const idsRec = new Set();
   eventos.forEach(e => {
-    const recebido = parseFloat(e.recebido || 0) || 0;
+    const recebido = __bwNum(e.recebido) || 0;
     const fid = "receita_" + e.id;
     if (recebido > 0) {
       idsRec.add(fid);
@@ -1237,7 +1237,7 @@ async function lancarGasto() {
   const evId = $("#ocrEvento").value;
   const ev = load("neg_eventos", 1, []).find(x => String(x.id) === String(evId));
   const desc = ($("#ocrDesc").value || "Custo de comprovante").trim();
-  const valor = parseFloat(($("#ocrVal").value || "0").replace(",", ".")) || 0;
+  const valor = __bwNum($("#ocrVal").value) || 0;
   const data = $("#ocrData").value || new Date().toISOString().slice(0, 10);
   if (!ev) { $("#ocrMsg").textContent = "Escolha o evento (passo 1)."; return; }
   if (!valor) { $("#ocrMsg").textContent = "Informe o valor."; return; }
@@ -1305,6 +1305,6 @@ const {  $  } = MOD['core/format'];   /* faltava: "$ is not defined" no boot (15
 
 return {  };
 })();</script>
-<script src="assets/layout.js?v=90"></script>
+<script src="assets/layout.js?v=91"></script>
 </body>
 </html>

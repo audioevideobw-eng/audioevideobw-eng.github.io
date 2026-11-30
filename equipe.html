@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -301,7 +301,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=90"></script>
+<script src="assets/layout.js?v=91"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1205,7 +1205,7 @@ function sincronizarTudo() {
   /* 3) RECEITAS de eventos (quando marcado recebido) */
   const idsRec = new Set();
   eventos.forEach(e => {
-    const recebido = parseFloat(e.recebido || 0) || 0;
+    const recebido = __bwNum(e.recebido) || 0;
     const fid = "receita_" + e.id;
     if (recebido > 0) {
       idsRec.add(fid);
@@ -1350,7 +1350,7 @@ function wireLancamento(eq, membros) {
     const m = membros.find(x => String(x.id) === String(colabId));
     const evId = $("#pgEvento").value;
     const ev = eventos().find(x => String(x.id) === String(evId));
-    const valor = parseFloat(($("#pgVal").value || "0").replace(",", ".")) || 0;
+    const valor = __bwNum($("#pgVal").value) || 0;
     if (!m || !valor) { $("#pgMsg").textContent = "Escolha o colaborador e o cachê."; return; }
     const lista = pagamentos();
     lista.push({ id: Date.now(), equipeId: eq.id, colabId: m.id, colab: m.nome,
@@ -1428,9 +1428,9 @@ function renderDashboardsEm(evs, container) {
 }
 
 function dashEvento(e) {
-  const contratado = parseFloat(e.contratado || 0) || 0;
-  const recebido = parseFloat(e.recebido || 0) || 0;
-  const custos = (e.gastos || []).reduce((t, g) => t + (parseFloat(g.valor || 0) || 0), 0);
+  const contratado = __bwNum(e.contratado) || 0;
+  const recebido = __bwNum(e.recebido) || 0;
+  const custos = (e.gastos || []).reduce((t, g) => t + (__bwNum(g.valor) || 0), 0);
   const resultado = recebido - custos;
   const margem = recebido > 0 ? (resultado / recebido) * 100 : 0;
   /* gráfico de barras horizontais: recebido × custos (SVG próprio) */

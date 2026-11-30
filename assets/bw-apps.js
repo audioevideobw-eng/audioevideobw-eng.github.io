@@ -39,6 +39,12 @@
       i: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h3M12 12h5M7 15.5h6M15 15.5h2"/>' },
     { id: "orcamento",nome: "BW ORÇAMENTO",   sub: "Orçamentos e recibos",     g: "docs", cor: "#2FD08A", cor2: "#0B6E46", p: ["propostas", "preco"],
       i: '<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><path d="M9 11h7M9 14.5h7M9 18h4"/>' },
+    /* 29/11 (dono): "crie e separe BW GESTÃO CASA e BW GESTÃO NEGÓCIO, ambos independentes — vários usuários não possuem negócios".
+       Cada um é o seu ambiente (agenda, lançamentos e painel só dele); a página dos lançamentos e o painel são de todos e ficam fora de p. */
+    { id: "negocio",  nome: "BW GESTÃO NEGÓCIO", sub: "Lançamentos PJ, painel e agenda da empresa", g: "gestao", cor: "#5B7CFF", cor2: "#2236A8", p: ["negocio"],
+      i: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12.5h18"/><path d="M11 12.5v2h2v-2"/>' },
+    { id: "casa",     nome: "BW GESTÃO CASA", sub: "Lançamentos PF, contas e reserva da casa", g: "gestao", cor: "#3DDC97", cor2: "#0E7A4E", p: ["casa", "contas", "orcamento", "reserva"],
+      i: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-5.5h5V21"/>' },
     { id: "eventos",  nome: "BW EVENTOS",     sub: "Eventos e equipe",         g: "gestao", cor: "#FFB547", cor2: "#9E5B00", p: ["eventos", "equipe"],
       i: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/>' },
     { id: "crm",      nome: "BW CRM",         sub: "Funil de clientes",        g: "gestao", cor: "#FF5470", cor2: "#9E1830", p: ["crm", "captacao", "resultados"],
@@ -97,7 +103,7 @@
   /* esconde do menu e das galerias o que não está instalado; na página de um app não instalado, oferece instalar na hora */
   function aplicar() {
     var nao = {}; APPS.forEach(function (a) { if (!instalado(a.id)) a.p.forEach(function (pg) { nao[pg] = 1; }); });
-    var sel = "a.bw-sub, a.menu-card, a.bw-tool-card, a.bw-acao, a[data-app-link]";
+    var sel = "a.bw-sub, a.menu-card, a.bw-tool-card, a.bw-acao, a[data-app-link], a.bw-item, .bw-abas a";   /* 29/11: o menu e as abas de baixo também (Minha empresa / Minha casa) */
     var links = document.querySelectorAll(sel);
     for (var i = 0; i < links.length; i++) {
       var pg = paginaDe(links[i].getAttribute("href"));

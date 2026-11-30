@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -303,7 +303,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=90"></script>
+<script src="assets/layout.js?v=91"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1154,7 +1154,7 @@ function desenhoBarras(dados) {
   dados.forEach(o => {
     if (!(o.c2 || "").toLowerCase().startsWith("despesa")) return;
     const cat = o.c1 || "Sem categoria";
-    porCat[cat] = (porCat[cat] || 0) + (parseFloat((o.c3 || "0").replace(",", ".")) || 0);
+    porCat[cat] = (porCat[cat] || 0) + (__bwNum(o.c3) || 0);
   });
   const pares = Object.entries(porCat).sort((a, b) => b[1] - a[1]).slice(0, 8);
   if (!pares.length) return null;
@@ -1181,7 +1181,7 @@ function desenhoEvolucao() {
   const porMes = {};
   orc.forEach(o => {
     const m = (o.c4 || "").slice(0, 7);
-    const v = parseFloat((o.c3 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c3) || 0;
     if (!porMes[m]) porMes[m] = { rec: 0, desp: 0 };
     if ((o.c2 || "").toLowerCase().startsWith("receita")) porMes[m].rec += v;
     else porMes[m].desp += v;
@@ -1248,7 +1248,7 @@ function resumoOrcamento() {
   const dados = load("casa_orcamento", 1, []);
   let rec = 0, desp = 0;
   dados.forEach(o => {
-    const v = parseFloat((o.c3 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c3) || 0;
     if ((o.c2 || "").toLowerCase().startsWith("receita")) rec += v; else desp += v;
   });
   return [["Receitas", "R$ " + fmt(rec, 2)], ["Despesas", "R$ " + fmt(desp, 2)], ["Saldo", "R$ " + fmt(rec - desp, 2)]];
@@ -1257,13 +1257,13 @@ function resumoOrcamento() {
 function resumoContas() {
   const dados = load("casa_contas", 1, []);
   const abertas = dados.filter(o => (o.c3 || "").toLowerCase() !== "s");
-  const total = abertas.reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+  const total = abertas.reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
   return [["Total de contas", String(dados.length)], ["Em aberto", `${abertas.length} (R$ ${fmt(total, 2)})`]];
 }
 
 function resumoReserva() {
   const dados = load("casa_reserva", 1, []);
-  const total = dados.reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+  const total = dados.reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
   return [["Total acumulado", "R$ " + fmt(total, 2)]];
 }
 
@@ -1271,7 +1271,7 @@ function resumoFluxo() {
   const dados = load("neg_fluxo", 1, []);
   let ent = 0, sai = 0;
   dados.forEach(o => {
-    const v = parseFloat((o.c2 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c2) || 0;
     if ((o.c1 || "").toLowerCase().startsWith("entrada")) ent += v; else sai += v;
   });
   return [["Entradas", "R$ " + fmt(ent, 2)], ["Saídas", "R$ " + fmt(sai, 2)], ["Saldo", "R$ " + fmt(ent - sai, 2)]];
@@ -1363,7 +1363,7 @@ function graficoCategorias(dados) {
   dados.forEach(o => {
     if (!(o.c2 || "").toLowerCase().startsWith("despesa")) return;
     const cat = o.c1 || "Sem categoria";
-    porCat[cat] = (porCat[cat] || 0) + (parseFloat((o.c3 || "0").replace(",", ".")) || 0);
+    porCat[cat] = (porCat[cat] || 0) + (__bwNum(o.c3) || 0);
   });
   const pares = Object.entries(porCat).sort((a, b) => b[1] - a[1]);
   if (!pares.length) return "";
@@ -1458,7 +1458,7 @@ function fixosSemConta(m, contas) {
     if (f.c2 === "anual") { if (m !== inicio) return; }
     else if (m < inicio) return;
     if (comConta.has(String(f.id))) return;
-    total += parseFloat((f.c1 || "0").replace(",", ".")) || 0;
+    total += __bwNum(f.c1) || 0;
   });
   return total;
 }
@@ -1470,21 +1470,21 @@ function indicadores(mes) {
   let rec = 0, desp = 0;
   orc.forEach(o => {
     if ((o.c4 || "").slice(0, 7) !== m) return;
-    const v = parseFloat((o.c3 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(o.c3) || 0;
     if ((o.c2 || "").toLowerCase().startsWith("receita")) rec += v; else desp += v;
   });
   const contas = load("casa_contas", 1, []);
   let pagoContas = 0, abertoContas = 0;
   contas.forEach(c => {
     if ((c.c2 || "").slice(0, 7) !== m) return;
-    const v = parseFloat((c.c1 || "0").replace(",", ".")) || 0;
+    const v = __bwNum(c.c1) || 0;
     if (["s", "sim"].includes((c.c3 || "").toLowerCase())) pagoContas += v;
     else abertoContas += v;
   });
   const fixosPrev = fixosSemConta(m, contas);
   const reserva = load("casa_reserva", 1, [])
     .filter(o => (o.c0 || "").slice(0, 7) === m)
-    .reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+    .reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
   const fixosAtivos = load(FIXOS_KEY, 1, []).length;
   /* despesa total = lançada + contas pagas + contas em aberto + fixos sem conta no mês */
   const despTotal = desp + pagoContas + abertoContas + fixosPrev;
@@ -1641,7 +1641,7 @@ function resumoLista(key, dados) {
   /* todas as tabelas usam os MESMOS indicadores (base única) */
   if (key === "casa_orcamento" || key === "casa_contas") return resumoIntegrado();
   if (key === "casa_reserva") {
-    const total = dados.reduce((t, o) => t + (parseFloat((o.c1 || "0").replace(",", ".")) || 0), 0);
+    const total = dados.reduce((t, o) => t + (__bwNum(o.c1) || 0), 0);
     return `Total acumulado: <b>${fmt(total, 2)}</b>`;
   }
   return `${dados.length} registros`;

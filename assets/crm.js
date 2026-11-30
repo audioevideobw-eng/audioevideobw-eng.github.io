@@ -51,7 +51,7 @@
   /* carimbo ISO (UTC) → dia LOCAL: "2026-11-16T00:45Z" ainda é 15/11 no Brasil (pente fino 29) */
   function diaLocal(ts) { var s = String(ts || ""); if (s.length <= 10) return s; var d = new Date(s); if (isNaN(d)) return s.slice(0, 10); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function dataBR(iso) { return /^\d{4}-\d\d-\d\d/.test(iso || "") ? String(iso).slice(0, 10).split("-").reverse().join("/") : "—"; }
-  function num(v) { if (typeof v === "number") return v; var s = String(v || "").replace(/[^\d,.-]/g, ""); if (s.indexOf(",") > -1) s = s.replace(/\./g, "").replace(",", "."); var n = parseFloat(s); return isFinite(n) ? n : 0; }
+  function num(v) { if (typeof v === "number") return v; var s = String(v || "").replace(/[^\d,.-]/g, ""); if (s.indexOf(",") > -1) s = s.replace(/\./g, "").replace(",", "."); else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); var n = parseFloat(s); return isFinite(n) ? n : 0; }
   function moeda(v, casas) { var n = num(v); return n.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: casas == null ? 0 : casas, maximumFractionDigits: casas == null ? 0 : casas }); }
   function soDig(t) { return String(t || "").replace(/\D/g, ""); }
   function telWa(t) { var d = soDig(t); if (d.length < 10) return ""; return (d.length >= 12 && d.indexOf("55") === 0) ? d : "55" + d; }

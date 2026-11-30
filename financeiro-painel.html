@@ -9,6 +9,13 @@
 <title>Painel Financeiro — Brightway</title>
 <script>/* cor do ambiente antes de desenhar: ?a=pj|pf, senão o último usado */
 (function(){var a="";try{a=new URLSearchParams(location.search).get("a")||"";if(a!=="pj"&&a!=="pf")a=JSON.parse(localStorage.getItem("ui_amb")||'""');}catch(e){}document.documentElement.setAttribute("data-amb",a==="pf"?"pf":"pj");})();</script>
+<script>/* 29/11 (dono): dentro dos apps BW GESTÃO NEGÓCIO / BW GESTÃO CASA o painel abre travado no ambiente do app, sem a plataforma (bw-solo.js) */
+(function(){var m=/[?&]app=(negocio|casa)(&|$)/.exec(location.search),id=null,k="bw_solo_financeiro-painel",j=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone||window.BW_APP;
+try{if(m){id=m[1];sessionStorage.setItem(k,id);}else if(j)id=sessionStorage.getItem(k);}catch(e){if(m)id=m[1];}
+if(id!=="negocio"&&id!=="casa")return;var amb=id==="casa"?"pf":"pj";
+if(!new RegExp("[?&]a="+amb+"(&|$)").test(location.search)){location.replace("financeiro-painel.html?a="+amb+"&app="+id+location.hash);return;}
+window.__BWSOLO={id:id,assistente:true};document.documentElement.classList.add("bw-solo","bw-solo-gestao");
+var s=document.createElement("script");s.src="assets/bw-solo.js?v=2";document.head.appendChild(s);})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06080D">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -124,7 +131,7 @@ html[data-amb] .hero h1 span{color:var(--amb)}
 html[data-amb] .hero .take b{color:var(--amb-2)}
 @media (max-width:520px){.amb-aba{min-height:56px;padding:8px;gap:8px;font-size:11px;letter-spacing:.05em}.amb-aba svg{width:22px;height:22px}.amb-aba small{font-size:9.5px}}
 </style>
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -306,7 +313,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
   }
   var G_LANC = [], G_EVENTOS = [], FONTE = "plataforma";
   var hojeISO = function () { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); };
-  var num = function (v) { if (typeof v === "number") return v; var t = String(v == null ? "" : v).trim(); if (/,\d{1,2}$/.test(t)) t = t.replace(/\./g, "").replace(",", "."); return parseFloat(t.replace(/[^0-9.\-]/g, "")) || 0; };
+  var num = function (v) { return window.__bwNum ? window.__bwNum(v) : (parseFloat(v) || 0); };   /* 29/11: a mesma leitura de todas as telas ("1.500" = 1500) */
   var per = function (d) { return /^\d{4}-\d{2}/.test(String(d || "")) ? String(d).slice(0, 7) : ""; };
   var perNome = function (p) { return MESES[Number(p.slice(5, 7)) - 1] + "/" + p.slice(2, 4); };
   var AUTO = /^(cache_|gasto_|receita_|fixo_|ev_)/;

@@ -223,7 +223,7 @@ footer b{color:var(--gold)}
 <link rel="stylesheet" href="assets/brightway.css?v=42">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="assets/modos.js?v=12"></script>
+<script src="assets/modos.js?v=13"></script>
 <script>
 /* 29/11 (dono): APP INDEPENDENTE — ?app=ID&volta=PAGINA: a mesma Conta BW, com o nome do app; depois de entrar volta para o app.
    Só aceita volta para uma página deste site (sem "//", sem ":"). */
@@ -243,7 +243,7 @@ window.BWVolta = (function () {
 
 <div class="wrap">
   <div id="lApp" hidden style="display:flex;align-items:center;gap:14px;margin:22px 0 0"><img id="lAppIco" alt="" width="56" height="56" style="border-radius:14px"><div><div id="lAppNome" style="font:800 18px Inter,sans-serif;letter-spacing:.1em;color:var(--txt)"></div><div style="font:500 13.5px Inter,sans-serif;color:var(--mut)">Entre com a sua <b>Conta BW</b>: o mesmo login vale para todos os apps.</div></div></div>
-  <script>(function(){var a=window.BWVolta.app;if(!a)return;var N={pdf:"BW PDF",orcamento:"BW ORÇAMENTO",colagem:"BW COLAGEM"};var e=document.getElementById("lApp");e.hidden=false;document.getElementById("lAppIco").src="icons/apps/"+a+"/192.png";document.getElementById("lAppNome").textContent=N[a]||("BW "+a.toUpperCase());document.title=(N[a]||"BW")+" · Conta BW";var st=document.createElement("style");st.textContent="html.l-app .l-volta,html.l-app #loginGrid>div:first-child{display:none!important}html.l-app #loginGrid{grid-template-columns:minmax(0,420px)!important;justify-content:center;min-height:0!important;margin-top:24px!important}";document.head.appendChild(st);document.documentElement.classList.add("l-app");})();</script>
+  <script>(function(){var a=window.BWVolta.app;if(!a)return;var N={pdf:"BW PDF",orcamento:"BW ORÇAMENTO",colagem:"BW COLAGEM",negocio:"BW GESTÃO NEGÓCIO",casa:"BW GESTÃO CASA"};var e=document.getElementById("lApp");e.hidden=false;document.getElementById("lAppIco").src="icons/apps/"+a+"/192.png";document.getElementById("lAppNome").textContent=N[a]||("BW "+a.toUpperCase());document.title=(N[a]||"BW")+" · Conta BW";var st=document.createElement("style");st.textContent="html.l-app .l-volta,html.l-app #loginGrid>div:first-child{display:none!important}html.l-app #loginGrid{grid-template-columns:minmax(0,420px)!important;justify-content:center;min-height:0!important;margin-top:24px!important}";document.head.appendChild(st);document.documentElement.classList.add("l-app");})();</script>
   <div id="lTop"></div>
 
   <div style="display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center;margin-top:40px;min-height:56vh" id="loginGrid" class="login-limpo">

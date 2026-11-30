@@ -226,8 +226,11 @@
   function expandirFixos() {   /* cada fixo gera os próximos lançamentos (mensal = 6 meses, anual = 1) com id fixo_<id>_<data> */
     var fixos = ler("neg_fixos"); if (!fixos.length) return 0; var fluxo = ler("neg_fluxo"), h = hoje(), n = 0;
     fixos.forEach(function (f) { if (!f || f.id == null) return; var dia = Math.min(Math.max(parseInt(f.c3 || "1", 10) || 1, 1), 28), ini = /^\d{4}-\d{2}$/.test(f.c4 || "") ? f.c4 : h.slice(0, 7), ai = +ini.slice(0, 4), mi = +ini.slice(5);
-      for (var k = 0; k < 6; k++) { if (f.c2 === "anual" && k > 0) break; var ano = ai, mes = mi + k; while (mes > 12) { mes -= 12; ano++; }
-        var data = ano + "-" + p2(mes) + "-" + p2(dia), id = "fixo_" + f.id + "_" + data; if (data < h || fluxo.some(function (o) { return o.id === id; })) continue;
+      /* 29/11: conta só as datas que ainda vêm — um fixo de dia 28 criado no dia 29 gerava 5 (o mês que já passou contava como um dos 6) */
+      var quer = f.c2 === "anual" ? 1 : 6, tem = 0, passo = f.c2 === "anual" ? 12 : 1;
+      for (var k = 0; k < 40 && tem < quer; k++) { var ano = ai, mes = mi + k * passo; while (mes > 12) { mes -= 12; ano++; }
+        var data = ano + "-" + p2(mes) + "-" + p2(dia), id = "fixo_" + f.id + "_" + data; if (data < h) continue; tem++;
+        if (fluxo.some(function (o) { return o.id === id; })) continue;
         fluxo.push({id: id, c0: data, c1: f.c5 === "Entrada" ? "Entrada" : "Saída", c2: f.c1, c3: f.c0 + " (fixo)"}); n++; } });
     if (n) gravar("neg_fluxo", fluxo); return n;
   }
