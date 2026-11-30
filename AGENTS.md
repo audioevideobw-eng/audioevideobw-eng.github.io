@@ -3468,6 +3468,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 30/11/2026 08:30 · Claude (dono: "faça o que está pendente"): APP BW 1.9.73 a partir do pacote PUBLICADO 1.9.72 — cópia sem internet com o site de hoje
   (conferência das contas, investimentos por unidade, sino claro), destino investimentos, tutorial e novidades; teste-app ✓; pacote e app-versao.json publicados.
 ## Pendências (dono)
+- [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
 - [ ] (30/11) Conferência ONLINE na conta do dono (com o PC ligado): abrir Lançamentos PJ, Minha empresa, Painel PJ e Indicadores e comparar os números.
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
