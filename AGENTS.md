@@ -3431,6 +3431,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 30/11/2026 00:05 · Claude (dono: "melhore o visual deste indicador" — matriz de serviços): bolhas numeradas com sombra e halo, nome + "% das vendas ·
   margem" ao lado (vira para a esquerda perto da borda), quadrantes com rótulo pequeno nos cantos (bolhas não cobrem mais), linha da margem média
   com o valor, escala 0–50–100% e lista ao lado (no celular, embaixo) com o número, os dados e a decisão em selo colorido. indicadores.js v3, sw v308.
+- 30/11/2026 00:20 · Claude (dono: "mesma coisa desta página, deixe mais bonito" — INDICADORES inteiro): cartão de abertura com o LUCRO grande, margem,
+  linha dos 6 meses e 3 números (faturamento, custos, ponto de equilíbrio) ao lado da SAÚDE; período em seletor de pílula (rola para o lado no celular);
+  cascata com rótulo em 2 linhas e ligação entre degraus, lado a lado com a rosca; ponto de equilíbrio ao lado dos 6 meses (barras com valor); cartões
+  de número com faixa de cor no topo e grade fixa (5 · 4 · 3 por linha, nenhum sobrando sozinho); dicas com barra de cor à esquerda. indicadores.js v4, sw v309.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

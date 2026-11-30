@@ -163,7 +163,7 @@
   /* ---------- tela ---------- */
   var PER = (function () { try { return localStorage.getItem("ui_ind_per") || "6m"; } catch (e) { return "6m"; } })(), EX = false;
   function dados() { var D = {}; ["neg_eventos", "neg_equipe_pagamentos", "neg_fluxo", "neg_fixos", "neg_propostas"].forEach(function (k) { D[k] = ler(k); }); return D; }
-  function kpi(cor, rot, v, sub, oque) { return '<div class="in-kpi" style="--c:' + cor + '"><small>' + rot + '</small><b>' + v + '</b><span>' + sub + '</span>' + (oque ? '<em>' + oque + '</em>' : "") + '</div>'; }
+  function kpi(cor, rot, v, sub, oque) { return '<div class="in-kpi" style="--c:' + cor + '"><small><i></i>' + rot + '</small><b>' + v + '</b><span>' + sub + '</span>' + (oque ? '<em>' + oque + '</em>' : "") + '</div>'; }
   function tabela(L, cli) {
     if (!L.length) return '<p class="in-vazio">Nada no período.</p>';
     return '<div class="in-tab"><table><thead><tr><th>' + (cli ? "CLIENTE" : "SERVIÇO") + '</th><th>VENDAS</th><th>FATURAMENTO</th><th>CUSTO VARIÁVEL</th><th>MARGEM</th><th>IMPORTÂNCIA</th><th>O QUE FAZER</th></tr></thead><tbody>' +
@@ -178,19 +178,26 @@
       '<path d="M12 62 A48 48 0 0 1 ' + x.toFixed(1) + ' ' + y.toFixed(1) + '" fill="none" stroke="' + cor + '" stroke-width="11" stroke-linecap="round"/><text x="60" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor">' + v + '</text></svg>' +
       '<b style="color:' + cor + '">' + (v >= 70 ? "SAUDÁVEL" : v >= 45 ? "ATENÇÃO" : "CUIDADO") + '</b><ul>' + N.partes.map(function (p) { return '<li><span>' + p[0] + '</span><i class="in-bar"><i style="width:' + Math.round(p[2] * 100) + '%"></i></i><em>' + Math.round(p[1] * p[2]) + '/' + p[1] + '</em></li>'; }).join("") + '</ul></div>';
   }
-  function gCascata(R) {   /* do faturamento ao lucro, degrau por degrau */
+  function gCascata(R) {   /* do faturamento ao lucro, degrau por degrau (29/11: rótulo em 2 linhas, barra com brilho, ligação entre degraus) */
     var passos = [["Faturamento", R.fat, "#22c55e", 1], ["Custo variável", -R.cv, "#f97316"], ["Custo fixo", -(R.cf - R.mkt - R.saber), "#a78bfa"], ["Marketing", -R.mkt, "#ec4899"], ["Conhecimento", -R.saber, "#38bdf8"], [R.lucro >= 0 ? "Lucro" : "Prejuízo", R.lucro, R.lucro >= 0 ? "#22c55e" : "#ef4444", 1]];
-    var mx = Math.max(R.fat, 1), W = 440, H = 170, bw = 60, gap = (W - bw * passos.length) / (passos.length + 1), y0 = function (v) { return 20 + (1 - v / mx) * 120; }, acc = 0, out = "";
-    passos.forEach(function (p, i) { var x = gap + i * (bw + gap), top, bot; if (p[3]) { top = y0(Math.max(p[1], 0)); bot = y0(Math.min(p[1], 0)); acc = p[1]; } else { top = y0(acc); acc += p[1]; bot = y0(acc); if (bot < top) { var t = top; top = bot; bot = t; } }
-      out += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw + '" height="' + Math.max(2, bot - top).toFixed(1) + '" rx="6" fill="' + p[2] + '"/><text x="' + (x + bw / 2).toFixed(1) + '" y="' + (top - 5).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + brl0(Math.abs(p[1])) + '</text>' +
-        '<text x="' + (x + bw / 2).toFixed(1) + '" y="162" text-anchor="middle" font-size="11.5" fill="currentColor" opacity=".75">' + p[0] + '</text>'; });
+    var mx = Math.max(R.fat, 1), W = 520, H = 200, bw = 56, gap = (W - bw * passos.length) / (passos.length + 1), y0 = function (v) { return 26 + (1 - v / mx) * 128; }, acc = 0, out = "", ant = null;
+    out += '<line x1="0" x2="' + W + '" y1="' + y0(0).toFixed(1) + '" y2="' + y0(0).toFixed(1) + '" stroke="currentColor" opacity=".15"/>';
+    passos.forEach(function (p, i) { var x = gap + i * (bw + gap), top, bot, nivel; if (p[3]) { top = y0(Math.max(p[1], 0)); bot = y0(Math.min(p[1], 0)); acc = p[1]; nivel = top; } else { top = y0(acc); acc += p[1]; bot = y0(acc); nivel = bot; if (bot < top) { var t = top; top = bot; bot = t; } }
+      if (ant) out += '<line x1="' + ant[0].toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + ant[1].toFixed(1) + '" y2="' + ant[1].toFixed(1) + '" stroke="currentColor" opacity=".25" stroke-dasharray="2 3"/>';
+      ant = [x + bw, p[3] ? top : nivel];
+      var pal = p[0].split(" "), rot = pal.length > 1 ? '<tspan x="' + (x + bw / 2).toFixed(1) + '" dy="0">' + pal[0] + '</tspan><tspan x="' + (x + bw / 2).toFixed(1) + '" dy="11">' + pal.slice(1).join(" ") + '</tspan>' : p[0];
+      out += '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw + '" height="' + Math.max(3, bot - top).toFixed(1) + '" rx="9" fill="' + p[2] + '"/>' +
+        '<rect x="' + x.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw + '" height="' + Math.max(3, Math.min(14, bot - top)).toFixed(1) + '" rx="9" fill="#fff" opacity=".18"/>' +
+        '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (top - 7).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="800" fill="currentColor">' + (p[3] ? "" : "−") + brl0(Math.abs(p[1])) + '</text>' +
+        '<text x="' + (x + bw / 2).toFixed(1) + '" y="176" text-anchor="middle" font-size="9.5" font-weight="600" fill="currentColor" opacity=".7">' + rot + '</text>'; });
     return '<svg class="in-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Do faturamento ao lucro">' + out + '</svg>';
   }
   function gSerie(L) {
     var mx = Math.max.apply(0, L.map(function (x) { return Math.max(x.fat, Math.abs(x.lucro)); }).concat([1])), W = 420, H = 170, bw = 420 / L.length, base = 120, M = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
     var y = function (v) { return base - v / mx * 95; }, pts = [], out = '<line x1="0" x2="' + W + '" y1="' + base + '" y2="' + base + '" stroke="currentColor" opacity=".2"/>';
-    L.forEach(function (x, i) { var cx = i * bw + bw / 2; out += '<rect x="' + (cx - 18) + '" y="' + y(x.fat).toFixed(1) + '" width="36" height="' + Math.max(1, base - y(x.fat)).toFixed(1) + '" rx="5" fill="#4C8DFF" opacity=".75"/>' +
-      '<text x="' + cx + '" y="160" text-anchor="middle" font-size="13" fill="currentColor" opacity=".7">' + M[+x.mes.slice(5) - 1] + '</text>'; pts.push(cx.toFixed(1) + "," + y(x.lucro).toFixed(1)); });
+    L.forEach(function (x, i) { var cx = i * bw + bw / 2; out += '<rect x="' + (cx - 18) + '" y="' + y(x.fat).toFixed(1) + '" width="36" height="' + Math.max(1, base - y(x.fat)).toFixed(1) + '" rx="8" fill="#4C8DFF" opacity=".85"/>' +
+      (x.fat ? '<text x="' + cx + '" y="' + (y(x.fat) - 5).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" opacity=".75">' + (x.fat >= 1000 ? Math.round(x.fat / 1000) + " mil" : Math.round(x.fat)) + '</text>' : "") +
+      '<text x="' + cx + '" y="160" text-anchor="middle" font-size="11" font-weight="600" fill="currentColor" opacity=".65">' + M[+x.mes.slice(5) - 1] + '</text>'; pts.push(cx.toFixed(1) + "," + y(x.lucro).toFixed(1)); });
     out += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#22c55e" stroke-width="3" stroke-linejoin="round"/>' + pts.map(function (p, i) { var c = p.split(","); return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="4" fill="' + (L[i].lucro >= 0 ? "#22c55e" : "#ef4444") + '"/>'; }).join("");
     return '<svg class="in-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Faturamento e lucro dos últimos 6 meses">' + out + '</svg><div class="in-leg"><span><i style="background:#4C8DFF"></i>Faturamento</span><span><i style="background:#22c55e"></i>Lucro</span></div>';
   }
@@ -233,6 +240,16 @@
       else out += '<path d="M' + (60 + 44 * Math.cos(a0)).toFixed(2) + ' ' + (60 + 44 * Math.sin(a0)).toFixed(2) + ' A44 44 0 ' + g + ' 1 ' + (60 + 44 * Math.cos(a1)).toFixed(2) + ' ' + (60 + 44 * Math.sin(a1)).toFixed(2) + '" fill="none" stroke="' + x[2] + '" stroke-width="22"/>'; a0 = a1; });
     return '<div class="in-rosca"><svg viewBox="0 0 120 120" role="img" aria-label="Para onde foi o dinheiro">' + out + '</svg><ul>' + F.map(function (x) { return '<li><i style="background:' + x[2] + '"></i><span>' + x[0] + '</span><b>' + pc(x[1] / fat) + '</b></li>'; }).join("") + '</ul></div>';
   }
+  function hero(R) {   /* 29/11: cartão de abertura — o resultado do período num olhar só */
+    var luc = R.lucro >= 0, cor = luc ? "#22c55e" : "#ef4444", pts = R.serie.map(function (x) { return x.lucro; }), mx = Math.max.apply(0, pts.map(Math.abs).concat([1])), linha = "";
+    pts.forEach(function (v, i) { linha += (i ? " L" : "M") + (i * 200 / Math.max(1, pts.length - 1)).toFixed(1) + " " + (30 - v / mx * 26).toFixed(1); });
+    var st = function (r, v, sub) { return '<div><small>' + r + '</small><b>' + v + '</b>' + (sub ? '<span>' + sub + '</span>' : "") + '</div>'; };
+    return '<section class="in-hero" style="--h:' + cor + '"><div class="in-hero-a"><small>' + (luc ? "LUCRO" : "PREJUÍZO") + ' · ' + esc(R.per.nome.toUpperCase()) + '</small><b>' + brl0(R.lucro) + '</b>' +
+      '<span class="in-hero-chip">' + (luc ? "▲ " : "▼ ") + 'margem líquida ' + pc(R.ml) + '</span></div>' +
+      '<svg class="in-hero-linha" viewBox="0 -2 200 62" preserveAspectRatio="none" aria-hidden="true"><path d="' + linha + ' L200 60 L0 60 Z" fill="currentColor" opacity=".08"/><path d="' + linha + '" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="in-hero-st">' + st("FATURAMENTO", brl0(R.fat), R.n + " eventos") + st("CUSTOS", brl0(R.cv + R.cf), pc(R.fat ? (R.cv + R.cf) / R.fat : 0) + " do faturamento") +
+      st("PONTO DE EQUILÍBRIO", isFinite(R.pe) ? brl0(R.pe) : "—", "por mês") + '</div></section>';
+  }
   function desenhar() {
     var box = $("inCorpo"); if (!box) return;
     var D = dados(), h = hojeLocal(); EX = !(D.neg_eventos || []).length; if (EX) D = exemplo(h);
@@ -241,28 +258,29 @@
     $("inEx").hidden = !EX;
     var ating = isFinite(R.pe) && R.pe > 0 ? Math.min(R.fatMes / R.pe, 2) : 0;
     box.innerHTML =
-      '<div class="in-topo"><section class="in-cx"><h3>SAÚDE DO NEGÓCIO</h3>' + gNota(R.nota) + '</section><section class="in-cx"><h3>DO FATURAMENTO AO LUCRO</h3>' + gCascata(R) + '</section></div>' +
+      '<div class="in-topo">' + hero(R) + '<section class="in-cx"><h3>SAÚDE DO NEGÓCIO</h3>' + gNota(R.nota) + '</section></div>' +
+      '<div class="in-topo in-topo2"><section class="in-cx"><h3>DO FATURAMENTO AO LUCRO</h3>' + gCascata(R) + '</section><section class="in-cx"><h3>PARA ONDE FOI CADA REAL VENDIDO</h3>' + gRosca(R) + '</section></div>' +
       '<section class="in-cx"><h3>NO QUE APOSTAR E O QUE MELHORAR</h3><div class="in-dicas">' + R.dicas.map(function (d) { return '<div class="in-dica ' + d.c + '"><i>' + d.ic + '</i><div><b>' + esc(d.t) + '</b><p>' + esc(d.txt) + '</p></div></div>'; }).join("") + '</div></section>' +
-      '<section class="in-cx"><h3>RESULTADO — ' + esc(R.per.nome.toUpperCase()) + '</h3><div class="in-kpis">' +
+      '<section class="in-cx"><h3>RESULTADO — ' + esc(R.per.nome.toUpperCase()) + '</h3><div class="in-kpis in-k5">' +
         kpi("#22c55e", "FATURAMENTO", brl0(R.fat), R.n + " eventos" + (R.outras ? " + " + brl0(R.outras) + " de outras entradas" : ""), "Tudo o que a empresa vendeu (valor contratado dos eventos + outras entradas).") +
         kpi("#f97316", "CUSTO VARIÁVEL", brl0(R.cv), pc(R.fat ? R.cv / R.fat : 0) + " do faturamento" + (R.cvAvulso ? " · " + brl0(R.cvAvulso) + " fora dos eventos" : ""), "Gasto que só existe porque o evento aconteceu: cachês, deslocamento, alimentação, aluguel de equipamento.") +
         kpi("#38bdf8", "MARGEM DE CONTRIBUIÇÃO", brl0(R.mc), pc(R.mcp) + " de cada real vendido", "Faturamento − custo variável. É o que sobra de cada venda para pagar os custos fixos e dar lucro.") +
         kpi("#a78bfa", "CUSTO FIXO", brl0(R.cf), brl0(R.cfMes) + " por mês", "Existe mesmo sem evento: aluguel, internet, contador, pró-labore, sistemas (FIXOS DO NEGÓCIO + despesas gerais lançadas).") +
         kpi(R.lucro >= 0 ? "#22c55e" : "#ef4444", R.lucro >= 0 ? "LUCRO" : "PREJUÍZO", brl0(R.lucro), "margem líquida " + pc(R.ml), "Margem de contribuição − custo fixo. O que de fato sobrou para a empresa.") +
       '</div></section>' +
-      '<section class="in-cx"><h3>PONTO DE EQUILÍBRIO</h3><div class="in-pe"><div class="in-pe-num"><b>' + (isFinite(R.pe) ? brl0(R.pe) : "—") + '</b><span>por mês para empatar' + (isFinite(R.peEv) ? " · ≈ " + R.peEv + " eventos" : "") + '</span>' +
+      '<div class="in-topo in-topo3"><section class="in-cx"><h3>PONTO DE EQUILÍBRIO</h3><div class="in-pe"><div class="in-pe-num"><b>' + (isFinite(R.pe) ? brl0(R.pe) : "—") + '</b><span>por mês para empatar' + (isFinite(R.peEv) ? " · ≈ " + R.peEv + " eventos" : "") + '</span>' +
         '<div class="in-medidor"><i style="width:' + Math.round(ating / 2 * 100) + '%" class="' + (ating >= 1.2 ? "up" : ating >= 1 ? "mid" : "dn") + '"></i><u style="left:50%"></u></div>' +
         '<small>Você vende <b>' + brl0(R.fatMes) + '</b> por mês (' + (Math.round(R.evMes * 10) / 10).toLocaleString("pt-BR") + ' eventos) · ' + (isFinite(R.pe) ? pc(R.fatMes / R.pe) + " do necessário" : "margem negativa") + '</small></div>' +
         '<p class="in-ex">Conta: custo fixo por mês (' + brl0(R.cfMes) + ') ÷ margem de contribuição (' + pc(R.mcp) + '). Abaixo dele a empresa paga para trabalhar; acima, cada real de margem vira lucro.' +
         (isFinite(R.seg) && R.seg > -Infinity ? ' Margem de segurança: <b>' + pc(R.seg) + '</b> (quanto as vendas podem cair antes do prejuízo).' : "") + '</p></div></section>' +
-      '<div class="in-topo"><section class="in-cx"><h3>ÚLTIMOS 6 MESES</h3>' + gSerie(R.serie) + '</section><section class="in-cx"><h3>PARA ONDE FOI CADA REAL VENDIDO</h3>' + gRosca(R) + '</section></div>' +
-      '<section class="in-cx"><h3>INVESTIMENTO NO FUTURO DA EMPRESA</h3><div class="in-kpis">' +
+      '<section class="in-cx"><h3>ÚLTIMOS 6 MESES</h3>' + gSerie(R.serie) + '</section></div>' +
+      '<section class="in-cx"><h3>INVESTIMENTO NO FUTURO DA EMPRESA</h3><div class="in-kpis in-k4">' +
         kpi("#ec4899", "MARKETING", brl0(R.mkt), pc(R.mktP) + " do faturamento", "Anúncio, tráfego pago, impulsionamento, site, brindes. Referência para serviços: 3% a 8%.") +
         kpi("#38bdf8", "CONHECIMENTO", brl0(R.saber), pc(R.saberP) + " do faturamento", "Cursos, treinamentos, mentorias, livros e eventos para você e a equipe. Referência: 1% a 3%.") +
         kpi("#FFB547", "CUSTO POR EVENTO FECHADO", R.n ? brl0(R.custoAquis) : "—", "marketing ÷ eventos do período", "Quanto de marketing foi gasto para cada venda. Precisa ser bem menor que a margem de um evento.") +
         kpi("#a78bfa", "OUTRAS DESPESAS GERAIS", brl0(R.outrosGerais), "lançadas nos Lançamentos PJ", "Saídas da empresa que não são de evento, de marketing nem de conhecimento.") +
       '</div><p class="in-ex">Marketing e conhecimento são lidos pelas saídas dos LANÇAMENTOS PJ: escreva na descrição palavras como <b>anúncio, tráfego, impulsionamento, site</b> ou <b>curso, treinamento, mentoria, workshop</b>.</p></section>' +
-      '<section class="in-cx"><h3>INDICADORES DE GESTÃO</h3><div class="in-kpis">' +
+      '<section class="in-cx"><h3>INDICADORES DE GESTÃO</h3><div class="in-kpis in-k6">' +
         kpi("#FFB547", "TICKET MÉDIO", brl0(R.ticket), "por evento · margem " + brl0(R.mcEv), "Valor médio de cada venda.") +
         kpi(R.cacheP > 0.45 ? "#ef4444" : "#FFB547", "PESO DA EQUIPE", pc(R.cacheP), brl0(R.cache) + " em cachês", "Quanto do faturamento vai para cachês. Acima de ~45% aperta a margem.") +
         kpi(R.receber > 0 ? "#f97316" : "#22c55e", "A RECEBER", brl0(R.receber), "de eventos já feitos", "Contratado − recebido dos eventos do período.") +
