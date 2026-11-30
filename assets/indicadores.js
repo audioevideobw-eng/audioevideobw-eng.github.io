@@ -194,21 +194,37 @@
     out += '<polyline points="' + pts.join(" ") + '" fill="none" stroke="#22c55e" stroke-width="3" stroke-linejoin="round"/>' + pts.map(function (p, i) { var c = p.split(","); return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="4" fill="' + (L[i].lucro >= 0 ? "#22c55e" : "#ef4444") + '"/>'; }).join("");
     return '<svg class="in-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Faturamento e lucro dos últimos 6 meses">' + out + '</svg><div class="in-leg"><span><i style="background:#4C8DFF"></i>Faturamento</span><span><i style="background:#22c55e"></i>Lucro</span></div>';
   }
-  function gMatriz(L, mcp) {   /* serviços: importância (x) × margem (y) — os 4 quadrantes viram as 4 decisões */
+  function gMatriz(L, mcp) {   /* serviços: importância (x) × margem (y) — os 4 quadrantes viram as 4 decisões. 29/11: visual novo (bolhas numeradas + lista ao lado) */
     if (!L.length) return "";
-    var W = 600, H = 300, px = function (v) { return 40 + Math.min(v, 1) * 540; }, my = Math.max(0.6, Math.max.apply(0, L.map(function (x) { return x.mcp; })) + 0.1), mn = Math.min(0, Math.min.apply(0, L.map(function (x) { return x.mcp; })) - 0.05),
-      py = function (v) { return 20 + (my - v) / (my - mn) * 250; }, As = L.filter(function (x) { return x.abc === "A"; }), Os = L.filter(function (x) { return x.abc !== "A"; }),
-      cx = px(As.length && Os.length ? (As[As.length - 1].part + Os[0].part) / 2 : As.length ? Math.max(0, As[As.length - 1].part - 0.05) : 0.5), cy = py(mcp), maxF = Math.max.apply(0, L.map(function (x) { return x.fat; }));
-    var cores = {up: "#22c55e", mid: "#FFB547", dn: "#ef4444", azul: "#38bdf8", cinza: "#94a3b8"};
-    var out = '<rect x="' + cx + '" y="20" width="' + (580 - cx) + '" height="' + (cy - 20) + '" fill="#22c55e" opacity=".07"/><rect x="40" y="20" width="' + (cx - 40) + '" height="' + (cy - 20) + '" fill="#38bdf8" opacity=".07"/>' +
-      '<rect x="' + cx + '" y="' + cy + '" width="' + (580 - cx) + '" height="' + (270 - cy) + '" fill="#FFB547" opacity=".07"/><rect x="40" y="' + cy + '" width="' + (cx - 40) + '" height="' + (270 - cy) + '" fill="#94a3b8" opacity=".07"/>' +
-      '<text x="575" y="36" text-anchor="end" font-size="11" font-weight="800" fill="#22c55e">APOSTAR</text><text x="46" y="36" font-size="11" font-weight="800" fill="#38bdf8">CRESCER</text>' +
-      '<text x="575" y="264" text-anchor="end" font-size="11" font-weight="800" fill="#FFB547">MELHORAR PREÇO</text><text x="46" y="264" font-size="11" font-weight="800" fill="#94a3b8">REVER</text>' +
-      '<line x1="' + cx + '" x2="' + cx + '" y1="20" y2="270" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/><line x1="40" x2="580" y1="' + cy + '" y2="' + cy + '" stroke="currentColor" opacity=".25" stroke-dasharray="4 4"/>' +
-      '<text x="310" y="292" text-anchor="middle" font-size="10.5" fill="currentColor" opacity=".7">importância no faturamento →</text><text x="12" y="150" font-size="10.5" fill="currentColor" opacity=".7" transform="rotate(-90 12 150)" text-anchor="middle">margem →</text>';
-    L.forEach(function (x) { var r = 8 + 16 * Math.sqrt(x.fat / (maxF || 1)), X = px(x.part), Y = Math.max(20 + r, Math.min(270 - r, py(x.mcp)));
-      out += '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + (cores[x.veredito.c] || "#94a3b8") + '" opacity=".85"/><text x="' + X.toFixed(1) + '" y="' + (Y - r - 4).toFixed(1) + '" text-anchor="middle" font-size="10.5" font-weight="700" fill="currentColor">' + esc(x.nome.length > 22 ? x.nome.slice(0, 21) + "…" : x.nome) + '</text>'; });
-    return '<svg class="in-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Matriz dos serviços">' + out + '</svg>';
+    var W = 600, H = 340, X0 = 54, X1 = 584, Y0 = 18, Y1 = 300;
+    var my = Math.max(0.6, Math.max.apply(0, L.map(function (x) { return x.mcp; })) + 0.1), mn = Math.min(0, Math.min.apply(0, L.map(function (x) { return x.mcp; })) - 0.05);
+    var px = function (v) { return X0 + Math.max(0, Math.min(v, 1)) * (X1 - X0); }, py = function (v) { return Y0 + (my - v) / (my - mn) * (Y1 - Y0); };
+    var As = L.filter(function (x) { return x.abc === "A"; }), Os = L.filter(function (x) { return x.abc !== "A"; });
+    var cx = px(As.length && Os.length ? (As[As.length - 1].part + Os[0].part) / 2 : As.length ? Math.max(0, As[As.length - 1].part - 0.05) : 0.5), cy = Math.max(Y0 + 30, Math.min(Y1 - 30, py(mcp))), maxF = Math.max.apply(0, L.map(function (x) { return x.fat; })) || 1;
+    var cores = {up: "#22c55e", mid: "#F59E0B", dn: "#ef4444", azul: "#38bdf8", cinza: "#94a3b8"};
+    var Q = [[cx, Y0, X1 - cx, cy - Y0, "#22c55e", "APOSTAR", X1 - 10, Y0 + 18, "end"], [X0, Y0, cx - X0, cy - Y0, "#38bdf8", "CRESCER", X0 + 10, Y0 + 18, "start"],
+      [cx, cy, X1 - cx, Y1 - cy, "#F59E0B", "MELHORAR PREÇO", X1 - 10, Y1 - 10, "end"], [X0, cy, cx - X0, Y1 - cy, "#94a3b8", "REVER", X0 + 10, Y1 - 10, "start"]];
+    var out = '<defs><filter id="inSombra" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".25"/></filter></defs>' +
+      '<rect x="' + X0 + '" y="' + Y0 + '" width="' + (X1 - X0) + '" height="' + (Y1 - Y0) + '" rx="14" fill="currentColor" opacity=".03"/>';
+    Q.forEach(function (q) { if (q[2] <= 1 || q[3] <= 1) return; out += '<rect x="' + q[0].toFixed(1) + '" y="' + q[1].toFixed(1) + '" width="' + q[2].toFixed(1) + '" height="' + q[3].toFixed(1) + '" fill="' + q[4] + '" opacity=".08"/>' +
+      '<text x="' + q[6].toFixed(1) + '" y="' + q[7].toFixed(1) + '" text-anchor="' + q[8] + '" font-size="9.5" font-weight="800" letter-spacing="1.2" fill="' + q[4] + '">' + q[5] + '</text>'; });
+    out += '<line x1="' + cx.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y1="' + Y0 + '" y2="' + Y1 + '" stroke="currentColor" opacity=".22" stroke-dasharray="3 4"/>' +
+      '<line x1="' + X0 + '" x2="' + X1 + '" y1="' + cy.toFixed(1) + '" y2="' + cy.toFixed(1) + '" stroke="currentColor" opacity=".22" stroke-dasharray="3 4"/>' +
+      '<text x="' + (X0 - 6) + '" y="' + (cy + 3).toFixed(1) + '" text-anchor="end" font-size="8.5" fill="currentColor" opacity=".6">média</text>' +
+      '<text x="' + (X0 - 6) + '" y="' + (cy + 13).toFixed(1) + '" text-anchor="end" font-size="8.5" font-weight="700" fill="currentColor" opacity=".75">' + Math.round(mcp * 100) + '%</text>';
+    [0, 0.5, 1].forEach(function (t) { out += '<text x="' + px(t).toFixed(1) + '" y="' + (Y1 + 14) + '" text-anchor="middle" font-size="8.5" fill="currentColor" opacity=".55">' + Math.round(t * 100) + '%</text>'; });
+    out += '<text x="' + ((X0 + X1) / 2) + '" y="' + (H - 6) + '" text-anchor="middle" font-size="9.5" font-weight="700" letter-spacing=".8" fill="currentColor" opacity=".6">PARTE DO FATURAMENTO →</text>' +
+      '<text x="12" y="' + ((Y0 + Y1) / 2) + '" font-size="9.5" font-weight="700" letter-spacing=".8" fill="currentColor" opacity=".6" transform="rotate(-90 12 ' + ((Y0 + Y1) / 2) + ')" text-anchor="middle">MARGEM →</text>';
+    L.forEach(function (x, i) { var r = 9 + 15 * Math.sqrt(x.fat / maxF), X = Math.max(X0 + r + 2, Math.min(X1 - r - 2, px(x.part))), Y = Math.max(Y0 + r + 24, Math.min(Y1 - r - 20, py(x.mcp))), c = cores[x.veredito.c] || "#94a3b8";
+      var dir = X > X1 - 150 ? -1 : 1, nome = x.nome.length > 20 ? x.nome.slice(0, 19) + "…" : x.nome;
+      out += '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + (r + 5).toFixed(1) + '" fill="' + c + '" opacity=".16"/>' +
+        '<circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="' + r.toFixed(1) + '" fill="' + c + '" filter="url(#inSombra)"/>' +
+        '<text x="' + X.toFixed(1) + '" y="' + (Y + 4).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">' + (i + 1) + '</text>' +
+        '<text x="' + (X + dir * (r + 8)).toFixed(1) + '" y="' + (Y - 1).toFixed(1) + '" text-anchor="' + (dir > 0 ? "start" : "end") + '" font-size="10.5" font-weight="700" fill="currentColor">' + esc(nome) + '</text>' +
+        '<text x="' + (X + dir * (r + 8)).toFixed(1) + '" y="' + (Y + 11).toFixed(1) + '" text-anchor="' + (dir > 0 ? "start" : "end") + '" font-size="9" fill="currentColor" opacity=".65">' + pc(x.part) + ' das vendas · margem ' + pc(x.mcp) + '</text>'; });
+    var lista = '<ol class="in-mx-lista">' + L.map(function (x, i) { var c = cores[x.veredito.c] || "#94a3b8";
+      return '<li style="--c:' + c + '"><i>' + (i + 1) + '</i><div><b>' + esc(x.nome) + '</b><small>' + pc(x.part) + ' das vendas · margem ' + pc(x.mcp) + ' · ' + x.n + (x.n === 1 ? " evento" : " eventos") + '</small></div><span class="in-mx-tag">' + esc(x.veredito.t) + '</span></li>'; }).join("") + '</ol>';
+    return '<div class="in-mx"><svg class="in-svg in-mx-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Matriz dos serviços">' + out + '</svg>' + lista + '</div>';
   }
   function gRosca(R) {   /* para onde foi cada real vendido */
     var fat = Math.max(R.fat, 1), F = [["Custo variável", R.cv, "#f97316"], ["Custo fixo", Math.max(0, R.cf - R.mkt - R.saber), "#a78bfa"], ["Marketing", R.mkt, "#ec4899"], ["Conhecimento", R.saber, "#38bdf8"], ["Lucro", Math.max(0, R.lucro), "#22c55e"]].filter(function (x) { return x[1] > 0; });

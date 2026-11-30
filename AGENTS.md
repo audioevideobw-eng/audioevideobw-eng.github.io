@@ -3428,6 +3428,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   iguais em todas; INDICADORES passou a usar as variáveis do modo. Auditoria de contraste: de ~600 textos ruins em 40 páginas para poucos (rótulos coloridos).
   (3) Grupo novo PAINÉIS MODERNOS com 9 modos: SUAVE, NUVEM, PETRÓLEO, ÍNDIGO, PETRÓLEO E MOSTARDA (claros, cartões macios) e NOITE ÍNDIGO, GRAFITE,
   GRAFITE E LIMA, OURO ESCURO (escuros, cartões grafite). modos.js v14 (modos.css v6), sw v307. PENTE FINO 274. Manual e pacote do app: pendentes.
+- 30/11/2026 00:05 · Claude (dono: "melhore o visual deste indicador" — matriz de serviços): bolhas numeradas com sombra e halo, nome + "% das vendas ·
+  margem" ao lado (vira para a esquerda perto da borda), quadrantes com rótulo pequeno nos cantos (bolhas não cobrem mais), linha da margem média
+  com o valor, escala 0–50–100% e lista ao lado (no celular, embaixo) com o número, os dados e a decisão em selo colorido. indicadores.js v3, sw v308.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).
