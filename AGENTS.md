@@ -3529,6 +3529,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Produtora Exemplo embaixo à direita, PDF de verdade no fim). Telas reais, narração na voz do dono (14 MP3). Botão da marca virou "LOGO OU IMAGEM" (a voz
   lia a barra). Captura: toque num <select> que o scroll deixa atrás da barra de abas do celular cai na aba e troca de página → "rolar" antes de tocar.
   teste_tutoriais, pdf_visor, pdf_fotos 0 falhas; vigia ✅. Manual 87 p. sw v321.
+- 30/11/2026 15:10 · Claude (dono, prints: "corrigir os textos e fundos no orçamentos nos modelos — textos claros e fundos claros"): GERADOR DE ORÇAMENTO
+  tinha as cores do modo escuro escritas no próprio arquivo (letra #F5F1EA, campos e barra escuros, âmbar fixo) — nos modos claros rótulos, botões dos
+  cartões e títulos sumiam. Agora usa as variáveis do modo (--m-texto/2/3, --m-linha, --m-cartao/2, --m-dest, --m-tinta) e cores de situação legíveis no
+  claro; texto de exemplo dos campos em itálico mais apagado (parecia valor preenchido: o recibo saía "R$ 0,00" e "Recebemos de ____"). Conferido em PB,
+  branco e dourado, suave, azul, dark e grafite (lista e editor): 0 texto ilegível (só o dourado do próprio modo, 3:1). teste_propostas, abas 0 falhas; vigia ✅.
+  propostas.js v13, sw v322.
 ## Pendências (dono)
 - [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).

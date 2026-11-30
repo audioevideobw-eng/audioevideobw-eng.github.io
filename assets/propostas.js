@@ -446,7 +446,7 @@
   }
   function listaEd(k, tit, ph) {
     var l = DOC[k] || [], sug = (SUG[k] || []).filter(function (s) { return l.map(function (x) { return x.toLowerCase(); }).indexOf(s.toLowerCase()) < 0; });
-    return '<div class="tf-card"><div class="pr-tit">' + tit + "<small style=\"color:rgba(245,241,234,.5);letter-spacing:0;text-transform:none;font-weight:600\">" + l.length + " ite" + (l.length === 1 ? "m" : "ns") + '</small></div><div class="pr-itens">' +
+    return '<div class="tf-card"><div class="pr-tit">' + tit + "<small style=\"color:var(--m-texto3,rgba(245,241,234,.5));letter-spacing:0;text-transform:none;font-weight:600\">" + l.length + " ite" + (l.length === 1 ? "m" : "ns") + '</small></div><div class="pr-itens">' +
       l.map(function (x, i) { return '<div class="pr-item"><input class="pr-in" data-l="' + k + '" data-i="' + i + '" value="' + esc(x) + '" aria-label="' + tit + " " + (i + 1) + '"><button type="button" data-a="sobe" data-l="' + k + '" data-i="' + i + '" aria-label="Subir">↑</button><button type="button" data-a="tira" data-l="' + k + '" data-i="' + i + '" aria-label="Tirar">✕</button></div>'; }).join("") +
       '</div><div class="pr-add"><input class="pr-in" data-novo="' + k + '" placeholder="' + esc(ph) + '" aria-label="Novo item"><button type="button" class="bw-btn bw-btn--vidro" data-a="add" data-l="' + k + '" style="min-height:42px">＋</button></div>' +
       ((SUG[k] || []).length ? '<div class="pr-sugs"><button type="button" class="pr-opc" data-a="opcoes" data-l="' + k + '" data-t="' + esc(tit) + '"><span>☰ OPÇÕES PRONTAS</span><b>' + (SUG[k] || []).length + "</b></button></div>" : "") + "</div>";
@@ -466,7 +466,7 @@
     h += '<div class="tf-card" style="margin-top:0"><div class="pr-tit"><span>' + (rec ? "RECIBO" : "ORÇAMENTO") + " " + esc(d.numero || "(número sai ao salvar)") + '</span><span class="pr-st st-' + d.status + '">' + esc(STATUS[d.status]) + "</span></div>" +
       '<div class="pr-sugs" style="margin-top:0"><button type="button" class="pr-chip" data-a="voltar">‹ VOLTAR À LISTA</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="0">▸ FECHAR TUDO</button><button type="button" class="pr-chip" data-a="dobrasTudo" data-v="1">▾ ABRIR TUDO</button>' + (rec ? "" : '<button type="button" class="pr-chip" data-a="ia">✨ MONTAR COM IA</button><button type="button" class="pr-chip" data-a="caprichar">✨ CAPRICHAR NO TEXTO</button>') + "</div></div>";
     if (!rec) {
-      h += '<div class="tf-card"><div class="pr-tit">O que você vai fazer? <small style="color:rgba(245,241,234,.5);letter-spacing:0;text-transform:none;font-weight:600">toque para preencher</small></div>' +
+      h += '<div class="tf-card"><div class="pr-tit">O que você vai fazer? <small style="color:var(--m-texto3,rgba(245,241,234,.5));letter-spacing:0;text-transform:none;font-weight:600">toque para preencher</small></div>' +
         '<label class="pr-ramo"><span>SEU RAMO</span><select data-a="ramo" aria-label="Seu ramo de negócio">' + Object.keys(NICHOS).map(function (k) { return '<option value="' + k + '"' + (k === nicho() ? " selected" : "") + ">" + NICHOS[k].ico + " " + esc(NICHOS[k].nome) + "</option>"; }).join("") + "</select></label>" +
         '<div class="pr-botoes">' +
         botoes().map(function (b) { return '<button type="button" class="pr-bt" data-a="botao" data-v="' + esc(b.id) + '">' + esc(b.nome) + "<small>" + esc(b.desc || "") + "</small></button>"; }).join("") +
