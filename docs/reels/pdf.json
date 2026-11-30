@@ -1,0 +1,8 @@
+{"fim":20.5,"saida":"/tmp/reel/reel-pdf.mp4","resultado":"/tmp/reel/res-pdf.png","larg":760,"antes":"/home/claude/audioevideobw-eng.github.io/docs/tutoriais/exemplos/recibo-1.jpg",
+ "passos":[["fotos-pdf-1-1","Escolha as fotos",[57,361,276,172]],
+  ["fotos-pdf-5-3","Texto nítido: documento",[222,558,107,34]],
+  ["fotos-pdf-7-1","Gere o PDF",[57,397,122,44]],
+  ["juntar-pdf-1-1","Junte vários PDFs",[57,397,169,44]],
+  ["marca-pdf-3-1","Marca d'água com a sua logo",[57,397,173,44]]],
+ "gancho":["FOTO DO RECIBO","VIRA PDF","endireitado e nítido, no celular","3 recibos · 1 PDF pronto"],
+ "final":["FAÇA O SEU HOJE","NO BW PDF","foto em PDF, juntar, separar, marca d'água"]}

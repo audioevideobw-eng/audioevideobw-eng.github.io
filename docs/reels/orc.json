@@ -1,0 +1,9 @@
+{"fim":21.0,"saida":"/tmp/reel/reel-orcamento.mp4","resultado":"/tmp/reel/res-orc.png","larg":720,
+ "passos":[["orcamento-1-0","Toque no serviço",[57,334,276,44]],
+  ["orcamento-cab-3-3","Sua logo, seu cabeçalho",[215,345,80,22]],
+  ["orcamento-3-3","Nome do cliente",[57,433,276,42]],
+  ["orcamento-6-2","Pagamento? Opções prontas",[31,173,328,52]],
+  ["orcamento-7-1","Gere o PDF com a sua marca",[36,650,70,42]],
+  ["orcamento-10-0","Aprovou? Vira evento",[31,123,257,46]]],
+ "gancho":["ORÇAMENTO PRONTO","EM 1 MINUTO","direto do celular, com a sua marca","R$ 8.500,00 · pronto para enviar"],
+ "final":["FAÇA O SEU HOJE","NO BW ORÇAMENTO","sua logo, seu cabeçalho, seu cliente"]}
