@@ -118,16 +118,29 @@
   }
 
   /* ---------- galeria de modelos (miniaturas animadas só quando à vista) ---------- */
-  var MINIS = [], VISIVEIS = {};
+  var MINIS = [], VISIVEIS = {}, MODS_CHAVE = "", ROL = null;
   function desenharCats() { $("alCats").innerHTML = B.CATS.map(function (c) { var q = c[0] === "todos" ? B.MODELOS.length : B.MODELOS.filter(function (m) { return m.cat === c[0]; }).length; return '<button type="button" data-cat="' + c[0] + '"' + (CAT === c[0] ? ' class="on"' : "") + ">" + c[1] + " · " + q + "</button>"; }).join(""); }
   function desenharModelos() {
     var lista = B.MODELOS.filter(function (m) { return CAT === "todos" || m.cat === CAT; }), rot = { "3d": "3D", album: "ÁLBUM", efeitos: "EFEITO" };
     $("alQtd").textContent = "· " + B.MODELOS.length;
-    $("alMods").innerHTML = lista.map(function (m) { return '<button class="al-md' + (P && P.modelo === m.id ? " on" : "") + '" type="button" data-mod="' + m.id + '" title="' + esc(m.desc) + '"><canvas width="96" height="150"></canvas><i>' + rot[m.cat] + "</i><span>" + esc(m.nome) + "</span></button>"; }).join("");
+    var ar0 = P ? P.w / P.h : 9 / 16, chave = CAT + "|" + ar0.toFixed(3) + "|" + lista.length;
+    if (chave === MODS_CHAVE && $("alMods").children.length) {   /* mesma lista: só troca o escolhido (refazer apagaria a rolagem da roleta) */
+      [].forEach.call($("alMods").querySelectorAll(".al-md"), function (b) { b.classList.toggle("on", !!P && b.getAttribute("data-mod") === P.modelo); });
+      return;
+    }
+    MODS_CHAVE = chave;
+    var nomes = {}, ultCat = ""; B.CATS.forEach(function (c) { nomes[c[0]] = c[1]; });
+    $("alMods").innerHTML = lista.map(function (m) {
+      var bloco = CAT === "todos" && m.cat !== ultCat ? '<div class="rl-bloco">' + esc(String(nomes[m.cat] || rot[m.cat] || m.cat).replace(/^[^A-Za-zÀ-ú]+/, "")) + "</div>" : ""; ultCat = m.cat;
+      return bloco + '<button class="al-md' + (P && P.modelo === m.id ? " on" : "") + '" type="button" data-rl data-mod="' + m.id + '" title="' + esc(m.desc) + '"><canvas width="96" height="150"></canvas><i>' + rot[m.cat] + "</i><span>" + esc(m.nome) + "</span></button>"; }).join("");
     MINIS = [].map.call($("alMods").querySelectorAll(".al-md"), function (b) { return { id: b.getAttribute("data-mod"), cv: b.querySelector("canvas"), cache: {}, el: b }; });
     if (window.IntersectionObserver) { var io = desenharModelos.io || (desenharModelos.io = new IntersectionObserver(function (es) { es.forEach(function (e) { VISIVEIS[e.target.getAttribute("data-mod")] = e.isIntersecting; }); }));
       io.disconnect(); MINIS.forEach(function (x) { io.observe(x.el); }); } else MINIS.forEach(function (x) { VISIVEIS[x.id] = true; });
     var ar = P ? P.w / P.h : 9 / 16; MINIS.forEach(function (x) { x.cv.height = Math.round(96 / Math.max(0.5, Math.min(1.8, ar))); x.cv.style.aspectRatio = x.cv.width + "/" + x.cv.height; desenharMini(x, 1.2); });
+    if (!ROL && window.BWFerr && BWFerr.roleta) ROL = BWFerr.roleta($("alMods"), {   /* celular: modelos passam para o lado e o do meio entra no vídeo */
+      escolher: function (el) { var id = el.getAttribute("data-mod"); if (id && P && id !== P.modelo) escolherModelo(id, "rola"); },
+      atual: function () { return P ? $("alMods").querySelector('[data-mod="' + P.modelo + '"]') : null; } });
+    if (ROL) requestAnimationFrame(function () { ROL.atualizar(); });
   }
   function desenharMini(x, t) { var Pm = { modelo: x.id, fundo: P && P.fundo, cartao: P && P.cartao, numeros: true, sombra: false, borda: P && P.borda, cantos: P && P.cantos }, D = B.duracao(Pm, ORDEM.length);
     try { B.desenhar(x.cv.getContext("2d"), Pm, t % D, x.cv.width, x.cv.height, mini, { nMidias: ORDEM.length, cache: x.cache, leve: true, textura: 120, semSombra: true }); } catch (e) {} }
@@ -146,7 +159,7 @@
     limparCache(); [].forEach.call($("alMods").querySelectorAll(".al-md"), function (b) { b.classList.toggle("on", b.getAttribute("data-mod") === id); });
     TEMPO = 0; mudou(); desenharVisual(); info();
     if (!TOCANDO) tocar();
-    if (!quieto) aviso("Modelo: " + md.nome + ". " + (ORDEM.length ? "" : "Agora ponha as suas fotos e vídeos (＋ FOTOS E VÍDEOS)."));
+    if (quieto === "rola") aviso("Modelo: " + md.nome); else if (!quieto) aviso("Modelo: " + md.nome + ". " + (ORDEM.length ? "" : "Agora ponha as suas fotos e vídeos (＋ FOTOS E VÍDEOS)."));
   }
   function info() { var md = B.modelo(P), n = B.quantos(P, ORDEM.length);
     $("alInfo").innerHTML = "<b>" + esc(md.nome) + "</b> — " + esc(md.desc) + "<br>" + (ORDEM.length ? n + " espaço(s) com as suas mídias" : md.nPad + " espaços numerados (exemplo)") + " · " + fmt(dur()) + " s"; }
@@ -322,7 +335,7 @@
         "arrowright": function () { trocarVizinho(1); }, "arrowleft": function () { trocarVizinho(-1); } });
       BWFerr.ajuda("ATALHOS DO ÁLBUM 3D", [["#", "TOCAR"], ["Espaço / K", "tocar / pausar"], ["Home", "voltar ao começo"], ["← / →", "modelo anterior / próximo"], ["#", "EDITAR"], ["Ctrl+Z", "desfazer"], ["Ctrl+Shift+Z / Ctrl+Y", "refazer"], ["Ctrl+I", "pôr fotos e vídeos"], ["Ctrl+S", "salvar"], ["Ctrl+M", "gerar o vídeo"], ["?", "esta lista"]]);
     }
-    function trocarVizinho(d) { var l = B.MODELOS.filter(function (m) { return CAT === "todos" || m.cat === CAT; }), i = l.map(function (m) { return m.id; }).indexOf(P.modelo); escolherModelo(l[(i + d + l.length) % l.length].id); var b = $("alMods").querySelector(".al-md.on"); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest" }); }
+    function trocarVizinho(d) { var l = B.MODELOS.filter(function (m) { return CAT === "todos" || m.cat === CAT; }), i = l.map(function (m) { return m.id; }).indexOf(P.modelo); escolherModelo(l[(i + d + l.length) % l.length].id); var b = $("alMods").querySelector(".al-md.on"); if (ROL && ROL.ligado()) ROL.centrar(b, true); else if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest" }); }
     if (window.BWDobras) BWDobras.aplicar(document);
     requestAnimationFrame(animarMinis);
 

@@ -1299,7 +1299,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      NÃO refaz o HTML se nada mudou (só troca o .on), senão a rolagem volta ao começo; faixa escondida (outra aba) não mede nem escolhe (o teste do
      carrossel pegou a roleta escolhendo o 1º modelo sozinha ao trocar de aba); fileira de chips que rola para o lado NÃO leva touch-action:pan-x (prende
      a rolagem vertical da página — teste_rolagem). Aba MODELOS no celular: prévia um pouco menor (27% da altura; 24% em tela baixa) para a faixa caber
-     (auto: docs/testes/teste_roleta.py, 390/375/1280).
+     Já usam: FOTO COLAGEM, CRIADOR IA (📚 BIBLIOTECA de convites) e ÁLBUM 3D. No PC a roleta devolve overflow/overscroll a quem está em volta (a rolagem
+     própria deixava a caixa com overflow-y automático e overscroll "none" e a rodinha prendia nela — teste_rolagem pegou no Álbum 3D). TELAS não tem lista de
+     modelos (efeitos são arrastados até a cena; estilos num seletor) (auto: docs/testes/teste_roleta.py e teste_roleta_ferr.py, 390/375/1280).
 268. BOTÃO DAS FERRAMENTAS = VIDRO EM RELEVO, SEM FUNDO COLORIDO (dono, 29/11: "ao clicar ou passar o mouse ele ILUMINA… o botão de SALVAR fica VERDE ao salvar…
      estilo meio de vidro em relevo, elegante, sem o fundo de cor"): brightway.css (bloco 29/11, classes .bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt,
      .fc-bt,.pi-bt,.pr-bt,.ps-bt,.ed-b — botão novo de ferramenta usa uma delas): vidro claro com luz em cima e sombra embaixo; principal = letra âmbar,
@@ -3351,9 +3353,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   com o aviso de sucesso; chips e abas da colagem no mesmo vidro. Testes novos teste_roleta (390/375/1280) e teste_botoes; colagem, carrossel, rolagem,
   aviso, layout, painéis, video_layout, fotos_inicio, livre, girar 0 falhas; vigia ✅. Manual 84 p. brightway.css v42, layout.js v90, bw-ferramentas v12,
   colagem.js v17, sw v300. PENTE FINO 267–268. Próximas ferramentas na roleta: criador (biblioteca de convites), álbum 3D, telas, editor de fotos (filtros já são faixa).
+- 29/11/2026 22:05 · Claude (dono: "faça todas as etapas e peça as permissões"): ROLETA DE MODELOS também no CRIADOR IA (📚 BIBLIOTECA de convites) e no
+  ÁLBUM 3D (com blocos por grupo); no PC continua a grade com toque. Bug achado: no PC a roleta prendia a rodinha na coluna de modelos do Álbum →
+  corrigido no bw-ferramentas v13. Teste novo teste_roleta_ferr; roleta, colagem_carrossel, criador, convites, album, album_tamanho, telas, livre,
+  painéis, video_app, motion_app, rolagem 0 falhas; vigia ✅. Manual 84 p. APP BW 1.9.71 publicado (cópia sem internet de hoje, tutorial, novidades;
+  teste-app ✓). criador.js v17, album.js v11, bw-ferramentas v13, sw v301.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
-- [ ] (29/11) BW-Setup.exe 1.9.70 (arquivos copiados para a pasta): dois cliques em "5 - GERAR INSTALADOR EXE" (arquivos já na pasta).
+- [ ] (29/11) BW-Setup.exe 1.9.71: gerar no PC do dono ("5 - GERAR INSTALADOR EXE").
 - [x] (29/11 16:38) BW-Setup.exe 1.9.66 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; atualiza sozinho para 1.9.68 ao abrir).
 - [ ] (29/11) BW CENTRAL: dono atualizar o BW do PC para 1.9.67, abrir BW CENTRAL, desinstalar e instalar um app (ex.: BW PDF) e conferir o ícone
       "BW PDF" na Área de Trabalho abrindo direto no PDF; no celular, ↗ CRIAR ÍCONE de um app. Decidir: conta nova começa com o combo inteiro

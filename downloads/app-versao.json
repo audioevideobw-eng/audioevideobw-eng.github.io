@@ -1,21 +1,17 @@
 {
- "versao": "1.9.70",
+ "versao": "1.9.71",
  "data": "29/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "649fb371a1184a1de7ec7889d62d2441d6d9378ae5690e95732f5717cea30808",
- "bytes": 75431701,
+ "sha256": "7ae500bb212cc1edd2f7deba1da4e5902b056f508f74f060631c254d6773b599",
+ "bytes": 75418251,
  "novidades": [
   {
-   "titulo": "Ícones de app",
-   "texto": "Na BW CENTRAL e nas galerias cada ferramenta virou um ícone de app, como no celular: quadrado colorido com o nome embaixo."
+   "titulo": "Modelos que passam para o lado",
+   "texto": "Na Foto colagem, no carrossel, no Criador IA e no Álbum 3D, no celular os modelos ficam numa faixa que passa para o lado: o do meio já aparece na tela."
   },
   {
-   "titulo": "Apps que abrem sozinhos",
-   "texto": "BW PDF, BW ORÇAMENTO e BW COLAGEM abrem pelo ícone deles, sem o menu da plataforma, com a sua Conta BW."
-  },
-  {
-   "titulo": "Pacotes",
-   "texto": "Na BW CENTRAL os apps estão organizados em pacotes: Criação, Documentos e Gestão."
+   "titulo": "Botões de vidro",
+   "texto": "Os botões das ferramentas ficaram em vidro com relevo, sem fundo colorido. Acendem ao passar o mouse e o de salvar fica verde quando grava."
   }
  ]
 }

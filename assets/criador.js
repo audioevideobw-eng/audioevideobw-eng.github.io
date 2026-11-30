@@ -1092,7 +1092,7 @@
   var VAGAS_R = [[0.3, 0.27], [0.72, 0.29], [0.5, 0.16]];
   var GRANDES = /^(heroi|heroina|animemenino|animemenina|gatosorte)$/;   /* personagens dos temas entram grandes, como os realistas */
   function itensDe(ids) { var nr = 0, nd = 0; return (ids || []).map(function (id, i) { var real = /^r-/.test(id) || GRANDES.test(id), v = real ? VAGAS_R[nr++ % 3] : VAGAS[nd++ % VAGAS.length]; return { id: id, x: v[0], y: v[1], s: real ? (GRANDES.test(id) ? 0.34 : 0.36) : 0.22, f: i * 0.7, esp: v[0] > 0.6 && /^(ursinho|coelho|gato|cachorro|passarinho|dino|patinho|pomba|leao)$/.test(id) }; }); }
-  var BIB_CAT = "", MOD_ON = "", MINIS = {};
+  var BIB_CAT = "", MOD_ON = "", MINIS = {}, BIB_CHAVE = "", BIB_ROL = null;
   function amostra(t, s) { var d = padrao(t, s); campos(t, s).forEach(function (c) { if (d[c[0]] == null && c[3] && c[2] !== "textarea" && !/rsvp|endereco|traje/.test(c[0])) d[c[0]] = c[3]; }); d.data = "2026-12-12"; d.hora = "19:00"; return d; }
   function estadoModelo(m) {
     return { tipo: "convite", sub: m.sub, estilo: m.estilo, paleta: m.paleta, formato: "story", fotoModo: "ia", desc: "",
@@ -1108,8 +1108,18 @@
     var card = $("bibCard"); if (!card) return; card.hidden = E.tipo !== "convite"; if (card.hidden) return;
     chips("bibCats", BIB_CATS, BIB_CAT, "bibcat");
     var lista = MODELOS_CONVITE.filter(function (m) { return !BIB_CAT || (BIB_CAT === "anim" ? !!m.anim : BIB_CAT === "real" ? m.real : m.cat === BIB_CAT); });
-    $("bib").innerHTML = lista.map(function (m) { return '<button type="button" role="listitem" class="cr-mod' + (m.id === MOD_ON ? " on" : "") + '" data-mod="' + m.id + '"><span class="ph" data-mini="' + m.id + '"></span><span>' + esc(m.nome) + (m.anim ? "<b>✨</b>" : "") + "</span></button>"; }).join("");
+    var chave = BIB_CAT + "|" + lista.map(function (m) { return m.id; }).join(",");
+    if (chave === BIB_CHAVE && $("bib").children.length) {   /* mesma lista: só troca o escolhido — refazer apagaria a rolagem da roleta */
+      [].forEach.call($("bib").querySelectorAll("[data-mod]"), function (b) { b.classList.toggle("on", b.getAttribute("data-mod") === MOD_ON); });
+      return;
+    }
+    BIB_CHAVE = chave;
+    $("bib").innerHTML = lista.map(function (m) { return '<button type="button" role="listitem" class="cr-mod' + (m.id === MOD_ON ? " on" : "") + '" data-rl data-mod="' + m.id + '"><span class="ph" data-mini="' + m.id + '"></span><span>' + esc(m.nome) + (m.anim ? "<b>✨</b>" : "") + "</span></button>"; }).join("");
     pintarMinis();
+    if (!BIB_ROL && window.BWFerr && BWFerr.roleta) BIB_ROL = BWFerr.roleta($("bib"), {   /* celular: modelos passam para o lado e o do meio entra na arte */
+      escolher: function (el) { var id = el.getAttribute("data-mod"); if (id && id !== MOD_ON) aplicarModelo(id, true); },
+      atual: function () { return MOD_ON ? $("bib").querySelector('[data-mod="' + MOD_ON + '"]') : null; } });
+    if (BIB_ROL) requestAnimationFrame(function () { BIB_ROL.atualizar(); });
   }
   var pintando = 0;
   function pintarMinis() {
@@ -1121,11 +1131,11 @@
       pintando = setTimeout(passo, 8);
     })();
   }
-  function aplicarModelo(id) {
+  function aplicarModelo(id, rolando) {
     var m = MODELOS_CONVITE.filter(function (q) { return q.id === id; })[0]; if (!m) return;
     var st = estadoModelo(m); E.tipo = "convite"; E.sub = st.sub; E.estilo = st.estilo; E.paleta = st.paleta; E.aj = st.aj; E.anim = st.anim; E.formato = TIPOS.convite.fmt;
     OPS = [null, null, null]; SEL = -1; OP_MODO = ""; MOD_ON = id; ITEM_SEL = -1; T0 = performance.now();
-    tudo(); toast("✓ Modelo " + m.nome + (m.anim ? " (animado)" : "") + ". Agora é só pôr os seus dados.");
+    tudo(); toast(rolando ? "Modelo " + m.nome : "✓ Modelo " + m.nome + (m.anim ? " (animado)" : "") + ". Agora é só pôr os seus dados.");
   }
 
   /* ----- painel do convite animado ----- */

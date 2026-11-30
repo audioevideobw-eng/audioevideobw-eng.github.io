@@ -508,7 +508,12 @@
       var it = itens()[0], w = it ? it.offsetWidth : 120, p = Math.max(0, Math.round((box.clientWidth - w) / 2));
       box.style.paddingLeft = box.style.paddingRight = p + "px";
     }
-    function aplicar() { box.classList.toggle("bw-roleta", ligado()); folga(); if (!ligado()) itens().forEach(function (el) { el.classList.remove("rl-meio"); }); }
+    function aplicar() { box.classList.toggle("bw-roleta", ligado()); folga();
+      /* PC (grade): a rolagem própria deixa a caixa com overflow-y automático e overscroll "none" — a rodinha prendia nela e a coluna de fora
+         não rolava (teste_rolagem, Álbum 3D). Fora do celular, devolve a rolagem a quem está em volta. */
+      if (ligado()) { box.style.removeProperty("overscroll-behavior"); box.style.removeProperty("overflow-y"); }
+      else { box.style.setProperty("overscroll-behavior", "auto", "important"); box.style.setProperty("overflow-y", "visible", "important"); box.style.setProperty("overflow-x", "visible", "important"); }
+      if (ligado()) box.style.removeProperty("overflow-x"); if (!ligado()) itens().forEach(function (el) { el.classList.remove("rl-meio"); }); }
     function centrar(el, suave) {
       if (!el || !ligado() || !vis()) return;
       ult = el; quieto = Date.now() + (suave ? 800 : 300);
