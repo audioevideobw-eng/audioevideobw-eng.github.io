@@ -1335,6 +1335,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (bw-solo HOME) e o ícone próprio (bwapp.html) levam a ela; ▶ ABRIR da Central também. Modo PRETO E BRANCO continua o padrão e os modos continuam
      valendo (cores da página = cor do app em --ai-cor) (auto: docs/testes/teste_app_inicio.py).
 
+273. ESPELHO VELHO NO FLUXO (29/11, conferência com os dados do dono): COOP MIX e Bernoulli estavam com 3.600 e 2.500 no EVENTO, mas o espelho
+     receita_ do fluxo continuava com 36.000 e 12.000 (valor digitado errado e corrigido depois no EDITAR do evento, que salvava sem refazer o espelho)
+     → o Painel PJ mostrava R$ 75.100 em vez de R$ 29.150. Agora: salvarEventos sempre refaz o espelho, LANÇAMENTOS refaz ao abrir e o Painel usa o
+     recebido do EVENTO para as linhas receita_. Quem soma receita de evento lê o EVENTO, nunca a cópia no fluxo. INDICADORES: saída manual de
+     combustível/alimentação/hospedagem/frete/imposto é custo VARIÁVEL (RE_VAR); cachê de evento excluído continua custo; evento realizado sem
+     valor contratado vira aviso e serviço "SEM VALOR" (não "prejuízo").
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3400,6 +3407,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   pedidos prontos; O QUE DÁ PARA FAZER em faixa lateral; COMO FUNCIONA; ATALHOS; apps do mesmo pacote; números do mês nos apps de gestão). Ícone próprio,
   nome do app na barra e ▶ ABRIR da Central levam a ela. Preto e branco segue como modo base. Testes teste_app_inicio (novo, 22 apps × 1280/390), central
   (ajustado), apps_gestao, layout, rolagem, arrumar 0 falhas; vigia ✅. layout v93, bw-solo v4, central v3, sw v305. PENTE FINO 272.
+- 29/11/2026 23:40 · Claude (dono: "confira os dados nos indicadores com os lançamentos, verifique tudo" + "altere o layout, um do lado do outro, mais
+  modernidade"): conferidos na conta dele (só leitura). LANÇAMENTOS e INDICADORES batiam com os eventos; o PAINEL PJ (plataforma) estava errado por
+  espelhos velhos no fluxo (regra 273) — corrigido sem mexer nos dados (o espelho se refaz ao abrir LANÇAMENTOS). Indicadores: combustível, lanche e
+  imposto passam de custo fixo para variável; cachê de R$ 950 do EVENTO SICOOB (evento excluído) volta a contar; aviso de "Mina Vale 17/11" realizado
+  sem valor. MINHA EMPRESA/CASA: botões principais lado a lado, mais baixos, com brilho ao passar o mouse (3 numa linha também no celular).
+  brightway.css v43, lancamentos.js v10, indicadores.js v2, sw v306. PENTE FINO 273.
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

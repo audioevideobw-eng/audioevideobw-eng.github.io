@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=42">
+<link rel="stylesheet" href="assets/brightway.css?v=43">
 <style>
 :root{
   /* Identidade Brightway — paleta oficial */
@@ -2613,7 +2613,7 @@ const STATUS = ["Orçamento", "Confirmado", "Em produção", "Realizado", "Entre
 const TIPOS = ["Casamento", "Corporativo", "Show", "Transmissão ao vivo", "Formatura", "Aniversário", "Outro"];
 
 const eventos = () => load(K_EV, 1, []);
-const salvarEventos = v => save(K_EV, 1, v);
+const salvarEventos = v => { save(K_EV, 1, v); try { sincronizarTudo(); } catch (e) { } };   /* 29/11: todo salvar refaz o espelho no fluxo (editar o recebido deixava o fluxo com o valor antigo) */
 
 /* ---------- sincronização rápida (celular ↔ PC) ---------- */
 function initSync() {

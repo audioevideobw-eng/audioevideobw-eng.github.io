@@ -337,7 +337,7 @@ html[data-amb] .hero .take b{color:var(--amb-2)}
       if (/empréstimo|financiamento|aporte|resgate|transferência/i.test(cat)) return r;
       r.categoria = "Receita de cliente";
       r.quem = ev ? (ev.cliente || ev.nome) : (/^(Venda de produto|Venda de serviço|Recebimento de cliente|Entrada)$/i.test(cat) ? "Outras entradas" : (cat.replace(/^Evento:\s*/i, "") || "Outras entradas"));
-      if (ev) { r._ev = ev; }
+      if (ev) { r._ev = ev; if (/^receita_/.test(id)) { r.valor = num(ev.recebido); r.data = ev.data || r.data; } }   /* 29/11: vale o recebido do EVENTO (o espelho no fluxo podia ficar velho: 36.000 em vez de 3.600) */
       return r;
     }
     if (/^cache_/.test(id)) { r.grupo = "Custos dos eventos"; r.categoria = "Equipe (cachês)"; var m = cat.match(/cachê de (.+?) \(/); r.quem = m ? m[1] : cat; return r; }

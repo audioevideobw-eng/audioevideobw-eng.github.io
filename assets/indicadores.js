@@ -29,6 +29,8 @@
   /* despesas gerais do fluxo por destino (pela categoria, se houver, ou pelas palavras da descrição) */
   var RE_MKT = /marketing|an[úu]ncio|tr[áa]fego|impulsion|meta ads|facebook ads|google ads|ads\b|instagram|tiktok|divulga|panflet|flyer|outdoor|brinde|publicidade|propaganda|site|dom[íi]nio|social media|influenc|patroc/i;
   var RE_SABER = /curso|treinamento|workshop|palestra|mentoria|capacita|certifica|aula|forma[çc][ãa]o|livro|congresso|semin[áa]rio|imers[ãa]o|faculdade|p[óo]s-gradua|escola|educa/i;
+  /* 29/11: saída lançada à mão que só existe porque há serviço (combustível, alimentação, hospedagem, frete, imposto sobre a nota) é custo VARIÁVEL, não fixo */
+  var RE_VAR = /combust|gasolina|etanol|diesel|\buber\b|t[áa]xi|ped[áa]gio|estacionamento|lanche|alimenta|refei[çc]|almo[çc]o|jantar|marmita|hospedag|hotel|passagem|frete|aluguel de equip|loca[çc][ãa]o de equip|imposto|\bdas\b|simples nacional|\biss\b|nota fiscal/i;
   function destinoGasto(o) { var t = (o.cat || "") + " " + (o.c3 || ""); return RE_SABER.test(t) ? "saber" : RE_MKT.test(t) ? "mkt" : "outros"; }
 
   function servicoDoEvento(e, props) {
@@ -42,6 +44,8 @@
     h = h || hojeLocal(); var J = janela(per, h), dentro = function (d, a, b) { d = String(d || "").slice(0, 10); return d && d >= a && d <= b && d <= h; };
     var eventos = (D.neg_eventos || []).filter(function (e) { return e && e.id != null && !/cancel|or[çc]amento/i.test(e.status || ""); });
     var pags = (D.neg_equipe_pagamentos || []).filter(function (p) { return p && p.id != null; });
+    var idsEv = {}; (D.neg_eventos || []).forEach(function (e) { if (e && e.id != null) idsEv[String(e.id)] = 1; });
+    var orfaos = pags.filter(function (p) { return !idsEv[String(p.eventoId)]; });   /* cachê de evento que foi excluído: o dinheiro saiu, continua custo */
     var props = D.neg_propostas || [];
     function custoEvento(e) {   /* custo VARIÁVEL do evento = tudo o que só existe porque o evento aconteceu */
       var g = (e.gastos || []).reduce(function (a, x) { return a + num(x.valor); }, 0), cache = 0;
@@ -50,7 +54,7 @@
       return {total: g, cache: cache};
     }
     function bloco(a, b) {
-      var r = {fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, evs: [], porServ: {}, porCli: {}};
+      var r = {fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, cvAvulso: 0, evs: [], porServ: {}, porCli: {}};
       eventos.forEach(function (e) { if (!dentro(e.dataFim || e.data, a, b)) return;
         var rec = num(e.recebido), cont = num(e.contratado), fat = cont > 0 ? cont : rec, c = custoEvento(e), serv = servicoDoEvento(e, props), cli = String(e.cliente || "").trim() || "Sem cliente";
         r.n++; r.fatEv += fat; r.cv += c.total; r.cache += c.cache; if (cont > rec) r.receber += cont - rec;
@@ -59,7 +63,9 @@
         [[r.porServ, serv], [r.porCli, cli]].forEach(function (g) { var x = g[0][g[1]] = g[0][g[1]] || {nome: g[1], n: 0, fat: 0, cv: 0}; x.n++; x.fat += fat; x.cv += c.total; }); });
       (D.neg_fluxo || []).forEach(function (o) { if (!o || !dentro(o.c0, a, b) || o.fonte === "pendente") return; var id = String(o.id || ""), ent = /^entrada/i.test(o.c1 || ""), v = num(o.c2);
         if (/^(receita_|ev_|gasto_|cache_)/.test(id)) return;   /* espelhos dos eventos: já contados acima */
-        if (ent) r.outras += v; else if (id.indexOf("fixo_") !== 0) { r.gerais += v; var dg = destinoGasto(o); if (dg !== "outros") r[dg] += v; } });
+        if (ent) r.outras += v; else if (id.indexOf("fixo_") !== 0 && RE_VAR.test((o.cat || "") + " " + (o.c3 || "")) && !RE_MKT.test(o.c3 || "") && !RE_SABER.test(o.c3 || "")) { r.cv += v; r.cvAvulso += v; }
+        else if (id.indexOf("fixo_") !== 0) { r.gerais += v; var dg = destinoGasto(o); if (dg !== "outros") r[dg] += v; } });
+      orfaos.forEach(function (p) { if (!dentro(p.data, a, b)) return; var v = num(p.valor); r.cv += v; r.cache += v; r.cvAvulso += v; });
       r.fat = r.fatEv + r.outras; return r;
     }
     var A = bloco(J.ini, J.fim), ANT = bloco(J.antIni, J.antFim);
@@ -84,7 +90,7 @@
       : x.mcp < 0 ? {t: "PREJUÍZO", c: "dn", txt: "O que você gasta para atender passa do que ele paga: reveja o preço para ele."}
       : x.mcp < mcp * 0.7 ? {t: "MARGEM BAIXA", c: "mid", txt: "Paga menos do que custa em média: no próximo orçamento, ajuste o valor."}
       : {t: "SAUDÁVEL", c: "up", txt: "Margem dentro da média da empresa."}; });
-    var R = {per: J, fat: A.fat, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
+    var R = {cvAvulso: A.cvAvulso, semValor: A.evs.filter(function (x) { return !x.fat; }).map(function (x) { return x.nome; }), per: J, fat: A.fat, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
       lucro: lucro, ml: A.fat ? lucro / A.fat : 0, fatMes: fatMes, pe: pe, peEv: mcEv > 0 ? Math.ceil(cfMes / mcEv) : Infinity, evMes: A.n / J.meses,
       seg: isFinite(pe) && fatMes ? (fatMes - pe) / fatMes : -Infinity, ticket: ticket, mcEv: mcEv, n: A.n, receber: A.receber, cacheP: A.fat ? A.cache / A.fat : 0,
       conv: decididos.length ? aprov / decididos.length : null, propostas: decididos.length, aprovadas: aprov,
@@ -105,6 +111,7 @@
   }
   function veredito(x, mcp) {
     var alvo = Math.max(mcp, 0.3), custoMedio = x.n ? x.cv / x.n : 0, precoAlvo = custoMedio / (1 - alvo), sobe = x.ticket ? precoAlvo / x.ticket - 1 : 0;
+    if (!x.fat) return {t: "SEM VALOR", c: "mid", txt: "Os eventos deste serviço estão sem valor contratado: preencha em EVENTOS para a margem ficar certa.", sobe: 0};
     if (x.mcp < 0) return {t: "PREJUÍZO", c: "dn", txt: "Cada venda custa mais do que rende. Suba o preço para pelo menos " + brl0(precoAlvo) + " ou reduza o custo — ou deixe de oferecer.", sobe: sobe};
     if (x.abc === "A" && x.mcp >= mcp) return {t: "APOSTAR", c: "up", txt: "Carro-chefe: vende bastante e com margem boa. Divulgue mais, use como vitrine e ofereça pacotes em volta dele."};
     if (x.abc === "A") return {t: "MELHORAR PREÇO", c: "mid", txt: "Vende bastante, mas a margem está abaixo da média. Subir o preço uns " + pc(Math.max(sobe, 0.05)) + " (≈ " + brl0(precoAlvo) + " por venda) ou cortar custo de equipe/deslocamento leva à margem da empresa.", sobe: sobe};
@@ -124,6 +131,7 @@
     if (crescer) add("azul", "↗", "CRESCER: " + crescer.nome.toUpperCase(), "Margem de " + pc(crescer.mcp) + " (acima da média), mas só " + pc(crescer.part) + " das vendas. Divulgue mais.");
     R.serv.filter(function (x) { return x.veredito.t === "MELHORAR PREÇO" || x.veredito.t === "PREJUÍZO"; }).slice(0, 2).forEach(function (x) {
       add(x.veredito.c, "$", (x.veredito.t === "PREJUÍZO" ? "PREJUÍZO EM: " : "MELHORE O PREÇO DE: ") + x.nome.toUpperCase(), x.veredito.txt); });
+    if (R.semValor && R.semValor.length) add("mid", "✎", R.semValor.length + (R.semValor.length > 1 ? " EVENTOS REALIZADOS SEM VALOR" : " EVENTO REALIZADO SEM VALOR"), "Sem o valor contratado, o custo dele conta e o faturamento não: " + R.semValor.slice(0, 3).join(", ") + ". Preencha em EVENTOS → Editar.");
     if (R.cacheP > 0.45) add("mid", "👥", "EQUIPE PESA " + pc(R.cacheP) + " DO FATURAMENTO", "Os cachês levam quase metade do que entra. Negocie diárias, monte equipes menores para eventos menores ou cobre a equipe à parte no orçamento.");
     if (R.receber > 0) add("mid", "⏳", "A RECEBER: " + brl0(R.receber), "Eventos já feitos com valor contratado ainda não recebido. Cobre: " + R.evs.filter(function (e) { return e.aReceber > 0; }).sort(function (a, b) { return b.aReceber - a.aReceber; }).slice(0, 3).map(function (e) { return e.nome + " (" + brl0(e.aReceber) + ")"; }).join(", ") + ".");
     if (R.conc > 0.4) add("mid", "◔", "DEPENDÊNCIA DE UM CLIENTE", pc(R.conc) + " do faturamento vem de " + R.maiorCli + ". Se ele parar, a empresa sente: busque clientes do mesmo perfil.");
@@ -221,7 +229,7 @@
       '<section class="in-cx"><h3>NO QUE APOSTAR E O QUE MELHORAR</h3><div class="in-dicas">' + R.dicas.map(function (d) { return '<div class="in-dica ' + d.c + '"><i>' + d.ic + '</i><div><b>' + esc(d.t) + '</b><p>' + esc(d.txt) + '</p></div></div>'; }).join("") + '</div></section>' +
       '<section class="in-cx"><h3>RESULTADO — ' + esc(R.per.nome.toUpperCase()) + '</h3><div class="in-kpis">' +
         kpi("#22c55e", "FATURAMENTO", brl0(R.fat), R.n + " eventos" + (R.outras ? " + " + brl0(R.outras) + " de outras entradas" : ""), "Tudo o que a empresa vendeu (valor contratado dos eventos + outras entradas).") +
-        kpi("#f97316", "CUSTO VARIÁVEL", brl0(R.cv), pc(R.fat ? R.cv / R.fat : 0) + " do faturamento", "Gasto que só existe porque o evento aconteceu: cachês, deslocamento, alimentação, aluguel de equipamento.") +
+        kpi("#f97316", "CUSTO VARIÁVEL", brl0(R.cv), pc(R.fat ? R.cv / R.fat : 0) + " do faturamento" + (R.cvAvulso ? " · " + brl0(R.cvAvulso) + " fora dos eventos" : ""), "Gasto que só existe porque o evento aconteceu: cachês, deslocamento, alimentação, aluguel de equipamento.") +
         kpi("#38bdf8", "MARGEM DE CONTRIBUIÇÃO", brl0(R.mc), pc(R.mcp) + " de cada real vendido", "Faturamento − custo variável. É o que sobra de cada venda para pagar os custos fixos e dar lucro.") +
         kpi("#a78bfa", "CUSTO FIXO", brl0(R.cf), brl0(R.cfMes) + " por mês", "Existe mesmo sem evento: aluguel, internet, contador, pró-labore, sistemas (FIXOS DO NEGÓCIO + despesas gerais lançadas).") +
         kpi(R.lucro >= 0 ? "#22c55e" : "#ef4444", R.lucro >= 0 ? "LUCRO" : "PREJUÍZO", brl0(R.lucro), "margem líquida " + pc(R.ml), "Margem de contribuição − custo fixo. O que de fato sobrou para a empresa.") +

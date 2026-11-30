@@ -79,7 +79,7 @@
     evs.forEach(function (e) {
       (e.gastos || []).forEach(function (g) { var gid = g.id || ("gasto_" + e.id + "_" + (g.desc || "") + "_" + (g.data || "")), fid = "gasto_" + gid; idsG[fid] = 1; if (fid.indexOf("gasto_pag_") === 0) return;
         garantir(fid, {c0: g.data || hoje(), c1: "Saída", c2: String(g.valor || 0), c3: "Custos variáveis — " + g.desc + " (" + e.nome + ")", fonte: g.comprovante ? "comprovado" : "pago"}); });
-      var rec = parseFloat(e.recebido || 0) || 0, fr = "receita_" + e.id;
+      var rec = num(e.recebido), fr = "receita_" + e.id;
       if (rec > 0) { idsR[fr] = 1; garantir(fr, {c0: e.data || hoje(), c1: "Entrada", c2: String(rec), c3: "Receita de evento — " + e.nome, fonte: "recebido"}); }
     });
     /* cachês (parte 1 da sincronia): não pago = "A pagar — cachê de X (evento)" (pendente, não conta como gasto); pago = "Custos variáveis — cachê de X (evento)" */
@@ -147,7 +147,7 @@
     else if (dest === "invest") { l = ler("inv_lancamentos"); l.push({id: Date.now(), c0: d, classe: f.classe || "Outros", ativo: cap(f.desc) || f.classe || "Investimento", op: f.op || "Aplicação", qtd: 0, valor: v, obs: ""}); gravar("inv_lancamentos", l); }
     else if (dest === "ev_custo" || dest === "ev_receita") { l = ler("neg_eventos"); e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento.");
       if (dest === "ev_custo") { e.gastos = e.gastos || []; e.gastos.push({id: novoId("ct_"), desc: cap(f.desc) || "Custo", valor: v, data: d, origem: "lancamentos"}); }
-      else e.recebido = Math.round(((parseFloat(e.recebido || 0) || 0) + v) * 100) / 100;
+      else e.recebido = Math.round(((num(e.recebido)) + v) * 100) / 100;
       gravar("neg_eventos", l); espelharEventos(); }
     else if (dest === "cache") { l = ler("neg_equipe_pagamentos"); var p = dadosCache({id: Date.now(), origem: "lancamentos"}, f, d, v); l.push(p); gravar("neg_equipe_pagamentos", l); cacheNoEvento(p); espelharEventos(); }
     else throw new Error("Destino desconhecido.");
@@ -367,7 +367,8 @@
     .catch(function (e) { aviso($("lcAviso"), "Não deu para gerar o PDF: " + (e && e.message || e), true); }).then(function () { b.disabled = false; }); };
   $("lcFalar").onclick = function () { if (window.BWAgente) BWAgente.abrir(false); else aviso($("lcAviso"), "O assistente ainda está carregando. Tente de novo em instantes.", true); };
   var abas = $("lcAbas"); if (abas) abas.addEventListener("click", function (e) { var b = e.target.closest("[data-amb]"); if (b) { e.preventDefault(); trocarAmb(b.getAttribute("data-amb")); } });
-  aplicarAmb(); expandirFixos(); desenhar();
+  aplicarAmb(); expandirFixos(); try { espelharEventos(); } catch (e) { }   /* 29/11: refaz os espelhos evento → fluxo ao abrir (um valor corrigido no evento deixava o fluxo com o antigo) */
+  desenhar();
   try { if (/[?&]novo=1/.test(location.search)) $("lcNovo").click(); } catch (e) {}
   setTimeout(function () { expandirFixos(); desenhar(); }, 1500);   /* a sincronia ao abrir pode trazer dados da conta */
   window.__lanc = {pdfMes: pdfMes, expandirFixos: expandirFixos, itens: itens, desenhar: desenhar, criar: criar, DEST: DEST, espelhar: espelharEventos, amb: function () { return AMB; }, trocarAmb: trocarAmb};
