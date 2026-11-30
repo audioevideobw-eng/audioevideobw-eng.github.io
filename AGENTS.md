@@ -3501,6 +3501,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   estilo desde 29/11 (id de estilo repetido com o bw-apps.js) → corrigido. brightway.css v46, layout.js v98, modos.js v16 (modos.css v7), sw v318. PENTE FINO 277.
 ## Pendências (dono)
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
+- [x] (30/11 10:35) BW-Setup.exe 1.9.74 gerado pelo Claude no PC do dono e publicado (41,2 MB, versão conferida dentro do .exe).
+- [ ] (30/11) PDF: dono testar FOTOS E DOCUMENTOS → PDF no celular com uma foto de verdade de um recibo (folha achada sozinha?) e dizer se faltou algo.
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
 - [x] (30/11 08:45) Conferência ONLINE: os números batem nas 4 telas.
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
