@@ -1,0 +1,6 @@
+[
+ {"titulo": "Indicadores da empresa", "texto": "Lucro do mês, ponto de equilíbrio, margens, cascata do faturamento ao lucro e a matriz dos serviços: no que apostar e o que melhorar.", "abrir": "indicadores"},
+ {"titulo": "BW Gestão Negócio e BW Gestão Casa", "texto": "Dois apps novos na BW CENTRAL, cada um com ícone próprio, os seus lançamentos e o seu painel, sem misturar empresa e casa.", "abrir": "central"},
+ {"titulo": "Cada app com a sua página de abertura", "texto": "O ícone de cada app abre uma página própria com o que ele faz, atalhos e pedidos prontos para o assistente.", "abrir": "central"},
+ {"titulo": "Um padrão só e 9 modos novos", "texto": "O modo escolhido vale em todas as páginas. Novo grupo PAINÉIS MODERNOS: Suave, Nuvem, Petróleo, Índigo, Mostarda, Noite índigo, Grafite, Lima e Ouro escuro.", "abrir": "config"}
+]

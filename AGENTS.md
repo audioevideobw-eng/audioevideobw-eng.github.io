@@ -1374,7 +1374,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
    b) página nova → `DESTINOS` (app.mjs), cartão em `app/index.html`, `PAGINAS` do `motor/offline.mjs`; refazer `site-offline.zip` com o site de hoje;
    c) `TUTORIAL.md` → `TUTORIAL.pdf` → `downloads/BW-Reels-Studio-Tutorial.pdf`; `docs/automacoes/novidades-app-X.json`;
    d) `node motor/teste-app.mjs` (0 falhas) e `python3 docs/automacoes/publicar-app.py --pacote … --novidades …` (zip + app-versao.json);
-   e) copiar o pacote para `Vídeos\bw-reels-studio` no PC do dono, rodar `5 - GERAR INSTALADOR EXE.bat` lá e trazer `instalador\BW-Setup.exe`
+   e) (PERMISSÃO DO DONO, 30/11: o Claude gera o instalador SOZINHO, sem pedir) copiar o pacote para `Vídeos\bw-reels-studio` no PC do dono, rodar `5 - GERAR INSTALADOR EXE.bat` lá (computer use) e trazer `instalador\BW-Setup.exe`
       para `downloads/BW-Setup.exe` (conferir a versão dentro do .exe e acertar o tamanho em baixar.html);
    f) manual do usuário (etapa 4) e tutorial novos publicados junto. PC do dono desligado = publicar o resto e deixar o .exe em Pendências.
 6. **PUBLICAR** — vigia ✅, diário, commit/push na main, conferir no site no ar e mandar ao dono o resumo do que mudou.
@@ -3435,6 +3435,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   linha dos 6 meses e 3 números (faturamento, custos, ponto de equilíbrio) ao lado da SAÚDE; período em seletor de pílula (rola para o lado no celular);
   cascata com rótulo em 2 linhas e ligação entre degraus, lado a lado com a rosca; ponto de equilíbrio ao lado dos 6 meses (barras com valor); cartões
   de número com faixa de cor no topo e grade fixa (5 · 4 · 3 por linha, nenhum sobrando sozinho); dicas com barra de cor à esquerda. indicadores.js v4, sw v309.
+- 30/11/2026 00:15 · Claude (dono: "gerei o instalador e fica como regra você ter permissão para fazer isso"): o .exe que o dono gerou era igual ao 1.9.71
+  (a 1.9.72 ainda não estava no PC). Regra nova (FECHAMENTO 5e): o Claude gera o instalador sozinho. APP BW 1.9.72: cartão INDICADORES DA EMPRESA,
+  BW GESTÃO NEGÓCIO e BW GESTÃO CASA na lista dos apps do PC (ícones .ico/.png), ícone de cada app abre a página de abertura dele (app-inicio.html?app=),
+  cópia sem internet com indicadores/app-inicio/modos novos, tutorial 1.9.72 e novidades; teste-app ✓. Gerado o BW-Setup.exe 1.9.72 no PC (40,7 MB,
+  versão conferida) e publicado. Manual 84 → 86 p. (Indicadores da empresa; página de abertura de cada app; modos PAINÉIS MODERNOS).
+  Arquivo > 25 MB para o PC: SendUserFile → fileUuid → device_commit_files (stagedPath recusa).
 ## Pendências (dono)
 - [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
 - [x] (29/11 22:04) BW-Setup.exe 1.9.71 gerado pelo Claude no PC do dono (computer use no Explorador) e publicado (39,8 MB, versão conferida dentro do .exe; maior porque agora leva a cópia sem internet de hoje, 35 MB — antes ia a antiga).

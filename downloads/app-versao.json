@@ -1,17 +1,29 @@
 {
- "versao": "1.9.71",
- "data": "29/11/2026",
+ "versao": "1.9.72",
+ "data": "30/11/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "7ae500bb212cc1edd2f7deba1da4e5902b056f508f74f060631c254d6773b599",
- "bytes": 75418251,
+ "sha256": "745ef5069549228542789ed1e387666394c9b00abbae8c0057c9cdc0706e497b",
+ "bytes": 75980347,
  "novidades": [
   {
-   "titulo": "Modelos que passam para o lado",
-   "texto": "Na Foto colagem, no carrossel, no Criador IA e no Álbum 3D, no celular os modelos ficam numa faixa que passa para o lado: o do meio já aparece na tela."
+   "titulo": "Indicadores da empresa",
+   "texto": "Lucro do mês, ponto de equilíbrio, margens, cascata do faturamento ao lucro e a matriz dos serviços: no que apostar e o que melhorar.",
+   "abrir": "indicadores"
   },
   {
-   "titulo": "Botões de vidro",
-   "texto": "Os botões das ferramentas ficaram em vidro com relevo, sem fundo colorido. Acendem ao passar o mouse e o de salvar fica verde quando grava."
+   "titulo": "BW Gestão Negócio e BW Gestão Casa",
+   "texto": "Dois apps novos na BW CENTRAL, cada um com ícone próprio, os seus lançamentos e o seu painel, sem misturar empresa e casa.",
+   "abrir": "central"
+  },
+  {
+   "titulo": "Cada app com a sua página de abertura",
+   "texto": "O ícone de cada app abre uma página própria com o que ele faz, atalhos e pedidos prontos para o assistente.",
+   "abrir": "central"
+  },
+  {
+   "titulo": "Um padrão só e 9 modos novos",
+   "texto": "O modo escolhido vale em todas as páginas. Novo grupo PAINÉIS MODERNOS: Suave, Nuvem, Petróleo, Índigo, Mostarda, Noite índigo, Grafite, Lima e Ouro escuro.",
+   "abrir": "config"
   }
  ]
 }

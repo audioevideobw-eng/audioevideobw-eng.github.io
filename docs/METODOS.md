@@ -379,6 +379,9 @@ Tamanho > 0 e sem erro = o pdfmake montou o arquivo. Localmente (T1) confira o `
 5. PC do dono: device_request_folder_access em ~/Videos/bw-reels-studio; device_commit_files em 2 chamadas (≤ 50 arquivos; .claude é recusado, tudo bem);
    computer use no Explorador (modo clique): Vídeos → bw-reels-studio → dois cliques em "5 - GERAR INSTALADOR EXE"; ~60 s depois o
    instalador\BW-Setup.exe muda de data (device_list_dir); device_stage_files traz o arquivo; `strings -el` mostra a versão.
+   PERMISSÃO (dono, 30/11): o Claude gera o .exe sozinho a cada versão, sem pedir. Antes de gerar, conferir que os arquivos da versão NOVA
+   já estão no PC (senão sai o .exe da versão anterior — sha igual ao publicado = nada novo).
+   Arquivo maior que 25 MB (site-offline.zip) não vai por stagedPath: SendUserFile dele → fileUuid → device_commit_files com fileUuid.
 6. Tutorial em PDF: markdown → HTML → Chromium (page.pdf A4).
 
 ## Editor de vídeo estilo CapCut (21/11/2026)
