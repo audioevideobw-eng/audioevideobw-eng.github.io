@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=44">
+<link rel="stylesheet" href="assets/brightway.css?v=45">
 <style>
 .wrap{max-width:1320px;margin:0 auto;padding:0 16px 120px}
 </style>
@@ -35,8 +35,9 @@
     <a class="amb-principal" href="financeiro-painel.html?a=pf" title="Receitas, contas, gastos e o que sobrou no mês da casa."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="nome">PAINEL FINANCEIRO</span></a>
   </nav>
   <div id="bwAgenda" data-amb="pf"></div>
+  <div class="amb-secs">
   <section class="amb-sec">
-    <h3 data-seta="casa-gestao">GESTÃO DA CASA</h3>
+    <h3 data-seta="casa-gestao2" data-seta-padrao="fechada"><span class="amb-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg></span><span class="amb-sec-tit">GESTÃO DA CASA</span><span class="amb-sec-cont">4 ferramentas</span></h3>
     <div class="bw-grid">
       <a class="bw-tool-card" href="orcamento.html" title="Receitas, despesas por categoria e saldo do mês."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></span><span class="nome">ORÇAMENTO</span></a>
       <a class="bw-tool-card" href="contas.html" title="Vencimentos, marcação de pago e total em aberto."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/></svg></span><span class="nome">CONTAS A PAGAR</span></a>
@@ -45,7 +46,7 @@
     </div>
   </section>
   <section class="amb-sec">
-    <h3 data-seta="casa-invest">INVESTIMENTOS</h3>
+    <h3 data-seta="casa-invest2" data-seta-padrao="fechada"><span class="amb-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="amb-sec-tit">INVESTIMENTOS</span><span class="amb-sec-cont">9 ferramentas</span></h3>
     <div class="bw-grid">
       <a class="bw-tool-card" href="investimentos-painel.html" title="Patrimônio, ganho e posições: milhas, moedas, renda fixa, Tesouro, fundos, ações, FIIs, previdência e cripto."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></span><span class="nome">PAINEL DE INVESTIMENTOS</span></a>
       <a class="bw-tool-card" href="invest.html" title="Poupança × CDB × Tesouro, já descontando o imposto."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span><span class="nome">SIMULADOR DE RENDIMENTO</span></a>
@@ -59,7 +60,7 @@
     </div>
   </section>
   <section class="amb-sec">
-    <h3 data-seta="casa-ferr" data-seta-padrao="fechada">FERRAMENTAS DA CASA</h3>
+    <h3 data-seta="casa-ferr2" data-seta-padrao="fechada"><span class="amb-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><span class="amb-sec-tit">FERRAMENTAS DA CASA</span><span class="amb-sec-cont">4 ferramentas</span></h3>
     <div class="bw-grid">
       <a class="bw-tool-card" href="viagem.html" title="Quanto rende o que você troca no destino."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="nome">CONVERSOR DE VIAGEM</span></a>
       <a class="bw-tool-card" href="calc.html" title="Custo real da compra de moeda com spread e IOF."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h8"/></svg></span><span class="nome">CALCULADORA DE CÂMBIO</span></a>
@@ -67,11 +68,14 @@
       <a class="bw-tool-card" href="dados.html" title="Coleções organizadas por você."><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></span><span class="nome">MEUS DADOS</span></a>
     </div>
   </section>
+  </div>
 </div>
-<script src="assets/layout.js?v=94"></script>
+<script src="assets/layout.js?v=95"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="assets/agenda.js?v=6"></script>
 <script src="assets/ambiente.js?v=2"></script>
+<script>document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".amb-sec>h3");if(!h||!h.classList.contains("fechada"))return;
+  document.querySelectorAll(".amb-sec>h3:not(.fechada)").forEach(function(o){if(o!==h)o.click();});},true);</script>
 </body>
 </html>

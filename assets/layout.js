@@ -218,6 +218,8 @@ window.BWAssistente = window.BWAssistente || {
     '<div><div class="bw-titulo-pagina">' + (CAT === "inicio" ? "Início" : (TITULOS[PAGINA] || PAGINA)) + '</div></div>' +
     '<div class="acoes">' +
       '<button class="bw-btn bw-btn--vidro" data-slot="btnVoltar" title="Voltar" aria-label="Voltar" style="min-height:44px;padding:0 16px">‹</button>' +
+      /* 30/11 (dono: "botão de privacidade, olho, como nos apps de banco"): esconde os valores em R$ da tela (fica no aparelho, ui_ocultar) */
+      '<button type="button" class="bw-olho-topo" id="bwOlho" onclick="window.bwOlho()" title="Esconder os valores" aria-label="Esconder os valores" aria-pressed="false"><span class="bw-icone" style="width:40px;height:40px"><svg width="20" height="20" viewBox="0 0 24 24"><path class="ab" d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle class="ab" cx="12" cy="12" r="3"/><path class="fe" d="M3 3l18 18M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span></button>' +
       '<button type="button" class="bw-sino" id="bwSino" onclick="window.bwAvisos()" title="Avisos" aria-label="Avisos"><span class="bw-icone" style="width:40px;height:40px"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><b class="bw-sino-n" id="bwSinoN" hidden></b></button>' +
       '<button type="button" class="bw-fb-topo" onclick="window.bwFeedback()" title="Enviar feedback" aria-label="Enviar feedback"><span class="bw-icone" style="width:40px;height:40px"><svg width="19" height="19" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span></button>' +
       /* 20/11 (dono): engrenagem → CONFIGURAÇÕES (meus dados + modos de aparência) */
@@ -811,4 +813,59 @@ window.BWAssistente = window.BWAssistente || {
   window.BWAviso.erro = function (t, ms) { mostrar(t, "erro", ms); };
   window.BWAviso.ok = function (t, ms) { mostrar(t, "ok", ms); };
   window.BWAviso.fechar = fechar;
+})();
+
+/* ===== 30/11 OLHO DE PRIVACIDADE (dono: "botão de privacidade, olho, como os apps de banco, para omitir quando não quiser mostrar") =====
+   Liga/desliga em html.bw-oculto (escolha do APARELHO: ui_ocultar). Quando ligado, todo texto "R$ 1.234,56" da página vira "R$ •••••"
+   (o número continua no DOM, só não aparece) e os gráficos das telas de dinheiro ficam desfocados. Desligado, não mexe em nada. */
+(function () {
+  var CH = "ui_ocultar", RE = /(R\$|US\$|€)\s?-?\s?[\d.,]+/;
+  var FIN = /(lancamentos|financeiro-painel|indicadores|investimentos-painel|negocio|casa|orcamento|contas|reserva|fluxo|custos|equipe|eventos|invest|recs|resultados|crm|captacao|propostas)\.html/;
+  function on() { try { return localStorage.getItem(CH) === "1"; } catch (e) { return false; } }
+  var obs = null;
+  function marcar(raiz) {
+    if (!raiz || !document.documentElement.classList.contains("bw-oculto")) return;
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT, null), nos = [], n;
+    while ((n = w.nextNode())) {
+      var pai = n.parentNode; if (!pai || !RE.test(n.nodeValue)) continue;
+      var tag = (pai.nodeName || "").toLowerCase();
+      if (tag === "script" || tag === "style" || tag === "textarea" || tag === "option" || (pai.closest && pai.closest(".bw-din,[contenteditable]"))) continue;
+      nos.push(n);
+    }
+    nos.forEach(function (n) {
+      var pai = n.parentNode;
+      if (pai.namespaceURI === "http://www.w3.org/2000/svg") { pai.classList.add("bw-din-svg"); return; }
+      var t = n.nodeValue, f = document.createDocumentFragment(), m, re = new RegExp(RE.source, "g"), ult = 0;
+      while ((m = re.exec(t))) {
+        if (m.index > ult) f.appendChild(document.createTextNode(t.slice(ult, m.index)));
+        var sp = document.createElement("span"); sp.className = "bw-din"; sp.textContent = m[0]; sp.setAttribute("data-moeda", m[1]);
+        f.appendChild(sp); ult = m.index + m[0].length;
+      }
+      if (ult < t.length) f.appendChild(document.createTextNode(t.slice(ult)));
+      pai.replaceChild(f, n);
+    });
+  }
+  function aplicar() {
+    var h = document.documentElement, v = on();
+    h.classList.toggle("bw-oculto", v);
+    if (FIN.test(location.pathname) || location.pathname.slice(-1) === "/") h.classList.add("bw-fin");
+    var b = document.getElementById("bwOlho");
+    if (b) { b.setAttribute("aria-pressed", v ? "true" : "false"); b.title = v ? "Mostrar os valores" : "Esconder os valores"; b.setAttribute("aria-label", b.title); }
+    if (v) {
+      marcar(document.body);
+      if (!obs && window.MutationObserver) {
+        var pend = false;
+        obs = new MutationObserver(function () { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; obs.disconnect(); marcar(document.body); obs.observe(document.body, { childList: true, subtree: true, characterData: true }); }); });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    } else if (obs) { obs.disconnect(); obs = null; }
+  }
+  window.bwOlho = function () {
+    try { localStorage.setItem(CH, on() ? "0" : "1"); } catch (e) {}
+    aplicar();
+    if (window.BWAviso) window.BWAviso(on() ? "🙈 Valores escondidos" : "👁 Valores à mostra");
+  };
+  window.addEventListener("storage", function (e) { if (e.key === CH) aplicar(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
+  setTimeout(aplicar, 400);
 })();

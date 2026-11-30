@@ -6,7 +6,7 @@ Mudou ferramenta ou molde? Rode na raiz:  python3 docs/automacoes/gerar-ambiente
 import html, json, os
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 CART = json.load(open(os.path.join(AQUI, "cartoes.json"), encoding="utf8"))
-V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 44, 94, 6, 2   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
+V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 45, 95, 6, 2   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
 
 I_EMP = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'
 I_CASA = '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'
@@ -20,9 +20,21 @@ def cartao(href, nome=None, de=None, adm=False):
             % (" so-admin" if adm else "", href, html.escape(c["title"], quote=True), c["ico"], nome or c["nome"]))
 
 
-def secao(chave, titulo, cartoes, fechada=False):
-    return ('  <section class="amb-sec">\n    <h3 data-seta="%s"%s>%s</h3>\n    <div class="bw-grid">\n%s\n    </div>\n  </section>'
-            % (chave, ' data-seta-padrao="fechada"' if fechada else "", titulo, "\n".join(cartoes)))
+ICO_SEC = {  # 30/11 (dono: "botões um do lado do outro, como combinado"): blocos lado a lado, ícone + nome + quantidade
+    "gestao": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>',
+    "crm": '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>',
+    "mkt": '<path d="M12 3l1.8 4.7L18.5 9.5 13.8 11.3 12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
+    "invest": '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+    "ferr": '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+}
+
+
+def secao(chave, titulo, cartoes, fechada=True):
+    ico = ICO_SEC[chave.split("-", 1)[1]]
+    n = len([c for c in cartoes if "so-admin" not in c])
+    return ('  <section class="amb-sec">\n    <h3 data-seta="%s2" data-seta-padrao="fechada"><span class="amb-sec-ico"><svg viewBox="0 0 24 24" aria-hidden="true">%s</svg></span>'
+            '<span class="amb-sec-tit">%s</span><span class="amb-sec-cont">%d ferramenta%s</span></h3>\n    <div class="bw-grid">\n%s\n    </div>\n  </section>'
+            % (chave, ico, titulo, n, "s" if n != 1 else "", "\n".join(cartoes)))
 
 
 EXTRA_PJ = ('\n    <a class="amb-principal" href="indicadores.html" title="Ponto de equilíbrio, lucro, margens, serviços e clientes — no que apostar e o que melhorar.">'
@@ -87,13 +99,17 @@ MOLDE = '''<!DOCTYPE html>
     <a class="amb-principal" href="financeiro-painel.html?a={amb}" title="{painel_title}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">{i_painel}</svg></span><span class="nome">PAINEL FINANCEIRO</span></a>{extra_principal}
   </nav>
   <div id="bwAgenda" data-amb="{amb}"></div>
+  <div class="amb-secs">
 {secoes}
+  </div>
 </div>
 <script src="assets/layout.js?v={v_layout}"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261129"></script>
 <script src="assets/agenda.js?v={v_agenda}"></script>
 <script src="assets/ambiente.js?v={v_amb}"></script>
+<script>document.addEventListener("click",function(e){{var h=e.target.closest&&e.target.closest(".amb-sec>h3");if(!h||!h.classList.contains("fechada"))return;
+  document.querySelectorAll(".amb-sec>h3:not(.fechada)").forEach(function(o){{if(o!==h)o.click();}});}},true);</script>
 </body>
 </html>
 '''

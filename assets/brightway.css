@@ -747,6 +747,19 @@ html[data-amb]::before{content:"";position:fixed;left:0;right:0;top:0;height:4px
 .amb-principal .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .amb-sec{min-width:0;margin-top:16px;border-radius:20px;padding:16px;background:linear-gradient(180deg,rgba(var(--amb-rgb),.07),rgba(255,255,255,.015));border:1px solid rgba(var(--amb-rgb),.22)}
 .amb-sec>h3{margin:0 0 12px;font:800 11.5px Inter,sans-serif;letter-spacing:.16em;color:var(--amb-2)}
+/* 30/11 (dono: "coloque os botões um do lado do outro, como já combinado"): blocos fechados lado a lado (regra 265), o aberto ocupa a linha toda */
+.amb-secs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.amb-secs>.amb-sec{margin-top:0;padding:0}
+.amb-secs>.amb-sec:has(>h3:not(.fechada)){grid-column:1/-1;padding:0 16px 16px}
+.amb-secs>.amb-sec>h3{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:'ico tit seta' 'ico cont seta';align-items:center;column-gap:12px;row-gap:3px;margin:0;padding:16px;min-height:78px;cursor:pointer;font-size:12px;letter-spacing:.08em}
+.amb-secs>.amb-sec:has(>h3:not(.fechada))>h3{padding:16px 0 12px;min-height:0}
+.amb-secs>.amb-sec>h3::after{grid-area:seta;opacity:.6}
+.amb-sec-ico{grid-area:ico;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(var(--amb-rgb),.14);color:var(--amb)}
+.amb-sec-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.amb-sec-tit{grid-area:tit;min-width:0;line-height:1.25}
+.amb-sec-cont{grid-area:cont;justify-self:start;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:none;opacity:.6}
+.amb-secs>.amb-sec>h3:hover .amb-sec-ico{background:rgba(var(--amb-rgb),.24)}
+@media (max-width:480px){.amb-secs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.amb-secs>.amb-sec>h3{grid-template-areas:'ico seta' 'tit tit' 'cont cont';grid-template-columns:1fr auto;padding:12px;font-size:11px;min-height:0}}
 html[data-amb] .ag{border-color:rgba(var(--amb-rgb),.35)}
 html[data-amb] .ag-titulo .ico{color:var(--amb)}
 @media (max-width:980px){.amb-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.amb-kpis .amb-kpi:last-child{grid-column:1/-1}}
@@ -980,3 +993,14 @@ html.bw-foco :is(.bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt,.fc-bt
   box-shadow:inset 0 1px 0 rgba(255,255,255,.26),0 0 0 1px rgba(47,208,138,.55),0 0 22px rgba(47,208,138,.5)!important;animation:bwSalvo 1.8s ease}
 @keyframes bwSalvo{0%{transform:scale(1)}14%{transform:scale(1.06)}30%{transform:scale(1)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.bw-salvo{animation:none}}
+
+/* 30/11 OLHO DE PRIVACIDADE: valores em R$ viram "R$ •••••" (layout.js bwOlho) */
+.bw-olho-topo{background:none;border:0;padding:0;cursor:pointer;color:inherit}
+.bw-olho-topo svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.bw-olho-topo .fe{display:none}
+html.bw-oculto .bw-olho-topo .ab{display:none}html.bw-oculto .bw-olho-topo .fe{display:inline}
+html.bw-oculto .bw-olho-topo .bw-icone{color:var(--m-dest,#E8B54A)}
+html.bw-oculto .bw-din{position:relative;display:inline-block;-webkit-text-fill-color:transparent;text-shadow:none!important;user-select:none;white-space:nowrap;min-width:3.8em}
+html.bw-oculto .bw-din::after{content:attr(data-moeda) " •••••";position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor;white-space:nowrap}
+html.bw-oculto .bw-din-svg{filter:blur(5px)}
+html.bw-oculto.bw-fin canvas{filter:blur(9px)}

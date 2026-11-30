@@ -1361,6 +1361,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      INVESTIMENTOS (dono: "4 cotas e aparece um valor menor"): com quantidade, o padrão é POR UNIDADE (Milhas e Moedas continuam Total); lançamento grava
      modo + vu; coluna Preço médio; lançamento antigo sem modo e com quantidade > 1 → aviso com DOIS botões (por unidade / é o total) — nada muda sem o toque.
 
+276. OLHO DE PRIVACIDADE (dono, 30/11: "como os apps de banco, para omitir quando não quiser mostrar"): botão 👁 no topo (layout.js bwOlho), escolha do
+     APARELHO (ui_ocultar). Ligado = html.bw-oculto e os textos "R$ 1.234" viram "R$ •••••" (span .bw-din com -webkit-text-fill-color transparente + ::after);
+     texto dentro de SVG ganha desfoque (.bw-din-svg); gráficos em canvas das telas de dinheiro (html.bw-fin) desfocam. Desligado não mexe em nada.
+     Valor novo em tela nova não precisa de nada: o observador marca sozinho. Blocos de galeria dos ambientes (negocio/casa) = .amb-secs lado a lado
+     (regra 265; chaves de seta novas com "2" para começarem fechados) (auto: teste_layout.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3468,6 +3474,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 30/11/2026 08:30 · Claude (dono: "faça o que está pendente"): APP BW 1.9.73 a partir do pacote PUBLICADO 1.9.72 — cópia sem internet com o site de hoje
   (conferência das contas, investimentos por unidade, sino claro), destino investimentos, tutorial e novidades; teste-app ✓; pacote e app-versao.json publicados.
 - 30/11/2026 08:45 · Claude: conferência ONLINE na conta do dono (só leitura): Lançamentos PJ, Minha empresa e Painel PJ de novembro batem (entradas R$ 20.650, saídas R$ 5.066,08, resultado R$ 15.583,92, a pagar R$ 2.400); Indicadores (6 meses) fecham com o caixa (lucro 25.834 − 2.800 a receber + 1.350 de cachês a pagar = 24.384). Painel: cliente/categoria escritos com maiúscula diferente ("Escolinha Na TV" × "na TV", "COMBUSTÍVEL" × "Combustível") viravam 2 linhas → juntados. sw v313.
+- 30/11/2026 09:05 · Claude (dono: "botões um do lado do outro, como combinado" + "botão de privacidade, olho, como nos apps de banco"): MINHA EMPRESA e MINHA CASA com os blocos (Gestão, CRM, Marketing, Ferramentas / Gestão da casa, Investimentos, Ferramentas) lado a lado, com ícone e quantidade, começando fechados, um aberto por vez. Olho 👁 no topo de todas as páginas: esconde todos os valores em R$ ("R$ •••••") e desfoca os gráficos das telas de dinheiro; vale só no aparelho. teste_layout (atualizado), ambientes, aviso 0 falhas; vigia ✅. brightway.css v45, layout.js v95, sw v315. PENTE FINO 276.
 ## Pendências (dono)
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [ ] (30/11) INVESTIMENTOS: abrir o Painel de Investimentos e tocar em POR UNIDADE no aviso do Imóvel (4 × 355,21) e do que mais aparecer; conferir o total.
