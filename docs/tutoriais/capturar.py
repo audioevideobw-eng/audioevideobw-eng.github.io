@@ -107,7 +107,7 @@ def quadro_arquivo(caminho, nome, destino, ultimas=0):
     fb = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 15 * E); fn = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12 * E)
     d.rectangle([0, 0, Wc, 58 * E], fill=(14, 27, 51)); d.rectangle([0, 58 * E, Wc, 58 * E + 3], fill=(232, 181, 74))
     d.text((16 * E, 12 * E), "📄 " + nome if False else nome, font=fb, fill=(240, 240, 240))
-    d.text((16 * E, 33 * E), f"PDF pronto · {total} página" + ("s" if total > 1 else "") + (f" · mostrando a página {total}" if ultimas == 1 and total > 1 else "") + (f" · as {len(pags)} primeiras" if ultimas < 0 and total > len(pags) else ""), font=fn, fill=(62, 207, 142))
+    d.text((16 * E, 33 * E), f"PDF pronto · {total} página" + ("s" if total > 1 else "") + (f" · mostrando a página {total}" if ultimas == 1 and total > 1 else "") + ((" · mostrando a 1ª" if len(pags) == 1 else f" · as {len(pags)} primeiras") if ultimas < 0 and total > len(pags) else ""), font=fn, fill=(62, 207, 142))
     topo = 70 * E; esp = 12 * E; area_h = Hc - topo - 16 * E
     n = len(pags); larg = Wc - 60 * E
     alt_tot = sum(p.height * larg / p.width for p in pags) + esp * (n - 1)
@@ -287,6 +287,8 @@ PR_B2 = PR_B1 + [PR_CK('[data-a="botao"][data-v="b_led"]'), ("espera", 600), PR_
 PR_B3 = PR_B2 + [PR_K("cliente.nome", "Juliana Costa"), PR_K("cliente.empresa", "Cooperativa Exemplo"), PR_K("cliente.tel", "(31) 98888-0000"), PR_K("cliente.email", "eventos@cooperativaexemplo.com")]
 PR_B5 = PR_B3 + [PR_K("datas.ini", "2026-12-12"), PR_K("datas.local", "Expominas, Belo Horizonte"), PR_K("datas.montagem", "No dia anterior"), PR_K("datas.horario", "Diária de serviço")]
 PR_B6 = PR_B5 + [PR_K("pagamento", "50% na assinatura e 50% no dia do evento"), PR_K("validade", "15"), ("espera", 600)]
+PR_LOGO = PR_B1 + [("arquivo", '#prCab input[data-up="logo"]', [LOGO]), ("espera", 1200)]
+PR_CAB = PR_LOGO + [PR_CK('#prCab [data-k="lay"][data-v="centro"]'), ("espera", 300), PR_CK('#prCab [data-k="fundo"][data-v="branco"]'), ("espera", 300), PR_CK('#prCab [data-k="tam"][data-v="g"]'), ("espera", 500)]
 
 def EV_V(i, v): return ("js", "var e=document.getElementById(%s);if(e){e.value=%s;e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}))}" % (json.dumps(i), json.dumps(v)))
 EV_B = [("abrir", "eventos.html"), ("espera", 800)]
@@ -585,6 +587,17 @@ ROTEIROS = {
     8: PR_B6 + [("rolar", '[data-a="stEd"][data-v="enviado"]'), ("toque", '[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("js", "scrollTo(0,0)"), ("foto",)],
     9: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), ("rolar", '[data-a="stEd"][data-v="aprovado"]'), ("toque", '[data-a="stEd"][data-v="aprovado"]'), ("espera", 900)],
     10: PR_B6 + [PR_CK('[data-a="stEd"][data-v="enviado"]'), ("espera", 900), PR_CK('[data-a="stEd"][data-v="aprovado"]'), ("espera", 900), ("toque", '[data-a="evento"]'), ("espera", 1200)],
+  },
+  "orcamento-cab": {
+    0: [("abrir", "propostas.html"), ("espera", 800), PR_EMP, ("toque", "#btnNovo"), ("espera", 600), ("rolar", "#prCab .pr-cab-op >> nth=0")],
+    1: PR_B1 + [("rolar", "#prCab label.pr-up"), ("toque", "#prCab label.pr-up"), ("arquivo", '#prCab input[data-up="logo"]', [LOGO]), ("espera", 1200), ("rolar", "#prCab .pr-cab-op >> nth=3")],
+    2: PR_LOGO + [("rolar", '#prCab .pr-cab-op[data-v="escuro"]'), ("toque", '#prCab .pr-cab-op[data-v="escuro"]'), ("espera", 600), ("toque", '[data-a="verPrevia"]'), ("espera", 900)],
+    3: PR_LOGO + [PR_CK('#prCab .pr-cab-op[data-v="escuro"]'), ("espera", 500), ("rolar", '#prCab [data-k="lay"][data-v="centro"]'), ("toque", '#prCab [data-k="lay"][data-v="centro"]'),
+        ("toque", '#prCab [data-k="fundo"][data-v="branco"]'), ("toque", '#prCab [data-k="tam"][data-v="g"]'), ("espera", 500)],
+    4: PR_CAB + [("toque", '[data-a="verPrevia"]'), ("espera", 1000)],
+    5: PR_CAB + [("rolar", '#prCab [data-a="cabPadrao"]'), ("toque", '#prCab [data-a="cabPadrao"]'), ("espera", 900)],
+    6: PR_CAB + [PR_CK('[data-a="botao"][data-v="b_led"]'), ("espera", 600), PR_K("cliente.nome", "Juliana Costa"), PR_K("cliente.empresa", "Cooperativa Exemplo"), ("espera", 500),
+        ("rolar", '[data-a="pdfEd"]'), ("baixa", '[data-a="pdfEd"]', -1)],
   },
   "evento": {
     0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="eventos.html"]'), ("toque", 'a.bw-tool-card[href="eventos.html"]')],

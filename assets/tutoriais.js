@@ -307,6 +307,18 @@
         { t: "O cliente aprovou? Toque em APROVADO", d: "Com o orçamento enviado, toque em ✓ APROVADO. Ele vai para a aba Aprovados e abre a janela dos próximos passos." },
         { t: "Vire evento", d: "Na janela, toque em CRIAR O EVENTO EM EVENTOS. O evento nasce na agenda com a data, o local e o valor do orçamento." }
       ] },
+    { id: "orcamento-cab", cat: "gestao", ic: "🏷️", titulo: "Pôr a sua logo e escolher o cabeçalho do orçamento", ensina: "pôr a sua logo no orçamento e escolher como o cabeçalho fica, com as opções prontas", min: 2, nivel: "Fácil",
+      resumo: "No editor do orçamento, abra Cabeçalho e logo, envie a sua logo, toque numa opção pronta, ajuste posição, fundo e tamanho e use em todos os orçamentos.",
+      link: ["propostas.html", "ABRIR O GERADOR DE ORÇAMENTO"],
+      passos: [
+        { t: "Abra o cartão Cabeçalho e logo", d: "No Gerador de orçamento, toque em ＋ NOVO ORÇAMENTO. Logo abaixo do número do orçamento fica o cartão Cabeçalho e logo." },
+        { t: "Envie a sua logo", d: "Toque em ⇪ ENVIAR LOGO e escolha a imagem da sua marca. PNG sem fundo fica melhor; se a logo tiver fundo liso, o ✂ TIRAR FUNDO tira sozinho." },
+        { t: "Toque numa opção pronta", d: "Em Opções prontas, cada quadrinho já mostra a sua logo. Toque em CLÁSSICO ESCURO: o cabeçalho escuro com a logo à esquerda entra na hora." },
+        { t: "Ajuste do seu jeito", d: "Logo abaixo, escolha a Posição da logo, o Fundo do cabeçalho e o Tamanho da logo. No exemplo: LOGO NO CENTRO, fundo BRANCO e tamanho GRANDE." },
+        { t: "Confira na prévia", d: "Toque em 👁 PRÉVIA. O cabeçalho aparece igual ao do PDF e do Word, com a logo e os dados da sua empresa." },
+        { t: "Use em todos os orçamentos", d: "Gostou? Toque em ⇉ USAR EM TODOS OS ORÇAMENTOS. Os próximos orçamentos e recibos já nascem com esse cabeçalho." },
+        { t: "Baixe o PDF", d: "Toque em ⇩ PDF. O arquivo sai com a sua logo e o cabeçalho que você escolheu, pronto para mandar ao cliente." }
+      ] },
     { id: "evento", cat: "gestao", ic: "📅", titulo: "Criar um evento de vários dias e chamar a equipe", ensina: "cadastrar um evento de vários dias, ver o risco na agenda em todos os dias e chamar a equipe pelo sino", min: 4, nivel: "Fácil",
       link: ["eventos.html", "ABRIR EVENTOS"],
       passos: [
@@ -588,7 +600,7 @@
   function h8(s) { var h = 5381; for (var ch of s) h = ((h * 33) ^ ch.codePointAt(0)) >>> 0; return ("0000000" + h.toString(16)).slice(-8); }
   var SIGLAS = {BW: 1, IA: 1, LED: 1, PDF: 1, PJ: 1, PF: 1, API: 1, HD: 1, QR: 1, CPF: 1, CNH: 1, PIX: 1, UGC: 1, DJ: 1, AI: 1, BH: 1, USB: 1, GB: 1, MP4: 1, CDB: 1, PNG: 1, JPG: 1, A3: 1, A4: 1, CRM: 1};
   function limpaGravado(x) {   /* o texto que a voz gravada fala: sem símbolos, sem palavras em MAIÚSCULAS (a voz leria como sigla), siglas de verdade ficam */
-    x = String(x).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/(\d)\s*[×:]\s*(\d)/g, "$1 por $2").replace(/R\$\s?(\d+)/g, "$1 reais").replace(/\b3D\b/gi, "3 dê").replace(/[＋+✓✕⧉·→↗↺▸▾⬇📋×]/g, " ");
+    x = String(x).replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, "").replace(/(\d)\s*[×:]\s*(\d)/g, "$1 por $2").replace(/R\$\s?(\d+)/g, "$1 reais").replace(/\b3D\b/gi, "3 dê").replace(/[＋+✓✕⧉·→↗↺▸▾⬇📋×⇪⇉⇩✂]/g, " ");
     x = x.replace(/(^|[^A-Za-zÀ-ÿ0-9])([A-ZÀ-Ý0-9]+(?: [A-ZÀ-Ý0-9]+)*)(?![A-Za-zÀ-ÿ0-9])/g, function (m0, antes, run) {
       var ws = run.split(" "); if (!ws.some(function (w) { return w.length > 1 && /[A-ZÀ-Ý]/.test(w); })) return m0;
       return antes + ws.map(function (w) { return SIGLAS[w] || /^\d+$/.test(w) ? w : w === "IAS" ? "IAs" : w.toLowerCase(); }).join(" ");

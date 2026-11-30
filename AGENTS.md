@@ -3543,6 +3543,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   miniatura feita com a logo da pessoa (automático, clássico escuro, branco elegante, faixa da marca, centralizado, logo em destaque, minimalista, só o
   nome) + posição da logo, fundo e tamanho; ⇉ USAR EM TODOS OS ORÇAMENTOS vira o padrão da empresa. Prévia, PDF e Word seguem o mesmo cabeçalho (regra 57).
   teste_orcamento_cabecalho (novo, 0 falhas × 1280/390), propostas, abas, logo_fundo 0 falhas; vigia ✅. Manual 87 p. propostas.js v15, sw v323. PENTE FINO 280.
+- 30/11/2026 16:20 · Claude (dono: "aprovado, fazer o tutorial"): TUTORIAIS → Gestão ganhou PÔR A SUA LOGO E ESCOLHER O CABEÇALHO DO ORÇAMENTO (7 passos:
+  cartão Cabeçalho e logo, enviar logo, opção pronta, ajustes, prévia, usar em todos, PDF de verdade), telas reais (24 fotos) e narração na voz do dono
+  (7 MP3). Ficaram 3 MP3 sem uso no bucket com nome antigo (orcamento-cab-1-68b205b5, -5-63fff38e, -6-0666ef04; o bucket não tem regra de apagar).
+  tutoriais.js v22, quadros v20, narracao v15, sw v324.
 ## Pendências (dono)
 - [x] (30/11 15:00) TUTORIAIS DO PDF refeitos depois da aprovação do dono (fotos em PDF 8 passos, juntar, separar novo, marca d'água novo).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
