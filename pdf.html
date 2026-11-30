@@ -48,6 +48,19 @@
 .pf-nova{min-height:250px;align-items:center;justify-content:center;cursor:pointer;border-style:dashed;color:var(--m-texto2,var(--txt2));font:800 12px Inter,sans-serif;letter-spacing:.08em}
 .pf-nova b{font-size:28px;color:var(--m-dest,#E8B54A)}
 .pf-nova:hover{border-color:var(--m-dest,#E8B54A);color:var(--m-texto,var(--txt))}
+.pv{margin-top:12px}
+.mc-tipo{margin:12px 0 10px}
+.mc-prontos{margin-top:8px}
+.mc-grade{margin-top:12px}
+.mc-carregar{position:relative;overflow:hidden}
+.mc-mini{display:inline-grid;place-items:center;width:64px;height:44px;border-radius:10px;border:1px solid var(--m-linha,rgba(245,241,234,.16));background:repeating-conic-gradient(rgba(128,128,128,.25) 0 25%,transparent 0 50%) 0 0/12px 12px}
+.mc-mini img{max-width:58px;max-height:38px}
+#mCor{height:44px;padding:4px}
+.pv-pg{cursor:default}
+.pv-pg.fora .pf-cv{opacity:.32;filter:grayscale(1)}
+.pv-pg.dentro{border-color:var(--m-dest,#E8B54A);box-shadow:0 0 0 1px var(--m-dest,#E8B54A)}
+.pv-pg .pv-x{position:absolute;right:16px;top:44px;padding:3px 8px;border-radius:999px;font:800 10.5px Inter,sans-serif;letter-spacing:.06em;background:var(--dn,#FF6B6B);color:#fff}
+.pv-resto{display:grid;place-items:center;min-height:120px;font-size:12.5px;color:var(--m-texto3,var(--txt2));text-align:center}
 .pf-conta{font-size:13px;color:var(--m-texto2,var(--txt2))}
 html.pf-aberto,html.pf-aberto body{overflow:hidden}
 .pf-ed{position:fixed;inset:0;z-index:9000;display:grid;place-items:center;padding:14px;background:rgba(6,8,13,.6)}
@@ -115,6 +128,7 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
       <div class="tf-soltar" data-alvo="jArq" tabindex="0" role="button"><b>Escolha os PDFs</b><br>ou arraste para cá — a ordem da lista é a ordem final</div>
       <input type="file" id="jArq" accept="application/pdf,.pdf" multiple hidden>
       <ul class="tf-lista" id="jLista"></ul>
+      <div class="pf-paginas pv" id="jVer"></div>
       <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="jGo" type="button">JUNTAR E BAIXAR</button></div>
     </section>
 
@@ -127,6 +141,8 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
         <label class="tf-campo"><span>Páginas</span><input id="sPag" placeholder="Ex.: 1-3, 5, 8"></label>
         <label class="tf-campo"><span>O que fazer</span><select id="sModo"><option value="manter">Gerar um PDF só com essas páginas</option><option value="tirar">Gerar o PDF SEM essas páginas</option></select></label>
       </div>
+      <p class="tf-nota pv-dica" id="sDica" hidden>Toque numa página para pôr ou tirar da lista.</p>
+      <div class="pf-paginas pv" id="sVer"></div>
       <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="sGo" type="button">GERAR E BAIXAR</button></div>
     </section>
 
@@ -169,10 +185,23 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
       <div class="tf-soltar" data-alvo="mArq" tabindex="0" role="button"><b>Escolha um PDF</b></div>
       <input type="file" id="mArq" accept="application/pdf,.pdf" hidden>
       <p class="tf-nota" id="mInfo"></p>
-      <div class="tf-grade">
-        <label class="tf-campo"><span>Texto</span><input id="mTexto" value="CONFIDENCIAL"></label>
-        <label class="tf-campo"><span>Transparência</span><input type="range" id="mOp" min="5" max="60" value="18"></label>
+      <div class="mc-tipo pf-linha" id="mTipo"><button type="button" class="pf-chip on" data-mt="texto">🅣 TEXTO</button><button type="button" class="pf-chip" data-mt="imagem">🖼 IMAGEM / LOGO</button></div>
+      <div id="mBoxTexto">
+        <label class="tf-campo"><span>Texto da marca</span><input id="mTexto" value="CONFIDENCIAL"></label>
+        <div class="pf-linha mc-prontos" id="mProntos"></div>
       </div>
+      <div id="mBoxImg" hidden>
+        <div class="pf-linha mc-img"><label class="pf-acao mc-carregar">＋ CARREGAR LOGO OU IMAGEM<input type="file" id="mImgArq" accept="image/*,.heic,.heif" class="pf-arq"></label>
+          <span class="mc-mini" id="mImgMini" hidden><img id="mImgVer" alt=""></span><button type="button" class="pf-acao" id="mImgTirar" hidden>✕ TIRAR</button></div>
+        <p class="tf-nota">PNG com fundo transparente fica melhor (logo). A imagem fica só no seu aparelho.</p>
+      </div>
+      <div class="tf-grade mc-grade">
+        <label class="tf-campo"><span>Onde</span><select id="mPos"><option value="diagonal">Diagonal no centro</option><option value="centro">No centro</option><option value="mosaico">Repetida (mosaico)</option><option value="br">Embaixo à direita</option><option value="bc">Embaixo no centro</option><option value="tr">Em cima à direita</option><option value="tl">Em cima à esquerda</option></select></label>
+        <label class="tf-campo"><span>Tamanho</span><input type="range" id="mTam" min="8" max="100" value="70"></label>
+        <label class="tf-campo"><span>Transparência</span><input type="range" id="mOp" min="5" max="100" value="18"></label>
+        <label class="tf-campo" id="mCorBox"><span>Cor</span><input type="color" id="mCor" value="#bf1a1a"></label>
+      </div>
+      <div class="pf-paginas pv" id="mVer"></div>
       <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="mGo" type="button">APLICAR E BAIXAR</button></div>
     </section>
 
@@ -270,9 +299,39 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
     });
   }
 
+  /* ---------- VISOR (30/11): as páginas do PDF aparecem na hora, como nas fotos → PDF ---------- */
+  var VLIM = 60;
+  async function visor(box, arqs, op) {
+    var seq = (box.__seq = (box.__seq || 0) + 1); box.__op = op || {}; box.__pags = []; box.innerHTML = "";
+    if (!arqs.length) return;
+    var J; try { J = await pdfjs(); } catch (e) { box.innerHTML = '<p class="tf-nota">Sem internet para mostrar as páginas — o resultado sai igual.</p>'; return; }
+    var total = 0, resto = 0;
+    for (var a = 0; a < arqs.length; a++) {
+      var doc; try { doc = await J.getDocument({data: new Uint8Array(await arqs[a].arrayBuffer()), isEvalSupported: false}).promise; } catch (e) { continue; }
+      for (var i = 1; i <= doc.numPages; i++) {
+        if (seq !== box.__seq) return;
+        if (total >= VLIM) { resto++; continue; }
+        var pg = await doc.getPage(i), v1 = pg.getViewport({scale: 1}), vp = pg.getViewport({scale: 320 / v1.width});
+        var base = document.createElement("canvas"); base.width = Math.round(vp.width); base.height = Math.round(vp.height);
+        await pg.render({canvasContext: base.getContext("2d"), viewport: vp}).promise;
+        if (seq !== box.__seq) return;
+        var card = document.createElement("div"); card.className = "pf-pg pv-pg";
+        card.innerHTML = '<div class="pf-pg-topo"><b>' + (total + 1) + '</b><span>' + esc(arqs.length > 1 ? semExt(arqs[a].name) + " · pág. " + i : "Página " + i) + '</span></div>';
+        var cv = document.createElement("canvas"); cv.className = "pf-cv"; cv.width = base.width; cv.height = base.height; card.appendChild(cv);
+        var r = {cv: cv, base: base, w: v1.width, h: v1.height, n: total, card: card};
+        box.__pags.push(r); box.appendChild(card);
+        if (box.__op.clique) { card.style.cursor = "pointer"; card.onclick = (function (rr) { return function () { box.__op.clique(rr.n); }; })(r); }
+        pintarPv(box, r); total++;
+      }
+    }
+    if (resto) { var m = document.createElement("div"); m.className = "pf-pg pv-resto"; m.textContent = "+ " + resto + " página(s) — entram no arquivo, só não aparecem aqui"; box.appendChild(m); }
+  }
+  function pintarPv(box, r) { var x = r.cv.getContext("2d"); x.globalAlpha = 1; x.drawImage(r.base, 0, 0); if (box.__op && box.__op.desenho) box.__op.desenho(x, r); }
+  function repintar(box) { (box.__pags || []).forEach(function (r) { pintarPv(box, r); }); }
+
   /* ---------- JUNTAR ---------- */
   var jFs = [];
-  function jDes() { lista($("jLista"), jFs, jDes); }
+  function jDes() { lista($("jLista"), jFs, jDes); visor($("jVer"), jFs.slice()); }
   aoEscolher.jArq = function (fs) { jFs = jFs.concat(fs.filter(function (f) { return /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name); })); jDes(); };
   $("jGo").onclick = async function () {
     if (jFs.length < 2) { aviso("Escolha pelo menos 2 PDFs."); return; }
@@ -290,9 +349,23 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
   var sF = null, sN = 0;
   aoEscolher.sArq = async function (fs) {
     sF = fs[0];
-    try { var d = await abrir(sF); sN = d.getPageCount(); $("sInfo").textContent = sF.name + " · " + sN + " páginas"; aviso(""); }
+    try { var d = await abrir(sF); sN = d.getPageCount(); $("sInfo").textContent = sF.name + " · " + sN + " páginas"; aviso(""); $("sDica").hidden = false; visor($("sVer"), [sF], {desenho: sMarcar, clique: sTocar}); }
     catch (e) { sF = null; aviso("Erro: " + e.message); }
   };
+  function sMarcar(x, r) {   /* página que fica = moldura âmbar; a que sai = apagada com ✕ */
+    var sel = paginas($("sPag").value, sN), tem = sel.length > 0, naLista = sel.indexOf(r.n) >= 0, fica = !tem || ($("sModo").value === "manter" ? naLista : !naLista);
+    r.card.classList.toggle("fora", !fica); r.card.classList.toggle("dentro", tem && fica);
+    var old = r.card.querySelector(".pv-x"); if (old) old.remove();
+    if (!fica) { var t = document.createElement("span"); t.className = "pv-x"; t.textContent = "✕ SAI"; r.card.appendChild(t); }
+  }
+  function sTocar(n) {
+    var sel = paginas($("sPag").value, sN), i = sel.indexOf(n); if (i >= 0) sel.splice(i, 1); else sel.push(n);
+    sel.sort(function (a, b) { return a - b; });
+    var txt = [], k = 0; while (k < sel.length) { var a = sel[k], b = a; while (k + 1 < sel.length && sel[k + 1] === b + 1) { b++; k++; } txt.push(a === b ? String(a + 1) : (a + 1) + "-" + (b + 1)); k++; }
+    $("sPag").value = txt.join(", "); repintar($("sVer"));
+  }
+  $("sPag").addEventListener("input", function () { repintar($("sVer")); });
+  $("sModo").addEventListener("change", function () { repintar($("sVer")); });
   function paginas(txt, max) {
     var set = {};
     String(txt || "").split(/[,;\s]+/).forEach(function (p) {
@@ -392,26 +465,88 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
     ocupado(this, false);
   };
 
-  /* ---------- MARCA D'ÁGUA ---------- */
-  var mF = null;
-  aoEscolher.mArq = async function (fs) { mF = fs[0]; try { var d = await abrir(mF); $("mInfo").textContent = mF.name + " · " + d.getPageCount() + " páginas"; aviso(""); } catch (e) { mF = null; aviso("Erro: " + e.message); } };
+  /* ---------- MARCA D'ÁGUA (30/11: texto pronto ou próprio, ou imagem/logo; prévia nas páginas com a MESMA conta do arquivo) ---------- */
+  var mF = null, mImg = null, mTipo = "texto";
+  var PRONTOS = ["CONFIDENCIAL", "CÓPIA", "RASCUNHO", "AMOSTRA", "PAGO", "ORIGINAL", "USO INTERNO", "NÃO COPIAR", "CANCELADO", "APROVADO"];
+  $("mProntos").innerHTML = PRONTOS.map(function (t) { return '<button type="button" class="pf-chip" data-mp="' + t + '">' + t + '</button>'; }).join("");
+  [].forEach.call(document.querySelectorAll("#mProntos [data-mp]"), function (b) { b.onclick = function () { $("mTexto").value = b.dataset.mp; mAtual(); }; });
+  [].forEach.call(document.querySelectorAll("#mTipo [data-mt]"), function (b) { b.onclick = function () { mTipo = b.dataset.mt; mAtual(); }; });
+  try { var mg = JSON.parse(localStorage.getItem("ui_pdf_marca") || "null"); if (mg) { if (mg.t != null) $("mTexto").value = mg.t; ["Pos", "Tam", "Op", "Cor"].forEach(function (k) { if (mg[k] != null) $("m" + k).value = mg[k]; }); } } catch (e) { }
+  function mAtual() {
+    [].forEach.call(document.querySelectorAll("#mTipo [data-mt]"), function (b) { b.classList.toggle("on", b.dataset.mt === mTipo); });
+    [].forEach.call(document.querySelectorAll("#mProntos [data-mp]"), function (b) { b.classList.toggle("on", b.dataset.mp === $("mTexto").value.trim()); });
+    $("mBoxTexto").hidden = mTipo !== "texto"; $("mBoxImg").hidden = mTipo !== "imagem"; $("mCorBox").hidden = mTipo !== "texto";
+    $("mImgMini").hidden = $("mImgTirar").hidden = !mImg;
+    try { localStorage.setItem("ui_pdf_marca", JSON.stringify({t: $("mTexto").value, Pos: $("mPos").value, Tam: $("mTam").value, Op: $("mOp").value, Cor: $("mCor").value})); } catch (e) { }
+    repintar($("mVer"));
+  }
+  $("mImgArq").onchange = async function () {
+    var f = this.files && this.files[0]; this.value = ""; if (!f) return;
+    try {
+      if (window.BWHeic && BWHeic.converterSePreciso) { var cv0 = await BWHeic.converterSePreciso(f, f.name); if (cv0) f = cv0; }
+      var url = URL.createObjectURL(f), im = new Image(); await new Promise(function (ok, er) { im.onload = ok; im.onerror = er; im.src = url; });
+      var k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k)); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); mImg = c; $("mImgVer").src = c.toDataURL("image/png"); mTipo = "imagem"; mAtual(); aviso("✓ Imagem pronta para a marca", true);
+    } catch (e) { aviso("Não consegui abrir essa imagem."); }
+  };
+  $("mImgTirar").onclick = function () { mImg = null; mAtual(); };
+  ["mTexto", "mTam", "mOp", "mCor"].forEach(function (id) { $(id).addEventListener("input", mAtual); });
+  $("mPos").addEventListener("change", mAtual);
+  aoEscolher.mArq = async function (fs) { mF = fs[0]; try { var d = await abrir(mF); $("mInfo").textContent = mF.name + " · " + d.getPageCount() + " páginas"; aviso(""); visor($("mVer"), [mF], {desenho: mDesenho}); } catch (e) { mF = null; aviso("Erro: " + e.message); } };
+  function mLimpo() { return ($("mTexto").value || "").trim().replace(/[^\x20-\x7E\xA0-\xFF]/g, ""); }
+  function mHex() { var h = $("mCor").value || "#bf1a1a"; return [parseInt(h.substr(1, 2), 16) / 255, parseInt(h.substr(3, 2), 16) / 255, parseInt(h.substr(5, 2), 16) / 255]; }
+  /* onde a marca cai na página (pontos, y para BAIXO): lista de {cx, cy, w, h, a}; w e h vêm de razao = altura/largura da marca */
+  function mLugares(W, H, razao) {
+    var pos = $("mPos").value, tam = +$("mTam").value / 100, mg = Math.min(W, H) * .045, L = [];
+    if (pos === "diagonal") { var dg = Math.sqrt(W * W + H * H), w = dg * tam * .85; L.push({cx: W / 2, cy: H / 2, w: w, h: w * razao, a: Math.atan2(H, W)}); }
+    else if (pos === "centro") { var w2 = W * tam; L.push({cx: W / 2, cy: H / 2, w: w2, h: w2 * razao, a: 0}); }
+    else if (pos === "mosaico") {
+      var w3 = W * tam * .45, h3 = w3 * razao, a3 = Math.atan2(H, W), px = w3 * 1.35, py = Math.max(h3 * 3, W * .16);
+      for (var y = py / 2, l = 0; y < H + py; y += py, l++) for (var x = (l % 2 ? px / 2 : 0); x < W + px; x += px) L.push({cx: x, cy: y, w: w3, h: h3, a: a3});
+    } else {
+      var w4 = W * tam * .5, h4 = w4 * razao;
+      var cx = pos === "bc" ? W / 2 : (pos === "tl" ? mg + w4 / 2 : W - mg - w4 / 2), cy = pos === "tr" || pos === "tl" ? mg + h4 / 2 : H - mg - h4 / 2;
+      L.push({cx: cx, cy: cy, w: w4, h: h4, a: 0});
+    }
+    return L;
+  }
+  var mMed = document.createElement("canvas").getContext("2d");
+  function mRazaoTexto(t) { mMed.font = "bold 100px Helvetica, Arial, sans-serif"; return 72 / Math.max(1, mMed.measureText(t).width); }
+  function mDesenho(x, r) {   /* prévia: a MESMA conta do arquivo, na escala da miniatura */
+    var k = r.cv.width / r.w, op = +$("mOp").value / 100, ehImg = mTipo === "imagem";
+    if (ehImg && !mImg) return; var t = ehImg ? "" : mLimpo(); if (!ehImg && !t) return;
+    var razao = ehImg ? mImg.height / mImg.width : mRazaoTexto(t), c = mHex();
+    mLugares(r.w, r.h, razao).forEach(function (L) {
+      x.save(); x.globalAlpha = op; x.translate(L.cx * k, L.cy * k); x.rotate(-L.a);
+      if (ehImg) x.drawImage(mImg, -L.w * k / 2, -L.h * k / 2, L.w * k, L.h * k);
+      else { x.fillStyle = "rgb(" + Math.round(c[0] * 255) + "," + Math.round(c[1] * 255) + "," + Math.round(c[2] * 255) + ")"; x.font = "bold " + (L.h / .72) * k + "px Helvetica, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(t, 0, 0); }
+      x.restore();
+    });
+  }
   $("mGo").onclick = async function () {
     if (!mF) { aviso("Escolha um PDF."); return; }
-    var txt = ($("mTexto").value || "").trim(); if (!txt) { aviso("Escreva o texto da marca."); return; }
+    var ehImg = mTipo === "imagem", t = mLimpo();
+    if (ehImg && !mImg) { aviso("Carregue a imagem da marca."); return; }
+    if (!ehImg && !t) { aviso("Escreva o texto da marca."); return; }
     ocupado(this, true);
     try {
-      var P = await lib(), d = await abrir(mF), f = await d.embedFont(P.StandardFonts.HelveticaBold), op = +$("mOp").value / 100;
-      var limpo = txt.replace(/[^\x20-\x7E\xA0-\xFF]/g, "");   /* a fonte padrão do PDF tem os acentos do português, mas não emojis */
+      var P = await lib(), d = await abrir(mF), op = +$("mOp").value / 100, c = mHex(), f = null, png = null, razao;
+      if (ehImg) { png = await d.embedPng(mImg.toDataURL("image/png")); razao = mImg.height / mImg.width; }
+      else { f = await d.embedFont(P.StandardFonts.HelveticaBold); razao = .72 / f.widthOfTextAtSize(t, 1); }
       d.getPages().forEach(function (pg) {
-        var s = pg.getSize(), diag = Math.sqrt(s.width * s.width + s.height * s.height), fs = Math.min(110, diag * 0.75 / Math.max(4, limpo.length) * 1.6);
-        var w = f.widthOfTextAtSize(limpo, fs), ang = Math.atan2(s.height, s.width);
-        pg.drawText(limpo, {x: s.width / 2 - Math.cos(ang) * w / 2 + Math.sin(ang) * fs / 3, y: s.height / 2 - Math.sin(ang) * w / 2 - Math.cos(ang) * fs / 3,
-          size: fs, font: f, color: P.rgb(.75, .1, .1), opacity: op, rotate: P.degrees(ang * 180 / Math.PI)});
+        var sz = pg.getSize(), W = sz.width, H = sz.height;
+        mLugares(W, H, razao).forEach(function (L) {
+          var a = L.a, cy = H - L.cy, co = Math.cos(a), si = Math.sin(a), x0 = L.cx - (L.w / 2 * co - L.h / 2 * si), y0 = cy - (L.w / 2 * si + L.h / 2 * co);
+          if (ehImg) pg.drawImage(png, {x: x0, y: y0, width: L.w, height: L.h, opacity: op, rotate: P.degrees(a * 180 / Math.PI)});
+          else pg.drawText(t, {x: x0, y: y0, size: L.h / .72, font: f, color: P.rgb(c[0], c[1], c[2]), opacity: op, rotate: P.degrees(a * 180 / Math.PI)});
+        });
       });
       baixar(await d.save(), semExt(mF.name) + "-marca.pdf"); aviso("✓ Marca d'água aplicada.", true);
     } catch (e) { aviso("Erro: " + e.message); }
     ocupado(this, false);
   };
+  mAtual();
   /* CERTIFICADO DIGITAL (16/11): tudo no aparelho, pelo assets/bw-assinar.js */
   var cPdf = null;
   aoEscolher.cArq = function (fs) { var f = fs[0]; if (!f) return; f.arrayBuffer().then(function (b) { cPdf = { bytes: new Uint8Array(b), nome: f.name }; $("cInfo").textContent = "📄 " + f.name + " (" + Math.round(f.size / 1024) + " KB)"; }); };
@@ -422,6 +557,6 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
   };
 })();
 </script>
-<script src="assets/pdf-fotos.js?v=2"></script>
+<script src="assets/pdf-fotos.js?v=3"></script>
 </body>
 </html>

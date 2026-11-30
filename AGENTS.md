@@ -1385,6 +1385,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Vista de recorte com folga em volta (alça na borda ficava cortada) e toda conta de ponteiro desconta a folga. Imagem de teste lisa é achada como
      "folha" e o modo DOCUMENTO a deixa branca — no teste de pixel, MÍDIA INTEIRA + ORIGINAL antes (auto: teste_pdf_fotos.py).
 
+279. TUTORIAIS SÓ NO FIM (regra do dono, 30/11: "os tutoriais devem ser feitos só ao final do projeto com tudo revisado e aprovado; focar no
+     desenvolvimento e ajustes"): mudar uma ferramenta NÃO puxa mais recaptura de telas nem narração nova no mesmo commit — o tutorial fica como está
+     (a narração gravada que não bate mais o texto cai sozinha na voz do aparelho) e entra numa lista "tutoriais a refazer" nas Pendências; os tutoriais
+     são refeitos de uma vez quando o dono aprovar a ferramenta. Visor das páginas (PDF): a prévia usa a MESMA conta de lugar do arquivo (mLugares
+     para miniatura e pdf-lib); BWHeic.converterSePreciso devolve null quando não precisa converter (guardar o original nesse caso).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3512,7 +3518,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   folha, zoom pela rodinha, dois dedos ou barra ZOOM (20–400%), ⊡ CABER, ▣ PREENCHER e ⊕ CENTRALIZAR; ✂ RECORTAR: além dos 4 cantos, uma alça no meio
   de cada lado corta só aquela borda; folga em volta para as alças não ficarem cortadas. teste_pdf_fotos (+12 × 1280/390, dois dedos pelo CDP, PDF
   com 3 páginas A4 em pé) 0 falhas; vigia ✅. Manual 87 p. pdf-fotos.js v2, sw v319. PENTE FINO 278.
+- 30/11/2026 12:05 · Claude (dono: "tire a segunda aba de recorte… corte entre eixos… vizor nas outras funções" + "marca d'água: carregar uma mídia, ex. a logo,
+  ou usar uma pré-definida"): FOTOS E DOCUMENTOS → PDF: a aba RECORTE saiu; CORTAR AS BORDAS (esquerda, direita, em cima, embaixo) virou barras no ajuste, cortando
+  conforme puxa. VISOR das páginas também em JUNTAR, SEPARAR (tocar escolhe as páginas) e MARCA D'ÁGUA. MARCA D'ÁGUA nova: TEXTO (10 prontas ou o seu, cor) ou
+  IMAGEM / LOGO (carregada do aparelho, PNG transparente), onde (diagonal, centro, repetida, cantos), tamanho e transparência, com a prévia em todas as páginas
+  igual ao arquivo. teste_pdf_visor (novo) e teste_pdf_fotos 0 falhas; vigia ✅. Dono (11:57): tutoriais só no fim → regra 279. pdf-fotos v3, sw v320.
 ## Pendências (dono)
+- [ ] (30/11) TUTORIAIS A REFAZER no fim (regra 279): Transformar fotos em PDF e Juntar PDFs (telas já refeitas hoje); marca d'água do PDF (ainda sem tutorial).
 - [x] (30/11 11:36) BW-Setup.exe 1.9.75 gerado pelo Claude no PC do dono e publicado (41,1 MB, versão conferida dentro do .exe).
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [x] (30/11 10:35) BW-Setup.exe 1.9.74 gerado pelo Claude no PC do dono e publicado (41,2 MB, versão conferida dentro do .exe).

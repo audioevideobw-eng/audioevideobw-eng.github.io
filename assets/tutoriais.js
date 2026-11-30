@@ -234,7 +234,7 @@
       passos: [
         { t: "Abra as ferramentas de PDF", d: "Em MINHA EMPRESA, role até FERRAMENTAS DA EMPRESA, toque no título para abrir e toque em PDF." },
         { t: "Ponha as fotos", d: "Toque na aba FOTOS E DOCUMENTOS PARA PDF e depois em ADICIONAR FOTOS OU PDF. No exemplo, três fotos de recibo: o almoço da equipe, o combustível e o aluguel de refletores. Cada foto já aparece como uma página, e a folha fotografada torta fica reta sozinha." },
-        { t: "Confira e ajuste a página", d: "Toque na página para abrir o ajuste. Em RECORTAR, arraste os quatro cantos até a borda da folha. Em MELHORAR O TEXTO, toque em DOCUMENTO para deixar o fundo branco e as letras nítidas. Toque em PRONTO." },
+        { t: "Confira e ajuste a página", d: "Toque na página para abrir o ajuste. Em CORTAR AS BORDAS, puxe a barra do lado que sobrou, e a borda vai sendo cortada. Em MELHORAR O TEXTO, toque em DOCUMENTO para deixar o fundo branco e as letras nítidas. Toque em PRONTO." },
         { t: "Junte mais coisas", d: "Cada página tem MÍDIA NESTA PÁGINA, para pôr duas fotos na mesma folha. E NOVA PÁGINA cria uma página vazia, onde você toca em ADICIONAR MÍDIA." },
         { t: "Gere o PDF", d: "Toque em GERAR PDF. Pronto: os recibos viram um PDF só, uma página para cada um, já salvo no seu aparelho." }
       ] },

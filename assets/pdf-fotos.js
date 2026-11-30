@@ -53,7 +53,7 @@
     return [novoItem(await abrirImagem(b), nome, true)];
   }
   function novoItem(src, nome, foto) {
-    var it = { id: ++seq, nome: nome, src: src, rot: 0, quad: [[0, 0], [1, 0], [1, 1], [0, 1]], lay: { x: 0, y: 0, z: 1 }, modo: "original", bri: 0, con: 0, nit: 0, v: 1, cache: {} };
+    var it = { id: ++seq, nome: nome, src: src, rot: 0, quad: [[0, 0], [1, 0], [1, 1], [0, 1]], lay: { x: 0, y: 0, z: 1 }, corte: { e: 0, d: 0, c: 0, b: 0 }, modo: "original", bri: 0, con: 0, nit: 0, v: 1, cache: {} };
     if (foto && cfg.auto) { var q = detectar(it); if (q) { it.quad = q; it.modo = "doc"; it.auto = true; } }
     return it;
   }
@@ -144,8 +144,18 @@
       a = x1 - x0 + gg * x1; b = x3 - x0 + hh * x3; c = x0; d = y1 - y0 + gg * y1; e = y3 - y0 + hh * y3; f = y0; }
     return function (u, v) { var z = gg * u + hh * v + 1; return [(a * u + b * v + c) / z, (d * u + e * v + f) / z]; };
   }
-  function recortado(it, M) {   /* devolve a mídia já recortada, endireitada e melhorada, com o lado maior ≤ M */
+  function corte(it) { var c = it.corte || (it.corte = { e: 0, d: 0, c: 0, b: 0 }); return c; }
+  function recortado(it, M) {   /* devolve a mídia já recortada, endireitada, com os cortes dos lados e melhorada, lado maior ≤ M */
     var ch = "r" + M; if (it.cache[ch]) return it.cache[ch];
+    var C = corte(it), fx = 1 - (C.e + C.d) / 100, fy = 1 - (C.c + C.b) / 100;
+    var base = geometria(it, Math.min(MAXSRC, Math.ceil(M / Math.max(.1, Math.min(fx, fy)) / 400) * 400));   /* em degraus: mexer na barra não refaz o endireitar */
+    var bx = base.width * C.e / 100, by = base.height * C.c / 100, bw = Math.max(1, base.width * fx), bh = Math.max(1, base.height * fy), kc = Math.min(1, M / Math.max(bw, bh));
+    var out = canvas(bw * kc, bh * kc), o = out.getContext("2d"); o.imageSmoothingQuality = "high"; o.drawImage(base, bx, by, bw, bh, 0, 0, out.width, out.height);
+    melhorar(out, it);
+    return (it.cache[ch] = out);
+  }
+  function geometria(it, M) {   /* só o recorte de 4 cantos + endireitar (sem cortes nem melhorar), guardado à parte */
+    var ch = "g" + M; if (it.cache[ch]) return it.cache[ch];
     var g = fonteGirada(it), W = g.width, H = g.height, q = it.quad.map(function (p) { return [p[0] * W, p[1] * H]; }), out;
     if (retangular(it.quad)) {
       var x0 = Math.min(q[0][0], q[3][0]), y0 = Math.min(q[0][1], q[1][1]), x1 = Math.max(q[1][0], q[2][0]), y1 = Math.max(q[2][1], q[3][1]);
@@ -164,7 +174,6 @@
       }
       ox2.putImageData(od, 0, 0);
     }
-    melhorar(out, it);
     return (it.cache[ch] = out);
   }
   function borrado(c, f) {   /* desfoque largo que funciona em qualquer navegador: reduzir e ampliar */
@@ -205,7 +214,8 @@
     var g = fonteGirada(it), q = it.quad, W = g.width, H = g.height;
     var w = Math.max(Math.hypot((q[1][0] - q[0][0]) * W, (q[1][1] - q[0][1]) * H), Math.hypot((q[2][0] - q[3][0]) * W, (q[2][1] - q[3][1]) * H));
     var h = Math.max(Math.hypot((q[3][0] - q[0][0]) * W, (q[3][1] - q[0][1]) * H), Math.hypot((q[2][0] - q[1][0]) * W, (q[2][1] - q[1][1]) * H));
-    return [Math.max(1, w), Math.max(1, h)];
+    var C = corte(it);
+    return [Math.max(1, w * (1 - (C.e + C.d) / 100)), Math.max(1, h * (1 - (C.c + C.b) / 100))];
   }
   function tamanhoPagina(pg) {
     var um = pg.itens.length === 1 ? dims(pg.itens[0]) : null;
@@ -287,7 +297,7 @@
   function abrirEditor(pg, it) {
     if (!pg || !pg.itens.length) return;
     if (pg.itens.indexOf(it) < 0) it = pg.itens[0];
-    ED = { pg: pg, it: it, vista: ED && ED.pg === pg ? ED.vista : "pagina" };
+    ED = { pg: pg, it: it, vista: "pagina" };   /* 30/11: uma vista só — os cortes ficam nas barras */
     var j = $("pfEd"); j.hidden = false; document.documentElement.classList.add("pf-aberto");
     $("pfEdTit").textContent = "Página " + (paginas.indexOf(pg) + 1);
     var ch = $("pfItens"); ch.innerHTML = "";
@@ -302,6 +312,7 @@
     tr.appendChild(lt);
     [].forEach.call(document.querySelectorAll("#pfModos [data-modo]"), function (b) { b.classList.toggle("on", b.dataset.modo === (it.modo || "original")); });
     $("pfBri").value = it.bri; $("pfCon").value = it.con; $("pfNit").value = it.nit;
+    var Cc = corte(it); [["pfCtE", "e"], ["pfCtD", "d"], ["pfCtC", "c"], ["pfCtB", "b"]].forEach(function (b) { $(b[0]).value = Cc[b[1]]; $(b[0] + "v").textContent = Cc[b[1]] + "%"; });
     [].forEach.call(document.querySelectorAll("#pfVistas [data-vista]"), function (b) { b.classList.toggle("on", b.dataset.vista === ED.vista); });
     $("pfTirar").hidden = pg.itens.length < 2;
     vista();
@@ -332,7 +343,7 @@
       cv.width = pcv.width; cv.height = pcv.height; cv.style.width = pcv.width * kk + "px"; cv.style.height = pcv.height * kk + "px";
       cv.getContext("2d").drawImage(pcv, 0, 0); VC = null;
     }
-    $("pfDica").textContent = ED.vista === "recorte" ? "Arraste os cantos ou o meio de um lado para cortar aquela borda — a folha fica reta sozinha." : ((ED.it.auto ? "✦ Folha achada e endireitada. " : "") + "Arraste a mídia na folha; rodinha ou dois dedos dão zoom.");
+    $("pfDica").textContent = ED.vista === "recorte" ? "" : ((ED.it.auto ? "✦ Folha achada e endireitada. " : "") + "Arraste a mídia na folha; rodinha ou dois dedos dão zoom.");
     var Lz = lay(ED.it); if ($("pfZoom")) { $("pfZoom").value = Math.round(Lz.z * 100); $("pfZoomV").textContent = Math.round(Lz.z * 100) + "%"; }
   }
   var arr = null, toques = {}, pinca = null, rafV = 0;
@@ -423,7 +434,7 @@
     var ed = document.createElement("div"); ed.className = "pf-ed"; ed.id = "pfEd"; ed.hidden = true;
     ed.innerHTML =
       '<div class="pf-ed-caixa" role="dialog" aria-label="Ajustar a página">' +
-        '<div class="pf-ed-topo"><b id="pfEdTit">Página</b><div class="pf-vistas" id="pfVistas"><button type="button" class="pf-chip" data-vista="pagina">📄 PÁGINA</button><button type="button" class="pf-chip" data-vista="recorte">✂ RECORTAR</button></div><button type="button" class="pf-x" id="pfFechar" aria-label="Fechar">✕</button></div>' +
+        '<div class="pf-ed-topo"><b id="pfEdTit">Página</b><span class="pf-vistas"></span><button type="button" class="pf-x" id="pfFechar" aria-label="Fechar">✕</button></div>' +
         '<div class="pf-ed-corpo"><div class="pf-ed-vista"><canvas id="pfVista"></canvas></div>' +
         '<div class="pf-ed-lado">' +
           '<div class="pf-itens" id="pfItens"></div>' +
@@ -431,6 +442,12 @@
           '<h4>RECORTE E POSIÇÃO</h4><div class="pf-linha">' +
             '<button type="button" class="pf-acao" id="pfAchar">✦ ENQUADRAR SOZINHO</button><button type="button" class="pf-acao" id="pfInteira">⤢ MÍDIA INTEIRA</button>' +
             '<button type="button" class="pf-acao" id="pfGirE" aria-label="Girar para a esquerda">⟲ 90°</button><button type="button" class="pf-acao" id="pfGirD" aria-label="Girar para a direita">⟳ 90°</button></div>' +
+          '<h4>CORTAR AS BORDAS</h4>' +
+          '<label class="pf-barra"><span>⇥ Esquerda</span><input type="range" id="pfCtE" min="0" max="45" value="0"><b class="pf-zv" id="pfCtEv">0%</b></label>' +
+          '<label class="pf-barra"><span>⇤ Direita</span><input type="range" id="pfCtD" min="0" max="45" value="0"><b class="pf-zv" id="pfCtDv">0%</b></label>' +
+          '<label class="pf-barra"><span>⤓ Em cima</span><input type="range" id="pfCtC" min="0" max="45" value="0"><b class="pf-zv" id="pfCtCv">0%</b></label>' +
+          '<label class="pf-barra"><span>⤒ Embaixo</span><input type="range" id="pfCtB" min="0" max="45" value="0"><b class="pf-zv" id="pfCtBv">0%</b></label>' +
+          '<div class="pf-linha"><button type="button" class="pf-acao" id="pfSemCorte">↺ SEM CORTE</button></div>' +
           '<h4>NA FOLHA (TAMANHO E LUGAR)</h4>' +
           '<label class="pf-barra"><span>Zoom</span><input type="range" id="pfZoom" min="20" max="400" value="100"><b id="pfZoomV" class="pf-zv">100%</b></label>' +
           '<div class="pf-linha"><button type="button" class="pf-acao" id="pfEncx">⊡ CABER NA FOLHA</button><button type="button" class="pf-acao" id="pfPreen">▣ PREENCHER A FOLHA</button><button type="button" class="pf-acao" id="pfCentro">⊕ CENTRALIZAR</button></div>' +
@@ -446,9 +463,17 @@
     ed.addEventListener("click", function (e) { if (e.target === ed) fecharEditor(); });
     $("pfFechar").onclick = fecharEditor; $("pfPronto").onclick = fecharEditor;
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ED) fecharEditor(); });
-    [].forEach.call(ed.querySelectorAll("[data-vista]"), function (b) { b.onclick = function () { if (!ED) return; ED.vista = b.dataset.vista; abrirEditor(ED.pg, ED.it); }; });
+    var tCt = null, CT = [["pfCtE", "e"], ["pfCtD", "d"], ["pfCtC", "c"], ["pfCtB", "b"]];
+    CT.forEach(function (b) {
+      $(b[0]).oninput = function () { if (!ED) return; var C = corte(ED.it), oposto = { e: "d", d: "e", c: "b", b: "c" }[b[1]];
+        C[b[1]] = Math.min(+this.value, 90 - C[oposto]); this.value = C[b[1]]; $(b[0] + "v").textContent = C[b[1]] + "%";
+        ED.it.v++; for (var k in ED.it.cache) if (k.charAt(0) === "r") delete ED.it.cache[k];   /* corte não refaz o endireitar */
+        clearTimeout(tCt); tCt = setTimeout(vista, 30); };
+      $(b[0]).addEventListener("dblclick", function () { this.value = 0; this.oninput(); });
+    });
+    $("pfSemCorte").onclick = function () { if (!ED) return; ED.it.corte = { e: 0, d: 0, c: 0, b: 0 }; mudou(ED.it); abrirEditor(ED.pg, ED.it); };
     [].forEach.call(ed.querySelectorAll("[data-modo]"), function (b) { b.onclick = function () { if (!ED) return; ED.it.modo = b.dataset.modo; mudou(ED.it); abrirEditor(ED.pg, ED.it); }; });
-    $("pfAchar").onclick = function () { if (!ED) return; var q = detectar(ED.it); if (!q) { aviso("Não achei a borda da folha — ajuste os cantos em ✂ RECORTAR."); ED.vista = "recorte"; } else { ED.it.quad = q; ED.it.auto = true; mudou(ED.it); aviso("✓ Folha enquadrada", true); } abrirEditor(ED.pg, ED.it); };
+    $("pfAchar").onclick = function () { if (!ED) return; var q = detectar(ED.it); if (!q) { aviso("Não achei a borda da folha — use os cortes das bordas."); } else { ED.it.quad = q; ED.it.auto = true; mudou(ED.it); aviso("✓ Folha enquadrada", true); } abrirEditor(ED.pg, ED.it); };
     $("pfInteira").onclick = function () { if (!ED) return; ED.it.quad = [[0, 0], [1, 0], [1, 1], [0, 1]]; ED.it.auto = false; mudou(ED.it); abrirEditor(ED.pg, ED.it); };
     $("pfZoom").oninput = function () { if (!ED) return; if (ED.vista === "recorte") { ED.vista = "pagina"; abrirEditor(ED.pg, ED.it); } zoomItem(ED.it, this.value / 100); redesenhar(); };
     $("pfZoom").addEventListener("dblclick", function () { this.value = 100; this.oninput(); });
