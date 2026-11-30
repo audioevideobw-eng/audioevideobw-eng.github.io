@@ -1378,6 +1378,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      de baixo — o PRETO E BRANCO do editor "não clicava"). Id de <style> injetado por JS é ÚNICO entre arquivos (bw-apps.js e bw-assinar.js usavam
      "bwaCss" e a janela 🔏 ASSINAR abria sem estilo desde 29/11) (auto: teste_pdf_fotos.py, teste_assinatura.py, vigia 7.8x).
 
+278. FOLHA FIXA, MÍDIA LIVRE (dono, 30/11, app PDF: "o formato escolhido, ex. A4, deve permanecer intacto e a mídia ser enquadrada no modelo, livre dentro
+     do quadro, como o editor de fotos"): a página NUNCA muda de tamanho/orientação sozinha por causa da mídia (a escolha é da pessoa: A4/Carta em pé ou
+     deitada); a mídia mora DENTRO da folha com it.lay {x, y, z} (deslocamento em fração da célula, zoom sobre o encaixe), presa à célula por clip —
+     prévia e PDF usam a MESMA conta (lugares()). Corte "entre os eixos" = alça no meio de cada lado que move os 2 cantos daquele lado pela normal.
+     Vista de recorte com folga em volta (alça na borda ficava cortada) e toda conta de ponteiro desconta a folga. Imagem de teste lisa é achada como
+     "folha" e o modo DOCUMENTO a deixa branca — no teste de pixel, MÍDIA INTEIRA + ORIGINAL antes (auto: teste_pdf_fotos.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3499,6 +3506,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Tutorial "Transformar fotos em PDF" refeito (5 passos, telas reais, narração na voz do dono). teste_pdf_fotos (novo, 0 falhas × 1280/390), aviso, app_inicio,
   layout, tutoriais, assinatura 0 falhas; vigia ✅ (7.8w, 7.8x). Achado no caminho: a janela 🔏 ASSINAR COM CERTIFICADO (orçamento e PDF) abria sem
   estilo desde 29/11 (id de estilo repetido com o bw-apps.js) → corrigido. brightway.css v46, layout.js v98, modos.js v16 (modos.css v7), sw v318. PENTE FINO 277.
+- 30/11/2026 11:50 · Claude (dono: "falhas na edição da mídia no PDF: zoom, cortar entre os eixos, uma borda que não faz sentido; o formato escolhido,
+  ex. A4, deve permanecer intacto e a mídia ser enquadrada no modelo, livre dentro do quadro como no editor de fotos"): FOTOS E DOCUMENTOS → PDF —
+  a folha não vira mais sozinha (opções A4 em pé/deitada, Carta em pé/deitada, do tamanho da foto); no ajuste, PÁGINA: arrastar a mídia dentro da
+  folha, zoom pela rodinha, dois dedos ou barra ZOOM (20–400%), ⊡ CABER, ▣ PREENCHER e ⊕ CENTRALIZAR; ✂ RECORTAR: além dos 4 cantos, uma alça no meio
+  de cada lado corta só aquela borda; folga em volta para as alças não ficarem cortadas. teste_pdf_fotos (+12 × 1280/390, dois dedos pelo CDP, PDF
+  com 3 páginas A4 em pé) 0 falhas; vigia ✅. Manual 87 p. pdf-fotos.js v2, sw v319. PENTE FINO 278.
 ## Pendências (dono)
 - [x] (30/11 08:38) BW-Setup.exe 1.9.73 gerado pelo Claude no PC do dono e publicado (40,7 MB, versão conferida dentro do .exe).
 - [x] (30/11 10:35) BW-Setup.exe 1.9.74 gerado pelo Claude no PC do dono e publicado (41,2 MB, versão conferida dentro do .exe).

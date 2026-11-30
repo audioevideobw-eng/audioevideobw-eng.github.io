@@ -77,6 +77,8 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 .pf-chip.on{background:var(--m-dest,#E8B54A);border-color:var(--m-dest,#E8B54A);color:var(--m-tinta,#1a1205)}
 .pf-barra{display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;gap:8px;font-size:12.5px;color:var(--m-texto2,var(--txt2))}
 .pf-barra input{width:100%;accent-color:var(--m-dest,#E8B54A)}
+#pfEd .pf-barra:has(.pf-zv){grid-template-columns:82px minmax(0,1fr) 46px}
+.pf-zv{font-size:12px;text-align:right;color:var(--m-texto,var(--txt))}
 .pf-dica{margin:0;font-size:12.5px;line-height:1.5;color:var(--m-texto2,var(--txt2))}
 .pf-dica:empty{display:none}
 .pf-fim{margin-top:auto;padding-top:8px}
@@ -420,6 +422,6 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
   };
 })();
 </script>
-<script src="assets/pdf-fotos.js?v=1"></script>
+<script src="assets/pdf-fotos.js?v=2"></script>
 </body>
 </html>

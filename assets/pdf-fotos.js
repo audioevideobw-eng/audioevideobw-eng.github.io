@@ -13,7 +13,7 @@
   function aviso(t, ok) { if (F.aviso) F.aviso(t, ok); }
   var ACEITA = "image/*,application/pdf,.pdf,.heic,.heif";
   var MAXSRC = 2600, SAIDA = 2339;               /* lado maior da foto guardada / da página no PDF (A4 a ~200 dpi) */
-  var PAG = { a4: [595.28, 841.89], carta: [612, 792] };
+  var PAG = { a4: [595.28, 841.89], a4p: [841.89, 595.28], carta: [612, 792], cartap: [792, 612] };
   var MARG = { sem: 0, peq: 16, normal: 34 };
   var MODOS = [["original", "ORIGINAL"], ["auto", "AUTOMÁTICO"], ["doc", "DOCUMENTO"], ["cinza", "CINZA"], ["pb", "PRETO E BRANCO"]];
   var paginas = [], seq = 0, ED = null;          /* ED = {pg, it, vista:"pagina"|"recorte"} */
@@ -53,7 +53,7 @@
     return [novoItem(await abrirImagem(b), nome, true)];
   }
   function novoItem(src, nome, foto) {
-    var it = { id: ++seq, nome: nome, src: src, rot: 0, quad: [[0, 0], [1, 0], [1, 1], [0, 1]], modo: "original", bri: 0, con: 0, nit: 0, v: 1, cache: {} };
+    var it = { id: ++seq, nome: nome, src: src, rot: 0, quad: [[0, 0], [1, 0], [1, 1], [0, 1]], lay: { x: 0, y: 0, z: 1 }, modo: "original", bri: 0, con: 0, nit: 0, v: 1, cache: {} };
     if (foto && cfg.auto) { var q = detectar(it); if (q) { it.quad = q; it.modo = "doc"; it.auto = true; } }
     return it;
   }
@@ -210,8 +210,7 @@
   function tamanhoPagina(pg) {
     var um = pg.itens.length === 1 ? dims(pg.itens[0]) : null;
     if (cfg.tam === "foto" && um) { var ar = um[0] / um[1]; return ar >= 1 ? [841.89, 841.89 / ar] : [841.89 * ar, 841.89]; }
-    var base = PAG[cfg.tam] || PAG.a4;
-    return um && um[0] > um[1] * 1.08 ? [base[1], base[0]] : base;
+    return PAG[cfg.tam] || PAG.a4;   /* a folha escolhida não muda: a mídia é que se ajusta dentro dela */
   }
   function celulas(n, W, H) {   /* onde cada mídia fica na página */
     if (n <= 1) return [[0, 0, W, H]];
@@ -220,17 +219,28 @@
     for (var i = 0; i < n; i++) out.push([(i % cols) * (cw + gap), ((i / cols) | 0) * (ch + gap), cw, ch]);
     return out;
   }
+  function lay(it) { if (!it.lay) it.lay = { x: 0, y: 0, z: 1 }; return it.lay; }
+  function lugares(pg, W, H, k) {   /* onde cada mídia cai na folha (W×H em pontos × k): área (r) e a imagem (x,y,w,h) — tudo preso à folha */
+    var m = (cfg.tam === "foto" ? 0 : MARG[cfg.marg] || 0) * k, cel = celulas(pg.itens.length, W - 2 * m, H - 2 * m);
+    return pg.itens.map(function (it, i) {
+      var c = cel[i], r = [m + c[0], m + c[1], c[2], c[3]], d = dims(it), L = lay(it);
+      var base = cfg.encaixe === "preencher" && pg.itens.length === 1 ? Math.max(r[2] / d[0], r[3] / d[1]) : Math.min(r[2] / d[0], r[3] / d[1]);
+      var s = base * L.z, w = d[0] * s, h = d[1] * s, cx = r[0] + r[2] / 2 + L.x * r[2], cy = r[1] + r[3] / 2 + L.y * r[3];
+      return { it: it, r: r, x: cx - w / 2, y: cy - h / 2, w: w, h: h, base: base, d: d };
+    });
+  }
   function desenharPagina(pg, longo, sem) {
     var t = tamanhoPagina(pg), k = longo / Math.max(t[0], t[1]), c = canvas(t[0] * k, t[1] * k), x = c.getContext("2d");
     x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
     if (!pg.itens.length) return c;
-    var m = (cfg.tam === "foto" ? 0 : MARG[cfg.marg] || 0) * k, cel = celulas(pg.itens.length, c.width - 2 * m, c.height - 2 * m);
-    pg.itens.forEach(function (it, i) {
-      var r = cel[i], img = recortado(it, Math.ceil(Math.max(r[2], r[3]) * 1.05)), s = cfg.encaixe === "preencher" && pg.itens.length === 1 ? Math.max(r[2] / img.width, r[3] / img.height) : Math.min(r[2] / img.width, r[3] / img.height);
-      var w = img.width * s, h = img.height * s;
-      x.save(); x.beginPath(); x.rect(m + r[0], m + r[1], r[2], r[3]); x.clip(); x.imageSmoothingQuality = "high";
-      x.drawImage(img, m + r[0] + (r[2] - w) / 2, m + r[1] + (r[3] - h) / 2, w, h); x.restore();
-      if (!sem && ED && ED.pg === pg && ED.it === it && pg.itens.length > 1) { x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(2, longo / 300); x.strokeRect(m + r[0] + 1, m + r[1] + 1, r[2] - 2, r[3] - 2); }
+    lugares(pg, c.width, c.height, k).forEach(function (L) {
+      var img = recortado(L.it, Math.min(MAXSRC, Math.ceil(Math.max(L.w, L.h) * 1.05)));
+      x.save(); x.beginPath(); x.rect(L.r[0], L.r[1], L.r[2], L.r[3]); x.clip(); x.imageSmoothingQuality = "high";
+      x.drawImage(img, L.x, L.y, L.w, L.h); x.restore();
+      if (!sem && ED && ED.pg === pg) {
+        x.save(); x.setLineDash([6 * longo / 1000, 5 * longo / 1000]); x.strokeStyle = "rgba(120,130,150,.55)"; x.lineWidth = Math.max(1, longo / 900); x.strokeRect(L.r[0] + .5, L.r[1] + .5, L.r[2] - 1, L.r[3] - 1); x.restore();
+        if (ED.it === L.it) { x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(2, longo / 300); x.strokeRect(Math.max(L.r[0], L.x) + 1, Math.max(L.r[1], L.y) + 1, Math.min(L.r[0] + L.r[2], L.x + L.w) - Math.max(L.r[0], L.x) - 2, Math.min(L.r[1] + L.r[3], L.y + L.h) - Math.max(L.r[1], L.y) - 2); }
+      }
     });
     return c;
   }
@@ -303,43 +313,84 @@
     var cv = $("pfVista"), caixa = cv.parentNode; cv.style.width = cv.style.height = "1px";
     var bw = Math.max(200, caixa.clientWidth - 24), bh = Math.max(200, caixa.clientHeight - 24);
     if (ED.vista === "recorte") {
-      var g = fonteGirada(ED.it), k = Math.min(bw / g.width, bh / g.height), dpr = Math.min(2, window.devicePixelRatio || 1);
-      cv.width = Math.round(g.width * k * dpr); cv.height = Math.round(g.height * k * dpr); cv.style.width = g.width * k + "px"; cv.style.height = g.height * k + "px";
-      var x = cv.getContext("2d"); x.drawImage(g, 0, 0, cv.width, cv.height);
-      var q = ED.it.quad.map(function (p) { return [p[0] * cv.width, p[1] * cv.height]; });
-      x.save(); x.fillStyle = "rgba(6,8,13,.55)"; x.beginPath(); x.rect(0, 0, cv.width, cv.height); x.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.fill("evenodd"); x.restore();
+      var PAD = 16, g = fonteGirada(ED.it), k = Math.min((bw - 2 * PAD) / g.width, (bh - 2 * PAD) / g.height), dpr = Math.min(2, window.devicePixelRatio || 1);
+      var iw = Math.round(g.width * k * dpr), ih = Math.round(g.height * k * dpr), pd = PAD * dpr;   /* folga em volta: as alças da borda ficam inteiras */
+      cv.width = iw + 2 * pd; cv.height = ih + 2 * pd; cv.style.width = g.width * k + 2 * PAD + "px"; cv.style.height = g.height * k + 2 * PAD + "px";
+      var x = cv.getContext("2d"); x.drawImage(g, pd, pd, iw, ih);
+      var q = ED.it.quad.map(function (p) { return [pd + p[0] * iw, pd + p[1] * ih]; });
+      x.save(); x.fillStyle = "rgba(6,8,13,.55)"; x.beginPath(); x.rect(pd, pd, iw, ih); x.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.fill("evenodd"); x.restore();
       x.strokeStyle = "#E8B54A"; x.lineWidth = 2 * dpr; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.stroke();
       q.forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr, 0, 7); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 3 * dpr; x.strokeStyle = "#E8B54A"; x.stroke(); });
-      VC = { k: k };
+      [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(function (l) {   /* alça no meio de cada lado: corta só aquela borda */
+        var a = q[l[0]], b = q[l[1]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+        x.save(); x.translate(mx, my); x.rotate(ang); x.beginPath(); if (x.roundRect) x.roundRect(-14 * dpr, -5 * dpr, 28 * dpr, 10 * dpr, 5 * dpr); else x.rect(-14 * dpr, -5 * dpr, 28 * dpr, 10 * dpr);
+        x.fillStyle = "#E8B54A"; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = "#fff"; x.stroke(); x.restore(); });
+      VC = { k: k, pad: PAD };
     } else {
       var pcv = desenharPagina(ED.pg, Math.min(1600, Math.max(bw, bh) * Math.min(2, window.devicePixelRatio || 1)));
       var kk = Math.min(bw / pcv.width, bh / pcv.height);
       cv.width = pcv.width; cv.height = pcv.height; cv.style.width = pcv.width * kk + "px"; cv.style.height = pcv.height * kk + "px";
       cv.getContext("2d").drawImage(pcv, 0, 0); VC = null;
     }
-    $("pfDica").textContent = ED.vista === "recorte" ? "Arraste os 4 cantos até as bordas da folha — a página fica reta sozinha." : (ED.it.auto ? "✦ A folha foi achada e endireitada sozinha. Toque em ✂ RECORTAR para conferir os cantos." : "");
+    $("pfDica").textContent = ED.vista === "recorte" ? "Arraste os cantos ou o meio de um lado para cortar aquela borda — a folha fica reta sozinha." : ((ED.it.auto ? "✦ Folha achada e endireitada. " : "") + "Arraste a mídia na folha; rodinha ou dois dedos dão zoom.");
+    var Lz = lay(ED.it); if ($("pfZoom")) { $("pfZoom").value = Math.round(Lz.z * 100); $("pfZoomV").textContent = Math.round(Lz.z * 100) + "%"; }
   }
-  var arr = null;
-  function pontoVista(e) { var r = $("pfVista").getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; }
+  var arr = null, toques = {}, pinca = null, rafV = 0;
+  function redesenhar() { if (rafV) return; rafV = requestAnimationFrame(function () { rafV = 0; vista(); }); }
+  function pontoVista(e) {
+    var r = $("pfVista").getBoundingClientRect(), pd = VC && VC.pad || 0, w = r.width - 2 * pd, h = r.height - 2 * pd;
+    return [(e.clientX - r.left - pd) / w, (e.clientY - r.top - pd) / h, { width: w, height: h }];
+  }
+  function zoomItem(it, z) { var L = lay(it); L.z = Math.max(.2, Math.min(5, z)); }
+  function limitar(L) { L.x = Math.max(-1.5, Math.min(1.5, L.x)); L.y = Math.max(-1.5, Math.min(1.5, L.y)); }
+  function noPapel(e) { var p = pontoVista(e), t = tamanhoPagina(ED.pg); return [p[0] * t[0], p[1] * t[1]]; }
   function ligarVista() {
     var cv = $("pfVista");
+    cv.style.touchAction = "none";
     cv.addEventListener("pointerdown", function (e) {
       if (!ED) return;
-      if (ED.vista !== "recorte") {   /* na página com várias mídias, tocar escolhe qual ajustar */
-        if (ED.pg.itens.length > 1) { var pp = pontoVista(e), t = tamanhoPagina(ED.pg), m = (cfg.tam === "foto" ? 0 : MARG[cfg.marg] || 0), cel = celulas(ED.pg.itens.length, t[0] - 2 * m, t[1] - 2 * m), X = pp[0] * t[0] - m, Y = pp[1] * t[1] - m;
-          cel.forEach(function (c, i) { if (X >= c[0] && X <= c[0] + c[2] && Y >= c[1] && Y <= c[1] + c[3]) abrirEditor(ED.pg, ED.pg.itens[i]); }); }
-        return;
+      if (ED.vista !== "recorte") {
+        toques[e.pointerId] = [e.clientX, e.clientY];
+        var ids = Object.keys(toques);
+        if (ids.length === 2) { var a = toques[ids[0]], b = toques[ids[1]]; pinca = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, z: lay(ED.it).z }; arr = null; return; }
+        var P = noPapel(e), t = tamanhoPagina(ED.pg), Ls = lugares(ED.pg, t[0], t[1], 1);
+        var alvo = Ls.filter(function (L) { return P[0] >= L.r[0] && P[0] <= L.r[0] + L.r[2] && P[1] >= L.r[1] && P[1] <= L.r[1] + L.r[3]; })[0];
+        if (!alvo) return;
+        if (alvo.it !== ED.it) { abrirEditor(ED.pg, alvo.it); }
+        var L0 = lay(alvo.it); arr = { modo: "mover", p: P, x: L0.x, y: L0.y, r: alvo.r };
+        try { cv.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); return;
       }
-      var p = pontoVista(e), r = p[2], melhor = -1, dist = 1e9;
-      ED.it.quad.forEach(function (q, i) { var d = Math.hypot((q[0] - p[0]) * r.width, (q[1] - p[1]) * r.height); if (d < dist) { dist = d; melhor = i; } });
-      if (dist > 44) return;
-      arr = { i: melhor }; cv.setPointerCapture(e.pointerId); e.preventDefault();
+      var p = pontoVista(e), r = p[2], melhor = -1, dist = 1e9, q = ED.it.quad;
+      q.forEach(function (c, i) { var d = Math.hypot((c[0] - p[0]) * r.width, (c[1] - p[1]) * r.height); if (d < dist) { dist = d; melhor = i; } });
+      var lado = -1, dl = 1e9;
+      [[0, 1], [1, 2], [2, 3], [3, 0]].forEach(function (l, i) { var mx = (q[l[0]][0] + q[l[1]][0]) / 2, my = (q[l[0]][1] + q[l[1]][1]) / 2, d = Math.hypot((mx - p[0]) * r.width, (my - p[1]) * r.height); if (d < dl) { dl = d; lado = i; } });
+      if (dl < dist && dl < 40) arr = { lado: lado, p: [p[0], p[1]], q: q.map(function (c) { return c.slice(); }) };
+      else if (dist <= 44) arr = { i: melhor };
+      else return;
+      cv.setPointerCapture(e.pointerId); e.preventDefault();
     });
     cv.addEventListener("pointermove", function (e) {
-      if (!arr || !ED) return; var p = pontoVista(e);
-      ED.it.quad[arr.i] = [Math.max(0, Math.min(1, p[0])), Math.max(0, Math.min(1, p[1]))]; ED.it.auto = false; vista();
+      if (!ED) return;
+      if (ED.vista !== "recorte") {
+        if (toques[e.pointerId]) toques[e.pointerId] = [e.clientX, e.clientY];
+        if (pinca) { var ids = Object.keys(toques); if (ids.length < 2) return; var a = toques[ids[0]], b = toques[ids[1]]; zoomItem(ED.it, pinca.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d); redesenhar(); return; }
+        if (!arr || arr.modo !== "mover") return;
+        var P = noPapel(e), L = lay(ED.it); L.x = arr.x + (P[0] - arr.p[0]) / arr.r[2]; L.y = arr.y + (P[1] - arr.p[1]) / arr.r[3];
+        if (Math.abs(L.x) < .015) L.x = 0; if (Math.abs(L.y) < .015) L.y = 0;   /* encaixa no centro */
+        limitar(L); redesenhar(); return;
+      }
+      if (!arr) return; var p = pontoVista(e), cl = function (v) { return Math.max(0, Math.min(1, v)); };
+      if (arr.lado != null) {   /* corta a borda: move os 2 cantos daquele lado na direção de dentro/fora */
+        var l = [[0, 1], [1, 2], [2, 3], [3, 0]][arr.lado], A = arr.q[l[0]], B = arr.q[l[1]], ex = B[0] - A[0], ey = B[1] - A[1], n = Math.hypot(ex, ey) || 1, nx = -ey / n, ny = ex / n;
+        var dd = (p[0] - arr.p[0]) * nx + (p[1] - arr.p[1]) * ny;
+        ED.it.quad[l[0]] = [cl(A[0] + nx * dd), cl(A[1] + ny * dd)]; ED.it.quad[l[1]] = [cl(B[0] + nx * dd), cl(B[1] + ny * dd)];
+      } else ED.it.quad[arr.i] = [cl(p[0]), cl(p[1])];
+      ED.it.auto = false; vista();
     });
-    ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function () { if (!arr) return; arr = null; if (ED) mudou(ED.it); }); });
+    ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function (e) {
+      delete toques[e.pointerId]; if (Object.keys(toques).length < 2) pinca = null;
+      if (!arr) return; var eraCorte = arr.modo !== "mover"; arr = null; if (ED && eraCorte) mudou(ED.it); if (ED) vista(); }); });
+    cv.addEventListener("wheel", function (e) { if (!ED || ED.vista === "recorte") return; e.preventDefault(); zoomItem(ED.it, lay(ED.it).z * Math.exp(-e.deltaY * .0015)); redesenhar(); }, { passive: false });
   }
 
   /* ---------- montar ---------- */
@@ -348,7 +399,7 @@
     sec.innerHTML =
       '<label class="tf-soltar pf-solta" id="pfSolta"><b>＋ Adicionar fotos ou PDF</b> (documentos, recibos, comprovantes)<br>ou arraste para cá — cada uma vira uma página que já aparece abaixo</label>' +
       '<div class="tf-grade pf-cfg">' +
-        '<label class="tf-campo"><span>Tamanho da página</span><select id="fTam"><option value="a4">A4</option><option value="carta">Carta</option><option value="foto">Do tamanho da foto</option></select></label>' +
+        '<label class="tf-campo"><span>Tamanho da página</span><select id="fTam"><option value="a4">A4 em pé</option><option value="a4p">A4 deitada</option><option value="carta">Carta em pé</option><option value="cartap">Carta deitada</option><option value="foto">Do tamanho da foto</option></select></label>' +
         '<label class="tf-campo"><span>Margem</span><select id="pfMarg"><option value="sem">Sem margem</option><option value="peq">Pequena</option><option value="normal">Normal</option></select></label>' +
         '<label class="tf-campo"><span>Encaixe</span><select id="pfEnc"><option value="inteira">Mídia inteira na página</option><option value="preencher">Preencher a página</option></select></label>' +
         '<label class="tf-campo"><span>Melhorar o texto (todas)</span><select id="pfTodos"><option value="">— escolher —</option>' + MODOS.map(function (m) { return '<option value="' + m[0] + '">' + m[1].charAt(0) + m[1].slice(1).toLowerCase() + '</option>'; }).join("") + '</select></label>' +
@@ -380,6 +431,9 @@
           '<h4>RECORTE E POSIÇÃO</h4><div class="pf-linha">' +
             '<button type="button" class="pf-acao" id="pfAchar">✦ ENQUADRAR SOZINHO</button><button type="button" class="pf-acao" id="pfInteira">⤢ MÍDIA INTEIRA</button>' +
             '<button type="button" class="pf-acao" id="pfGirE" aria-label="Girar para a esquerda">⟲ 90°</button><button type="button" class="pf-acao" id="pfGirD" aria-label="Girar para a direita">⟳ 90°</button></div>' +
+          '<h4>NA FOLHA (TAMANHO E LUGAR)</h4>' +
+          '<label class="pf-barra"><span>Zoom</span><input type="range" id="pfZoom" min="20" max="400" value="100"><b id="pfZoomV" class="pf-zv">100%</b></label>' +
+          '<div class="pf-linha"><button type="button" class="pf-acao" id="pfEncx">⊡ CABER NA FOLHA</button><button type="button" class="pf-acao" id="pfPreen">▣ PREENCHER A FOLHA</button><button type="button" class="pf-acao" id="pfCentro">⊕ CENTRALIZAR</button></div>' +
           '<h4>MELHORAR O TEXTO</h4><div class="pf-linha" id="pfModos">' + MODOS.map(function (m) { return '<button type="button" class="pf-chip" data-modo="' + m[0] + '">' + m[1] + '</button>'; }).join("") + '</div>' +
           '<label class="pf-barra"><span>Brilho</span><input type="range" id="pfBri" min="-50" max="50" value="0"></label>' +
           '<label class="pf-barra"><span>Contraste</span><input type="range" id="pfCon" min="-50" max="60" value="0"></label>' +
@@ -396,6 +450,13 @@
     [].forEach.call(ed.querySelectorAll("[data-modo]"), function (b) { b.onclick = function () { if (!ED) return; ED.it.modo = b.dataset.modo; mudou(ED.it); abrirEditor(ED.pg, ED.it); }; });
     $("pfAchar").onclick = function () { if (!ED) return; var q = detectar(ED.it); if (!q) { aviso("Não achei a borda da folha — ajuste os cantos em ✂ RECORTAR."); ED.vista = "recorte"; } else { ED.it.quad = q; ED.it.auto = true; mudou(ED.it); aviso("✓ Folha enquadrada", true); } abrirEditor(ED.pg, ED.it); };
     $("pfInteira").onclick = function () { if (!ED) return; ED.it.quad = [[0, 0], [1, 0], [1, 1], [0, 1]]; ED.it.auto = false; mudou(ED.it); abrirEditor(ED.pg, ED.it); };
+    $("pfZoom").oninput = function () { if (!ED) return; if (ED.vista === "recorte") { ED.vista = "pagina"; abrirEditor(ED.pg, ED.it); } zoomItem(ED.it, this.value / 100); redesenhar(); };
+    $("pfZoom").addEventListener("dblclick", function () { this.value = 100; this.oninput(); });
+    function irPagina() { if (ED.vista === "recorte") ED.vista = "pagina"; }
+    $("pfEncx").onclick = function () { if (!ED) return; irPagina(); ED.it.lay = { x: 0, y: 0, z: 1 }; abrirEditor(ED.pg, ED.it); };
+    $("pfPreen").onclick = function () { if (!ED) return; irPagina(); var t = tamanhoPagina(ED.pg), L = lugares(ED.pg, t[0], t[1], 1).filter(function (x) { return x.it === ED.it; })[0];
+      ED.it.lay = { x: 0, y: 0, z: Math.max(L.r[2] / L.d[0], L.r[3] / L.d[1]) / L.base }; abrirEditor(ED.pg, ED.it); };
+    $("pfCentro").onclick = function () { if (!ED) return; irPagina(); var L = lay(ED.it); L.x = 0; L.y = 0; abrirEditor(ED.pg, ED.it); };
     $("pfGirE").onclick = function () { if (ED) { girar(ED.it, -1); abrirEditor(ED.pg, ED.it); } };
     $("pfGirD").onclick = function () { if (ED) { girar(ED.it, 1); abrirEditor(ED.pg, ED.it); } };
     var tBar = null;

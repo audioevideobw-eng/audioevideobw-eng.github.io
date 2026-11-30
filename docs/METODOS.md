@@ -979,3 +979,13 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
   "preto e branco" = limiar suave; nitidez = máscara de desfoque. Girar remapeia os cantos ([3,0,1,2] horário).
 - Teste: docs/testes/teste_pdf_fotos.py gera uma folha torta sobre "madeira" e confere o erro dos cantos (< 0,02), madeira sumida, PB com poucos tons, o PDF (pypdf).
 - Cuidado: <label> com input de arquivo por cima precisa de position:relative; e conferir --m-* pelo nome no modos.js (--m-txt não existe).
+
+
+## Mídia livre dentro de uma folha fixa (PDF, 30/11/2026)
+- A folha é escolha da pessoa e não muda com a mídia. Cada mídia guarda `lay {x, y, z}`: x/y em fração da célula, z sobre o encaixe "caber".
+- Uma função só calcula onde cada mídia cai (`lugares(pg, W, H, k)` → área, x, y, w, h); a prévia, o toque (em pontos do papel) e o PDF usam ela.
+- Arrastar: guardar o ponto inicial em pontos do papel e somar (P − P0) / largura da célula. Encaixe no centro com tolerância de 1,5%.
+- Zoom: rodinha `z *= exp(−deltaY·0.0015)`; dois dedos = distância atual / distância inicial × z inicial; barra 20–400%.
+- PREENCHER = z tal que base·z = max(célula/largura, célula/altura). Desenho preso à célula com clip.
+- Corte de um lado: alça no meio de cada lado; o arraste é projetado na normal do lado e move os 2 cantos dele.
+- Teste: toque de dois dedos por CDP (Input.dispatchTouchEvent com 2 pontos) e conferir `lay.z`; PDF com pypdf conferindo mediabox em pé.
