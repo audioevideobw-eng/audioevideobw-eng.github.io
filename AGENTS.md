@@ -3665,6 +3665,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 01/12/2026 15:10 · Claude: APP BW 1.9.79 a partir do pacote PUBLICADO 1.9.78 — cópia sem internet com o site de hoje (editor de vídeo novo, tutoriais
   refeitos, ficha do CRM), tutorial e novidades; teste-app ✓; pacote 85,7 MB (limite do GitHub 100 MB — de olho).
 ## Pendências (dono)
+- [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 - [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).
 - [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
 - [x] (01/12 11:01) BW-Setup.exe 1.9.78 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
