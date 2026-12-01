@@ -3617,8 +3617,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   em privacidade, termos, política de uso, segurança e .well-known/security.txt; contato na BW ACADEMIA IA e nas pílulas. academia.js v3, sw v330.
 - 01/12/2026 09:45 · Claude (dono: "vamos adiante"): manual 87 → 88 p. (página "BW Academia IA" com o canal e o e-mail); APP BW 1.9.77 a partir do pacote PUBLICADO 1.9.76 — cartão BW ACADEMIA IA (destino academia, ícone, lista dos apps do PC), cartão BW CENTRAL renomeado BW HUB PRO, academia.html na cópia sem internet (refeita com o site de hoje), tutorial e novidades; teste-app ✓ (32 ferramentas). Pacote 84,8 MB (limite do GitHub 100 MB — de olho).
 - 01/12/2026 10:15 · Claude (dono: "vamos fazer" o Play Console): cadastro da conta PESSOAL preenchido junto com o dono (nome BW Hub Pro, perfil público
-- 01/12/2026 10:40 · Claude (dono: "vamos adiante"): material da ficha do Google Play em docs/app-android/loja/ — FICHA.md (nome, descrições curta e completa, categoria, segurança dos dados, classificação, teste fechado), ícone 512, destaque 1024×500 e 8 capturas 1080×1920 com as telas reais dos tutoriais (gerar_loja.py). Sobe quando o Google liberar "Criar app".
   e contato brightwayhubpro@gmail.com, site, apps 2–5, "ainda não sei" sobre ganhar dinheiro); o dono pagou os US$ 25 e aceitou os termos. Conta criada.
+- 01/12/2026 10:40 · Claude (dono: "vamos adiante"): material da ficha do Google Play em docs/app-android/loja/ — FICHA.md (nome, descrições curta e completa, categoria, segurança dos dados, classificação, teste fechado), ícone 512, destaque 1024×500 e 8 capturas 1080×1920 com as telas reais dos tutoriais (gerar_loja.py). Sobe quando o Google liberar "Criar app".
 ## Pendências (dono)
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
@@ -3690,7 +3690,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - [x] (24/11 18:28) BW-Setup.exe 1.9.44 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
 - [ ] (01/12) GOOGLE PLAY: conta PESSOAL "BW Hub Pro" CRIADA e paga (ID 8207743777271864892, brightwayhubpro@gmail.com). Feitos (01/12 10:21): NÃO COMERCIANTE (público vê só nome,
       e-mail e país; mudar quando houver assinatura) e documento enviado (Google validando, dias). Falta o dono: entrar no app Play Console num Android de verdade e, depois, validar o telefone. Aí o Claude cria o app
-      (com.bwaudiovisual.bw, chave do BW), ficha da loja e o teste fechado (12 testadores, 14 dias).
+      (com.bwaudiovisual.bw, chave do BW), ficha da loja e o teste fechado (12 testadores, 14 dias). 01/12 10:27: dono já tem as 12 pessoas — falta mandar os e-mails Gmail delas (só na conversa, NUNCA no repositório).
 - [x] (24/11 16:14) CHAVE ANDROID cadastrada pelo dono no GitHub (2 segredos). Era: dono cadastrar BW_KEYSTORE_B64 e BW_KEYSTORE_SENHA (Vídeos\\bw-reels-studio\\CHAVE-ANDROID\\LEIA-ME.txt) e guardar cópia da pasta.
 - [x] (24/11 16:00) BW-Setup.exe 1.9.42 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; cresceu pelos renders de teste em modelos\\animacoes\\render — o GERAR-INSTALADOR agora ignora pastas "render").
 - [ ] (24/11) APP ANDROID: dono abrir audioevideobw-eng.github.io/baixar no Android, tocar em BAIXAR O APP ANDROID (.APK), permitir a instalação, entrar
