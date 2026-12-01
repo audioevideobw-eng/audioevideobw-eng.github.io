@@ -1476,6 +1476,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      take frio vem de um play MUDO (o.kick), que não precisa de toque. Sem VideoEncoder/H.264 ou formato WebM → cai na gravação em tempo real de antes
      (op.tempoReal; ui_ve_render = "tempo" força a antiga, "sem-tocar" força a nova nos testes). Velocidade ≠ 1 muda o tom no render (o play preserva) — conhecido.
      Prova = o ARQUIVO: cores na ordem, 0 preto, nº de quadros = duração × fps, som em cada take e ZERO play durante o render (docs/testes/teste_video_render.py).
+292. VARREDURA DE SEGURANÇA (01/12, dono com 2 vídeos: "14 testes de invasão" e "20 requisitos mínimos" + CSS injection + backup): relatório em
+     docs/SEGURANCA-AUDITORIA-2026-12-01.md. Teste permanente docs/testes/teste_seguranca_xss.py — texto malicioso (script, svg onload, <style>, atributo)
+     em todo campo de texto dos dados × todas as páginas × 1280/390: nada pode executar nem virar estilo; rodar quando uma lista nova desenhar dado do
+     usuário ou de visitante (cadastro, pedido, planilha). Texto de quem digita NUNCA entra por innerHTML sem escape, nem na própria tela dele.
+     Consulta de auditoria do banco (só leitura; tabelas sem RLS, regras "true", baldes sem limite, funções definer sem search_path) em docs/METODOS.md.
+     Achados do banco: eventos-docs/eventos-midia sem limite de tipo/tamanho; senha mínima 6; e-mail de confirmação 2/hora (SMTP padrão); sem backup no
+     plano grátis. Teste de GRAVAÇÃO como invasor (PATCH/DELETE na conta de outro) é barrado pela trava da sessão do Claude: só com autorização expressa do dono.
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3725,7 +3732,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   15:27 tinha 51 s de preto (21,7 → 72,9 s): a gravação em tempo real dependia do play, que o iPhone recusa fora do toque. Teste novo teste_video_render
   (360/360 quadros, 0 preto, som nos 4 takes, 0 plays) + vídeo, som, trecho, cor, exportar_lento, salvar, espaço, emendas, ios_play, play, proxy, app,
   reels_celular 0 falhas (mascara: a falha antiga dos modelos). video-editor v55, reels-celular v7, sw v341. PENTE FINO 291. NÃO testado em iPhone de verdade.
+- 01/12/2026 16:50 · Claude (dono: "varredura em segurança e ataques mais comuns… CSS injection… backup automático… peça as permissões"): AUDITORIA — os 14
+  ataques e os 20 requisitos dos vídeos conferidos um a um (docs/SEGURANCA-AUDITORIA-2026-12-01.md). No ar, como visitante: 0 linhas lidas em 17 tabelas
+  privadas e 0 arquivos listados em 5 pastas. Banco: 22 tabelas, todas com RLS; funções definer com search_path. Teste novo teste_seguranca_xss (73 páginas ×
+  2 larguras, 0 achados). Corrigido no site: senha nova com 8+ caracteres, letras e números; nome sem HTML na mensagem do cadastro público. PRONTO, NÃO
+  RODADO: docs/sql/2026-12-01-backup-automatico.sql (backup diário de user_data, 30 dias + mensal por 12 meses, restaurar os próprios dados, limite de
+  tipo/tamanho nas pastas de eventos). sw v342. PENTE FINO 292.
 ## Pendências (dono)
+- [ ] (01/12) SEGURANÇA — dizer "sim" para: (1) rodar o SQL do BACKUP AUTOMÁTICO + limite das pastas de eventos; (2) subir a senha mínima para 8 no Supabase;
+      (3) testes de gravação como invasor (tentativas que devem ser recusadas). Decidir: SMTP próprio (hoje 2 e-mails de cadastro por hora), 2 fatores (MFA),
+      plano Pro do Supabase antes de vender, e a cópia de fora (repositório privado + 2 segredos). Depois do SQL: tela "Meus backups" em Minha conta.
 - [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.
 - [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.

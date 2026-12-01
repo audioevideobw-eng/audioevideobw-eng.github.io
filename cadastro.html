@@ -220,7 +220,7 @@ button:disabled{opacity:.6;cursor:wait}
       var sb = window.supabase.createClient(SB_URL, SB_ANON);
       var res = await sb.from("equipe_cadastros").insert({ token: TOKEN, nome: c.nome, funcao: c.funcao, telefone: c.telefone, email: c.email, cpf: c.cpf, observacao: JSON.stringify(cnh) });
       if (res.error) throw res.error;
-      $("#box").innerHTML = '<h1 style="color:var(--up)">✓ Cadastro enviado!</h1><div class="sub">Obrigado, ' + c.nome.split(" ")[0] + '! O administrador da BW vai confirmar sua entrada na equipe. Você pode fechar esta página.</div>';
+      $("#box").innerHTML = '<h1 style="color:var(--up)">✓ Cadastro enviado!</h1><div class="sub">Obrigado, ' + String(c.nome.split(" ")[0]).replace(/[&<>"']/g, "") + '! O administrador da BW vai confirmar sua entrada na equipe. Você pode fechar esta página.</div>';
     } catch (e) {
       msg.textContent = erroAmigavel(e);
       msg.className = "msg err";

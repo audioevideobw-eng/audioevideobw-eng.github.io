@@ -1009,3 +1009,11 @@ comparar o quadro de 15 ms depois com o de 450 ms depois). Antes de confiar: des
 - O que olhar primeiro: "página recarregou sozinha" (memória → menos players/prévia menor), "players abertos no máximo", procuras lentas por mídia
   (formato/tamanho → proxy), "som interrompido" (AudioContext), telas paradas com T e ▶/⏸ (onde trava), erros de JS (linha).
 - Teste local: docs/testes/teste_video_diag.py (simula queda: grava limpo=0 e recarrega).
+
+
+## Auditoria de segurança do banco (01/12/2026) — consulta só de leitura
+No editor SQL do Supabase (pôr o texto pelo `monaco.editor.getModels()[0].setValue(sql)`, focar o editor e Ctrl+Enter; ler o resultado pelo texto da página):
+`select json_build_object('sem_rls', …pg_class sem relrowsecurity…, 'rls_sem_regra', …, 'politicas_true', …pg_policies com qual/with_check = 'true'…,
+'baldes', …storage.buckets (public, file_size_limit, allowed_mime_types)…, 'definer_sem_path', …pg_proc prosecdef sem search_path…, 'cron', …cron.job…)`.
+Visitante no ar: fetch cru em termos.html com a chave publishable → GET em cada tabela (esperado 0 linhas ou 401) e `storage/v1/object/list/<balde>` (0 itens).
+RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com localStorage ui_ve_render = "sem-tocar").
