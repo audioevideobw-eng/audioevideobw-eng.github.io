@@ -184,6 +184,7 @@
       }
       var enc = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) avcC = meta.decoderConfig.description; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); vAm.push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key" }); }, error: function (x) { erro = x; } });
       var cfgV = await configVideo(ow, oh, fps); if (!cfgV) throw new Error("este aparelho não consegue gerar vídeo em " + ow + "×" + oh + " — escolha uma qualidade menor (ou gere no app BW do computador)");
+      if (o.vbps > 0) cfgV.bitrate = Math.round(o.vbps);
       enc.configure(cfgV);
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var ctx = cv.getContext("2d"), xs = new XMLSerializer();
       for (var f = 0; f < total; f++) {

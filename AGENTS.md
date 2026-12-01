@@ -1468,6 +1468,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Dentro da gravação só readyState/seeking marcam ESPERA (o "acabou de dar play" marcava em todo quadro e o gravador pausava/voltava sem parar). O próximo
      take é preparado 3 s antes da emenda também gravando. Prova = o ARQUIVO (blackdetect + cor de cada take na ordem + duração igual à da linha do
      tempo) com take lento simulado: docs/testes/teste_video_exportar_lento.py (sem o conserto: 3 trechos pretos).
+291. RENDER SEM TOCAR (dono, 01/12: "no render ele fica tocando a mídia; tem como fazer o render sem a mídia tocar?" + iPhone ainda gravando 51 s de preto):
+     exportar vídeo MP4 (e WAV) não grava mais a tela em tempo real — renderSemTocar() desenha quadro a quadro (T = quadro; cada take é posto no ponto exato,
+     pulo com tolerância 0,004 s pela flag RENDER, e ESPERADO: até 8 s; 3 faltas seguidas = espera curta + aviso no fim) e codifica com o BWReelsCelular.gerar
+     (desenhar(t,ctx)); o SOM é misturado à parte num OfflineAudioContext (somOffline: BWProxy._lerSom de cada mídia, corte/velocidade/volume/fades/ruído/voz iguais
+     aos do play), sem alto-falante. Não depende de play() — no iPhone, play fora do toque é recusado/atrasado e era a causa do preto. No iPhone o 1º quadro de um
+     take frio vem de um play MUDO (o.kick), que não precisa de toque. Sem VideoEncoder/H.264 ou formato WebM → cai na gravação em tempo real de antes
+     (op.tempoReal; ui_ve_render = "tempo" força a antiga, "sem-tocar" força a nova nos testes). Velocidade ≠ 1 muda o tom no render (o play preserva) — conhecido.
+     Prova = o ARQUIVO: cores na ordem, 0 preto, nº de quadros = duração × fps, som em cada take e ZERO play durante o render (docs/testes/teste_video_render.py).
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3712,7 +3720,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ＋ IMPORTAR) ficava com o foco e o ESPAÇO clicava nele de novo. No editor de vídeo o espaço agora é só TOCAR/PAUSAR (fora de campo de digitar o foco
   sai do botão antes; Enter continua acionando o item). teste_video_espaco (novo), video, atalhos, laço 0 falhas. video-editor v54, sw v340.
   Regra: em editor com atalho de ESPAÇO, botão/item focado nunca é acionado pelo espaço.
+- 01/12/2026 16:10 · Claude (dono: "iphone parece igual, o PC resolveu" + "no render ele fica tocando a mídia; tem como fazer o render sem a mídia tocar?"):
+  RENDER SEM TOCAR — exportar vídeo agora é quadro a quadro, sem tocar a mídia e sem som saindo; barra "Renderizando · % · faltam…". O arquivo do iPhone de
+  15:27 tinha 51 s de preto (21,7 → 72,9 s): a gravação em tempo real dependia do play, que o iPhone recusa fora do toque. Teste novo teste_video_render
+  (360/360 quadros, 0 preto, som nos 4 takes, 0 plays) + vídeo, som, trecho, cor, exportar_lento, salvar, espaço, emendas, ios_play, play, proxy, app,
+  reels_celular 0 falhas (mascara: a falha antiga dos modelos). video-editor v55, reels-celular v7, sw v341. PENTE FINO 291. NÃO testado em iPhone de verdade.
 ## Pendências (dono)
+- [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.
 - [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).

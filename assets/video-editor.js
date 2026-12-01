@@ -608,7 +608,7 @@
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = MEST && MEST.id === c.id && !GRAV ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
-    else { if (!e.paused) e.pause(); if (Math.abs(e.currentTime - alvo) > 0.04) { if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
+    else { if (!e.paused && !o.kick) e.pause(); if (Math.abs(e.currentTime - alvo) > (RENDER ? 0.004 : 0.04)) { if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
     return o;
   }
   /* camada de efeito (fora da tela): a mídia é desenhada aqui, recebe o efeito por modos de mistura e volta por cima com a intensidade escolhida */
@@ -956,7 +956,7 @@
      carregando/pulando o take (começo do play, troca de take) → o take ficava para trás, o editor mandava pular de novo, e o vídeo "engasgava" em laço.
      Agora o relógio ESPERA o take da tela ficar pronto (ESPERA, marcada no sincronizar) — como o play dos editores de verdade, que seguram o tempo
      até o quadro chegar. Na gravação (exportar) o relógio não espera. */
-  var t0 = 0, p0 = 0, raf = 0, ESPERA = false, ultP = 0, espDesde = 0, MEST = null, ultDes = 0;
+  var RENDER = false; var t0 = 0, p0 = 0, raf = 0, ESPERA = false, ultP = 0, espDesde = 0, MEST = null, ultDes = 0;
   /* 01/12 (dono mandou 3 vídeos exportados — PC e iPhone — com 4 s de imagem e depois tela PRETA e muda): a gravação era em tempo real e não esperava
      o take carregar (original 4K/HEVC demora para dar o 1º quadro). Agora, gravando, take sem quadro = relógio e gravador PAUSADOS até o quadro chegar
      (até 12 s por trecho; depois segue e conta como "trecho que não carregou"). O gravador só começa quando o 1º quadro de verdade está na tela. */
@@ -1409,6 +1409,12 @@
       salvarNaPasta("export", nome, blob).then(function (ok) { if (ok) $("veSaidaTxt").textContent += " · salvo na pasta " + ok; });
     }
     var base = (op.nome || (P.nome || "video-brightway")).replace(/[^\w\-]+/g, "-");
+    /* 01/12 (dono: "no render ele fica tocando a mídia; tem como fazer o render sem a mídia tocar?" + iPhone gravando preto): RENDER SEM TOCAR —
+       o vídeo é desenhado quadro a quadro (cada take é posto no ponto exato e ESPERADO) e codificado no aparelho; o som é misturado à parte, sem alto-falante.
+       Não depende de play (o iPhone recusa/atrasa play fora do toque). Só cai na gravação em tempo real se o aparelho não tiver o codificador. */
+    var modoR = ""; try { modoR = localStorage.getItem("ui_ve_render") || ""; } catch (e) {}
+    if (!op.tempoReal && modoR !== "tempo" && (op.audio === "wav" || (!soAudio && window.BWReelsCelular && window.VideoEncoder && (/mp4/.test(tipo) || modoR === "sem-tocar")))) {
+      renderSemTocar(op, {entregar: entregar, voltar: voltar, base: base}); return; }
     if (op.audio === "wav") {
       if (!ACTX || !MESTRE) { voltar(); aviso("O som não ligou neste navegador.", true); return; }
       var L = [], R = [], proc = ACTX.createScriptProcessor(4096, 2, 2); proc.onaudioprocess = function (ev) { if (!GRAV || !TOCANDO || GRAV.esperando || !GRAV.iniciou) return; L.push(new Float32Array(ev.inputBuffer.getChannelData(0))); R.push(new Float32Array(ev.inputBuffer.getChannelData(1))); };
@@ -1431,6 +1437,70 @@
       cancelar: function () { cancelado = true; parar(); if (mr) { try { mr.stop(); } catch (e) {} } else { voltar(); aviso("Exportação cancelada."); } }};
     $("veOcupTxt").textContent = (soAudio ? "Gravando o áudio… " : "Gravando o vídeo… ") + "deixe esta tela aberta (" + fmtT(tDur) + (trE ? " · só o trecho marcado" : "") + ")"; $("veProg").value = 0; $("veOcup").hidden = false;
     T = tDe; desenhar(); setTimeout(function () { tocar(); }, 450);   /* o gravador começa no 1º quadro de verdade (esperaGrav → retomar) */
+  }
+  /* ---------- RENDER SEM TOCAR (01/12) ---------- */
+  async function somOffline(de, ate, prog) {
+    var O = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!O || !window.BWProxy || !BWProxy._lerSom) return null;
+    var SR = 48000, N = Math.max(1, Math.ceil((ate - de) * SR)), oc = new O(2, N, SR);
+    var cl = P.clips.filter(function (c) { return temSom(c) && !c.off && !trMuda(c.trilha) && ganhoTake(c) > 0 && c.ini < ate && c.ini + c.dur > de && MID[c.mid] && MID[c.mid].blob; });
+    var porMid = {}; cl.forEach(function (c) { (porMid[c.mid] = porMid[c.mid] || []).push(c); });
+    var ids = Object.keys(porMid), usados = 0, semLer = 0;
+    for (var i = 0; i < ids.length; i++) { if (prog) prog(i / ids.length);
+      var s = null; try { s = await BWProxy._lerSom(MID[ids[i]].blob, {}); } catch (e) { s = null; }
+      if (!s || !s.L || !s.L.length) { if (MID[ids[i]].tipo === "audio") semLer++; continue; }
+      var sr = s.sr || SR;
+      porMid[ids[i]].forEach(function (c) {
+        var v = vel(c), ta = Math.max(c.ini, de), tb = Math.min(c.ini + c.dur, ate), a = (c.corte || 0) + (ta - c.ini) * v, b = (c.corte || 0) + (tb - c.ini) * v;
+        var ia = Math.max(0, Math.floor(a * sr)), ib = Math.min(s.L.length, Math.ceil(b * sr)); if (ib - ia < 2) return;
+        var buf = oc.createBuffer(2, ib - ia, sr); buf.getChannelData(0).set(s.L.subarray(ia, ib)); buf.getChannelData(1).set((s.R || s.L).subarray(ia, ib));
+        var src = oc.createBufferSource(), ult = src; src.buffer = buf; src.playbackRate.value = v;
+        if (c.ruido || c.voz) { var r = RUIDO[c.ruido || 0] || RUIDO[0], hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor();
+          hp.type = "highpass"; hp.frequency.value = r[0]; lp.type = "lowpass"; lp.frequency.value = r[1]; pk.type = "peaking"; pk.frequency.value = 3000; pk.Q.value = 0.9; pk.gain.value = c.voz ? 4 : 0;
+          cp.threshold.value = c.voz ? -24 : 0; cp.ratio.value = c.voz ? 3 : 1; cp.attack.value = 0.005; cp.release.value = 0.2; cp.knee.value = 6;
+          src.connect(hp); hp.connect(lp); lp.connect(pk); pk.connect(cp); ult = cp; }
+        var g = oc.createGain(), G = ganhoTake(c), val = function (t) { return lim(G * fade(c, t), 0, 4); }; ult.connect(g); g.connect(oc.destination);
+        g.gain.setValueAtTime(val(ta), ta - de);
+        if (c.fin > 0 && c.ini + c.fin > ta) { var tf = Math.min(c.ini + c.fin, tb); g.gain.linearRampToValueAtTime(val(tf), tf - de); }
+        var fo = c.ini + c.dur - (c.fout || 0); if (c.fout > 0 && fo < tb) { if (fo > ta) g.gain.setValueAtTime(val(fo), fo - de); g.gain.linearRampToValueAtTime(val(tb - 0.0005), tb - de); }
+        src.start(ta - de); usados++; });
+      s = null; }
+    if (!usados) return {L: new Float32Array(N), R: new Float32Array(N), n: 0, semLer: semLer};
+    var ab = await oc.startRendering(); return {L: ab.getChannelData(0), R: ab.getChannelData(1), n: usados, semLer: semLer};
+  }
+  function pendRender() { return Object.keys(EL).some(function (k) { var e = EL[k].e; return e.tagName === "VIDEO" && e.getAttribute("src") && (e.seeking || e.readyState < 2); }); }
+  function esperaRender(ms) { return new Promise(function (ok) { var t0 = performance.now(); (function v() { if (!pendRender()) ok(true); else if (performance.now() - t0 > ms) ok(false); else setTimeout(v, 8); })(); }); }
+  async function renderSemTocar(op, x) {
+    var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), faltas = 0, seguidas = 0, feitos = 0, erro = null, saida = null;
+    var txt = function (s) { $("veOcupTxt").textContent = s; };
+    $("veProg").value = 0; $("veOcup").hidden = false; txt("Preparando o som… a mídia não toca durante o render");
+    GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true;
+    try {
+      var som = null; try { som = await somOffline(tDe, tAte, function (p) { $("veProg").value = p * 0.04; }); } catch (e) { som = null; }
+      if (cancel) throw new Error("cancelado");
+      if (soAudio) { if (!som) throw new Error("sem-codificador"); saida = {blob: wavDe([som.L], [som.R], 48000, op.bits || 24), nome: x.base + ".wav"}; }
+      else {
+        var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, cancelar: function () { return cancel; },
+          desenhar: async function (t, ctx, ow, oh) {
+            T = Math.min(tAte, tDe + t);
+            for (var k = 0; k < 4; k++) { desenhar(); if (k && !pendRender()) break;
+              if (IOS) Object.keys(EL).forEach(function (q) { var o = EL[q], e = o.e; if (e.tagName !== "VIDEO" || e.readyState >= 2 || o.kick || !e.getAttribute("src")) return;   /* iPhone: o 1º quadro só vem depois de um play (mudo, não precisa de toque) */
+                o.kick = 1; var mu = e.muted; e.muted = true; var fimK = function () { try { e.pause(); } catch (z) {} e.muted = mu; o.kick = 0; }, pr; try { pr = e.play(); } catch (z) {} if (pr && pr.then) pr.then(function () { setTimeout(fimK, 60); }, fimK); else setTimeout(fimK, 60); });
+              var okQ = await esperaRender(seguidas >= 3 ? 250 : 8000);
+              if (!okQ) { faltas++; seguidas++; break; } else seguidas = 0; }
+            ctx.drawImage(cv, 0, 0, ow, oh); feitos++;
+            var p = Math.min(1, (t + 1 / fps) / tDur), gasto = (performance.now() - ini) / 1000; $("veProg").value = 0.04 + p * 0.9;
+            txt("Renderizando o vídeo · " + Math.round(p * 100) + "% · faltam " + tempoTxt(p > 0.02 ? gasto * (1 - p) / p : null) + " — a mídia não toca; deixe esta tela aberta"); },
+          aoProgredir: function (e) { if (e && e.pct >= 93) txt(e.etapa + "…"); }});
+        saida = {blob: res.blob.type ? res.blob : new Blob([res.blob], {type: "video/mp4"}), nome: x.base + ".mp4", res: res};
+      }
+    } catch (e) { erro = e; }
+    RENDER = false; T = cancel || erro ? tDe : tAte; x.voltar();
+    if (cancel) { aviso("Exportação cancelada."); return; }
+    if (erro) { if (!feitos && !soAudio || /sem-codificador/.test(String(erro && erro.message))) { exportar(Object.assign({}, op, {tempoReal: 1})); return; }   /* o aparelho não tem o codificador: grava em tempo real, como antes */
+      aviso("O render parou: " + (erro && erro.message || erro), true); return; }
+    x.entregar(saida.blob, saida.nome); window.__veRender = {quadros: feitos, faltas: faltas, som: som ? som.n : -1, somInfo: saida.res && saida.res.somInfo, seg: (performance.now() - ini) / 1000};
+    if (faltas) setTimeout(function () { aviso("⚠ " + faltas + " quadro(s) não carregaram — faça o ⚡ PROXY desses takes e exporte de novo.", true); }, 400);
+    else if (som && som.semLer) setTimeout(function () { aviso("⚠ Não consegui ler o som de " + som.semLer + " arquivo(s).", true); }, 400);
   }
   function wavDe(L, R, sr, bits) {
     var n = L.reduce(function (t, x) { return t + x.length; }, 0), by = bits === 16 ? 2 : 3, buf = new ArrayBuffer(44 + n * 2 * by), v = new DataView(buf), p = 0;
