@@ -15,7 +15,7 @@ try{if(m){id=m[1];sessionStorage.setItem(k,id);}else if(j)id=sessionStorage.getI
 if(id!=="negocio"&&id!=="casa")return;var amb=id==="casa"?"pf":"pj";
 if(!new RegExp("[?&]a="+amb+"(&|$)").test(location.search)){location.replace("financeiro-painel.html?a="+amb+"&app="+id+location.hash);return;}
 window.__BWSOLO={id:id,assistente:true};document.documentElement.classList.add("bw-solo","bw-solo-gestao");
-var s=document.createElement("script");s.src="assets/bw-solo.js?v=5";document.head.appendChild(s);})();</script>
+var s=document.createElement("script");s.src="assets/bw-solo.js?v=6";document.head.appendChild(s);})();</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06080D">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">

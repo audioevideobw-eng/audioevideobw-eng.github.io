@@ -104,7 +104,7 @@
   function comApp(h) { return SOZINHO[ID] ? h + (h.indexOf("?") >= 0 ? "&" : "?") + "app=" + ID : h; }
   function desenhar() {
     var box = $("aiCorpo"); if (!box) return;
-    if (!ID) { box.innerHTML = '<p class="ai-vazio">App não encontrado. <a href="central.html">Abrir a BW CENTRAL</a></p>'; return; }
+    if (!ID) { box.innerHTML = '<p class="ai-vazio">App não encontrado. <a href="central.html">Abrir o BW HUB PRO</a></p>'; return; }
     var c = C[ID]; A = app() || {nome: "BW " + ID.toUpperCase(), cor: "#E8B54A", cor2: "#8A5E0A", abrir: (c.a[0] || ["", "index.html"])[1], g: ""};
     var cor = A.cor, ico = "icons/apps/" + ID + "/192.png", inicio = comApp(c.a[0][1]);
     document.documentElement.style.setProperty("--ai-cor", cor); document.documentElement.style.setProperty("--ai-cor2", A.cor2 || cor);
@@ -124,7 +124,7 @@
         '<a class="ai-at" href="tutoriais.html"><span>Tutoriais passo a passo</span><i aria-hidden="true">→</i></a></div></section>' +
       (irmaos.length ? '<section class="ai-sec"><h2>' + esc(({criar: "PACOTE CRIAÇÃO", docs: "PACOTE DOCUMENTOS", gestao: "PACOTE GESTÃO"})[A.g] || "OUTROS APPS") + '</h2><div class="ai-faixa ai-apps">' + irmaos.map(function (x) {
         return '<a class="ai-app" href="app-inicio.html?app=' + x.id + '"><img src="icons/apps/' + x.id + '/192.png" alt=""><b>' + esc(x.nome.replace(/^BW /, "")) + '</b><small>' + esc(x.sub || "") + '</small></a>'; }).join("") + '</div></section>' : "") +
-      '<p class="ai-rodape">' + esc(A.nome) + ' faz parte do BW APP · <a href="central.html">BW CENTRAL</a></p>';
+      '<p class="ai-rodape">' + esc(A.nome) + ' faz parte do BW APP · <a href="central.html">BW HUB PRO</a></p>';
     if (ID === "negocio" || ID === "casa") { document.documentElement.setAttribute("data-amb", ID === "negocio" ? "pj" : "pf"); var s = document.createElement("script"); s.src = "assets/ambiente.js?v=1"; document.body.appendChild(s); }
     var p = document.createElement("script"); p.src = "assets/bw-pede.js?v=4"; document.body.appendChild(p);
   }

@@ -7,7 +7,7 @@
   "use strict";
   var SOLO = window.__BWSOLO;
   if (!SOLO) return;
-  /* nome, cor e páginas de cada app — a mesma lista da BW CENTRAL (bw-apps.js); aqui só o necessário para a barra nascer na hora */
+  /* nome, cor e páginas de cada app — a mesma lista do BW HUB PRO (bw-apps.js); aqui só o necessário para a barra nascer na hora */
   var APPS = {
     video: ["BW VÍDEO", "#7C5CFF", "Editor de vídeo"],
     reels: ["BW REELS", "#FF3D7F", "Reels com IA e motor"],
@@ -106,7 +106,7 @@
     var velho = document.querySelector(".bw-solo-menu"); if (velho) { velho.remove(); return; }
     var m = document.createElement("div"); m.className = "bw-solo-menu"; m.setAttribute("role", "menu");
     m.innerHTML = '<div class="em"><b>CONTA BW</b>' + (EMAIL ? esc(EMAIL) : "não conectada") + '</div>' +
-      '<a href="central.html" role="menuitem">▦ BW CENTRAL · meus apps</a>' +
+      '<a href="central.html" role="menuitem">▦ BW HUB PRO · meus apps</a>' +
       '<a href="index.html" role="menuitem">⌂ Abrir o BW APP (tudo junto)</a>' +
       '<a href="' + HOME + '" role="menuitem">⌂ Início do ' + esc(a[0]) + '</a>' + (G ? '<a href="' + comApp(INICIO) + '" role="menuitem">▤ ' + esc(a[2] || "Painel") + '</a>' : '') +
       '<a href="config.html" role="menuitem">🎨 Aparência e modos</a>' +

@@ -3565,7 +3565,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (visual, 9:16, trilhas da casa) para 23 apps + BW CENTRAL em docs/reels (gerar.py lê quadros.js + apps.json). Achados no caminho: alças de tamanho
   por cima da folha GERAR VÍDEO (bw-livre v4) e número do modelo TÍTULO DE IMPACTO saindo da tela (motion-motor v7). App BW 1.9.76 (motor igual,
   cópia sem internet de hoje, tutorial, novidades; pacote 84,9 MB — perto do limite de 100 MB do GitHub). PENTE FINO 281.
+- 30/11/2026 21:15 · Claude (dono: "que tal mudarmos o nome da BW CENTRAL" → "BW HUB PRO"): o nome que aparece virou BW HUB PRO / BW Hub Pro (menu, página,
+  barra dos apps, abertura dos apps, ícone próprio, tutorial com as telas refeitas, Reel, manual 87 p.); endereço e ids continuam central.html/central
+  (nada quebra, ícones já criados seguem abrindo). Cartão do app do PC renomeado na pasta do pacote: sai no próximo pacote. layout.js v99, sw v327.
 ## Pendências (dono)
+- [ ] (30/11) App BW do PC: o cartão BW HUB PRO sai no próximo pacote (hoje ainda diz BW CENTRAL lá dentro); narração do tutorial do Hub na voz do dono.
 - [ ] (30/11) BW-Setup.exe 1.9.76: o gerador não abriu pelo clique remoto (arquivos já em Vídeos\\bw-reels-studio). Dono: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar. Quem tem o BW atualiza sozinho.
 - [ ] (30/11) Gravar na voz do dono os 9 tutoriais novos (central, legendas, prompt, personagens, invest, casa, telas, logo3d, motion) e os Reels narrados (créditos do ElevenLabs ~26/12).
 - [ ] (30/11) Gravar na voz do dono os 4 passos novos da Foto colagem (colagem-carrossel 0 e 2, colagem-post 1 e 3) quando houver crédito no ElevenLabs.

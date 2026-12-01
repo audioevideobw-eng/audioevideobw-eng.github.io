@@ -1,4 +1,4 @@
-/* BW APPS (29/11/2026, decisão do dono): a plataforma inteira é o BW APP e a BW CENTRAL funciona como a Creative Cloud —
+/* BW APPS (29/11/2026, decisão do dono): a plataforma inteira é o BW APP e o BW HUB PRO funciona como a Creative Cloud —
    cada ferramenta é um app que a pessoa instala (aparece em MEUS APPS, no menu, nas galerias e ganha ícone próprio) ou
    desinstala (some de tudo; NENHUM dado é apagado). Instalar não baixa nada: o BW APP já traz tudo dentro.
    A lista instalada fica NA CONTA (chave apps_inst em CHAVES do bw-sync). Sem lista salva = BW APP completo (ninguém perde nada).
@@ -7,7 +7,7 @@
   if (window.BWApps) return;
   var CHAVE = "apps_inst", LS = "bw_" + CHAVE + "_v1";
 
-  /* g = grupo na Central; p = páginas do app (sem .html; a 1ª é a que abre); i = desenho do ícone (SVG 24×24, traço) */
+  /* g = grupo no Hub Pro; p = páginas do app (sem .html; a 1ª é a que abre); i = desenho do ícone (SVG 24×24, traço) */
   var APPS = [
     { id: "video",    nome: "BW VÍDEO",       sub: "Editor de vídeo",          g: "criar",   cor: "#7C5CFF", cor2: "#3B1FB8", p: ["video"],
       i: '<rect x="3" y="4" width="18" height="11" rx="2"/><path d="m10 7.5 4 2-4 2z"/><path d="M3 19h7M13 19h8M10 17.5v3"/>' },
@@ -158,7 +158,7 @@
     d.innerHTML = '<div class="bwa-pt-caixa" style="--c:' + a.cor + '">' + icone(a, 84) + '<b>' + a.nome + '</b><span>' + a.sub + '</span>' +
       '<p>Este app não está instalado no seu BW APP. Instalar é na hora — nada é baixado e nenhum dado se perde.</p>' +
       '<button type="button" class="bw-btn pri" id="bwaPtInst">＋ INSTALAR ' + a.nome + '</button>' +
-      '<a class="bw-btn" href="central.html">‹ BW CENTRAL</a></div>';
+      '<a class="bw-btn" href="central.html">‹ BW HUB PRO</a></div>';
     document.body.appendChild(d); document.documentElement.classList.add("bwa-trava");
     document.getElementById("bwaPtInst").onclick = function () {
       instalar(a.id);

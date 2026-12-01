@@ -58,7 +58,7 @@ with sync_playwright() as p:
     # Central lista os 2 apps
     ctx = b.new_context(viewport={"width": 1280, "height": 860}, service_workers="block"); ctx.route("**/*", rota)
     pg = ctx.new_page(); pg.goto(BASE + "central.html"); pg.wait_for_timeout(2000)
-    ok(pg.locator('[data-app="negocio"]').count() >= 1 and pg.locator('[data-app="casa"]').count() >= 1, "BW CENTRAL mostra os dois apps de gestão")
+    ok(pg.locator('[data-app="negocio"]').count() >= 1 and pg.locator('[data-app="casa"]').count() >= 1, "BW HUB PRO mostra os dois apps de gestão")
     pg.evaluate("BWApps.desinstalar('negocio')"); pg.goto(BASE + "casa.html"); pg.wait_for_timeout(1800)
     ok(pg.evaluate("[...document.querySelectorAll('a.bw-item')].filter(a=>/negocio\\.html/.test(a.getAttribute('href'))).every(a=>a.style.display==='none')"), "sem o app de negócio, some Minha empresa do menu")
     pg.goto(BASE + "negocio.html"); pg.wait_for_timeout(1800)

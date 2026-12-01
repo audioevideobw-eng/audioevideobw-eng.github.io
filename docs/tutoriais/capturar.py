@@ -598,7 +598,7 @@ ROTEIROS = {
     3: [("abrir", "criador.html"), ("clique", ".cr-tipo >> text=CONVITE"), ("clique", "#bib .cr-mod >> nth=0"), ("rolar", "#btnVideo"), ("toque", "#btnVideo"), ("espera", 1500)],
   },
   "central": {
-    0: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=BW Central"), ("toque", "#bwMenu >> text=BW Central")],
+    0: [("abrir", "index.html"), ("toque", MAIS), ("rolar", "#bwMenu >> text=BW Hub Pro"), ("toque", "#bwMenu >> text=BW Hub Pro")],
     1: [CT_SEED, ("abrir", "central.html"), ("espera", 800), ("rolar", ".ct-grupo >> nth=1")],
     2: [CT_SEED, ("abrir", "central.html"), ("espera", 800), ("toque", ".ct-abas [data-aba=disp]"), ("toque", ".ct-app[data-app=colagem]")],
     3: [CT_SEED, ("abrir", "central.html?app=colagem"), ("espera", 900), ("toque", "#ctFolha [data-f=instalar]"), ("espera", 900)],

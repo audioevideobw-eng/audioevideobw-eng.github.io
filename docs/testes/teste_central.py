@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Teste da BW CENTRAL (29/11/2026): o BW APP (combo com tudo) e cada ferramenta como app separado.
+"""Teste do BW HUB PRO (29/11/2026): o BW APP (combo com tudo) e cada ferramenta como app separado.
   1. sem lista salva = combo completo (ninguém perde nada); a Central abre sem erro em 1280 e 390 px, sem estouro;
   2. DESINSTALAR um app → some de MEUS APPS, aparece em DISPONÍVEIS, some do menu e das galerias; nada além da lista muda;
   3. página de app não instalado → oferece ＋ INSTALAR na hora; instalar libera a página;
@@ -51,7 +51,7 @@ with sync_playwright() as p:
         ok("COMBO BW APP INSTALADO" in pg.inner_text("#ctAppEst").upper(), "cartão do BW APP diz combo instalado")
         ok(pg.locator(".ct-app").count() == n, "MEUS APPS mostra todos")
         ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "sem estouro lateral")
-        ok(pg.locator("a.bw-item[href='central.html']").count() >= 1, "BW Central no menu")
+        ok(pg.locator("a.bw-item[href='central.html']").count() >= 1, "BW Hub Pro no menu")
         # 2. desinstalar BW FOTOS
         antes = pg.evaluate("JSON.stringify(Object.keys(localStorage).filter(k=>k.indexOf('apps_inst')<0).sort().map(k=>[k,localStorage.getItem(k)]))")
         pg.locator(".ct-app[data-app='fotos']").click(); pg.wait_for_timeout(200)

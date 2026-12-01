@@ -22,17 +22,17 @@
        abre: "topo" + folha {titulo, itens, alvo} = folha que sobe; campo {rot, texto} = o dedo digita.
      `ensina` = o que a narração promete no começo: "Olá, sou o seu assistente virtual e vou te ensinar a <ensina>." */
   var TUT = [
-    { id: "central", cat: "comecar", ic: "🧩", titulo: "Instalar e abrir apps na BW CENTRAL", ensina: "instalar e abrir os apps na BW CENTRAL", min: 3, nivel: "Fácil",
-      resumo: "A BW CENTRAL mostra os apps que você usa e os que pode instalar. Instalar não baixa nada e não apaga dado nenhum.",
-      link: ["central.html", "ABRIR A BW CENTRAL"],
+    { id: "central", cat: "comecar", ic: "🧩", titulo: "Instalar e abrir apps no BW HUB PRO", ensina: "instalar e abrir os apps no BW HUB PRO", min: 3, nivel: "Fácil",
+      resumo: "O BW HUB PRO mostra os apps que você usa e os que pode instalar. Instalar não baixa nada e não apaga dado nenhum.",
+      link: ["central.html", "ABRIR O BW HUB PRO"],
       passos: [
-        { t: "Abra a BW CENTRAL", d: "Na barra de baixo, toque em MAIS, arraste o menu para cima e toque em BW CENTRAL." },
+        { t: "Abra o BW HUB PRO", d: "Na barra de baixo, toque em MAIS, arraste o menu para cima e toque em BW HUB PRO." },
         { t: "Veja os seus apps", d: "Em MEUS APPS ficam os apps que você já usa, separados em pacotes: criação, documentos e gestão. Cada um tem o ícone próprio." },
         { t: "Escolha um app novo", d: "Toque em DISPONÍVEIS e toque no app que quer conhecer. No exemplo, BW COLAGEM. A folha mostra o que ele faz e como funciona." },
         { t: "Toque em INSTALAR", d: "Na folha, toque em INSTALAR. O app entra na hora no menu e nas galerias. Desinstalar só esconde: seus projetos ficam guardados." },
         { t: "Abra o app", d: "Toque em ABRIR. Ele abre na página de começo dele, com o que dá para fazer, os passos e o assistente." },
         { t: "Crie o ícone na tela", d: "Na folha do app, toque em CRIAR ÍCONE. No celular, siga o passo a passo para pôr o ícone na tela de início. No computador, o ícone vai para a Área de Trabalho." },
-        { t: "Quer tudo? O combo BW APP", d: "No alto da BW CENTRAL, toque em INSTALAR O COMBO BW APP e confirme: todos os apps entram de uma vez." }
+        { t: "Quer tudo? O combo BW APP", d: "No alto do BW HUB PRO, toque em INSTALAR O COMBO BW APP e confirme: todos os apps entram de uma vez." }
       ] },
     { id: "instalar-app", cat: "comecar", ic: "📲", titulo: "Instalar o app BW", ensina: "instalar o app BW no seu aparelho", min: 3, nivel: "Fácil",
       resumo: "No computador, no Android ou no iPhone — cada um tem o seu jeito.",
