@@ -54,7 +54,11 @@
       '<button type="button" class="va-chip" id="vaModelos" aria-label="Modelos prontos">🎬 MODELOS</button><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaMais" aria-label="Mais opções">' + svg("mais3") + '</button>' +
       '<button type="button" class="va-exp" id="vaExportar">Exportar</button></div>' +
-      '<div class="va-tela" id="vaTela"></div>' +
+      '<div class="va-tela" id="vaTela"><div class="va-lado" id="vaLado" role="toolbar" aria-label="Cortes rápidos">' +
+      '<button type="button" class="va-ic" id="vaLDiv" aria-label="Dividir na agulha" title="Dividir na agulha">' + svg("dividir") + '</button>' +
+      '<button type="button" class="va-ic" id="vaLIni" aria-label="Cortar o começo até a agulha" title="Cortar o começo">' + svg("apIni") + '</button>' +
+      '<button type="button" class="va-ic" id="vaLFim" aria-label="Cortar o fim na agulha" title="Cortar o fim">' + svg("apFim") + '</button>' +
+      '<button type="button" class="va-ic perigo" id="vaLExc" aria-label="Excluir o take escolhido" title="Excluir">' + svg("excluir") + '</button></div></div>' +
       '<div class="va-ctrl"><button type="button" class="va-ic" id="vaCheia" aria-label="Tela grande">' + svg("cheia") + '</button><span class="va-tempo" id="vaTempo"></span>' +
       '<button type="button" class="va-play" id="vaPlay" aria-label="Tocar ou pausar"></button><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaDesf" aria-label="Desfazer">' + svg("desf") + '</button><button type="button" class="va-ic" id="vaRef" aria-label="Refazer">' + svg("ref") + '</button></div>' +
@@ -185,6 +189,9 @@
     $("vaFmt").onclick = function () { abrir("prop"); };
     $("vaCheia").onclick = function () { H.classList.toggle("va-grande"); medir(); };
     $("vaPlay").onclick = function () { clicar("vePlay"); };
+    /* 01/12 (dono: "o Cortar fim e etc, coloque ao lado da tela, também a lixeira"): ícones ao lado da prévia chamam os MESMOS botões do editor */
+    $("vaLDiv").onclick = function () { clicar("veCortar"); }; $("vaLIni").onclick = function () { clicar("veApIni"); }; $("vaLFim").onclick = function () { clicar("veApFim"); };
+    $("vaLExc").onclick = function () { var v3 = V(); if (v3 && !v3.selAtual()) { if (window.BWAviso) BWAviso("Toque num take e depois na lixeira."); return; } clicar("veApagar"); };
     $("vaDesf").onclick = function () { clicar("veDesf"); }; $("vaRef").onclick = function () { clicar("veRef"); };
     $("vaAdd").onclick = function (e) { if (e.target && e.target.id === "vaArq") return; abrir("midia"); };
     /* 23/11 (dono, iPhone: "aperto no ＋ e não abre a janela de importação"): com a biblioteca VAZIA o ＋ é o próprio seletor de arquivos (input por cima do
@@ -210,7 +217,7 @@
     if (box.__h !== h) { box.innerHTML = h; box.__h = h; } }
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-somtr]"); if (!b) return; e.stopPropagation(); var v = V(); if (v) { v.mutarTr(b.dataset.somtr); sons(); } }, true);
   document.addEventListener("scroll", function (e) { if (e.target && e.target.closest && e.target.closest("#vaTl")) sons(); }, true);
-  function espelhar() { var v = V(); if (!v) return; sons(); var vf = $("vmFaixa"); if (vf && vf.parentNode !== APP) APP.appendChild(vf);   /* faixa dos MODELOS ("faltam N takes") por cima da prévia */ var t = $("veTempo"); if (t) $("vaTempo").textContent = t.textContent; var p = $("vaPlay"); p.classList.toggle("on", !!v.tocando()); p.setAttribute("aria-label", v.tocando() ? "Pausar" : "Tocar");
+  function espelhar() { var v = V(); if (!v) return; sons(); var vf = $("vmFaixa"); if (vf && vf.parentNode !== APP) APP.appendChild(vf);   /* faixa dos MODELOS ("faltam N takes") por cima da prévia */ var t = $("veTempo"); if (t) $("vaTempo").textContent = t.textContent; var lx = $("vaLExc"); if (lx) lx.classList.toggle("apagado", !v.selAtual()); var p = $("vaPlay"); p.classList.toggle("on", !!v.tocando()); p.setAttribute("aria-label", v.tocando() ? "Pausar" : "Tocar");
     var f = $("veFmt"); if (f) { var o = f.options[f.selectedIndex]; $("vaFmtTxt").textContent = o ? o.textContent.split(" ")[0] : f.value; } }
 
   /* ---------- faixa de ferramentas (rola para o lado e muda conforme o que foi tocado) ---------- */

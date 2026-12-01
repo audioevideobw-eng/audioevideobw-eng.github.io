@@ -65,6 +65,9 @@ with sync_playwright() as p:
         cv = pg.evaluate("(()=>{const r=document.getElementById('veCv').getBoundingClientRect();return [r.top,r.bottom,r.height]})()")
         ok(cv[2] > vp[1] * 0.4 and cv[0] > 40, f"a PRÉVIA é grande e fica logo abaixo do topo ({cv[2]:.0f} px de altura)")
         ok(visivel(pg, "#vaPlay") and visivel(pg, "#vaExportar") and visivel(pg, "#vaDesf"), "▶ no meio, Exportar no topo, desfazer/refazer à direita")
+        # 01/12 (dono: "o Cortar fim e etc, coloque ao lado da tela, também a lixeira"): ícones ao lado da prévia, sem cobrir a imagem
+        ld = pg.evaluate("(()=>{const l=document.getElementById('vaLado').getBoundingClientRect(),c=document.getElementById('veCv').getBoundingClientRect();return {n:document.querySelectorAll('#vaLado button').length,dentro:l.right<=innerWidth&&l.left>=c.right-1,ap:document.getElementById('vaLExc').classList.contains('apagado')}})()")
+        ok(ld["n"] == 4 and ld["dentro"] and all(visivel(pg, i) for i in ("#vaLDiv", "#vaLIni", "#vaLFim", "#vaLExc")), f"ao lado da prévia: dividir, cortar começo, cortar fim e lixeira, sem cobrir a imagem ({ld})")
         sw = pg.evaluate("document.documentElement.scrollWidth-innerWidth"); ok(sw <= 0, f"nada estoura para o lado ({sw})")
         sh = pg.evaluate("document.documentElement.scrollHeight-innerHeight"); ok(sh <= 2, f"a página não rola: tudo cabe numa tela ({sh})")
         # raiz: ferramentas do projeto, rolando para o lado

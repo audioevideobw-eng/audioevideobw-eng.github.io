@@ -12,7 +12,7 @@ html.ve-app .wrap.va-escondido{position:absolute!important;left:-9999px;top:0;wi
 .va-chip{height:34px;padding:0 12px;border:0;border-radius:10px;background:#1b1d24;color:#F5F1EA;font:700 12.5px Inter,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
 .va-exp{height:36px;padding:0 16px;border:0;border-radius:11px;background:#21D4E4;color:#06222a;font:800 14px Inter,sans-serif;cursor:pointer}
 .va-tela{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 12px}
-.va-tela .ve-tela{position:absolute;inset:4px 12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.va-tela .ve-tela{position:absolute;inset:4px 52px 4px 12px;width:auto;height:auto;display:flex;align-items:center;justify-content:center;overflow:hidden}
 html.ve-app #veCv{max-width:100%!important;max-height:100%!important;width:auto;height:auto;border-radius:6px;box-shadow:none}
 .va-ctrl{display:flex;align-items:center;gap:4px;padding:0 10px;position:relative}
 .va-tempo{font:600 12px Inter,monospace;color:#c9ccd3;font-variant-numeric:tabular-nums;margin-left:4px}
@@ -110,3 +110,8 @@ html.ve-app .va .va-sheet-corpo .ve-clip.on,html.ve-app .va canvas{touch-action:
 .va-sheet-corpo #veMidia{display:flex;flex-direction:column}
 .va-sheet-corpo #veMidia>.ve-linha:has(#veImportar){order:-2;margin:0 0 8px}
 .va-sheet-corpo #veMidia>#veAbas{order:-1}
+
+/* 01/12: ícones de corte rápido ao lado da prévia (dividir, cortar começo, cortar fim, lixeira) */
+.va-lado{position:absolute;right:4px;top:50%;transform:translateY(-50%);z-index:3;display:flex;flex-direction:column;gap:6px;padding:5px 3px;border-radius:14px;background:rgba(27,29,36,.82);border:1px solid rgba(255,255,255,.08)}
+.va-lado .va-ic{width:40px;height:40px}.va-lado .va-ic.perigo{color:#ff9a9a}.va-lado .va-ic.apagado{opacity:.38}
+@media (max-height:520px){.va-lado{gap:2px}.va-lado .va-ic{width:34px;height:34px}}

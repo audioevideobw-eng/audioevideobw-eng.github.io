@@ -3780,7 +3780,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   segredo que não existe chega VAZIO (o log mostra "SENHA: " sem ***); erro "password authentication failed" = senha do banco errada no endereço; botão
   copiar do Supabase não funciona no navegador do app; `tar | grep -q` com pipefail quebra ("tar: stdout: write error") → listar para arquivo e depois grep.
   Como restaurar: docs/backup-externo/LEIA-ME.md.
+- 01/12/2026 18:50 · Claude (dono, print do iPhone: "reformule o controle externo, com a time line aparecendo completa, como se fosse no aparelho; a imagem do código
+  fica atrapalhando, quando conectar faça ele sumir" + "o Cortar fim e etc ao lado da tela, também a lixeira"): (1) EDITOR DE VÍDEO no celular — ícones ao lado da
+  prévia: dividir, cortar começo, cortar fim e lixeira (chamam os mesmos botões do editor). Achado: a caixa da prévia tinha width:100% + inset e ficava 12 px torta
+  para a direita → width:auto. (2) CONTROLE PELO CELULAR — ao conectar, o painel do QR/código vira um selo pequeno (📱 🟢; tocar mostra o código de novo; ✕ desliga).
+  controle.html refeita com a cara do editor: linha do tempo inteira (camadas, takes com nome e cor, agulha parada no meio; rolar = andar no vídeo; − ＋ zoom),
+  tocar num take escolhe, 🔊 por camada, Dividir / Cortar começo / Cortar fim / Excluir, desfazer/refazer, ±1 s e quadro. Pelo canal vão o comando, o tempo e o
+  DESENHO da linha do tempo (nome curto e tempos — api.linha() do editor; nunca mídia); nomes entram por textContent. Página Segurança atualizada.
+  teste_controle (+25), teste_video_app (+1), mudo_excluir, layout, régua, borda, toque duplo, rolagem, prévia, motion, xss 0 falhas; vigia ✅.
+  bw-controle v2, ve-app v20 (css v16), video-editor v56, sw v346. NÃO testado em iPhone real. Manual e pacote do app do PC: na próxima entrega.
 ## Pendências (dono)
+- [ ] (01/12) CONTROLE NOVO: dono abrir o editor num aparelho, 📱, ligar o outro celular pelo código e dizer se a linha do tempo e os ícones ao lado da tela ficaram bons.
 - [x] (01/12 17:40) BACKUP EXTERNO do banco no GitHub privado funcionando (1ª cópia conferida). Dono: guardar a senha do banco e a BACKUP_SENHA no gerenciador de senhas.
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
 - [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.
