@@ -1,23 +1,24 @@
 {
- "versao": "1.9.76",
- "data": "30/11/2026",
+ "versao": "1.9.77",
+ "data": "01/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "aecabab34e389fcf22cc3ce24fae5d1fe17a4fe6a55c21bd793162b625d2d15d",
- "bytes": 84858155,
+ "sha256": "e2e9db28299a0f960160651dcda95269145b16668316aebad56debff5e758152",
+ "bytes": 84812115,
  "novidades": [
   {
-   "titulo": "Tutoriais de todos os apps",
-   "texto": "BW CENTRAL, Legendas, Prompt IA, Personagens, Investimentos, Minha casa, Telas, Logo 3D e Motion, com as telas de verdade.",
-   "abrir": "tutoriais"
+   "titulo": "BW ACADEMIA IA",
+   "texto": "Aulas curtas e grátis de IA em 6 trilhas: IA do zero, negócios, redes sociais, automações, agentes de escritório e Reels. Cada aula traz o pedido pronto, o botão para fazer na hora, teste rápido e certificado.",
+   "abrir": "academia"
   },
   {
-   "titulo": "Número contando centralizado",
-   "texto": "No Estúdio de motion, o número que conta não sai mais da tela pela direita.",
-   "abrir": "motion"
+   "titulo": "Nosso canal no YouTube",
+   "texto": "A Academia tem o botão do canal da Brightway, com as aulas em vídeo.",
+   "abrir": "academia"
   },
   {
-   "titulo": "Alças fora do caminho",
-   "texto": "As alças de tamanho somem quando uma janela abre por cima."
+   "titulo": "BW HUB PRO",
+   "texto": "A antiga BW CENTRAL agora se chama BW HUB PRO também no app do PC. Contato: brightwayhubpro@gmail.com.",
+   "abrir": "central"
   }
  ]
 }

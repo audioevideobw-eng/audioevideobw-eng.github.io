@@ -3615,11 +3615,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   próprio, atalho na abertura do app (abre em outra aba, sem ?app=) e o canal no fim das 12 pílulas. academia.js v2, app-inicio.js v5, sw v329.
 - 01/12/2026 09:15 · Claude (dono: "brightwayhubpro@gmail.com nosso e-mail"): e-mail de contato trocado de audioevideobw@gmail.com para brightwayhubpro@gmail.com
   em privacidade, termos, política de uso, segurança e .well-known/security.txt; contato na BW ACADEMIA IA e nas pílulas. academia.js v3, sw v330.
+- 01/12/2026 09:45 · Claude (dono: "vamos adiante"): manual 87 → 88 p. (página "BW Academia IA" com o canal e o e-mail); APP BW 1.9.77 a partir do pacote PUBLICADO 1.9.76 — cartão BW ACADEMIA IA (destino academia, ícone, lista dos apps do PC), cartão BW CENTRAL renomeado BW HUB PRO, academia.html na cópia sem internet (refeita com o site de hoje), tutorial e novidades; teste-app ✓ (32 ferramentas). Pacote 84,8 MB (limite do GitHub 100 MB — de olho).
 ## Pendências (dono)
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
 - [ ] (01/12) REELS 60 s: refazer os 3 com a fala a10b e acrescentar DECUPAGEM POR IA (criação) e INDICADORES DA EMPRESA (gestão) — quando o dono retomar a criação.
-- [ ] (30/11) App BW do PC: o cartão BW HUB PRO sai no próximo pacote (hoje ainda diz BW CENTRAL lá dentro); narração do tutorial do Hub na voz do dono.
+- [ ] (30/11) Narração do tutorial do BW Hub Pro na voz do dono (o cartão do PC já virou BW HUB PRO na 1.9.77).
 - [ ] (30/11) BW-Setup.exe 1.9.76: o gerador não abriu pelo clique remoto (arquivos já em Vídeos\\bw-reels-studio). Dono: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar. Quem tem o BW atualiza sozinho.
 - [ ] (30/11) Gravar na voz do dono os 9 tutoriais novos (central, legendas, prompt, personagens, invest, casa, telas, logo3d, motion) e os Reels narrados (créditos do ElevenLabs ~26/12).
 - [ ] (30/11) Gravar na voz do dono os 4 passos novos da Foto colagem (colagem-carrossel 0 e 2, colagem-post 1 e 3) quando houver crédito no ElevenLabs.
