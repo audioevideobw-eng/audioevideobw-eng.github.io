@@ -579,7 +579,7 @@
     if (!ativo) { if (!e.paused && !o.aq) e.pause(); if (e.paused) o.vivo = 0;
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
-      if (TOCANDO && !GRAV && c.tipo === "video" && t < c.ini && c.ini - t < 2.2 && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
+      if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
         if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = a0; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = a0; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
         else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
@@ -587,22 +587,27 @@
     o.pre = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
     if (o.g) { o.g.gain.value = v; e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
+    /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
+       (no iPhone ele precisa de play para dar o 1º quadro, então toca mudo até o quadro chegar) — senão ele corria na frente durante a espera */
+    if (GRAV && GRAV.esperando && TOCANDO) { var pronto = !(c.tipo === "video" && (e.seeking || e.readyState < 2)), alvoE = (c.corte || 0) + (t - c.ini) * vel(c);
+      if (!pronto) ESPERA = true;
+      if (pronto || !IOS) { if (!e.paused) { try { e.pause(); } catch (x) {} } if (!pronto && !e.seeking && Math.abs(e.currentTime - alvoE) > 0.06) { try { e.currentTime = alvoE; } catch (x) {} } o.vivo = 0; return o; } }
     var rt = GRAV ? 1 : RITMO, pb = lim(vel(c) * Math.max(rt, 0.25), 0.1, 16);
     if (Math.abs(e.playbackRate - pb) > 0.001) { try { e.playbackRate = pb; e.preservesPitch = true; } catch (x) {} }
     if (TOCANDO && rt < 0) { if (!e.paused) e.pause(); if (Math.abs(e.currentTime - alvo) > 0.08 && !e.seeking) { try { e.currentTime = alvo; } catch (x) {} } return o; }
-    if (TOCANDO) { if (c.tipo === "video" && (e.seeking || e.readyState < 3)) ESPERA = true;
+    if (TOCANDO) { if (c.tipo === "video" && (e.seeking || e.readyState < (GRAV ? 2 : 3))) ESPERA = true;
       var fimArq = isFinite(e.duration) && e.duration > 0 ? e.duration : 1e9;
       if (e.ended || (e.paused && alvo >= fimArq - 0.08)) return o;   /* 28/11: o arquivo acabou um tiquinho antes do take — segura o último quadro (antes reiniciava o take = engasgo em toda emenda) */
       if (e.paused) { if (Math.abs(e.currentTime - alvo) > 0.06) { try { e.currentTime = alvo; } catch (x) {} } if (o.negado && performance.now() - o.negado < 1200) return o; var pr = e.play(); if (pr && pr.catch) pr.catch(function (er) { if (er && er.name === "NotAllowedError") { o.negado = performance.now();
-          if (!e.muted && c.tipo === "video") { e.muted = true; o.mudo = 1; var p2 = e.play(); if (p2 && p2.catch) p2.catch(function () {}); if (!avisouMudo) { avisouMudo = 1; aviso("🔇 Toque no ▶ de novo para liberar o som."); } } } }); o.vivo = 0; o.come = performance.now(); o.ct0 = e.currentTime; if (c.tipo === "video") ESPERA = true; }
+          if (!e.muted && c.tipo === "video") { e.muted = true; o.mudo = 1; var p2 = e.play(); if (p2 && p2.catch) p2.catch(function () {}); if (!avisouMudo) { avisouMudo = 1; aviso("🔇 Toque no ▶ de novo para liberar o som."); } } } }); o.vivo = 0; o.come = performance.now(); o.ct0 = e.currentTime; if (c.tipo === "video" && !GRAV) ESPERA = true; }
       else {   /* 28/11: o take que está tocando é o RELÓGIO do play (mestre) — o tempo segue o vídeo, e não o vídeo é puxado para o tempo (cada puxão = um engasgo) */
         var tv = c.ini + (e.currentTime - (c.corte || 0)) / vel(c), agoraS = performance.now();
         /* 01/12 (dono, iPhone: "em cada emenda o áudio para, volta alguns segundos, a tela trava"): logo depois do play o iPhone ainda não andou o vídeo
            (currentTime parado). Enquanto o take não ANDA de verdade, o relógio espera e ninguém mexe nele (nem puxa, nem vira mestre). */
-        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) o.vivo = 1; else { if (c.tipo === "video") ESPERA = true; return o; } }
+        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) o.vivo = 1; else { if (c.tipo === "video" && !GRAV) ESPERA = true; return o; } }
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = MEST && MEST.id === c.id && !GRAV ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
-        if (Math.abs(e.currentTime - alvo) > lim0 * vel(c)) { try { e.currentTime = alvo; } catch (x) {} } } }
+        if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
     else { if (!e.paused) e.pause(); if (Math.abs(e.currentTime - alvo) > 0.04) { if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
     return o;
   }
@@ -952,7 +957,16 @@
      Agora o relógio ESPERA o take da tela ficar pronto (ESPERA, marcada no sincronizar) — como o play dos editores de verdade, que seguram o tempo
      até o quadro chegar. Na gravação (exportar) o relógio não espera. */
   var t0 = 0, p0 = 0, raf = 0, ESPERA = false, ultP = 0, espDesde = 0, MEST = null, ultDes = 0;
-  function passo() { if (!TOCANDO) return; var agora = performance.now(); if (ESPERA && !GRAV && ultP) { if (!espDesde) espDesde = agora; if (agora - espDesde < 1500) p0 += Math.min(250, agora - ultP); } else espDesde = 0; ultP = agora; ESPERA = false;
+  /* 01/12 (dono mandou 3 vídeos exportados — PC e iPhone — com 4 s de imagem e depois tela PRETA e muda): a gravação era em tempo real e não esperava
+     o take carregar (original 4K/HEVC demora para dar o 1º quadro). Agora, gravando, take sem quadro = relógio e gravador PAUSADOS até o quadro chegar
+     (até 12 s por trecho; depois segue e conta como "trecho que não carregou"). O gravador só começa quando o 1º quadro de verdade está na tela. */
+  function esperaGrav(agora) { var G = GRAV; if (!G || !G.pausar || !ultP) return false;
+    if (!ESPERA) G.desistiu = 0;
+    if (ESPERA && !G.desistiu) { if (!G.espDesde) { G.espDesde = agora; G.esperando = 1; G.pausar(); }
+      if (agora - G.espDesde < 12000) { p0 += agora - ultP; return true; } G.desistiu = 1; G.faltas = (G.faltas || 0) + 1; }
+    if (G.espDesde) { G.espDesde = 0; G.esperando = 0; G.retomar(); } else if (!G.iniciou) G.retomar();
+    return false; }
+  function passo() { if (!TOCANDO) return; var agora = performance.now(); if (GRAV && esperaGrav(agora)) { ultP = agora; ESPERA = false; desenhar(); raf = requestAnimationFrame(passo); return; } if (ESPERA && !GRAV && ultP) { if (!espDesde) espDesde = agora; if (agora - espDesde < 1500) p0 += Math.min(250, agora - ultP); } else espDesde = 0; ultP = agora; ESPERA = false;
     if (MEST && !GRAV && RITMO > 0 && MEST.rt === RITMO && agora - MEST.at < 250) { var prev = MEST.tv + (agora - MEST.at) / 1000 * RITMO, dif = t0 + (agora - p0) / 1000 * RITMO - prev; if (Math.abs(dif) > 0.015 && Math.abs(dif) < 1.4) p0 += dif * 1000 / RITMO * 0.35; }   /* relógio preso ao take que toca (suave) */
     var Tant = T; T = t0 + (agora - p0) / 1000 * (GRAV ? 1 : RITMO); if (!GRAV && RITMO > 0 && T < Tant) { p0 = agora - (Tant - t0) * 1000 / RITMO; T = Tant; }   /* 01/12: a agulha do play nunca volta para trás */
     if (T <= 0 && RITMO < 0 && !GRAV) { T = 0; desenhar(); parar(); return; } var fim = GRAV && GRAV.ate != null ? GRAV.ate : total(); if (T >= fim) { T = fim; desenhar(); parar(); if (GRAV) GRAV.fim(); return; }
@@ -1397,7 +1411,7 @@
     var base = (op.nome || (P.nome || "video-brightway")).replace(/[^\w\-]+/g, "-");
     if (op.audio === "wav") {
       if (!ACTX || !MESTRE) { voltar(); aviso("O som não ligou neste navegador.", true); return; }
-      var L = [], R = [], proc = ACTX.createScriptProcessor(4096, 2, 2); proc.onaudioprocess = function (ev) { if (!GRAV || !TOCANDO) return; L.push(new Float32Array(ev.inputBuffer.getChannelData(0))); R.push(new Float32Array(ev.inputBuffer.getChannelData(1))); };
+      var L = [], R = [], proc = ACTX.createScriptProcessor(4096, 2, 2); proc.onaudioprocess = function (ev) { if (!GRAV || !TOCANDO || GRAV.esperando || !GRAV.iniciou) return; L.push(new Float32Array(ev.inputBuffer.getChannelData(0))); R.push(new Float32Array(ev.inputBuffer.getChannelData(1))); };
       MESTRE.connect(proc); proc.connect(ACTX.destination);
       wav = {fim: function () { try { MESTRE.disconnect(proc); proc.disconnect(); } catch (e) {} if (cancelado) return; entregar(wavDe(L, R, ACTX.sampleRate, op.bits || 24), base + ".wav"); }};
     } else {
@@ -1411,10 +1425,12 @@
     }
     var trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe;
     GRAV = {de: tDe, ate: tAte, prog: function (p) { $("veProg").value = p; $("veOcupTxt").textContent = (soAudio ? "Gravando o áudio" : "Gravando o vídeo") + " · " + Math.round(p * 100) + "% · faltam " + fmtT(tDur * (1 - p)) + " — deixe esta tela aberta"; },
-      fim: function () { setTimeout(function () { if (mr) { try { mr.stop(); } catch (e) {} } else { var w = wav; voltar(); if (w) w.fim(); } }, 180); },
+      pausar: function () { if (mr && mr.state === "recording") { try { mr.pause(); } catch (e) {} } $("veOcupTxt").textContent = "⏳ Esperando o take carregar… a gravação continua sozinha"; },
+      retomar: function () { GRAV.iniciou = 1; if (mr) { try { if (mr.state === "inactive") mr.start(500); else if (mr.state === "paused") mr.resume(); } catch (e) {} } },
+      fim: function () { var nf = GRAV && GRAV.faltas; setTimeout(function () { if (mr) { try { if (mr.state === "inactive") mr.start(); mr.stop(); } catch (e) {} } else { var w = wav; voltar(); if (w) w.fim(); } if (nf) setTimeout(function () { aviso("⚠ " + nf + " trecho(s) não carregaram a tempo — faça o ⚡ PROXY desses takes e exporte de novo.", true); }, 400); }, 180); },
       cancelar: function () { cancelado = true; parar(); if (mr) { try { mr.stop(); } catch (e) {} } else { voltar(); aviso("Exportação cancelada."); } }};
     $("veOcupTxt").textContent = (soAudio ? "Gravando o áudio… " : "Gravando o vídeo… ") + "deixe esta tela aberta (" + fmtT(tDur) + (trE ? " · só o trecho marcado" : "") + ")"; $("veProg").value = 0; $("veOcup").hidden = false;
-    T = tDe; desenhar(); setTimeout(function () { if (mr) mr.start(500); tocar(); }, 450);   /* dá tempo de os originais carregarem */
+    T = tDe; desenhar(); setTimeout(function () { tocar(); }, 450);   /* o gravador começa no 1º quadro de verdade (esperaGrav → retomar) */
   }
   function wavDe(L, R, sr, bits) {
     var n = L.reduce(function (t, x) { return t + x.length; }, 0), by = bits === 16 ? 2 : 3, buf = new ArrayBuffer(44 + n * 2 * by), v = new DataView(buf), p = 0;

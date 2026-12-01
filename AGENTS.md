@@ -1460,6 +1460,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      quando o File tem tipo LIMPO ("video/mp4", nunca "video/mp4;codecs=…" que o MediaRecorder devolve) e extensão que bate com o tipo; e no app
      instalado o <a download> com blob não leva à galeria. No iPhone, SALVAR VÍDEO e COMPARTILHAR abrem a folha do sistema com o ARQUIVO
      (arquivoSaida/compartilharSaida); no PC o SALVAR continua baixando (auto: docs/testes/teste_video_salvar.py).
+290. EXPORTAR NÃO GRAVA TELA PRETA (dono, 01/12, 3 vídeos exportados no PC e no iPhone com 4 s de imagem e o resto preto e mudo): a gravação é em tempo
+     real e NÃO esperava o take carregar (original 4K/HEVC demora para dar o 1º quadro; na exportação valem os ORIGINAIS, não o proxy). Gravando, take sem
+     quadro (readyState < 2 ou procurando) = relógio e MediaRecorder PAUSADOS (esperaGrav: mr.pause/resume; o gravador só começa no 1º quadro de verdade;
+     até 12 s por trecho, depois segue e avisa "N trechos não carregaram"). Durante a espera quem já tem quadro fica pausado no lugar e o take que carrega
+     espera PARADO no ponto (no iPhone toca mudo até o quadro chegar) — tocando ele corria 2,5 s na frente e o pulo de volta esfriava de novo (laço).
+     Dentro da gravação só readyState/seeking marcam ESPERA (o "acabou de dar play" marcava em todo quadro e o gravador pausava/voltava sem parar). O próximo
+     take é preparado 3 s antes da emenda também gravando. Prova = o ARQUIVO (blackdetect + cor de cada take na ordem + duração igual à da linha do
+     tempo) com take lento simulado: docs/testes/teste_video_exportar_lento.py (sem o conserto: 3 trechos pretos).
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3696,7 +3704,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 01/12/2026 14:50 · Claude (dono, iPhone: "não está dando opção de salvar o vídeo, só o texto"): o vídeo pronto ia para a folha de compartilhar com o tipo
   do gravador ("video/mp4;codecs=…") e o iPhone não reconhecia como vídeo. Agora SALVAR VÍDEO e COMPARTILHAR mandam o arquivo com tipo limpo e .mp4 → aparece
   "Salvar vídeo" (vai para Fotos). teste_video_salvar (novo) e teste_video 0 falhas. video-editor v52, sw v338. PENTE FINO 289.
+- 01/12/2026 15:40 · Claude (dono mandou 3 vídeos exportados, PC e iPhone: poucos segundos de imagem e depois tela preta e muda): a exportação não esperava
+  o take pesado carregar e gravava preto. Agora a gravação PAUSA enquanto o take carrega e continua sozinha (aviso "Esperando o take carregar…"); o vídeo
+  sai com a duração certa e sem preto. Teste novo teste_video_exportar_lento (antes 3 trechos pretos, agora 0); vídeo, trecho, emendas, ios_play, play, som,
+  salvar 0 falhas. video-editor v53, sw v339. PENTE FINO 290. NÃO testado com os takes 4K reais do dono nem no iPhone.
 ## Pendências (dono)
+- [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 - [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).
