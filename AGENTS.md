@@ -1416,6 +1416,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      mesmo lugar da ordem. Fronteiras das frases conferidas no arquivo .cortes (a "maior pausa" sozinha errou a 1ª frase). Saídas com o nome do
      roteiro (trilha e mixagem por vídeo): renderizar em paralelo com o mesmo arquivo de mixagem trocava o som de um vídeo pelo do outro.
 
+**Aprendidos em 01/12 (BW ACADEMIA IA)**
+284. APP NOVO NO CATÁLOGO (bw-apps.js) entra instalado também para quem já salvou a lista de apps: campo `desde` (carimbo do lançamento) —
+     instalados() acrescenta o app se a lista salva é mais antiga; desinstalar depois grava a lista nova e ele fica fora. Sem isso, a novidade
+     só apareceria em DISPONÍVEIS no BW Hub Pro. BW ACADEMIA IA: aulas só como dados (assets/academia-aulas.js), progresso na conta
+     (acad_progresso em CHAVES), certificado PNG feito no aparelho, nenhuma IA chamada (vigia 7.8y). Conteúdo novo de curso = conferido contra o que
+     os apps fazem de verdade (o rascunho do MAESTRO dizia que mensagens "saem sozinhas", que o BW PROMPT melhora pedidos e que o assistente resume
+     áudio — nada disso existe).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3594,7 +3602,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 01/12/2026 00:40 · Claude (dono: "inteligente duas vezes", "mostre mais sobre a ferramenta antes de passar", "só 60 s"; perfil novo @bwhubpro): roteiros 60 s sem "ecossistema inteligente" repetido (c7/d7 → a2 + a10), g6 virou telas de lançamentos/indicadores (não dois monitores seguidos); cena_telas puxa os passos seguintes do mesmo tutorial quando a ferramenta fica > 1,3 s por tela (só quadros que existem); cartão final com o perfil bwhubpro e "@bwhubpro" embaixo do LINK NA BIO. Daqui pra frente os Reels saem só em 60 s.
 - 01/12/2026 00:45 · Claude (dono: "tire ecossistema só, coloque tudo em um único ecossistema"): fala nova a10b no banco ("Tudo em um único ecossistema, com um assistente que faz por você.", 65 créditos) no lugar da a10 nos 3 roteiros de 60 s. Dono pediu também falas de DECUPAGEM POR IA e de INDICADORES (ponto de equilíbrio, margem, serviços/produtos) — PARADO a pedido dele ("vamos parar com a criação e organizar o Instagram"); telas do indicadores.html capturadas em /tmp mostravam o EXEMPLO com prejuízo (refazer com dados de lucro).
 - 01/12/2026 01:20 · Claude (dono: "organizar o Instagram"): @bwhubpro conectado ao Windsor (id 17841440106852356) e ao ManyChat (plano grátis, 1.000 contatos; no grátis a automação comentário→direct só liga num post que já existe, então cada Reels novo precisa ser ligado depois de postado). 3 Reels de 60 s refeitos com a fala a10b + 6 cortes de 17–24 s (/tmp/cortar.py: abertura + trecho + cartão final). Robôs do GitHub que entram com a senha (Riona etc.) NÃO usar: risco de bloqueio.
+- 01/12/2026 09:55 · Claude (dono: "aba de cursos e informações sobre IA — negócios, redes sociais, automações, agentes de escritório, Reels" → aulas mistas,
+  grátis com conta BW, menu + app no Hub; depois: "estude os cursos da Adapta por mim… vídeos rápidos chamando para o YouTube"): BW ACADEMIA IA
+  (academia.html + assets/academia.js + assets/academia-aulas.js), item Academia IA no menu e app BW ACADEMIA IA no BW Hub Pro (grupo Aprender, ícone
+  próprio, abre sozinho com ?app=academia, página de abertura). 6 trilhas × 4 aulas (IA do zero, negócios, redes, automações, agentes de escritório,
+  Reels): texto curto, fluxo ilustrado, exemplo vago × com contexto, pedido pronto para copiar, FAÇA AGORA NA BW com o app certo, teste rápido,
+  progresso na conta e certificado PNG por trilha. Vídeo-aula nas 6 principais quando o dono gravar (campo v; roteiros em docs/academia/roteiros-video.md,
+  escritos pelo MAESTRO e corrigidos). Estudo dos cursos novos e newsletters 168–177 em docs/APRENDIZADOS-ADAPTA.md (seção 6) e 12 pílulas de 30–40 s
+  chamando para o YouTube em docs/academia/pilulas.md. teste_academia (novo, 0 falhas × 1280/390), central, layout, app_inicio 0 falhas; vigia ✅.
+  layout.js v100, bw-apps v8, bw-sync ?v=20261201, sw v328. PENTE FINO 284. App do PC e manual: na próxima entrega.
 ## Pendências (dono)
+- [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
 - [ ] (01/12) REELS 60 s: refazer os 3 com a fala a10b e acrescentar DECUPAGEM POR IA (criação) e INDICADORES DA EMPRESA (gestão) — quando o dono retomar a criação.
 - [ ] (30/11) App BW do PC: o cartão BW HUB PRO sai no próximo pacote (hoje ainda diz BW CENTRAL lá dentro); narração do tutorial do Hub na voz do dono.

@@ -90,7 +90,7 @@ window.BWAssistente = window.BWAssistente || {
   if (PAGINA === "index" || PAGINA === "") PAGINA = "index";
   /* 29/11 (dono): APP INDEPENDENTE — ?app=ID abre a página como app sozinho (bw-solo.js): só a ferramenta + a Conta BW, sem a plataforma.
      Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
-  var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem",
+  var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem", academia: "academia",
     /* 29/11 (dono): BW GESTÃO NEGÓCIO e BW GESTÃO CASA — cada um com o seu ambiente; a página dos lançamentos é dos dois (abre travada no ambiente) */
     negocio: "negocio", indicadores: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"], "app-inicio": "*" };
   var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* + a página de abertura de todo app (app-inicio) */   /* apps de gestão continuam com o assistente virtual */
@@ -125,6 +125,7 @@ window.BWAssistente = window.BWAssistente || {
     { id: "crm",     nome: "CRM",               href: "crm.html", icon: '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>' },
     { id: "mkt",     nome: "Marketing",         href: "marketing.html", icon: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>' },
     { id: "ferr",    nome: "Ferramentas",       href: "ferramentas.html", icon: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M12 10h2M16 10h.01M8 14h2M12 14h2M16 14h.01M8 18h2M12 18h2M16 18h.01"/>' },
+    { id: "academia", nome: "Academia IA",      href: "academia.html", icon: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.4c0 1.6 2.7 3.3 6 3.3s6-1.7 6-3.3v-4.4"/><path d="M22 9.5v5"/>' },
     { id: "conta",   nome: "Conta",             href: "login.html", icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>' }
   ];
   var SUBPAGINAS = {
@@ -147,10 +148,11 @@ window.BWAssistente = window.BWAssistente || {
     if (["crm","captacao","resultados"].indexOf(p) > -1) return "crm";
     if (["marketing","assistente","transcricao","fotos","criador","reels","personagens","video","motion","telas","album3d","promptia","3d","colagem"].indexOf(p) > -1) return "mkt";
     if (["ferramentas","pdf","dados"].indexOf(p) > -1) return "ferr";
+    if (p === "academia") return "academia";
     return "conta";
   }
   var CAT = categoriaDe(PAGINA);
-  var TITULOS = { index:"Início", central:"BW Hub Pro", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
+  var TITULOS = { index:"Início", academia:"BW Academia IA", central:"BW Hub Pro", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
     equipe:"Gestão de pessoas", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
     lancamentos:"Lançamentos", fluxo:"Fluxo de caixa", custos:"Cachês e custos", orcamento:"Orçamento familiar", casa:"Minha casa", contas:"Contas a pagar",
     reserva:"Reserva de emergência", milhas:"Mercado de milhas", meta:"Meta de milhas",
@@ -710,7 +712,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW HUB PRO (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=7"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=8"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */

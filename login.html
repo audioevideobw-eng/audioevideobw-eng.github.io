@@ -243,7 +243,7 @@ window.BWVolta = (function () {
 
 <div class="wrap">
   <div id="lApp" hidden style="display:flex;align-items:center;gap:14px;margin:22px 0 0"><img id="lAppIco" alt="" width="56" height="56" style="border-radius:14px"><div><div id="lAppNome" style="font:800 18px Inter,sans-serif;letter-spacing:.1em;color:var(--txt)"></div><div style="font:500 13.5px Inter,sans-serif;color:var(--mut)">Entre com a sua <b>Conta BW</b>: o mesmo login vale para todos os apps.</div></div></div>
-  <script>(function(){var a=window.BWVolta.app;if(!a)return;var N={pdf:"BW PDF",orcamento:"BW ORÇAMENTO",colagem:"BW COLAGEM",negocio:"BW GESTÃO NEGÓCIO",casa:"BW GESTÃO CASA"};var e=document.getElementById("lApp");e.hidden=false;document.getElementById("lAppIco").src="icons/apps/"+a+"/192.png";document.getElementById("lAppNome").textContent=N[a]||("BW "+a.toUpperCase());document.title=(N[a]||"BW")+" · Conta BW";var st=document.createElement("style");st.textContent="html.l-app .l-volta,html.l-app #loginGrid>div:first-child{display:none!important}html.l-app #loginGrid{grid-template-columns:minmax(0,420px)!important;justify-content:center;min-height:0!important;margin-top:24px!important}";document.head.appendChild(st);document.documentElement.classList.add("l-app");})();</script>
+  <script>(function(){var a=window.BWVolta.app;if(!a)return;var N={pdf:"BW PDF",orcamento:"BW ORÇAMENTO",colagem:"BW COLAGEM",negocio:"BW GESTÃO NEGÓCIO",casa:"BW GESTÃO CASA",academia:"BW ACADEMIA IA"};var e=document.getElementById("lApp");e.hidden=false;document.getElementById("lAppIco").src="icons/apps/"+a+"/192.png";document.getElementById("lAppNome").textContent=N[a]||("BW "+a.toUpperCase());document.title=(N[a]||"BW")+" · Conta BW";var st=document.createElement("style");st.textContent="html.l-app .l-volta,html.l-app #loginGrid>div:first-child{display:none!important}html.l-app #loginGrid{grid-template-columns:minmax(0,420px)!important;justify-content:center;min-height:0!important;margin-top:24px!important}";document.head.appendChild(st);document.documentElement.classList.add("l-app");})();</script>
   <div id="lTop"></div>
 
   <div style="display:grid;grid-template-columns:1fr 420px;gap:48px;align-items:center;margin-top:40px;min-height:56vh" id="loginGrid" class="login-limpo">
@@ -266,7 +266,7 @@ window.BWVolta = (function () {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="assets/bw-sync.js?v=20261129"></script>
+<script src="assets/bw-sync.js?v=20261201"></script>
 <script>/* Mesa de Câmbio & Milhas — BW (bundle de módulos, gerado) */
 const MOD = {};
 /* ===== core/format.js ===== */

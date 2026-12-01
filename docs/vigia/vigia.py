@@ -220,7 +220,7 @@ if lgx and ("bw_excluir_minha_conta" not in lgx or "lExportar" not in lgx):
     problemas.append("login.html: sem 'Baixar meus dados' / 'Excluir minha conta' (LGPD)")
 
 # 7.8 páginas públicas obrigatórias
-for p in ["baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "seguranca.html", "tutoriais.html", "meu-assistente.html", "financeiro-painel.html", "investimentos-painel.html", "marketing.html", "assistente.html", "transcricao.html", "pdf.html",
+for p in ["baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "seguranca.html", "tutoriais.html", "academia.html", "meu-assistente.html", "financeiro-painel.html", "investimentos-painel.html", "marketing.html", "assistente.html", "transcricao.html", "pdf.html",
           "crm.html", "captacao.html", "resultados.html", "fotos.html", "pedido.html"]:
     if p not in todos:
         problemas.append(f"{p} sumiu (link de instalação / política exigida pelo Google / painel financeiro)")
@@ -606,6 +606,16 @@ if _ba:
     for _id in re.findall(r'\{ id: "([\w-]+)",', _ba):
         for _f in ("192.png", "512.png", "180.png", "icone.ico", "manifest.webmanifest"):
             if not os.path.exists(os.path.join("icons", "apps", _id, _f)): problemas.append(f"icons/apps/{_id}/{_f}: ícone/manifesto do app faltando (rodar o gerador de ícones)")
+
+# 7.8y BW ACADEMIA IA (01/12/2026): aulas na lista (academia-aulas.js só dados), progresso na CONTA (acad_progresso em CHAVES,
+#   gravado com antesDeSalvar), sem chamar IA nem internet; o app está no catálogo da BW e a página no menu.
+_aa, _ac = _arq("assets/academia-aulas.js"), _arq("assets/academia.js")
+if not _aa or re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB", _aa): problemas.append("assets/academia-aulas.js: falta ou faz mais do que listar as aulas")
+if not _ac or re.search(r"fetch\(|XMLHttpRequest|functions/v1", _ac): problemas.append("assets/academia.js: falta ou fala com a internet (a academia não chama IA)")
+if _ac and "antesDeSalvar" not in _ac: problemas.append("assets/academia.js: o progresso tem de ser gravado com BWSync.antesDeSalvar")
+if '"acad_progresso"' not in _bs: problemas.append("assets/bw-sync.js: acad_progresso fora de CHAVES (o progresso da academia vai na conta)")
+if 'id: "academia"' not in (_ba or ""): problemas.append("assets/bw-apps.js: app BW ACADEMIA IA fora do catálogo")
+if 'href: "academia.html"' not in (_arq("assets/layout.js") or ""): problemas.append("assets/layout.js: Academia IA fora do menu")
 
 # 7.10 SEGURANÇA DAS PÁGINAS (23/11/2026, análise de segurança pedida pelo dono — docs/automacoes/seguranca-paginas.py)
 #   a) toda página com a CSP (meta logo depois do charset); b) <script> de CDN com versão EXATA e selo integrity;

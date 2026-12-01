@@ -55,10 +55,13 @@
       i: '<path d="M6 2h9l4 4v16H6z"/><path d="M15 2v4h4"/><text x="12.5" y="16.5" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="5.6" fill="#fff" stroke="none">PDF</text>' },
     { id: "invest",   nome: "BW INVESTIMENTOS", sub: "Investimentos e câmbio", g: "gestao", cor: "#36C2FF", cor2: "#0A5E8A",
       p: ["investimentos-painel", "invest", "cambio", "comparador", "serie", "calc", "viagem", "diario", "alertas", "evento", "milhas", "meta", "recs", "noticias"],
-      i: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' }
+      i: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
+    /* 01/12 (dono): BW ACADEMIA IA — cursos grátis com a conta BW (aulas de texto + ilustração e vídeo-aulas nas principais) */
+    { id: "academia", nome: "BW ACADEMIA IA", sub: "Cursos de IA para o seu negócio", g: "aprender", cor: "#4C8DFF", cor2: "#5E1A9E", p: ["academia"], desde: 1796122800000,
+      i: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.4c0 1.6 2.7 3.3 6 3.3s6-1.7 6-3.3v-4.4"/><path d="M22 9.5v5"/>' }
   ];
   /* 29/11 (dono): PACOTES, como na Adobe — instalar um pacote traz todos os apps dele */
-  var GRUPOS = { criar: "Pacote Criação", docs: "Pacote Documentos", gestao: "Pacote Gestão" };
+  var GRUPOS = { criar: "Pacote Criação", docs: "Pacote Documentos", gestao: "Pacote Gestão", aprender: "Aprender" };
   var POR_ID = {}, DA_PAGINA = {};
   APPS.forEach(function (a) { POR_ID[a.id] = a; a.p.forEach(function (pg) { DA_PAGINA[pg] = a.id; }); a.abrir = a.p[0] + ".html"; });
 
@@ -74,7 +77,13 @@
     aplicar();
     return v;
   }
-  function instalados() { var v = ler(); return v ? v.lista.filter(function (id) { return POR_ID[id]; }) : APPS.map(function (a) { return a.id; }); }
+  /* app lançado DEPOIS da lista salva (campo desde) entra instalado: ninguém precisa ir ao Hub para ver a novidade */
+  function instalados() {
+    var v = ler(); if (!v) return APPS.map(function (a) { return a.id; });
+    var l = v.lista.filter(function (id) { return POR_ID[id]; });
+    APPS.forEach(function (a) { if (a.desde && (v.t || 0) < a.desde && l.indexOf(a.id) < 0) l.push(a.id); });
+    return l;
+  }
   function instalado(id) { return !POR_ID[id] || instalados().indexOf(id) >= 0; }
   function completo() { return instalados().length === APPS.length; }
   function instalar(id) { var l = instalados(); if (POR_ID[id] && l.indexOf(id) < 0) l.push(id); return gravar(l); }

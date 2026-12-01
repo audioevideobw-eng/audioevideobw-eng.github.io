@@ -7,7 +7,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); };
-  var SOZINHO = {pdf: 1, orcamento: 1, colagem: 1, negocio: 1, casa: 1};   /* apps que já abrem sem a plataforma (?app=) */
+  var SOZINHO = {pdf: 1, orcamento: 1, colagem: 1, negocio: 1, casa: 1, academia: 1};   /* apps que já abrem sem a plataforma (?app=) */
   /* h = frase grande · f = o que é · d = o que dá para fazer [ícone, título, texto] · p = como funciona · a = atalhos [nome, endereço] · q = pedidos ao assistente */
   var C = {
     video: {h: "Edite como profissional, direto no celular ou no PC.", f: "Linha do tempo com camadas, transições, cor, som, chroma e exportação para cada rede.",
@@ -97,7 +97,11 @@
     invest: {h: "Seus investimentos e moedas num painel só.", f: "Carteira com cotações ao vivo, milhas, renda fixa, ações, câmbio e simuladores.",
       d: [["📈", "Carteira", "Aplicado, valor de hoje e resultado de cada um."], ["💱", "Câmbio ao vivo", "Cotação, comparador, conversor e alertas."], ["✈", "Milhas", "Quanto valem os seus pontos hoje."], ["🧮", "Simuladores", "Poupança × CDB × Tesouro."]],
       p: ["Lance aplicações e saldos", "Acompanhe o painel", "Simule antes de decidir"], a: [["Painel de investimentos", "investimentos-painel.html"], ["Câmbio", "cambio.html"], ["Milhas", "milhas.html"]],
-      q: ["Quanto rende 10 mil no CDB?", "Quanto vale o dólar hoje?", "Lança 100 cotas a 10 reais cada"]}
+      q: ["Quanto rende 10 mil no CDB?", "Quanto vale o dólar hoje?", "Lança 100 cotas a 10 reais cada"]},
+    academia: {h: "Aprenda IA do jeito que dá para usar amanhã.", f: "Trilhas curtas e grátis: IA do zero, negócios, redes sociais, automações, agentes de escritório e Reels — cada aula termina com FAÇA AGORA NA BW.",
+      d: [["🧠", "IA do zero", "Como pedir bem, onde a IA erra e como cuidar dos seus dados."], ["💼", "IA nos negócios", "Orçamentos, contas sem digitar e os números que decidem."], ["📱", "Redes sociais", "Ideias, legendas, carrosséis, imagens e ser recomendado pelas IAs."], ["⚙️", "Automações", "Gatilho e ação, avisos e pedidos que entram sozinhos."], ["🗂", "Agentes de escritório", "Um assistente que faz e te mostra antes de gravar."], ["🎬", "Reels com IA", "Gancho, decupagem e vídeo com IA sem queimar dinheiro."]],
+      p: ["Escolha uma trilha", "Leia a aula e faça o teste rápido", "Toque em FAÇA AGORA e use na hora"], a: [["Abrir a academia", "academia.html"], ["Tutoriais", "tutoriais.html"]],
+      q: ["Por onde começo a usar IA no meu negócio?", "Como escrevo um bom pedido para a IA?", "Que tarefa da minha empresa dá para automatizar?"]},
   };
   var m = /[?&]app=([\w-]+)/.exec(location.search), ID = m && C[m[1]] ? m[1] : "", A = null;
   function app() { return window.BWApps && BWApps.porId ? BWApps.porId(ID) : null; }

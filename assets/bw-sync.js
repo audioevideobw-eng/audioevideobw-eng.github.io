@@ -38,7 +38,8 @@
     "neg_propostas", "neg_prop_config",   /* 16/11: GERADOR DE ORÇAMENTO (assets/propostas.js) */
     "reels_projetos",   /* 17/11: BW REELS PRO — roteiros dos reels (sem as mídias) e fila "enviar para o PC" */
     "mkt_presskit",
-    "apps_inst"];   /* 29/11: BW CENTRAL — quais apps estão instalados no BW APP (assets/bw-apps.js) */   /* 25/11: PRESS KIT — só os textos; fotos e logo ficam no IndexedDB do aparelho */
+    "apps_inst",
+    "acad_progresso"];   /* 01/12: BW ACADEMIA IA — aulas concluídas (assets/academia.js) */   /* 29/11: BW CENTRAL — quais apps estão instalados no BW APP (assets/bw-apps.js) */   /* 25/11: PRESS KIT — só os textos; fotos e logo ficam no IndexedDB do aparelho */
 
   /* ---------- 1. cliente Supabase único ---------- */
   function unificarCliente() {
