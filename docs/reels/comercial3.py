@@ -40,25 +40,54 @@ IM = {
     "conta": cartao(recorte("ler-conta-2-2", (0.0, 0.52, 1.0, 0.75)), 760),
     "painel": cartao(recorte("painel-5-3", (0.0, 0.21, 1.0, 0.66)), 640),
     "hub": cartao(recorte("central-4-0", (0.0, 0.21, 1.0, 0.75)), 600),
+    "album": cartao(recorte("album3d-8-3", (0.25, 0.23, 0.75, 0.65)), 440),
+    "pers": cartao(recorte("personagens-4-2", (0.03, 0.09, 0.97, 0.56)), 560),
+    "flyer": cartao(recorte("flyer-6-5", (0.25, 0.0, 0.75, 0.37)), 440),
+    "legenda": cartao(recorte("legendas-2-2", (0.03, 0.15, 0.97, 0.5)), 700),
+    "telas": cartao(recorte("telas-4-2", (0.2, 0.42, 0.8, 0.86)), 440),
+    "pdf": cartao(recorte(AQUI + "/res-pdf.png", (0, 0, 1, 1)), 600),
+    "presskit": cartao(recorte("presskit-5-4", (0.18, 0.06, 0.82, 0.5)), 460),
+    "texto": cartao(recorte("assistente-texto-2-1", (0.07, 0.55, 0.93, 0.92)), 620),
+    "crm": cartao(recorte("crm-10-4", (0.03, 0.0, 0.97, 0.32)), 720),
+    "agenda": cartao(recorte("evento-8-3", (0.03, 0.05, 0.97, 0.75)), 560),
+    "invest": cartao(recorte("invest-4-1", (0.03, 0.28, 0.97, 0.68)), 600),
+    "casa": cartao(recorte("casa-1-0", (0.03, 0.22, 0.97, 0.82)), 580),
 }
 APPS10 = ["app de vídeo", "app de foto", "app de PDF", "app de orçamento", "planilha", "agenda", "app de legenda", "app de convite", "app de vendas", "app de contas"]
 
 # batidas: (duração, chamada pequena, título (palavra com * = âmbar), elemento, legenda)
+D = 2.9
 B = [
-    (2.6, "", "Você usa *10 apps*", "grade", "Você usa dez apps para trabalhar?"),
-    (2.4, "", "cheios de *propaganda*", "anuncio", "cheios de propaganda"),
-    (2.3, "", "uma *assinatura* em cada um", "risca", "e pagando um por um"),
-    (2.0, "", "e nenhum *conversa* com o outro", "solto", "e nenhum conversa com o outro"),
-    (2.4, "", "", "tudo", "Tá tudo aqui"),
-    (3.0, "BW HUB PRO", "*23* *apps* numa conta só", "hub", "vinte e três apps numa conta só"),
-    (2.9, "você grava o evento", "a IA *decupa*", "decupar", "a IA separa os melhores takes"),
-    (2.8, "quer mudar a foto?", "é só *pedir*", "foto", "muda com uma frase"),
-    (2.8, "suas fotos viram", "*carrossel*", "carrossel", "carrossel pronto para postar"),
-    (2.9, "o orçamento sai", "em *PDF*", "orc", "em dois minutos"),
-    (2.8, "foto da conta?", "*lançada*", "conta", "a conta vira lançamento"),
-    (2.9, "e no fim do mês", "o *lucro* numa tela", "painel", "você vê quanto lucrou"),
-    (3.2, "toda a parte chata", "já tá *feita*", "check", "sem propaganda e direto ao ponto"),
-    (3.6, "", "", "cta", ""),
+    (3.0, "", "Você usa *10 apps*", "grade", "Você usa dez apps para trabalhar?"),
+    (2.8, "", "cheios de *propaganda*", "anuncio", "cheios de propaganda"),
+    (2.8, "", "uma *assinatura* em cada um", "risca", "e pagando um por um"),
+    (2.6, "", "e nenhum *conversa* com o outro", "solto", "e nenhum conversa com o outro"),
+    (3.4, "", "", "tudo", "fácil, rápido e livre de propagandas"),
+    (3.4, "BW HUB PRO", "*23* *apps* numa conta só", "hub", "instale só o que você usa"),
+    (2.2, "1", "CRIAÇÃO E MARKETING", "cap", "para quem cria conteúdo"),
+    (D, "você grava o evento", "a IA *decupa*", "decupar", "a IA separa os melhores takes"),
+    (D, "quer mudar a foto?", "é só *pedir*", "foto", "muda com uma frase"),
+    (D, "o áudio vira", "*legenda*", "legenda", "transcreve e gera a legenda"),
+    (D, "suas fotos viram", "*carrossel*", "carrossel", "carrossel pronto para postar"),
+    (D, "ou viram", "*vídeo* na batida", "telas", "fotos viram vídeo na batida"),
+    (D, "e um", "*álbum 3D*", "album", "álbum de casamento em vídeo"),
+    (D, "cria o seu", "*mascote*", "pers", "personagem com IA em um minuto"),
+    (D, "convite e flyer", "*prontos*", "flyer", "convite e flyer prontos"),
+    (D, "a legenda do post", "a IA *escreve*", "texto", "texto pronto com hashtags"),
+    (2.2, "2", "ESCRITÓRIO E DOCUMENTOS", "cap", "o que dava trabalho no computador"),
+    (D, "o orçamento sai", "em *PDF*", "orc", "em dois minutos"),
+    (D, "foto do recibo", "vira *PDF*", "pdf", "junta, separa e assina PDF"),
+    (D, "foto da conta?", "*lançada*", "conta", "a conta vira lançamento"),
+    (D, "seu portfólio", "*press kit*", "presskit", "press kit profissional em PDF"),
+    (2.2, "3", "GESTÃO E VENDAS", "cap", "a empresa e a casa no controle"),
+    (D, "nenhum cliente", "*esquecido*", "crm", "funil de vendas com lembrete"),
+    (D, "eventos e tarefas", "na *agenda*", "agenda", "agenda com tudo do mês"),
+    (D, "e no fim do mês", "o *lucro* numa tela", "painel", "você vê quanto lucrou"),
+    (D, "a casa", "em *dia*", "casa", "contas da casa separadas da empresa"),
+    (D, "e seus", "*investimentos*", "invest", "patrimônio numa tela só"),
+    (3.6, "tudo em um só", "*fácil* e *rápido*", "check", "livre de propagandas"),
+    (4.4, "", "", "mosaico", ""),
+    (6.4, "", "", "cta", ""),
 ]
 INI = []; t = 0
 for b in B: INI.append(t); t += b[0]
@@ -119,14 +148,15 @@ def chips(d, u, riscar=0.0, propag=False, solto=False):
         k = ease(riscar); d.line([170, yb + 470, 170 + (W - 340) * k, yb - 10 + 0], fill=(214, 60, 50, 255), width=10)
 
 def check(d, u):
-    itens = ["vídeo e fotos", "orçamento e PDF", "vendas e agenda", "contas e lucro"]
+    itens = ["criação e marketing", "escritório e documentos", "gestão e vendas", "sem propaganda"]
     for i, s in enumerate(itens):
-        a = ease((u - 0.5 - i * 0.22) / 0.25); y = 880 + i * 100; x = 330
+        a = ease((u - 0.5 - i * 0.22) / 0.25); y = 880 + i * 100; x = 270
         if a <= 0: continue
         d.ellipse([x, y, x + 54, y + 54], fill=VERDE + (int(255 * a),)); d.line([(x + 14, y + 28), (x + 24, y + 38), (x + 42, y + 18)], fill=BR + (int(255 * a),), width=6)
         d.text((x + 78, y + 4), s, font=f800(44), fill=TINTA + (int(255 * a),))
 
 def cena_cta(im, u):
+    u = min(u, 6.3)
     k = ease(u / 0.35); fundo = Image.new("RGBA", (W, H), NOITE + (int(255 * k),))
     g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([-300, 300, W + 300, H + 300], fill=110); fundo.alpha_composite(Image.new("RGBA", (W, H), (30, 48, 92, 0)).copy())
     im.alpha_composite(fundo); d = ImageDraw.Draw(im)
@@ -138,7 +168,7 @@ def cena_cta(im, u):
     if e > 0:
         s = "E CONHEÇA OS BW APPS"; fn = f900(64); tw = d.textlength(s, font=fn)
         d.rectangle([(W - tw) / 2 - 30, 850, (W + tw) / 2 + 30, 850 + 104 * e], fill=AMB + (255,)); d.text(((W - tw) / 2, 866), s, font=fn, fill=NOITE + (int(255 * min(1, e)),))
-    tc(1000, "sem propaganda · PC, Android e iPhone", f600(38), (190, 200, 220), ease((u - 0.9) / 0.3))
+    tc(1000, "tudo em um só · fácil · rápido · sem propaganda", f600(38), (190, 200, 220), ease((u - 0.9) / 0.3))
     b = ease((u - 1.1) / 0.3)
     if b > 0:
         s = "Saiba mais  ›"; fn = f800(46); tw = d.textlength(s, font=fn)
@@ -147,6 +177,10 @@ def cena_cta(im, u):
             yy = 1270 + i * 46 + 10 * math.sin(u * 6 - i); al = int(255 * b * (0.4 + 0.3 * i))
             d.line([(W / 2 - 34, yy), (W / 2, yy + 30), (W / 2 + 34, yy)], fill=AMB + (al,), width=9)
     tc(1660, "BRIGHTWAY", MI(54), BR, ease((u - 1.3) / 0.4))
+    if u > 1.5:  # pulso do botão
+        p = (math.sin((u - 1.5) * 5) + 1) / 2; d.rounded_rectangle([W / 2 - 230 - 12 * p, 1098 - 12 * p, W / 2 + 230 + 12 * p, 1222 + 12 * p], 30, outline=AMB + (int(160 * (1 - p)),), width=5)
+    if u > 4.6:  # escurece no fim sem corte seco
+        im.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(255 * ease((u - 4.6) / 1.6)))))
 
 def quadro(t):
     i = max(k for k in range(len(B)) if INI[k] <= t); u = t - INI[i]; dur, kick, tit, el, leg = B[i]
@@ -155,17 +189,55 @@ def quadro(t):
     sai = 1 - ease((u - dur + 0.18) / 0.18)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); dl = ImageDraw.Draw(lay)
     y = 330
+    capn, capt = kick, tit
+    if el == "cap": kick, tit = "", ""
     if kick:
         fn = f600(40); tw = dl.textlength(kick, font=fn); dl.text(((W - tw) / 2, y), kick, font=fn, fill=CINZ + (int(255 * ease(u / 0.25)),)); y += 66
     if tit: palavras_t(dl, y, tit, f900(92), u)
+    # etiqueta do capítulo no alto
+    cap = [b for b in B[:i + 1] if b[3] == "cap"]
+    if cap and el not in ("cap", "check", "mosaico"):
+        c0 = cap[-1]; s2 = c0[1] + " · " + c0[2]; fn = f800(28); tw = dl.textlength(s2, font=fn)
+        dl.rounded_rectangle([(W - tw) / 2 - 22, 236, (W + tw) / 2 + 22, 286], 25, fill=TINTA + (255,)); dl.text(((W - tw) / 2, 245), s2, font=fn, fill=(255, 200, 120, 255))
     # elemento do centro
     if el in ("grade", "anuncio", "risca", "solto"):
         chips(dl, u if el == "grade" else 9, riscar=(u / 0.5 if el == "risca" else 0), propag=el in ("anuncio", "risca", "solto"), solto=(el == "solto"))
     elif el == "tudo":
-        etiqueta(dl, W / 2, 760, "tá tudo aqui!", u, f900(96));
+        etiqueta(dl, W / 2, 700, "tudo em um só!", u, f900(96));
         if u > 0.5:
-            a = ease((u - 0.5) / 0.4); s = "BW APPS"; fn = MI(120); tw = dl.textlength(s, font=fn); dl.text(((W - tw) / 2, 980 + (1 - a) * 30), s, font=fn, fill=TINTA + (int(255 * a),))
+            a = ease((u - 0.5) / 0.4); s = "BW APPS"; fn = MI(120); tw = dl.textlength(s, font=fn); dl.text(((W - tw) / 2, 920 + (1 - a) * 30), s, font=fn, fill=TINTA + (int(255 * a),))
+            for n2, s3 in enumerate(["FÁCIL", "RÁPIDO", "SEM PROPAGANDA"]):
+                a3 = pop((u - 1.0 - n2 * 0.3) / 0.35)
+                if a3 > 0:
+                    f3 = f900(46); w3 = dl.textlength(s3, font=f3); x3 = [W / 2 - 170, W / 2 + 170, W / 2][n2] - w3 / 2; y3 = 1120 if n2 < 2 else 1230
+                    dl.rounded_rectangle([x3 - 22, y3, x3 + w3 + 22, y3 + 76 * min(1, a3)], 18, fill=(VERDE if n2 < 2 else AMB) + (255,)); dl.text((x3, y3 + 12), s3, font=f3, fill=BR + (int(255 * min(1, a3)),))
+    elif el == "cap":
+        k = int(capn); tit = capt; e = pop(u / 0.4); fn = f900(220); s2 = str(k); tw = dl.textlength(s2, font=fn)
+        dl.ellipse([W / 2 - 170 * e, 520 - 170 * e + 150, W / 2 + 170 * e, 520 + 170 * e + 150], fill=AMB + (255,))
+        if e > 0.3: dl.text(((W - tw) / 2, 545), s2, font=fn, fill=BR + (255,))
+        a = ease((u - 0.3) / 0.35); fn = f900(78)
+        for n, ln in enumerate(tit.split(" E ")):
+            ln2 = ln if n == 0 else "E " + ln; tw = dl.textlength(ln2, font=fn); dl.text(((W - tw) / 2, 960 + n * 96 + (1 - a) * 30), ln2, font=fn, fill=TINTA + (int(255 * a),))
     elif el == "check": check(dl, u)
+    elif el == "mosaico":
+        ks = ["decupar", "foto", "carrossel", "album", "pers", "flyer", "orc", "conta", "painel", "telas", "legenda", "hub"]
+        pos = [(200, 360), (540, 300), (880, 380), (170, 760), (910, 760), (220, 1180), (860, 1180), (540, 1430), (200, 1560), (880, 1560), (540, 200), (540, 1620)]
+        for n, (k, (px, py)) in enumerate(zip(ks, pos)):
+            a = ease((u - n * 0.06) / 0.5); c = IM[k]; esc = 0.42
+            cc = c.resize((int(c.width * esc), int(c.height * esc)), Image.LANCZOS).rotate(((n * 37) % 15) - 7, resample=Image.BICUBIC, expand=True)
+            cc.putalpha(cc.getchannel("A").point(lambda v, a=a: int(v * a)))
+            ox = (W / 2 - px) * (1 - a); oy = (H / 2 - py) * (1 - a)
+            lay.alpha_composite(cc, (int(px + ox - cc.width / 2), int(py + oy - cc.height / 2 + 6 * math.sin(u * 2 + n))))
+        e = pop((u - 0.8) / 0.5)
+        if e > 0:
+            dl.rounded_rectangle([140, 830, W - 140, 1130], 40, fill=FUNDO + (int(240 * min(1, e)),))
+            fn = MI(int(118 * e)); s2 = "BW APPS"; tw = dl.textlength(s2, font=fn); dl.text(((W - tw) / 2, 880), s2, font=fn, fill=TINTA + (255,))
+            if u > 1.3:
+                a2 = ease((u - 1.3) / 0.4); fn = f800(42); s2 = "SEU SOFTWARE INTELIGENTE"; tw = dl.textlength(s2, font=fn); dl.text(((W - tw) / 2, 1040), s2, font=fn, fill=AMB + (int(255 * a2),))
+            # brilho passando no letreiro
+            if 1.0 < u < 2.2:
+                x = 140 + (W - 280) * (u - 1.0) / 1.2; g = Image.new("RGBA", (W, H), (0, 0, 0, 0)); ImageDraw.Draw(g).polygon([(x - 40, 830), (x + 30, 830), (x - 10, 1130), (x - 80, 1130)], fill=(255, 255, 255, 120))
+                lay.alpha_composite(g.filter(ImageFilter.GaussianBlur(14)))
     else:
         c = IM[el]; colar(lay, c, W / 2, 1060, u, ang=(-4 if el in ("foto", "orc") else 3))
         if el == "decupar" and u > 1.0: etiqueta(dl, W / 2 + 230, 1350, "8 takes bons", u - 1.0, f900(40), VERDE)
@@ -201,7 +273,7 @@ def trilha(saida):
     prog = [[60, 64, 67, 71], [57, 60, 64, 67], [65, 69, 72, 76], [67, 71, 74, 77]]   # Dó7M · Lá m7 · Fá7M · Sol
     mel = [72, 74, 76, 79, 76, 74, 72, 67]
     t = t_tudo; c = 0
-    while t < DUR:
+    while t < INI[-1] + 2.4:
         ch = prog[c % 4]; add(t, pad(ch, 4 * b), 0.18)
         for q in range(4):
             tq = t + q * b; add(tq, kick(), 0.8)
@@ -210,8 +282,12 @@ def trilha(saida):
             add(tq, np.sin(2 * np.pi * nota(ch[0] - 24) * tt(b * 0.9)) * np.exp(-tt(b * 0.9) * 3), 0.45)
         for q, m in enumerate(mel): add(t + q * b / 2, pluck(m), 0.16)
         t += 4 * b; c += 1
-    for k in range(4, len(B)): add(INI[k], pop_s(), 0.35)
-    L = np.tanh(L * 1.2); L = L / np.max(np.abs(L)) * 0.89; fd = int(1.2 * SR); L[-fd:] *= np.linspace(1, 0, fd)
+    for k in range(4, len(B) - 2): add(INI[k], pop_s(), 0.35)
+    tm = INI[-2]; x = tt(2.0); add(tm, np.sin(2 * np.pi * np.cumsum(40 + 90 * np.exp(-x * 5)) / SR) * np.exp(-x * 1.8), 1.0)
+    add(tm - 1.2, np.linspace(0, 1, int(1.2 * SR)) ** 2 * rng.uniform(-1, 1, int(1.2 * SR)) * 0.35, 1)
+    tc = INI[-1]; add(tc + 0.6, pad([60, 64, 67, 72, 76], DUR - tc - 0.6), 0.5)
+    x = tt(1.4); add(tc + 1.1, (np.sin(2 * np.pi * 1568 * x) + 0.5 * np.sin(2 * np.pi * 2349 * x)) * np.exp(-x * 2.5), 0.25)
+    L = np.tanh(L * 1.2); L = L / np.max(np.abs(L)) * 0.89; fd = int(2.2 * SR); L[-fd:] *= np.linspace(1, 0, fd)
     st = np.stack([L, L], 1); w = wave.open(saida, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype("<i2").tobytes()); w.close()
 
 if __name__ == "__main__":
