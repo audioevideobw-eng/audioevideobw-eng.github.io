@@ -3617,6 +3617,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   em privacidade, termos, política de uso, segurança e .well-known/security.txt; contato na BW ACADEMIA IA e nas pílulas. academia.js v3, sw v330.
 - 01/12/2026 09:45 · Claude (dono: "vamos adiante"): manual 87 → 88 p. (página "BW Academia IA" com o canal e o e-mail); APP BW 1.9.77 a partir do pacote PUBLICADO 1.9.76 — cartão BW ACADEMIA IA (destino academia, ícone, lista dos apps do PC), cartão BW CENTRAL renomeado BW HUB PRO, academia.html na cópia sem internet (refeita com o site de hoje), tutorial e novidades; teste-app ✓ (32 ferramentas). Pacote 84,8 MB (limite do GitHub 100 MB — de olho).
 ## Pendências (dono)
+- [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
 - [ ] (01/12) REELS 60 s: refazer os 3 com a fala a10b e acrescentar DECUPAGEM POR IA (criação) e INDICADORES DA EMPRESA (gestão) — quando o dono retomar a criação.
