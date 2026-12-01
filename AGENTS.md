@@ -3617,6 +3617,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   em privacidade, termos, política de uso, segurança e .well-known/security.txt; contato na BW ACADEMIA IA e nas pílulas. academia.js v3, sw v330.
 - 01/12/2026 09:45 · Claude (dono: "vamos adiante"): manual 87 → 88 p. (página "BW Academia IA" com o canal e o e-mail); APP BW 1.9.77 a partir do pacote PUBLICADO 1.9.76 — cartão BW ACADEMIA IA (destino academia, ícone, lista dos apps do PC), cartão BW CENTRAL renomeado BW HUB PRO, academia.html na cópia sem internet (refeita com o site de hoje), tutorial e novidades; teste-app ✓ (32 ferramentas). Pacote 84,8 MB (limite do GitHub 100 MB — de olho).
 - 01/12/2026 10:15 · Claude (dono: "vamos fazer" o Play Console): cadastro da conta PESSOAL preenchido junto com o dono (nome BW Hub Pro, perfil público
+- 01/12/2026 10:40 · Claude (dono: "vamos adiante"): material da ficha do Google Play em docs/app-android/loja/ — FICHA.md (nome, descrições curta e completa, categoria, segurança dos dados, classificação, teste fechado), ícone 512, destaque 1024×500 e 8 capturas 1080×1920 com as telas reais dos tutoriais (gerar_loja.py). Sobe quando o Google liberar "Criar app".
   e contato brightwayhubpro@gmail.com, site, apps 2–5, "ainda não sei" sobre ganhar dinheiro); o dono pagou os US$ 25 e aceitou os termos. Conta criada.
 ## Pendências (dono)
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
