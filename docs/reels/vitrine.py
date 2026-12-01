@@ -158,6 +158,19 @@ def tela_c(nome, w=460, crop=None):
     return CACHE[k]
 def cena_telas(im, u, dur, fs, lado=1, app=None):
     """sequência de telas reais numa placa flutuante; dedo tocando onde o tutorial toca."""
+    # 01/12 (dono): ferramenta que fica mais tempo mostra MAIS do mesmo tutorial (passos seguintes), ~1,1 s por tela
+    if dur / max(1, len(fs)) > 1.3:
+        pref = []
+        for f in fs:
+            b = f.rsplit("-", 2)[0]
+            if b not in pref: pref.append(b)
+        todos = sorted({k for k in ACAO if k.rsplit("-", 2)[0] in pref and k.count("-") >= 2 and k.rsplit("-", 1)[1].isdigit() and os.path.exists(T + k + ".webp")},
+                       key=lambda k: (pref.index(k.rsplit("-", 2)[0]), [int(x) for x in k.rsplit("-", 2)[1:]]))
+        ult = [k for k in todos if not any(o.rsplit("-", 1)[0] == k.rsplit("-", 1)[0] and int(o.rsplit("-", 1)[1]) > int(k.rsplit("-", 1)[1]) for o in todos)]
+        extra = [k for k in ult if k not in fs]
+        alvo = int(dur / 1.1); i = 0
+        while len(fs) < alvo and i < len(extra): fs = fs + [extra[i]]; i += 1
+        fs = sorted(set(fs), key=lambda k: (pref.index(k.rsplit("-", 2)[0]), [int(x) for x in k.rsplit("-", 2)[1:]]))
     m = max(2, min(len(fs), int(dur / 0.85))); fs = [fs[round(k * (len(fs) - 1) / max(1, m - 1))] for k in range(m)]
     n = len(fs); span = dur / n; k = min(n - 1, int(u / span)); v = u - k * span
     base = tela_c(fs[k]).copy()
@@ -284,7 +297,7 @@ def cena_post(im, u, dur):
     """cartão de post de rede social genérico (sem logo de terceiros) com o chamado final."""
     c = Image.new("RGBA", (620, 860), (0, 0, 0, 0)); d = ImageDraw.Draw(c, "RGBA")
     d.rounded_rectangle([0, 0, 619, 859], 30, fill=(250, 250, 252, 255))
-    comp(c, icone("app", 64), (26, 22)); d.text((104, 30), "brightway", font=F_BOLD(28), fill=(20, 20, 24, 255))
+    comp(c, icone("app", 64), (26, 22)); d.text((104, 30), "bwhubpro", font=F_BOLD(28), fill=(20, 20, 24, 255))
     d.text((104, 64), "seu software inteligente", font=F_SANS(20), fill=(110, 110, 120, 255))
     d.rounded_rectangle([26, 110, 594, 640], 20, fill=(14, 16, 22, 255))
     d.text((60, 150), TIT_POST, font=F_BOLD(64), fill=(250, 250, 252, 255)); d.text((60, 230), "da", font=F_SANS(46), fill=(220, 220, 228, 255))
@@ -303,6 +316,8 @@ def cena_post(im, u, dur):
         d2.rounded_rectangle([(W - tw) / 2 - 50, 1460, (W + tw) / 2 + 50, 1560], 50, fill=COR + (int(255 * b),))
         d2.rounded_rectangle([(W - tw) / 2 - 50 - 12 * p, 1460 - 12 * p, (W + tw) / 2 + 50 + 12 * p, 1560 + 12 * p], 60, outline=COR + (int(120 * (1 - p) * b),), width=4)
         d2.text(((W - tw) / 2, 1482), s, font=fn, fill=(20, 16, 8, int(255 * b)))
+        h = "@bwhubpro"; fh = F_BOLD(40); hw = d2.textlength(h, font=fh)
+        d2.text(((W - hw) / 2, 1596), h, font=fh, fill=(235, 235, 240, int(255 * b)))
 
 # ---------- roteiro: frases da fala → cenas ----------
 _ARG = next((a for a in sys.argv[1:] if a.rstrip("0123456789") in ("gestao", "criacao", "documentos", "geral")), "geral")
