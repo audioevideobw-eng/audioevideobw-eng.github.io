@@ -3648,6 +3648,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   esperando o take começar a andar, agulha nunca para trás; arrastar sem tela preta e em tempo real (mapa de quadros + fastSeek no iPhone). Teste novo
   teste_video_emendas (iPhone/Android/PC simulados: antes 6 voltas da agulha e 109/116 telas pretas, agora 0; quadro certo no pulo 15/15, sem o mapa 11/15);
   bateria do editor 0 falhas; teste_cor aceita as fotos de amostra. video-editor v48, sw v332. PENTE FINO 285. NÃO testado em iPhone de verdade.
+- 01/12/2026 12:30 · Claude (dono: "alto-falante na lateral esquerda para mutar a linha do tempo do take" + "ícone de excluir à vista ao tocar no take, igual o
+  CapCut"): EDITOR DE VÍDEO no celular — alto-falante preso à esquerda na altura de cada camada com som (o da camada principal maior; muta a camada inteira,
+  na prévia e no arquivo), e o EXCLUIR preso à direita da faixa quando um take está escolhido. Achado: a faixa de ferramentas passava 10 px da tela no
+  celular. Teste novo teste_video_mudo_excluir (390/820) 0 falhas; video_app (tocar no vazio agora a 70 px), rolagem, borda, régua 0 falhas.
+  ve-app v18 (css v13), video-editor v49, sw v333.
 ## Pendências (dono)
 - [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
 - [x] (01/12 11:01) BW-Setup.exe 1.9.78 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).

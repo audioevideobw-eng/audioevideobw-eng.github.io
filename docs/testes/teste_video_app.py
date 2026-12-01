@@ -185,7 +185,7 @@ with sync_playwright() as p:
         pg.evaluate(f"__video.sel('{c1}')"); pg.wait_for_timeout(200)
         r = pg.evaluate("(()=>{const f=document.querySelector('.ve-faixa[data-trilha=\"v1\"]').getBoundingClientRect();return [f.left,f.top,f.height]})()")
         pg.evaluate("__video.irPara(0)"); pg.wait_for_timeout(300)
-        rr = pg.evaluate("document.getElementById('veRolo').getBoundingClientRect()"); toque(rr["x"] + 20, r[1] + r[2] / 2); pg.wait_for_timeout(250)
+        rr = pg.evaluate("document.getElementById('veRolo').getBoundingClientRect()"); toque(rr["x"] + 70, r[1] + r[2] / 2); pg.wait_for_timeout(250)   # 01/12: os primeiros 52 px são do alto-falante da camada
         ok(pg.evaluate("!__video.selAtual()"), "tocar no vazio da linha do tempo LARGA o take (volta ao projeto)")
         # 23/11 (dono, iPhone): a seção MÍDIA FECHADA pela seta deixava a folha vazia (o título com a seta fica escondido na folha)
         pg.evaluate("localStorage.setItem('ui_dobras',JSON.stringify({'ve-midia':0}));BWDobras&&BWDobras.aplicar&&BWDobras.aplicar()"); pg.wait_for_timeout(200)

@@ -25,7 +25,7 @@
     criar: '<path d="M5 19L19 5"/><path d="M15 5h4v4"/><path d="M5 9V5h4M5 15v4h4"/>', prop: '<rect x="6" y="3" width="12" height="18" rx="2"/>',
     tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', cel: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
     camadas: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>', dividir: '<path d="M8 4v16M16 4v16"/><path d="M4 8l4 4-4 4M20 8l-4 4 4 4"/>',
-    volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>', vel: '<path d="M4 15a8 8 0 1116 0"/><path d="M12 15l4-5"/>',
+    volume: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>', mudo: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6"/>', vel: '<path d="M4 15a8 8 0 1116 0"/><path d="M12 15l4-5"/>',
     cor: '<path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/>', pessoa: '<circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-7 7-7s7 3 7 7"/><path d="M3 3h4M17 3h4M3 3v4M21 3v4"/>',
     rastro: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
     masc: '<path d="M4 5h16v14H4z" stroke-dasharray="3 2"/><path d="M8 15l3-4 2 2 3-4"/>',
@@ -58,7 +58,7 @@
       '<div class="va-ctrl"><button type="button" class="va-ic" id="vaCheia" aria-label="Tela grande">' + svg("cheia") + '</button><span class="va-tempo" id="vaTempo"></span>' +
       '<button type="button" class="va-play" id="vaPlay" aria-label="Tocar ou pausar"></button><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaDesf" aria-label="Desfazer">' + svg("desf") + '</button><button type="button" class="va-ic" id="vaRef" aria-label="Refazer">' + svg("ref") + '</button></div>' +
-      '<div class="va-tl" id="vaTl"><i class="va-agulha" aria-hidden="true"></i><div role="button" tabindex="0" class="va-add" id="vaAdd" aria-label="Pôr mídia na linha do tempo">＋</div></div>' +
+      '<div class="va-tl" id="vaTl"><i class="va-agulha" aria-hidden="true"></i><div role="button" tabindex="0" class="va-add" id="vaAdd" aria-label="Pôr mídia na linha do tempo">＋</div><div class="va-sons" id="vaSons"></div></div>' +
       '<div class="va-faixa" id="vaFaixa" role="toolbar" aria-label="Ferramentas"></div>' +
       '<div class="va-sheet" id="vaSheet" hidden role="dialog" aria-modal="false"><div class="va-sheet-cab"><span class="va-alca" aria-hidden="true"></span><b id="vaSheetTit"></b><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaSheetOk" aria-label="Pronto">' + svg("ok") + '</button></div><div class="va-sheet-corpo" id="vaSheetCorpo"></div></div>';
@@ -199,7 +199,18 @@
         {icone: "☰", rot: "Mostrar todas as camadas", fn: function () { clicar("veTlMin"); }}], "PROJETO"); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !SHEET.hidden && !document.querySelector(".bwf-menu,#vmFolha:not([hidden])")) { fechar(); e.stopPropagation(); } }, true);
   }
-  function espelhar() { var v = V(); if (!v) return; var vf = $("vmFaixa"); if (vf && vf.parentNode !== APP) APP.appendChild(vf);   /* faixa dos MODELOS ("faltam N takes") por cima da prévia */ var t = $("veTempo"); if (t) $("vaTempo").textContent = t.textContent; var p = $("vaPlay"); p.classList.toggle("on", !!v.tocando()); p.setAttribute("aria-label", v.tocando() ? "Pausar" : "Tocar");
+  /* 01/12 (dono: "um alto-falante na lateral esquerda para mutar a linha do tempo do take", como o CapCut): um botão por camada com som
+     (vídeo e áudio), preso à esquerda, na altura da camada; o da camada principal de vídeo é maior. Mutar = a camada inteira, na prévia e no
+     arquivo exportado (o mesmo P.mudas do 🔊 do PC). */
+  function sons() { var box = $("vaSons"), tl = $("vaTl"), v = V(); if (!box || !tl || !v || !v.mutarTr) return; var r0 = tl.getBoundingClientRect(), h = "", prim = null;
+    document.querySelectorAll("#veFaixas [data-trilha]").forEach(function (f) { var tr = f.dataset.trilha, fm = v.famDe(tr); if (fm !== "v" && fm !== "a") return;
+      if (!f.querySelector("[data-clip]")) return; var r = f.getBoundingClientRect(); if (r.bottom < r0.top + 4 || r.top > r0.bottom - 4) return;
+      var grande = fm === "v" && !prim; if (grande) prim = tr; var mudo = v.trMuda(tr), tam = grande ? Math.min(44, Math.max(30, r.height - 6)) : Math.min(30, Math.max(22, r.height - 4));
+      h += '<button type="button" class="va-som' + (grande ? " grande" : "") + (mudo ? " mudo" : "") + '" data-somtr="' + tr + '" style="top:' + Math.round(r.top - r0.top + (r.height - tam) / 2) + 'px;width:' + tam + 'px;height:' + tam + 'px" aria-label="' + (mudo ? "Ligar o som desta camada" : "Tirar o som desta camada") + '" aria-pressed="' + (mudo ? "true" : "false") + '">' + svg(mudo ? "mudo" : "volume") + '</button>'; });
+    if (box.__h !== h) { box.innerHTML = h; box.__h = h; } }
+  document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("[data-somtr]"); if (!b) return; e.stopPropagation(); var v = V(); if (v) { v.mutarTr(b.dataset.somtr); sons(); } }, true);
+  document.addEventListener("scroll", function (e) { if (e.target && e.target.closest && e.target.closest("#vaTl")) sons(); }, true);
+  function espelhar() { var v = V(); if (!v) return; sons(); var vf = $("vmFaixa"); if (vf && vf.parentNode !== APP) APP.appendChild(vf);   /* faixa dos MODELOS ("faltam N takes") por cima da prévia */ var t = $("veTempo"); if (t) $("vaTempo").textContent = t.textContent; var p = $("vaPlay"); p.classList.toggle("on", !!v.tocando()); p.setAttribute("aria-label", v.tocando() ? "Pausar" : "Tocar");
     var f = $("veFmt"); if (f) { var o = f.options[f.selectedIndex]; $("vaFmtTxt").textContent = o ? o.textContent.split(" ")[0] : f.value; } }
 
   /* ---------- faixa de ferramentas (rola para o lado e muda conforme o que foi tocado) ---------- */
