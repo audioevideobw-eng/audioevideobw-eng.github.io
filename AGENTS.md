@@ -1503,6 +1503,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      PC: showDirectoryPicker com o atalho no banco bw_backup_local (fica fora do backup); celular: compartilhar o arquivo. Restaurar = <label> com input por cima
      (regra 203). Vigia 7.8z; teste com vídeo de 5 MB, File/Blob/ArrayBuffer/Float32Array/Date/Map, senha errada, cortado, nada de rede (docs/testes/teste_backup_local.py).
 
+295. ESPELHAR UMA FERRAMENTA EM OUTRO APARELHO (controle pelo celular, 01/12): não reescrever os ajustes — o editor LÊ o próprio painel (grupos .ve-g, campos e
+     botões, com nome/faixa/valor) e manda só texto e número; o celular desenha por textContent e devolve {grupo, índice, valor}; o editor põe o valor no campo de
+     verdade e dispara input/change (botão = click). O menu do take tem NOME (MENU_CLIP) para ser listado e chamado de fora; item que abre janela/seletor no editor
+     ("…") não vai. Enquanto o dedo segura uma barra, o celular não redesenha a folha. RELATÓRIO DE DIAGNÓSTICO sem a ordem dos takes não distingue "espaço vazio"
+     de "take que não carregou": todo relatório lista os takes e os buracos; e o editor avisa buraco ao exportar.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3789,8 +3795,19 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   DESENHO da linha do tempo (nome curto e tempos — api.linha() do editor; nunca mídia); nomes entram por textContent. Página Segurança atualizada.
   teste_controle (+25), teste_video_app (+1), mudo_excluir, layout, régua, borda, toque duplo, rolagem, prévia, motion, xss 0 falhas; vigia ✅.
   bw-controle v2, ve-app v20 (css v16), video-editor v56, sw v346. NÃO testado em iPhone real. Manual e pacote do app do PC: na próxima entrega.
+- 01/12/2026 19:40 · Claude (dono mandou o 🩺 diagnóstico do iPhone + o vídeo exportado; depois: "o controle não deixa arrastar o take e quero todas as opções de
+  ajustes e ferramentas"): (1) VÍDEO EXPORTADO: 6,27 s com 1 quadro preto em 1,37 s (emenda) e 1,43 s PRETO E MUDO de 3,93 a 5,37 s. O relatório não trazia a ordem
+  dos takes, então NÃO deu para provar se era espaço vazio na linha do tempo ou take que não carregou (o arquivo IMG_3731 chega ao fim em T=3,95). Feito para os dois
+  casos: no render, player novo do iPhone espera o quadro chegar ao canvas (quadro preto da emenda) e take que não carrega SEGURA o último quadro; o editor AVISA no
+  fim "há um espaço vazio na linha do tempo (em 0:03,9) — sai preto"; o diagnóstico passa a listar cada take (camada, tempo, trecho do arquivo) e os espaços vazios.
+  O relatório confirma os consertos de antes: 0 play recusado, 0 agulha voltando, 0 queda. Sobram travadas de ~1 s ao procurar quadro no .mov SEM proxy (4 vezes).
+  (2) CONTROLE PELO CELULAR: segurar o take ~0,3 s e arrastar muda de lugar e de camada (encosta no lugar livre mais perto se cair em cima de outro); ⚙ AJUSTES
+  mostra os MESMOS grupos e campos do painel do editor (lidos do #vePropCorpo; mexer aqui mexe lá) e ⋯ OPÇÕES abre o MESMO menu do take (menos o que abre janela
+  no editor); T TEXTO põe um texto na agulha. teste_controle (+38 checagens, mouse e dedo pelo CDP), render, exportar_lento, diag, video_app 0 falhas; vigia ✅.
+  NÃO testado com dois aparelhos de verdade. video-editor v57, ve-diag v2, bw-controle v3, sw v347. PENTE FINO 295.
 ## Pendências (dono)
-- [ ] (01/12) CONTROLE NOVO: dono abrir o editor num aparelho, 📱, ligar o outro celular pelo código e dizer se a linha do tempo e os ícones ao lado da tela ficaram bons.
+- [ ] (01/12) CONTROLE NOVO: dono testar com dois aparelhos — arrastar o take (segurar e arrastar), ⚙ AJUSTES e ⋯ OPÇÕES; dizer o que falta.
+- [ ] (01/12) VÍDEO COM TRECHO PRETO (3,9–5,4 s): dono dizer se havia um espaço vazio ali na linha do tempo; se não, ↻ ATUALIZAR, exportar de novo com 🩺 ligado e mandar o relatório (agora lista os takes).
 - [x] (01/12 17:40) BACKUP EXTERNO do banco no GitHub privado funcionando (1ª cópia conferida). Dono: guardar a senha do banco e a BACKUP_SENHA no gerenciador de senhas.
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
 - [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.

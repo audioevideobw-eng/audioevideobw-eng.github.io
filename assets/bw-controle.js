@@ -5,6 +5,8 @@
    01/12/2026 (dono: "faça um com a time line aparecendo completa, como se fosse no aparelho"; "a imagem do código fica atrapalhando, quando conectar,
    faça ele sumir"): quando a ferramenta oferece api.linha(), vai também o DESENHO da linha do tempo (camadas, nome curto e tempos de cada take — nunca a
    mídia) e o celular pode escolher um take, cortar o começo/fim, excluir e tirar o som da camada. O painel com o QR vira um selo pequeno ao conectar.
+   01/12 19h (dono: "ele não deixa arrastar o take e quero todas as opções de ajustes e ferramentas"): comandos mover (arrastar o take), aj/ajv (os MESMOS
+   ajustes do painel do editor, lidos e mexidos lá) e menu/menuf (as MESMAS opções do take). Continua indo só texto e número.
    Uso: no editor, BWControle.ligar(api) → {codigo, link} · BWControle.desligar() · na página controle.html, BWControle.celular(codigo, aoEstado). */
 (function () {
   "use strict";
@@ -20,6 +22,12 @@
       else if (c === "ir" && isFinite(+p.t)) api.irPara(+p.t); else if (c === "passo" && isFinite(+p.d)) api.irPara(api.T() + lim(+p.d, -30, 30));
       else if (c === "inicio") api.irPara(0); else if (c === "dividir") api.dividir(); else if (c === "desfazer") api.desfazer(); else if (c === "refazer") api.refazer();
       else if (c === "sel" && api.sel) api.sel(p.id ? String(p.id).slice(0, 60) : null); else if (c === "aparar" && api.aparar) api.aparar(p.lado === "ini" ? "ini" : "fim");
+      else if (c === "mover" && api.mover && p.id && isFinite(+p.t)) api.mover(String(p.id).slice(0, 60), lim(+p.t, 0, 36000), p.tr == null ? null : lim(+p.tr | 0, 0, 60));
+      else if (c === "texto" && api.addTexto) api.addTexto();
+      else if (c === "aj" && api.ajustes) resp(api, "aj", p.g);
+      else if (c === "ajv" && api.ajustar) { api.ajustar(String(p.g || "").slice(0, 30), lim(+p.i | 0, 0, 400), p.v); var gg = p.g; clearTimeout(TAJ); TAJ = setTimeout(function () { resp(api, "aj", gg); }, p.r ? 350 : 70); }
+      else if (c === "menu" && api.menu) resp(api, "menu");
+      else if (c === "menuf" && api.menuFazer) { api.menuFazer(lim(+p.i | 0, 0, 200), p.j == null ? null : lim(+p.j | 0, 0, 200)); var g2 = p.g; setTimeout(function () { resp(api, "menu"); if (g2) resp(api, "aj", g2); }, 80); }
       else if (c === "apagar" && api.apagar) api.apagar(); else if (c === "mutar" && api.mutarTr && p.tr) api.mutarTr(String(p.tr).slice(0, 12)); else if (c === "linha") LIN = "";
       enviar(api); linha(api); });
     ch.subscribe(function (st) { if (aoMudar) aoMudar(st === "SUBSCRIBED" ? "esperando" : st === "CHANNEL_ERROR" || st === "TIMED_OUT" ? "erro" : st); });
@@ -27,16 +35,20 @@
     var base = location.href.replace(/[^/]*([?#].*)?$/, ""); return {codigo: CODIGO, link: base + "controle.html?c=" + CODIGO};
   }
   function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  /* 01/12: os AJUSTES e as OPÇÕES do take vão para o celular como lista de campos (nome, faixa, valor) — só texto e números, nunca mídia */
+  var TAJ = 0; function resp(api, ev, g) { if (!CANAL) return; var d = null; try { d = ev === "aj" ? api.ajustes(g == null ? null : String(g).slice(0, 30)) : api.menu(); } catch (e) { d = null; }
+    try { CANAL.send({type: "broadcast", event: ev, payload: d || {vazio: 1}}); } catch (e) {} }
   function enviar(api) { if (!CANAL) return; try { CANAL.send({type: "broadcast", event: "estado", payload: {t: Math.round(api.T() * 100) / 100, total: Math.round(api.total() * 100) / 100, tocando: !!api.tocando()}}); } catch (e) {} }
   /* o desenho da linha do tempo só vai quando MUDA (ou a cada 6 s, para um celular que entrou depois) e só com o celular ligado */
   function linha(api) { if (!CANAL || !api.linha || !ULT) return; var l; try { l = api.linha(); } catch (e) { return; } var j = JSON.stringify(l); if (j === LIN && Date.now() - LIN_T < 6000) return; LIN = j; LIN_T = Date.now();
     try { CANAL.send({type: "broadcast", event: "linha", payload: l}); } catch (e) {} }
   function desligar() { clearInterval(TIMER); TIMER = 0; ULT = 0; LIN = ""; if (CANAL) { try { CANAL.unsubscribe(); } catch (e) {} try { sb().removeChannel(CANAL); } catch (e) {} } CANAL = null; CODIGO = ""; }
   /* ---- no celular: manda comandos, recebe o tempo ---- */
-  function celular(cod, aoEstado, aoMudar, aoLinha) { var temLinha = false; cod = String(cod || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (cod.length !== 6) return null;
+  function celular(cod, aoEstado, aoMudar, aoLinha, aoExtra) { var temLinha = false; cod = String(cod || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6); if (cod.length !== 6) return null;
     var ch = canal(cod); if (!ch) return null; CANAL = ch; CODIGO = cod;
     ch.on("broadcast", {event: "estado"}, function (m) { ULT = Date.now(); if (aoEstado) aoEstado(m.payload || {}); if (aoMudar) aoMudar("conectado"); });
     ch.on("broadcast", {event: "linha"}, function (m) { temLinha = true; if (aoLinha) aoLinha(m.payload || {}); });
+    ["aj", "menu"].forEach(function (ev) { ch.on("broadcast", {event: ev}, function (m) { if (aoExtra) aoExtra(ev, m.payload || {}); }); });
     var pedir = function () { try { ch.send({type: "broadcast", event: "cmd", payload: {c: "linha"}}); } catch (e) {} };
     ch.subscribe(function (st) { if (st === "SUBSCRIBED") { pedir(); var n = 0, tp = setInterval(function () { if (temLinha || ++n > 8 || CANAL !== ch) return clearInterval(tp); pedir(); }, 1500); }
       if (aoMudar) aoMudar(st === "SUBSCRIBED" ? "procurando" : st === "CHANNEL_ERROR" || st === "TIMED_OUT" ? "erro" : st); });

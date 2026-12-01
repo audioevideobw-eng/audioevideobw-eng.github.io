@@ -97,6 +97,10 @@
       Object.keys(MID).forEach(function (k) { var m = MID[k], usos = P.clips.filter(function (c) { return c.mid === k; }).length; if (!usos) return;
         var b = m.blob || m.b, mb = b && b.size ? (b.size / 1048576).toFixed(0) + " MB" : "";
         L.push("  · " + (m.nome || k) + " — " + m.tipo + (m.codec ? " " + m.codec : "") + (b && b.type ? " " + b.type : "") + (mb ? " · " + mb : "") + (m.w ? " · " + m.w + "×" + m.h : "") + (m.dur ? " · " + f2(m.dur) + " s" : "") + (v.PX && v.PX[k] ? " · COM proxy" : (m.tipo === "video" ? " · sem proxy" : "")) + (m.ruim ? " · ⚠ não abre" : "") + " (usado " + usos + "×)"); });
+      /* 01/12: a ordem dos takes (camada, tempo e trecho do arquivo) — sem isso não dava para saber se um trecho preto era espaço vazio ou take que não carregou */
+      P.clips.slice().sort(function (x, y) { return x.ini - y.ini; }).slice(0, 40).forEach(function (c) { var m = MID[c.mid];
+        L.push("  take " + c.trilha + " · " + f2(c.ini) + "–" + f2(c.ini + c.dur) + " s · " + c.tipo + (m ? " " + String(m.nome || "").slice(0, 24) : "") + (c.tipo === "video" || c.tipo === "audio" ? " · arquivo " + f2(c.corte || 0) + "–" + f2((c.corte || 0) + c.dur * (c.vel || 1)) + (c.vel && c.vel !== 1 ? " · " + c.vel + "×" : "") : "") + (c.off ? " · desativado" : "")); });
+      try { var bur = v.buracos ? v.buracos() : []; if (bur.length) L.push("  ⚠ espaço vazio (sai preto): " + bur.map(function (x) { return f2(x[0]) + "–" + f2(x[1]) + " s"; }).join(", ")); } catch (e) {}
       return L.join("\n");
     } catch (e) { return "Projeto: erro ao ler (" + e.message + ")"; }
   }
