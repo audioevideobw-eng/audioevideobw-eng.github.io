@@ -32,7 +32,7 @@ O que acontece se o PC do dono for perdido ou roubado, se uma conta for invadida
 
 1. **Chave do Android em 2 lugares:** Drive FEITO 01/12 (bw-android.jks, sha256 31102b5e…, pasta privada BRIGHTWAY APP → CHAVE ANDROID). Falta: a SENHA da chave no gerenciador de senhas do dono e um pen drive fora de casa.
 2. **2 fatores (de graça):** ligar verificação em duas etapas em Google, GitHub, Supabase, Cloudflare e Play Console; guardar os códigos de recuperação impressos ou num gerenciador de senhas.
-3. **Cópia do banco fora do Supabase** (de graça, ~30 min): uma automação do GitHub tira uma cópia do banco toda madrugada, embaralha com senha e guarda num repositório **privado**. Precisa de 2 segredos colados pelo dono no GitHub (endereço do banco e a senha da cópia). Alternativa paga: plano Pro do Supabase (US$ 25/mês) com backup automático deles.
+3. **Cópia do banco fora do Supabase** (PRONTA em docs/backup-externo — falta o dono criar o repositório privado e colar 2 segredos): uma automação do GitHub tira uma cópia do banco toda madrugada, embaralha com senha e guarda num repositório **privado**. Precisa de 2 segredos colados pelo dono no GitHub (endereço do banco e a senha da cópia). Alternativa paga: plano Pro do Supabase (US$ 25/mês) com backup automático deles.
 4. **Cópia dos arquivos (Storage):** entra junto do item 3 (precisa de uma chave de serviço guardada só nos segredos do GitHub) ou com o plano Pro.
 5. **Lista das chaves** (sem os valores) num gerenciador de senhas do dono: quais serviços, qual e-mail, onde cola.
 6. **Teste de recuperação a cada 3 meses:** restaurar a cópia num projeto de teste e abrir o site apontando para ele.

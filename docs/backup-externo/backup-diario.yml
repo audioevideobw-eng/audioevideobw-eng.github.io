@@ -1,0 +1,91 @@
+# Cópia diária do banco da Brightway FORA do Supabase.
+# Vai no repositório PRIVADO audioevideobw-eng/brightway-backup, em .github/workflows/backup-diario.yml
+# Segredos (Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_URL  = endereço do banco (Supabase → Connect → Session pooler, com a senha do banco)
+#   BACKUP_SENHA     = senha longa para embaralhar a cópia (guardar no gerenciador de senhas)
+# Cópia diária: artefato que dura 30 dias. Dia 1 de cada mês: cópia fica no próprio repositório (copias/mensal/).
+name: Backup diário do banco
+
+on:
+  schedule:
+    - cron: "17 7 * * *"   # 04:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  copia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir os segredos
+        env:
+          URL: ${{ secrets.SUPABASE_DB_URL }}
+          SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          [ -n "$URL" ] || { echo "::error::Falta o segredo SUPABASE_DB_URL"; exit 1; }
+          [ ${#SENHA} -ge 16 ] || { echo "::error::BACKUP_SENHA precisa ter 16 letras ou mais"; exit 1; }
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Tirar a cópia (papéis, estrutura e dados)
+        env:
+          URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          set -euo pipefail
+          mkdir -p saida
+          supabase db dump --db-url "$URL" -f saida/papeis.sql --role-only
+          supabase db dump --db-url "$URL" -f saida/estrutura.sql
+          supabase db dump --db-url "$URL" -f saida/dados.sql --data-only --use-copy
+          # Conferência: a cópia precisa ter os dados das contas
+          grep -q "COPY \"public\".\"user_data\"\|COPY public.user_data" saida/dados.sql || { echo "::error::A cópia não tem a tabela user_data"; exit 1; }
+          grep -q "COPY \"auth\".\"users\"\|COPY auth.users" saida/dados.sql || { echo "::error::A cópia não tem as contas (auth.users)"; exit 1; }
+          date -u +%FT%TZ > saida/quando.txt
+          ls -la saida
+
+      - name: Embaralhar com a senha
+        env:
+          SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          set -euo pipefail
+          DIA=$(TZ=America/Sao_Paulo date +%F)
+          echo "DIA=$DIA" >> "$GITHUB_ENV"
+          tar -czf - -C saida . | gpg --batch --yes --pinentry-mode loopback --passphrase "$SENHA" \
+            --symmetric --cipher-algo AES256 -o "brightway-$DIA.tar.gz.gpg"
+          rm -rf saida
+          # Prova de que dá para abrir de volta
+          gpg --batch --pinentry-mode loopback --passphrase "$SENHA" -d "brightway-$DIA.tar.gz.gpg" | tar -tzf - | grep -q dados.sql
+          sha256sum "brightway-$DIA.tar.gz.gpg" | tee "brightway-$DIA.sha256"
+          ls -la brightway-*
+
+      - name: Guardar a cópia do dia (30 dias)
+        uses: actions/upload-artifact@v4
+        with:
+          name: brightway-${{ env.DIA }}
+          path: |
+            brightway-*.tar.gz.gpg
+            brightway-*.sha256
+          retention-days: 30
+
+      - name: Dia 1 do mês — guardar no repositório (12 meses)
+        run: |
+          set -euo pipefail
+          if [ "$(TZ=America/Sao_Paulo date +%d)" != "01" ] && [ "${{ github.event_name }}" != "workflow_dispatch" ]; then exit 0; fi
+          mkdir -p copias/mensal
+          cp brightway-*.tar.gz.gpg brightway-*.sha256 copias/mensal/
+          # Mantém só as 12 mais novas
+          ls -1t copias/mensal/*.gpg | tail -n +13 | while read f; do git rm -q "$f" "${f%.tar.gz.gpg}.sha256" || true; done
+          git config user.name "backup-brightway"
+          git config user.email "backup@users.noreply.github.com"
+          git add copias
+          git commit -qm "Cópia mensal $DIA" || exit 0
+          git push -q
