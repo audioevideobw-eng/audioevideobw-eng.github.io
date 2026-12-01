@@ -142,7 +142,7 @@
       resumo: "Conte a ideia do vídeo, a IA escreve o roteiro em cenas, monta o quadro e desenha cada cena. Peça mudanças por frase e baixe o storyboard 3×3.",
       link: ["reels.html?quadro=1", "ABRIR O QUADRO DE HISTÓRIA"],
       passos: [
-        { t: "Abra o BW REELS PRO", d: "Na barra de baixo, toque em MARKETING. Em EDIÇÃO DE FOTO E VÍDEO, toque em BW REELS PRO." },
+        { t: "Abra o BW REELS PRO", d: "Na barra de baixo, toque em MARKETING, toque no bloco EDIÇÃO DE FOTO E VÍDEO para abrir e toque em BW REELS PRO." },
         { t: "Entre no modo diretor", d: "Toque em QUADRO DE HISTÓRIA e, na faixa de ferramentas à esquerda, toque em DIRETOR." },
         { t: "Conte a ideia", d: "Toque em Aftermovie de evento e escreva a ideia (ou toque em FALAR). No exemplo: a convenção anual de vendas de uma cooperativa, com 600 pessoas, palco com telão de LED, premiação e show. Escolha o tom Emocionante e 4 cenas." },
         { t: "Escreva o roteiro", d: "Toque em ESCREVER O ROTEIRO. A IA devolve o título, os lugares e as 4 cenas com as falas. Mude qualquer texto, suba, desça ou tire uma cena antes de seguir." },
@@ -160,6 +160,17 @@
         { t: "Toque em DECUPAR COM IA", d: "Na mesma folha, toque em DECUPAR COM IA. Os takes já vêm marcados: diga que evento é, se quiser, e toque em DECUPAR. Confirme o aviso: só uma cópia leve vai para a IA." },
         { t: "Leia a lista", d: "Cada trecho vem com o tempo, a nota de uma a cinco estrelas, o que aparece nele e a fala, quando alguém fala. Os filtros no alto mostram só as melhores notas ou um tipo." },
         { t: "Monte o vídeo", d: "O botão de mais põe um trecho já aparado na linha do tempo. MONTAR COM OS MELHORES enfileira todos, sem os ruins." }
+      ] },
+    { id: "editor-celular", cat: "video", ic: "📱", titulo: "Editar no celular: cortar, tirar o som e excluir", ensina: "editar os seus takes no celular", min: 3, nivel: "Fácil",
+      resumo: "Pôr os takes, cortar no ponto certo, tirar o som da camada e excluir o que não serve.",
+      link: ["video.html", "ABRIR O EDITOR DE VÍDEO"],
+      passos: [
+        { t: "Ponha os takes na linha do tempo", d: "No Editor de vídeo, toque em Mídia, na faixa de baixo, e escolha os vídeos. Toque num take da lista e ele entra na linha do tempo, no ponto da agulha. O mais leva você de volta à lista para pôr o próximo." },
+        { t: "Toque no take", d: "Toque num take da linha do tempo. A faixa de baixo muda e mostra só o que serve para ele: dividir, volume, velocidade, cor, efeitos e mais." },
+        { t: "Divida no ponto da agulha", d: "Arraste a linha do tempo até a agulha do meio ficar no ponto do corte e toque em Dividir. O take vira dois." },
+        { t: "Tire o som da camada", d: "À esquerda da linha do tempo fica o alto-falante da camada. Toque nele para deixar a camada sem som: o ícone fica vermelho. Toque de novo para o som voltar." },
+        { t: "Exclua o que não serve", d: "Toque no take e depois em Excluir, que fica sempre à vista no canto direito da faixa de baixo." },
+        { t: "Toque para ver", d: "Toque no botão de tocar, no meio da tela. Para procurar um ponto, arraste a linha do tempo: a imagem acompanha o dedo." }
       ] },
     { id: "exportar-redes", cat: "video", ic: "📤", titulo: "Editar leve e exportar para as redes", ensina: "editar sem travar e exportar o vídeo certinho para cada rede", min: 3, nivel: "Médio",
       resumo: "Proxy para o celular não sofrer e a exportação certa para cada rede.",
@@ -213,7 +224,7 @@
       link: ["criador.html", "ABRIR O CRIADOR IA"],
       passos: [
         { t: "Escolha CONVITE", d: "No Criador IA, toque em CONVITE." },
-        { t: "Escolha um modelo", d: "Role até a BIBLIOTECA DE CONVITES PRONTOS e toque num modelo. Depois troque os textos pelos seus em DADOS." },
+        { t: "Escolha um modelo", d: "Na BIBLIOTECA DE CONVITES PRONTOS, passe o dedo para o lado: o modelo do meio já entra na tela. Toque num modelo para escolher na hora. Depois troque os textos pelos seus em DADOS." },
         { t: "Ligue o ANIMADO", d: "Role até o convite animado, toque em ANIMADO e escolha bichinhos e efeitos: toque para pôr e arraste na prévia." },
         { t: "Baixe o vídeo", d: "Em SALVAR E ENVIAR, toque em BAIXAR VÍDEO ANIMADO. O vídeo é feito no próprio celular." }
       ] },
@@ -222,7 +233,7 @@
       resumo: "Escolha o modelo, ponha o seu nome, a profissão e a sua foto, tire o que não usa e baixe o PDF com os links clicáveis.",
       link: ["presskit.html", "ABRIR O PRESS KIT"],
       passos: [
-        { t: "Abra o PRESS KIT", d: "Na barra de baixo, toque em MARKETING, role até FERRAMENTAS DE TEXTO e toque em PRESS KIT." },
+        { t: "Abra o PRESS KIT", d: "Na barra de baixo, toque em MARKETING, toque no bloco FERRAMENTAS DE TEXTO para abrir e toque em PRESS KIT." },
         { t: "Escolha o modelo", d: "Toque em NOVA APRESENTAÇÃO, role e toque em ATOR E ATRIZ. O modelo já abre com um exemplo de pessoa inventada para você trocar." },
         { t: "Nome e profissão", d: "Em QUEM É VOCÊ, escreva o seu nome. No exemplo, Rafael Duarte. Embaixo de O que você faz, toque em OPÇÕES PRONTAS e escolha Ator profissional." },
         { t: "Ponha a sua foto", d: "Em FOTOS E MÍDIA, toque em ESCOLHER na FOTO DA CAPA e escolha a foto na galeria. Se cortar a cabeça, toque em ENQUADRAR E AJUSTAR." },
@@ -234,9 +245,9 @@
       resumo: "Escolha o formato e um modelo 3D, ponha as fotos e a música, ajuste tempo, cartão, moldura, fundo e título, veja tocando e gere o vídeo.",
       link: ["album3d.html", "ABRIR O ÁLBUM 3D"],
       passos: [
-        { t: "Abra o ÁLBUM 3D", d: "Na barra de baixo, toque em MARKETING, role até 3D E ÁLBUNS 3D e toque em ÁLBUM 3D E EFEITOS." },
+        { t: "Abra o ÁLBUM 3D", d: "Na barra de baixo, toque em MARKETING, toque no bloco 3D E ÁLBUNS 3D para abrir e toque em ÁLBUM 3D E EFEITOS." },
         { t: "Escolha o formato", d: "No alto, toque no formato e escolha 9:16 Reels. Há também YouTube, Feed, Quadrado, 4K, a tela do próprio aparelho e Personalizado, com a largura e a altura que você quiser." },
-        { t: "Escolha o modelo", d: "Em MODELOS, toque em ÁLBUM DE FOTOS e depois em Livro de fotos. As miniaturas já se mexem; enquanto não há fotos, o modelo mostra os números 01, 02, 03 no lugar delas. O SURPRESA escolhe um modelo qualquer." },
+        { t: "Escolha o modelo", d: "Em MODELOS, toque em ÁLBUM DE FOTOS e passe o dedo para o lado até Livro de fotos: o modelo do meio já entra na tela. As miniaturas já se mexem; enquanto não há fotos, o modelo mostra os números 01, 02, 03 no lugar delas. O SURPRESA escolhe um modelo qualquer." },
         { t: "Ponha as fotos", d: "Toque em FOTOS E VÍDEOS e em ESCOLHER, e escolha as fotos do casamento. Elas entram no lugar dos números, nesta ordem. As setinhas embaixo de cada foto mudam a ordem." },
         { t: "Ponha a música", d: "Logo abaixo, em MÚSICA, toque em ESCOLHER MÚSICA e escolha a trilha. Ajuste o volume e em que segundo ela começa. Use só música que você pode usar." },
         { t: "Tempo de cada foto", d: "Toque em AJUSTES. Em Tempo por foto, arraste a barra, ou toque em NA BATIDA DA MÚSICA para as fotos trocarem no ritmo. Em Fotos neste modelo, diga quantas fotos o modelo mostra, ou deixe no automático." },
@@ -266,7 +277,7 @@
       resumo: "Escolha FLYER e o modelo, preencha os dados, ponha a foto, escolha estilo e formato, crie a arte, ajuste o texto e o QR code e baixe o PDF.",
       link: ["criador.html", "ABRIR O CRIADOR IA"],
       passos: [
-        { t: "Abra o CRIADOR IA", d: "Na barra de baixo, toque em MARKETING, role até CRIAÇÃO COM IA e toque em CRIADOR IA." },
+        { t: "Abra o CRIADOR IA", d: "Na barra de baixo, toque em MARKETING, toque no bloco CRIAÇÃO COM IA para abrir e toque em CRIADOR IA." },
         { t: "Escolha FLYER", d: "Em O que criar, toque em FLYER. Logo embaixo, em Modelo, toque em Curso ou palestra. Há também Evento ou show, Promoção e Serviço." },
         { t: "Preencha os dados", d: "Em DADOS, escreva o título, no exemplo Workshop de Transmissão ao Vivo, o texto de apoio, a data, o horário, o local e o preço, R$ 149. O que ficar vazio não aparece no flyer." },
         { t: "Ponha a foto", d: "Em FOTO, toque em ESCOLHER FOTO e escolha a foto da palestrante. Em Como a foto entra, toque em FOTO EM MOLDURA. Assim a foto não sai do celular." },
@@ -347,7 +358,7 @@
       resumo: "Conte sobre o que é o post e a IA escreve a legenda com emojis, hashtags e chamada para orçamento.",
       link: ["assistente.html#legenda", "ABRIR O ASSISTENTE DE TEXTO"],
       passos: [
-        { t: "Abra o assistente de texto", d: "Em MINHA EMPRESA, role até MARKETING e toque em LEGENDA DE POST." },
+        { t: "Abra o assistente de texto", d: "Em MINHA EMPRESA, toque no bloco MARKETING para abrir e toque em LEGENDA DE POST." },
         { t: "Conte o que aconteceu", d: "Escolha a rede e o tom e escreva sobre o que é o post. No exemplo: transmissão ao vivo da convenção de vendas em BH, com 800 pessoas, 3 câmeras e telão de LED. Toque em GERAR e a legenda aparece embaixo, com emojis, hashtags e o convite para pedir orçamento." },
         { t: "Copie e poste", d: "Toque em COPIAR e cole no Instagram. Se quiser outro jeito, mude o tom e toque em GERAR de novo." }
       ] },
@@ -384,7 +395,7 @@
       resumo: "Abra o Gerador de orçamento, escolha o serviço que você já faz, preencha cliente, datas e valor, baixe o PDF e marque APROVADO para virar evento.",
       link: ["propostas.html", "ABRIR O GERADOR DE ORÇAMENTO"],
       passos: [
-        { t: "Abra o Gerador de orçamento", d: "Em Minha empresa, role até as ferramentas e toque em GERADOR DE ORÇAMENTO." },
+        { t: "Abra o Gerador de orçamento", d: "Em Minha empresa, toque no bloco GESTÃO DA EMPRESA para abrir e toque em GERADOR DE ORÇAMENTO." },
         { t: "Comece um orçamento novo", d: "Toque em ＋ NOVO ORÇAMENTO. Abre o editor com a prévia do PDF; o número sai quando você salva a primeira informação." },
         { t: "Escolha o serviço que você já faz", d: "Em O que você vai fazer?, toque em TRANSMISSÃO PARA TELÃO DE LED. Ele já preenche o que será feito, a equipe, os equipamentos e sugere 8.500 reais." },
         { t: "Preencha o cliente", d: "Em Nome do contato escreva o nome e em Empresa o nome da empresa, no exemplo Cooperativa Exemplo. Depois o WhatsApp e o e-mail." },
@@ -411,7 +422,7 @@
     { id: "evento", cat: "gestao", ic: "📅", titulo: "Criar um evento de vários dias e chamar a equipe", ensina: "cadastrar um evento de vários dias, ver o risco na agenda em todos os dias e chamar a equipe pelo sino", min: 4, nivel: "Fácil",
       link: ["eventos.html", "ABRIR EVENTOS"],
       passos: [
-        { t: "Abra EVENTOS", d: "Em MINHA EMPRESA, toque em EVENTOS. Abre a central de eventos, com a lista dos eventos e o formulário Novo evento logo abaixo." },
+        { t: "Abra EVENTOS", d: "Em MINHA EMPRESA, toque no bloco GESTÃO DA EMPRESA para abrir e toque em EVENTOS. Abre a central de eventos, com a lista dos eventos e o formulário Novo evento logo abaixo." },
         { t: "Veja a agenda de eventos", d: "Na aba AGENDA DE EVENTOS ficam os que ainda vão acontecer; ao lado, EVENTOS REALIZADOS guarda os que já terminaram." },
         { t: "Dê o nome e o primeiro dia", d: "Em Novo evento, escreva o Nome do evento (no exemplo, Congresso Exemplo 2026) e, em Data (1º dia), escolha 3 de dezembro." },
         { t: "Diga até quando vai", d: "Em Tipo, escolha Corporativo. Em Termina em (último dia), escolha 5 de dezembro: a agenda passa a marcar os três dias." },

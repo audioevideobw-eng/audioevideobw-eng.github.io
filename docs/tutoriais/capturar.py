@@ -424,7 +424,7 @@ ROTEIROS = {
     10: CRM_FICHA + [("rolar", "#fFechar"), ("toque", "#fFechar"), ("espera", 600), ("rolar", "#xOk"), ("toque", "#xOk"), ("espera", 900)],
   },
   "diretor": {
-    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'h3[data-seta="mkt2_edicao"]'), ("toque", 'h3[data-seta="mkt2_edicao"]'), ("rolar", 'a.menu-card[href="reels.html"]'), ("toque", 'a.menu-card[href="reels.html"]')],
     1: [("abrir", "reels.html"), ("espera", 1200), ("talvez", "#btFecharModelos"), TOPO, ("toque", "#btQuadro"), ("espera", 900), ("toque", "#qdBtDir"), ("esperasel", "#qdDirIdeia")],
     2: DIR_0 + [("toque", "[data-ini=evento]"), ("digita", "#qdDirIdeia", DIR_IDEIA), ("rolar", "[data-tom=emocionante]"), ("toque", "[data-tom=emocionante]"), ("toque", "[data-n='4']")],
     3: DIR_1 + [("rolar", "[data-dir=escrever]"), ("toque", "[data-dir=escrever]"), ("esperasel", "[data-dir=montar]"), ("js", "document.querySelector('#qdDirCorpo h4').scrollIntoView({block:'start'})"),
@@ -436,7 +436,7 @@ ROTEIROS = {
     7: DIR_5 + [("rolar", "[data-dir=storyboard]"), ("baixaimg", "[data-dir=storyboard]")],
   },
   "presskit": {
-    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="presskit.html"]'), ("toque", 'a.menu-card[href="presskit.html"]')],
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'h3[data-seta="mkt2_texto"]'), ("toque", 'h3[data-seta="mkt2_texto"]'), ("rolar", 'a.menu-card[href="presskit.html"]'), ("toque", 'a.menu-card[href="presskit.html"]')],
     1: [("abrir", "presskit.html"), ("toque", "[data-a=novo]"), ("rolar", "[data-a=usarModelo][data-m=ator]"), ("toque", "[data-a=usarModelo][data-m=ator]"), ("espera", 1500), TOPO],
     2: PK_ATOR + [("rolar", "#f_d_marca"), ("digita", "#f_d_marca", "Rafael Duarte"), ("toque", "[data-a=opcoes][data-alvo=f_d_slogan]"),
         ("toque", "#modal [data-a=opcTocar][data-v='Ator profissional']"), ("espera", 600), ("js", "document.getElementById('f_d_slogan').scrollIntoView({block:'center'})")],
@@ -470,7 +470,7 @@ ROTEIROS = {
     6: FP_TXT + [("toque", "#fcBaixar"), ("espera", 800), ("toque", "#fcPng"), ("espera", 1500)],
   },
   "album3d": {
-    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="album3d.html"]'), ("toque", 'a.menu-card[href="album3d.html"]')],
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'h3[data-seta="mkt2_3d"]'), ("toque", 'h3[data-seta="mkt2_3d"]'), ("rolar", 'a.menu-card[href="album3d.html"]'), ("toque", 'a.menu-card[href="album3d.html"]')],
     1: AL_BASE + [("toque", "#alFmt"), ("escolhe", "#alFmt", "9:16"), ("espera", 600), AL_PARA(2.5), TOPO],
     2: AL_BASE + [("rolar", "[data-cat=album]"), ("toque", "[data-cat=album]"), ("rolar", "[data-mod=livro]"), ("toque", "[data-mod=livro]"), ("espera", 1200), AL_PARA(6), TOPO],
     3: AL_MOD + [("toque", "#alAbas [data-aba=fot]"), ("toque", "#alImportar"), ("arquivo", "#alArq", AL_FOTOS), ("espera", 2500), AL_PARA(), ("rolar", "#alMidias"), ("foto",), TOPO],
@@ -483,7 +483,7 @@ ROTEIROS = {
     9: AL_TIT + [("toque", "#alExportar"), ("espera", 800), ("toque", "#alGerar"), ("esperasel", "#alPronto:not([hidden])"), ("espera", 1200)],
   },
   "flyer": {
-    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'a.menu-card[href="criador.html"]'), ("toque", 'a.menu-card[href="criador.html"]')],
+    0: [("abrir", "index.html"), ("toque", ".bw-abas >> text=Marketing"), ("rolar", 'h3[data-seta="mkt2_ia"]'), ("toque", 'h3[data-seta="mkt2_ia"]'), ("rolar", 'a.menu-card[href="criador.html"]'), ("toque", 'a.menu-card[href="criador.html"]')],
     1: [("abrir", "criador.html"), CR_ESPERA, TOPO, ("toque", "#tipos [data-v=flyer]"), ("rolar", "#subtipos [data-v=curso]"), ("toque", "#subtipos [data-v=curso]"), ("espera", 700)],
     2: CR_FLY + [("rolar", "[data-c=titulo]"), ("digita", "[data-c=titulo]", "Workshop de Transmissão ao Vivo"), ("digita", "[data-c=subtitulo]", "Aprenda a montar uma live profissional para eventos corporativos"),] + [CR_C(k, v) for k, v in CR_TXT if k not in ("titulo", "subtitulo", "local", "preco")] + [("rolar", "[data-c=local]"), ("digita", "[data-c=local]", "Centro de Convenções"), ("rolar", "[data-c=preco]"), ("digita", "[data-c=preco]", "R$ 149"), ("espera", 600)],
     3: CR_DADOS + [("rolar", "#btnFoto"), ("toque", "#btnFoto"), ("arquivo", "#arqFoto", [os.path.join(FCX, "evento-1.jpg")]), ("espera", 1500), ("rolar", "[data-k=fotoModo][data-v=moldura]"), ("toque", "[data-k=fotoModo][data-v=moldura]"), ("espera", 600)],
@@ -530,6 +530,16 @@ ROTEIROS = {
                           ("rolar", "#veJanDecupVer [data-por] >> nth=5")],
     3: VIDEO_COM_TAKES + [("clique", "#veDecupBt"), ("esperasel", "#veJanDecup"), ("clique", "#veDcIr"), ("esperasel", "#veJanDecupVer"),
                           ("toque", "#veDcMontar"), ("clique", "#vaSheetOk"), ("espera", 800), TOPO, ("tecla", "Home"), ("tecla", "Shift+ArrowRight"), ("espera", 800)],
+  },
+  "editor-celular": {   # 01/12: o editor de vídeo no celular (alto-falante da camada e EXCLUIR à vista)
+    0: [("abrir", "video.html"), ("toque", ".va-f >> text=Mídia"), ("arquivo", "#veArq", TAKES),
+        ("js", "new Promise(r=>{const t=setInterval(()=>{if(Object.values(__video.MID).filter(m=>m.dur>0).length>=2){clearInterval(t);r()}},200)})"), TOPO,
+        ("toque", "#veLib .ve-item >> nth=0"), ("espera", 900), ("toque", "#vaAdd"), ("toque", "#veLib .ve-item >> nth=1"), ("espera", 900), ("tecla", "Home"), ("espera", 2500)],
+    1: VIDEO_NA_LINHA + [("toque", "#veFaixas [data-clip] >> nth=0"), ("espera", 700)],
+    2: VIDEO_NA_LINHA + [("js", "__video.sel(__video.P().clips.filter(c=>c.tipo===\"video\").sort((a,b)=>a.ini-b.ini)[0].id)"), ("espera", 700), ("tecla", "Shift+ArrowRight"), ("toque", ".va-f >> text=Dividir"), ("espera", 800)],
+    3: VIDEO_NA_LINHA + [("toque", ".va-som.grande"), ("espera", 700)],
+    4: VIDEO_NA_LINHA + [("js", "__video.sel(__video.P().clips.filter(c=>c.tipo===\"video\").sort((a,b)=>a.ini-b.ini)[0].id)"), ("espera", 700), ("toque", "#vaFaixa .va-f.perigo"), ("espera", 800)],
+    5: VIDEO_NA_LINHA + [("toque", "#vaPlay"), ("espera", 1600)],
   },
   "exportar-redes": {
     0: VIDEO_COM_TAKES + [("rolar", "#veProxyBt"), ("toque", "#veProxyBt")],
@@ -585,7 +595,7 @@ ROTEIROS = {
     2: [("abrir", "pdf.html#assinar"), ("arquivo", "#aArq", [CONTRATO]), ("espera", 1500), ("desenha", "#aPad"), ("js", "var t=document.getElementById('aTam');t.value=40;t.dispatchEvent(new Event('input'))"), ("clique", "#aCanvas"), ("rolar", "#aGo"), ("baixa", "#aGo", 1)],
   },
   "assistente-texto": {
-    0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="assistente.html#legenda"]'), ("toque", 'a.bw-tool-card[href="assistente.html#legenda"]')],
+    0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-mkt2"]'), ("toque", 'h3[data-seta="emp-mkt2"]'), ("rolar", 'a.bw-tool-card[href="assistente.html#legenda"]'), ("toque", 'a.bw-tool-card[href="assistente.html#legenda"]')],
     1: [("abrir", "assistente.html#legenda"), ("espera", 1500), ("digita", "#lgTema", TEMA_LEGENDA), ("rolar", "#btnGerar"), ("toque", "#btnGerar"), ("espera", 2500), ("rolar", "#saida")],
     2: [("abrir", "assistente.html#legenda"), ("espera", 1500), ("js", "var t=document.getElementById('lgTema');t.value=" + json.dumps(TEMA_LEGENDA) + ";t.dispatchEvent(new Event('input',{bubbles:true}))"),
         ("clique", "#btnGerar"), ("espera", 2500), ("rolar", "#btnCopiar"), ("toque", "#btnCopiar")],
@@ -667,7 +677,7 @@ ROTEIROS = {
     3: [("abrir", "lancamentos.html?a=pj"), ("rolar", "[data-ed] >> nth=0"), ("toque", "[data-ed] >> nth=0")],
   },
   "orcamento": {
-    0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="propostas.html"]'), ("toque", 'a.bw-tool-card[href="propostas.html"]')],
+    0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-gestao2"]'), ("toque", 'h3[data-seta="emp-gestao2"]'), ("rolar", 'a.bw-tool-card[href="propostas.html"]'), ("toque", 'a.bw-tool-card[href="propostas.html"]')],
     1: [("abrir", "propostas.html"), ("espera", 800), PR_EMP, ("toque", "#btnNovo")],
     2: PR_B1 + [("rolar", '[data-a="botao"][data-v="b_led"]'), ("toque", '[data-a="botao"][data-v="b_led"]'), ("rolar", ".pr-itens")],
     3: PR_B2 + [("rolar", '.pr-in[data-k="cliente.nome"]'), ("digita", '.pr-in[data-k="cliente.nome"]', "Juliana Costa"), ("digita", '.pr-in[data-k="cliente.empresa"]', "Cooperativa Exemplo")],
@@ -692,7 +702,7 @@ ROTEIROS = {
         ("rolar", '[data-a="pdfEd"]'), ("baixa", '[data-a="pdfEd"]', -1)],
   },
   "evento": {
-    0: [("abrir", "negocio.html"), ("rolar", 'a.bw-tool-card[href="eventos.html"]'), ("toque", 'a.bw-tool-card[href="eventos.html"]')],
+    0: [("abrir", "negocio.html"), ("rolar", 'h3[data-seta="emp-gestao2"]'), ("toque", 'h3[data-seta="emp-gestao2"]'), ("rolar", 'a.bw-tool-card[href="eventos.html"]'), ("toque", 'a.bw-tool-card[href="eventos.html"]')],
     1: EV_B + [("rolar", '[data-aba="agenda"]'), ("toque", '[data-aba="realizados"]'), ("espera", 600), ("toque", '[data-aba="agenda"]')],
     2: EV_B + [("rolar", "#evFNome"), ("digita", "#evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), ("toque", "#evFData")],
     3: EV_B + [EV_V("evFNome", "Congresso Exemplo 2026"), EV_V("evFData", "2026-12-03"), ("rolar", "#evFTipo"), EV_V("evFTipo", "Corporativo"), ("toque", "#evFTipo"),
@@ -703,7 +713,7 @@ ROTEIROS = {
     6: EV_F + [EV_V("evFContratado", ""), EV_V("evFStatus", "Orçamento"), ("rolar", "#evFStatus"), EV_V("evFStatus", "Confirmado"), ("toque", "#evFStatus"),
         ("rolar", "#evFContratado"), ("digita", "#evFContratado", "12000")],
     7: EV_F + [("rolar", "#evFAdd"), ("toque", "#evFAdd"), ("espera", 900), ("rolar", "text=(3 dias)")],
-    8: EV_OK + [("abrir", "negocio.html"), ("rolar", '[data-nav="1"]'), ("toque", '[data-nav="1"]'), ("espera", 700), ("rolar", ".ag-risco")],
+    8: EV_OK + [("abrir", "negocio.html"), ("js", "(function(){var r=document.querySelector('.ag-risco');if(!r){var b=document.querySelector('[data-nav=\"1\"]');b&&b.click()}})()"), ("espera", 700), ("rolar", ".ag-risco")],   # 01/12: o evento de 03/12 já está no mês atual
     9: EV_OK + [("js", "scrollTo(0,0)"), ("toque", "#bwSino"), ("espera", 700)],
     10: EV_OK + [("js", "scrollTo(0,0)"), PR_CK("#bwSino"), ("espera", 700), ("rolar", "text=Congresso Exemplo 2026"), ("toque", '[data-lembrar] >> nth=-1'), ("espera", 900)],
   },

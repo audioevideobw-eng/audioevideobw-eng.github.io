@@ -1433,6 +1433,10 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      por UM vídeo à parte que é solto depois) e, sem ele, o último quadro bom (BKP); Safari usa fastSeek ao arrastar. Teste: docs/testes/teste_video_emendas.py
      simula o celular no Chrome (play() lento, currentTime parado 0,7 s, procura de quadro 160 ms sem imagem) e mede agulha para trás, take puxado,
      tela preta e quadro certo logo no pulo — confere que o teste FALHA sem o conserto antes de confiar nele.
+286. TUTORIAIS REFEITOS (01/12): os caminhos que passam por MINHA EMPRESA/MARKETING tocam ANTES no título do bloco (h3[data-seta=…], os blocos começam
+     fechados desde 29–30/11) — o clique forçado num cartão escondido "funcionava" na captura e a foto mostrava o caminho errado. Roteiro com data fixa
+     (evento 03/12) não pode tocar em "próximo mês" às cegas: só se o item não estiver na tela. Rever a FOLHA DE CONTATO pegou a ficha do CRM ilegível
+     no modo claro (fundo escuro escrito na página) → regras .crm-caixa no modos.css. Lista com roleta no celular: o texto diz "passe o dedo para o lado".
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3653,7 +3657,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   na prévia e no arquivo), e o EXCLUIR preso à direita da faixa quando um take está escolhido. Achado: a faixa de ferramentas passava 10 px da tela no
   celular. Teste novo teste_video_mudo_excluir (390/820) 0 falhas; video_app (tocar no vazio agora a 70 px), rolagem, borda, régua 0 falhas.
   ve-app v18 (css v13), video-editor v49, sw v333.
+- 01/12/2026 14:40 · Claude (dono: "revise os tutoriais, refaça os desatualizados"): telas refeitas de 28 tutoriais com o site de hoje (os de 25–29/11 e os
+  que passam pelos blocos), textos corrigidos (blocos que abrem pelo título, roleta de modelos, LEGENDA DE POST, ORÇAMENTO, EVENTOS) e tutorial NOVO
+  "Editar no celular: cortar, tirar o som e excluir" (6 passos). Achado: a ficha de contato do CRM estava ilegível no modo claro (padrão) → modos.css v8
+  (modos.js v17 em todas as páginas). Manual 88 p. (alto-falante e Excluir). teste_tutoriais só com a narração faltando (conhecido); vigia ✅. tutoriais v26,
+  quadros v24, sw v334. Narração na voz do dono dos passos novos/alterados: pendente (voz do aparelho até lá).
 ## Pendências (dono)
+- [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).
 - [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
 - [x] (01/12 11:01) BW-Setup.exe 1.9.78 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).

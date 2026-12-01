@@ -296,3 +296,12 @@ html[data-conteudo="claro"] .lt-b:not(.pri):not(.ok){background:var(--m-cartao2)
 html[data-conteudo="claro"] .lt-st{color:var(--m-texto2)}
 html[data-conteudo="claro"] .meta{color:color-mix(in srgb,var(--c,var(--m-texto3)) 70%,#000)}
 html[data-conteudo="claro"] .in-kpi small,html[data-conteudo="claro"] .in-nota b{color:color-mix(in srgb,var(--c,var(--m-dest)) 68%,#000)}
+/* 01/12 (achado ao refazer os tutoriais): a ficha do CRM (janela .crm-caixa) tinha o fundo escuro escrito na página e, no modo claro (o padrão
+   PRETO E BRANCO), os campos saíam com letra escura sobre fundo escuro — os valores sumiam. A janela segue o modo. */
+html[data-conteudo="claro"] .crm-caixa{background:var(--m-cartao,#fff);color:var(--m-texto,#14161c);border-color:var(--m-linha,rgba(0,0,0,.12))}
+html[data-conteudo="claro"] .crm-caixa :is(h3,label,.crm-x){color:var(--m-texto,#14161c)}
+html[data-conteudo="claro"] .crm-caixa :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){background-color:var(--m-cartao2,#f3f4f6);color:var(--m-texto,#14161c);border-color:var(--m-linha,rgba(0,0,0,.14))}
+html[data-conteudo="claro"] .crm-caixa :is(input,textarea)::placeholder{color:var(--m-texto3,#8a8f99)}
+html[data-conteudo="claro"] .crm-caixa :is(.crm-hist li,.crm-modelo,.crm-mdl-ed,.crm-chips button,.crm-bt:not(.prim):not(.ok):not(.wa):not(.perigo)){background:var(--m-cartao2,#f3f4f6);color:var(--m-texto2,#3a3f49);border-color:var(--m-linha,rgba(0,0,0,.12))}
+html[data-conteudo="claro"] .crm-caixa .crm-etapas button:not(.ativo){color:var(--m-texto2,#3a3f49);border-color:var(--m-linha,rgba(0,0,0,.14))}
+html[data-conteudo="claro"] .crm-caixa .crm-sec{color:var(--m-dest,#b07a12)}

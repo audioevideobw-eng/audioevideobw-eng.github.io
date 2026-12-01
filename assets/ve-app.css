@@ -50,7 +50,7 @@ html.ve-app #veAgulha{display:none}
 .va-f.volta{min-width:44px;max-width:44px;margin-right:6px;border-radius:10px;background:#22252d;position:sticky;left:0;z-index:2;box-shadow:8px 0 10px #15171d}
 .va-f.perigo{color:#ff9a9a}
 /* 01/12 (dono: "ícone de excluir à vista quando toca no take, igual o CapCut"): o EXCLUIR fica preso à direita da faixa, sem precisar rolar */
-.va-f.perigo{position:sticky;right:0;z-index:2;min-width:62px;background:#15171d;box-shadow:-10px 0 10px #15171d}
+.va-f.perigo{position:sticky;right:28px;z-index:2;min-width:62px;background:#15171d;box-shadow:-10px 0 10px #15171d,10px 0 0 #15171d,24px 0 0 #15171d}
 .va-faixa{box-sizing:border-box;max-width:100vw;min-width:0}
 .va-sons{position:absolute;left:0;top:0;bottom:0;width:52px;pointer-events:none;z-index:6}
 .va-som{position:absolute;left:6px;pointer-events:auto;display:flex;align-items:center;justify-content:center;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:rgba(21,23,29,.92);color:#fff;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.45)}
