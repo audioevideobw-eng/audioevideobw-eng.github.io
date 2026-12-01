@@ -1017,3 +1017,12 @@ No editor SQL do Supabase (pôr o texto pelo `monaco.editor.getModels()[0].setVa
 'baldes', …storage.buckets (public, file_size_limit, allowed_mime_types)…, 'definer_sem_path', …pg_proc prosecdef sem search_path…, 'cron', …cron.job…)`.
 Visitante no ar: fetch cru em termos.html com a chave publishable → GET em cada tabela (esperado 0 linhas ou 401) e `storage/v1/object/list/<balde>` (0 itens).
 RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com localStorage ui_ve_render = "sem-tocar").
+
+
+## Backup diário e restauração (01/12/2026)
+- SQL: `docs/sql/2026-12-01-backup-automatico.sql`. Conferir: `select count(*) from bw_backup`, `select * from cron.job where jobname='bw-backup-diario'`.
+- Provar a restauração sem deixar rastro (SQL Editor): bloco `do $$ … $$` que escolhe uma conta, `set_config('request.jwt.claims', json_build_object('sub',u,'role','authenticated')::text, true)`,
+  estraga os dados, chama `bw_backup_restaurar(current_date,'diario')`, compara `jsonb_agg(to_jsonb(d) order by chave)` com o backup e termina em
+  `raise exception 'TESTE_DESFEITO …'` — o erro mostra o resultado e desfaz tudo.
+- No site: `BWSync.backups()` e `BWSync.restaurarBackup(dia, tipo)` (grava o carimbo `__restauro`; aparelhos largam a cópia local). Teste: `docs/testes/teste_backups.py`.
+- Teste de invasor: fetch cru em termos.html (visitante) e `BWSync.cliente()` numa página logada, sempre com UUID/token FALSO; arquivo de teste = PNG de 1 px.

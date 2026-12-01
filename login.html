@@ -271,7 +271,7 @@ window.BWVolta = (function () {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="assets/bw-sync.js?v=20261201c"></script>
+<script src="assets/bw-sync.js?v=20261201d"></script>
 <script>/* Mesa de Câmbio & Milhas — BW (bundle de módulos, gerado) */
 const MOD = {};
 /* ===== core/format.js ===== */
@@ -693,6 +693,12 @@ async function boot() {
               <button class="bw-btn bw-btn--vidro" id="lExcluir" style="color:var(--dn);border-color:rgba(242,104,107,.4)">Excluir minha conta</button>
             </div>
             <div class="note" id="lContaMsg" style="margin-top:8px">Seus dados são só seus: baixe uma cópia quando quiser ou apague a conta e tudo o que está nela (LGPD).</div>
+            <div style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px">
+              <div style="font-weight:700;font-size:13px;letter-spacing:.04em">MEUS BACKUPS</div>
+              <div class="note" style="margin-top:4px">Todo dia a plataforma guarda uma cópia dos dados da sua conta (30 dias + uma por mês durante 1 ano). Se algo sumir ou for alterado por engano, volte para a cópia de um dia.</div>
+              <button class="bw-btn bw-btn--vidro" id="lBackups" style="margin-top:8px">Ver meus backups</button>
+              <div id="lBackupsLista" style="margin-top:8px;display:grid;gap:6px"></div>
+            </div>
           </details>
         </div>`;
       const s = $("#lSair");
@@ -717,6 +723,37 @@ function ligarConta(u) {
     a.download = "brightway-meus-dados-" + new Date().toISOString().slice(0, 10) + ".json"; a.click();
     msg("✓ Arquivo baixado com todos os seus dados.");
   };
+  /* 01/12: MEUS BACKUPS — lista as cópias diárias da conta e volta para a de um dia (BWSync.restaurarBackup) */
+  const bk = $("#lBackups"), bl = $("#lBackupsLista");
+  const dataBR = d => { const p = String(d).slice(0, 10).split("-"); return p[2] + "/" + p[1] + "/" + p[0]; };
+  async function listarBackups() {
+    bl.textContent = "Procurando…";
+    let lista;
+    try { lista = await window.BWSync.backups(); }
+    catch (e) { bl.textContent = "Não consegui ler os backups agora. Confira a internet e tente de novo."; return; }
+    bl.textContent = "";
+    if (!lista.length) { bl.textContent = "Ainda não há cópia guardada — a primeira é feita na madrugada de hoje."; return; }
+    lista.forEach(b => {
+      const lin = document.createElement("div");
+      lin.style.cssText = "display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--m-linha,rgba(255,255,255,.12));border-radius:10px";
+      const t = document.createElement("span");
+      t.textContent = dataBR(b.dia) + (b.tipo === "antes" ? " · como estava antes de restaurar" : "") + " · " + b.itens + " itens";
+      const bt = document.createElement("button");
+      bt.className = "bw-btn bw-btn--vidro"; bt.textContent = "Restaurar"; bt.setAttribute("data-bk", b.dia + "|" + b.tipo);
+      bt.onclick = async () => {
+        if (!window.confirm("Voltar a conta para a cópia de " + dataBR(b.dia) + "?\n\nO que foi lançado ou alterado depois desse dia sai da conta, em todos os aparelhos. Antes de trocar, a plataforma guarda uma cópia de como está agora (aparece nesta lista), então dá para voltar atrás.")) return;
+        bt.disabled = true; msg("Restaurando a cópia de " + dataBR(b.dia) + "…");
+        try {
+          const r = await window.BWSync.restaurarBackup(b.dia, b.tipo);
+          msg("✓ Conta restaurada para " + dataBR(b.dia) + " (" + r.itens + " itens). Os outros aparelhos acompanham ao abrir.");
+          if (window.BWAviso) window.BWAviso("✓ Backup restaurado");
+          listarBackups();
+        } catch (e) { bt.disabled = false; msg("Não deu para restaurar: " + ((e && e.message) || e)); }
+      };
+      lin.appendChild(t); lin.appendChild(bt); bl.appendChild(lin);
+    });
+  }
+  if (bk && bl) bk.onclick = listarBackups;
   const del = $("#lExcluir");
   if (del) del.onclick = async () => {
     const ok = window.prompt("Isto apaga a sua conta e TODOS os seus dados (eventos, contas, equipe, arquivos). Não dá para desfazer.\n\nPara confirmar, digite EXCLUIR:");

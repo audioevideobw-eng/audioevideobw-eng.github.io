@@ -365,6 +365,28 @@
     return "ok";
   }
 
+  /* ---------- 5b. backups da conta (docs/sql/2026-12-01-backup-automatico.sql) ---------- */
+  var RESTAURO = "__restauro", RESTAURO_LOCAL = "bwsync_restauro_v1";
+  async function backups() {
+    var c = cliente(); if (!c) return [];
+    var r = await c.rpc("bw_backup_lista");
+    if (r.error) throw r.error;
+    return r.data || [];
+  }
+  /* volta a conta para a cópia de um dia; os aparelhos seguem a conta no próximo sincronizar */
+  function restaurarBackup(dia, tipo) {
+    return enfileirar(async function () {
+      var c = cliente(); if (!c) throw new Error("Sem conexão com o servidor.");
+      var r = await c.rpc("bw_backup_restaurar", { p_dia: dia, p_tipo: tipo || "diario" });
+      if (r.error) throw r.error;
+      var lin = (await lerLinhas(c, [RESTAURO]))[RESTAURO];
+      var g = await gravarLinha(c, RESTAURO, { em: Date.now(), dia: dia, tipo: tipo || "diario" }, lin);
+      if (g !== "ok") throw new Error("Não consegui avisar os outros aparelhos. Tente de novo.");
+      var s = await sincronizarAgora(CHAVES);
+      return { itens: r.data, sync: s };
+    });
+  }
+
   /* ---------- 6. sincronizar (fila: uma operação por vez por aba) ---------- */
   var fila = Promise.resolve();
   function enfileirar(fn) {
@@ -391,6 +413,23 @@
     var pendentes = chaves.slice(), mudouLocal = {}, trazidos = 0, enviados = 0;
     if (trocouConta) mudouLocal.__conta = 1;
     try {
+      /* 01/12: BACKUP RESTAURADO (Minha conta → Meus backups). A conta guarda um carimbo (linha __restauro);
+         aparelho que ainda não viu esse carimbo larga a cópia local e fica com o que está na conta —
+         sem isso a mescla juntaria de volta o que a restauração tirou. */
+      var marca = (await lerLinhas(c, [RESTAURO]))[RESTAURO];
+      var emRem = marca && marca.dados && +marca.dados.em || 0;
+      if (emRem) {
+        var vistos = ler(RESTAURO_LOCAL, {}) || {};
+        if (emRem > (+vistos[uid] || 0)) {
+          interno = true;
+          try {
+            CHAVES.forEach(function (k) { localStorage.removeItem(PREFIX + k + "_v" + VER); });
+            localStorage.removeItem(META);
+          } finally { interno = false; }
+          vistos[uid] = emRem; gravar(RESTAURO_LOCAL, vistos);
+          chaves = CHAVES; pendentes = chaves.slice(); mudouLocal.__conta = 1;
+        }
+      }
       for (var tentativa = 0; tentativa < 5 && pendentes.length; tentativa++) {
         var nomes = [];
         pendentes.forEach(function (k) { nomes.push(k, k + SUF_DEL); });
@@ -665,6 +704,8 @@
     subir: subir,
     urlSegura: urlSegura,
     registrarAgora: registrarAgora,
+    backups: backups,
+    restaurarBackup: restaurarBackup,
     /* nomes antigos: TODOS agora mesclam (nenhum sobrescreve) */
     enviarTudo: function () { return sincronizar(CHAVES); },
     receberTudo: function () { return sincronizar(CHAVES); },

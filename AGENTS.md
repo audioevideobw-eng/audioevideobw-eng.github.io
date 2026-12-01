@@ -1484,6 +1484,15 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Achados do banco: eventos-docs/eventos-midia sem limite de tipo/tamanho; senha mínima 6; e-mail de confirmação 2/hora (SMTP padrão); sem backup no
      plano grátis. Teste de GRAVAÇÃO como invasor (PATCH/DELETE na conta de outro) é barrado pela trava da sessão do Claude: só com autorização expressa do dono.
 
+293. BACKUP E RESTAURAÇÃO (01/12, dono: "backup automático"): tabela public.bw_backup (RLS sem regra; só funções definer) + cron bw-backup-diario
+     (06:30 UTC; 30 dias + dia 1 de cada mês por 12 meses) + bw_backup_lista/bw_backup_restaurar (só os dados de auth.uid(); guarda a cópia "antes").
+     ARMADILHA: a sincronia MESCLA listas por id e reaplica lápides — restaurar só a nuvem não adianta, os aparelhos juntam de volta. Por isso
+     BWSync.restaurarBackup grava o carimbo `__restauro` (linha em user_data, fora de CHAVES) e todo aparelho que ainda não viu o carimbo
+     (bwsync_restauro_v1 por conta) LARGA a cópia local das CHAVES + a meta antes de sincronizar. Backup só vale depois de RESTAURAR de verdade:
+     teste no banco real num bloco `do $$ … raise exception 'TESTE_DESFEITO …' $$` (estraga, restaura, compara com jsonb e desfaz tudo sozinho).
+     O editor SQL do Supabase pede confirmação ("destructive operations") → botão Run query. Limite de tipo nas pastas: teste de envio como
+     visitante precisa mandar um tipo ACEITO (PNG), senão o "recusado" é só o filtro de tipo e não prova a RLS (auto: docs/testes/teste_backups.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3738,10 +3747,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   2 larguras, 0 achados). Corrigido no site: senha nova com 8+ caracteres, letras e números; nome sem HTML na mensagem do cadastro público. PRONTO, NÃO
   RODADO: docs/sql/2026-12-01-backup-automatico.sql (backup diário de user_data, 30 dias + mensal por 12 meses, restaurar os próprios dados, limite de
   tipo/tamanho nas pastas de eventos). sw v342. PENTE FINO 292.
+- 01/12/2026 19:40 · Claude (dono: "FAÇA" — os 3 "sim" de segurança): (1) SQL do BACKUP AUTOMÁTICO rodado (11 backups, rotina diária ligada, 0 regras públicas,
+  2 pastas de eventos com limite de 50 MB e só imagem/PDF/vídeo). (2) Senha mínima no Supabase: 8 com letras e números. (3) Testes de gravação como invasor
+  (visitante e conta logada tentando gravar/alterar/apagar o que é de outro, virar admin, mexer em backup, enviar arquivo): TUDO recusado. Restauração provada no
+  banco real (46 itens → estragados → 46 de volta, idêntico, outras contas intactas; teste desfeito). Tela nova MEUS BACKUPS em Minha conta (listar e RESTAURAR;
+  os outros aparelhos seguem a conta). Página Segurança e manual (88 p.) contam o backup. teste_backups (novo), aceite, lancamentos, ambientes, layout,
+  seguranca_xss 0 falhas; vigia ✅. bw-sync ?v=20261201d, sw v343. PENTE FINO 293. App do PC: a cópia sem internet ganha a tela no próximo pacote.
 ## Pendências (dono)
-- [ ] (01/12) SEGURANÇA — dizer "sim" para: (1) rodar o SQL do BACKUP AUTOMÁTICO + limite das pastas de eventos; (2) subir a senha mínima para 8 no Supabase;
-      (3) testes de gravação como invasor (tentativas que devem ser recusadas). Decidir: SMTP próprio (hoje 2 e-mails de cadastro por hora), 2 fatores (MFA),
-      plano Pro do Supabase antes de vender, e a cópia de fora (repositório privado + 2 segredos). Depois do SQL: tela "Meus backups" em Minha conta.
+- [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
+- [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (hoje 2 e-mails de
+      cadastro por hora), 2 fatores (MFA), plano Pro antes de vender. Dono: abrir Minha conta → Meus backups e conferir que a cópia de hoje aparece.
 - [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.
 - [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.

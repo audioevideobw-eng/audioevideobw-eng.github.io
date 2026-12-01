@@ -37,11 +37,11 @@ Ressalva: a CSP permite estilo inline (`'unsafe-inline'`), necessário para as f
 | Secrets | ✅ |
 | CORS | ✅ funções só respondem a quem tem login (exceto as públicas por token) |
 | Logs / monitoramento | ⚠️ logs do Supabase (1 dia no grátis) + vigia do site; sem alerta de ataque |
-| Backups | ❌ **plano grátis do Supabase não tem backup** → SQL do backup diário pronto (aguarda o "sim") |
+| Backups | ✅ (01/12 à noite) backup DIÁRIO dos dados de cada conta dentro do banco (30 dias + 1 por mês por 12 meses) com restauração pelo próprio usuário; ⚠️ ainda falta a cópia FORA do Supabase |
 | Criptografia | ✅ em trânsito (TLS) e em repouso (Supabase) |
 | Dependências | ✅ versões fixas + selo de integridade (vigia 7.10) |
-| Plano de recuperação | ❌ não escrito → sai junto com o backup |
-| Senha fraca | ⚠️ servidor aceita 6 caracteres; o site passou a pedir 8 com letras e números; falta subir no Supabase |
+| Plano de recuperação | ✅ ver "Plano de recuperação" no fim |
+| Senha fraca | ✅ servidor e site exigem 8 caracteres com letras e números |
 
 ## O que foi corrigido hoje no site
 - Senha nova: mínimo 8 caracteres com letras e números (login.html).
@@ -49,9 +49,40 @@ Ressalva: a CSP permite estilo inline (`'unsafe-inline'`), necessário para as f
 - Teste permanente contra script/estilo guardado nos dados.
 
 ## O que depende do dono (SQL e ajustes de conta)
-1. Rodar `docs/sql/2026-12-01-backup-automatico.sql` (backup diário + limite das pastas de eventos).
-2. Supabase → Authentication: senha mínima 8 com letras e números.
+1. ~~Rodar o SQL do backup~~ — feito 01/12.
+2. ~~Senha mínima 8 no Supabase~~ — feito 01/12.
 3. SMTP próprio para os e-mails de cadastro (hoje 2/hora).
 4. Para vender ao público: plano Pro do Supabase (backup diário do projeto inteiro, logs de 7 dias, proteção de senha vazada, tempo máximo de sessão).
 5. Cópia de fora do Supabase (repositório privado + 2 segredos) — a combinar.
-6. Testes de GRAVAÇÃO como invasor (tentar gravar/apagar na conta de outro) — foram barrados pela trava de segurança da minha sessão; rodam com a sua autorização expressa.
+6. ~~Testes de gravação como invasor~~ — feitos 01/12 (tabela abaixo).
+
+
+## Feito em 01/12 à noite (com o "FAÇA" do dono)
+1. **SQL do backup rodado** — conferência: 11 backups guardados (uma cópia por conta com dados), rotina `bw-backup-diario` ligada (todo dia 06:30 UTC = 03:30 de Brasília), 0 regras públicas na tabela, 2 pastas de eventos com limite (50 MB; só imagem, PDF e vídeo).
+2. **Senha mínima no Supabase**: 8 caracteres, letras e números (conferido depois de recarregar).
+3. **Restauração provada no banco de verdade** (bloco que termina em erro proposital, nada fica gravado): conta com 46 itens → 5 apagados e 41 estragados de propósito → `bw_backup_restaurar` devolveu 46, **idêntico ao backup**, dados das outras contas intactos, cópia "antes" guardada.
+4. **Testes de gravação como invasor** (só com identificadores falsos):
+
+| Tentativa | Resultado |
+|---|---|
+| Visitante grava em `user_data` | recusado (RLS) |
+| Visitante vira admin (`bw_admins`) | recusado (RLS) |
+| Visitante grava trend / feedback / cotação de milhas / press kit publicado | recusado |
+| Visitante lê, grava, lista, restaura ou dispara backup | recusado (sem permissão) |
+| Visitante manda cadastro / pedido com link falso | recusado (`LINK_INVALIDO`) |
+| Visitante envia arquivo nas 5 pastas | recusado (tipo não aceito; com imagem: RLS) |
+| Conta logada grava com o id de OUTRA conta | recusado (RLS) |
+| Conta logada altera/apaga linhas de outra conta | 0 linhas |
+| Conta logada lê linhas de outras contas | 0 linhas |
+| Conta logada lê a tabela de backups direto ou dispara a rotina | recusado |
+| Conta logada restaura dia sem backup | recusado (`SEM_BACKUP`) |
+| Conta logada lista os PRÓPRIOS backups | funciona (1 cópia, 46 itens) |
+
+5. **Tela MEUS BACKUPS** (Minha conta → Minha conta e meus dados): lista as cópias e RESTAURAR com confirmação; antes de trocar, guarda "como estava". Os outros aparelhos largam a cópia local e seguem a conta (carimbo `__restauro`) — sem isso a sincronia juntaria de volta o que a restauração tirou. Teste: `docs/testes/teste_backups.py`.
+
+## Plano de recuperação
+- **Um usuário perdeu ou estragou dados** → ele mesmo: Minha conta → Meus backups → Restaurar o dia. Dá para voltar atrás pela cópia "como estava antes de restaurar".
+- **Ataque ou erro que estragou várias contas** → ADM no SQL Editor: para cada conta, recolocar `dados` de `bw_backup` do último dia bom em `user_data` (a mesma conta da função) e gravar o carimbo `__restauro`.
+- **Site com defeito depois de uma publicação** → `git revert` do commit e push (GitHub Pages volta em ~1 min).
+- **Projeto do Supabase perdido/apagado** → hoje NÃO há cópia fora dele: o backup mora no mesmo banco. É o risco que sobra; resolve com a cópia de fora (repositório privado ou plano Pro).
+- **Fotos e documentos (Storage)** não entram no backup diário (só os dados das listas). Plano Pro ou cópia de fora cobrem.
