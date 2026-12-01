@@ -3634,6 +3634,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   pulam a janela (_sem_sri.py põe window.__bwSemAceite só em 127.0.0.1). bw-sync ?v=20261201c, sw v331. Termos mudaram de verdade → subir VERSAO no bw-aceite.js.
 - 01/12/2026 13:00 · Claude (dono: "sim" para o app do PC): APP BW 1.9.78 a partir do pacote PUBLICADO 1.9.77 — cópia sem internet com o site de hoje (aceite dos termos e 18+, termos e privacidade novos, exclusão completa da conta), tutorial e novidades; manual 88 p. (Segurança: termos, idade e exclusão); teste-app ✓. .aab da loja conferido: o build das 10h43 gerou BW-Android-aab (53 MB, chave do BW); a falha das 10h24 foi o Maven fora do ar.
 ## Pendências (dono)
+- [x] (01/12 11:01) BW-Setup.exe 1.9.78 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
