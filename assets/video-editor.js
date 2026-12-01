@@ -1445,7 +1445,7 @@
   /* ---------- ligações ---------- */
   /* 23/11 (dono, iPhone: "clica e não abre nada"): no iPhone o seletor só abre com toque DIRETO num <input file> ou no <label> dele — o click() por
      código não abria. O ＋ IMPORTAR é um <label for="veArq"> (video.html) e o input mora dentro dele; aqui fica só o caminho do teclado. */
-  $("veImportar").addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("veArq").click(); } });
+  $("veImportar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("veArq").click(); } });
   $("veArq").onchange = function () { var fs = [].slice.call(this.files || []); this.value = ""; if (fs.length) importar(fs); };
   $("veCriacoes").onclick = criacoes;
   $("veArqTroca").onchange = function () { var f = (this.files || [])[0]; this.value = ""; substituirCom(f); };
@@ -1488,7 +1488,12 @@
     if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar();   /* no celular a folha fechava só no ✕ e parecia que nada tinha entrado */
     aviso((mm.ruim ? "⚠ " : "✓ ") + mm.nome + " na linha do tempo (" + infoTr(nc.trilha)[0] + ", em " + fmtT(nc.ini) + ")" + (mm.ruim ? " — mas este arquivo não abre neste navegador." : "."), !!mm.ruim);
   });
-  $("veLib").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".ve-item")) { e.preventDefault(); e.target.click(); } });
+  $("veLib").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches(".ve-item")) { e.preventDefault(); e.target.click(); } });
+  /* 01/12 (dono, PC: "importo algo, ele fica selecionado e o ESPAÇO duplica o vídeo e vai importando"): o item/botão tocado ficava com o FOCO e o
+     espaço "clicava" nele de novo. No editor o ESPAÇO é sempre TOCAR/PAUSAR: fora de campo de digitar, o foco sai do botão antes da tecla valer. */
+  document.addEventListener("keydown", function (e) { if (e.key !== " " || e.ctrlKey || e.metaKey || e.altKey) return; var a = document.activeElement; if (!a || a === document.body) return;
+    if (a.isContentEditable || /^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === "INPUT" && !/^(file|button|checkbox|radio|range|color|submit)$/.test(a.type))) return;
+    if (a.closest && a.closest(".bwf-menu,.ve-jan,dialog")) return; e.preventDefault(); try { a.blur(); } catch (x) {} }, true);
   $("vePlay").onclick = function () { if (TOCANDO) parar(); else tocar(); };
   $("veInicio").onclick = function () { irPara(0); $("veRolo").scrollLeft = 0; };
   $("veMarcaE").onclick = function () { marcarES("e"); }; $("veMarcaS").onclick = function () { marcarES("s"); }; $("veMarcaX").onclick = function () { limparES(); };

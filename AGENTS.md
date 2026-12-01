@@ -3708,6 +3708,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   o take pesado carregar e gravava preto. Agora a gravação PAUSA enquanto o take carrega e continua sozinha (aviso "Esperando o take carregar…"); o vídeo
   sai com a duração certa e sem preto. Teste novo teste_video_exportar_lento (antes 3 trechos pretos, agora 0); vídeo, trecho, emendas, ios_play, play, som,
   salvar 0 falhas. video-editor v53, sw v339. PENTE FINO 290. NÃO testado com os takes 4K reais do dono nem no iPhone.
+- 01/12/2026 15:30 · Claude (dono, PC: "importo algo, ele fica selecionado e o espaço duplica o vídeo e vai importando"): o item da biblioteca (ou o
+  ＋ IMPORTAR) ficava com o foco e o ESPAÇO clicava nele de novo. No editor de vídeo o espaço agora é só TOCAR/PAUSAR (fora de campo de digitar o foco
+  sai do botão antes; Enter continua acionando o item). teste_video_espaco (novo), video, atalhos, laço 0 falhas. video-editor v54, sw v340.
+  Regra: em editor com atalho de ESPAÇO, botão/item focado nunca é acionado pelo espaço.
 ## Pendências (dono)
 - [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
