@@ -1424,6 +1424,16 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      os apps fazem de verdade (o rascunho do MAESTRO dizia que mensagens "saem sozinhas", que o BW PROMPT melhora pedidos e que o assistente resume
      áudio — nada disso existe).
 
+**Aprendidos em 01/12 (EMENDAS NO IPHONE e arrastar em tempo real)**
+285. PLAY COM VÁRIOS TAKES no celular: (a) o "preparar o próximo take" (play mudo + pausa no iPhone) termina DEPOIS, porque a promessa do play() do iPhone chega
+     tarde — se o take já entrou na tela (o.ativo), o fim do preparo NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda); (b) logo depois
+     do play o iPhone segura o currentTime parado: enquanto o take não ANDA de verdade (o.vivo), o relógio espera e ninguém puxa o take nem o faz mestre;
+     (c) a agulha do play nunca anda para trás (corrigir o relógio só segurando, nunca voltando). ARRASTAR: vídeo procurando quadro não tem imagem —
+     mostra o quadro guardado mais perto (MAPA DE QUADROS: 256 px a cada 0,2 s do arquivo, até 140, preenchido em volta da agulha com o editor parado
+     por UM vídeo à parte que é solto depois) e, sem ele, o último quadro bom (BKP); Safari usa fastSeek ao arrastar. Teste: docs/testes/teste_video_emendas.py
+     simula o celular no Chrome (play() lento, currentTime parado 0,7 s, procura de quadro 160 ms sem imagem) e mede agulha para trás, take puxado,
+     tela preta e quadro certo logo no pulo — confere que o teste FALHA sem o conserto antes de confiar nele.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3633,7 +3643,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Termos (01/12): idade mínima, aceite, dados de terceiros/menores, IA, lei brasileira. Novo docs/testes/teste_aceite.py (0 falhas × 1280/390); testes locais
   pulam a janela (_sem_sri.py põe window.__bwSemAceite só em 127.0.0.1). bw-sync ?v=20261201c, sw v331. Termos mudaram de verdade → subir VERSAO no bw-aceite.js.
 - 01/12/2026 13:00 · Claude (dono: "sim" para o app do PC): APP BW 1.9.78 a partir do pacote PUBLICADO 1.9.77 — cópia sem internet com o site de hoje (aceite dos termos e 18+, termos e privacidade novos, exclusão completa da conta), tutorial e novidades; manual 88 p. (Segurança: termos, idade e exclusão); teste-app ✓. .aab da loja conferido: o build das 10h43 gerou BW-Android-aab (53 MB, chave do BW); a falha das 10h24 foi o Maven fora do ar.
+- 01/12/2026 11:55 · Claude (dono: "editor de vídeo muito bugado no iPhone: trava, em cada emenda o áudio para, volta alguns segundos, tela trava; no
+  Android, rolando o take a tela fica preta" + "tem como rolar em tempo real?"): EDITOR DE VÍDEO — emenda sem pausar nem voltar o take que já toca, relógio
+  esperando o take começar a andar, agulha nunca para trás; arrastar sem tela preta e em tempo real (mapa de quadros + fastSeek no iPhone). Teste novo
+  teste_video_emendas (iPhone/Android/PC simulados: antes 6 voltas da agulha e 109/116 telas pretas, agora 0; quadro certo no pulo 15/15, sem o mapa 11/15);
+  bateria do editor 0 falhas; teste_cor aceita as fotos de amostra. video-editor v48, sw v332. PENTE FINO 285. NÃO testado em iPhone de verdade.
 ## Pendências (dono)
+- [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
 - [x] (01/12 11:01) BW-Setup.exe 1.9.78 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.

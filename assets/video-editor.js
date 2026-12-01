@@ -559,12 +559,12 @@
   function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id]; }
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
   function sincronizar(c, t, ativo) {
-    var o = elDe(c); if (!o) return null; var e = o.e;
-    if (!ativo) { if (!e.paused && !o.aq) e.pause();
+    var o = elDe(c); if (!o) return null; var e = o.e; o.ativo = !!ativo;
+    if (!ativo) { if (!e.paused && !o.aq) e.pause(); if (e.paused) o.vivo = 0;
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
       if (TOCANDO && !GRAV && c.tipo === "video" && t < c.ini && c.ini - t < 2.2 && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
-        if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = a0; } catch (x) {} var pq = e.play(); var vol = function () { try { e.pause(); e.currentTime = a0; } catch (x) {} e.muted = mu; o.aq = 0; };
+        if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = a0; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = a0; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
         else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
       return o; }
@@ -577,13 +577,16 @@
     if (TOCANDO) { if (c.tipo === "video" && (e.seeking || e.readyState < 3)) ESPERA = true;
       var fimArq = isFinite(e.duration) && e.duration > 0 ? e.duration : 1e9;
       if (e.ended || (e.paused && alvo >= fimArq - 0.08)) return o;   /* 28/11: o arquivo acabou um tiquinho antes do take — segura o último quadro (antes reiniciava o take = engasgo em toda emenda) */
-      if (e.paused) { if (Math.abs(e.currentTime - alvo) > 0.06) { try { e.currentTime = alvo; } catch (x) {} } var pr = e.play(); if (pr && pr.catch) pr.catch(function () {}); }
+      if (e.paused) { if (Math.abs(e.currentTime - alvo) > 0.06) { try { e.currentTime = alvo; } catch (x) {} } var pr = e.play(); if (pr && pr.catch) pr.catch(function () {}); o.vivo = 0; o.come = performance.now(); o.ct0 = e.currentTime; if (c.tipo === "video") ESPERA = true; }
       else {   /* 28/11: o take que está tocando é o RELÓGIO do play (mestre) — o tempo segue o vídeo, e não o vídeo é puxado para o tempo (cada puxão = um engasgo) */
         var tv = c.ini + (e.currentTime - (c.corte || 0)) / vel(c), agoraS = performance.now();
+        /* 01/12 (dono, iPhone: "em cada emenda o áudio para, volta alguns segundos, a tela trava"): logo depois do play o iPhone ainda não andou o vídeo
+           (currentTime parado). Enquanto o take não ANDA de verdade, o relógio espera e ninguém mexe nele (nem puxa, nem vira mestre). */
+        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) o.vivo = 1; else { if (c.tipo === "video") ESPERA = true; return o; } }
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = MEST && MEST.id === c.id && !GRAV ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c)) { try { e.currentTime = alvo; } catch (x) {} } } }
-    else { if (!e.paused) e.pause(); if (Math.abs(e.currentTime - alvo) > 0.04) { if (window.__veRaspa && e.seeking) return o;   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
+    else { if (!e.paused) e.pause(); if (Math.abs(e.currentTime - alvo) > 0.04) { if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
     return o;
   }
   /* camada de efeito (fora da tela): a mídia é desenhada aqui, recebe o efeito por modos de mistura e volta por cima com a intensidade escolhida */
@@ -856,9 +859,35 @@
   }
   function fonteDe(c, t, ativo) { if (c.tipo === "imagem") { var m = MID[c.mid]; return m && m.img ? {el: m.img, w: m.img.naturalWidth, h: m.img.naturalHeight} : null; }
     var o = sincronizar(c, t, ativo); var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
-    return o && c.tipo === "video" && o.e.readyState >= 2 ? {el: o.e, w: o.e.videoWidth, h: o.e.videoHeight} : null; }
+    if (o && c.tipo === "video" && !TOCANDO && ativo && (o.e.seeking || o.e.readyState < 2)) { var qq = qPerto(c.mid, (c.corte || 0) + (t - c.ini) * vel(c)); if (qq) return qq; }   /* 01/12: arrastando, mostra o quadro guardado mais perto do ponto (tempo real) */
+    if (o && c.tipo === "video" && o.e.readyState >= 2 && o.e.videoWidth) { if (!o.e.seeking) qGuardar(c.mid, o.e); return {el: o.e, w: o.e.videoWidth, h: o.e.videoHeight}; }
+    if (o && c.tipo === "video" && ativo && !(MID[c.mid] && MID[c.mid].ruim)) FALTOU = FALTOU === 2 || o.e.seeking || window.__veRaspa ? 2 : 1; return null; }
+  /* 01/12 (dono, Android: "rolando o take a tela fica preta até eu parar"): enquanto o vídeo procura o quadro ele não tem imagem — a tela mostra o
+     ÚLTIMO quadro bom (BKP) em vez de preto, como os editores de mesa. No máximo 1,5 s seguidos (mídia que não abre continua avisando). */
+  var FALTOU = false, BKP = null, bkpEm = 0, faltaDesde = 0;
+  /* 01/12 (dono: "tem como rolar em tempo real?"): MAPA DE QUADROS — cópias pequenas (256 px) de quadros de cada mídia, a cada 0,2 s do arquivo.
+     Arrastando a agulha, enquanto o vídeo ainda procura o quadro, a tela mostra o quadro guardado mais perto do ponto (como a "tira" dos editores de mesa).
+     Guardados quando aparecem na tela e, com o editor parado, preenchidos em volta da agulha por um vídeo à parte (um só, solto depois). Até 140 quadros (~20 MB). */
+  var QM = {}, QN = 0, QPASSO = 0.2, QMAX = 140, QULT = 0;
+  function qGuardar(mid, el) { if (!mid || !el.videoWidth) return; var k = Math.round(el.currentTime / QPASSO), m = QM[mid] || (QM[mid] = {}); if (m[k]) return;
+    var ag = performance.now(); if (TOCANDO && ag - QULT < 150) return; QULT = ag;
+    try { var w = 256, h = Math.max(1, Math.round(256 * el.videoHeight / el.videoWidth)), q = document.createElement("canvas"); q.width = w; q.height = h; q.getContext("2d").drawImage(el, 0, 0, w, h); q.__vw = el.videoWidth; q.__vh = el.videoHeight; m[k] = q; QN++; } catch (x) { return; }
+    if (QN > QMAX) { var fora = Object.keys(QM).filter(function (x) { return x !== mid; })[0] || mid, mm = QM[fora], ks = Object.keys(mm); if (ks.length) { var kk = fora === mid ? ks.sort(function (a, b) { return Math.abs(b - k) - Math.abs(a - k); })[0] : ks[0]; delete mm[kk]; QN--; } if (!Object.keys(mm).length) delete QM[fora]; } }
+  function qPerto(mid, ts) { var m = QM[mid]; if (!m) return null; var k = Math.round(ts / QPASSO); for (var d = 0; d <= 4; d++) { var q = m[k - d] || m[k + d]; if (q) return {el: q, w: q.__vw, h: q.__vh}; } return null; }
+  var QPRE = null, qpreTm = 0;
+  function qPreencher() { clearTimeout(qpreTm); qpreTm = setTimeout(function () {
+      if (TOCANDO || GRAV || window.__veRaspa || document.hidden) return; var c = P.clips.filter(function (x) { return x.tipo === "video" && T >= x.ini && T < x.ini + x.dur; })[0], m = c && MID[c.mid]; if (!m || m.ruim) return;
+      var base = (c.corte || 0) + (T - c.ini) * vel(c), lista = []; for (var d = 0; d <= 6; d += 0.4) { [base + d, base - d].forEach(function (x) { if (x >= (c.corte || 0) && x < (c.corte || 0) + c.dur * vel(c) && !(QM[c.mid] || {})[Math.round(x / QPASSO)]) lista.push(x); }); }
+      if (!lista.length) return; var e = QPRE && QPRE.mid === c.mid ? QPRE.e : null;
+      if (!e) { if (QPRE) soltarQpre(); e = document.createElement("video"); e.muted = true; e.playsInline = true; e.preload = "auto"; e.crossOrigin = "anonymous"; e.src = urlDe(m); QPRE = {e: e, mid: c.mid}; }
+      var i = 0; function prox() { if (!QPRE || QPRE.e !== e || TOCANDO || GRAV || window.__veRaspa || i >= lista.length) { if (i >= lista.length) setTimeout(soltarQpre, 4000); return; }
+        var x = lista[i++]; var ok = function () { e.removeEventListener("seeked", ok); qGuardar(c.mid, e); setTimeout(prox, 30); }; e.addEventListener("seeked", ok); try { e.currentTime = x; } catch (y) { e.removeEventListener("seeked", ok); } }
+      if (e.readyState >= 1) prox(); else e.addEventListener("loadedmetadata", prox, {once: true}); }, 1200); }
+  function soltarQpre() { if (!QPRE) return; try { QPRE.e.pause(); QPRE.e.removeAttribute("src"); QPRE.e.load(); } catch (x) {} QPRE = null; }
+  function guardarQuadro() { var W = cv.width, H = cv.height; if (!W || !H) return; if (!BKP) BKP = document.createElement("canvas"); if (BKP.width !== W || BKP.height !== H) { BKP.width = W; BKP.height = H; BKP.__ok = 0; }
+    try { BKP.getContext("2d").drawImage(cv, 0, 0); BKP.__ok = 1; bkpEm = performance.now(); } catch (x) {} }
   function desenhar() { if (!window.__veAlcas) alcasVideo();
-    nitChecar();
+    nitChecar(); FALTOU = false;
     var t = T, W = cv.width, H = cv.height, frente = []; cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
     var ordemDes = pilha().slice();   /* de baixo para cima: a camada de cima é desenhada por último */
     ordemDes.concat(trilhas().map(function (x) { return x[0]; }).filter(function (id) { return fam(id) === "a"; })).forEach(function (tr) { var pintados = {};
@@ -891,6 +920,8 @@
     var frenteSel = P.clips.filter(function (c) { return fam(c.trilha) === "v" && c.selm && c.selm.pts && c.selm.pts.length > 1 && (c.selm.modo || "frente") === "frente" && SELDES !== c.id && t >= c.ini && t < c.ini + c.dur; });
     frente.forEach(function (c) { desenharTexto(c, t, c.anima === "anel" ? "frente" : ""); });
     frenteSel.forEach(function (c) { var f = fonteDe(c, t, true); if (f) desenharMidia(f.el, f.w, f.h, c, t, {soSel: true}); });
+    if (!GRAV) { var agB = performance.now(); if (FALTOU) { if (!faltaDesde || FALTOU === 2) faltaDesde = agB; if (BKP && BKP.__ok && BKP.width === W && BKP.height === H && agB - faltaDesde < 1500) cx.drawImage(BKP, 0, 0); }   /* procurando quadro (arrastar) = sem prazo */
+      else { faltaDesde = 0; if (!TOCANDO || agB - bkpEm > 200) guardarQuadro(); } if (!TOCANDO && !window.__veRaspa) qPreencher(); }
     if (SELDES && !GRAV) { var cs = P.clips.filter(function (x) { return x.id === SELDES; })[0], bx = cs && caixaTake(cs); if (bx) { cx.save(); cx.strokeStyle = "#FFD21F"; cx.lineWidth = Math.max(2, cv.width / 300); cx.setLineDash([cx.lineWidth * 4, cx.lineWidth * 3]);
       cx.strokeRect(bx.x, bx.y, bx.w, bx.h); if (cs.selm && cs.selm.pts && cs.selm.pts.length > 1) { cx.translate(bx.x, bx.y); caminhoSel(cx, cs.selm, bx.w, bx.h); cx.fillStyle = "rgba(255,210,31,.22)"; cx.fill(); cx.setLineDash([]); cx.stroke(); } cx.restore(); } }
     var vt = $("veTempo"), tt = fmtT(T) + " / " + fmtT(total()); if (vt.textContent !== tt) vt.textContent = tt; var ag = $("veAgulha"); if (ag) ag.style.left = (T * PPS) + "px"; if (!TOCANDO) marcarEmenda();
@@ -902,7 +933,8 @@
   var t0 = 0, p0 = 0, raf = 0, ESPERA = false, ultP = 0, espDesde = 0, MEST = null, ultDes = 0;
   function passo() { if (!TOCANDO) return; var agora = performance.now(); if (ESPERA && !GRAV && ultP) { if (!espDesde) espDesde = agora; if (agora - espDesde < 1500) p0 += Math.min(250, agora - ultP); } else espDesde = 0; ultP = agora; ESPERA = false;
     if (MEST && !GRAV && RITMO > 0 && MEST.rt === RITMO && agora - MEST.at < 250) { var prev = MEST.tv + (agora - MEST.at) / 1000 * RITMO, dif = t0 + (agora - p0) / 1000 * RITMO - prev; if (Math.abs(dif) > 0.015 && Math.abs(dif) < 1.4) p0 += dif * 1000 / RITMO * 0.35; }   /* relógio preso ao take que toca (suave) */
-    T = t0 + (agora - p0) / 1000 * (GRAV ? 1 : RITMO); if (T <= 0 && RITMO < 0 && !GRAV) { T = 0; desenhar(); parar(); return; } var fim = GRAV && GRAV.ate != null ? GRAV.ate : total(); if (T >= fim) { T = fim; desenhar(); parar(); if (GRAV) GRAV.fim(); return; }
+    var Tant = T; T = t0 + (agora - p0) / 1000 * (GRAV ? 1 : RITMO); if (!GRAV && RITMO > 0 && T < Tant) { p0 = agora - (Tant - t0) * 1000 / RITMO; T = Tant; }   /* 01/12: a agulha do play nunca volta para trás */
+    if (T <= 0 && RITMO < 0 && !GRAV) { T = 0; desenhar(); parar(); return; } var fim = GRAV && GRAV.ate != null ? GRAV.ate : total(); if (T >= fim) { T = fim; desenhar(); parar(); if (GRAV) GRAV.fim(); return; }
     if (!GRAV && LEVE() && agora - (ultDes || 0) < 30) { raf = requestAnimationFrame(passo); return; }   /* 28/11: no celular o play desenha a ~30 q/s (o vídeo tem 30) — metade do trabalho */
     ultDes = agora; desenhar(); if (GRAV) GRAV.prog((T - (GRAV.de || 0)) / Math.max(0.01, fim - (GRAV.de || 0))); var ag = $("veAgulha"), ro = $("veRolo"); if (ag && !GRAV && (T * PPS > ro.scrollLeft + ro.clientWidth - 40)) ro.scrollLeft = T * PPS - 60; raf = requestAnimationFrame(passo); }
   function tocar() { if (TOCANDO) return; if (!P.clips.length) { aviso("Coloque um vídeo, imagem ou som na linha do tempo para tocar.", true); return; } var a = audioCtx(); if (a && a.state === "suspended") a.resume(); if (T >= total() - 0.05 && RITMO > 0) T = 0; TOCANDO = true; t0 = T; p0 = performance.now(); ultP = 0; ESPERA = false; MEST = null; ultDes = 0; if (LEVE()) nitTam(); $("vePlay").textContent = "⏸ PAUSAR"; raf = requestAnimationFrame(passo); }

@@ -997,3 +997,8 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
 - Frases: `ffmpeg -af silencedetect=noise=-34dB:d=0.07` e escrever as fronteiras (fim da fala, começo da próxima) conferindo o texto; depois
   `reciclagem.cortar(wav, prefixo, cortes, frases)` grava no banco.
 - Montar: ROTEIROS em reciclagem.py → `python3 docs/reels/vitrine.py gestao60` (q = folha de quadros para revisar antes).
+
+## Simular o celular para testar play e arrastar (01/12)
+`docs/testes/teste_video_emendas.py` troca, só no teste, `HTMLMediaElement.play` (promessa 0,9 s depois, currentTime parado 0,7 s) e o setter de `currentTime`
+(procura de 160 ms com readyState 1). Mede a agulha (T) a cada quadro, pulos para trás no take que toca, pixels pretos e "quadro certo logo no pulo" (pular 1 s,
+comparar o quadro de 15 ms depois com o de 450 ms depois). Antes de confiar: desligue o conserto e veja o teste falhar.
