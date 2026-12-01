@@ -13,6 +13,7 @@ Imagens: `docs/app-android/loja/saida/` (gerar de novo com `python3 docs/app-and
 - Categoria: **Empresas** (alternativa: Produtividade)
 - E-mail de contato: brightwayhubpro@gmail.com · Site: https://audioevideobw-eng.github.io
 - Política de privacidade: https://audioevideobw-eng.github.io/privacidade.html
+- Link para pedir a exclusão da conta (pedido pelo Play): https://audioevideobw-eng.github.io/privacidade.html#excluir
 
 ## Descrição curta (até 80 caracteres)
 Gestão, criação e documentos num app só, com um assistente e sem propaganda.

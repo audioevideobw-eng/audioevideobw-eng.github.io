@@ -716,6 +716,21 @@ function ligarConta(u) {
           }
         }
       }
+      // press kit: fotos privadas (presskit-fotos/<uid>/…) e links públicos (presskit/<token>/…), pasta por pasta
+      const apagarPasta = async (bucket, pasta, n) => {
+        if (n > 4) return;
+        const l = await c.storage.from(bucket).list(pasta, { limit: 1000 });
+        const itens = l.data || [];
+        const arq = itens.filter(o => o.id).map(o => pasta + "/" + o.name);
+        if (arq.length) await c.storage.from(bucket).remove(arq);
+        for (const o of itens.filter(o => !o.id)) await apagarPasta(bucket, pasta + "/" + o.name, n + 1);
+      };
+      try {
+        const u = await c.auth.getUser(); const uid = u.data && u.data.user && u.data.user.id;
+        if (uid) await apagarPasta("presskit-fotos", uid, 0);
+        const pk = await c.from("bw_presskit_pub").select("token");
+        for (const p of (pk.data || [])) await apagarPasta("presskit", p.token, 0);
+      } catch (e) { }
       msg("Apagando a conta…");
       const r = await c.rpc("bw_excluir_minha_conta");
       if (r.error) throw r.error;

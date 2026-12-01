@@ -3619,6 +3619,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 01/12/2026 10:15 · Claude (dono: "vamos fazer" o Play Console): cadastro da conta PESSOAL preenchido junto com o dono (nome BW Hub Pro, perfil público
   e contato brightwayhubpro@gmail.com, site, apps 2–5, "ainda não sei" sobre ganhar dinheiro); o dono pagou os US$ 25 e aceitou os termos. Conta criada.
 - 01/12/2026 10:40 · Claude (dono: "vamos adiante"): material da ficha do Google Play em docs/app-android/loja/ — FICHA.md (nome, descrições curta e completa, categoria, segurança dos dados, classificação, teste fechado), ícone 512, destaque 1024×500 e 8 capturas 1080×1920 com as telas reais dos tutoriais (gerar_loja.py). Sobe quando o Google liberar "Criar app".
+- 01/12/2026 11:10 · Claude (Google Play, "vamos adiante"): POLÍTICA DE PRIVACIDADE refeita (01/12; vale para site, app do PC e Android): IA (Groq, Cloudflare,
+  Gemini; nada guardado), permissões do celular (câmera, microfone, arquivos), links públicos, crianças e seção 8 #excluir (como excluir no app, o que é
+  apagado, pedido por e-mail sem acesso à conta) — é o link de exclusão pedido pelo Play. EXCLUIR MINHA CONTA (login.html) agora apaga também as fotos do
+  press kit (presskit-fotos/<uid>) e os press kits publicados por link (presskit/<token>). SQL docs/sql/2026-12-01-excluir-conta-completo.sql (apaga também
+  os pedidos de orçamento, bw_pedidos não tem cascata) ESCRITO, NÃO RODADO — aguarda o "sim". Vigia ✅.
 ## Pendências (dono)
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
@@ -3688,6 +3693,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - [x] (25/11 08:36) BW-Setup.exe 1.9.47 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
 - [x] (24/11 23:02) BW-Setup.exe 1.9.45 gerado pelo dono e publicado (9,3 MB, versão conferida dentro do .exe).
 - [x] (24/11 18:28) BW-Setup.exe 1.9.44 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
+- [ ] (01/12) SQL docs/sql/2026-12-01-excluir-conta-completo.sql: rodar depois do "sim" do dono (exclusão de conta completa, exigência do Play).
 - [ ] (01/12) GOOGLE PLAY: conta PESSOAL "BW Hub Pro" CRIADA e paga (ID 8207743777271864892, brightwayhubpro@gmail.com). Feitos (01/12 10:21): NÃO COMERCIANTE (público vê só nome,
       e-mail e país; mudar quando houver assinatura) e documento enviado (Google validando, dias). Falta o dono: entrar no app Play Console num Android de verdade e, depois, validar o telefone. Aí o Claude cria o app
       (com.bwaudiovisual.bw, chave do BW), ficha da loja e o teste fechado (12 testadores, 14 dias). 01/12 10:27: dono já tem as 12 pessoas — falta mandar os e-mails Gmail delas (só na conversa, NUNCA no repositório).
