@@ -1793,6 +1793,7 @@
     var it = [{tit: "VISTA (não muda o vídeo)"}, {icone: "＋", rot: "Aproximar", tecla: "Rodinha ↑", fn: function () { zoomPrevia(ZP.z * 1.5); }}, {icone: "－", rot: "Afastar", tecla: "Rodinha ↓", fn: function () { zoomPrevia(ZP.z / 1.5); }},
       {icone: "⤢", rot: "Ajustar à tela (100%)", off: ZP.z === 1, fn: function () { zoomPrevia(0); }}, {icone: "🔍", rot: "Zoom", sub: [2, 4, 8].map(function (z) { return {rot: z * 100 + "%" + (ZP.z === z ? "  ✓" : ""), fn: function () { zoomPrevia(z); }}; })}, "-",
       {icone: TOCANDO ? "⏸" : "▶", rot: TOCANDO ? "Pausar" : "Tocar", tecla: "Espaço", fn: function () { $("vePlay").click(); }}, {icone: "🖼", rot: "Salvar este quadro como imagem", fn: salvarQuadro}, "-",
+      {icone: "🩺", rot: window.VEDiag && VEDiag.ativo() ? "Parar diagnóstico e enviar" : "Gravar diagnóstico (travou?)", fn: function () { if (!window.VEDiag) return; if (VEDiag.ativo()) VEDiag.parar(); else VEDiag.iniciar(); }}, "-",
       {tit: "TELA"}, {icone: "⛶", rot: "Tela grande (esconde os painéis)", fn: function () { $("veCheia").click(); }},
       {icone: "🗗", rot: "Desafixar: prévia numa janela solta", fn: function () { $("veSegunda").click(); }}, {icone: "🖥", rot: "Prévia no segundo monitor", fn: function () { $("veSegunda").click(); }},
       {icone: "⛶", rot: "Tela cheia (monitor inteiro)", fn: function () { var el = cv.parentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el && el.requestFullscreen) el.requestFullscreen().catch(function () {}); }},

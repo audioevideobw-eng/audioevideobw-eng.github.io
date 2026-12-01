@@ -1002,3 +1002,10 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
 `docs/testes/teste_video_emendas.py` troca, só no teste, `HTMLMediaElement.play` (promessa 0,9 s depois, currentTime parado 0,7 s) e o setter de `currentTime`
 (procura de 160 ms com readyState 1). Mede a agulha (T) a cada quadro, pulos para trás no take que toca, pixels pretos e "quadro certo logo no pulo" (pular 1 s,
 comparar o quadro de 15 ms depois com o de 450 ms depois). Antes de confiar: desligue o conserto e veja o teste falhar.
+
+## Bug que só aparece no aparelho do dono → GRAVADOR antes de consertar (01/12)
+- Liga: editor de vídeo → ⋯ → 🩺 Gravar diagnóstico (ou video.html?diag=1). PARAR E ENVIAR → bw_feedback "[DIAGNÓSTICO EDITOR]" (várias partes de ≤ 3.990 letras).
+- Ler: Configuração ADM → FEEDBACK DOS USUÁRIOS (ou SQL em bw_feedback where texto like '[DIAGNÓSTICO EDITOR]%' order by criado).
+- O que olhar primeiro: "página recarregou sozinha" (memória → menos players/prévia menor), "players abertos no máximo", procuras lentas por mídia
+  (formato/tamanho → proxy), "som interrompido" (AudioContext), telas paradas com T e ▶/⏸ (onde trava), erros de JS (linha).
+- Teste local: docs/testes/teste_video_diag.py (simula queda: grava limpo=0 e recarrega).

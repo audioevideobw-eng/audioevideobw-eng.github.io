@@ -1438,6 +1438,16 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (evento 03/12) não pode tocar em "próximo mês" às cegas: só se o item não estiver na tela. Rever a FOLHA DE CONTATO pegou a ficha do CRM ilegível
      no modo claro (fundo escuro escrito na página) → regras .crm-caixa no modos.css. Lista com roleta no celular: o texto diz "passe o dedo para o lado".
 
+**Aprendidos em 01/12 (GRAVADOR DE DIAGNÓSTICO — estratégia nova do dono para o iPhone)**
+287. BUG QUE SÓ ACONTECE NO APARELHO DO DONO (dono, 01/12: "ainda há travamentos e bugs no iPhone, vamos mudar de estratégia"): os testes daqui só
+     IMITAM o Safari e passam — antes de mais um conserto às cegas, MEDIR no aparelho dele. assets/ve-diag.js (carregado ANTES do video-editor.js)
+     grava, quando a pessoa liga (⋯ → 🩺 Gravar diagnóstico, ou ?diag=1): aparelho/navegador/app instalado, cada mídia do projeto (formato, MB,
+     resolução, proxy), eventos dos players (esperando, procura lenta, erro, play recusado — gancho no setter de src e no play do protótipo), tela
+     parada > 150 ms (laço de rAF), agulha voltando, AudioContext "interrupted", erros de JS e a PÁGINA QUE CAIU (log em localStorage a cada 2 s;
+     reabrir sem pagehide limpo = "recarregou sozinha", no iPhone = falta de memória) — continua gravando depois do recarregamento. ■ PARAR E ENVIAR
+     manda o resumo + linha do tempo em partes para bw_feedback (tipo Problema, "[DIAGNÓSTICO EDITOR]"); COMPARTILHAR leva o .txt inteiro.
+     Nada sai sem o toque. Conserto novo do iPhone = só depois de ler um relatório real (auto: docs/testes/teste_video_diag.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3665,7 +3675,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 01/12/2026 15:10 · Claude: APP BW 1.9.79 a partir do pacote PUBLICADO 1.9.78 — cópia sem internet com o site de hoje (editor de vídeo novo, tutoriais
   refeitos, ficha do CRM), tutorial e novidades; teste-app ✓; pacote 85,7 MB (limite do GitHub 100 MB — de olho).
 - 01/12/2026 13:55 · Claude (dono: "a lixeira não é fixa, roda como os outros"): EXCLUIR do editor de vídeo no celular volta a ficar na ordem da faixa e rola junto (sem sticky). ve-app.css v14, sw v335.
+- 01/12/2026 14:10 · Claude (dono: "ainda há travamentos no iPhone — vamos mudar de estratégia" → escolheu o GRAVADOR): editor de vídeo ganhou 🩺 GRAVAR DIAGNÓSTICO (⋯ do topo no celular e ⋯ da prévia no PC): anota cada travada, espera de vídeo, procura lenta, agulha voltando, som interrompido, erro e página que caiu sozinha; PARAR E ENVIAR manda o relatório para a equipe (bw_feedback). teste_video_diag novo 0 falhas. ve-diag.js v1, ve-app v19, video-editor v50, sw v336. PENTE FINO 287.
 ## Pendências (dono)
+- [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 - [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).
 - [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
