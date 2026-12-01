@@ -3753,6 +3753,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   banco real (46 itens → estragados → 46 de volta, idêntico, outras contas intactas; teste desfeito). Tela nova MEUS BACKUPS em Minha conta (listar e RESTAURAR;
   os outros aparelhos seguem a conta). Página Segurança e manual (88 p.) contam o backup. teste_backups (novo), aceite, lancamentos, ambientes, layout,
   seguranca_xss 0 falhas; vigia ✅. bw-sync ?v=20261201d, sw v343. PENTE FINO 293. App do PC: a cópia sem internet ganha a tela no próximo pacote.
+- 01/12/2026 16:40 · Claude (dono: "atualize a segurança nos dados para os usuários terem as informações, na área de segurança"): página SEGURANÇA E SEUS DADOS
+  ganhou SUA CONTA E SUA SENHA (senha 8+ com letras e números no servidor, login de uso único, 18+ e aceite registrado, exclusão completa) e BACKUP E
+  RECUPERAÇÃO (todo dia, 30 dias + 1 por mês por 1 ano, restaurar em Meus backups com a cópia "antes", só a pessoa vê, o que fica de fora, teste de
+  restauração real); tabela de ataques 9 → 13 (CSS injection, gravar na conta de outro, arquivo perigoso, senha fraca); lista do teste de invasão de
+  01/12; cartão "Ainda em andamento" (2 etapas no login, cópia fora do servidor). 1280/390: 0 erro, 0 estouro; vigia ✅. sw v344.
 ## Pendências (dono)
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
 - [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (hoje 2 e-mails de
