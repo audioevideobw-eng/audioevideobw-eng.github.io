@@ -3701,7 +3701,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - [x] (25/11 08:36) BW-Setup.exe 1.9.47 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
 - [x] (24/11 23:02) BW-Setup.exe 1.9.45 gerado pelo dono e publicado (9,3 MB, versão conferida dentro do .exe).
 - [x] (24/11 18:28) BW-Setup.exe 1.9.44 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
-- [ ] (01/12) SQL docs/sql/2026-12-01-excluir-conta-completo.sql: rodar depois do "sim" do dono (exclusão de conta completa, exigência do Play).
+- [x] (01/12 12:40, dono: "faça isso pra mim") SQL docs/sql/2026-12-01-excluir-conta-completo.sql rodado: função atualizada (apaga bw_pedidos) = true; sem cascata só bw_pedidos, equipe_cadastros e equipe_presenca — as três apagadas pela própria função.
 - [ ] (01/12) GOOGLE PLAY: conta PESSOAL "BW Hub Pro" CRIADA e paga (ID 8207743777271864892, brightwayhubpro@gmail.com). Feitos (01/12 10:21): NÃO COMERCIANTE (público vê só nome,
       e-mail e país; mudar quando houver assinatura) e documento enviado (Google validando, dias). Falta o dono: entrar no app Play Console num Android de verdade e, depois, validar o telefone. Aí o Claude cria o app
       (com.bwaudiovisual.bw, chave do BW), ficha da loja e o teste fechado (12 testadores, 14 dias). 01/12 10:27: dono já tem as 12 pessoas — falta mandar os e-mails Gmail delas (só na conversa, NUNCA no repositório).
