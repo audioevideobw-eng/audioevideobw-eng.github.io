@@ -63,7 +63,8 @@ jobs:
             --symmetric --cipher-algo AES256 -o "brightway-$DIA.tar.gz.gpg"
           rm -rf saida
           # Prova de que dá para abrir de volta
-          gpg --batch --pinentry-mode loopback --passphrase "$SENHA" -d "brightway-$DIA.tar.gz.gpg" | tar -tzf - | grep -q dados.sql
+          gpg --batch --pinentry-mode loopback --passphrase "$SENHA" -d "brightway-$DIA.tar.gz.gpg" | tar -tzf - > lista.txt
+          grep -q dados.sql lista.txt && rm lista.txt
           sha256sum "brightway-$DIA.tar.gz.gpg" | tee "brightway-$DIA.sha256"
           ls -la brightway-*
 

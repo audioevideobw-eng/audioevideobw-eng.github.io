@@ -3773,7 +3773,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   "↻ Atualizar na pasta"; no celular vai pelo compartilhar; RESTAURAR DE UM ARQUIVO devolve só o que falta (ou troca, se marcar). Nunca leva login, chaves de
   IA nem certificado. teste_backup_local (novo, 0 falhas × 1280/390), backups, aceite 0 falhas; vigia ✅ (7.8z). Página Segurança e manual (88 p.). sw v345.
 - 01/12/2026 17:00 · Claude (dono mandou a pasta do Drive "BRIGHTWAY APP"): subidos a chave do Android (bw-android.jks, 4.368 bytes, conferida) na subpasta CHAVE ANDROID e o PLANO DE RECUPERAÇÃO (Google Doc). A senha da chave NÃO foi para o Drive (fica junto da chave = quem pega um pega os dois): vai para o gerenciador de senhas do dono.
+- 01/12/2026 17:40 · Claude (dono: "VAMOS LÁ" — cópia do banco fora do Supabase): BACKUP EXTERNO FUNCIONANDO. Repositório PRIVADO audioevideobw-eng/brightway-backup
+  com o robô backup-diario.yml (todo dia 04:17 de Brasília): supabase db dump (papéis, estrutura, dados) pelo Session pooler → tar → gpg AES256 com a senha
+  BACKUP_SENHA → confere que abre → guarda 30 dias como artefato e, no dia 1 (ou rodando à mão), em copias/mensal (12 meses). 1ª cópia: 1,3 MB de dados
+  (user_data e auth.users conferidos) → 488 KB trancada. Senha do banco resetada pelo dono (só letras e números; nada mais usa essa senha). Armadilhas:
+  segredo que não existe chega VAZIO (o log mostra "SENHA: " sem ***); erro "password authentication failed" = senha do banco errada no endereço; botão
+  copiar do Supabase não funciona no navegador do app; `tar | grep -q` com pipefail quebra ("tar: stdout: write error") → listar para arquivo e depois grep.
+  Como restaurar: docs/backup-externo/LEIA-ME.md.
 ## Pendências (dono)
+- [x] (01/12 17:40) BACKUP EXTERNO do banco no GitHub privado funcionando (1ª cópia conferida). Dono: guardar a senha do banco e a BACKUP_SENHA no gerenciador de senhas.
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
 - [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.
 - [ ] (01/12) GOOGLE DRIVE/DROPBOX para o backup: só depois do domínio próprio (o Google pede página inicial e política no domínio verificado) + aprovação do app.
