@@ -6,7 +6,7 @@ da BW ACADEMIA IA indicada (vira o vídeo longo do YouTube). Correções do Clau
 texto); app certo nas pílulas 3, 4, 8 e 9; pílula 11 com a confirmação antes de lançar (nada entra sozinho).
 Formato: 9:16, 33–41 s, legenda palavra por palavra, capa com até 4 palavras. Fim de todas:
 **"O passo a passo completo tá no nosso YouTube — link na bio."**
-Canal: https://www.youtube.com/channel/UC18zm8sQxqiCTjPJpKrsbLg (o mesmo vai no link da bio, ao lado dos downloads).
+Canal: https://www.youtube.com/channel/UC18zm8sQxqiCTjPJpKrsbLg (o mesmo vai no link da bio, ao lado dos downloads). E-mail de contato: brightwayhubpro@gmail.com.
 
 | # | Capa | App na tela | Aula completa (YouTube) |
 |---|------|-------------|-------------------------|

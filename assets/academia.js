@@ -44,6 +44,7 @@
       (px ? '<a class="bw-btn pri ac-cont" href="#a=' + px.id + '">' + (f ? "▶ CONTINUAR: " : "▶ COMEÇAR: ") + esc(px.t) + '</a>'
           : '<p class="ac-ok">🏅 Você concluiu todas as trilhas. Baixe os certificados em cada uma.</p>') +
       ' <a class="bw-btn ac-canal" href="' + YT + '" target="_blank" rel="noopener">▶ NOSSO CANAL NO YOUTUBE</a>' +
+      '<p class="ac-mail">Dúvida ou sugestão de aula? <a href="mailto:brightwayhubpro@gmail.com">brightwayhubpro@gmail.com</a></p>' +
       '</div><div class="ac-hero-ic" aria-hidden="true">🎓</div></section>';
     h += '<div class="ac-trilhas">' + TR.map(function (t) {
       var n = feitosDa(t);

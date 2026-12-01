@@ -3613,6 +3613,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   layout.js v100, bw-apps v8, bw-sync ?v=20261201, sw v328. PENTE FINO 284. App do PC e manual: na próxima entrega.
 - 01/12/2026 11:20 · Claude (dono mandou o canal do YouTube): BW ACADEMIA IA com ▶ NOSSO CANAL NO YOUTUBE no topo, link do canal em cada aula sem vídeo
   próprio, atalho na abertura do app (abre em outra aba, sem ?app=) e o canal no fim das 12 pílulas. academia.js v2, app-inicio.js v5, sw v329.
+- 01/12/2026 09:15 · Claude (dono: "brightwayhubpro@gmail.com nosso e-mail"): e-mail de contato trocado de audioevideobw@gmail.com para brightwayhubpro@gmail.com
+  em privacidade, termos, política de uso, segurança e .well-known/security.txt; contato na BW ACADEMIA IA e nas pílulas. academia.js v3, sw v330.
 ## Pendências (dono)
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
