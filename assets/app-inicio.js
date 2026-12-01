@@ -100,12 +100,12 @@
       q: ["Quanto rende 10 mil no CDB?", "Quanto vale o dólar hoje?", "Lança 100 cotas a 10 reais cada"]},
     academia: {h: "Aprenda IA do jeito que dá para usar amanhã.", f: "Trilhas curtas e grátis: IA do zero, negócios, redes sociais, automações, agentes de escritório e Reels — cada aula termina com FAÇA AGORA NA BW.",
       d: [["🧠", "IA do zero", "Como pedir bem, onde a IA erra e como cuidar dos seus dados."], ["💼", "IA nos negócios", "Orçamentos, contas sem digitar e os números que decidem."], ["📱", "Redes sociais", "Ideias, legendas, carrosséis, imagens e ser recomendado pelas IAs."], ["⚙️", "Automações", "Gatilho e ação, avisos e pedidos que entram sozinhos."], ["🗂", "Agentes de escritório", "Um assistente que faz e te mostra antes de gravar."], ["🎬", "Reels com IA", "Gancho, decupagem e vídeo com IA sem queimar dinheiro."]],
-      p: ["Escolha uma trilha", "Leia a aula e faça o teste rápido", "Toque em FAÇA AGORA e use na hora"], a: [["Abrir a academia", "academia.html"], ["Tutoriais", "tutoriais.html"]],
+      p: ["Escolha uma trilha", "Leia a aula e faça o teste rápido", "Toque em FAÇA AGORA e use na hora"], a: [["Abrir a academia", "academia.html"], ["Tutoriais", "tutoriais.html"], ["Canal no YouTube", "https://www.youtube.com/channel/UC18zm8sQxqiCTjPJpKrsbLg"]],
       q: ["Por onde começo a usar IA no meu negócio?", "Como escrevo um bom pedido para a IA?", "Que tarefa da minha empresa dá para automatizar?"]},
   };
   var m = /[?&]app=([\w-]+)/.exec(location.search), ID = m && C[m[1]] ? m[1] : "", A = null;
   function app() { return window.BWApps && BWApps.porId ? BWApps.porId(ID) : null; }
-  function comApp(h) { return SOZINHO[ID] ? h + (h.indexOf("?") >= 0 ? "&" : "?") + "app=" + ID : h; }
+  function comApp(h) { if (/^https?:/.test(h)) return h; return SOZINHO[ID] ? h + (h.indexOf("?") >= 0 ? "&" : "?") + "app=" + ID : h; }
   function desenhar() {
     var box = $("aiCorpo"); if (!box) return;
     if (!ID) { box.innerHTML = '<p class="ai-vazio">App não encontrado. <a href="central.html">Abrir o BW HUB PRO</a></p>'; return; }
@@ -124,7 +124,7 @@
       '<section class="ai-sec"><h2>O QUE DÁ PARA FAZER</h2><div class="ai-faixa" id="aiFaixa">' + c.d.map(function (d, i) {
         return '<article class="ai-card" style="--i:' + i + '"><i aria-hidden="true">' + d[0] + '</i><b>' + esc(d[1]) + '</b><p>' + esc(d[2]) + '</p></article>'; }).join("") + '</div></section>' +
       '<section class="ai-sec"><h2>COMO FUNCIONA</h2><ol class="ai-passos">' + c.p.map(function (p, i) { return '<li><em>' + (i + 1) + '</em><span>' + esc(p) + '</span></li>'; }).join("") + '</ol></section>' +
-      '<section class="ai-sec"><h2>ATALHOS</h2><div class="ai-atalhos">' + c.a.map(function (x) { return '<a class="ai-at" href="' + esc(comApp(x[1])) + '"><span>' + esc(x[0]) + '</span><i aria-hidden="true">→</i></a>'; }).join("") +
+      '<section class="ai-sec"><h2>ATALHOS</h2><div class="ai-atalhos">' + c.a.map(function (x) { return '<a class="ai-at" href="' + esc(comApp(x[1])) + '"' + (/^https?:/.test(x[1]) ? ' target="_blank" rel="noopener"' : '') + '><span>' + esc(x[0]) + '</span><i aria-hidden="true">→</i></a>'; }).join("") +
         '<a class="ai-at" href="tutoriais.html"><span>Tutoriais passo a passo</span><i aria-hidden="true">→</i></a></div></section>' +
       (irmaos.length ? '<section class="ai-sec"><h2>' + esc(({criar: "PACOTE CRIAÇÃO", docs: "PACOTE DOCUMENTOS", gestao: "PACOTE GESTÃO"})[A.g] || "OUTROS APPS") + '</h2><div class="ai-faixa ai-apps">' + irmaos.map(function (x) {
         return '<a class="ai-app" href="app-inicio.html?app=' + x.id + '"><img src="icons/apps/' + x.id + '/192.png" alt=""><b>' + esc(x.nome.replace(/^BW /, "")) + '</b><small>' + esc(x.sub || "") + '</small></a>'; }).join("") + '</div></section>' : "") +

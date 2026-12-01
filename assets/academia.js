@@ -10,6 +10,7 @@
   var TOTAL = Object.keys(AULA).length;
   var CHAVE = "acad_progresso", LS = "bw_" + CHAVE + "_v1";
   var USER = null;   // {id, nome, email} quando logado
+  var YT = "https://www.youtube.com/channel/UC18zm8sQxqiCTjPJpKrsbLg";   /* canal do dono (01/12): tutoriais completos */
 
   /* ---------- progresso ---------- */
   function ler() { try { var v = JSON.parse(localStorage.getItem(LS) || "null"); if (v && v.feitos) return v; } catch (e) { } return { feitos: {}, t: 0 }; }
@@ -42,6 +43,7 @@
       '<div class="ac-prog"><b>' + f + ' de ' + TOTAL + ' aulas</b>' + barra(f, TOTAL, "#E8B54A") + '</div>' +
       (px ? '<a class="bw-btn pri ac-cont" href="#a=' + px.id + '">' + (f ? "▶ CONTINUAR: " : "▶ COMEÇAR: ") + esc(px.t) + '</a>'
           : '<p class="ac-ok">🏅 Você concluiu todas as trilhas. Baixe os certificados em cada uma.</p>') +
+      ' <a class="bw-btn ac-canal" href="' + YT + '" target="_blank" rel="noopener">▶ NOSSO CANAL NO YOUTUBE</a>' +
       '</div><div class="ac-hero-ic" aria-hidden="true">🎓</div></section>';
     h += '<div class="ac-trilhas">' + TR.map(function (t) {
       var n = feitosDa(t);
@@ -81,6 +83,7 @@
         ? '<a class="ac-yt" href="' + esc(a.v) + '" target="_blank" rel="noopener">▶ ASSISTIR A VÍDEO-AULA NO YOUTUBE</a>'
         : '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>';
     }
+    if (!a.v) h += '<a class="ac-ytl" href="' + YT + '" target="_blank" rel="noopener">▶ Tutoriais completos em vídeo no nosso canal do YouTube</a>';
     h += fluxo(a.fl, t.cor);
     h += '<div class="ac-texto">' + a.x.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + '</div>';
     if (a.ex) h += '<div class="ac-ex"><div class="ruim"><small>✕ PEDIDO VAGO</small><p>' + esc(a.ex.ruim) + '</p></div><div class="bom"><small>✓ PEDIDO COM CONTEXTO</small><p>' + esc(a.ex.bom) + '</p></div></div>';

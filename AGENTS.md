@@ -3611,6 +3611,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   escritos pelo MAESTRO e corrigidos). Estudo dos cursos novos e newsletters 168–177 em docs/APRENDIZADOS-ADAPTA.md (seção 6) e 12 pílulas de 30–40 s
   chamando para o YouTube em docs/academia/pilulas.md. teste_academia (novo, 0 falhas × 1280/390), central, layout, app_inicio 0 falhas; vigia ✅.
   layout.js v100, bw-apps v8, bw-sync ?v=20261201, sw v328. PENTE FINO 284. App do PC e manual: na próxima entrega.
+- 01/12/2026 11:20 · Claude (dono mandou o canal do YouTube): BW ACADEMIA IA com ▶ NOSSO CANAL NO YOUTUBE no topo, link do canal em cada aula sem vídeo
+  próprio, atalho na abertura do app (abre em outra aba, sem ?app=) e o canal no fim das 12 pílulas. academia.js v2, app-inicio.js v5, sw v329.
 ## Pendências (dono)
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.
 - [ ] (01/12) @bwhubpro: postar o 1º Reels (gestão) e avisar → Claude liga a automação GESTÃO no ManyChat nesse post; idem CRIAR e PDF nos seguintes.
