@@ -1456,6 +1456,10 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      sem proxy e um preenchimento por vez (no PC levava 1–5 s por quadro e brigava com o take). Folha do app (.va-sheet/.ma-sheet) esconde as
      alças do BWLivre (pegavam o toque da biblioteca). Grade de layout com 1 coluna = grid-template-columns:minmax(0,1fr) (o topo de 400 px
      alargava a tela do app e cortava 11 px à direita no iPhone).
+289. SALVAR VÍDEO NO IPHONE (dono, 01/12: "não dá opção de salvar o vídeo, só o texto"): a folha de compartilhar do iPhone só oferece "Salvar vídeo"
+     quando o File tem tipo LIMPO ("video/mp4", nunca "video/mp4;codecs=…" que o MediaRecorder devolve) e extensão que bate com o tipo; e no app
+     instalado o <a download> com blob não leva à galeria. No iPhone, SALVAR VÍDEO e COMPARTILHAR abrem a folha do sistema com o ARQUIVO
+     (arquivoSaida/compartilharSaida); no PC o SALVAR continua baixando (auto: docs/testes/teste_video_salvar.py).
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -3689,6 +3693,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   não podiam tocar com som) → reserva de players liberada no toque; teste novo teste_video_ios_play (antes 326 recusas, agora 0, os 4 takes andam
   com som). PC — o 4K de 896 MB sem proxy levava 1–5 s por quadro e o "player de apoio" do mapa de quadros brigava com ele → mapa só em arquivo leve e
   um por vez. iPhone: tela do app cortava 11 px à direita (TESTES E SOLUÇÕES) → corrigido. video-editor v51, ve-app.css v15, bw-livre v5, sw v337. PENTE FINO 288.
+- 01/12/2026 14:50 · Claude (dono, iPhone: "não está dando opção de salvar o vídeo, só o texto"): o vídeo pronto ia para a folha de compartilhar com o tipo
+  do gravador ("video/mp4;codecs=…") e o iPhone não reconhecia como vídeo. Agora SALVAR VÍDEO e COMPARTILHAR mandam o arquivo com tipo limpo e .mp4 → aparece
+  "Salvar vídeo" (vai para Fotos). teste_video_salvar (novo) e teste_video 0 falhas. video-editor v52, sw v338. PENTE FINO 289.
 ## Pendências (dono)
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).

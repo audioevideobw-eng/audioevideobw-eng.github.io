@@ -1483,7 +1483,17 @@
   $("veNovo").onclick = function () { if (P.clips.length && !confirm("Começar um vídeo novo? A linha do tempo atual é apagada (a biblioteca de mídia continua).")) return; parar(); Object.keys(EL).forEach(soltarEl); P = {fmt: P.fmt, clips: []}; SEL = null; T = 0; tudo(); aviso(""); };
   $("veExportar").onclick = function () { abrirExportar(); }; $("veCancelar").onclick = function () { if (GRAV) GRAV.cancelar(); };
   $("veFecharSaida").onclick = function () { $("veSaida").hidden = true; try { $("veVideoPronto").pause(); } catch (e) {} };
-  $("veCompartilhar").onclick = async function () { var s = $("veSaida"), f = new File([s._blob], s._nome, {type: s._blob.type}); try { if (navigator.canShare && navigator.canShare({files: [f]})) await navigator.share({files: [f]}); else $("veBaixar").click(); } catch (e) {} };
+  /* 01/12 (dono, iPhone: "não dá opção de salvar o vídeo, só o texto"): o iPhone só mostra SALVAR VÍDEO na folha de compartilhar quando o arquivo vem com
+     tipo LIMPO ("video/mp4", sem ";codecs=…" do gravador) e com a extensão certa; e, no app instalado, o link de baixar não leva para a galeria.
+     No iPhone os dois botões abrem a folha do sistema com o ARQUIVO (lá tem "Salvar vídeo" → Fotos, e "Salvar em Arquivos"). */
+  function arquivoSaida() { var s = $("veSaida"), t = String((s._blob && s._blob.type) || "").split(";")[0].trim() || "video/mp4", nome = s._nome || "video-brightway.mp4";
+    var ext = /mp4/.test(t) ? "mp4" : /webm/.test(t) ? "webm" : /quicktime/.test(t) ? "mov" : /wav/.test(t) ? "wav" : /mpeg|aac|m4a/.test(t) ? "m4a" : /ogg|opus/.test(t) ? "ogg" : "";
+    if (ext === "m4a" && t === "audio/mp4") ext = "m4a"; if (ext && !new RegExp("\\." + ext + "$", "i").test(nome)) nome = nome.replace(/\.[a-z0-9]{2,5}$/i, "") + "." + ext;
+    return new File([s._blob], nome, {type: t}); }
+  async function compartilharSaida(cair) { var f = arquivoSaida(); try { if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f]}); return true; } } catch (e) { if (e && e.name === "AbortError") return true; }
+    if (cair) { var a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000); } return false; }
+  $("veCompartilhar").onclick = function () { compartilharSaida(true); };
+  $("veBaixar").addEventListener("click", function (ev) { if (!IOS) return; ev.preventDefault(); compartilharSaida(true); });
   $("vePropCorpo").addEventListener("input", function (e) { var mk = e.target.dataset && e.target.dataset.mo, cm = sel(); if (mk && cm) { cm.mo = cm.mo || {}; cm.mo[mk] = e.target.value; desenhar(); guardar(); marcarHist(); } });
   $("vePropCorpo").addEventListener("input", function (e) { var el = e.target, k = el.dataset.p, c = sel(); if (!k || !c) return;
     if (k.indexOf("rs:") === 0) { c.rastro = c.rastro || {}; c.rastro[k.slice(3)] = +el.value; var o4 = el.nextElementSibling; if (o4) o4.textContent = el.value + "%"; desenhar(); guardar(); marcarHist(); return; }
