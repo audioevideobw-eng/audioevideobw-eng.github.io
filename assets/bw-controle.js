@@ -24,6 +24,7 @@
       else if (c === "sel" && api.sel) api.sel(p.id ? String(p.id).slice(0, 60) : null); else if (c === "aparar" && api.aparar) api.aparar(p.lado === "ini" ? "ini" : "fim");
       else if (c === "mover" && api.mover && p.id && isFinite(+p.t)) api.mover(String(p.id).slice(0, 60), lim(+p.t, 0, 36000), p.tr == null ? null : lim(+p.tr | 0, 0, 60));
       else if (c === "texto" && api.addTexto) api.addTexto();
+      else if (c === "bt" && api.botao) api.botao(String(p.n || "").slice(0, 20));
       else if (c === "aj" && api.ajustes) resp(api, "aj", p.g);
       else if (c === "ajv" && api.ajustar) { api.ajustar(String(p.g || "").slice(0, 30), lim(+p.i | 0, 0, 400), p.v); var gg = p.g; clearTimeout(TAJ); TAJ = setTimeout(function () { resp(api, "aj", gg); }, p.r ? 350 : 70); }
       else if (c === "menu" && api.menu) resp(api, "menu");

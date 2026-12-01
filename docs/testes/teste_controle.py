@@ -29,9 +29,9 @@ def ok(c, m):
     if not c: falhas.append(m)
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
-    for largura, altura in ((1280, 900), (390, 844)):
+    for largura, altura in ((1280, 900), (390, 844), (844, 390)):   # 844×390 = celular DEITADO (o jeito pensado para o controle)
         print(f"\n=== {largura}px ===")
-        FORA.clear(); ctx = b.new_context(viewport={"width": largura, "height": altura}, service_workers="block", has_touch=largura < 500); ctx.route("**/*", rota); ctx.add_init_script(BUS)
+        FORA.clear(); ctx = b.new_context(viewport={"width": largura, "height": altura}, service_workers="block", has_touch=largura < 900); ctx.route("**/*", rota); ctx.add_init_script(BUS)
         pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(BASE + "video.html?layout=classico"); pg.wait_for_function("window.__veProntoOk === true", timeout=15000); pg.wait_for_timeout(400)
         pg.evaluate("(()=>{const P=__video.P();P.clips.push({id:'tx1',trilha:'tx',tipo:'texto',ini:0,dur:20,txt:'OI',fonte:'Inter',tam:10,cor:'#ffffff',fundo:'',x:0,y:0,op:100,fin:0,fout:0});__video.tudo()})()")
@@ -90,6 +90,7 @@ with sync_playwright() as p:
         nq = pg.evaluate("__video.P().clips.length"); dup = [o["i"] for o in mn["it"] if o["n"] == "Duplicar"][0]; pg.evaluate(f"__cel.mandar('menuf',{{i:{dup}}})"); pg.wait_for_timeout(400)
         ok(pg.evaluate("__video.P().clips.length") == nq + 1, "DUPLICAR pelas opções do celular duplica o take"); pg.evaluate("__cel.mandar('desfazer')"); pg.wait_for_timeout(300)
         nq = pg.evaluate("__video.P().clips.length"); pg.evaluate("__cel.mandar('texto')"); pg.wait_for_timeout(300); ok(pg.evaluate("__video.P().clips.length") == nq + 1, "T TEXTO pelo celular põe um texto na agulha")
+        nq = pg.evaluate("__video.P().clips.length"); pg.evaluate("__video.sel('tx1');__cel.mandar('bt',{n:'duplicar'})"); pg.wait_for_timeout(300); ok(pg.evaluate("__video.P().clips.length") == nq + 1, "botão DUPLICAR da faixa do celular duplica no editor"); pg.evaluate("__cel.mandar('bt',{n:'rm -rf'})")
         pg.evaluate("__chx.unsubscribe()")
         pg.click("#bwcAbrir"); pg.wait_for_timeout(200); ok(pg.locator("#bwcQr").is_visible() and pg.locator("#bwcCodigo").is_visible(), "tocar no selo mostra o código de novo")
         pg.click("#bwcFechar"); pg.wait_for_timeout(300); ok(pg.locator("#bwcPainel").count() == 0 and pg.evaluate("Object.values(__bus).every(a=>a.length<=1)"), "✕ DESLIGAR fecha o painel e sai do canal")
@@ -117,7 +118,7 @@ with sync_playwright() as p:
         ok(abs(ag - 3.5) < 0.15, f"a agulha parada no meio marca o tempo do editor ({ag:.2f} s)")
         pg2.evaluate("document.querySelectorAll('#dentro .cl')[2].click()"); pg2.wait_for_timeout(200)
         ok(pg2.evaluate("__cmds.some(c=>c.c==='sel'&&c.id==='c3')") and pg2.locator("#dentro .cl.on").count() == 1, "tocar num take escolhe e avisa o editor")
-        for sel, c, extra in (("[data-c=dividir]", "dividir", ""), ("[data-lado=ini]", "aparar", "&&c.lado==='ini'"), ("[data-lado=fim]", "aparar", "&&c.lado==='fim'"), ("#excluir", "apagar", ""), ("[data-c=desfazer]", "desfazer", "")):
+        for sel, c, extra in (("#cortes [data-c=dividir]", "dividir", ""), ("#cortes [data-lado=ini]", "aparar", "&&c.lado==='ini'"), ("#cortes [data-lado=fim]", "aparar", "&&c.lado==='fim'"), ("#excluir", "apagar", ""), ("[data-c=desfazer]", "desfazer", "")):
             pg2.click(sel); pg2.wait_for_timeout(120); ok(pg2.evaluate(f"__cmds.some(c=>c.c==='{c}'{extra})"), f"botão {sel} manda {c}")
         pg2.evaluate("__cmds.length=0;const r=document.getElementById('rolo');r.dispatchEvent(new Event('pointerdown'));r.scrollLeft+=80"); pg2.wait_for_timeout(400)
         ok(pg2.evaluate("__cmds.some(c=>c.c==='ir'&&Math.abs(c.t-5.5)<0.2)"), "rolar a linha do tempo anda no vídeo do editor")
@@ -126,7 +127,7 @@ with sync_playwright() as p:
         pg2.evaluate("__ed.send({event:'estado',payload:{t:0,total:10,tocando:false}})"); pg2.wait_for_timeout(1100)
         bx = pg2.evaluate("(()=>{const k=[...document.querySelectorAll('#dentro .cl')].find(e=>e.dataset.id==='c3'),r=k.getBoundingClientRect();return [r.left+12,r.top+r.height/2,r.left]})()"); pps = pg2.evaluate("document.querySelector('#dentro .cl').getBoundingClientRect().width/4")
         pg2.evaluate("__cmds.length=0")
-        if largura < 500:
+        if largura < 900:
             cdp = ctx.new_cdp_session(pg2); tp = lambda t, x, y: cdp.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": ([] if t == "touchEnd" else [{"x": x, "y": y}])})
             tp("touchStart", bx[0], bx[1]); pg2.wait_for_timeout(420)
             for k in range(1, 7): tp("touchMove", bx[0] + k * 10, bx[1]); pg2.wait_for_timeout(30)
@@ -147,7 +148,7 @@ with sync_playwright() as p:
         pg2.select_option("#foC select", "caber"); pg2.wait_for_timeout(150); ok(pg2.evaluate("__cmds.some(c=>c.c==='ajv'&&c.i===1&&c.v==='caber')"), "escolher numa lista manda a escolha")
         pg2.click("#foC .fo-bts button"); pg2.wait_for_timeout(150); ok(pg2.evaluate("__cmds.some(c=>c.c==='ajv'&&c.i===2)"), "botão do grupo manda o toque")
         pg2.click("#foGs button >> nth=1"); pg2.wait_for_timeout(150); ok(pg2.evaluate("__cmds.some(c=>c.c==='aj'&&c.g==='som')"), "trocar de grupo pede o grupo novo")
-        fb = pg2.evaluate("(()=>{const r=document.getElementById('folha').getBoundingClientRect();return [r.left,r.right-innerWidth,r.bottom-innerHeight,r.top]})()"); ok(fb[0] >= 0 and fb[1] <= 0.5 and fb[2] <= 0.5 and fb[3] > 60, f"a folha cabe na tela e deixa o alto à vista ({[round(x) for x in fb]})")
+        fb = pg2.evaluate("(()=>{const r=document.getElementById('folha').getBoundingClientRect();return [r.left,r.right-innerWidth,r.bottom-innerHeight,r.top]})()"); ok(fb[0] >= 0 and fb[1] <= 0.5 and fb[2] <= 0.5 and fb[3] >= 44, f"a folha cabe na tela e deixa o alto à vista ({[round(x) for x in fb]})")
         pg2.click("#foFechar"); pg2.wait_for_timeout(100); pg2.evaluate("__cmds.length=0"); pg2.click("#btMenu"); pg2.wait_for_timeout(200)
         ok(pg2.locator("#folha").is_visible() and pg2.evaluate("__cmds.some(c=>c.c==='menu')"), "⋯ OPÇÕES abre a folha e pede as opções do take")
         pg2.evaluate("__ed.send({event:'menu',payload:{tit:'TEXTO',it:[{i:1,n:'Duplicar',ic:'⧉',off:0,p:0,sub:null},{i:4,n:'Duração (3 s)',ic:'⏱',off:0,p:0,sub:[{j:0,n:'1 s',off:0},{j:1,n:'2 s',off:0}]},{i:9,n:'Apagar',ic:'🗑',off:0,p:1,sub:null}]}})"); pg2.wait_for_timeout(250)
@@ -155,7 +156,22 @@ with sync_playwright() as p:
         pg2.click("#foC .fo-m >> nth=0"); pg2.wait_for_timeout(120); ok(pg2.evaluate("__cmds.some(c=>c.c==='menuf'&&c.i===1&&c.j==null)"), "tocar numa opção manda fazer no editor")
         pg2.click("#foC .fo-m >> nth=1"); pg2.wait_for_timeout(120); pg2.click("#foC .fo-m.sub >> nth=1"); pg2.wait_for_timeout(120)
         ok(pg2.evaluate("__cmds.some(c=>c.c==='menuf'&&c.i===4&&c.j===1)"), "opção com lista abre e manda a escolha de dentro")
-        pg2.click("#foFechar"); pg2.click("[data-c=texto]"); pg2.wait_for_timeout(120); ok(pg2.evaluate("__cmds.some(c=>c.c==='texto')"), "T TEXTO manda pôr um texto")
+        pg2.click("#foFechar")
+        # 01/12 19h44 (dono: "celular deitado e a imitação exata dos controles do dispositivo principal, só que sem a tela"): faixa de ferramentas igual à do editor
+        nomes = pg2.evaluate("[...document.querySelectorAll('#faixa .va-f span')].map(e=>e.textContent)")
+        ok(pg2.locator("#faixa .va-f.volta").count() == 1 and pg2.inner_text("#faixa .va-etq") == "TEXTO" and nomes[:1] == ["Dividir"] and "Posição" in nomes and "Volume" in nomes and nomes[-3:] == ["Duplicar", "Mais", "Excluir"], f"com um take escolhido a faixa mostra as ferramentas dele, como no editor ({nomes})")
+        ok(not pg2.evaluate("window.__xss") and pg2.locator("#faixa img, #faixa i").count() == 0, "a faixa não executa nome vindo do editor")
+        pg2.evaluate("__cmds.length=0"); pg2.click("#faixa [data-g=pos]"); pg2.wait_for_timeout(150); ok(pg2.locator("#folha").is_visible() and pg2.evaluate("__cmds.some(c=>c.c==='aj'&&c.g==='pos')"), "tocar numa ferramenta da faixa abre os ajustes daquele grupo")
+        if largura > altura:
+            lado = pg2.evaluate("(()=>{const f=document.getElementById('folha').getBoundingClientRect(),t=document.getElementById('tl').getBoundingClientRect();return [f.left-t.right,t.width,f.width]})()")
+            ok(lado[0] >= -1 and lado[1] > 200, f"deitado, os ajustes abrem AO LADO e a linha do tempo continua à vista ({[round(x) for x in lado]})")
+        pg2.click("#foFechar"); pg2.click("#faixa [data-n=duplicar]"); pg2.wait_for_timeout(120); ok(pg2.evaluate("__cmds.some(c=>c.c==='bt'&&c.n==='duplicar')"), "Duplicar da faixa manda o botão do editor")
+        pg2.click("#faixa .volta"); pg2.wait_for_timeout(150); nomes0 = pg2.evaluate("[...document.querySelectorAll('#faixa .va-f span')].map(e=>e.textContent)")
+        ok(pg2.evaluate("__cmds.some(c=>c.c==='sel'&&!c.id)") and nomes0[:4] == ["Texto", "Marcar entrada", "Marcar saída", "Ajustes"], f"‹ solta o take e a faixa volta às ferramentas do projeto ({nomes0})")
+        pg2.click("#faixa [data-n=marcaE]"); pg2.wait_for_timeout(100); ok(pg2.evaluate("__cmds.some(c=>c.c==='bt'&&c.n==='marcaE')"), "Marcar entrada manda o botão do editor")
+        pg2.click("[data-c=texto]"); pg2.wait_for_timeout(120); ok(pg2.evaluate("__cmds.some(c=>c.c==='texto')"), "T TEXTO manda pôr um texto")
+        lay = pg2.evaluate("(()=>{const g=i=>document.getElementById(i).getBoundingClientRect(),t=g('tl'),c=g('cortes'),f=g('faixa'),p=document.querySelector('.ct-topo').getBoundingClientRect();return [p.bottom<=t.top+1,c.right<=t.left+1,t.bottom<=f.top+1,Math.round(t.height),Math.round(f.bottom-innerHeight)]})()")
+        ok(lay[0] and lay[1] and lay[2] and lay[3] >= 150 and lay[4] <= 0, f"topo fino, ícones ao lado, linha do tempo no meio e faixa embaixo ({lay})")
         fora = pg2.evaluate("[...document.querySelectorAll('#cxControle .ic,#tocar')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&(r.right>innerWidth+1||r.bottom>innerHeight+1)}).length")
         ok(fora == 0, f"todos os botões do controle cabem na tela ({fora} fora)")
         sw = pg2.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(sw <= 0, f"controle.html sem estouro lateral ({sw})")

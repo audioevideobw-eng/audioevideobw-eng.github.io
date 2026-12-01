@@ -1509,6 +1509,18 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      ("…") não vai. Enquanto o dedo segura uma barra, o celular não redesenha a folha. RELATÓRIO DE DIAGNÓSTICO sem a ordem dos takes não distingue "espaço vazio"
      de "take que não carregou": todo relatório lista os takes e os buracos; e o editor avisa buraco ao exportar.
 
+296. iPhone: readyState ≥ 2 e "seeked" NÃO garantem que o canvas recebe o quadro (2º relatório do dono, 01/12: vídeo com 1,27 s de preto no começo e
+     imagem repetida 0,4 s; bugs conhecidos do WebKit 194986/236604/236755). No render, cada take ativo só vale quando (a) um drawImage num canvas de 8×8
+     pinta algum pixel e (b) requestVideoFrameCallback avisou um quadro novo depois do pulo (ou o tempo do quadro bate com o pedido); sem aviso em 0,45 s
+     segue, e 3 vezes seguidas desliga a conferência naquele take. Sem pixel = novo play mudo (até 3 por take); os primeiros quadros insistem antes de
+     gravar preto. Folga < 0,12 s entre dois takes segura o quadro anterior. O render anota no 🩺 (quadros, sem carregar e onde, plays de aquecer).
+     Teste que imita o Safari "cego": docs/testes/teste_video_render_cego.py (falha sem o conserto).
+297. CONTROLE PELO CELULAR (dono, 01/12 19:44: "pensado no celular deitado e a imitação exata dos controles do dispositivo principal, só que sem a tela"):
+     controle.html = topo fino (desfazer, refazer, tempo, ▶), ícones de corte AO LADO, linha do tempo no meio e a FAIXA DE FERRAMENTAS do editor embaixo
+     (mesmos ícones e nomes do ve-app.js; muda com o take escolhido; grupos vêm do próprio painel do editor pelo "aj"); deitado, os ajustes abrem AO LADO e a
+     linha do tempo continua à vista. Ferramenta nova na faixa do editor = pôr também em GRP/ORD do controle.html. Botões do editor por nome: cmd "bt" → __video.botao
+     (lista fechada: marcaE, marcaS, duplicar).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3805,7 +3817,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   mostra os MESMOS grupos e campos do painel do editor (lidos do #vePropCorpo; mexer aqui mexe lá) e ⋯ OPÇÕES abre o MESMO menu do take (menos o que abre janela
   no editor); T TEXTO põe um texto na agulha. teste_controle (+38 checagens, mouse e dedo pelo CDP), render, exportar_lento, diag, video_app 0 falhas; vigia ✅.
   NÃO testado com dois aparelhos de verdade. video-editor v57, ve-diag v2, bw-controle v3, sw v347. PENTE FINO 295.
+- 01/12/2026 20:30 · Claude (dono mandou o 2º 🩺 do iPhone + o vídeo: "resolva, pesquise os codec e soluções"; e "o controle deve ser pensado no celular deitado,
+  imitação exata dos controles do aparelho principal, sem a tela"): (1) VÍDEO: 4,8 s com 1,27 s de PRETO no começo, imagem repetida de 1,30 a 1,67 s e 1 quadro
+  preto em 3,90 s (folga de 0,02 s entre dois takes). O relatório não mostra espaço vazio, play recusado nem queda: o Safari dizia "pronto" antes de entregar o
+  quadro ao canvas. Agora o render confere o quadro de verdade (pixel + aviso de quadro novo), aquece o take sem imagem e segura o quadro nas folgas de
+  centésimos; o 🩺 passa a anotar o render. Teste novo teste_video_render_cego (antes: preto em 1,47 e 4,47 s; agora 0). (2) CONTROLE refeito para o celular
+  deitado: topo fino, cortes ao lado, linha do tempo grande e a faixa de ferramentas do editor (muda com o take; Volume, Velocidade, Cor, Efeitos, Transição,
+  Ajustar, Animação, Aparar, Duplicar, Mais, Excluir; sem take: Texto, Marcar entrada/saída, Ajustes, passos); ajustes abrem ao lado. teste_controle
+  (3 tamanhos, 844×390 deitado), render, exportar_lento, diag, ios_play, app 0 falhas; vigia ✅. NÃO testado em iPhone de verdade. video-editor v58, ve-diag v3,
+  bw-controle v4, sw v348. PENTE FINO 296–297.
 ## Pendências (dono)
+- [ ] (01/12 20:30) iPhone: ↻ ATUALIZAR, 🩺 ligado, exportar o MESMO projeto e mandar o vídeo + relatório (agora traz a linha "render: …"). Controle: abrir com o celular DEITADO e dizer o que falta.
 - [ ] (01/12) CONTROLE NOVO: dono testar com dois aparelhos — arrastar o take (segurar e arrastar), ⚙ AJUSTES e ⋯ OPÇÕES; dizer o que falta.
 - [ ] (01/12) VÍDEO COM TRECHO PRETO (3,9–5,4 s): dono dizer se havia um espaço vazio ali na linha do tempo; se não, ↻ ATUALIZAR, exportar de novo com 🩺 ligado e mandar o relatório (agora lista os takes).
 - [x] (01/12 17:40) BACKUP EXTERNO do banco no GitHub privado funcionando (1ª cópia conferida). Dono: guardar a senha do banco e a BACKUP_SENHA no gerenciador de senhas.

@@ -182,7 +182,7 @@
     } catch (e) { return "Não enviou (" + e.message + "): use COMPARTILHAR."; }
   }
 
-  window.VEDiag = {iniciar: function () { if (!D) iniciar(false); }, parar: parar, ativo: function () { return !!D; }, relatorio: function (c) { return relatorio(!!c); }, _D: function () { return D; }};
+  window.VEDiag = {nota: function (a, b, c) { nota(a, b, c); }, iniciar: function () { if (!D) iniciar(false); }, parar: parar, ativo: function () { return !!D; }, relatorio: function (c) { return relatorio(!!c); }, _D: function () { return D; }};
 
   function comecar() {
     var v = ler();
