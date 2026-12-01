@@ -3662,6 +3662,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   "Editar no celular: cortar, tirar o som e excluir" (6 passos). Achado: a ficha de contato do CRM estava ilegível no modo claro (padrão) → modos.css v8
   (modos.js v17 em todas as páginas). Manual 88 p. (alto-falante e Excluir). teste_tutoriais só com a narração faltando (conhecido); vigia ✅. tutoriais v26,
   quadros v24, sw v334. Narração na voz do dono dos passos novos/alterados: pendente (voz do aparelho até lá).
+- 01/12/2026 15:10 · Claude: APP BW 1.9.79 a partir do pacote PUBLICADO 1.9.78 — cópia sem internet com o site de hoje (editor de vídeo novo, tutoriais
+  refeitos, ficha do CRM), tutorial e novidades; teste-app ✓; pacote 85,7 MB (limite do GitHub 100 MB — de olho).
 ## Pendências (dono)
 - [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).
 - [ ] (01/12) EDITOR DE VÍDEO: dono testar no iPhone e no Android — PLAY com vários takes (emendas) e arrastar a agulha; dizer se ainda engasga e onde.
