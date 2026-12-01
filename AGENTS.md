@@ -3772,11 +3772,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   .bwbackup com as fotos, vídeos e projetos das ferramentas + preferências; senha opcional (AES-GCM 256); no PC grava direto numa pasta (HD externo) e
   "↻ Atualizar na pasta"; no celular vai pelo compartilhar; RESTAURAR DE UM ARQUIVO devolve só o que falta (ou troca, se marcar). Nunca leva login, chaves de
   IA nem certificado. teste_backup_local (novo, 0 falhas × 1280/390), backups, aceite 0 falhas; vigia ✅ (7.8z). Página Segurança e manual (88 p.). sw v345.
+- 01/12/2026 17:00 · Claude (dono mandou a pasta do Drive "BRIGHTWAY APP"): subidos a chave do Android (bw-android.jks, 4.368 bytes, conferida) na subpasta CHAVE ANDROID e o PLANO DE RECUPERAÇÃO (Google Doc). A senha da chave NÃO foi para o Drive (fica junto da chave = quem pega um pega os dois): vai para o gerenciador de senhas do dono.
 ## Pendências (dono)
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
 - [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.
 - [ ] (01/12) GOOGLE DRIVE/DROPBOX para o backup: só depois do domínio próprio (o Google pede página inicial e política no domínio verificado) + aprovação do app.
-- [ ] (01/12) PLANO DE RECUPERAÇÃO DO SISTEMA (docs/PLANO-RECUPERACAO.md): dono guardar a CHAVE-ANDROID em 2 lugares, ligar 2 fatores nas contas e decidir a cópia do banco fora do Supabase.
+- [~] (01/12) PLANO DE RECUPERAÇÃO DO SISTEMA (docs/PLANO-RECUPERACAO.md): chave Android no Drive FEITO; dono pôr a senha dela no gerenciador de senhas e um pen drive, ligar 2 fatores nas contas e decidir a cópia do banco fora do Supabase.
 - [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (hoje 2 e-mails de
       cadastro por hora), 2 fatores (MFA), plano Pro antes de vender. Dono: abrir Minha conta → Meus backups e conferir que a cópia de hoje aparece.
 - [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.

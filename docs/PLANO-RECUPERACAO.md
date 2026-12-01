@@ -10,7 +10,7 @@ O que acontece se o PC do dono for perdido ou roubado, se uma conta for invadida
 | Dados das contas (`user_data` e tabelas) | Supabase | Backup diário no próprio Supabase (`bw_backup`, 30 dias + 12 meses) | Erro ou ataque: restaura. **Perda da conta Supabase: perde tudo** (falta cópia fora). |
 | Arquivos (contratos, NF-e, fotos de eventos, press kit) | Supabase Storage | **Nenhuma** | Perde. |
 | Chaves dos serviços (Groq, Cloudflare, Gemini, Gmail) | Supabase → Edge Functions → Secrets | Só lá | Cria chave nova em cada serviço e cola de novo (30 min). |
-| Chave de assinatura do app Android | PC do dono `Vídeos\bw-reels-studio\CHAVE-ANDROID` + segredo no GitHub | **Uma só no PC** | **Sem ela, o app na Play Store nunca mais atualiza.** Guardar em 2 lugares. |
+| Chave de assinatura do app Android | PC do dono `Vídeos\bw-reels-studio\CHAVE-ANDROID` + segredo no GitHub + Google Drive (pasta BRIGHTWAY APP → CHAVE ANDROID, desde 01/12) | PC + Drive (senha só no gerenciador de senhas) | **Sem ela, o app na Play Store nunca mais atualiza.** Guardar em 2 lugares. |
 | Voz clonada (ElevenLabs), narrações | ElevenLabs + bucket `trends/narracao` | Os MP3 no bucket | Clona de novo com áudios do dono. |
 | Projetos que ficam só no aparelho | Navegador/app de cada pessoa | **BACKUP NO APARELHO** (novo, 01/12) | A própria pessoa restaura do arquivo. |
 
@@ -30,7 +30,7 @@ O que acontece se o PC do dono for perdido ou roubado, se uma conta for invadida
 
 ## 4. O que falta fazer (decisão do dono)
 
-1. **Chave do Android em 2 lugares** (urgente, de graça): copiar a pasta `CHAVE-ANDROID` para um pen drive guardado fora de casa **e** para o Google Drive (pasta privada). Sem isso, perder o PC = app órfão na loja.
+1. **Chave do Android em 2 lugares:** Drive FEITO 01/12 (bw-android.jks, sha256 31102b5e…, pasta privada BRIGHTWAY APP → CHAVE ANDROID). Falta: a SENHA da chave no gerenciador de senhas do dono e um pen drive fora de casa.
 2. **2 fatores (de graça):** ligar verificação em duas etapas em Google, GitHub, Supabase, Cloudflare e Play Console; guardar os códigos de recuperação impressos ou num gerenciador de senhas.
 3. **Cópia do banco fora do Supabase** (de graça, ~30 min): uma automação do GitHub tira uma cópia do banco toda madrugada, embaralha com senha e guarda num repositório **privado**. Precisa de 2 segredos colados pelo dono no GitHub (endereço do banco e a senha da cópia). Alternativa paga: plano Pro do Supabase (US$ 25/mês) com backup automático deles.
 4. **Cópia dos arquivos (Storage):** entra junto do item 3 (precisa de uma chave de serviço guardada só nos segredos do GitHub) ou com o plano Pro.
