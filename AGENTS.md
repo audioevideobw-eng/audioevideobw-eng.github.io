@@ -3685,9 +3685,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - [x] (25/11 08:36) BW-Setup.exe 1.9.47 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
 - [x] (24/11 23:02) BW-Setup.exe 1.9.45 gerado pelo dono e publicado (9,3 MB, versão conferida dentro do .exe).
 - [x] (24/11 18:28) BW-Setup.exe 1.9.44 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
-- [ ] (24/11 15:05) GOOGLE PLAY: dono PEDIU o D-U-N-S (Dun & Bradstreet, grátis, 5–30 dias). Quando chegar: criar a conta de ORGANIZAÇÃO em
-      play.google.com/console/signup (CNPJ + D-U-N-S, US$ 25) e avisar o Claude → gerar .aab + chave de assinatura fixa (segredos no GitHub) + ficha da loja.
-      Dono: "deixe isso pendente".
+- [ ] (01/12) GOOGLE PLAY: D-U-N-S DESCARTADO pelo dono. Caminho: conta PESSOAL no Play Console (US$ 25, documento do dono) — registra o app na
+      verificação de desenvolvedor do Android (obrigatória no Brasil desde 30/09/2026 também para .apk fora da loja) e publica depois do teste fechado
+      com 12 testadores por 14 dias. Aguarda o dono decidir e criar a conta.
 - [x] (24/11 16:14) CHAVE ANDROID cadastrada pelo dono no GitHub (2 segredos). Era: dono cadastrar BW_KEYSTORE_B64 e BW_KEYSTORE_SENHA (Vídeos\\bw-reels-studio\\CHAVE-ANDROID\\LEIA-ME.txt) e guardar cópia da pasta.
 - [x] (24/11 16:00) BW-Setup.exe 1.9.42 gerado pelo dono e publicado (25 MB, versão conferida dentro do .exe; cresceu pelos renders de teste em modelos\\animacoes\\render — o GERAR-INSTALADOR agora ignora pastas "render").
 - [ ] (24/11) APP ANDROID: dono abrir audioevideobw-eng.github.io/baixar no Android, tocar em BAIXAR O APP ANDROID (.APK), permitir a instalação, entrar
