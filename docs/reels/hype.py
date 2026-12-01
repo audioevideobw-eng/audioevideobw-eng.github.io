@@ -22,6 +22,16 @@ def pancada(x):  # entra grande e assenta
 # ---------- roteiros por app (cada propaganda pega um nicho) ----------
 # (pequeno, GRANDE, elemento[, arg])   — cada batida ~1,7 s
 APPS = {
+  "colagem_voz": {"cor": (255, 176, 40), "cor2": (255, 96, 60), "nome": "BW COLAGEM", "icone": "colagem", "bpm": 120,
+    "voz": "/tmp/voz/voz.wav", "b": [
+    ("OLHA ESSE APP", "FAZ COLAGENS", "tunel"), ("MUITO", "FÁCIL", "icone"), ("E O MELHOR:", "SEM PROPAGANDA", "semanuncio"),
+    ("ESSE É O", "", "nome"), ("VOCÊ ESCOLHE", "O MODELO", "tela", "colagem-post-2-2"), ("COLOCA AS", "SUAS FOTOS", "monta"),
+    ("E MONTA DO", "SEU JEITO", "tela", "colagem-post-3-3"), ("COM DEZENAS", "DE OPÇÕES", "mosaico"),
+    ("E AINDA CRIA", "O VÍDEO", "tela", "colagem-carrossel-6-4"), ("DA COLAGEM", "SE MONTANDO", "monta2"), ("E O", "CARROSSEL", "carrossel"),
+    ("PRONTO PARA O", "INSTAGRAM", "insta"), ("TUDO EM", "1 MINUTO", "relogio"), ("E ISSO É SÓ", "O COMEÇO", "mosaico2"),
+    ("UM ECOSSISTEMA", "COMPLETO", "orbita"), ("COM SOLUÇÕES", "INTELIGENTES", "robo"), ("PENSADO PARA", "FACILITAR", "tela", "colagem-post-6-2"),
+    ("AS SUAS", "CRIAÇÕES", "mosaico"), ("ENTRE NO MUNDO DA", "BRIGHTWAY", "mundo"), ("", "", "cta")],
+    "tempos": [0.0, 2.6, 4.8, 6.65, 8.9, 10.4, 11.9, 13.0, 14.4, 16.0, 17.3, 18.0, 19.2, 20.85, 22.3, 24.2, 25.8, 26.9, 28.1, 29.75]},
   "colagem": {"cor": (255, 176, 40), "cor2": (255, 96, 60), "nome": "BW COLAGEM", "icone": "colagem", "bpm": 128, "b": [
     ("ESSE APP", "FAZ COLAGENS", "tunel"),
     ("MUITO", "FÁCIL.", "icone"),
@@ -47,7 +57,8 @@ APPS = {
 APP = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in APPS else "colagem"; C = APPS[APP]
 COR, COR2 = C["cor"], C["cor2"]
 DB = 1.75; DUR_CTA = 4.2
-BEATS = C["b"]; INI = [i * DB for i in range(len(BEATS))]; DUR = INI[-1] + DUR_CTA
+BEATS = C["b"]; INI = C.get("tempos") or [i * DB for i in range(len(BEATS))]; DUR = INI[-1] + DUR_CTA
+import bisect
 
 # ---------- imagens ----------
 rnd = random.Random(7)
@@ -70,10 +81,10 @@ ROBO = Image.open(RAIZ + "/icons/robo-bw.webp").convert("RGBA")
 # ---------- fundo: raios girando + brilho no centro ----------
 def fundo(t, forte=1.0, cy=1080):
     im = Image.new("RGB", (W, H), NOITE); d = ImageDraw.Draw(im, "RGBA")
-    n = 28; R = 2400; a0 = t * 0.25
+    n = 28; R = 2400; a0 = t * 0.12
     for k in range(n):
         a = a0 + k * 2 * math.pi / n; b = a + math.pi / n * 0.55
-        d.polygon([(W / 2, cy), (W / 2 + R * math.cos(a), cy + R * math.sin(a)), (W / 2 + R * math.cos(b), cy + R * math.sin(b))], fill=COR + (int(30 * forte),))
+        d.polygon([(W / 2, cy), (W / 2 + R * math.cos(a), cy + R * math.sin(a)), (W / 2 + R * math.cos(b), cy + R * math.sin(b))], fill=COR + (int(22 * forte),))
     g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse([W / 2 - 520, cy - 520, W / 2 + 520, cy + 520], fill=int(150 * forte))
     g = g.filter(ImageFilter.GaussianBlur(160)); comp(im, Image.merge("RGBA", (Image.new("L", (W, H), COR[0]), Image.new("L", (W, H), COR[1]), Image.new("L", (W, H), COR[2]), g)))
     # piso de grade em perspectiva
@@ -82,12 +93,12 @@ def fundo(t, forte=1.0, cy=1080):
     for k in range(-8, 9):
         d.line([(W / 2 + k * 30, 1500), (W / 2 + k * 260, H)], fill=COR + (30,), width=2)
     return im
-def faiscas(im, t, u, cy=1080, n=46):
+def faiscas(im, t, u, cy=1080, n=22):
     d = ImageDraw.Draw(im, "RGBA"); r = random.Random(int(t * 3) + 11)
     for k in range(n):
         a = r.random() * 2 * math.pi; v = 300 + r.random() * 900; dd = (u * v) % 1100
         x0 = W / 2 + math.cos(a) * dd; y0 = cy + math.sin(a) * dd; x1 = W / 2 + math.cos(a) * (dd + 40 + 60 * r.random()); y1 = cy + math.sin(a) * (dd + 40)
-        d.line([(x0, y0), (x1, y1)], fill=(255, 255, 255, int(200 * (1 - dd / 1100))), width=3)
+        d.line([(x0, y0), (x1, y1)], fill=(255, 255, 255, int(120 * (1 - dd / 1100))), width=2)
 def estouro(im, u, cy=1080):  # linhas de velocidade no corte
     if u > 0.35: return
     d = ImageDraw.Draw(im, "RGBA"); r = random.Random(3); k = 1 - u / 0.35
@@ -236,7 +247,7 @@ def el_cta(im, u):
     if u > DUR_CTA - 1.3: comp(im, Image.new("RGBA", (W, H), (0, 0, 0, int(255 * ease((u - DUR_CTA + 1.3) / 1.3)))))
 
 def quadro(t):
-    i = min(len(BEATS) - 1, int(t / DB)); u = t - INI[i]; b = BEATS[i]; el = b[2]
+    i = max(0, bisect.bisect_right(INI, t) - 1); u = t - INI[i]; b = BEATS[i]; el = b[2]
     im = fundo(t, 1.25 if el in ("mundo", "cta", "icone", "nome") else 1.0)
     faiscas(im, t, u)
     if el == "tunel": el_tunel(im, u)
@@ -256,42 +267,107 @@ def quadro(t):
     elif el == "mundo": el_mundo(im, u)
     elif el == "cta": el_cta(im, u)
     if el != "cta": texto(im, b[0], b[1], u)
-    estouro(im, u)
-    if u < 0.06: comp(im, Image.new("RGBA", (W, H), (255, 255, 255, int(120 * (1 - u / 0.06)))))
+    if el in ("nome", "mundo", "cta", "icone"):
+        estouro(im, u)
+        if u < 0.08: comp(im, Image.new("RGBA", (W, H), (255, 255, 255, int(90 * (1 - u / 0.08)))))
     return im.convert("RGB")
 
 def trilha(saida):
-    # trilha "hype" feita aqui: batida 128 BPM com baixo pulsante, impacto + whoosh em cada corte, riser antes do mundo Brightway, acorde final longo
-    SR = 44100; N = int((DUR + 0.5) * SR); L = np.zeros(N); rng = np.random.default_rng(9)
-    def add(t0, s, v):
-        i = int(t0 * SR); j = min(N, i + len(s))
-        if j > i: L[i:j] += s[:j - i] * v
+    # trilha nova (pedido do dono: a 1ª não agradou): pop/eletrônica moderna e limpa, 120 BPM, Lá m – Fá – Dó – Sol,
+    # baixo grave redondo com "respiração" no bumbo (sidechain), acordes macios com reverb, melodia em pluck com eco,
+    # entrada filtrada → DROP em "MUITO FÁCIL", pausa com subida antes do "mundo Brightway" e final aberto.
+    # Efeitos: whoosh suave em cada corte, "pop" quando o elemento entra; impacto grave SÓ nas viradas (nome, mundo, final).
+    SR = 44100; N = int((DUR + 1.0) * SR); L = np.zeros(N); R = np.zeros(N); rng = np.random.default_rng(21)
+    BUS = {k: np.zeros(N) for k in ("pad", "bx", "mel", "rev")}
+    def put(buf, t0, sig, v=1.0):
+        i = int(t0 * SR); j = min(N, i + len(sig))
+        if j > i: buf[i:j] += sig[:j - i] * v
     tt = lambda d: np.arange(int(d * SR)) / SR; nota = lambda m: 440 * 2 ** ((m - 69) / 12)
-    def kick(): x = tt(0.32); return np.sin(2 * np.pi * np.cumsum(45 + 130 * np.exp(-x * 28)) / SR) * np.exp(-x * 8)
-    def clap(): n = rng.uniform(-1, 1, int(0.16 * SR)); return n * np.exp(-tt(0.16) * 28)
-    def hat(): n = rng.uniform(-1, 1, int(0.04 * SR)); n = n - np.convolve(n, np.ones(3) / 3, "same"); return n * np.exp(-tt(0.04) * 90)
-    def hit(): x = tt(0.9); return np.sin(2 * np.pi * np.cumsum(38 + 90 * np.exp(-x * 9)) / SR) * np.exp(-x * 4) + 0.25 * rng.uniform(-1, 1, len(x)) * np.exp(-x * 14)
-    def whoosh(d=0.35): n = rng.uniform(-1, 1, int(d * SR)); n = np.convolve(n, np.ones(25) / 25, "same"); return n * np.sin(np.linspace(0, np.pi, len(n))) ** 2 * 3
-    def saw(f, d): x = tt(d); return 2 * ((x * f) % 1) - 1
-    b = 60 / C["bpm"]; prog = [45, 45, 41, 43]   # Lá · Lá · Fá · Sol (baixo)
-    lead = [69, 72, 76, 74, 72, 69, 67, 69]
-    t = 0; c = 0; fim_b = INI[-1] + 0.2
-    while t < fim_b:
-        root = prog[c % 4]
-        for q in range(4):
-            tq = t + q * b; add(tq, kick(), 0.9); add(tq + b / 2, hat(), 0.35)
-            if q % 2: add(tq, clap(), 0.4)
-            for s8 in range(2): add(tq + s8 * b / 2, saw(nota(root - 12), b / 2 * 0.9) * np.exp(-tt(b / 2 * 0.9) * 6), 0.22)
-        for q, m in enumerate(lead):
-            x = tt(b / 2); add(t + q * b / 2, (np.sign(np.sin(2 * np.pi * nota(m) * x)) * 0.3 + np.sin(2 * np.pi * nota(m) * x)) * np.exp(-x * 7), 0.1)
+    def env(n, a, r): e = np.exp(-np.arange(n) / (r * SR)); na = max(1, int(a * SR)); e[:na] *= np.linspace(0, 1, na); return e
+    def kick():
+        x = tt(0.4); return np.tanh(2.2 * np.sin(2 * np.pi * np.cumsum(46 + 150 * np.exp(-x * 40)) / SR)) * np.exp(-x * 7) + 0.3 * rng.uniform(-1, 1, len(x)) * np.exp(-x * 400)
+    def clap():
+        n = rng.uniform(-1, 1, int(0.25 * SR)); n = n - np.convolve(n, np.ones(6) / 6, "same"); e = np.zeros(len(n))
+        for k, o in enumerate([0, 0.011, 0.022]): i0 = int(o * SR); e[i0:] += np.exp(-np.arange(len(n) - i0) / (0.05 * SR)) * (0.7 if k < 2 else 1)
+        return n * e * 0.6
+    def hat(aberto=False):
+        d = 0.18 if aberto else 0.05; n = rng.uniform(-1, 1, int(d * SR)); n = n - np.convolve(n, np.ones(3) / 3, "same"); return n * env(len(n), 0.001, d / 4)
+    def pluck(m, d=0.45):
+        x = tt(d); f = nota(m); s = sum(np.sin(2 * np.pi * f * h * x) / h * np.exp(-x * (5 + 3 * h)) for h in range(1, 6)); return s * env(len(x), 0.002, 0.25)
+    def pad(ms, d):
+        x = tt(d); s = sum(np.sin(2 * np.pi * nota(m) * x + 0.3 * np.sin(2 * np.pi * 0.4 * x)) + 0.4 * np.sin(2 * np.pi * nota(m) * 2.003 * x) for m in ms) / (len(ms) * 1.4)
+        e = np.minimum(1, np.minimum(x / 0.08, (d - x) / 0.12)); return s * e
+    def sub(m, d):
+        x = tt(d); return np.tanh(1.6 * np.sin(2 * np.pi * nota(m) * x)) * np.minimum(1, np.minimum(x / 0.01, (d - x) / 0.03))
+    b = 60 / 120; PROG = [([57, 60, 64, 69], 33), ([53, 57, 60, 65], 29), ([48, 52, 55, 60], 36), ([55, 59, 62, 67], 31)]
+    MEL = [76, 0, 72, 74, 76, 0, 79, 76, 74, 0, 72, 69, 72, 0, 74, 72]
+    t_drop = INI[1]; t_pausa = INI[-6]; t_mundo = INI[-2]; t_fim = INI[-1]
+    kicks = []
+    t = 0.0; c = 0
+    while t < t_fim + 2.0:
+        acorde, raiz = PROG[c % 4]; parte = "intro" if t < t_drop else ("pausa" if t_pausa <= t < t_mundo else ("fim" if t >= t_fim else "drop"))
+        put(BUS["pad"], t, pad(acorde, 4 * b), 0.5 if parte != "intro" else 0.35)
+        if parte == "fim": put(BUS["pad"], t, pad([m + 12 for m in acorde], 4 * b), 0.25)
+        for q in range(8):
+            tq = t + q * b / 2; m = MEL[(c % 2) * 8 + q]
+            if m and parte in ("drop", "pausa", "fim"): put(BUS["mel"], tq, pluck(m), 0.42)
+            elif parte == "intro": put(BUS["mel"], tq, pluck(acorde[q % 4] + 12, 0.3), 0.28)
+        if parte in ("drop", "fim"):
+            for q in range(4):
+                tq = t + q * b; put(L, tq, kick(), 0.95); put(R, tq, kick(), 0.95); kicks.append(tq)
+                put(BUS["bx"], tq + b / 2, sub(raiz, b / 2 * 0.95), 0.65); put(BUS["bx"], tq, sub(raiz, b / 2 * 0.6), 0.45)
+                if q % 2: put(L, tq, clap(), 0.55); put(R, tq, clap(), 0.55); put(BUS["rev"], tq, clap(), 0.35)
+                put(L, tq + b / 2, hat(), 0.22); put(R, tq + b / 4, hat(), 0.12); put(R, tq + 3 * b / 4, hat(), 0.12)
+                if q == 3: put(L, tq + b / 2, hat(True), 0.15); put(R, tq + b / 2, hat(True), 0.15)
         t += 4 * b; c += 1
-    for k in range(1, len(BEATS)): add(INI[k] - 0.18, whoosh(), 0.35); add(INI[k], hit(), 0.5)
-    tm = INI[-2]; rd = 1.4; x = tt(rd); add(tm - rd, (rng.uniform(-1, 1, len(x)) * 0.5 + np.sin(2 * np.pi * np.cumsum(200 + 1600 * (x / rd) ** 2) / SR)) * (x / rd) ** 2, 0.5)
-    tc = INI[-1]; x = tt(DUR - tc)
-    acorde = sum(np.sin(2 * np.pi * nota(m) * x) + 0.3 * np.sin(4 * np.pi * nota(m) * x) for m in [57, 64, 69, 73, 76]) / 5
-    add(tc, acorde * np.minimum(1, x / 0.05) * np.exp(-x * 0.5), 0.55); add(tc, hit(), 0.9)
-    L = np.tanh(L * 1.3); L = L / np.max(np.abs(L)) * 0.89; fd = int(1.6 * SR); L[-fd:] *= np.linspace(1, 0, fd)
-    st = np.stack([L, L], 1); w = wave.open(saida, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype("<i2").tobytes()); w.close()
+    # sidechain: pad e baixo "respiram" no bumbo
+    duck = np.ones(N)
+    for k in kicks:
+        i0 = int(k * SR); n = int(0.28 * SR); seg = 1 - 0.7 * np.exp(-np.arange(n) / (0.07 * SR)); duck[i0:i0 + n] = np.minimum(duck[i0:i0 + n], seg[:max(0, min(n, N - i0))])
+    pad_s = BUS["pad"] * duck; bx = BUS["bx"] * duck
+    # filtro na intro (passa-baixa que abre até o drop)
+    i_drop = int(t_drop * SR); lp = np.convolve(pad_s[:i_drop], np.ones(40) / 40, "same"); pad_s[:i_drop] = lp
+    # eco da melodia (colcheia pontuada) e reverb por convolução
+    mel = BUS["mel"].copy(); dly = int(0.75 * b * SR); melL = mel.copy(); melR = mel.copy()
+    melL[dly:] += 0.35 * mel[:-dly]; melR[2 * dly:] += 0.25 * mel[:-2 * dly]
+    ir_n = int(1.6 * SR); ir = rng.uniform(-1, 1, ir_n) * np.exp(-np.arange(ir_n) / (0.45 * SR)); ir /= np.sqrt(np.sum(ir ** 2))
+    def rev(x):
+        n = len(x) + ir_n; F = 1 << (n - 1).bit_length(); return np.fft.irfft(np.fft.rfft(x, F) * np.fft.rfft(ir, F), F)[:len(x)]
+    wet = rev(pad_s * 0.5 + mel * 0.5 + BUS["rev"])
+    L += pad_s * 0.9 + bx + melL * 0.8 + wet * 0.35; R += pad_s * 0.9 + bx + melR * 0.8 + wet * 0.35
+    # ---- efeitos sonoros ----
+    def whoosh(d=0.42):
+        n = rng.uniform(-1, 1, int(d * SR)); k = np.linspace(60, 6, len(n)).astype(int); cs = np.cumsum(np.r_[0, n])
+        y = np.array([(cs[i + 1] - cs[max(0, i + 1 - k[i])]) / k[i] for i in range(len(n))]); return y * np.sin(np.linspace(0, np.pi, len(y))) ** 1.5 * 2.2
+    def pop():
+        x = tt(0.12); return np.sin(2 * np.pi * np.cumsum(520 + 700 * np.exp(-x * 40)) / SR) * env(len(x), 0.002, 0.03)
+    def impacto():
+        x = tt(1.8); return np.tanh(1.5 * np.sin(2 * np.pi * np.cumsum(34 + 70 * np.exp(-x * 7)) / SR)) * np.exp(-x * 2.3)
+    def ding():
+        x = tt(1.2); return sum(np.sin(2 * np.pi * f * x) * a for f, a in [(1318, 1), (1976, 0.5), (2637, 0.25)]) * env(len(x), 0.002, 0.4)
+    def tique():
+        x = tt(0.03); return np.sin(2 * np.pi * 3000 * x) * np.exp(-x * 200)
+    def obturador():
+        n = rng.uniform(-1, 1, int(0.09 * SR)); return n * env(len(n), 0.001, 0.012) + np.r_[np.zeros(int(0.05 * SR)), n[:int(0.04 * SR)] * 0.6]
+    for k in range(1, len(BEATS)):
+        w = whoosh(); put(L, INI[k] - 0.3, w, 0.16); put(R, INI[k] - 0.26, w, 0.16)
+        put(L, INI[k] + 0.12, pop(), 0.14); put(R, INI[k] + 0.12, pop(), 0.14)
+    for k, b2 in enumerate(BEATS):
+        el = b2[2]
+        if el in ("nome", "mundo", "cta"): put(L, INI[k], impacto(), 0.7); put(R, INI[k], impacto(), 0.7); put(BUS["rev"], 0, np.zeros(1))
+        if el == "relogio":
+            for q in range(6): put(L, INI[k] + 0.1 + q * 0.25, tique(), 0.35); put(R, INI[k] + 0.22 + q * 0.25, tique(), 0.2)
+            put(L, INI[k] + 1.4, ding(), 0.3); put(R, INI[k] + 1.4, ding(), 0.3)
+        if el in ("monta", "monta2"):
+            for q in range(4): put(L, INI[k] + 0.2 + q * 0.18, obturador(), 0.3); put(R, INI[k] + 0.2 + q * 0.18, obturador(), 0.3)
+        if el == "insta": put(L, INI[k] + 0.75, pop(), 0.3); put(R, INI[k] + 0.75, pop(), 0.3)
+    # subida antes do mundo Brightway
+    rd = INI[-2] - INI[-3]; x = tt(rd); ri = (rng.uniform(-1, 1, len(x)) * 0.4 + 0.6 * np.sin(2 * np.pi * np.cumsum(300 + 1500 * (x / rd) ** 2) / SR)) * (x / rd) ** 2.5
+    put(L, INI[-3], ri, 0.22); put(R, INI[-3], ri, 0.22)
+    # master: compressão suave, -1 dBFS, final que respira
+    st = np.stack([L, R], 1); st = np.tanh(st * 1.1) ; st = st / np.max(np.abs(st)) * 0.89
+    fd = int(2.0 * SR); st[-fd:] *= np.linspace(1, 0, fd)[:, None] ** 1.5
+    w = wave.open(saida, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype("<i2").tobytes()); w.close()
 
 if __name__ == "__main__":
     os.makedirs("/tmp/reel", exist_ok=True)
@@ -299,7 +375,12 @@ if __name__ == "__main__":
         for k in range(len(BEATS)): quadro(INI[k] + (1.0 if k < len(BEATS) - 1 else 2.5)).save("/tmp/reel/hy-q%02d.jpg" % k, quality=80)
         sys.exit()
     MUS = "/tmp/reel/trilha-hype-%s.wav" % APP; trilha(MUS); SAI = "/tmp/reel/hype-%s.mp4" % APP
+    if C.get("voz"):  # voz por cima; a música abaixa sozinha quando a voz fala
+        mix = "/tmp/reel/mix-%s.wav" % APP
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MUS, "-i", C["voz"], "-filter_complex",
+            "[1:a]aformat=channel_layouts=stereo,volume=1.5,apad,asplit=2[v][k];[0:a]volume=0.8[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[md];[md][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.92",
+            mix], check=True); MUS = mix
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", MUS,
-                          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", SAI], stdin=subprocess.PIPE)
+                          "-c:v", "libx264", "-preset", "medium", "-crf", "23", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", SAI], stdin=subprocess.PIPE)
     for i in range(int(DUR * FPS)): p.stdin.write(quadro(i / FPS).tobytes())
     p.stdin.close(); p.wait(); print(SAI, DUR)
