@@ -54,10 +54,10 @@ def montar(roteiro, saida, alvo=60.0, cauda=1.6):
 # roteiros de 60 s (ids do banco). g = gestão, c = criação, d = documentos, a = geral (BW APPS), e* = falas extras.
 HUB = ["telas", ["central-1-1", "central-2-1", "central-3-1", "central-5-1"], "central", 1]
 ROTEIROS = {
- "gestao60": ["g1", "g2", "a3", "g5", ["g6", ["telas", ["lancamento-2-3", "lancamento-3-1", "indicadores-2-1", "indicadores-5-1", "indicadores-8-1", "indicadores-9-3"], "lancamento", 1]], "a9", "g7", "a8", "eg1", "eg2", "a10", "a11", "g8", "a12"],
+ "gestao60": ["g1", "g2", "a3", "g5", ["g6", ["telas", ["lancamento-2-3", "lancamento-3-1", "indicadores-2-1", "indicadores-5-1", "indicadores-8-1", "indicadores-9-3"], "lancamento", 1]], "a9", "g7", "a8", "eg1", "eg2", "a10b", "a11", "g8", "a12"],
  # 01/12 (dono): nada de "inteligente" repetido — c7/d7 ("ecossistema inteligente") saem; entram a2 (conta só) e a10 (ecossistema + assistente)
- "criacao60": ["c1", ["a2", HUB], "c2", "c3", "c4", "c5", "c6", "ec1", "ec2", "ec3", "ec4", "ec5", ["a10", ["trio", ["exportar-redes-2-4", "foto-ia-3-3", "colagem-carrossel-5-2", "motion-3-2", "flyer-7-2", "album3d-3-2"]]], "a12"],
- "documentos60": ["d1", ["a2", HUB], "d2", "d3", "d4", "d5", "d6", "ed1", "ed2", "ed3", "ed4", ["a10", ["trio", ["fotos-pdf-5-7", "orcamento-7-3", "ler-conta-2-2", "marca-pdf-3-3", "presskit-5-4", "juntar-pdf-1-3"]]], "a12"],
+ "criacao60": ["c1", ["a2", HUB], "c2", "c3", "c4", "c5", "c6", "ec1", "ec2", "ec3", "ec4", "ec5", ["a10b", ["trio", ["exportar-redes-2-4", "foto-ia-3-3", "colagem-carrossel-5-2", "motion-3-2", "flyer-7-2", "album3d-3-2"]]], "a12"],
+ "documentos60": ["d1", ["a2", HUB], "d2", "d3", "d4", "d5", "d6", "ed1", "ed2", "ed3", "ed4", ["a10b", ["trio", ["fotos-pdf-5-7", "orcamento-7-3", "ler-conta-2-2", "marca-pdf-3-3", "presskit-5-4", "juntar-pdf-1-3"]]], "a12"],
 }
 
 if __name__ == "__main__":

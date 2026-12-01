@@ -742,5 +742,14 @@
    "computador."
   ],
   "dur": 4.26
+ },
+ "a10b": {
+  "texto": "Tudo em um único ecossistema, com um assistente que faz por você.",
+  "cena": "cidade",
+  "chaves": [
+   "ecossistema",
+   "assistente"
+  ],
+  "dur": 4.19
  }
 }
