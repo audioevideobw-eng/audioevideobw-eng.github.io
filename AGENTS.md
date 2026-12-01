@@ -3664,6 +3664,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   quadros v24, sw v334. Narração na voz do dono dos passos novos/alterados: pendente (voz do aparelho até lá).
 - 01/12/2026 15:10 · Claude: APP BW 1.9.79 a partir do pacote PUBLICADO 1.9.78 — cópia sem internet com o site de hoje (editor de vídeo novo, tutoriais
   refeitos, ficha do CRM), tutorial e novidades; teste-app ✓; pacote 85,7 MB (limite do GitHub 100 MB — de olho).
+- 01/12/2026 13:55 · Claude (dono: "a lixeira não é fixa, roda como os outros"): EXCLUIR do editor de vídeo no celular volta a ficar na ordem da faixa e rola junto (sem sticky). ve-app.css v14, sw v335.
 ## Pendências (dono)
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 - [ ] (01/12) Narração na voz do dono dos passos refeitos e do tutorial novo "Editar no celular" (créditos do ElevenLabs).

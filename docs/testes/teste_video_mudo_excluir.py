@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """01/12 (dono: "alto-falante na lateral esquerda para mutar a linha do tempo do take" + "ícone de excluir à vista ao tocar no take, igual o CapCut").
 Celular (390 e 820 px, toque): o alto-falante aparece na altura da camada de vídeo, toca = camada muda (P.mudas) e volta; ao escolher um take, o
-EXCLUIR está dentro da tela sem rolar a faixa e apaga o take."""
+EXCLUIR fica na ordem da faixa (rola junto, não é fixo) e apaga o take."""
 import os
 import subprocess
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "teste_video_arrastar.py")).read().split("with sync_playwright() as p:")[0].replace("PORTA = 8868", "PORTA = 8881"))
@@ -30,8 +30,9 @@ with sync_playwright() as p:
             ok(not pg.evaluate("!!(__video.P().mudas||{}).v1"), f"{nome}: tocar de novo volta o som")
         n0 = pg.evaluate("__video.P().clips.length"); cid = pg.evaluate("__video.P().clips[0].id")
         pg.evaluate(f"__video.sel('{cid}')"); pg.wait_for_timeout(500)
-        ex = pg.locator("#vaFaixa .va-f.perigo"); vis = ex.count() == 1 and pg.evaluate("(()=>{const e=document.querySelector('#vaFaixa .va-f.perigo').getBoundingClientRect();return e.left>=0&&e.right<=innerWidth+1&&e.width>30})()")
-        ok(vis, f"{nome}: EXCLUIR à vista sem rolar a faixa")
+        ex = pg.locator("#vaFaixa .va-f.perigo"); vis = ex.count() == 1 and pg.evaluate("(()=>{const e=document.querySelector('#vaFaixa .va-f.perigo');const f=e.parentElement;return getComputedStyle(e).position!=='sticky'&&e===f.lastElementChild})()")
+        ok(vis, f"{nome}: EXCLUIR na ordem da faixa, sem ficar fixo")
+        pg.evaluate("(()=>{const f=document.querySelector('#vaFaixa');f.scrollLeft=f.scrollWidth})()"); pg.wait_for_timeout(300)
         if ex.count(): ex.tap(); pg.wait_for_timeout(500); ok(pg.evaluate("__video.P().clips.length") == n0 - 1, f"{nome}: EXCLUIR apaga o take")
         ok(not er, f"{nome}: sem erro de JS {er[:2]}")
         ctx.close()
