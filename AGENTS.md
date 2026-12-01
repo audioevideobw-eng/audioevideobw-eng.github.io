@@ -1400,6 +1400,22 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      saía da tela pela direita. Quem muda de conteúdo nasce já com o MAIOR texto (contador: o número final) — motor do site e do app iguais.
      CAPTURA DE TUTORIAL: botão cujo clique de mouse abre e fecha a folha na mesma hora (CRIAR COM O AGENTE) usa a ação "toquejs" (foto + clique por JS).
 
+**Aprendidos em 30/11 à noite (BW REELS PRO: modelo de referência e RECICLAGEM — regras do dono)**
+282. MODELO DE REFERÊNCIA DOS REELS (dono, 30/11: "estes são os modelos que mais me agradaram, salve como referência"): propaganda dos apps =
+     docs/reels/vitrine.py — estúdio escuro com luz no chão, telas REAIS dos tutoriais flutuando em perspectiva com sombra e reflexo, o dedo tocando
+     onde o tutorial toca, ícone do app ao lado, legenda palavra por palavra (palavra-chave em itálico com caixa), voz Marcio (ElevenLabs, eleven_v4,
+     plASsyS7JE6GCAvx9uIc), trilha BAIXA (−14 dB sob a voz: a voz e os apps são o foco) e "LINK NA BIO" no fim. Um vídeo POR NICHO (gestão, criação,
+     documentos), a fala mostrando o app dela, e a CONDUÇÃO muda entre os nichos para não repetir: gestão abre na máquina de apps e corta com soco
+     de zoom; criação abre com as telas em leque e corta em chicote; documentos abre com a pilha de telas e corta subindo; o ecossistema é a cidade
+     (gestão) ou o trio de telas (criação/documentos). Nada de logo de rede social ou de terceiros (desenho próprio).
+283. RECICLAGEM (dono, 30/11: "reutilizar as criações e locuções para economizar — deixe como regra, vamos chamar de reciclagem"): toda locução
+     gerada é cortada nas pausas e entra no BANCO (docs/reels/banco/<id>.ogg + falas.json com texto, cena e palavras-chave; docs/reels/reciclagem.py
+     cortar/lista). Vídeo novo = ROTEIRO de ids (reciclagem.ROTEIROS, ex.: gestao60) montado pela voz do banco com respiros iguais até a duração
+     pedida (vitrine.py gestao60 | criacao60 | documentos60); SÓ a fala que falta é gerada, curta, e entra no banco. 30/11: os 3 vídeos de 60 s
+     saíram com ~600 créditos (3 falas extras) em vez de ~2.700 (3 locuções novas inteiras). Fala com número de ordem ("O segundo é…") só entra no
+     mesmo lugar da ordem. Fronteiras das frases conferidas no arquivo .cortes (a "maior pausa" sozinha errou a 1ª frase). Saídas com o nome do
+     roteiro (trilha e mixagem por vídeo): renderizar em paralelo com o mesmo arquivo de mixagem trocava o som de um vídeo pelo do outro.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3574,6 +3590,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 30/11/2026 22:06 · Claude: hype COLAGEM com VOZ PROFISSIONAL aprovado pelo dono ("TOP"): voz Marcio – Viral Hook Narrator (biblioteca ElevenLabs, eleven_v4, pt-BR neutro — o dono achou a voz clonada dele robótica e pediu sem jeito mineiro), cortes nos tempos da fala (silencedetect → "tempos" no roteiro colagem_voz do docs/reels/hype.py), música abaixando sob a voz (sidechaincompress, voz com apad). Áudio trazido pelo navegador do PC (elevenlabsusercontent é bloqueado aqui) em Opus 28 kbps salvo pelo resultado da ferramenta. Próximo: uma propaganda por app/nicho no mesmo formato.
 - 30/11/2026 23:40 · Claude (dono: "mostre mais as ferramentas em funcionamento" + "faça a locução com a propaganda do app completo"): propaganda BW APPS completa com voz (Marcio, 48 s, 1 take ~739 créditos) — docs/reels/hype.py bwapps_voz: elemento novo "uso" passa os quadros REAIS dos tutoriais no celular com o dedo tocando onde o tutorial toca (quadros.js) e o ícone do app ao lado; 8 apps (orçamento, vídeo, foto IA, colagem, PDF, CRM, painel, assistente) + "caro", "aparelhos". Tempos pelo silencedetect.
 - 30/11/2026 23:50 · Claude (dono mandou um reel de referência — máquina de vender com os apps, telas flutuando em 3D com reflexo, legenda palavra por palavra — e pediu "um por nicho, mostrando o app de acordo com a fala, trilha mais baixa, chame a atenção"): docs/reels/vitrine.py `gestao|criacao|documentos` (texto do dono no de gestão), voz Marcio (1 take por nicho, ~400 créditos cada), telas reais dos tutoriais com o dedo tocando, soco de zoom em cada corte, trilha a −14 dB sob a voz. Frases da fala → cenas pelas pausas conferidas (arquivo voz.wav.cortes; maior-pausa sozinha errava a 1ª frase). Desenho próprio, sem logo de rede social.
+- 01/12/2026 00:10 · Claude (dono: "vídeos de 60 s", "reutilizar as criações e locuções — RECICLAGEM", "skill BW REELS PRO"): docs/reels/reciclagem.py + banco com 52 falas (716 KB) das 6 locuções já pagas; vitrine.py gestao60/criacao60/documentos60 (60 s, só 3 falas novas, ~600 créditos); condução diferente por nicho (máquina/leque/pilha, soco/chicote/subida, cidade/trio). Regras 282–283. Skill BW REELS PRO proposta ao dono.
 ## Pendências (dono)
 - [ ] (30/11) App BW do PC: o cartão BW HUB PRO sai no próximo pacote (hoje ainda diz BW CENTRAL lá dentro); narração do tutorial do Hub na voz do dono.
 - [ ] (30/11) BW-Setup.exe 1.9.76: o gerador não abriu pelo clique remoto (arquivos já em Vídeos\\bw-reels-studio). Dono: dois cliques em "5 - GERAR INSTALADOR EXE" e avisar. Quem tem o BW atualiza sozinho.

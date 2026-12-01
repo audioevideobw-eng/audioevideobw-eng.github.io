@@ -989,3 +989,11 @@ cai num arquivo de ferramenta; ler com json raw_decode). Conferir AMPLIADO (regr
 - PREENCHER = z tal que base·z = max(célula/largura, célula/altura). Desenho preso à célula com clip.
 - Corte de um lado: alça no meio de cada lado; o arraste é projetado na normal do lado e move os 2 cantos dele.
 - Teste: toque de dois dedos por CDP (Input.dispatchTouchEvent com 2 pontos) e conferir `lay.z`; PDF com pypdf conferindo mediabox em pé.
+
+## Reels por nicho com RECICLAGEM (30/11/2026)
+- Locução nova: ElevenLabs creative_generate_speech (eleven_v4, voz Marcio plASsyS7JE6GCAvx9uIc, generations_count 1, nunca repetir para "tentar de novo").
+- Trazer o áudio: o curl daqui não alcança elevenlabsusercontent → navegador do app: fetch → decodeAudioData → MediaRecorder Opus 24 kbps → base64 em
+  window.__x; ler em pedaços de ~62 mil letras (vão para /tmp/claude-tool-results/*.json) e juntar; ffmpeg → wav 44,1 kHz mono.
+- Frases: `ffmpeg -af silencedetect=noise=-34dB:d=0.07` e escrever as fronteiras (fim da fala, começo da próxima) conferindo o texto; depois
+  `reciclagem.cortar(wav, prefixo, cortes, frases)` grava no banco.
+- Montar: ROTEIROS em reciclagem.py → `python3 docs/reels/vitrine.py gestao60` (q = folha de quadros para revisar antes).

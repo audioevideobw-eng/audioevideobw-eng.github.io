@@ -152,7 +152,7 @@ def cena_maquina(im, u, ua, n, salta):
 QD = json.loads(open(T + "quadros.js").read().split("=", 1)[1].strip().rstrip(";"))
 ACAO = {q["img"][:-5]: q for tut in QD.values() for passo in tut.values() for q in passo}
 CACHE = {}
-def tela_c(nome, w=430, crop=None):
+def tela_c(nome, w=460, crop=None):
     k = (nome, w, crop)
     if k not in CACHE: CACHE[k] = tela(nome, w, crop)
     return CACHE[k]
@@ -163,7 +163,7 @@ def cena_telas(im, u, dur, fs, lado=1, app=None):
     base = tela_c(fs[k]).copy()
     if k + 1 < n and v > span - 0.22:
         nx = tela_c(fs[k + 1]); a = eio((v - (span - 0.22)) / 0.22); base = Image.blend(base, nx, a)
-    ac = ACAO.get(fs[k], {}); r = ac.get("r"); d = ImageDraw.Draw(base, "RGBA"); esc = 430 / 390
+    ac = ACAO.get(fs[k], {}); r = ac.get("r"); d = ImageDraw.Draw(base, "RGBA"); esc = 460 / 390
     if r and ac.get("acao") == "toque" and k + 1 < n:
         x = 14 + (r[0] + r[2] / 2) * esc; y = 14 + (r[1] + r[3] / 2) * esc; f = (v - span * 0.35) / (span * 0.45)
         if 0 < f < 1.2:
@@ -213,6 +213,47 @@ def predio(w, h, rnd):
 RN = random.Random(5); PREDIOS = [(x, predio(RN.randint(70, 120), RN.randint(260, 620), RN)) for x in range(60, 1020, 100)]
 NOMES = [("Minha empresa", "negocio"), ("Minha casa", "casa"), ("Orçamento", "orcamento"), ("Editor de vídeo", "video"),
          ("CRM", "crm"), ("Foto colagem", "colagem"), ("PDF", "pdf"), ("Assistente", "app")]
+def cena_leque(im, u, dur, fs):
+    """abertura: telas reais das ferramentas abrindo em leque (cada uma entra girando)."""
+    n = len(fs)
+    for i, f in enumerate(fs):
+        k = ease((u - i * 0.18) / 0.5)
+        if k <= 0: continue
+        t = tela_c(f, 300); off = i - (n - 1) / 2
+        ang = off * 13 * k; x = W / 2 + off * 150 * k; y = 760 + abs(off) * 40 * k + (1 - k) * 300
+        r = t.rotate(-ang, resample=Image.BICUBIC, expand=True)
+        if k < 1: r.putalpha(r.getchannel("A").point(lambda v: int(v * k)))
+        comp(im, r, (x - r.width / 2, y - r.height / 2))
+    c = ease((u - 0.9) / 0.4)
+    if c > 0:
+        d = ImageDraw.Draw(im, "RGBA"); s = "%02d APPS" % min(N_NICHO, int(N_NICHO * ease((u - 0.9) / 1.0))); fn = F_BOLD(64); tw = d.textlength(s, font=fn)
+        d.rounded_rectangle([(W - tw) / 2 - 30, 1090, (W + tw) / 2 + 30, 1180], 20, fill=(10, 11, 14, int(230 * c)), outline=COR + (int(255 * c),), width=3)
+        d.text(((W - tw) / 2, 1100), s, font=fn, fill=(120, 230, 160, int(255 * c)))
+
+def cena_pilha(im, u, dur, fs):
+    """abertura: telas das ferramentas subindo uma por uma e empilhando em perspectiva."""
+    for i, f in enumerate(fs):
+        k = ease((u - i * 0.22) / 0.45)
+        if k <= 0: continue
+        t = tela_c(f, 330); dx = (i - (len(fs) - 1) / 2) * 120
+        pousar(im, t, W / 2 + dx, 1150 - t.height / 2 - i * 22 + (1 - k) * 500, yaw=math.radians(-28 + i * 4), alfa=k, chao=1150, reflexo=(i == len(fs) - 1))
+    ic = ease((u - 1.0) / 0.4)
+    if ic > 0:
+        g = APP_G.resize((int(150 * ic) + 1, int(150 * ic) + 1)); comp(im, g, (W / 2 - g.width / 2, 300 - g.height / 2))
+
+def cena_trio(im, u, dur, fs):
+    """ecossistema: três ferramentas lado a lado, a do meio maior, trocando de tela."""
+    for j, (dx, w, yaw) in enumerate([(-330, 280, 24), (330, 280, -24), (0, 400, 0)]):
+        k = ease((u - j * 0.15) / 0.4)
+        if k <= 0: continue
+        lst = fs[j::3] or fs; f = lst[min(len(lst) - 1, int(u / max(0.6, dur / len(lst))))]
+        t = tela_c(f, w); pousar(im, t, W / 2 + dx * k, 1150 - t.height / 2 + (1 - k) * 120, yaw=math.radians(yaw), alfa=k, chao=1150, reflexo=(j == 2))
+    d = ImageDraw.Draw(im, "RGBA"); a = ease((u - 0.5) / 0.4)
+    for x0 in (W / 2 - 200, W / 2 + 200):
+        for q in range(6):
+            ph = (u * 1.6 + q / 6) % 1; x = x0 - 60 + 120 * ph
+            d.ellipse([x - 6, 700 - 6, x + 6, 700 + 6], fill=COR + (int(200 * a * math.sin(ph * math.pi)),))
+
 def cena_cidade(im, u, dur):
     d = ImageDraw.Draw(im, "RGBA"); ch = 1130; e = ease(u / 0.8)
     for i, (x, p) in enumerate(PREDIOS):
@@ -264,8 +305,9 @@ def cena_post(im, u, dur):
         d2.text(((W - tw) / 2, 1482), s, font=fn, fill=(20, 16, 8, int(255 * b)))
 
 # ---------- roteiro: frases da fala → cenas ----------
-NICHO = next((a for a in sys.argv[1:] if a in ("gestao", "criacao", "documentos", "geral")), "geral")
-VOZ = {"geral": "/tmp/voz3/voz.wav"}.get(NICHO, "/tmp/voz_%s/voz.wav" % NICHO)
+_ARG = next((a for a in sys.argv[1:] if a.rstrip("0123456789") in ("gestao", "criacao", "documentos", "geral")), "geral")
+NICHO = _ARG.rstrip("0123456789"); LONGO = _ARG != NICHO   # gestao60 = RECICLAGEM: voz montada do banco de falas
+VOZ = "/tmp/recicla_%s/voz.wav" % _ARG if LONGO else {"geral": "/tmp/voz3/voz.wav"}.get(NICHO, "/tmp/voz_%s/voz.wav" % NICHO)
 T_ = lambda pre, app, lado=1: ("telas", pre, app, lado)
 NICHOS = {
  "gestao": (["negocio", "casa", "orcamento", "pdf", "crm", "eventos", "leitor", "invest", "central"], [
@@ -279,24 +321,25 @@ NICHOS = {
     ("E tudo isso sem propaganda, e sem enrolação.", "maq2", ["propaganda,", "enrolação."]),
     ("Link na bio.", "post", ["bio."])]),
  "criacao": (["video", "fotos", "colagem", "imagem", "motion", "album", "telas", "reels", "3d", "personagens", "prompt"], [
-    ("Estes são os apps de criação da Brightway.", "maq", ["criação"]),
+    ("Estes são os apps de criação da Brightway.", ("leque", ["exportar-redes-1-0", "foto-ia-3-3", "colagem-carrossel-2-3", "motion-4-1", "album3d-9-2"]), ["criação"]),
     ("Vídeo, foto, colagem e arte, tudo no seu celular, de forma fácil e inteligente.", T_(["tela-inicial-1-2", "exportar-redes-1-0", "foto-ia-3-3", "colagem-carrossel-2-3", "flyer-7-2"], "app"), ["Vídeo,", "celular,"]),
     ("Tem editor de vídeo, com transição e motion.", T_(["exportar-redes-1-2", "exportar-redes-2-1", "motion-3-2", "motion-4-1"], "video", -1), ["vídeo,", "motion."]),
     ("Foto com IA, que muda o que você pedir.", T_(["foto-ia-2-0", "foto-ia-2-1", "foto-ia-2-3", "foto-ia-3-3"], "fotos"), ["IA,", "pedir."]),
     ("Foto colagem e carrossel pro Instagram, em um minuto.", T_("colagem-carrossel", "colagem", -1), ["carrossel", "minuto."]),
     ("Convites, artes e álbum 3D, prontos pra postar.", T_(["convite-animado-2-1", "flyer-7-2", "album3d-3-2", "album3d-9-2"], "album"), ["Convites,", "3D,"]),
-    ("Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.", "cidade", ["ecossistema", "propaganda,"]),
+    ("Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.", ("trio", ["exportar-redes-2-4", "foto-ia-3-3", "colagem-carrossel-5-2", "motion-3-2", "flyer-7-2", "album3d-3-2"]), ["ecossistema", "propaganda,"]),
     ("Link na bio.", "post", ["bio."])]),
  "documentos": (["pdf", "leitor", "orcamento", "presskit", "texto", "legendas", "central"], [
-    ("Estes são os apps de documentos da Brightway.", "maq", ["documentos"]),
-    ("O seu escritório inteiro no celular, de forma fácil e inteligente.", "papel", ["escritório", "celular,"]),
+    ("Estes são os apps de documentos da Brightway.", ("pilha", ["ler-conta-2-1", "presskit-3-2", "orcamento-6-1", "fotos-pdf-7-3"]), ["documentos"]),
+    ("O seu escritório inteiro no celular, de forma fácil e inteligente.", T_(["fotos-pdf-1-1", "orcamento-3-2", "ler-conta-2-2", "assinar-pdf-2-3"], "app", -1), ["escritório", "celular,"]),
     ("Transforma fotos em PDF, com a folha enquadrada sozinha.", T_(["fotos-pdf-1-1", "fotos-pdf-1-2", "fotos-pdf-3-2", "fotos-pdf-5-7", "fotos-pdf-7-3"], "pdf"), ["PDF,", "sozinha."]),
     ("Junta, separa, assina e põe marca d'água.", T_(["juntar-pdf-1-3", "separar-pdf-2-3", "assinar-pdf-2-3", "marca-pdf-3-3"], "pdf", -1), ["Junta,", "assina", "d'água."]),
     ("O leitor lê suas contas e comprovantes.", T_("ler-conta", "leitor"), ["leitor", "comprovantes."]),
     ("Orçamento e press kit prontos, com a sua logo.", T_(["orcamento-6-1", "orcamento-7-3", "presskit-3-2", "presskit-5-4"], "presskit", -1), ["Orçamento", "logo."]),
-    ("Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.", "cidade", ["ecossistema", "propaganda,"]),
+    ("Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.", ("trio", ["fotos-pdf-5-7", "orcamento-7-3", "ler-conta-2-2", "marca-pdf-3-3", "presskit-5-4", "juntar-pdf-1-3"]), ["ecossistema", "propaganda,"]),
     ("Link na bio.", "post", ["bio."])]),
 }
+TRANS = {"gestao": "soco", "criacao": "chicote", "documentos": "subida"}
 FRASES_GERAL = [
     ("Estes são os vinte e três apps da Brightway.", "maq", ["23"]),
     ("E todos funcionam numa conta só, sem propaganda.", "maq2", ["propaganda."]),
@@ -313,7 +356,11 @@ FRASES_GERAL = [
     ("Se você quiser testar, é só clicar no link da bio, e entrar no mundo da Brightway.", "post", ["bio,", "Brightway."]),
 ]
 if NICHO != "geral":
-    _ord, FRASES = NICHOS[NICHO]; APPS = _ord + [a for a in APPS if a not in _ord]; N_NICHO = len(_ord)
+    _ord, FRASES = NICHOS[NICHO]
+    if LONGO:
+        sys.path.insert(0, AQUI); import reciclagem as _R
+        FRASES = _R.montar(_R.ROTEIROS[_ARG], os.path.dirname(VOZ), alvo=float(_ARG[len(NICHO):]))
+    APPS = _ord + [a for a in APPS if a not in _ord]; N_NICHO = len(_ord)
 else: FRASES = FRASES_GERAL; N_NICHO = 23
 ROT = {"negocio": "Minha empresa", "casa": "Minha casa", "orcamento": "Orçamento", "pdf": "PDF", "crm": "CRM", "eventos": "Eventos",
        "leitor": "Leitor de contas", "invest": "Investimentos", "central": "BW Hub Pro", "video": "Editor de vídeo", "fotos": "Fotos com IA",
@@ -360,7 +407,7 @@ if __name__ == "__main__":
             PALAVRAS.append((a, a + dw, w, w in chaves, j)); a += dw
         j += 1
     DUR = DURV + 1.6; CENAS[-1] = (CENAS[-1][0], DUR, CENAS[-1][2])
-    CEN = [(a, b, (cn[0], quadros_de(cn[1]), cn[2], cn[3]) if isinstance(cn, tuple) else cn) for a, b, cn in CENAS]
+    CEN = [(a, b, (cn[0], quadros_de(cn[1]), cn[2], cn[3]) if isinstance(cn, tuple) and len(cn) == 4 else cn) for a, b, cn in CENAS]
     def quadro(t):
         im = FUNDO.copy(); cena = None
         for a, b, cn in CEN:
@@ -374,8 +421,18 @@ if __name__ == "__main__":
         elif cn == "cidade": cena_cidade(im, u, dur)
         elif cn == "aparelhos": cena_aparelhos(im, u, dur)
         elif cn == "post": cena_post(im, u, dur)
+        elif cn[0] == "leque": cena_leque(im, u, dur, cn[1])
+        elif cn[0] == "pilha": cena_pilha(im, u, dur, cn[1])
+        elif cn[0] == "trio": cena_trio(im, u, dur, cn[1])
         else: cena_telas(im, u, dur, cn[1], cn[3], cn[2])
-        if u < 0.32:  # soco de zoom em cada corte (chama a atenção)
+        tr = TRANS.get(NICHO, "soco")
+        if tr == "chicote" and u < 0.3 and t > 0.3:  # corte em chicote: a cena entra deslizando de lado, com rastro
+            e = 1 - ease(u / 0.3); dx = int(W * 0.35 * e) * (1 if int(a * 10) % 2 else -1)
+            bl = im.filter(ImageFilter.BoxBlur(int(14 * e) + 1)); im = Image.new("RGBA", (W, H)); comp(im, FUNDO, (0, 0)); comp(im, bl, (dx, 0))
+        elif tr == "subida" and u < 0.35 and t > 0.3:  # corte subindo: a cena nova sobe e acende
+            e = 1 - ease(u / 0.35); pr = im; im = FUNDO.copy(); comp(im, pr, (0, int(260 * e)))
+            comp(im, Image.new("RGBA", (W, H), (0, 0, 0, int(160 * e))), (0, 0))
+        elif u < 0.32:  # soco de zoom em cada corte (chama a atenção)
             z = 1 + 0.07 * (1 - ease(u / 0.32)); w2, h2 = int(W / z), int(H / z)
             im = im.crop(((W - w2) // 2, (H - h2) // 2, (W - w2) // 2 + w2, (H - h2) // 2 + h2)).resize((W, H), Image.BILINEAR)
         legenda(im, PALAVRAS, t)
@@ -385,7 +442,7 @@ if __name__ == "__main__":
         return im.convert("RGB")
     os.makedirs("/tmp/reel", exist_ok=True)
     if "q" in sys.argv[1:]:
-        for k, (a, b, cn) in enumerate(CEN): quadro(a + min(1.4, (b - a) * 0.6)).save("/tmp/reel/vt-%s-q%02d.jpg" % (NICHO, k), quality=80)
+        for k, (a, b, cn) in enumerate(CEN): quadro(a + min(1.4, (b - a) * 0.6)).save("/tmp/reel/vt-%s-q%02d.jpg" % (_ARG, k), quality=80)
         print(len(CEN), "cenas", DUR); sys.exit()
     # trilha: base leve, tons de cinema (pad + pulso), abaixa sob a voz
     SR = 44100; N = int((DUR + 0.5) * SR); t = np.arange(N) / SR; rng = np.random.default_rng(4)
@@ -404,13 +461,13 @@ if __name__ == "__main__":
         n = int(0.5 * SR); w = rng.uniform(-1, 1, n); w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.linspace(0, np.pi, n)) ** 2 * 0.6
         i0 = max(0, int((a - 0.3) * SR)); j1 = min(N, i0 + n); mus[i0:j1] += w[:j1 - i0]
     mus = mus / np.max(np.abs(mus)) * 0.6; fd = int(1.5 * SR); mus[-fd:] *= np.linspace(1, 0, fd)
-    st = np.stack([mus, mus], 1); MUS = "/tmp/reel/trilha-vitrine.wav"
+    st = np.stack([mus, mus], 1); MUS = "/tmp/reel/trilha-vitrine-%s.wav" % _ARG
     w = wave.open(MUS, "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype("<i2").tobytes()); w.close()
-    mix = "/tmp/reel/mix-vitrine.wav"
+    mix = "/tmp/reel/mix-vitrine-%s.wav" % _ARG
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", MUS, "-i", VOZ, "-filter_complex",
         "[1:a]aformat=channel_layouts=stereo,volume=1.7,apad,asplit=2[v][k];[0:a]volume=0.2[m];[m][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=350[md];[md][v]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.92",
         mix], check=True)
-    SAI = "/tmp/reel/vitrine-%s.mp4" % NICHO
+    SAI = "/tmp/reel/vitrine-%s.mp4" % _ARG
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", mix,
                           "-c:v", "libx264", "-preset", "medium", "-crf", "22", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", SAI], stdin=subprocess.PIPE)
     for i in range(int(DUR * FPS)): p.stdin.write(quadro(i / FPS).tobytes())

@@ -1,0 +1,746 @@
+{
+ "g1": {
+  "texto": "Estes são os apps da Brightway.",
+  "cena": "maq",
+  "chaves": [
+   "Brightway."
+  ],
+  "dur": 1.96
+ },
+ "g2": {
+  "texto": "A gestão da sua casa e dos seus negócios, de forma fácil e inteligente.",
+  "cena": [
+   "telas",
+   [
+    "casa-1-0",
+    "casa-2-2",
+    "casa-3-1",
+    "lancamento-2-3",
+    "lancamento-3-2"
+   ],
+   "casa",
+   1
+  ],
+  "chaves": [
+   "casa",
+   "negócios,",
+   "inteligente."
+  ],
+  "dur": 4.12
+ },
+ "g3": {
+  "texto": "Tudo integrado, num ecossistema inteligente.",
+  "cena": "cidade",
+  "chaves": [
+   "ecossistema"
+  ],
+  "dur": 2.65
+ },
+ "g4": {
+  "texto": "Tem orçamentos prontos, com a sua marca.",
+  "cena": [
+   "telas",
+   [
+    "orcamento-2-1",
+    "orcamento-3-2",
+    "orcamento-6-1",
+    "orcamento-7-3"
+   ],
+   "orcamento",
+   -1
+  ],
+  "chaves": [
+   "orçamentos",
+   "marca."
+  ],
+  "dur": 2.41
+ },
+ "g5": {
+  "texto": "Gerador de PDF.",
+  "cena": [
+   "telas",
+   [
+    "fotos-pdf-1-2",
+    "fotos-pdf-5-7",
+    "fotos-pdf-7-3"
+   ],
+   "pdf",
+   1
+  ],
+  "chaves": [
+   "PDF."
+  ],
+  "dur": 1.29
+ },
+ "g6": {
+  "texto": "Fluxo completo de gastos, e os indicadores da sua empresa e da sua casa.",
+  "cena": "monitor",
+  "chaves": [
+   "gastos,",
+   "indicadores"
+  ],
+  "dur": 4.45
+ },
+ "g7": {
+  "texto": "Controle total de clientes e serviços.",
+  "cena": [
+   "telas",
+   [
+    "crm-2-2",
+    "crm-4-2",
+    "crm-5-3",
+    "crm-6-3"
+   ],
+   "crm",
+   -1
+  ],
+  "chaves": [
+   "clientes",
+   "serviços."
+  ],
+  "dur": 2.44
+ },
+ "g8": {
+  "texto": "E tudo isso sem propaganda, e sem enrolação.",
+  "cena": "maq2",
+  "chaves": [
+   "propaganda,",
+   "enrolação."
+  ],
+  "dur": 2.89
+ },
+ "g9": {
+  "texto": "Link na bio.",
+  "cena": "post",
+  "chaves": [
+   "bio."
+  ],
+  "dur": 0.89
+ },
+ "c1": {
+  "texto": "Estes são os apps de criação da Brightway.",
+  "cena": [
+   "leque",
+   [
+    "exportar-redes-1-0",
+    "foto-ia-3-3",
+    "colagem-carrossel-2-3",
+    "motion-4-1",
+    "album3d-9-2"
+   ]
+  ],
+  "chaves": [
+   "criação"
+  ],
+  "dur": 2.36
+ },
+ "c2": {
+  "texto": "Vídeo, foto, colagem e arte, tudo no seu celular, de forma fácil e inteligente.",
+  "cena": [
+   "telas",
+   [
+    "tela-inicial-1-2",
+    "exportar-redes-1-0",
+    "foto-ia-3-3",
+    "colagem-carrossel-2-3",
+    "flyer-7-2"
+   ],
+   "app",
+   1
+  ],
+  "chaves": [
+   "Vídeo,",
+   "celular,"
+  ],
+  "dur": 5.54
+ },
+ "c3": {
+  "texto": "Tem editor de vídeo, com transição e motion.",
+  "cena": [
+   "telas",
+   [
+    "exportar-redes-1-2",
+    "exportar-redes-2-1",
+    "motion-3-2",
+    "motion-4-1"
+   ],
+   "video",
+   -1
+  ],
+  "chaves": [
+   "vídeo,",
+   "motion."
+  ],
+  "dur": 2.58
+ },
+ "c4": {
+  "texto": "Foto com IA, que muda o que você pedir.",
+  "cena": [
+   "telas",
+   [
+    "foto-ia-2-0",
+    "foto-ia-2-1",
+    "foto-ia-2-3",
+    "foto-ia-3-3"
+   ],
+   "fotos",
+   1
+  ],
+  "chaves": [
+   "IA,",
+   "pedir."
+  ],
+  "dur": 2.43
+ },
+ "c5": {
+  "texto": "Foto colagem e carrossel pro Instagram, em um minuto.",
+  "cena": [
+   "telas",
+   "colagem-carrossel",
+   "colagem",
+   -1
+  ],
+  "chaves": [
+   "carrossel",
+   "minuto."
+  ],
+  "dur": 3.08
+ },
+ "c6": {
+  "texto": "Convites, artes e álbum 3D, prontos pra postar.",
+  "cena": [
+   "telas",
+   [
+    "convite-animado-2-1",
+    "flyer-7-2",
+    "album3d-3-2",
+    "album3d-9-2"
+   ],
+   "album",
+   1
+  ],
+  "chaves": [
+   "Convites,",
+   "3D,"
+  ],
+  "dur": 3.37
+ },
+ "c7": {
+  "texto": "Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.",
+  "cena": [
+   "trio",
+   [
+    "exportar-redes-2-4",
+    "foto-ia-3-3",
+    "colagem-carrossel-5-2",
+    "motion-3-2",
+    "flyer-7-2",
+    "album3d-3-2"
+   ]
+  ],
+  "chaves": [
+   "ecossistema",
+   "propaganda,"
+  ],
+  "dur": 4.52
+ },
+ "c8": {
+  "texto": "Link na bio.",
+  "cena": "post",
+  "chaves": [
+   "bio."
+  ],
+  "dur": 0.85
+ },
+ "d1": {
+  "texto": "Estes são os apps de documentos da Brightway.",
+  "cena": [
+   "pilha",
+   [
+    "ler-conta-2-1",
+    "presskit-3-2",
+    "orcamento-6-1",
+    "fotos-pdf-7-3"
+   ]
+  ],
+  "chaves": [
+   "documentos"
+  ],
+  "dur": 2.59
+ },
+ "d2": {
+  "texto": "O seu escritório inteiro no celular, de forma fácil e inteligente.",
+  "cena": [
+   "telas",
+   [
+    "fotos-pdf-1-1",
+    "orcamento-3-2",
+    "ler-conta-2-2",
+    "assinar-pdf-2-3"
+   ],
+   "app",
+   -1
+  ],
+  "chaves": [
+   "escritório",
+   "celular,"
+  ],
+  "dur": 4.19
+ },
+ "d3": {
+  "texto": "Transforma fotos em PDF, com a folha enquadrada sozinha.",
+  "cena": [
+   "telas",
+   [
+    "fotos-pdf-1-1",
+    "fotos-pdf-1-2",
+    "fotos-pdf-3-2",
+    "fotos-pdf-5-7",
+    "fotos-pdf-7-3"
+   ],
+   "pdf",
+   1
+  ],
+  "chaves": [
+   "PDF,",
+   "sozinha."
+  ],
+  "dur": 3.48
+ },
+ "d4": {
+  "texto": "Junta, separa, assina e põe marca d'água.",
+  "cena": [
+   "telas",
+   [
+    "juntar-pdf-1-3",
+    "separar-pdf-2-3",
+    "assinar-pdf-2-3",
+    "marca-pdf-3-3"
+   ],
+   "pdf",
+   -1
+  ],
+  "chaves": [
+   "Junta,",
+   "assina",
+   "d'água."
+  ],
+  "dur": 3.03
+ },
+ "d5": {
+  "texto": "O leitor lê suas contas e comprovantes.",
+  "cena": [
+   "telas",
+   "ler-conta",
+   "leitor",
+   1
+  ],
+  "chaves": [
+   "leitor",
+   "comprovantes."
+  ],
+  "dur": 2.27
+ },
+ "d6": {
+  "texto": "Orçamento e press kit prontos, com a sua logo.",
+  "cena": [
+   "telas",
+   [
+    "orcamento-6-1",
+    "orcamento-7-3",
+    "presskit-3-2",
+    "presskit-5-4"
+   ],
+   "presskit",
+   -1
+  ],
+  "chaves": [
+   "Orçamento",
+   "logo."
+  ],
+  "dur": 2.7
+ },
+ "d7": {
+  "texto": "Tudo integrado, num ecossistema inteligente, sem propaganda, e sem enrolação.",
+  "cena": [
+   "trio",
+   [
+    "fotos-pdf-5-7",
+    "orcamento-7-3",
+    "ler-conta-2-2",
+    "marca-pdf-3-3",
+    "presskit-5-4",
+    "juntar-pdf-1-3"
+   ]
+  ],
+  "chaves": [
+   "ecossistema",
+   "propaganda,"
+  ],
+  "dur": 4.53
+ },
+ "d8": {
+  "texto": "Link na bio.",
+  "cena": "post",
+  "chaves": [
+   "bio."
+  ],
+  "dur": 0.84
+ },
+ "a1": {
+  "texto": "Estes são os vinte e três apps da Brightway.",
+  "cena": "maq",
+  "chaves": [
+   "23"
+  ],
+  "dur": 2.92
+ },
+ "a2": {
+  "texto": "E todos funcionam numa conta só, sem propaganda.",
+  "cena": "maq2",
+  "chaves": [
+   "propaganda."
+  ],
+  "dur": 2.92
+ },
+ "a3": {
+  "texto": "O primeiro é o orçamento: escolhe o serviço, põe o cliente, e o PDF sai pronto, com a sua logo.",
+  "cena": [
+   "telas",
+   [
+    "orcamento-1-1",
+    "orcamento-2-1",
+    "orcamento-2-3",
+    "orcamento-3-2",
+    "orcamento-6-1"
+   ],
+   "orcamento",
+   1
+  ],
+  "chaves": [
+   "orçamento:",
+   "logo."
+  ],
+  "dur": 6.16
+ },
+ "a4": {
+  "texto": "O segundo é o editor de vídeo, que corta, põe transição e exporta pro Reels direto do celular.",
+  "cena": [
+   "telas",
+   [
+    "exportar-redes-1-0",
+    "exportar-redes-1-2",
+    "exportar-redes-2-1",
+    "exportar-redes-2-2",
+    "exportar-redes-2-4"
+   ],
+   "video",
+   -1
+  ],
+  "chaves": [
+   "vídeo,",
+   "celular."
+  ],
+  "dur": 5.73
+ },
+ "a5": {
+  "texto": "O terceiro é a foto com IA: você escreve o que quer mudar, e ela muda na hora.",
+  "cena": [
+   "telas",
+   [
+    "foto-ia-2-0",
+    "foto-ia-2-1",
+    "foto-ia-2-3",
+    "foto-ia-3-3"
+   ],
+   "fotos",
+   1
+  ],
+  "chaves": [
+   "IA:",
+   "hora."
+  ],
+  "dur": 4.84
+ },
+ "a6": {
+  "texto": "O quarto é a foto colagem, que monta o carrossel do Instagram em um minuto.",
+  "cena": [
+   "telas",
+   "colagem-carrossel",
+   "colagem",
+   -1
+  ],
+  "chaves": [
+   "colagem,",
+   "minuto."
+  ],
+  "dur": 4.18
+ },
+ "a7": {
+  "texto": "O quinto transforma fotos de recibo em PDF, com a folha enquadrada sozinha.",
+  "cena": [
+   "telas",
+   [
+    "fotos-pdf-1-1",
+    "fotos-pdf-1-2",
+    "fotos-pdf-3-2",
+    "fotos-pdf-5-7",
+    "fotos-pdf-7-3"
+   ],
+   "pdf",
+   1
+  ],
+  "chaves": [
+   "PDF,",
+   "sozinha."
+  ],
+  "dur": 4.61
+ },
+ "a8": {
+  "texto": "E tem o CRM, que leva o cliente do primeiro contato até o fechamento.",
+  "cena": [
+   "telas",
+   [
+    "crm-2-2",
+    "crm-4-2",
+    "crm-5-3",
+    "crm-6-3"
+   ],
+   "crm",
+   -1
+  ],
+  "chaves": [
+   "CRM,",
+   "fechamento."
+  ],
+  "dur": 4.19
+ },
+ "a9": {
+  "texto": "E o painel financeiro, que mostra pra onde vai cada real da sua empresa.",
+  "cena": "monitor",
+  "chaves": [
+   "real"
+  ],
+  "dur": 3.83
+ },
+ "a10": {
+  "texto": "Tudo isso conversa entre si, num ecossistema só, com um assistente que faz por você.",
+  "cena": "cidade",
+  "chaves": [
+   "ecossistema",
+   "assistente"
+  ],
+  "dur": 4.92
+ },
+ "a11": {
+  "texto": "No computador, no Android e no iPhone.",
+  "cena": "aparelhos",
+  "chaves": [
+   "iPhone."
+  ],
+  "dur": 2.31
+ },
+ "a12": {
+  "texto": "Se você quiser testar, é só clicar no link da bio, e entrar no mundo da Brightway.",
+  "cena": "post",
+  "chaves": [
+   "bio,",
+   "Brightway."
+  ],
+  "dur": 4.76
+ },
+ "eg1": {
+  "texto": "A agenda junta os seus eventos, a sua equipe e os cachês.",
+  "cena": [
+   "telas",
+   [
+    "agenda-2-2",
+    "agenda-4-2",
+    "agenda-7-4",
+    "agenda-9-2"
+   ],
+   "eventos",
+   1
+  ],
+  "chaves": [
+   "agenda",
+   "cachês."
+  ],
+  "dur": 3.67
+ },
+ "eg2": {
+  "texto": "E os investimentos e as contas da casa ficam num painel só.",
+  "cena": [
+   "telas",
+   [
+    "invest-2-5",
+    "invest-4-1",
+    "casa-2-2",
+    "casa-3-1"
+   ],
+   "invest",
+   -1
+  ],
+  "chaves": [
+   "investimentos",
+   "painel"
+  ],
+  "dur": 3.39
+ },
+ "ec1": {
+  "texto": "Reels prontos, com roteiro feito pela IA.",
+  "cena": [
+   "telas",
+   [
+    "diretor-2-4",
+    "diretor-4-3",
+    "diretor-6-4",
+    "diretor-7-2"
+   ],
+   "reels",
+   1
+  ],
+  "chaves": [
+   "Reels",
+   "IA."
+  ],
+  "dur": 2.83
+ },
+ "ec2": {
+  "texto": "Personagens que você cria e anima.",
+  "cena": [
+   "telas",
+   [
+    "personagens-1-3",
+    "personagens-2-3",
+    "personagens-3-3",
+    "personagens-4-2"
+   ],
+   "personagens",
+   -1
+  ],
+  "chaves": [
+   "Personagens",
+   "anima."
+  ],
+  "dur": 2.19
+ },
+ "ec3": {
+  "texto": "Motion e telas em movimento, sem precisar de designer.",
+  "cena": [
+   "telas",
+   [
+    "motion-3-2",
+    "telas-2-3",
+    "telas-4-2",
+    "motion-4-1"
+   ],
+   "telas",
+   1
+  ],
+  "chaves": [
+   "Motion",
+   "designer."
+  ],
+  "dur": 3.32
+ },
+ "ec4": {
+  "texto": "Legenda automática, direto do áudio.",
+  "cena": [
+   "telas",
+   [
+    "legendas-1-2",
+    "legendas-2-2",
+    "legendas-3-2"
+   ],
+   "legendas",
+   -1
+  ],
+  "chaves": [
+   "Legenda",
+   "áudio."
+  ],
+  "dur": 2.27
+ },
+ "ec5": {
+  "texto": "E exporta pro Instagram, pro TikTok e pro YouTube, no tamanho certo.",
+  "cena": [
+   "telas",
+   [
+    "exportar-redes-2-1",
+    "exportar-redes-2-3",
+    "exportar-redes-2-4"
+   ],
+   "video",
+   1
+  ],
+  "chaves": [
+   "exporta",
+   "certo."
+  ],
+  "dur": 4.47
+ },
+ "ed1": {
+  "texto": "O assistente de texto escreve e corrige pra você.",
+  "cena": [
+   "telas",
+   [
+    "assistente-texto-1-2",
+    "assistente-texto-1-3",
+    "assistente-texto-2-1"
+   ],
+   "texto",
+   1
+  ],
+  "chaves": [
+   "assistente",
+   "corrige"
+  ],
+  "dur": 2.98
+ },
+ "ed2": {
+  "texto": "Legendas automáticas dos seus vídeos.",
+  "cena": [
+   "telas",
+   [
+    "legendas-1-2",
+    "legendas-2-2",
+    "legendas-3-2"
+   ],
+   "legendas",
+   -1
+  ],
+  "chaves": [
+   "Legendas",
+   "vídeos."
+  ],
+  "dur": 2.23
+ },
+ "ed3": {
+  "texto": "Assinatura com certificado digital, direto no celular.",
+  "cena": [
+   "telas",
+   [
+    "assinar-pdf-1-3",
+    "assinar-pdf-2-1",
+    "assinar-pdf-2-3"
+   ],
+   "pdf",
+   1
+  ],
+  "chaves": [
+   "certificado",
+   "celular."
+  ],
+  "dur": 3.23
+ },
+ "ed4": {
+  "texto": "Tudo salvo na sua conta, sem perder nada, no celular e no computador.",
+  "cena": "aparelhos",
+  "chaves": [
+   "conta,",
+   "computador."
+  ],
+  "dur": 4.26
+ }
+}
