@@ -22,6 +22,9 @@ def _send_head(self):
         return _original(self)
     with open(caminho, "rb") as f:
         corpo = _SELO.sub(b"", f.read())
+    # 01/12: a janela de ACEITE (bw-aceite.js) travaria os testes que simulam conta logada; só o teste_aceite a liga
+    if not os.environ.get("BW_TESTE_ACEITE"):
+        corpo = corpo.replace(b"<head>", b"<head><script>window.__bwSemAceite=1</script>", 1)
     self.send_response(200)
     self.send_header("Content-type", "text/html; charset=utf-8")
     self.send_header("Content-Length", str(len(corpo)))

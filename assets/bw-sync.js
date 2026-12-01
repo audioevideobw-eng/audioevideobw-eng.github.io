@@ -606,6 +606,14 @@
     });
   } catch (e) { }
 
+  /* 01/12: aceite dos Termos + maioridade (assets/bw-aceite.js) em toda página com login */
+  try {
+    if (!window.BWAceite && document.currentScript !== undefined) {
+      var sa = document.createElement("script"); sa.src = "assets/bw-aceite.js?v=2"; sa.defer = true;
+      (document.head || document.documentElement).appendChild(sa);
+    }
+  } catch (e) { }
+
   /* service worker antigo servia leituras do Supabase do cache: força atualizar */
   try {
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations)

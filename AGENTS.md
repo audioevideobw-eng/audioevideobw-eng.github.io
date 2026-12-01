@@ -3624,6 +3624,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   apagado, pedido por e-mail sem acesso à conta) — é o link de exclusão pedido pelo Play. EXCLUIR MINHA CONTA (login.html) agora apaga também as fotos do
   press kit (presskit-fotos/<uid>) e os press kits publicados por link (presskit/<token>). SQL docs/sql/2026-12-01-excluir-conta-completo.sql (apaga também
   os pedidos de orçamento, bw_pedidos não tem cascata) ESCRITO, NÃO RODADO — aguarda o "sim". Vigia ✅.
+- 01/12/2026 12:20 · Claude (dono: "respeitar as leis brasileiras… menores… aceitar os termos no login e na criação"): ACEITE + MAIORIDADE. Pesquisa: ECA Digital
+  (Lei 15.211/2025, em vigor desde 17/03/2026) proíbe autodeclaração só para conteúdo impróprio/proibido a menores (art. 9º; o decreto 12.880/2026 cita armas,
+  álcool, fumo, apostas) — a Brightway é ferramenta de gestão para adultos, então vale declaração de 18+ + aceite registrado (LGPD art. 8º §2º: o controlador
+  prova o aceite) + loja com classificação 18+ (o sinal de idade é obrigação da loja, art. 12). Feito: CRIAR CONTA com 2 caixas obrigatórias (18+ e Termos/
+  Privacidade/Uso, também antes do Google); tela de ENTRAR avisa; assets/bw-aceite.js (carregado pelo bw-sync.js em toda página com login) trava a tela de
+  quem não aceitou a versão atual (contas antigas, Google, termos novos) até ACEITAR ou SAIR; o aceite fica na conta (user_metadata.aceite: versão, data, app).
+  Termos (01/12): idade mínima, aceite, dados de terceiros/menores, IA, lei brasileira. Novo docs/testes/teste_aceite.py (0 falhas × 1280/390); testes locais
+  pulam a janela (_sem_sri.py põe window.__bwSemAceite só em 127.0.0.1). bw-sync ?v=20261201c, sw v331. Termos mudaram de verdade → subir VERSAO no bw-aceite.js.
 ## Pendências (dono)
 - [x] (01/12 09:44) BW-Setup.exe 1.9.77 gerado pelo Claude no PC do dono e publicado (47 MB, versão conferida dentro do .exe).
 - [ ] (01/12) BW ACADEMIA IA: gravar as 6 vídeo-aulas (docs/academia/roteiros-video.md) e as 12 pílulas (docs/academia/pilulas.md); mandar o link do canal do YouTube; Claude: pôr os links no campo v, manual do usuário e pacote do app do PC.

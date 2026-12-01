@@ -65,3 +65,8 @@ Público-alvo: **18 anos ou mais** (app de negócio; evita as regras de apps par
 
 ## Teste fechado (exigência para conta pessoal nova)
 12 testadores com conta Google, inscritos por 14 dias seguidos e usando o app. Lista de e-mails dos testadores: a definir com o dono.
+
+## Público-alvo e idade (01/12/2026)
+- Play Console → Conteúdo do app → Público-alvo: marcar SÓ "18 anos ou mais" (não marcar faixas de crianças/adolescentes).
+- "O app atrai crianças?" → Não.
+- Dentro do app: criar conta exige declarar 18+ e aceitar Termos/Privacidade/Uso; o aceite fica registrado na conta.
