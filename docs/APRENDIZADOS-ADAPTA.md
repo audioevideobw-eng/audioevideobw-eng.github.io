@@ -58,3 +58,35 @@ Automatizando com IA (n8n), Marketing com IA, IA para Vendas, IA para Conteúdo,
 6. **Verificação antes de entregar** em tudo que gera mídia (já é regra no PENTE FINO; deixar visível ao usuário: "conferi X").
 7. **Quadro de História** seguindo a ordem do vídeo com IA (imagem → upscale → animar → áudio → lipsync) com status por cena (storyboard).
 8. **Área "Aprender"** no Início com aulas curtas do dono por ferramenta e uma novidade da semana.
+
+## 6. Atualização de 01/12/2026 (cursos novos e newsletters #168–#177)
+Lido a pedido do dono ("assista tudo por mim… aprenda e otimize com a relevância"): resumos com os tempos das aulas novas
+(Adapta Essentials: IA para vídeo e IA para código; Funcionário de IA; CRM completo; Inteligência Pragmática) e as newsletters
+#168–#177. Ficaram de fora por relevância: série Google (2025, educação/jurídico/setor público) e cursos antigos sem resumo.
+
+**O que vale ouro (por relevância para a BW):**
+1. **Fluxo pragmático** — antes de pedir: objetivo real → informação que ajuda → ação. Quem pula direto para a ação faz rápido e mal.
+2. **5 trabalhos que a IA melhora:** pesquisar (peça um "roteiro de pesquisa": as 5 perguntas mais importantes), entender (explique de volta
+   e peça correção), idear (use restrições: "meu objetivo é X, que restrições posso usar para ter ideias?"), decidir ("que critérios e
+   que outras alternativas eu não estou vendo?") e comunicar (cole algo que funcionou e peça o porquê + um igual sobre o seu assunto;
+   peça antes "que informação você precisa de mim?").
+3. **Construir em etapas, skill por último** — o erro é pedir tudo de uma vez (relatório + PDF + logo + automação): quando erra, não se
+   sabe onde. Texto → corrigir → PDF → logo → só então "transforme isso numa skill/rotina".
+4. **Falar como com um funcionário novo** — sem fórmula: contexto, tarefa e o que é entrega boa; palavras que intensificam ("pesquisa
+   aprofundada") fazem a IA se esforçar mais. Memória guarda o contexto da empresa.
+5. **Caderno de regras ("chat que melhora sozinho")** — contexto + cada correção vira uma regra curta + a IA relê tudo antes de responder.
+6. **100 buracos × um poço** — usar IA em tudo ao mesmo tempo não dá resultado; escolher o processo que mais trava o resultado
+   (Nível → Resultado concreto → Gargalo medido) e aprofundar só ali.
+7. **AI slop** — trabalho com IA que parece produtivo e não é. Pergunta-teste: isso aumenta receita ou valor para o cliente?
+8. **GEO** — além do Google, as pessoas perguntam para a IA "qual a melhor empresa de X". Marcas citadas são as que têm site claro,
+   avaliações, menções e conteúdo útil (mídia própria + conquistada).
+9. **Vídeo com IA sem queimar dinheiro** — pedir o PLANO e o PREÇO antes de gerar, nunca deixar o agente regenerar sozinho; modelo caro
+   para realismo, barato para testes; prompt por segundos (0–3 s, 3–6 s…); folha de personagem com todos os ângulos; cenas de ≤ 12 s
+   em que o último quadro de uma é o primeiro da próxima; imagem parada antes do vídeo.
+10. **Carrossel** — o segredo é o roteiro: 1º slide desperta, cada slide dá motivo para o próximo; definir objetivo (compartilhar,
+    salvar, vender) e escolher entre 3 ângulos antes de escrever.
+11. **Agente de atendimento** — contexto da empresa + respostas para o primeiro contato simples; o humano entra no resto.
+12. **Sistema próprio com IA** — descrever o sistema, começar de um modelo pronto, um bloco por vez, voltar versão quando quebrar.
+
+**Onde entra na BW:** vira o currículo da BW ACADEMIA IA e a série de vídeos curtos (pílulas) que chamam para o tutorial completo
+no YouTube — ver docs/academia/pilulas.md.
