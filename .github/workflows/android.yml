@@ -1,5 +1,5 @@
 name: App Android (BW)
-# Monta o .apk do BW para Android (Capacitor, docs/app-android) e publica em downloads/BW-Android.apk.
+# Monta o .apk do BW para Android (Capacitor, docs/app-android) e publica em downloads/BW-Android.apk; com a chave do BW gera também o .aab da loja (artefato).
 # Criado por Claude em 24/11/2026. Roda quando o projeto Android muda ou pelo botão "Run workflow".
 on:
   push:
@@ -30,10 +30,18 @@ jobs:
       - name: Gerar o .apk
         working-directory: docs/app-android/android
         env: { BW_KEYSTORE_SENHA: "${{ secrets.BW_KEYSTORE_SENHA }}" }
-        run: chmod +x gradlew && ./gradlew --no-daemon assembleDebug
+        run: |
+          chmod +x gradlew
+          # Com a chave do BW: versão de LOJA (.aab para o Play Console) + .apk de release para o site. Sem chave: debug, como antes.
+          if [ -n "$BW_KEYSTORE" ]; then ./gradlew --no-daemon assembleRelease bundleRelease; else ./gradlew --no-daemon assembleDebug; fi
+      - name: Guardar o .aab (para enviar ao Play Console; não vai para o repositório)
+        if: env.BW_KEYSTORE != ''
+        uses: actions/upload-artifact@v4
+        with: { name: "BW-Android-aab", path: docs/app-android/android/app/build/outputs/bundle/release/app-release.aab, retention-days: 30 }
       - name: Publicar em downloads/
         run: |
-          cp docs/app-android/android/app/build/outputs/apk/debug/app-debug.apk downloads/BW-Android.apk
+          R=docs/app-android/android/app/build/outputs/apk
+          if [ -f $R/release/app-release.apk ]; then cp $R/release/app-release.apk downloads/BW-Android.apk; else cp $R/debug/app-debug.apk downloads/BW-Android.apk; fi
           ls -l downloads/BW-Android.apk
           printf '{"versao":"1.0.%s","data":"%s","tamanho":%s}\n' "$GITHUB_RUN_NUMBER" "$(date -u +%Y-%m-%dT%H:%MZ)" "$(stat -c%s downloads/BW-Android.apk)" > downloads/android-versao.json
           git config user.name "Brightway (automação)"

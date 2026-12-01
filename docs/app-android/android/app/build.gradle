@@ -33,6 +33,8 @@ android {
             if (file(System.getenv("BW_KEYSTORE") ?: "nao-existe.jks").exists()) signingConfig signingConfigs.bw
         }
         release {
+            // Versão para a loja (Play) e para o .apk do site: assinada com a chave do BW (a mesma do debug de antes).
+            if (file(System.getenv("BW_KEYSTORE") ?: "nao-existe.jks").exists()) signingConfig signingConfigs.bw
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
