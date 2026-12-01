@@ -1,24 +1,24 @@
 {
- "versao": "1.9.77",
+ "versao": "1.9.78",
  "data": "01/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "e2e9db28299a0f960160651dcda95269145b16668316aebad56debff5e758152",
- "bytes": 84812115,
+ "sha256": "28948ff4af4185aa8a08d35a0647eb02dc22e1ec9423acbe16a6145c185776db",
+ "bytes": 84816684,
  "novidades": [
   {
-   "titulo": "BW ACADEMIA IA",
-   "texto": "Aulas curtas e grátis de IA em 6 trilhas: IA do zero, negócios, redes sociais, automações, agentes de escritório e Reels. Cada aula traz o pedido pronto, o botão para fazer na hora, teste rápido e certificado.",
-   "abrir": "academia"
+   "titulo": "Aceite dos termos e maioridade",
+   "texto": "Ao criar a conta você confirma que tem 18 anos ou mais e aceita os Termos, a Privacidade e a Política de uso. Quem já tinha conta vê o aceite uma vez ao entrar.",
+   "abrir": "login"
   },
   {
-   "titulo": "Nosso canal no YouTube",
-   "texto": "A Academia tem o botão do canal da Brightway, com as aulas em vídeo.",
-   "abrir": "academia"
+   "titulo": "Excluir minha conta completa",
+   "texto": "A exclusão agora apaga também os pedidos de orçamento recebidos, as fotos do press kit e os press kits publicados por link.",
+   "abrir": "login"
   },
   {
-   "titulo": "BW HUB PRO",
-   "texto": "A antiga BW CENTRAL agora se chama BW HUB PRO também no app do PC. Contato: brightwayhubpro@gmail.com.",
-   "abrir": "central"
+   "titulo": "Privacidade e Termos novos",
+   "texto": "Textos de 01/12/2026: IA, permissões do celular e como pedir a exclusão por e-mail (brightwayhubpro@gmail.com).",
+   "abrir": "plataforma"
   }
  ]
 }
