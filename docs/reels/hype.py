@@ -22,6 +22,21 @@ def pancada(x):  # entra grande e assenta
 # ---------- roteiros por app (cada propaganda pega um nicho) ----------
 # (pequeno, GRANDE, elemento[, arg])   — cada batida ~1,7 s
 APPS = {
+  "bwapps_voz": {"cor": (90, 170, 255), "cor2": (255, 176, 40), "nome": "BW APPS", "icone": "app", "bpm": 120,
+    "voz": "/tmp/voz2/voz.wav", "b": [
+    ("CANSADO DE APP", "CHEIO DE ANÚNCIO", "semanuncio"), ("CARO E", "DIFÍCIL", "caro"), ("CONHEÇA OS", "", "nome"),
+    ("23 APPS", "1 CONTA SÓ", "orbita"), ("E NENHUMA", "PROPAGANDA", "semanuncio"),
+    ("PRECISA DE UM", "ORÇAMENTO?", "uso", ["orcamento-2-1", "orcamento-2-3", "orcamento-3-2", "orcamento-6-1", "orcamento-7-3"], "orcamento"),
+    ("QUER EDITAR", "VÍDEO?", "uso", ["exportar-redes-1-0", "exportar-redes-1-2", "exportar-redes-2-1", "exportar-redes-2-2", "exportar-redes-2-4"], "video"),
+    ("FOTO COM", "IA", "uso", ["foto-ia-2-0", "foto-ia-2-1", "foto-ia-2-3", "foto-ia-3-3"], "fotos"),
+    ("COLAGEM E", "CARROSSEL", "uso", "colagem-carrossel", "colagem"),
+    ("FOTOS VIRAM", "PDF", "uso", ["fotos-pdf-1-1", "fotos-pdf-1-2", "fotos-pdf-3-2", "fotos-pdf-5-7", "fotos-pdf-7-3"], "pdf"),
+    ("SEUS CLIENTES", "NO FUNIL", "uso", ["crm-2-2", "crm-4-2", "crm-5-3", "crm-6-3"], "crm"),
+    ("PARA ONDE VAI", "CADA REAL", "uso", "painel", "negocio"),
+    ("UM ASSISTENTE", "QUE FAZ POR VOCÊ", "uso", ["tela-inicial-1-0", "tela-inicial-1-1", "tela-inicial-1-2"], "app"),
+    ("NO COMPUTADOR", "ANDROID E IPHONE", "aparelhos"), ("FÁCIL. RÁPIDO.", "SEM PROPAGANDA", "orbita"),
+    ("ENTRE NO MUNDO DA", "BRIGHTWAY", "mundo"), ("", "", "cta")],
+    "tempos": [0.0, 2.35, 4.35, 6.3, 8.65, 10.3, 15.5, 19.75, 23.78, 26.7, 30.15, 33.67, 36.35, 38.98, 41.46, 44.16, 45.87]},
   "colagem_voz": {"cor": (255, 176, 40), "cor2": (255, 96, 60), "nome": "BW COLAGEM", "icone": "colagem", "bpm": 120,
     "voz": "/tmp/voz/voz.wav", "b": [
     ("OLHA ESSE APP", "FAZ COLAGENS", "tunel"), ("MUITO", "FÁCIL", "icone"), ("E O MELHOR:", "SEM PROPAGANDA", "semanuncio"),
@@ -74,6 +89,23 @@ def celular(nome):
     fr = Image.new("RGBA", (SW + 36, SH + 36), (0, 0, 0, 0)); ImageDraw.Draw(fr).rounded_rectangle([0, 0, SW + 35, SH + 35], 64, fill=(10, 12, 18, 255), outline=COR + (255,), width=4)
     comp(fr, arred(s, 48), (18, 18)); return fr
 CEL = {b[3]: celular(b[3]) for b in BEATS if b[2] == "tela"}
+import json, re as _re
+QD = json.loads(open(T + "quadros.js").read().split("=", 1)[1].strip().rstrip(";"))
+ACAO = {q["img"][:-5]: q for tut in QD.values() for passo in tut.values() for q in passo}
+def quadros_de(arg):
+    if isinstance(arg, list): return arg
+    ks = sorted({k for k in ACAO if k.startswith(arg + "-") and _re.fullmatch(_re.escape(arg) + r"-\d+-\d+", k)}, key=lambda k: [int(x) for x in k.rsplit("-", 2)[1:]])
+    passos = {}
+    for k in ks: passos.setdefault(k.rsplit("-", 2)[1], []).append(k)
+    out = [v[-1] if i == len(passos) - 1 else v[0] for i, v in enumerate(passos.values())]
+    return out[1:6] if len(out) > 5 else out
+USO = {}
+for b in BEATS:
+    if b[2] == "uso":
+        fs = quadros_de(b[3]); USO[id(b)] = [(f, celular(f), ACAO.get(f, {})) for f in fs]
+def icone_app(a):
+    f = ICO + a + "/192.png"
+    return brilho(Image.open(f).convert("RGBA").resize((170, 170), Image.LANCZOS), 18) if os.path.exists(f) else None
 ICON = Image.open(ICO + C["icone"] + "/512.png").convert("RGBA")
 ICONES = [Image.open(f).convert("RGBA").resize((150, 150), Image.LANCZOS) for f in sorted(glob.glob(ICO + "*/192.png")) if "/app/" not in f]
 ROBO = Image.open(RAIZ + "/icons/robo-bw.webp").convert("RGBA")
@@ -134,6 +166,7 @@ def brilho(peca, raio=40):
     comp(g, cor, (raio * 2, raio * 2)); g = g.filter(ImageFilter.GaussianBlur(raio)); comp(g, peca, (raio * 2, raio * 2)); return g
 
 ICONE_G = brilho(ICON.resize((420, 420), Image.LANCZOS), 46)
+ICON_APP = {b[4]: icone_app(b[4]) for b in BEATS if b[2] == "uso" and len(b) > 4}
 ROBO_G = brilho(ROBO.resize((int(ROBO.width * 560 / ROBO.height), 560), Image.LANCZOS), 36)
 
 def el_tunel(im, u):
@@ -246,6 +279,42 @@ def el_cta(im, u):
     tc(1760, "BRIGHTWAY", MI(46), BR, ease((u - 0.9) / 0.3))
     if u > DUR_CTA - 1.3: comp(im, Image.new("RGBA", (W, H), (0, 0, 0, int(255 * ease((u - DUR_CTA + 1.3) / 1.3)))))
 
+def el_uso(im, u, b, dur):
+    fs = USO[id(b)]; n = len(fs); span = max(0.5, dur / n); k = min(n - 1, int(u / span)); v = u - k * span
+    nome, cel, ac = fs[k]; p = cel.copy(); d = ImageDraw.Draw(p, "RGBA"); esc = SW / 390
+    if k + 1 < n and v > span - 0.2:  # troca suave para o próximo quadro
+        nxt = fs[k + 1][1]; a = (v - (span - 0.2)) / 0.2; p = Image.blend(p, nxt, ease(a)); d = ImageDraw.Draw(p, "RGBA")
+    r = ac.get("r")
+    if r and ac.get("acao") == "toque" and k + 1 < n:
+        x = 18 + (r[0] + r[2] / 2) * esc; y = 18 + (r[1] + r[3] / 2) * esc; f = (v - span * 0.35) / (span * 0.5)
+        if 0 < f < 1.2:
+            e = ease(min(1, f)); rr = 26 + 50 * e
+            d.ellipse([x - rr, y - rr, x + rr, y + rr], outline=COR + (int(230 * (1 - e)),), width=6)
+            d.ellipse([x - 24, y - 24, x + 24, y + 24], fill=(255, 255, 255, 200), outline=COR + (255,), width=5)
+    elif ac.get("acao") == "rolar" and k + 1 < n:
+        x = 18 + SW / 2; y = 18 + 760 - 380 * ease(v / span)
+        d.ellipse([x - 24, y - 24, x + 24, y + 24], fill=(255, 255, 255, 170), outline=COR + (255,), width=5)
+    colar(im, p, W / 2, 1200, u, esc=1.0, flut=False)
+    ic = ICON_APP.get(b[4]) if len(b) > 4 else None
+    if ic is not None: colar(im, ic, W / 2 - 330, 1660, u, flut=True)
+def el_caro(im, u):
+    d = ImageDraw.Draw(im, "RGBA"); cx, cy = W / 2, 1080; e = ease(u / 0.3)
+    for j, (dx, dy, s) in enumerate([(-230, -180, "R$ 49,90/mês"), (200, -40, "PRO R$ 89"), (-180, 150, "???"), (210, 260, "PREMIUM")]):
+        a = ease((u - j * 0.12) / 0.25); fn = f800(54); tw = d.textlength(s, font=fn)
+        d.rounded_rectangle([cx + dx - tw / 2 - 30, cy + dy - 46, cx + dx + tw / 2 + 30, cy + dy + 46], 22, fill=(36, 38, 50, int(240 * a)), outline=(235, 60, 50, int(255 * a)), width=4)
+        d.text((cx + dx - tw / 2, cy + dy - 34), s, font=fn, fill=(255, 120, 110, int(255 * a)))
+def el_aparelhos(im, u):
+    d = ImageDraw.Draw(im, "RGBA"); e = ease(u / 0.35)
+    d.rounded_rectangle([140, 800 + 200 * (1 - e), 940, 1300 + 200 * (1 - e)], 26, fill=(14, 18, 30, 255), outline=COR + (255,), width=6)
+    d.polygon([(80, 1310 + 200 * (1 - e)), (1000, 1310 + 200 * (1 - e)), (1060, 1370 + 200 * (1 - e)), (20, 1370 + 200 * (1 - e))], fill=(40, 46, 64, 255))
+    for j, x in enumerate([700, 860]):
+        a = ease((u - 0.25 - j * 0.15) / 0.3); y = 1050 + 300 * (1 - a)
+        d.rounded_rectangle([x, y, x + 200, y + 400], 34, fill=(10, 12, 18, int(255 * a)), outline=COR + (int(255 * a),), width=5)
+    if e > 0.3:
+        ic = ICONE_G.resize((300, 300)); comp(im, ic, (int(W / 2 - 250), int(900 + 200 * (1 - e))))
+        tc = lambda x, y, s: d.text((x, y), s, font=f800(34), fill=(220, 225, 235, int(255 * e)))
+        tc(330, 1220, "PC"); tc(720, 1250 if True else 0, "Android"); tc(890, 1250, "iPhone")
+
 def quadro(t):
     i = max(0, bisect.bisect_right(INI, t) - 1); u = t - INI[i]; b = BEATS[i]; el = b[2]
     im = fundo(t, 1.25 if el in ("mundo", "cta", "icone", "nome") else 1.0)
@@ -254,6 +323,9 @@ def quadro(t):
     elif el == "icone": colar(im, ICONE_G, W / 2, 1080, u)
     elif el == "semanuncio": el_semanuncio(im, u)
     elif el == "nome": el_nome(im, u)
+    elif el == "uso": el_uso(im, u, b, (INI[i + 1] if i + 1 < len(INI) else DUR) - INI[i])
+    elif el == "caro": el_caro(im, u)
+    elif el == "aparelhos": el_aparelhos(im, u)
     elif el == "tela": colar(im, CEL[b[3]], W / 2, 1180, u, ang=-5 if i % 2 else 5, esc=0.86)
     elif el == "monta": el_monta(im, u)
     elif el == "monta2": el_monta(im, u * 1.3, (3, 2), larg=900)
