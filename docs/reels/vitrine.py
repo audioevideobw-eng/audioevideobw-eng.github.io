@@ -447,16 +447,31 @@ if __name__ == "__main__":
     # trilha: base leve, tons de cinema (pad + pulso), abaixa sob a voz
     SR = 44100; N = int((DUR + 0.5) * SR); t = np.arange(N) / SR; rng = np.random.default_rng(4)
     nota = lambda m: 440 * 2 ** ((m - 69) / 12); mus = np.zeros(N)
-    PROG = [[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 55]]; bar = 2.0
+    # cada nicho tem a sua trilha (regra 282: não repetir entre os nichos)
+    TR = {"gestao": dict(prog=[[45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59], [40, 47, 52, 55]], bar=2.0, pulsos=4, chimbal=0, brilho=0.05, baixo=0),
+          "criacao": dict(prog=[[48, 55, 60, 64], [45, 52, 57, 60], [41, 48, 53, 57], [43, 50, 55, 59]], bar=1.6, pulsos=8, chimbal=0.10, brilho=0.10, baixo=0.35),
+          "documentos": dict(prog=[[50, 57, 62, 65], [46, 53, 58, 62], [48, 55, 60, 64], [45, 52, 57, 60]], bar=2.6, pulsos=2, chimbal=0.04, brilho=0.02, baixo=0)}
+    cfg = TR.get(NICHO, TR["gestao"]); PROG = cfg["prog"]; bar = cfg["bar"]
     for k in range(int(DUR / bar) + 1):
         i0 = int(k * bar * SR); n = int(bar * SR); x = np.arange(n) / SR; ch = PROG[k % 4]
-        s = sum(np.sin(2 * np.pi * nota(m + 12) * x) * 0.18 + np.sin(2 * np.pi * nota(m + 24) * 1.002 * x) * 0.05 for m in ch)
+        s = sum(np.sin(2 * np.pi * nota(m + 12) * x) * 0.18 + np.sin(2 * np.pi * nota(m + 24) * 1.002 * x) * cfg["brilho"] for m in ch)
+        if NICHO == "documentos":  # teclado suave tipo lo-fi: notas do acorde uma de cada vez
+            s = s * 0.6
+            for q, m in enumerate(ch):
+                o = int(q * n / 4); xx = np.arange(n - o) / SR
+                s[o:] += np.sin(2 * np.pi * nota(m + 24) * xx) * np.exp(-xx * 2.2) * 0.22
         s *= np.minimum(1, np.minimum(x / 0.3, (bar - x) / 0.3)); j1 = min(N, i0 + n)
         if j1 > i0: mus[i0:j1] += s[:j1 - i0]
-        for q in range(4):  # pulso suave
-            ii = i0 + int(q * bar / 4 * SR); m = int(0.25 * SR); xx = np.arange(m) / SR
-            p = np.sin(2 * np.pi * nota(ch[0]) * xx) * np.exp(-xx * 10) * 0.5; jj = min(N, ii + m)
+        for q in range(cfg["pulsos"]):  # pulso / batida
+            ii = i0 + int(q * bar / cfg["pulsos"] * SR); m = int(0.25 * SR); xx = np.arange(m) / SR
+            p = np.sin(2 * np.pi * nota(ch[0]) * xx) * np.exp(-xx * 10) * 0.5
+            if cfg["baixo"] and q % 2 == 0: p = p + np.sin(2 * np.pi * (60 - 40 * xx) * xx) * np.exp(-xx * 14) * cfg["baixo"] * 2
+            jj = min(N, ii + m)
             if jj > ii: mus[ii:jj] += p[:jj - ii]
+            if cfg["chimbal"] and q % 2 == 1:  # chimbal (ruído curto agudo)
+                hm = int(0.05 * SR); h = rng.uniform(-1, 1, hm); h = (h - np.convolve(h, np.ones(4) / 4, "same")) * np.exp(-np.arange(hm) / SR * 60) * cfg["chimbal"] * 3
+                hj = min(N, ii + hm)
+                if hj > ii: mus[ii:hj] += h[:hj - ii]
     for a, b, cn in CEN:  # whoosh suave em cada corte
         n = int(0.5 * SR); w = rng.uniform(-1, 1, n); w = np.convolve(w, np.ones(30) / 30, "same") * np.sin(np.linspace(0, np.pi, n)) ** 2 * 0.6
         i0 = max(0, int((a - 0.3) * SR)); j1 = min(N, i0 + n); mus[i0:j1] += w[:j1 - i0]
