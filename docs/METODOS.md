@@ -1026,3 +1026,13 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
   `raise exception 'TESTE_DESFEITO …'` — o erro mostra o resultado e desfaz tudo.
 - No site: `BWSync.backups()` e `BWSync.restaurarBackup(dia, tipo)` (grava o carimbo `__restauro`; aparelhos largam a cópia local). Teste: `docs/testes/teste_backups.py`.
 - Teste de invasor: fetch cru em termos.html (visitante) e `BWSync.cliente()` numa página logada, sempre com UUID/token FALSO; arquivo de teste = PNG de 1 px.
+
+## Backup no aparelho (01/12/2026 — assets/bw-backup-local.js)
+- Ler todo IndexedDB: `indexedDB.databases()` (Chrome, Safari 14+, Firefox 126+) e lista de reserva com os nomes conhecidos. Por loja: keyPath,
+  autoIncrement, índices, `getAllKeys` + `getAll`. Valor com Blob/File/ArrayBuffer/TypedArray/Date/Map/Set vira marcador JSON (`__bwb`, `__bwab`, `__bwta`,
+  `__bwd`, `__bwmap`, `__bwset`) e o binário vai para a lista de partes — `new Blob([cab, manifesto, ...blobs])` NÃO copia os arquivos para a memória.
+- Senha: PBKDF2-SHA256 (310 mil) → AES-GCM 256, pedaços de 4 MB, IV = 8 bytes aleatórios + nº do pedaço, nº do pedaço como additionalData; conferir que o
+  arquivo acaba exatamente onde o último pedaço acaba. No PC escrever direto no `createWritable()` da pasta (sem juntar tudo na memória).
+- Restaurar: abrir o banco na versão do backup e criar as lojas no upgrade; VersionError = abrir na versão do aparelho e escrever só nas lojas que existem.
+  Loja que não vai (proxies) entra VAZIA no manifesto para o banco nascer completo. Uma transação por item (o await de ler o Blob entre itens mataria a transação).
+- Teste: docs/testes/teste_backup_local.py (vídeo de 5 MB conferido byte a byte, senha errada, cortado, sem rede, e o fluxo pela tela com download + set_input_files).

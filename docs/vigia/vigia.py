@@ -617,6 +617,14 @@ if '"acad_progresso"' not in _bs: problemas.append("assets/bw-sync.js: acad_prog
 if 'id: "academia"' not in (_ba or ""): problemas.append("assets/bw-apps.js: app BW ACADEMIA IA fora do catálogo")
 if 'href: "academia.html"' not in (_arq("assets/layout.js") or ""): problemas.append("assets/layout.js: Academia IA fora do menu")
 
+# 7.8z BACKUP NO APARELHO (01/12/2026): assets/bw-backup-local.js nunca usa rede nem a conta; nunca leva a sessão do login,
+#   as chaves de IA (ui_minhas_ias) nem o certificado (bw_cert); login.html carrega o módulo e mostra a caixa.
+_bl = _arq("assets/bw-backup-local.js")
+if not _bl or re.search(r"fetch\(|XMLHttpRequest|sendBeacon|supabase\.co|BWSync|WebSocket", _bl): problemas.append("assets/bw-backup-local.js: falta ou fala com a internet/conta (o backup do aparelho não sai do aparelho)")
+if _bl and not all(x in _bl for x in ("bw_cert", "ui_minhas_ias", "sb-")): problemas.append("assets/bw-backup-local.js: a lista do que NUNCA entra (sessão, chaves de IA, certificado) foi mexida")
+_lg = _arq("login.html") or ""
+if "assets/bw-backup-local.js" not in _lg or "lBackupLocal" not in _lg: problemas.append("login.html: sem o BACKUP NO APARELHO")
+
 # 7.10 SEGURANÇA DAS PÁGINAS (23/11/2026, análise de segurança pedida pelo dono — docs/automacoes/seguranca-paginas.py)
 #   a) toda página com a CSP (meta logo depois do charset); b) <script> de CDN com versão EXATA e selo integrity;
 #   c) nenhuma biblioteca com falha conhecida (pdf.js < 4.2.67 → CVE-2024-4367; node-forge < 1.3.2; xlsx 0.18.x);

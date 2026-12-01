@@ -272,6 +272,7 @@ window.BWVolta = (function () {
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261201d"></script>
+<script src="assets/bw-backup-local.js?v=1"></script>
 <script>/* Mesa de Câmbio & Milhas — BW (bundle de módulos, gerado) */
 const MOD = {};
 /* ===== core/format.js ===== */
@@ -699,6 +700,7 @@ async function boot() {
               <button class="bw-btn bw-btn--vidro" id="lBackups" style="margin-top:8px">Ver meus backups</button>
               <div id="lBackupsLista" style="margin-top:8px;display:grid;gap:6px"></div>
             </div>
+            <div id="lBackupLocal" style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px"></div>
           </details>
         </div>`;
       const s = $("#lSair");
@@ -754,6 +756,8 @@ function ligarConta(u) {
     });
   }
   if (bk && bl) bk.onclick = listarBackups;
+  /* 01/12: BACKUP NO APARELHO — fotos, vídeos e projetos que ficam só aqui (assets/bw-backup-local.js; nada sai do aparelho) */
+  if (window.BWBackupLocal) window.BWBackupLocal.montar($("#lBackupLocal"));
   const del = $("#lExcluir");
   if (del) del.onclick = async () => {
     const ok = window.prompt("Isto apaga a sua conta e TODOS os seus dados (eventos, contas, equipe, arquivos). Não dá para desfazer.\n\nPara confirmar, digite EXCLUIR:");

@@ -1493,6 +1493,16 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      O editor SQL do Supabase pede confirmação ("destructive operations") → botão Run query. Limite de tipo nas pastas: teste de envio como
      visitante precisa mandar um tipo ACEITO (PNG), senão o "recusado" é só o filtro de tipo e não prova a RLS (auto: docs/testes/teste_backups.py).
 
+294. BACKUP NO APARELHO (01/12, dono: "backup de vídeos, imagens e dados no dispositivo"): assets/bw-backup-local.js junta TODO banco IndexedDB das
+     ferramentas (indexedDB.databases(); lista de reserva CONHECIDOS) + as preferências ui_* num arquivo .bwbackup (BWBK + cabeçalho JSON + manifesto + os
+     Blobs por referência — vídeo de GB não é copiado para a memória sem senha). Fica FORA sempre: sessão do login (sb-*), bwsync_*, ui_minhas_ias e o banco
+     bw_cert; dados da conta (bw_*_v1) não vão porque já têm o backup diário do servidor. Senha opcional = PBKDF2-SHA256 310 mil voltas → AES-GCM 256 em
+     pedaços de 4 MB (IV = prefixo + nº do pedaço, nº também como dado autenticado; tamanho final conferido → arquivo cortado é recusado). Loja que fica de fora
+     (proxies) vai VAZIA no manifesto — sem ela o banco nascia sem a loja e o editor quebrava na versão 2 (achado no teste). Restaurar cria o banco na MESMA
+     versão; banco mais novo no aparelho = escreve nas lojas que existem (nunca sobe a versão: travaria a ferramenta, regra 94); sem "trocar" só entra o que falta.
+     PC: showDirectoryPicker com o atalho no banco bw_backup_local (fica fora do backup); celular: compartilhar o arquivo. Restaurar = <label> com input por cima
+     (regra 203). Vigia 7.8z; teste com vídeo de 5 MB, File/Blob/ArrayBuffer/Float32Array/Date/Map, senha errada, cortado, nada de rede (docs/testes/teste_backup_local.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3758,8 +3768,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   RECUPERAÇÃO (todo dia, 30 dias + 1 por mês por 1 ano, restaurar em Meus backups com a cópia "antes", só a pessoa vê, o que fica de fora, teste de
   restauração real); tabela de ataques 9 → 13 (CSS injection, gravar na conta de outro, arquivo perigoso, senha fraca); lista do teste de invasão de
   01/12; cartão "Ainda em andamento" (2 etapas no login, cópia fora do servidor). 1280/390: 0 erro, 0 estouro; vigia ✅. sw v344.
+- 01/12/2026 17:20 · Claude (dono: "pode fazer" o backup no aparelho): Minha conta e meus dados → BACKUP NO APARELHO (assets/bw-backup-local.js): arquivo
+  .bwbackup com as fotos, vídeos e projetos das ferramentas + preferências; senha opcional (AES-GCM 256); no PC grava direto numa pasta (HD externo) e
+  "↻ Atualizar na pasta"; no celular vai pelo compartilhar; RESTAURAR DE UM ARQUIVO devolve só o que falta (ou troca, se marcar). Nunca leva login, chaves de
+  IA nem certificado. teste_backup_local (novo, 0 falhas × 1280/390), backups, aceite 0 falhas; vigia ✅ (7.8z). Página Segurança e manual (88 p.). sw v345.
 ## Pendências (dono)
 - [x] (01/12 19:40, dono: "FAÇA") SEGURANÇA: SQL do backup rodado, senha mínima 8 no Supabase, testes de invasor feitos (tudo recusado), tela MEUS BACKUPS no ar.
+- [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.
+- [ ] (01/12) GOOGLE DRIVE/DROPBOX para o backup: só depois do domínio próprio (o Google pede página inicial e política no domínio verificado) + aprovação do app.
+- [ ] (01/12) PLANO DE RECUPERAÇÃO DO SISTEMA (docs/PLANO-RECUPERACAO.md): dono guardar a CHAVE-ANDROID em 2 lugares, ligar 2 fatores nas contas e decidir a cópia do banco fora do Supabase.
 - [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (hoje 2 e-mails de
       cadastro por hora), 2 fatores (MFA), plano Pro antes de vender. Dono: abrir Minha conta → Meus backups e conferir que a cópia de hoje aparece.
 - [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.
