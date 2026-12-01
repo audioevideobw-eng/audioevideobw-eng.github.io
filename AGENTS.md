@@ -1448,6 +1448,15 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      manda o resumo + linha do tempo em partes para bw_feedback (tipo Problema, "[DIAGNÓSTICO EDITOR]"); COMPARTILHAR leva o .txt inteiro.
      Nada sai sem o toque. Conserto novo do iPhone = só depois de ler um relatório real (auto: docs/testes/teste_video_diag.py).
 
+288. iPhone: play COM SOM só vale no player liberado por um TOQUE (play chamado durante o toque). Player criado DEPOIS do toque é recusado
+     (NotAllowedError) — medido no diagnóstico real do dono: 330 recusas em 62 s, takes parados e puxados quadro a quadro. O editor de vídeo usa
+     uma RESERVA de players criada antes e liberada a cada toque (o caminho de som WebAudio fica preso ao player e é reaproveitado), escolhe
+     primeiro um player já liberado e, se ainda assim recusar, não insiste a cada quadro: toca mudo e pede "toque no ▶ de novo". Teste:
+     docs/testes/teste_video_ios_play.py imita a regra (sem o conserto: 326 recusas). Player "de apoio" (mapa de quadros) nunca em 4K/telão
+     sem proxy e um preenchimento por vez (no PC levava 1–5 s por quadro e brigava com o take). Folha do app (.va-sheet/.ma-sheet) esconde as
+     alças do BWLivre (pegavam o toque da biblioteca). Grade de layout com 1 coluna = grid-template-columns:minmax(0,1fr) (o topo de 400 px
+     alargava a tela do app e cortava 11 px à direita no iPhone).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3676,6 +3685,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   refeitos, ficha do CRM), tutorial e novidades; teste-app ✓; pacote 85,7 MB (limite do GitHub 100 MB — de olho).
 - 01/12/2026 13:55 · Claude (dono: "a lixeira não é fixa, roda como os outros"): EXCLUIR do editor de vídeo no celular volta a ficar na ordem da faixa e rola junto (sem sticky). ve-app.css v14, sw v335.
 - 01/12/2026 14:10 · Claude (dono: "ainda há travamentos no iPhone — vamos mudar de estratégia" → escolheu o GRAVADOR): editor de vídeo ganhou 🩺 GRAVAR DIAGNÓSTICO (⋯ do topo no celular e ⋯ da prévia no PC): anota cada travada, espera de vídeo, procura lenta, agulha voltando, som interrompido, erro e página que caiu sozinha; PARAR E ENVIAR manda o relatório para a equipe (bw_feedback). teste_video_diag novo 0 falhas. ve-diag.js v1, ve-app v19, video-editor v50, sw v336. PENTE FINO 287.
+- 01/12/2026 14:40 · Claude (dono mandou o 🩺 diagnóstico do iPhone e do PC): iPhone — 330 "play recusado" (os takes criados depois do toque no ▶
+  não podiam tocar com som) → reserva de players liberada no toque; teste novo teste_video_ios_play (antes 326 recusas, agora 0, os 4 takes andam
+  com som). PC — o 4K de 896 MB sem proxy levava 1–5 s por quadro e o "player de apoio" do mapa de quadros brigava com ele → mapa só em arquivo leve e
+  um por vez. iPhone: tela do app cortava 11 px à direita (TESTES E SOLUÇÕES) → corrigido. video-editor v51, ve-app.css v15, bw-livre v5, sw v337. PENTE FINO 288.
 ## Pendências (dono)
 - [ ] (01/12) iPhone: abrir o editor de vídeo, ⋯ → 🩺 Gravar diagnóstico, usar até travar (play com vários takes, arrastar, importar), ■ PARAR E ENVIAR. Claude lê o relatório em Configuração → FEEDBACK e corrige pela causa medida.
 - [x] (01/12 13:48) BW-Setup.exe 1.9.79 gerado pelo Claude no PC do dono e publicado (48 MB, versão conferida dentro do .exe).

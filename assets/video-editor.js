@@ -497,11 +497,11 @@
   function audioCtx() { if (ACTX) return ACTX; var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ACTX = new C(); MESTRE = ACTX.createGain(); MESTRE.connect(ACTX.destination); DEST = ACTX.createMediaStreamDestination(); MESTRE.connect(DEST); Object.keys(EL).forEach(function (k) { ligarSom(EL[k]); }); return ACTX; }
   /* cada take com som passa por: corta-grave (zumbido) → corta-agudo (chiado) → presença da voz → compressor → volume → mestre.
      Desligado, cada filtro fica neutro. A exportação grava o MESMO som (MESTRE → DEST), então o que se ouve é o que sai. */
-  function ligarSom(o) { if (!ACTX || o.g || !o.e || o.semSom) return; try { var s = ACTX.createMediaElementSource(o.e);
+  function ligarSom(o) { if (!ACTX || o.g || !o.e || o.semSom) return; if (o.e.__som) { var k = o.e.__som; o.hp = k.hp; o.lp = k.lp; o.pk = k.pk; o.cp = k.cp; o.g = k.g; o.fx = ""; return; } try { var s = ACTX.createMediaElementSource(o.e);
       o.hp = ACTX.createBiquadFilter(); o.hp.type = "highpass"; o.hp.frequency.value = 10; o.lp = ACTX.createBiquadFilter(); o.lp.type = "lowpass"; o.lp.frequency.value = 20000;
       o.pk = ACTX.createBiquadFilter(); o.pk.type = "peaking"; o.pk.frequency.value = 3000; o.pk.Q.value = 0.9; o.pk.gain.value = 0;
       o.cp = ACTX.createDynamicsCompressor(); o.cp.threshold.value = 0; o.cp.ratio.value = 1; o.cp.attack.value = 0.005; o.cp.release.value = 0.2; o.cp.knee.value = 6;
-      o.g = ACTX.createGain(); s.connect(o.hp); o.hp.connect(o.lp); o.lp.connect(o.pk); o.pk.connect(o.cp); o.cp.connect(o.g); o.g.connect(MESTRE); o.fx = ""; } catch (e) { o.semSom = true; } }
+      o.g = ACTX.createGain(); s.connect(o.hp); o.hp.connect(o.lp); o.lp.connect(o.pk); o.pk.connect(o.cp); o.cp.connect(o.g); o.g.connect(MESTRE); o.fx = "";  o.e.__som = {hp: o.hp, lp: o.lp, pk: o.pk, cp: o.cp, g: o.g}; } catch (e) { o.semSom = true; } }
   var RUIDO = {0: [10, 20000], 1: [80, 14000], 2: [120, 10000], 3: [170, 7000]};
   function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0); if (!o.hp || o.fx === chave) return; o.fx = chave; var r = RUIDO[c.ruido || 0] || RUIDO[0], t = ACTX.currentTime;
     o.hp.frequency.setTargetAtTime(r[0], t, 0.02); o.lp.frequency.setTargetAtTime(r[1], t, 0.02); o.pk.gain.setTargetAtTime(c.voz ? 4 : 0, t, 0.02);
@@ -555,8 +555,24 @@
   function trMuda(tr) { return !!(P.mudas && P.mudas[tr]); }
   function mutarTr(tr) { P.mudas = P.mudas || {}; if (P.mudas[tr]) delete P.mudas[tr]; else P.mudas[tr] = 1; tudo(); aviso(P.mudas[tr] ? "🔇 Camada sem som" : "🔊 Som da camada de volta"); }
   function ganhoTake(c) { return (c.vol == null ? 100 : c.vol) / 100 * (+c.normG > 0 ? +c.normG : 1); }
-  function elDe(c) { var o = EL[c.id]; if (o) return o; var m = MID[c.mid]; if (!m) return null; var e = document.createElement(c.tipo === "video" ? "video" : "audio"); e.preload = "auto"; e.playsInline = true; e.crossOrigin = "anonymous"; e.src = urlDe(m); e.addEventListener("seeked", function () { if (!TOCANDO) desenhar(); }); e.addEventListener("loadeddata", function () { if (!TOCANDO) desenhar(); }); o = EL[c.id] = {e: e, g: null, px: e.src !== m.url}; ligarSom(o); return o; }
-  function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id]; }
+  /* 01/12 (diagnóstico do iPhone do dono: "play recusado: NotAllowedError" 330 vezes, take parado e puxado quadro a quadro): no iPhone só pode tocar COM SOM
+     o player que já existia quando a pessoa tocou na tela (o 1º toque libera todos os players da página daquele momento). Os players dos takes eram criados
+     na hora (perto da agulha) — os que nasciam depois do toque eram recusados. Agora o iPhone usa uma RESERVA de players criada antes, liberada a cada toque,
+     e devolvida (sem o arquivo) quando o take sai de perto da agulha. O caminho do som (WebAudio) fica preso ao player e é reaproveitado. */
+  var RESERVA = {video: [], audio: []}, avisouMudo = 0;
+  function novoPlayer(tipo) { var e = document.createElement(tipo); e.preload = "auto"; e.playsInline = true; e.setAttribute("playsinline", ""); e.crossOrigin = "anonymous";
+    e.addEventListener("seeked", function () { if (!TOCANDO) desenhar(); }); e.addEventListener("loadeddata", function () { if (!TOCANDO) desenhar(); }); return e; }
+  function encherReserva() { if (!IOS) return; while (RESERVA.video.length < 8) RESERVA.video.push(novoPlayer("video")); while (RESERVA.audio.length < 4) RESERVA.audio.push(novoPlayer("audio")); }
+  function liberarPlayers() { if (!IOS) return; encherReserva();
+    RESERVA.video.concat(RESERVA.audio).forEach(function (e) { if (e.__liberado) return; try { var pr = e.play(); if (pr && pr.catch) pr.catch(function () {}); e.pause(); e.__liberado = 1; } catch (x) {} });
+    Object.keys(EL).forEach(function (k) { var o = EL[k], e = o && o.e; if (!e || (e.__liberado && !o.mudo)) return; try { if (o.mudo) { e.muted = false; o.mudo = 0; o.negado = 0; }
+      var pr = e.play(); if (pr && pr.catch) pr.catch(function () {}); if (!(TOCANDO && o.ativo)) e.pause(); e.__liberado = 1; } catch (x) {} }); }
+  if (IOS) { encherReserva(); ["touchend", "pointerup", "click", "keydown"].forEach(function (ev) { document.addEventListener(ev, liberarPlayers, true); }); }
+  function elDe(c) { var o = EL[c.id]; if (o) return o; var m = MID[c.mid]; if (!m) return null; var tipo = c.tipo === "video" ? "video" : "audio";
+    var lr = RESERVA[tipo], ix = -1; if (IOS) { for (var q = 0; q < lr.length; q++) if (lr[q].__liberado) { ix = q; break; } if (ix < 0 && lr.length) ix = 0; } var e = ix >= 0 ? lr.splice(ix, 1)[0] : novoPlayer(tipo); e.muted = false; e.src = urlDe(m);
+    o = EL[c.id] = {e: e, g: null, px: e.src !== m.url}; ligarSom(o); if (IOS) encherReserva(); return o; }
+  function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id];
+    if (IOS && o.e) { var tipo = o.e.tagName === "VIDEO" ? "video" : "audio"; if (o.g) o.g.gain.value = 0; if (RESERVA[tipo].length < 12) RESERVA[tipo].push(o.e); } }
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
   function sincronizar(c, t, ativo) {
     var o = elDe(c); if (!o) return null; var e = o.e; o.ativo = !!ativo;
@@ -577,7 +593,8 @@
     if (TOCANDO) { if (c.tipo === "video" && (e.seeking || e.readyState < 3)) ESPERA = true;
       var fimArq = isFinite(e.duration) && e.duration > 0 ? e.duration : 1e9;
       if (e.ended || (e.paused && alvo >= fimArq - 0.08)) return o;   /* 28/11: o arquivo acabou um tiquinho antes do take — segura o último quadro (antes reiniciava o take = engasgo em toda emenda) */
-      if (e.paused) { if (Math.abs(e.currentTime - alvo) > 0.06) { try { e.currentTime = alvo; } catch (x) {} } var pr = e.play(); if (pr && pr.catch) pr.catch(function () {}); o.vivo = 0; o.come = performance.now(); o.ct0 = e.currentTime; if (c.tipo === "video") ESPERA = true; }
+      if (e.paused) { if (Math.abs(e.currentTime - alvo) > 0.06) { try { e.currentTime = alvo; } catch (x) {} } if (o.negado && performance.now() - o.negado < 1200) return o; var pr = e.play(); if (pr && pr.catch) pr.catch(function (er) { if (er && er.name === "NotAllowedError") { o.negado = performance.now();
+          if (!e.muted && c.tipo === "video") { e.muted = true; o.mudo = 1; var p2 = e.play(); if (p2 && p2.catch) p2.catch(function () {}); if (!avisouMudo) { avisouMudo = 1; aviso("🔇 Toque no ▶ de novo para liberar o som."); } } } }); o.vivo = 0; o.come = performance.now(); o.ct0 = e.currentTime; if (c.tipo === "video") ESPERA = true; }
       else {   /* 28/11: o take que está tocando é o RELÓGIO do play (mestre) — o tempo segue o vídeo, e não o vídeo é puxado para o tempo (cada puxão = um engasgo) */
         var tv = c.ini + (e.currentTime - (c.corte || 0)) / vel(c), agoraS = performance.now();
         /* 01/12 (dono, iPhone: "em cada emenda o áudio para, volta alguns segundos, a tela trava"): logo depois do play o iPhone ainda não andou o vídeo
@@ -877,11 +894,15 @@
   var QPRE = null, qpreTm = 0;
   function qPreencher() { clearTimeout(qpreTm); qpreTm = setTimeout(function () {
       if (TOCANDO || GRAV || window.__veRaspa || document.hidden) return; var c = P.clips.filter(function (x) { return x.tipo === "video" && T >= x.ini && T < x.ini + x.dur; })[0], m = c && MID[c.mid]; if (!m || m.ruim) return;
+      /* 01/12 (diagnóstico do PC do dono: o "player de apoio" levava 1–5 s por quadro num 4K de 896 MB sem proxy e brigava com o take na tela):
+         o mapa só é feito de arquivo leve — 4K/telão sem proxy fica sem mapa (o proxy resolve). E um preenchimento por vez: um novo cancela o anterior. */
+      if (Math.max(m.w || 0, m.h || 0) > 1920 && urlDe(m) === m.url) return;
+      if (QPRE && QPRE.ocupado) return;
       var base = (c.corte || 0) + (T - c.ini) * vel(c), lista = []; for (var d = 0; d <= 6; d += 0.4) { [base + d, base - d].forEach(function (x) { if (x >= (c.corte || 0) && x < (c.corte || 0) + c.dur * vel(c) && !(QM[c.mid] || {})[Math.round(x / QPASSO)]) lista.push(x); }); }
       if (!lista.length) return; var e = QPRE && QPRE.mid === c.mid ? QPRE.e : null;
       if (!e) { if (QPRE) soltarQpre(); e = document.createElement("video"); e.muted = true; e.playsInline = true; e.preload = "auto"; e.crossOrigin = "anonymous"; e.src = urlDe(m); QPRE = {e: e, mid: c.mid}; }
-      var i = 0; function prox() { if (!QPRE || QPRE.e !== e || TOCANDO || GRAV || window.__veRaspa || i >= lista.length) { if (i >= lista.length) setTimeout(soltarQpre, 4000); return; }
-        var x = lista[i++]; var ok = function () { e.removeEventListener("seeked", ok); qGuardar(c.mid, e); setTimeout(prox, 30); }; e.addEventListener("seeked", ok); try { e.currentTime = x; } catch (y) { e.removeEventListener("seeked", ok); } }
+      var i = 0; QPRE.ocupado = 1; function prox() { if (!QPRE || QPRE.e !== e || TOCANDO || GRAV || window.__veRaspa || i >= lista.length) { if (QPRE && QPRE.e === e) QPRE.ocupado = 0; if (i >= lista.length) setTimeout(soltarQpre, 4000); return; }
+        var x = lista[i++], tmo = 0, ok = function () { clearTimeout(tmo); e.removeEventListener("seeked", ok); qGuardar(c.mid, e); setTimeout(prox, 30); }; tmo = setTimeout(ok, 6000); e.addEventListener("seeked", ok); try { e.currentTime = x; } catch (y) { e.removeEventListener("seeked", ok); } }
       if (e.readyState >= 1) prox(); else e.addEventListener("loadedmetadata", prox, {once: true}); }, 1200); }
   function soltarQpre() { if (!QPRE) return; try { QPRE.e.pause(); QPRE.e.removeAttribute("src"); QPRE.e.load(); } catch (x) {} QPRE = null; }
   function guardarQuadro() { var W = cv.width, H = cv.height; if (!W || !H) return; if (!BKP) BKP = document.createElement("canvas"); if (BKP.width !== W || BKP.height !== H) { BKP.width = W; BKP.height = H; BKP.__ok = 0; }

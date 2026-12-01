@@ -112,7 +112,7 @@
   var FA = { t: 0, v: false };
   function folhaAberta() {
     var t = Date.now(); if (t - FA.t < 200) return FA.v; FA.t = t;
-    FA.v = FUNDOS.some(function (sel) { return [].some.call(document.querySelectorAll(sel), visivel); }); return FA.v;
+    FA.v = FUNDOS.concat([".va-sheet", ".ma-sheet"]).some(function (sel) { return [].some.call(document.querySelectorAll(sel), visivel); }); return FA.v;
   }
   function alcas(o) {
     var box = document.createElement("div"); box.className = "bwl-caixa"; box.hidden = true; document.body.appendChild(box);
