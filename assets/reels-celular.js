@@ -183,10 +183,21 @@
         if (!aacNativo && tipoGravador() && o.audioCtx) gravando = aacPeloGravador(o.som, o.duracao, o.audioCtx).catch(function (x) { return { erro: String(x && x.message || x) }; });
         somInfo = aacNativo ? "codificador" : gravando ? "gravador" : "sem codificador AAC nem gravador (AudioEncoder " + (window.AudioEncoder ? "sim" : "não") + ", MediaRecorder " + (tipoGravador() || "não") + ")";
       }
-      var enc = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) avcC = meta.decoderConfig.description; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); vAm.push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key" }); }, error: function (x) { erro = x; } });
       var cfgV = await configVideo(ow, oh, fps); if (!cfgV) throw new Error("este aparelho não consegue gerar vídeo em " + ow + "×" + oh + " — escolha uma qualidade menor (ou gere no app BW do computador)");
       if (o.vbps > 0) cfgV.bitrate = Math.round(o.vbps);
-      enc.configure(cfgV);
+      /* 02/12 (medido no PC do dono: depois de soltar o decodificador, 78% do render era a FILA do codificador — ~60 quadros/s em Full HD):
+         no computador, DOIS codificadores trabalham ao mesmo tempo, revezando a cada meio segundo de vídeo (cada pedaço começa num quadro-chave,
+         como o YouTube pede); os pedaços são emendados na ordem. Antes, um teste rápido confere que os dois dão o mesmo cabeçalho. No celular: um só. */
+      var CELQ = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)), nEnc = 1, um = false;
+      try { um = localStorage.getItem("ui_render_enc") === "1"; } catch (x) {}
+      function igualB(a, b) { if (!a || !b || a.length !== b.length) return false; for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; return true; }
+      async function cabecalhoDe() { var ds = null, er = null, e = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description && !ds) ds = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description); }, error: function (x) { er = x; } });
+        e.configure(cfgV); var c0 = document.createElement("canvas"); c0.width = ow; c0.height = oh; c0.getContext("2d").fillRect(0, 0, ow, oh); var f0 = new VideoFrame(c0, { timestamp: 0, duration: Math.round(1e6 / fps) }); e.encode(f0, { keyFrame: true }); f0.close(); await e.flush(); e.close(); return er ? null : ds; }
+      if (o.desenhar && !CELQ && !um && o.paralelo !== false && total > fps * 4) { try { var cab2 = await Promise.all([cabecalhoDe(), cabecalhoDe()]); if (igualB(cab2[0], cab2[1])) nEnc = 2; } catch (x) { nEnc = 1; } }
+      var GOPF = nEnc > 1 ? Math.max(8, Math.round(fps / 2)) : fps * 2, LIMF = nEnc > 1 ? 10 : 6, grupos = [], difer = false;
+      function novoEnc() { var e = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) { var dc = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description); if (!avcC) avcC = dc; else if (!igualB(avcC, dc)) difer = true; }
+          var d = new Uint8Array(ch.byteLength); ch.copyTo(d); var nf = Math.round(ch.timestamp * fps / 1e6), g = Math.floor(nf / GOPF); (grupos[g] = grupos[g] || []).push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key", nf: nf }); }, error: function (x) { erro = x; } }); e.configure(cfgV); return e; }
+      var encs = []; for (var ne = 0; ne < nEnc; ne++) encs.push(novoEnc()); var enc = encs[0];
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var ctx = cv.getContext("2d"), xs = new XMLSerializer();
       var TP = { fila: 0, quadro: 0, fim: 0, pausas: 0 }, tp0;   /* 02/12: onde o tempo do render vai (para o 🩺) */
       for (var f = 0; f < total; f++) {
@@ -200,12 +211,15 @@
         }
         tp0 = performance.now();
         var vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
-        enc.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close(); TP.quadro += performance.now() - tp0; tp0 = performance.now();
-        while (enc.encodeQueueSize > 6) await dorme(2);
+        enc = encs[Math.floor(f / GOPF) % nEnc];
+        enc.encode(vf, { keyFrame: f % GOPF === 0 }); vf.close(); TP.quadro += performance.now() - tp0; tp0 = performance.now();
+        while (enc.encodeQueueSize > LIMF) await dorme(2);
         TP.fila += performance.now() - tp0;
         if (f % 15 === 0) { tp0 = performance.now(); prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); TP.pausas += performance.now() - tp0; }
       }
-      tp0 = performance.now(); await enc.flush(); enc.close(); TP.fim = performance.now() - tp0; tp0 = performance.now(); if (erro) throw erro; if (!avcC) throw new Error("o aparelho não entregou o vídeo comprimido");
+      tp0 = performance.now(); await Promise.all(encs.map(function (e) { return e.flush(); })); encs.forEach(function (e) { e.close(); }); TP.fim = performance.now() - tp0; TP.cods = nEnc;
+      if (difer) { try { localStorage.setItem("ui_render_enc", "1"); } catch (x) {} throw new Error("os dois codificadores deram cabeçalhos diferentes — exporte de novo (agora com um só)"); }
+      grupos.forEach(function (g) { if (!g) return; g.sort(function (a, b) { return a.nf - b.nf; }); for (var i = 0; i < g.length; i++) vAm.push(g[i]); }); tp0 = performance.now(); if (erro) throw erro; if (!avcC) throw new Error("o aparelho não entregou o vídeo comprimido");
       trilhas.push({ tipo: "v", escala: 90000, w: ow, h: oh, amostras: vAm, stsd: stsdVideo(ow, oh, avcC) });
 
       var codecSom = "";
