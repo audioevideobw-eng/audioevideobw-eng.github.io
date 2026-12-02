@@ -1541,6 +1541,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      no aparelho. O backup no aparelho NÃO leva vídeo por referência (o arquivo está no HD). ui_ve_ref = "0" desliga. Teste com arquivo do OPFS e
      window.__veRefTeste = 1 (com navigator.webdriver o modo fica desligado para os testes que usam o seletor): docs/testes/teste_video_ref.py.
 
+300. RENDER NA VELOCIDADE DO FILME (02/12, teste real no app BW com 12 takes Sony 4K 60p, saída Full HD 30p de 40,7 s: 2 min 15 s → 48 s): (a) o motor só
+     CONVERTE o quadro que a saída usa — o pedido leva a GRADE (passo = velocidade ÷ fps da saída, origem = o tempo pedido) e o Worker descarta os outros
+     depois de decodificar (60p → 30p = metade das conversões); o quadro entregue vale até o próximo quadro da grade (`ate`), senão a fila "tem buraco";
+     (b) quadro achado = já pede os 24 seguintes (a decodificação anda enquanto o quadro é gravado) — antes pedia 6 e parava a cada 0,1 s;
+     (c) codificador pede a placa primeiro (hardwareAcceleration prefer-hardware, com volta para o padrão); (d) com o motor aberto NÃO existe "player de
+     apoio" (mapa de quadros): ele dava procuras de 1,7–2,9 s. Medir sempre no app BW de verdade com o 🩺 — o teste daqui não tem placa.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3862,7 +3869,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   23:50 conferido NO APP BW de verdade: 4 takes novos entraram como "no HD, sem cópia 1,88 GB" (uso do navegador não subiu), voltaram depois de recarregar e
   depois de FECHAR E ABRIR o app, sem pedir nada. O seletor passa a lembrar a última pasta (id "bwvideo"). Visto 1 vez: tela preta depois de um Ctrl+R
   (o processo da página caiu; fechar e abrir o app resolveu; não se repetiu em 2 recargas) — sem causa achada, fica em observação. video-editor v61, sw v351.
+- 02/12/2026 00:25 · Claude (dono: "faça e compare os indicadores com o filmora… ache a solução para ficar igual ou melhor"): teste pesado no app BW (12 takes Sony
+  4K 60p, 246 s, tudo por referência, com proxy) e comparação com o que o Filmora registra nos próprios logs. BW: importar ~1 s por take (Filmora 0,24 s de
+  leitura + 1,5 s de miniatura), arraste com imagem sempre, play em tempo real nas emendas, 0 play recusado, 1 parada de 0,2 s; pulo exato ~230 ms no proxy
+  (Filmora 330–430 ms no 4K). O ponto fraco era EXPORTAR: 40,7 s em Full HD levavam 2 min 15 s (3,3× o tempo do vídeo) → agora 48 s (1,2×), mesmo arquivo
+  (59,4 MB). O export do Filmora não pôde ser cronometrado: ele pede login para exportar. teste_motor, video_motor, video_render, render_cego,
+  exportar_lento, reels_celular, video_emendas 0 falhas; vigia ✅. ve-motor v2, video-editor v62, reels-celular v8, sw v352. PENTE FINO 300.
 ## Pendências (dono)
+- [ ] (02/12) EXPORTAR MAIS RÁPIDO: dono fazer ↻ ATUALIZAR e exportar um projeto real; dizer o tempo. Para comparar o export com o Filmora, entrar na conta do Filmora (ele pede login para exportar) e exportar os mesmos 40 s em 1080p.
 - [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e (conferido pelo Claude no app em 01/12 23:50: voltam sozinhos); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
 - [ ] (01/12 22:50) MOTOR: dono fazer ↻ ATUALIZAR e testar no PC e no iPhone — arrastar a agulha, parar em vários pontos, emendas e EXPORTAR; mandar o 🩺 (traz a linha "Motor fora da tela"). Claude: etapa B (tocar pelo motor com som no WebAudio; miniaturas, forma de onda e proxy em fila no Worker; medidor de quadros perdidos), manual, pacote do app e .exe.
 - [ ] (01/12 20:30) iPhone: ↻ ATUALIZAR, 🩺 ligado, exportar o MESMO projeto e mandar o vídeo + relatório (agora traz a linha "render: …"). Controle: abrir com o celular DEITADO e dizer o que falta.

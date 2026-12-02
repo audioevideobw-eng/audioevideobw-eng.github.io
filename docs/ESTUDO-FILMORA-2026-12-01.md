@@ -36,3 +36,17 @@ com os takes Sony 4K 60p (H.264 10 bits). Só leitura. Nada do programa foi copi
 5. **Miniaturas, forma de onda e proxy em Workers com fila** (máx. 2–3) e pausa enquanto toca.
 6. **Vigia de memória**: reduzir fila/prévia quando o aparelho aperta (iPhone principalmente).
 7. **Medidor interno** (quadros perdidos, fps, etapa mais lenta) no 🩺.
+
+
+## Comparação medida (02/12/2026, mesmo PC: i5-13420H, 16 GB, RTX 3050 6 GB; takes Sony H.264 4K 59,94)
+
+| Indicador | Filmora 16 (logs dele) | BW (app BW, 🩺) |
+|---|---|---|
+| Importar | não copia; ~0,24 s de leitura + ~1,5 s de miniatura por take | não copia (referência); ~1 s por take, miniatura em fila |
+| Proxy | opcional, pergunta ao importar | automático em segundo plano (~10 s por take) |
+| Pulo exato | 330–430 ms no 4K | ~230 ms (proxy), quadro mais perto na hora ao arrastar |
+| Play | fila de 90 quadros, relógio do som | take é o relógio; emendas preparadas 2–3 s antes; 1 parada de 0,2 s em 246 s |
+| Exportar 40,7 s Full HD 30p | não medido (pede login para exportar) | 2 min 15 s → **48 s** depois da regra 300 |
+| Medidor próprio | quadros perdidos por trecho | 🩺 (esperas, procuras, paradas, motor) — falta quadros perdidos |
+
+O que ainda falta para passar: tocar pelo motor com o som no WebAudio (etapa B), medidor de quadros perdidos, render com dois decodificadores na emenda.
