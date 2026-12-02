@@ -916,7 +916,7 @@
   /* 01/12 (dono: "aprenda com o Filmora como ele faz para não travar"): MOTOR FORA DA TELA (assets/ve-motor.js). O arquivo é lido e decodificado pela placa
      num Worker; a página só desenha quadros prontos. Usado: parado e arrastando (quadro exato sem esperar o <video> procurar), na emenda (o 1º quadro do
      próximo take já está pronto) e no RENDER (quadro exato de cada instante, sem depender de play). Onde o motor não abre o arquivo, vale o caminho de antes. */
-  var MOT = {}, MOTUSO = 0, MOTSEG = 0, MOTFALTA = [], MOTFORA = {}, MOTOFF = /[?&]motor=0/.test(location.search) || (function () { try { return localStorage.getItem("ui_ve_motor") === "0"; } catch (e) { return false; } })();
+  var RFPS = 30, MOT = {}, MOTUSO = 0, MOTSEG = 0, MOTFALTA = [], MOTFORA = {}, MOTOFF = /[?&]motor=0/.test(location.search) || (function () { try { return localStorage.getItem("ui_ve_motor") === "0"; } catch (e) { return false; } })();
   function motorDe(c, soPronto) { if (MOTOFF || !window.VEMotor || !VEMotor.suporta()) return null; var m = MID[c.mid]; if (!m || m.tipo !== "video" || m.ruim || m.ph) return null;
     var x = PX[m.id], usaPx = !!(x && x.blob && PXCFG.usar && !ORIGINAL), bl = usaPx ? x.blob : m.blob; if (!bl) return null; var k = m.id + (RENDER ? "#r" : usaPx ? "#p" : "#o");
     if (!MOT[k]) { MOT[k] = 1; VEMotor.abrir(k, bl, RENDER ? {max: Math.max(cv.width, cv.height)} : null).then(function (i) { MOT[k] = i ? 2 : 3; if (i && !TOCANDO && !GRAV) desenhar(); }); }
@@ -927,8 +927,10 @@
     var alvoM = (c.corte || 0) + (t - c.ini) * vel(c), mk = c.tipo === "video" && ativo ? motorDe(c) : null;
     if (mk && RENDER) {   /* render: o quadro exato vem do motor; se ainda não chegou, o laço do render espera por ele e desenha de novo */
       if (mk.charAt(0) === "?") { MOTFALTA.push({k: mk.slice(1), abrir: 1}); FALTOU = 1; return null; }
-      var qr = VEMotor.quadro(mk, alvoM); if (qr) { MOTUSO++; return qr; } var chF = mk + "|" + Math.round(alvoM * 1000);
-      if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF}); FALTOU = 1; return null; } }
+      var rp = vel(c) / (RFPS || 30), qr = VEMotor.quadro(mk, alvoM);
+      if (qr) { MOTUSO++; VEMotor.pedir(mk, alvoM, {n: 24, passo: rp}); return qr; }   /* 02/12: já pede os próximos enquanto este quadro é gravado (como a fila de 90 do Filmora) */
+      var chF = mk + "|" + Math.round(alvoM * 1000);
+      if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF, passo: rp}); FALTOU = 1; return null; } }
     if (mk && mk.charAt(0) === "?") mk = null;
     var rasp = !!window.__veRaspa; MOTSEG = mk && !TOCANDO && !GRAV ? (rasp ? 1 : 2) : 0;
     var o = sincronizar(c, t, ativo); MOTSEG = 0; var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
@@ -956,6 +958,7 @@
       /* 01/12 (diagnóstico do PC do dono: o "player de apoio" levava 1–5 s por quadro num 4K de 896 MB sem proxy e brigava com o take na tela):
          o mapa só é feito de arquivo leve — 4K/telão sem proxy fica sem mapa (o proxy resolve). E um preenchimento por vez: um novo cancela o anterior. */
       if (Math.max(m.w || 0, m.h || 0) > 1920 && urlDe(m) === m.url) return;
+      if (motorDe(c, true)) return;   /* 02/12 (teste com 12 takes 4K): com o motor aberto o arraste já vem dele — o "player de apoio" só atrapalhava (procuras de 1,7–2,9 s) */
       if (QPRE && QPRE.ocupado) return;
       var base = (c.corte || 0) + (T - c.ini) * vel(c), lista = []; for (var d = 0; d <= 6; d += 0.4) { [base + d, base - d].forEach(function (x) { if (x >= (c.corte || 0) && x < (c.corte || 0) + c.dur * vel(c) && !(QM[c.mid] || {})[Math.round(x / QPASSO)]) lista.push(x); }); }
       if (!lista.length) return; var e = QPRE && QPRE.mid === c.mid ? QPRE.e : null;
@@ -1547,7 +1550,7 @@
     var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), motFal = 0, faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
     var txt = function (s) { $("veOcupTxt").textContent = s; };
     $("veProg").value = 0; $("veOcup").hidden = false; txt("Preparando o som… a mídia não toca durante o render");
-    GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; MOTFORA = {}; MOTFALTA = []; MOTUSO = 0; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
+    GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; RFPS = fps; MOTFORA = {}; MOTFALTA = []; MOTUSO = 0; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
     try {
       var som = null; try { som = await somOffline(tDe, tAte, function (p) { $("veProg").value = p * 0.04; }); } catch (e) { som = null; }
       if (cancel) throw new Error("cancelado");
@@ -1557,7 +1560,7 @@
           desenhar: async function (t, ctx, ow, oh) {
             T = Math.min(tAte, tDe + t);
             for (var pm = 0; pm < 3; pm++) { MOTFALTA = []; desenhar(); if (!MOTFALTA.length) break; var lf = MOTFALTA; MOTFALTA = [];   /* 01/12: quadro exato pelo motor (sem play, sem procurar no <video>) */
-              var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000); }));
+              var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000, {n: 24, passo: f.passo}); }));
               rs.forEach(function (r, i) { if (!r && !lf[i].abrir) { MOTFORA[lf[i].ch] = 1; motFal++; if (motFal > 6) MOTFORA[lf[i].k] = 1; } }); }
             for (var k = 0; k < 4; k++) { desenhar(); if (k && !pendRender()) break;
               if (IOS) Object.keys(EL).forEach(function (q) { var o = EL[q], e = o.e; if (e.tagName !== "VIDEO" || o.kick || !e.getAttribute("src") || (e.readyState >= 2 && (!o.ativo || o.chutes >= 3 || temPixel(e)))) return; o.chutes = (o.chutes || 0) + 1; chutes++;   /* iPhone: o 1º quadro só vem depois de um play (mudo, não precisa de toque) */

@@ -10,7 +10,7 @@
   var ORC = (CEL ? 26 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
-  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=1"); } catch (e) { morto = true; return null; }
+  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=2"); } catch (e) { morto = true; return null; }
     W.onmessage = function (ev) { var p = ev.data || {}, m = MID[p.id];
       if (p.a === "aberto") { if (!m) return; m.ok = !!p.ok; m.motivo = p.motivo || ""; if (p.ok) { m.w = p.w; m.h = p.h; m.dur = p.dur; m.fps = p.fps; m.dq = 1 / (p.fps || 30); m.chaves = p.chaves; m.codec = p.codec; m.fimTs = p.fimTs; } m.abrindo = false; (m.esp || []).forEach(function (f) { f(m.ok ? m : null); }); m.esp = null; return; }
       if (p.a === "q") { if (!m || !m.ok) { try { p.bmp.close(); } catch (e) {} return; } guardar(m, p.ts / 1e6, p.bmp, p.ate / 1e6);
@@ -49,16 +49,16 @@
   function frente(id, t) { var m = MID[id]; if (!m || !m.ok) return 0; var q = m.q, f = t, achou = false; for (var i = 0; i < q.length; i++) { if (q[i].ate <= t) continue; if (q[i].ts > f + 0.0005) break; f = q[i].ate; achou = true; } return achou ? f - t : 0; }
   /* pede ao Worker: "quero ver o tempo t e mais n quadros"; o pedido mais novo ganha. rapido = manda o quadro-chave primeiro (arraste) */
   function pedir(id, t, op) { var m = MID[id]; if (!m || !m.ok || !W) return false; op = op || {}; if (t > m.fimTs) t = m.fimTs; if (t < 0) t = 0; m.ver = t; var n = Math.max(1, op.n || 1), ag = performance.now();
-    var de = t; if (n > 1) { var fr = frente(id, t); if (fr >= n * m.dq * 0.6 && !op.forcar) return true; if (fr > 0) { de = t + fr; n = Math.max(2, n - Math.round(fr / m.dq)); } }
+    var de = t, pq = op.passo || m.dq; if (n > 1) { var fr = frente(id, t); if (fr >= n * pq * 0.6 && !op.forcar) return true; if (fr > 0) { de = t + fr; n = Math.max(2, n - Math.round(fr / pq)); } }
     else if (quadro(id, t)) { EST.acertos++; return true; }
     if (Math.abs(de - m.ultPed) < m.dq * 0.4 && n <= m.ultN && ag - m.ultEm < 400) return true;   /* o mesmo pedido de agora há pouco: já está a caminho */
     if (m.ultPed < 0 || de < m.ultPed - m.dq || de > m.ultPed + 2) EST.pulos++;
     m.ultPed = de; m.ultN = n; m.ultEm = ag; if (!m.pedidoEm) m.pedidoEm = ag; EST.pedidos++;
-    W.postMessage({a: "ver", id: id, t: de, n: n, seq: ++SEQ, rapido: !!op.rapido, max: op.max || m.max}); return true; }
+    W.postMessage({a: "ver", id: id, t: de, n: n, seq: ++SEQ, rapido: !!op.rapido, max: op.max || m.max, passo: op.passo || 0, g0: op.passo ? t : null}); return true; }
   /* espera o quadro exato do tempo t (render): resolve com o quadro ou null depois de "ms" */
-  function exato(id, t, ms) { var m = MID[id]; if (!m || !m.ok) return Promise.resolve(null); var q0 = quadro(id, t); if (q0) return Promise.resolve(q0);
-    pedir(id, t, {n: 6, forcar: true}); return new Promise(function (ok) { var t0 = performance.now(), re = 0; (function v() { var q = quadro(id, t); if (q) return ok(q); var d = performance.now() - t0; if (!MID[id] || !MID[id].ok || d > (ms || 4000)) return ok(null);
-      if (d > 700 * (re + 1)) { re++; m.ultPed = -1; pedir(id, t, {n: 6, forcar: true}); } setTimeout(v, 4); })(); }); }
+  function exato(id, t, ms, op) { var m = MID[id]; if (!m || !m.ok) return Promise.resolve(null); var q0 = quadro(id, t); if (q0) return Promise.resolve(q0);
+    var ped = {n: (op && op.n) || 6, forcar: true, passo: op && op.passo}; pedir(id, t, ped); return new Promise(function (ok) { var t0 = performance.now(), re = 0; (function v() { var q = quadro(id, t); if (q) return ok(q); var d = performance.now() - t0; if (!MID[id] || !MID[id].ok || d > (ms || 4000)) return ok(null);
+      if (d > 700 * (re + 1)) { re++; m.ultPed = -1; pedir(id, t, ped); } setTimeout(v, 4); })(); }); }
   function parar(id) { if (W && MID[id]) W.postMessage({a: "parar", id: id}); }
   /* vigia de memória: quando o aparelho aperta, a fila encolhe (e volta a crescer devagar) */
   function apertar(f) { ORC = Math.max(6e6, ORC * (f || 0.5)); EST.encolheu++; aparar(null); }

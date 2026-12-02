@@ -90,11 +90,15 @@ function quadroEm(ix, us) { var o = ix.ordem, a = 0, b = o.length - 1; while (a 
 function chaveAntes(ix, k) { while (k > 0 && !ix.chave[k]) k--; return k; }
 
 var OC = null;
+/* 02/12: grade do render — tempos da saída no relógio do arquivo (t0 + k·passo). Devolve o 1º ponto da grade ≥ us */
+function grPonto(m, us) { var g = m.grade; return g.t0 + Math.ceil((us - g.t0) / g.passo - 1e-6) * g.passo; }
 async function entregar(m, frame, ger) {
   var ix = m.ix, ts = frame.timestamp, bmp = null;
   try {
     if (ger !== m.ger || ts < m.alvoUs - ix.durQ * 0.6 && !(m.rapido && m.mandouChave !== m.ger)) { frame.close(); m.pend--; return; }
     if (ts > m.ateUs + ix.durQ) { frame.close(); m.pend--; return; }
+    if (m.grade && !(m.rapido && m.mandouChave !== m.ger)) { var px0 = quadroEm(ix, ts), prx0 = px0 + 1 < ix.ordem.length ? ix.us[ix.ordem[px0 + 1]] : ts + ix.durQ;
+      if (grPonto(m, ts) >= prx0) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
     var fw = frame.displayWidth, fh = frame.displayHeight, s = Math.min(1, m.max / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * s)), h = Math.max(2, Math.round(fh * s));
     if (ix.rot) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
       var deit = ix.rot === 90 || ix.rot === 270, cw = deit ? h : w, chh = deit ? w : h; if (!OC) OC = new OffscreenCanvas(cw, chh); if (OC.width !== cw || OC.height !== chh) { OC.width = cw; OC.height = chh; }
@@ -107,6 +111,7 @@ async function entregar(m, frame, ger) {
     if (ger !== m.ger) { bmp.close(); return; }
     m.mandouChave = m.ger; m.ultimoMandado = ts;
     var pp = quadroEm(ix, ts), prx = pp + 1 < ix.ordem.length ? ix.us[ix.ordem[pp + 1]] : ts + ix.durQ;
+    if (m.grade) { var gx = grPonto(m, prx); if (gx > prx) { var pf = quadroEm(ix, gx); prx = ix.us[ix.ordem[pf]] > ts ? ix.us[ix.ordem[pf]] : prx; } }   /* render: o quadro vale até o próximo quadro que a grade usa */
     diz({a: "q", id: m.id, ts: ts, ate: prx, seq: m.seq, bmp: bmp}, [bmp]);
   } catch (e) { try { frame.close(); } catch (x) {} m.pend--; if (bmp) try { bmp.close(); } catch (x) {} }
 }
@@ -146,6 +151,8 @@ function ver(p) {
   var m = M[p.id]; if (!m) return; var ix = m.ix, us = Math.max(0, Math.round(p.t * 1e6));
   var pos = quadroEm(ix, us), alvoUs = ix.us[ix.ordem[pos]], fimPos = Math.min(ix.ordem.length - 1, pos + Math.max(0, (p.n || 1) - 1)), ateUs = ix.us[ix.ordem[fimPos]];
   if (p.max) m.max = p.max; m.seq = p.seq || 0; m.rapido = !!p.rapido;
+  m.grade = p.passo > 0 ? {t0: Math.round((p.g0 != null ? p.g0 : p.t) * 1e6), passo: p.passo * 1e6} : null;
+  if (m.grade) { fimPos = quadroEm(ix, Math.round(m.grade.t0 + Math.max(0, (p.n || 1) - 1) * m.grade.passo)); if (fimPos < pos) fimPos = pos; ateUs = ix.us[ix.ordem[fimPos]]; }
   /* dá para continuar de onde o decodificador está? (pedido logo à frente, sem quadro-chave no meio que valha o pulo) */
   /* dá para continuar de onde o decodificador está? só se o pedido está À FRENTE do que já foi entregue e perto do que já foi lido */
   var base = m.ultimoMandado >= 0 ? m.ultimoMandado + 1 : m.alvoUs;

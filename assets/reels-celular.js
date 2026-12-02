@@ -123,6 +123,7 @@
     var taxa = Math.round(Math.max(4e6, Math.min(40e6, 9e6 * (w * h) / (1080 * 1920))));
     for (var p = 0; p < 2; p++) for (var i = 0; i < niveis.length; i++) { if (mbs > niveis[i][0]) continue;
       var c = { codec: (p ? "avc1.6400" : "avc1.4200") + niveis[i][1], width: w, height: h, bitrate: taxa, framerate: fps, avc: { format: "avc" }, latencyMode: "quality" };
+      try { var ch = Object.assign({}, c, { hardwareAcceleration: "prefer-hardware" }); if ((await VideoEncoder.isConfigSupported(ch)).supported) return ch; } catch (e) { /* sem placa: tenta sem */ }   /* 02/12: como o Filmora (NVENC primeiro) */
       try { if ((await VideoEncoder.isConfigSupported(c)).supported) return c; } catch (e) { /* tenta o próximo */ } }
     return null;
   }
