@@ -188,6 +188,7 @@
       if (o.vbps > 0) cfgV.bitrate = Math.round(o.vbps);
       enc.configure(cfgV);
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var ctx = cv.getContext("2d"), xs = new XMLSerializer();
+      var TP = { fila: 0, quadro: 0, fim: 0, pausas: 0 }, tp0;   /* 02/12: onde o tempo do render vai (para o 🩺) */
       for (var f = 0; f < total; f++) {
         if (erro) throw erro; if (o.cancelar && o.cancelar()) throw new Error("cancelado");
         if (o.desenhar) await o.desenhar(f / fps, ctx, ow, oh);
@@ -197,12 +198,14 @@
           var img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
           ctx.drawImage(img, 0, 0, ow, oh); img.src = ""; img = null; svg = null;
         }
+        tp0 = performance.now();
         var vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
-        enc.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close();
-        while (enc.encodeQueueSize > 6) await dorme(5);
-        if (f % 5 === 0) { prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); }
+        enc.encode(vf, { keyFrame: f % (fps * 2) === 0 }); vf.close(); TP.quadro += performance.now() - tp0; tp0 = performance.now();
+        while (enc.encodeQueueSize > 6) await dorme(2);
+        TP.fila += performance.now() - tp0;
+        if (f % 15 === 0) { tp0 = performance.now(); prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); TP.pausas += performance.now() - tp0; }
       }
-      await enc.flush(); enc.close(); if (erro) throw erro; if (!avcC) throw new Error("o aparelho não entregou o vídeo comprimido");
+      tp0 = performance.now(); await enc.flush(); enc.close(); TP.fim = performance.now() - tp0; tp0 = performance.now(); if (erro) throw erro; if (!avcC) throw new Error("o aparelho não entregou o vídeo comprimido");
       trilhas.push({ tipo: "v", escala: 90000, w: ow, h: oh, amostras: vAm, stsd: stsdVideo(ow, oh, avcC) });
 
       var codecSom = "";
@@ -254,7 +257,8 @@
       prog({ etapa: "Fechando o arquivo", pct: 98 });
       var blob = mp4(trilhas, Math.round(total / fps * 1000));
       prog({ etapa: "Pronto", pct: 100 });
-      return { blob: blob, comSom: !!codecSom, codecSom: codecSom, somInfo: somInfo, largura: ow, altura: oh, quadros: total };
+      TP.som = performance.now() - tp0;
+      return { blob: blob, comSom: !!codecSom, codecSom: codecSom, somInfo: somInfo, largura: ow, altura: oh, quadros: total, tempos: TP };
     } finally { if (fr) fr.remove(); }
   }
   window.BWReelsCelular = { suporta: suporta, gerar: gerar, cabe: cabe, configVideo: configVideo, _extrairAac: extrairAac, _mp4: mp4, _stsdAudio: stsdAudio, _stsdVideo: stsdVideo };
