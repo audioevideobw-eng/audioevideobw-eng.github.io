@@ -1036,3 +1036,28 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
 - Restaurar: abrir o banco na versão do backup e criar as lojas no upgrade; VersionError = abrir na versão do aparelho e escrever só nas lojas que existem.
   Loja que não vai (proxies) entra VAZIA no manifesto para o banco nascer completo. Uma transação por item (o await de ler o Blob entre itens mataria a transação).
 - Teste: docs/testes/teste_backup_local.py (vídeo de 5 MB conferido byte a byte, senha errada, cortado, sem rede, e o fluxo pela tela com download + set_input_files).
+
+## Medir o render no app BW do dono e achar o gargalo (02/12/2026)
+- No editor (app BW): ⋯ da prévia → 🩺 Gravar diagnóstico → EXPORTAR o mesmo trecho → ■ PARAR E ENVIAR abre o relatório na tela (FECHAR sem enviar).
+  A linha `[render]` traz os segundos por etapa: som · esperando quadro (motor + `<video>`) · desenhando (N×) · codificando + fila (N codificadores) ·
+  fechando · som e arquivo [qual codificador de som] · motor (decodificou, pulou, entregou, recomeçou N×; lendo, convertendo).
+  A etapa com mais segundos é o gargalo — consertar só ela e medir de novo.
+- ANTES de medir, conferir no topo do relatório a "versão NN" (o `?v=` do video-editor.js): cada push demora ~4 min para entrar no ar (a automação
+  do app Android faz outro commit e CANCELA o 1º "pages build"; conferir com `gh run list --limit 4` que o último "pages build and deployment"
+  terminou) e a página fica até 10 min no cache do GitHub Pages. Medir com a versão velha = conclusão errada.
+- Aqui (sem placa e sem AAC) o render local é preso pelo som gravado em tempo real ("som e arquivo") — os tempos daqui não valem para o PC do dono.
+- Motor: `window.__veMotMot` = [por que o decodificador recomeçou {novo, atras, longe, fim}, exemplos]. "atras" com 0 a caminho = a página pediu de
+  novo um quadro que não devia faltar (procurar arredondamento no "vale até"). Teste: docs/testes/teste_video_render_60p.py (cada quadro da saída
+  comparado com o FFmpeg; conta decodificados × pulados).
+
+## AVCHD lido no lugar (02/12/2026 — assets/bw-avchd.js)
+- `BWAvchd.abrirNoLugar(arquivos)` → fonte F (`F.url` = "bwavchd:<id>", `F.dur`, `F.w/h`, `F.achar(t)`, `F.lerSom(a, b)`); pôr `F.url` no `src` de um
+  `<video>`: o gancho no `src` de HTMLMediaElement liga um MediaSource e alimenta só o trecho perto da agulha. Soltar: `removeAttribute("src"); load()`.
+- Sem índice: chute pelo tamanho + correção pelo relógio lido (2–3 leituras de 2 MB); quadro-chave = pacote com SPS/IDR ou random_access_indicator.
+- MP4 em pedaços: tfdt = dts − t0 + 1 s e `timestampOffset = −1` (o dts dos primeiros quadros é menor que o pts); depois de um pulo, descartar os
+  quadros com pts menor que o do quadro-chave; som PCM → FLAC sem compressão (cabeçalho FF F8 CA 18 + nº do quadro + CRC-8; 0x02 + amostras por
+  canal; CRC-16), caixa `fLaC`/`dfLa`; se o som do trecho começa depois do quadro-chave, completar com silêncio (senão o pulo não termina).
+- No editor: `m.avchd` = F; sem motor, sem proxy, sem forma de onda; som da exportação por `F.lerSom` do trecho usado; guardado como `refs` (atalhos
+  de todos os pedaços). `localStorage ui_ve_avchd = "juntar"` volta ao modo de juntar num MP4.
+- Teste: docs/testes/teste_avchd.py (Google Chrome): quadro exato por pulo comparado com o FFmpeg, tocar com som, exportar pelo editor.
+- No PC do dono (seletor de arquivos): digitar a PASTA na caixa Nome → Abrir; depois os nomes entre aspas ("00001.MTS" "00002.MTS" …) → Abrir.

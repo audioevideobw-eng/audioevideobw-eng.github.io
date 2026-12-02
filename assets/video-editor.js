@@ -121,6 +121,7 @@
   var EF_DESC = {pb: "Tira a cor", sepia: "Tom de foto antiga", vintage: "Desbotado com vinheta", desbotado: "Cor fraca e suave", quente: "Puxa para o laranja", frio: "Puxa para o azul", vivido: "Cores mais fortes", contraste: "Escuros e claros mais fortes", dourado: "Luz de fim de tarde", azulado: "Azul nas sombras, laranja na pele", rosado: "Tom rosa", cinema: "Look de filme", noite: "Escurece e esfria", vinheta: "Escurece as bordas", duotom: "Duas cores", grao: "Grão de filme que se mexe", vhs: "Falha de fita VHS", desfoque: "Desfoca o take"};
   var VELS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
   var FONTES = ["Inter", "Montserrat", "Georgia", "Impact", "Courier New"];
+  var RFRENTE = 24;
   var NIT = {on: false, T: -1, els: {}, tm: 0, dentro: false, n: 0}, NITCFG = true; try { NITCFG = localStorage.getItem("ui_ve_nitido") !== "nao"; } catch (e) {}
   var P = {fmt: "9:16", clips: []}, MID = {}, SEL = null, T = 0, TOCANDO = false, PPS = 60, ABA = "tudo", EL = {}, GRAV = null;
   var cv = $("veCv"), cx = cv.getContext("2d");
@@ -977,7 +978,7 @@
     if (mk && RENDER) {   /* render: o quadro exato vem do motor; se ainda não chegou, o laço do render espera por ele e desenha de novo */
       if (mk.charAt(0) === "?") { MOTFALTA.push({k: mk.slice(1), abrir: 1}); FALTOU = 1; return null; }
       var rp = vel(c) / (RFPS || 30), qr = VEMotor.quadro(mk, alvoM);
-      if (qr) { MOTUSO++; VEMotor.pedir(mk, alvoM, {n: 24, passo: rp}); return qr; }   /* 02/12: já pede os próximos enquanto este quadro é gravado (como a fila de 90 do Filmora) */
+      if (qr) { MOTUSO++; VEMotor.pedir(mk, alvoM, {n: RFRENTE, passo: rp}); return qr; }   /* 02/12: já pede os próximos enquanto este quadro é gravado (como a fila de 90 do Filmora) */
       var chF = mk + "|" + Math.round(alvoM * 1000);
       if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF, passo: rp}); FALTOU = 1; return null; } }
     if (mk && mk.charAt(0) === "?") mk = null;
@@ -1608,6 +1609,7 @@
        miniaturas já param com GRAV, os decodificadores da prévia são fechados (a placa fica só para o render) e a tela não apaga. */
     var travaTela = null; try { if (navigator.wakeLock) travaTela = await navigator.wakeLock.request("screen"); } catch (e) {}
     try { motorFechar(null, "#o"); motorFechar(null, "#p"); if (NIT && NIT.els) Object.keys(NIT.els).forEach(function (q) { try { soltarMidia(NIT.els[q]); } catch (e) {} delete NIT.els[q]; }); } catch (e) {}
+    RFRENTE = cv.width * cv.height > 4.5e6 ? 10 : 24; try { if (window.VEMotor && VEMotor.reservar) VEMotor.reservar(cv.width * cv.height * (RFRENTE + 30)); } catch (e) {}   /* quantos quadros o motor adianta (menos em 4K) e lugar na fila para eles */
     var desenhos = 0, TR = {som: 0, motor: 0, desenho: 0, espera: 0}, tr0 = performance.now(), em0 = window.VEMotor ? VEMotor.estat() : {};
     try {
       var som = null; try { som = await somOffline(tDe, tAte, function (p) { $("veProg").value = p * 0.04; }); } catch (e) { som = null; } TR.som = performance.now() - tr0;
@@ -1618,7 +1620,7 @@
           desenhar: async function (t, ctx, ow, oh) {
             T = Math.min(tAte, tDe + t);
             for (var pm = 0; pm < 3; pm++) { MOTFALTA = []; tr0 = performance.now(); desenhar(); TR.desenho += performance.now() - tr0; desenhos++; if (!MOTFALTA.length) break; var lf = MOTFALTA; MOTFALTA = []; tr0 = performance.now();   /* 01/12: quadro exato pelo motor (sem play, sem procurar no <video>) */
-              var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000, {n: 24, passo: f.passo}); }));
+              var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000, {n: RFRENTE, passo: f.passo}); }));
               TR.motor += performance.now() - tr0;
               rs.forEach(function (r, i) { if (!r && !lf[i].abrir) { MOTFORA[lf[i].ch] = 1; motFal++; if (motFal > 6) MOTFORA[lf[i].k] = 1; } }); }
             var jaVale = !IOS && !MOTFALTA.length && !pendRender();   /* 02/12: tudo veio pronto do motor (ou de imagem/texto) — o quadro desenhado acima já é o certo; antes era desenhado mais 2 vezes */
@@ -1637,7 +1639,7 @@
         saida = {blob: res.blob.type ? res.blob : new Blob([res.blob], {type: "video/mp4"}), nome: x.base + ".mp4", res: res};
       }
     } catch (e) { erro = e; }
-    RENDER = false; MOTFALTA = []; motorFechar(null, "#r"); T = cancel || erro ? tDe : tAte; x.voltar(); try { if (travaTela) travaTela.release(); } catch (e) {}
+    RENDER = false; MOTFALTA = []; motorFechar(null, "#r"); try { if (window.VEMotor && VEMotor.reservar) VEMotor.reservar(0); } catch (e) {} T = cancel || erro ? tDe : tAte; x.voltar(); try { if (travaTela) travaTela.release(); } catch (e) {}
     if (cancel) { aviso("Exportação cancelada."); return; }
     if (erro) { if (!feitos && !soAudio || /sem-codificador/.test(String(erro && erro.message))) { exportar(Object.assign({}, op, {tempoReal: 1})); return; }   /* o aparelho não tem o codificador: grava em tempo real, como antes */
       aviso("O render parou: " + (erro && erro.message || erro), true); return; }

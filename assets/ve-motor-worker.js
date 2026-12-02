@@ -83,7 +83,7 @@ async function abrir(id, blob, max, lote) {
   if (!sup || !sup.supported) { delete cfg.hardwareAcceleration; try { sup = await VideoDecoder.isConfigSupported(cfg); } catch (e) { sup = null; } }
   if (!sup || !sup.supported) return diz({a: "aberto", id: id, ok: false, motivo: "este aparelho não decodifica " + ix.codec});
   var deitado = ix.rot === 90 || ix.rot === 270;
-  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1, env: 0, envTs: []};
+  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1, env: 0, envTs: [], lote: !!lote};
   diz({a: "aberto", id: id, ok: true, w: deitado ? ix.h : ix.w, h: deitado ? ix.w : ix.h, dur: ix.dur, fps: ix.fps, n: ix.n, chaves: ix.nChaves, codec: ix.codec, fimTs: ix.us[ix.ordem[ix.ordem.length - 1]] / 1e6});
 }
 
@@ -105,11 +105,17 @@ async function entregar(m, frame, ger) {
   var ix = m.ix, ts = frame.timestamp, bmp = null;
   try {
     if (ger !== m.ger || ts < m.alvoUs - ix.durQ * 0.6 && !(m.rapido && m.mandouChave !== m.ger)) { frame.close(); m.pend--; return; }
-    if (ts > m.ateUs + ix.durQ) { frame.close(); m.pend--; return; }
+    /* 02/12: no render, o que já foi decodificado além do pedido é ENTREGUE (antes era jogado fora; quando o decodificador andava mais rápido que os
+       pedidos ficava um buraco, a página esperava 0,7 s e o decodificador recomeçava do quadro-chave) */
+    if (ts > m.ateUs + ix.durQ * (m.lote ? m.folga + 2 : 1)) { frame.close(); m.pend--; return; }
     if (m.grade && !(m.rapido && m.mandouChave !== m.ger)) { var px0 = quadroEm(ix, ts), prx0 = px0 + 1 < ix.ordem.length ? ix.us[ix.ordem[px0 + 1]] : ts + ix.durQ;
       if (!grUsa(m, ts, prx0)) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
     var tc0 = performance.now();
     var fw = frame.displayWidth, fh = frame.displayHeight, s = Math.min(1, m.max / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * s)), h = Math.max(2, Math.round(fh * s));
+    if (m.lote && !ix.rot && !m.semOC) {   /* 02/12 (medido: 8,4 ms por quadro 4K → Full HD no createImageBitmap): no render o quadro é reduzido por um canvas fora da tela, sem esperar */
+      try { if (!m.oc || m.oc.width !== w || m.oc.height !== h) { m.oc = new OffscreenCanvas(w, h); m.ocx = m.oc.getContext("2d", {alpha: false, desynchronized: true}); }
+        m.ocx.drawImage(frame, 0, 0, w, h); bmp = m.oc.transferToImageBitmap(); } catch (e) { bmp = null; m.semOC = 1; } }
+    if (bmp) { /* pronto */ } else
     if (ix.rot) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
       var deit = ix.rot === 90 || ix.rot === 270, cw = deit ? h : w, chh = deit ? w : h; if (!OC) OC = new OffscreenCanvas(cw, chh); if (OC.width !== cw || OC.height !== chh) { OC.width = cw; OC.height = chh; }
       var c2 = OC.getContext("2d"); c2.save(); c2.translate(cw / 2, chh / 2); c2.rotate(ix.rot * Math.PI / 180); c2.drawImage(frame, -w / 2, -h / 2, w, h); c2.restore(); bmp = OC.transferToImageBitmap();
@@ -160,7 +166,7 @@ async function bombear(m) {
 }
 /* o decodificador da placa às vezes segura os últimos quadros: se o quadro pedido não saiu, dá mais alguns para empurrar */
 function vigiar(m) { clearTimeout(m.vg); var ger = m.ger; m.vg = setTimeout(function () { if (M[m.id] !== m || ger !== m.ger || !m.passou || m.prox < 0) return;
-  if (m.ultimoMandado < m.ateUs - 1 && m.folga < 40) { m.folga += 6; m.passou = false; bombear(m); } }, 90); }
+  if (m.ultimoMandado < m.ateUs - 1 && m.folga < (m.lote ? 24 : 40)) { m.folga += 6; m.passou = false; bombear(m); } }, 90); }
 /* "quero ver o tempo t (s), e mais n quadros à frente" — o pedido mais novo sempre ganha */
 function ver(p) {
   var m = M[p.id]; if (!m) return; var ix = m.ix, us = Math.max(0, Math.round(p.t * 1e6));
@@ -168,17 +174,18 @@ function ver(p) {
   if (p.max) m.max = p.max; m.seq = p.seq || 0; m.rapido = !!p.rapido;
   m.grade = p.passo > 0 ? {t0: Math.round((p.g0 != null ? p.g0 : p.t) * 1e6), passo: p.passo * 1e6} : null;
   if (m.grade) { fimPos = quadroEm(ix, Math.round(m.grade.t0 + Math.max(0, (p.n || 1) - 1) * m.grade.passo)); if (fimPos < pos) fimPos = pos; ateUs = ix.us[ix.ordem[fimPos]]; }
-  /* dá para continuar de onde o decodificador está? (pedido logo à frente, sem quadro-chave no meio que valha o pulo) */
+  var ri = !!p.ri; if (ri) { var agR = performance.now(); if (m.riAlvo === alvoUs && agR - (m.riEm || 0) < 2500) ri = false; else { m.riAlvo = alvoUs; m.riEm = agR; } }   /* "recomece de verdade" vale uma vez a cada 2,5 s para o mesmo ponto (senão o recomeço nunca termina) */
   /* dá para continuar de onde o decodificador está? só se o pedido está À FRENTE do que já foi entregue e perto do que já foi lido */
   var base = m.ultimoMandado >= 0 ? m.ultimoMandado + 1 : m.alvoUs;
   var segue = m.dec && m.prox >= 0 && m.alvoUs >= 0 && alvoUs >= base && alvoUs <= Math.max(m.fedUs, base) + ix.durQ * 40;
   /* 02/12 (medido: o decodificador recomeçava do quadro-chave dezenas de vezes por render): a página pede o quadro que ainda não VIU, mas ele já foi
      mandado e está a caminho (a página diz quantos recebeu). Nesse caso NÃO recomeça — só continua de onde está. */
-  if (!segue && !p.ri && m.dec && m.prox < 0 && m.fimGer === m.ger && alvoUs >= m.runIni) { ST.caminho = (ST.caminho || 0) + 1; return; }   /* o arquivo já foi até o fim neste embalo: o que falta já saiu ou está saindo */
-  if (!segue && !p.ri && m.dec && m.prox >= 0 && p.rec != null && alvoUs < base) { var falta = m.env - p.rec, maxT = -1; if (falta > 0 && falta <= m.envTs.length) for (var e = m.envTs.length - falta; e < m.envTs.length; e++) if (m.envTs[e] > maxT) maxT = m.envTs[e];
+  if (!segue && !ri && m.dec && m.prox < 0 && m.fimGer === m.ger && alvoUs >= m.runIni) { ST.caminho = (ST.caminho || 0) + 1; return; }   /* o arquivo já foi até o fim neste embalo: o que falta já saiu ou está saindo */
+  if (!segue && !ri && m.dec && m.prox >= 0 && p.rec != null && alvoUs < base) { var falta = m.env - p.rec, maxT = -1; if (falta > 0 && falta <= m.envTs.length) for (var e = m.envTs.length - falta; e < m.envTs.length; e++) if (m.envTs[e] > maxT) maxT = m.envTs[e];
     if (maxT >= 0 && alvoUs <= maxT + 1 && alvoUs >= m.runIni) { m.ateUs = Math.max(m.ateUs, ateUs); m.folga = 6; m.passou = false; ST.caminho = (ST.caminho || 0) + 1; bombear(m); return; } }
   m.alvoUs = alvoUs; m.ateUs = Math.max(ateUs, alvoUs); m.folga = 6;
   if (segue) { m.passou = false; bombear(m); return; }
+  if (p.ri && !ri && m.dec && m.prox >= 0 && alvoUs >= m.runIni) { m.passou = false; bombear(m); return; }   /* já recomeçou para este ponto há pouco: espera chegar */
   /* pulo: começa no quadro-chave anterior ao alvo (na ordem de decodificação) */
   var porque = !m.dec ? "novo" : m.prox < 0 ? "fim" : alvoUs < base ? "atras" + (p.rec != null ? ":" + (m.env - p.rec) : "") : "longe"; ST.mot[porque.split(":")[0]] = (ST.mot[porque.split(":")[0]] || 0) + 1; if (ST.ex.length < 12 && porque.indexOf("atras") === 0) ST.ex.push([Math.round(alvoUs / 1000), Math.round(base / 1000), Math.round(m.fedUs / 1000), m.env - (p.rec || 0)]);
   var kAlvo = ix.ordem[pos], kc = chaveAntes(ix, kAlvo);
