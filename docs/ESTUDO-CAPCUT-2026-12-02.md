@@ -47,3 +47,7 @@ pegando o que há de bom neles". Lido só o que está no PC dele, em modo leitur
 ## Ainda não feito
 Take coberto não decodificar; render de prévia em segundo plano para trecho pesado; teste de capacidade da placa por codec antes de abrir (hoje é na
 hora); 60p tocando a 30 q/s ainda converte os 60 quadros; iPhone e AVCHD continuam no caminho antigo.
+
+## Medido no app BW do dono (02/12 15:56, versão 71, RTX 3050, 12 takes Sony 4K 60p com proxy)
+Play de 20,1 s a 57,1 s (37 s, 3 emendas) com o 🩺 ligado: 4 takes pelo motor, 5.096 quadros desenhados, 0 sem quadro na hora, 0 telas paradas,
+0 esperas longas, 0 agulha voltando, 0 erros; 1 espera de 108 ms no início do play (o som começando). Fila do motor 276 de 280 MB.
