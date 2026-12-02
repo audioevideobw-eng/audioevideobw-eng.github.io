@@ -246,7 +246,7 @@
   function refOk() { try { return !IOS && typeof window.showOpenFilePicker === "function" && localStorage.getItem("ui_ve_ref") !== "0" && !(navigator.webdriver && !window.__veRefTeste); } catch (e) { return false; } }
   function refServe(f, t) { return t === "video" || f.size >= 80e6; }
   async function escolherRef() {
-    try { var hs = await window.showOpenFilePicker({multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
+    try { var hs = await window.showOpenFilePicker({id: "bwvideo", multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
       var fs = [], hh = []; for (var i = 0; i < hs.length; i++) { try { fs.push(await hs[i].getFile()); hh.push(hs[i]); } catch (e) {} }
       if (fs.length) importar(fs, hh);
     } catch (e) { if (!e || e.name !== "AbortError") { console.warn("seletor por referência", e); try { $("veArq").click(); } catch (x) {} } } }

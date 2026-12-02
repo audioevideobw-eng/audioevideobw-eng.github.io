@@ -3859,8 +3859,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   navegador). Feito: IMPORTAR POR REFERÊNCIA no PC — o vídeo fica no HD e o editor guarda só o atalho; 🔓 LIBERAR quando o navegador pede de novo; clipe não
   some se o HD estiver desligado. O arraste já usa o proxy quando ele existe (nada a mudar). teste_video_ref (novo) + video, midia, takes, laço, motor 0 falhas.
   video-editor v60, sw v350. PENTE FINO 299.
+  23:50 conferido NO APP BW de verdade: 4 takes novos entraram como "no HD, sem cópia 1,88 GB" (uso do navegador não subiu), voltaram depois de recarregar e
+  depois de FECHAR E ABRIR o app, sem pedir nada. O seletor passa a lembrar a última pasta (id "bwvideo"). Visto 1 vez: tela preta depois de um Ctrl+R
+  (o processo da página caiu; fechar e abrir o app resolveu; não se repetiu em 2 recargas) — sem causa achada, fica em observação. video-editor v61, sw v351.
 ## Pendências (dono)
-- [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e conferir se os takes voltam sem pedir nada (ou com 1 toque em 🔓 LIBERAR); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
+- [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e (conferido pelo Claude no app em 01/12 23:50: voltam sozinhos); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
 - [ ] (01/12 22:50) MOTOR: dono fazer ↻ ATUALIZAR e testar no PC e no iPhone — arrastar a agulha, parar em vários pontos, emendas e EXPORTAR; mandar o 🩺 (traz a linha "Motor fora da tela"). Claude: etapa B (tocar pelo motor com som no WebAudio; miniaturas, forma de onda e proxy em fila no Worker; medidor de quadros perdidos), manual, pacote do app e .exe.
 - [ ] (01/12 20:30) iPhone: ↻ ATUALIZAR, 🩺 ligado, exportar o MESMO projeto e mandar o vídeo + relatório (agora traz a linha "render: …"). Controle: abrir com o celular DEITADO e dizer o que falta.
 - [ ] (01/12) CONTROLE NOVO: dono testar com dois aparelhos — arrastar o take (segurar e arrastar), ⚙ AJUSTES e ⋯ OPÇÕES; dizer o que falta.
