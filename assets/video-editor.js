@@ -239,13 +239,41 @@
     try { await tx("midias", "readwrite", function (s) { return s.put({id: id, nome: String(f.name || "arquivo").slice(0, 60), tipo: t, blob: f, dur: 0, capa: ""}); });
       var r = await tx("midias", "readonly", function (s) { return s.get(id); }); if (r && r.blob && r.blob.size === f.size) return {id: id, blob: r.blob}; } catch (e) { }
     try { await tx("midias", "readwrite", function (s) { return s.delete(id); }); } catch (e) { } return null; }
-  async function importar(files) {
+  /* 01/12 (teste no app BW com os takes Sony 4K: 4 takes = 1,69 GB COPIADOS para dentro do navegador): IMPORTAR POR REFERÊNCIA, como os
+     editores de mesa. No PC (Chrome/Edge/app BW) o vídeo fica ONDE ESTÁ no HD: o editor guarda só o ATALHO (FileSystemFileHandle) e lê o
+     arquivo de lá. Foto e áudio pequenos continuam copiados (leves e não dependem do HD). iPhone/Android: como antes. ui_ve_ref = "0" desliga. */
+  var REFP = [];
+  function refOk() { try { return !IOS && typeof window.showOpenFilePicker === "function" && localStorage.getItem("ui_ve_ref") !== "0" && !(navigator.webdriver && !window.__veRefTeste); } catch (e) { return false; } }
+  function refServe(f, t) { return t === "video" || f.size >= 80e6; }
+  async function escolherRef() {
+    try { var hs = await window.showOpenFilePicker({multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
+      var fs = [], hh = []; for (var i = 0; i < hs.length; i++) { try { fs.push(await hs[i].getFile()); hh.push(hs[i]); } catch (e) {} }
+      if (fs.length) importar(fs, hh);
+    } catch (e) { if (!e || e.name !== "AbortError") { console.warn("seletor por referência", e); try { $("veArq").click(); } catch (x) {} } } }
+  function abrirImportar() { if (refOk()) escolherRef(); else $("veArq").click(); }
+  async function guardarRef(m, h, f) { if (m.convertido || m.heic) return;   /* convertido: a cópia convertida já foi guardada */
+    try { await tx("midias", "readwrite", function (s) { return s.put({id: m.id, nome: m.nome, tipo: m.tipo, ref: h, bytes: f.size, dur: m.dur, capa: m.ruim ? "" : (m.capa || "")}); }); m.ref = 1; } catch (e) { m.soAgora = true; } }
+  async function abrirRef(reg) { var h = reg.ref; if (!h || typeof h.getFile !== "function") { REFP.push({id: reg.id, falta: 1}); return null; }
+    try { var p = h.queryPermission ? await h.queryPermission({mode: "read"}) : "granted";
+      if (p !== "granted" && h.requestPermission) { try { p = await h.requestPermission({mode: "read"}); } catch (e) {} }
+      if (p !== "granted") { REFP.push({id: reg.id, ref: h}); return null; }
+      return await h.getFile(); } catch (e) { REFP.push({id: reg.id, ref: h, falta: 1}); return null; } }
+  function refBarra() { var b = $("veRefBarra"), lib = $("veLib"); if (!REFP.length) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "veRefBarra"; b.className = "ve-bt pri"; b.style.cssText = "width:100%;margin:0 0 8px;white-space:normal;line-height:1.3;padding:8px 10px"; lib.parentNode.insertBefore(b, lib);
+      b.onclick = async function () { b.disabled = true; for (var i = 0; i < REFP.length; i++) { var h = REFP[i].ref; if (h && h.requestPermission) { try { await h.requestPermission({mode: "read"}); } catch (e) {} } } location.reload(); }; }
+    var nf = REFP.filter(function (r) { return r.falta; }).length, np = REFP.length - nf;
+    b.textContent = np ? "🔓 LIBERAR " + np + " TAKE" + (np === 1 ? "" : "S") + " DO HD" + (nf ? " (+" + nf + " não achado" + (nf === 1 ? "" : "s") + ")" : "") : "⚠ " + nf + " ARQUIVO" + (nf === 1 ? "" : "S") + " NÃO ACHADO" + (nf === 1 ? "" : "S") + " NO HD — LIGUE O HD E TOQUE AQUI";
+    b.title = "Os vídeos ficam no seu HD, sem cópia. Toque para o editor ler de novo."; }
+  window.__veRef = {ok: refOk, pend: function () { return REFP.slice(); }, importar: function (fs, hs) { return importar(fs, hs); }};
+  async function importar(files, refs) {
     var n = 0, fora = 0, ruins = [], falhou = [], gs = [];
     files = [].slice.call(files || []);
     if (IOS) for (var j = 0; j < files.length; j++) { var tj = tipoDe(files[j]); if (!tj) continue; if (files.length > 1) aviso("⏳ Guardando " + (j + 1) + " de " + files.length + "…"); gs[j] = await guardarPrimeiro(files[j], tj); }
     for (var i = 0; i < files.length; i++) { var f = files[i], t = tipoDe(f); if (!t) { fora++; continue; }
       if (files.length > 1) aviso("⏳ Trazendo " + (i + 1) + " de " + files.length + ": " + String(f.name).slice(0, 40) + "…");
-      try { var mm = gs[i] ? await porMidia(gs[i].blob, f.name, t, gs[i].id, 0, "", true) : await porMidia(await copiaSegura(f), f.name, t, null, 0, "", true); n++; if (mm.ruim) ruins.push(mm.nome); desenharLib(); } catch (e) { console.warn("importar", f.name, e); falhou.push(String(f.name).slice(0, 30) + " (" + ((e && (e.name || e.message)) || "erro") + ")"); } }   /* cópia na memória na hora (o iPhone invalida o original); a biblioteca aparece arquivo a arquivo */
+      try { var hr = refs && refs[i] && refServe(f, t) ? refs[i] : null, mm;
+        if (hr) { mm = await porMidia(f, f.name, t, uid("m"), 0, "", true); await guardarRef(mm, hr, f); }
+        else mm = gs[i] ? await porMidia(gs[i].blob, f.name, t, gs[i].id, 0, "", true) : await porMidia(await copiaSegura(f), f.name, t, null, 0, "", true); n++; if (mm.ruim) ruins.push(mm.nome); desenharLib(); } catch (e) { console.warn("importar", f.name, e); falhou.push(String(f.name).slice(0, 30) + " (" + ((e && (e.name || e.message)) || "erro") + ")"); } }   /* cópia na memória na hora (o iPhone invalida o original); a biblioteca aparece arquivo a arquivo */
     desenharLib(); proxyAuto();
     /* 22/11 (dono: "bugs ao adicionar mídia"): arquivo que o navegador NÃO consegue abrir (vídeo HEVC/H.265 ou foto HEIC do iPhone, codec raro) entrava calado,
        com 5 s e tela preta. Agora fica marcado com ⚠ na biblioteca e o aviso diz o que fazer. */
@@ -1423,7 +1451,7 @@
   /* EXPORTAR (22/11, dono: "janela de exportação com ultra qualidade, YouTube 4K, Full HD, Instagram, só o áudio, sequência de imagens,
      outro codec"). op = {mime, ext, vbps, abps, fps, saida:[w,h], nome, audio:"wav"|"m4a"|"opus"}. Grava no tempo do vídeo (MediaRecorder),
      com os ARQUIVOS ORIGINAIS (nunca o proxy) e no tamanho de saída; no fim volta para a prévia leve e para os proxies. */
-  function exportar(op) {
+  function exportar(op) { if (P.clips.some(function (c) { return c.mid && MID[c.mid] && MID[c.mid].falta; })) { aviso("Há takes do HD sem acesso. Toque em 🔓 LIBERAR na biblioteca.", true); return; }
     op = op || {};
     if (!P.clips.length) { aviso("A linha do tempo está vazia.", true); return; }
     var soAudio = !!op.audio, tipo = op.mime || (soAudio ? "" : tipoGravacao());
@@ -1570,7 +1598,8 @@
   /* ---------- ligações ---------- */
   /* 23/11 (dono, iPhone: "clica e não abre nada"): no iPhone o seletor só abre com toque DIRETO num <input file> ou no <label> dele — o click() por
      código não abria. O ＋ IMPORTAR é um <label for="veArq"> (video.html) e o input mora dentro dele; aqui fica só o caminho do teclado. */
-  $("veImportar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); $("veArq").click(); } });
+  $("veImportar").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); abrirImportar(); } });
+  $("veImportar").addEventListener("click", function (e) { if (!refOk()) return; e.preventDefault(); escolherRef(); }, true);   /* PC: seletor por referência (o vídeo não é copiado) */
   $("veArq").onchange = function () { var fs = [].slice.call(this.files || []); this.value = ""; if (fs.length) importar(fs); };
   $("veCriacoes").onclick = criacoes;
   $("veArqTroca").onchange = function () { var f = (this.files || [])[0]; this.value = ""; substituirCom(f); };
@@ -2004,7 +2033,7 @@
       "q": function () { aparar("ini"); }, "w": function () { aparar("fim"); }, "shift+e": function () { return ligarDesligar(); },
       "ctrl+shift+/, ctrl+shift+d": function () { return duplicar.apply(this, arguments); }, "ctrl+d": function () { var c = sel(); if (!c || c.tipo === "audio" || c.tipo === "texto") return false; c.trans = {tipo: "dissolver", dur: 0.6}; tudo(); aviso("Ctrl+D: transição Dissolver no início do clipe" + (anteriorDe(c) ? "." : " (encoste-o no fim de outro clipe).")); },
       "=, shift+=, ctrl+=": function () { zoomEm(1.4); }, "-, ctrl+-": function () { zoomEm(1 / 1.4); }, "\\": encaixarTudo,
-      "ctrl+s": function () { guardar(); aviso("✓ Salvo neste aparelho (o editor também salva sozinho)."); }, "ctrl+m, ctrl+e": exportar, "ctrl+i": function () { $("veArq").click(); },
+      "ctrl+s": function () { guardar(); aviso("✓ Salvo neste aparelho (o editor também salva sozinho)."); }, "ctrl+m, ctrl+e": exportar, "ctrl+i": function () { abrirImportar(); },
       "ctrl+a": function () { if (!P.clips.length) return false; GRUPO = P.clips.map(function (x) { return x.id; }); SEL = GRUPO[0]; if (GRUPO.length < 2) GRUPO = []; desenharTL(); desenharProp(); aviso("▭ Todos os takes escolhidos (" + P.clips.length + ")."); },
       "escape": function () { if (!SEL && !GRUPO.length) return false; limparGrupo(); SEL = null; desenharTL(); desenharProp(); }
     });
@@ -2056,7 +2085,10 @@
         "-", {icone: "🗑", rot: "Tirar da biblioteca", perigo: true, fn: function () { var x = el.querySelector("[data-del]"); if (x) x.click(); }}]}; });
   }
   window.addEventListener("dragover", function (e) { e.preventDefault(); });
-  window.addEventListener("drop", function (e) { e.preventDefault(); var fs = [].slice.call((e.dataTransfer && e.dataTransfer.files) || []); if (fs.length) importar(fs); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); var dt = e.dataTransfer, fs = [].slice.call((dt && dt.files) || []); if (!fs.length) return;
+    var its = refOk() && dt.items ? [].slice.call(dt.items).filter(function (i) { return i.kind === "file" && i.getAsFileSystemHandle; }) : [];
+    if (its.length === fs.length) Promise.all(its.map(function (i) { return i.getAsFileSystemHandle().catch(function () { return null; }); })).then(function (hs) { importar(fs, hs.map(function (h) { return h && h.kind === "file" ? h : null; })); });
+    else importar(fs); });
   var vb = $("btnVoltar"); if (vb) vb.onclick = function () { if (history.length > 1) history.back(); else location.href = "marketing.html"; };
   (async function () { var el = $("userBox"); if (!el) return; var u = null; try { var c = window.BWSync && BWSync.cliente && BWSync.cliente(), s = c ? await c.auth.getSession() : null; u = s && s.data && s.data.session && s.data.session.user; } catch (e) {}
     el.innerHTML = u ? '<a href="login.html" class="bw-logado" title="Conta: ' + esc(u.email) + '"><i></i>LOGADO</a>' : '<a href="login.html" class="bw-btn bw-btn--vidro" style="min-height:34px;padding:0 14px;font-size:12px">LOGIN</a>'; })();
@@ -2347,11 +2379,11 @@
   }
   async function medir() {
     var u = $("veUso"); if (!u) return;
-    var midB = 0, pxB = 0, nV = 0, nP = 0; Object.keys(MID).forEach(function (k) { var m = MID[k]; if (m.blob && !m.ph) midB += m.blob.size || 0; if (m.tipo === "video" && !m.ph) { nV++; if (PX[k]) nP++; } });
+    var midB = 0, pxB = 0, nV = 0, nP = 0, refB = 0; Object.keys(MID).forEach(function (k) { var m = MID[k]; if (m.ref) { if (m.blob) refB += m.blob.size || 0; } else if (m.blob && !m.ph) midB += m.blob.size || 0; if (m.tipo === "video" && !m.ph) { nV++; if (PX[k]) nP++; } });
     Object.keys(PX).forEach(function (k) { pxB += PX[k].bytes || 0; });
     var est = null; try { est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; } catch (e) {}
     var mem = performance.memory ? performance.memory.usedJSHeapSize : 0, players = Object.keys(EL).length;
-    u.innerHTML = '<b>💾 ' + (est && est.usage != null ? mb(est.usage) + '</b> usados' + (est.quota ? ' de ' + mb(est.quota) : '') : mb(midB + pxB) + '</b>') + ' · mídias ' + mb(midB) + ' · proxies ' + mb(pxB)
+    u.innerHTML = '<b>💾 ' + (est && est.usage != null ? mb(est.usage) + '</b> usados' + (est.quota ? ' de ' + mb(est.quota) : '') : mb(midB + pxB) + '</b>') + ' · mídias ' + mb(midB) + ' · proxies ' + mb(pxB) + (refB ? ' · no HD, sem cópia ' + mb(refB) : '')
       + '<br><b>🧠 ' + (mem ? mb(mem) : "—") + '</b> de memória' + (mem ? "" : " (o navegador não informa)") + ' · ' + players + ' vídeo' + (players === 1 ? "" : "s") + ' aberto' + (players === 1 ? "" : "s");
     var pc = $("vePxConta"); if (pc) pc.textContent = nV ? "· " + nP + " de " + nV + " vídeos com proxy" : "";
   }
@@ -2688,14 +2720,16 @@
     try {
     var ms = (await tx("midias", "readonly", function (s) { return s.getAll(); })) || [];
     for (var i = 0; i < ms.length; i++) { try { if (ms[i].tipo === "video" && !(ms[i].dur && ms[i].capa)) { try { var mt = await tx("cfg", "readonly", function (st) { return st.get("meta:" + ms[i].id); }); if (mt) { ms[i].dur = ms[i].dur || mt.dur; ms[i].capa = ms[i].capa || mt.capa; } } catch (e) {} }
-      var mm = await porMidia(ms[i].blob, ms[i].nome, ms[i].tipo, ms[i].id, ms[i].dur, ms[i].capa, true); if (ms[i].cr) { mm.cr = ms[i].cr; mm.crCriado = ms[i].crCriado; mm.criacao = true; } } catch (e) {} }
+      var eRef = !!(ms[i].ref && !ms[i].blob);
+      if (eRef) { var fr = await abrirRef(ms[i]); if (!fr) { MID[ms[i].id] = {id: ms[i].id, nome: ms[i].nome, tipo: ms[i].tipo, blob: new Blob([]), url: "", dur: ms[i].dur || 5, capa: ms[i].capa || "", ref: 1, falta: true, ruim: true}; continue; } ms[i].blob = fr; }
+      var mm = await porMidia(ms[i].blob, ms[i].nome, ms[i].tipo, ms[i].id, ms[i].dur, ms[i].capa, true); if (eRef) mm.ref = 1; if (ms[i].cr) { mm.cr = ms[i].cr; mm.crCriado = ms[i].crCriado; mm.criacao = true; } } catch (e) {} }
     await carregarPastas(); try { await pfCarregar(); } catch (e) {} await carregarProxies(); setTimeout(function () { try { proxyAuto(); } catch (e) {} }, 4000);
     var st = await tx("estado", "readonly", function (s) { return s.get("atual"); });
     if (st && st.p && Array.isArray(st.p.clips)) { P = st.p; for (var k = 0; k < P.clips.length; k++) { var c = P.clips[k]; if (c.mid && !MID[c.mid] && c.mid.indexOf("som-") === 0) { var ix = SONS.map(function (s) { return "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); }).indexOf(c.mid); if (ix >= 0) await porSom(ix); } }
       if (window.VEModelos && VEModelos.garantir) { try { await VEModelos.garantir(P); } catch (e) {} }   /* espaços e música de modelo são refeitos (não ficam guardados) */
       P.clips = P.clips.filter(function (c) { return c.tipo === "texto" || MID[c.mid]; }); }
     } catch (e0) { console.warn("começo do editor", e0); try { aviso("Parte do projeto guardado não abriu (" + (e0 && e0.message || e0) + ") — o editor segue.", true); } catch (x) {} }
-    formato(); desenharFerramentas(); desenharLib(); montarCache(); desenharTL(); desenharProp(); desenhar(); window.__veProntoOk = true;
+    formato(); desenharFerramentas(); desenharLib(); montarCache(); desenharTL(); desenharProp(); desenhar(); window.__veProntoOk = true; try { refBarra(); } catch (e) {}
     if (window.BWMascara) BWMascara.carregar(Object.keys(MID)).then(function () { desenharProp(); desenhar(); });
     await chegouCriacao();
   })();

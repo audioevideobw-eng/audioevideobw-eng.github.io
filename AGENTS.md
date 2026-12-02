@@ -1533,6 +1533,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Teste com vídeo em que cada quadro leva o NÚMERO em faixas claras/escuras (cor muda com a compressão): docs/testes/teste_motor.py e
      teste_video_motor.py (Google Chrome). FALTA (etapa B): tocar pelo motor com o som no WebAudio, miniaturas/forma de onda/proxy em fila no Worker.
 
+299. IMPORTAR POR REFERÊNCIA (01/12, teste real no app BW com 4 takes Sony 4K: 1,69 GB foram COPIADOS para dentro do navegador): no PC (Chrome, Edge,
+     app BW) o vídeo fica ONDE ESTÁ no HD — o editor guarda só o atalho (FileSystemFileHandle no registro "midias": {ref, bytes}, sem blob) e lê de lá
+     (showOpenFilePicker no ＋ IMPORTAR; arrastar = getAsFileSystemHandle chamado DENTRO do evento drop). Foto e áudio < 80 MB continuam copiados.
+     Reabrir: queryPermission → requestPermission; sem acesso ou arquivo não achado = mídia de reserva (falta:true, Blob vazio — o CLIPE NUNCA sai do
+     projeto), botão 🔓 LIBERAR na biblioteca (pede e recarrega) e exportar barrado. iPhone/Android: como antes. Proxy e convertido continuam guardados
+     no aparelho. O backup no aparelho NÃO leva vídeo por referência (o arquivo está no HD). ui_ve_ref = "0" desliga. Teste com arquivo do OPFS e
+     window.__veRefTeste = 1 (com navigator.webdriver o modo fica desligado para os testes que usam o seletor): docs/testes/teste_video_ref.py.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3845,7 +3853,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   o quadro vem do motor (8–13 ms por pulo no teste; a página não trava), o 1º quadro do próximo take fica pronto antes da emenda, e o RENDER usa o quadro
   exato do motor (360/360 quadros com os <video> "pesados" de propósito, sem preto, com som). 🩺 ganhou a linha do motor. teste_motor (novo),
   teste_video_motor (novo) e 11 testes do editor 0 falhas; vigia ✅. NÃO testado em iPhone nem com os takes 4K reais. video-editor v59, ve-diag v4, sw v349. PENTE FINO 298.
+- 01/12/2026 23:35 · Claude (dono: "teste aqui no app bw… estude o comportamento real desde a importação" → "faça"): teste REAL no app BW (v59) com 4 takes
+  Sony 4K 60p (1,7 GB, 61,5 s) e o 🩺 ligado: importar 4 s, 4 proxies em ~40 s, arrastar sem preto, play em tempo real pelas emendas, motor ligado (58 pedidos,
+  ~107 ms por quadro com os proxies ainda sendo feitos, 0 erros), 1 parada de 0,3 s, 0 espera longa. Achado: a importação COPIAVA os arquivos (1,69 GB no
+  navegador). Feito: IMPORTAR POR REFERÊNCIA no PC — o vídeo fica no HD e o editor guarda só o atalho; 🔓 LIBERAR quando o navegador pede de novo; clipe não
+  some se o HD estiver desligado. O arraste já usa o proxy quando ele existe (nada a mudar). teste_video_ref (novo) + video, midia, takes, laço, motor 0 falhas.
+  video-editor v60, sw v350. PENTE FINO 299.
 ## Pendências (dono)
+- [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e conferir se os takes voltam sem pedir nada (ou com 1 toque em 🔓 LIBERAR); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
 - [ ] (01/12 22:50) MOTOR: dono fazer ↻ ATUALIZAR e testar no PC e no iPhone — arrastar a agulha, parar em vários pontos, emendas e EXPORTAR; mandar o 🩺 (traz a linha "Motor fora da tela"). Claude: etapa B (tocar pelo motor com som no WebAudio; miniaturas, forma de onda e proxy em fila no Worker; medidor de quadros perdidos), manual, pacote do app e .exe.
 - [ ] (01/12 20:30) iPhone: ↻ ATUALIZAR, 🩺 ligado, exportar o MESMO projeto e mandar o vídeo + relatório (agora traz a linha "render: …"). Controle: abrir com o celular DEITADO e dizer o que falta.
 - [ ] (01/12) CONTROLE NOVO: dono testar com dois aparelhos — arrastar o take (segurar e arrastar), ⚙ AJUSTES e ⋯ OPÇÕES; dizer o que falta.
