@@ -49,7 +49,7 @@ with sync_playwright() as p:
     ok(not pretos, f"nenhum trecho preto no arquivo ({pretos})")
     ok([c for c in seq if c != "?"] == CORES, f"os 4 takes aparecem na ordem ({seq})")
     ok(abs(dur - tot) < 1.2, f"a duração do arquivo é a da linha do tempo ({dur:.1f} × {tot:.1f} s) — a espera não entra no vídeo")
-    r = pg.evaluate("window.__veRender||null"); print("   render:", r)
+    r = pg.evaluate("window.__veRender||null"); print("   render:", r); print("   motor, por que recomeçou:", pg.evaluate("window.__veMotMot"))
     ok(r and r["quadros"] == round(tot * 30) and r["faltas"] == 0, f"render sem tocar: {r and r['quadros']} quadros, sem falta")
     ok(pg.evaluate("window.__plays") == 0, f"nenhuma mídia tocou durante o render ({pg.evaluate('window.__plays')} plays)")
     ok("mp4" in pg.evaluate("__veSaida.tipo"), "saiu MP4")

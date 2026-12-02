@@ -10,10 +10,10 @@
   var ORC = (CEL ? 26 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
-  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=2"); } catch (e) { morto = true; return null; }
+  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=3"); } catch (e) { morto = true; return null; }
     W.onmessage = function (ev) { var p = ev.data || {}, m = MID[p.id];
       if (p.a === "aberto") { if (!m) return; m.ok = !!p.ok; m.motivo = p.motivo || ""; if (p.ok) { m.w = p.w; m.h = p.h; m.dur = p.dur; m.fps = p.fps; m.dq = 1 / (p.fps || 30); m.chaves = p.chaves; m.codec = p.codec; m.fimTs = p.fimTs; } m.abrindo = false; (m.esp || []).forEach(function (f) { f(m.ok ? m : null); }); m.esp = null; return; }
-      if (p.a === "q") { if (!m || !m.ok) { try { p.bmp.close(); } catch (e) {} return; } guardar(m, p.ts / 1e6, p.bmp, p.ate / 1e6);
+      if (p.a === "q") { if (p.st) { EST.lerMs = p.st[0]; EST.convMs = p.st[1]; EST.pulados = p.st[2]; EST.decod = p.st[3]; EST.entregues = p.st[4]; EST.reinicios = p.st[5]; window.__veMotMot = [p.st[6], p.st[7]]; } if (!m || !m.ok) { try { p.bmp.close(); } catch (e) {} return; } m.rec = (m.rec || 0) + 1; guardar(m, p.ts / 1e6, p.bmp, p.ate / 1e6);
         if (m.pedidoEm) { EST.msUlt = performance.now() - m.pedidoEm; EST.msMed = EST.msMed ? EST.msMed * 0.8 + EST.msUlt * 0.2 : EST.msUlt; m.pedidoEm = 0; }
         EST.quadros++; for (var i = 0; i < ouv.length; i++) try { ouv[i](p.id, p.ts / 1e6); } catch (e) {} return; }
       if (p.a === "erro") { EST.erros++; if (m && p.fatal) { m.ok = false; m.motivo = p.motivo; limpar(m); } } };
@@ -33,7 +33,7 @@
   function abrir(id, blob, op) { var m = MID[id]; if (m && m.blob === blob) return m.abrindo ? new Promise(function (ok) { (m.esp = m.esp || []).push(ok); }) : Promise.resolve(m.ok ? m : null);
     if (m) fechar(id); if (!suporta() || !blob || !worker()) return Promise.resolve(null);
     m = MID[id] = {id: id, blob: blob, ok: false, abrindo: true, q: [], ver: 0, esp: [], max: (op && op.max) || (CEL ? 960 : 1280), ultPed: -1, ultN: 0, ultEm: 0};
-    return new Promise(function (ok) { m.esp.push(ok); W.postMessage({a: "abrir", id: id, blob: blob, max: m.max}); setTimeout(function () { if (m.abrindo) { m.abrindo = false; m.ok = false; m.motivo = "demorou para abrir"; (m.esp || []).forEach(function (f) { f(null); }); m.esp = null; } }, 15000); }); }
+    return new Promise(function (ok) { m.esp.push(ok); W.postMessage({a: "abrir", id: id, blob: blob, max: m.max, lote: !!(op && op.lote)}); setTimeout(function () { if (m.abrindo) { m.abrindo = false; m.ok = false; m.motivo = "demorou para abrir"; (m.esp || []).forEach(function (f) { f(null); }); m.esp = null; } }, 15000); }); }
   function fechar(id) { var m = MID[id]; if (!m) return; limpar(m); delete MID[id]; if (W) W.postMessage({a: "fechar", id: id}); }
   function pronta(id) { var m = MID[id]; return !!(m && m.ok); }
   /* o quadro que vale no tempo t (o último com tempo ≤ t), se estiver na fila; tol = quanto pode estar longe (s) */
@@ -54,11 +54,11 @@
     if (Math.abs(de - m.ultPed) < m.dq * 0.4 && n <= m.ultN && ag - m.ultEm < 400) return true;   /* o mesmo pedido de agora há pouco: já está a caminho */
     if (m.ultPed < 0 || de < m.ultPed - m.dq || de > m.ultPed + 2) EST.pulos++;
     m.ultPed = de; m.ultN = n; m.ultEm = ag; if (!m.pedidoEm) m.pedidoEm = ag; EST.pedidos++;
-    W.postMessage({a: "ver", id: id, t: de, n: n, seq: ++SEQ, rapido: !!op.rapido, max: op.max || m.max, passo: op.passo || 0, g0: op.passo ? t : null}); return true; }
+    W.postMessage({a: "ver", id: id, t: de, n: n, seq: ++SEQ, rapido: !!op.rapido, max: op.max || m.max, passo: op.passo || 0, g0: op.passo ? t : null, rec: m.rec || 0, ri: op.ri ? 1 : 0}); return true; }
   /* espera o quadro exato do tempo t (render): resolve com o quadro ou null depois de "ms" */
   function exato(id, t, ms, op) { var m = MID[id]; if (!m || !m.ok) return Promise.resolve(null); var q0 = quadro(id, t); if (q0) return Promise.resolve(q0);
     var ped = {n: (op && op.n) || 6, forcar: true, passo: op && op.passo}; pedir(id, t, ped); return new Promise(function (ok) { var t0 = performance.now(), re = 0; (function v() { var q = quadro(id, t); if (q) return ok(q); var d = performance.now() - t0; if (!MID[id] || !MID[id].ok || d > (ms || 4000)) return ok(null);
-      if (d > 700 * (re + 1)) { re++; m.ultPed = -1; pedir(id, t, ped); } setTimeout(v, 4); })(); }); }
+      if (d > 700 * (re + 1)) { re++; m.ultPed = -1; ped.ri = 1; pedir(id, t, ped); }   /* não veio: agora manda recomeçar de verdade */ setTimeout(v, 4); })(); }); }
   function parar(id) { if (W && MID[id]) W.postMessage({a: "parar", id: id}); }
   /* vigia de memória: quando o aparelho aperta, a fila encolhe (e volta a crescer devagar) */
   function apertar(f) { ORC = Math.max(6e6, ORC * (f || 0.5)); EST.encolheu++; aparar(null); }

@@ -4,6 +4,7 @@
    Nada sai do aparelho: o arquivo é lido em pedaços, do próprio aparelho. */
 "use strict";
 var M = {};   /* mídias abertas: id → estado */
+var ST = {ler: 0, conv: 0, pul: 0, dec: 0, ent: 0, rein: 0, mot: {}, ex: []};   /* 02/12: onde o tempo vai (ms lendo o arquivo, ms convertendo quadros) e quantos quadros foram decodificados, pulados e entregues */
 
 function u16(b, o) { return (b[o] << 8) | b[o + 1]; }
 function u32(b, o) { return ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3]; }
@@ -64,7 +65,8 @@ async function indice(blob) {
     var us = new Float64Array(nOk); for (k = 0; k < nOk; k++) us[k] = Math.round(pts[k] / esc * 1e6);
     var ordem = new Uint32Array(nOk); for (k = 0; k < nOk; k++) ordem[k] = k; ordem = Array.prototype.slice.call(ordem).sort(function (a, c3) { return us[a] - us[c3]; });
     var nChaves = 0; for (k = 0; k < nOk; k++) nChaves += chave[k];
-    r.ok = true; r.n = nOk; r.us = us; r.tam = tam; r.pos = pos; r.chave = chave; r.ordem = ordem; r.dur = d / esc; r.fps = nOk / (d / esc || 1); r.durQ = d / esc / nOk * 1e6; r.nChaves = nChaves;
+    var pord = new Uint32Array(nOk); for (k = 0; k < nOk; k++) pord[ordem[k]] = k;
+    r.pord = pord; r.ok = true; r.n = nOk; r.us = us; r.tam = tam; r.pos = pos; r.chave = chave; r.ordem = ordem; r.dur = d / esc; r.fps = nOk / (d / esc || 1); r.durQ = d / esc / nOk * 1e6; r.nChaves = nChaves;
   }
   if (!r.ok && !r.motivo) r.motivo = "sem faixa de vídeo";
   return r;
@@ -72,16 +74,16 @@ async function indice(blob) {
 
 function diz(o, tr) { self.postMessage(o, tr || []); }
 
-async function abrir(id, blob, max) {
+async function abrir(id, blob, max, lote) {
   if (typeof VideoDecoder === "undefined") return diz({a: "aberto", id: id, ok: false, motivo: "sem WebCodecs"});
   var ix; try { ix = await indice(blob); } catch (e) { return diz({a: "aberto", id: id, ok: false, motivo: "índice: " + (e && e.message || e)}); }
   if (!ix.ok) return diz({a: "aberto", id: id, ok: false, motivo: ix.motivo});
-  var cfg = {codec: ix.codec, codedWidth: ix.w, codedHeight: ix.h, hardwareAcceleration: "prefer-hardware", optimizeForLatency: true}; if (ix.cfg) cfg.description = ix.cfg;
+  var cfg = {codec: ix.codec, codedWidth: ix.w, codedHeight: ix.h, hardwareAcceleration: "prefer-hardware", optimizeForLatency: !lote};   /* render (lote): o decodificador pode trabalhar adiantado */ if (ix.cfg) cfg.description = ix.cfg;
   var sup = null; try { sup = await VideoDecoder.isConfigSupported(cfg); } catch (e) {}
   if (!sup || !sup.supported) { delete cfg.hardwareAcceleration; try { sup = await VideoDecoder.isConfigSupported(cfg); } catch (e) { sup = null; } }
   if (!sup || !sup.supported) return diz({a: "aberto", id: id, ok: false, motivo: "este aparelho não decodifica " + ix.codec});
   var deitado = ix.rot === 90 || ix.rot === 270;
-  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1};
+  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1, env: 0, envTs: []};
   diz({a: "aberto", id: id, ok: true, w: deitado ? ix.h : ix.w, h: deitado ? ix.w : ix.h, dur: ix.dur, fps: ix.fps, n: ix.n, chaves: ix.nChaves, codec: ix.codec, fimTs: ix.us[ix.ordem[ix.ordem.length - 1]] / 1e6});
 }
 
@@ -90,15 +92,23 @@ function quadroEm(ix, us) { var o = ix.ordem, a = 0, b = o.length - 1; while (a 
 function chaveAntes(ix, k) { while (k > 0 && !ix.chave[k]) k--; return k; }
 
 var OC = null;
+/* o quadro q é usado pela grade do render? (é o último quadro antes de algum ponto da grade) */
+function naGrade(m, q) { var ix = m.ix, p = ix.pord[q], prx = p + 1 < ix.ordem.length ? ix.us[ix.ordem[p + 1]] : ix.us[q] + ix.durQ; return grUsa(m, ix.us[q], prx); }
+/* H.264: todas as fatias do quadro com nal_ref_idc = 0 → nenhum outro quadro depende dele */
+function semRef(ix, d) { if (ix.cfgTipo !== "avcC" || !ix.cfg) return false; var ls = (ix.cfg[4] & 3) + 1, o = 0, viu = false;
+  while (o + ls < d.length) { var l = 0; for (var i = 0; i < ls; i++) l = l * 256 + d[o + i]; o += ls; if (l <= 0 || o + l > d.length) return false; var h = d[o], t = h & 31; if (t >= 1 && t <= 5) { if (h & 0x60) return false; viu = true; } o += l; }
+  return viu; }
 /* 02/12: grade do render — tempos da saída no relógio do arquivo (t0 + k·passo). Devolve o 1º ponto da grade ≥ us */
-function grPonto(m, us) { var g = m.grade; return g.t0 + Math.ceil((us - g.t0) / g.passo - 1e-6) * g.passo; }
+function grPonto(m, us) { var g = m.grade; return g.t0 + Math.ceil((us - g.t0) / g.passo - 0.02) * g.passo; }   /* folga de 2% do passo: o tempo do quadro vem arredondado (1/60 s = 16666,67 µs) */
+function grUsa(m, us, prx) { return grPonto(m, us) < prx - m.grade.passo * 0.02; }   /* este quadro (que vale de us até prx) cai em algum ponto da grade? */
 async function entregar(m, frame, ger) {
   var ix = m.ix, ts = frame.timestamp, bmp = null;
   try {
     if (ger !== m.ger || ts < m.alvoUs - ix.durQ * 0.6 && !(m.rapido && m.mandouChave !== m.ger)) { frame.close(); m.pend--; return; }
     if (ts > m.ateUs + ix.durQ) { frame.close(); m.pend--; return; }
     if (m.grade && !(m.rapido && m.mandouChave !== m.ger)) { var px0 = quadroEm(ix, ts), prx0 = px0 + 1 < ix.ordem.length ? ix.us[ix.ordem[px0 + 1]] : ts + ix.durQ;
-      if (grPonto(m, ts) >= prx0) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
+      if (!grUsa(m, ts, prx0)) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
+    var tc0 = performance.now();
     var fw = frame.displayWidth, fh = frame.displayHeight, s = Math.min(1, m.max / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * s)), h = Math.max(2, Math.round(fh * s));
     if (ix.rot) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
       var deit = ix.rot === 90 || ix.rot === 270, cw = deit ? h : w, chh = deit ? w : h; if (!OC) OC = new OffscreenCanvas(cw, chh); if (OC.width !== cw || OC.height !== chh) { OC.width = cw; OC.height = chh; }
@@ -107,16 +117,16 @@ async function entregar(m, frame, ger) {
       try { bmp = await createImageBitmap(frame, {resizeWidth: w, resizeHeight: h, resizeQuality: "low"}); }
       catch (e) { if (!OC) OC = new OffscreenCanvas(w, h); if (OC.width !== w || OC.height !== h) { OC.width = w; OC.height = h; } OC.getContext("2d").drawImage(frame, 0, 0, w, h); bmp = OC.transferToImageBitmap(); }
     }
-    frame.close(); m.pend--;
+    frame.close(); m.pend--; ST.conv += performance.now() - tc0; ST.ent++;
     if (ger !== m.ger) { bmp.close(); return; }
-    m.mandouChave = m.ger; m.ultimoMandado = ts;
+    m.mandouChave = m.ger; if (ts > m.ultimoMandado) m.ultimoMandado = ts; m.env++; m.envTs.push(ts); if (m.envTs.length > 96) m.envTs.splice(0, 32);
     var pp = quadroEm(ix, ts), prx = pp + 1 < ix.ordem.length ? ix.us[ix.ordem[pp + 1]] : ts + ix.durQ;
-    if (m.grade) { var gx = grPonto(m, prx); if (gx > prx) { var pf = quadroEm(ix, gx); prx = ix.us[ix.ordem[pf]] > ts ? ix.us[ix.ordem[pf]] : prx; } }   /* render: o quadro vale até o próximo quadro que a grade usa */
-    diz({a: "q", id: m.id, ts: ts, ate: prx, seq: m.seq, bmp: bmp}, [bmp]);
+    if (m.grade) { var gx = grPonto(m, prx); if (gx > prx) { var pf = quadroEm(ix, gx + m.grade.passo * 0.02);   /* mesma folga do arredondamento: sem ela o quadro "acabava" um quadro antes e a página pedia de novo (o decodificador recomeçava) */ prx = ix.us[ix.ordem[pf]] > ts ? ix.us[ix.ordem[pf]] : prx; } }   /* render: o quadro vale até o próximo quadro que a grade usa */
+    diz({a: "q", id: m.id, ts: ts, ate: prx, seq: m.seq, bmp: bmp, st: [Math.round(ST.ler), Math.round(ST.conv), ST.pul, ST.dec, ST.ent, ST.rein, ST.mot, ST.ex]}, [bmp]);
   } catch (e) { try { frame.close(); } catch (x) {} m.pend--; if (bmp) try { bmp.close(); } catch (x) {} }
 }
 function novoDec(m) {
-  var ger = ++m.ger; if (m.dec) { try { m.dec.close(); } catch (e) {} }
+  ST.rein++; var ger = ++m.ger; if (m.dec) { try { m.dec.close(); } catch (e) {} }
   m.pend = 0; m.mandouChave = -1;
   m.dec = new VideoDecoder({ output: function (f) { m.pend++; entregar(m, f, ger).then(function () { bombear(m); }); },
     error: function (e) { m.erros++; m.dec = null; m.prox = -1; diz({a: "erro", id: m.id, motivo: String(e && e.message || e), fatal: m.erros > 3}); } });
@@ -132,12 +142,17 @@ async function bombear(m) {
       /* lê um punhado de quadros seguidos de uma vez (menos idas ao disco) */
       var fim = k, bytes = 0; while (fim < ix.n && fim - k < 12 && bytes < 6e6 && ix.pos[fim] === ix.pos[k] + bytes) { bytes += ix.tam[fim]; fim++; }
       if (fim === k) { fim = k + 1; bytes = ix.tam[k]; }
-      var buf = new Uint8Array(await m.blob.slice(ix.pos[k], ix.pos[k] + bytes).arrayBuffer());
+      var tl0 = performance.now(), buf = new Uint8Array(await m.blob.slice(ix.pos[k], ix.pos[k] + bytes).arrayBuffer()); ST.ler += performance.now() - tl0;
       if (ger !== m.ger || !m.dec) break;
-      for (var q = k, o = 0; q < fim; q++) { m.dec.decode(new EncodedVideoChunk({type: ix.chave[q] ? "key" : "delta", timestamp: ix.us[q], duration: Math.round(ix.durQ), data: buf.subarray(o, o + ix.tam[q])})); o += ix.tam[q];
+      for (var q = k, o = 0; q < fim; q++) { var dq = buf.subarray(o, o + ix.tam[q]);
+        /* 02/12 (render 4K 60p → 30p no PC do dono: 91% do tempo era esperando o decodificador): quadro que ninguém usa como referência (B "solto")
+           e que a saída não vai mostrar NÃO é decodificado — antes do ponto pedido, ou fora da grade do render */
+        if (!m.rapido && !ix.chave[q] && (ix.us[q] < m.alvoUs - ix.durQ * 0.6 || (m.grade && !naGrade(m, q))) && semRef(ix, dq)) ST.pul++;
+        else { m.dec.decode(new EncodedVideoChunk({type: ix.chave[q] ? "key" : "delta", timestamp: ix.us[q], duration: Math.round(ix.durQ), data: dq})); ST.dec++; }
+        o += ix.tam[q];
         m.prox = q + 1; if (ix.us[q] > m.fedUs) m.fedUs = ix.us[q];
         if (ix.us[q] > m.ateUs + ix.durQ * m.folga) { m.passou = true; break; } }
-      if (m.prox >= ix.n) { try { m.dec.flush().catch(function () {}); } catch (e) {} m.prox = -1; break; }   /* fim do arquivo: solta os últimos quadros */
+      if (m.prox >= ix.n) { m.ateUs = ix.us[ix.ordem[ix.ordem.length - 1]]; m.fimGer = m.ger; try { m.dec.flush().catch(function () {}); } catch (e) {} m.prox = -1; break; }   /* fim do arquivo: solta TODOS os últimos quadros (sem descartar) */   /* fim do arquivo: solta os últimos quadros */
       if (m.passou) { vigiar(m); break; }
     }
   } catch (e) { diz({a: "erro", id: m.id, motivo: "ler: " + (e && e.message || e)}); }
@@ -157,15 +172,21 @@ function ver(p) {
   /* dá para continuar de onde o decodificador está? só se o pedido está À FRENTE do que já foi entregue e perto do que já foi lido */
   var base = m.ultimoMandado >= 0 ? m.ultimoMandado + 1 : m.alvoUs;
   var segue = m.dec && m.prox >= 0 && m.alvoUs >= 0 && alvoUs >= base && alvoUs <= Math.max(m.fedUs, base) + ix.durQ * 40;
+  /* 02/12 (medido: o decodificador recomeçava do quadro-chave dezenas de vezes por render): a página pede o quadro que ainda não VIU, mas ele já foi
+     mandado e está a caminho (a página diz quantos recebeu). Nesse caso NÃO recomeça — só continua de onde está. */
+  if (!segue && !p.ri && m.dec && m.prox < 0 && m.fimGer === m.ger && alvoUs >= m.runIni) { ST.caminho = (ST.caminho || 0) + 1; return; }   /* o arquivo já foi até o fim neste embalo: o que falta já saiu ou está saindo */
+  if (!segue && !p.ri && m.dec && m.prox >= 0 && p.rec != null && alvoUs < base) { var falta = m.env - p.rec, maxT = -1; if (falta > 0 && falta <= m.envTs.length) for (var e = m.envTs.length - falta; e < m.envTs.length; e++) if (m.envTs[e] > maxT) maxT = m.envTs[e];
+    if (maxT >= 0 && alvoUs <= maxT + 1 && alvoUs >= m.runIni) { m.ateUs = Math.max(m.ateUs, ateUs); m.folga = 6; m.passou = false; ST.caminho = (ST.caminho || 0) + 1; bombear(m); return; } }
   m.alvoUs = alvoUs; m.ateUs = Math.max(ateUs, alvoUs); m.folga = 6;
   if (segue) { m.passou = false; bombear(m); return; }
   /* pulo: começa no quadro-chave anterior ao alvo (na ordem de decodificação) */
+  var porque = !m.dec ? "novo" : m.prox < 0 ? "fim" : alvoUs < base ? "atras" + (p.rec != null ? ":" + (m.env - p.rec) : "") : "longe"; ST.mot[porque.split(":")[0]] = (ST.mot[porque.split(":")[0]] || 0) + 1; if (ST.ex.length < 12 && porque.indexOf("atras") === 0) ST.ex.push([Math.round(alvoUs / 1000), Math.round(base / 1000), Math.round(m.fedUs / 1000), m.env - (p.rec || 0)]);
   var kAlvo = ix.ordem[pos], kc = chaveAntes(ix, kAlvo);
-  m.passou = false; novoDec(m); m.prox = kc; m.ultimoMandado = -1; m.fedUs = -1; bombear(m);
+  m.passou = false; novoDec(m); m.prox = kc; m.ultimoMandado = -1; m.fedUs = -1; m.runIni = alvoUs; bombear(m);
 }
 self.onmessage = function (ev) {
   var p = ev.data || {};
-  if (p.a === "abrir") abrir(p.id, p.blob, p.max);
+  if (p.a === "abrir") abrir(p.id, p.blob, p.max, p.lote);
   else if (p.a === "ver") ver(p);
   else if (p.a === "parar") { var m = M[p.id]; if (m) { m.passou = true; } }
   else if (p.a === "fechar") { var m2 = M[p.id]; if (m2) { try { m2.dec && m2.dec.close(); } catch (e) {} delete M[p.id]; } }
