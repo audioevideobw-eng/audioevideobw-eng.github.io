@@ -145,7 +145,7 @@
   function total() { return P.clips.reduce(function (m, c) { return Math.max(m, c.ini + c.dur); }, 0); }
 
   /* ---------- mídia ---------- */
-  function tipoDe(f) { var t = f.type || ""; if (/^video\//.test(t)) return "video"; if (/^audio\//.test(t)) return "audio"; if (/^image\//.test(t)) return "imagem"; var n = (f.name || "").toLowerCase(); return /\.(mp4|mov|webm|m4v)$/.test(n) ? "video" : /\.(mp3|wav|m4a|ogg|aac)$/.test(n) ? "audio" : /\.(png|jpe?g|webp|gif|heic|heif)$/.test(n) ? "imagem" : ""; }
+  function tipoDe(f) { var t = f.type || ""; if (/^video\//.test(t)) return "video"; if (/^audio\//.test(t)) return "audio"; if (/^image\//.test(t)) return "imagem"; var n = (f.name || "").toLowerCase(); return /\.(mp4|mov|webm|m4v|mts|m2ts)$/.test(n) ? "video" : /\.(mp3|wav|m4a|ogg|aac)$/.test(n) ? "audio" : /\.(png|jpe?g|webp|gif|heic|heif)$/.test(n) ? "imagem" : ""; }
   /* 22/11 (dono: "26 takes não abriram"): cada arquivo abria um <video> escondido para a duração e outro para a capa e NUNCA soltava —
      o navegador aguenta ~20–30 players ao mesmo tempo e, dali em diante, todo arquivo "não abria" (parecia HEVC sem ser). Agora: UM elemento
      por vez, solto no fim (soltarMidia), prazos maiores para 4K, nova tentativa antes de desistir e o motivo de verdade (HEVC só se o
@@ -246,7 +246,7 @@
   function refOk() { try { return !IOS && typeof window.showOpenFilePicker === "function" && localStorage.getItem("ui_ve_ref") !== "0" && !(navigator.webdriver && !window.__veRefTeste); } catch (e) { return false; } }
   function refServe(f, t) { return t === "video" || f.size >= 80e6; }
   async function escolherRef() {
-    try { var hs = await window.showOpenFilePicker({id: "bwvideo", multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
+    try { var hs = await window.showOpenFilePicker({id: "bwvideo", multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts", ".m2ts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
       var fs = [], hh = []; for (var i = 0; i < hs.length; i++) { try { fs.push(await hs[i].getFile()); hh.push(hs[i]); } catch (e) {} }
       if (fs.length) importar(fs, hh);
     } catch (e) { if (!e || e.name !== "AbortError") { console.warn("seletor por referência", e); try { $("veArq").click(); } catch (x) {} } } }
@@ -265,9 +265,42 @@
     b.textContent = np ? "🔓 LIBERAR " + np + " TAKE" + (np === 1 ? "" : "S") + " DO HD" + (nf ? " (+" + nf + " não achado" + (nf === 1 ? "" : "s") + ")" : "") : "⚠ " + nf + " ARQUIVO" + (nf === 1 ? "" : "S") + " NÃO ACHADO" + (nf === 1 ? "" : "S") + " NO HD — LIGUE O HD E TOQUE AQUI";
     b.title = "Os vídeos ficam no seu HD, sem cópia. Toque para o editor ler de novo."; }
   window.__veRef = {ok: refOk, pend: function () { return REFP.slice(); }, importar: function (fs, hs) { return importar(fs, hs); }};
+  /* 02/12 (dono: takes de filmadora AVCHD "se separam em vários pedaços e são unidos no Adobe de forma perfeita — faça igual"): .MTS/.m2ts não abre
+     no navegador e a câmera parte o take a cada ~2 GB. BWAvchd acha os pedaços do MESMO take (relógio do vídeo contínuo) e junta num MP4 só, sem
+     recodificar o vídeo. Take pequeno: junta na memória e entra sozinho. Take grande: botão na biblioteca → a pessoa escolhe onde salvar o MP4
+     (fica no HD, por referência — regra 299). */
+  var AVP = [];
+  function avTam(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(1).replace(".", ",") + " GB" : Math.max(1, Math.round(b / 1048576)) + " MB"; }
+  function avDur(s) { s = Math.round(s || 0); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? h + " h " + (m < 10 ? "0" : "") + m + " min" : m ? m + " min " + (s % 60) + " s" : s + " s"; }
+  function avNome(g) { return g.nome.replace(/\.[^.]+$/, "") + (g.arquivos.length > 1 ? "-" + g.arquivos.length + "partes" : "") + ".mp4"; }
+  function avBarra() { var c = $("veAvchd"), lib = $("veLib"); if (!AVP.length) { if (c) c.remove(); return; }
+    if (!c) { c = document.createElement("div"); c.id = "veAvchd"; c.style.cssText = "display:grid;gap:6px;margin:0 0 8px"; lib.parentNode.insertBefore(c, lib); }
+    c.textContent = ""; AVP.forEach(function (g) { var b = document.createElement("button"); b.type = "button"; b.className = "ve-bt pri"; b.setAttribute("data-avchd", g.nome); b.style.cssText = "width:100%;white-space:normal;line-height:1.3;padding:8px 10px;text-align:left";
+      b.textContent = "📼 " + g.nome + (g.arquivos.length > 1 ? " + " + (g.arquivos.length - 1) + " pedaço" + (g.arquivos.length > 2 ? "s" : "") : "") + " · " + avDur(g.dur) + " · " + avTam(g.bytes) + " — " + (g.arquivos.length > 1 ? "JUNTAR EM UM TAKE" : "CONVERTER PARA ABRIR");
+      b.title = "Take de filmadora (AVCHD). O vídeo é copiado sem perder qualidade para um MP4 só. Escolha onde salvar: precisa de " + avTam(g.bytes) + " livres.";
+      b.onclick = function () { avJuntar(g, b); }; c.appendChild(b); }); }
+  async function avJuntar(g, bt) { if (g.rodando) return; var saida, h = null, mem = null;
+    try { if (typeof window.showSaveFilePicker === "function" && !(navigator.webdriver && !window.__veRefTeste)) { h = await window.showSaveFilePicker({id: "bwavchd", suggestedName: avNome(g), types: [{description: "Vídeo MP4", accept: {"video/mp4": [".mp4"]}}]}); saida = await h.createWritable(); }
+      else if (g.bytes <= 1500e6) saida = mem = BWAvchd.saidaMemoria();
+      else { aviso("Take grande: use o Chrome, o Edge ou o app BW no computador.", true); return; } } catch (e) { if (!e || e.name !== "AbortError") aviso("Não consegui abrir o lugar para salvar.", true); return; }
+    g.rodando = true; if (bt) bt.disabled = true; var ult = 0;
+    try { var r = await BWAvchd.juntar(g.arquivos, saida, {progresso: function (f) { var t = Date.now(); if (t - ult > 400) { ult = t; aviso("⏳ Juntando " + g.nome + "… " + Math.floor(f * 100) + "%", "", 0); } }});
+      var arq; if (h) { await saida.close(); arq = await h.getFile(); } else arq = new File([mem.blob()], avNome(g), {type: "video/mp4"});
+      AVP = AVP.filter(function (x) { return x !== g; }); avBarra(); await importar([arq], h ? [h] : null);
+      if (r.som) aviso(g.arquivos.length > 1 ? "✓ " + g.arquivos.length + " pedaços viraram um take de " + avDur(r.dur) + "." : "✓ Take convertido.");
+      else aviso("Take sem som: " + (r.semSom || "não deu para ler") + ".", true);
+    } catch (e) { console.warn("avchd", e); try { if (h && saida) await saida.abort(); } catch (x) {} g.rodando = false; if (bt) bt.disabled = false;
+      aviso(e && e.name === "QuotaExceededError" ? "Faltou espaço no disco para salvar o take." : "Não consegui juntar este take (" + ((e && e.message) || "erro") + ").", true); } }
+  async function avReceber(ts) { aviso("⏳ Lendo os takes da filmadora…", "", 0); var gr = [];
+    try { gr = await BWAvchd.agrupar(ts); } catch (e) { console.warn("avchd agrupar", e); }
+    for (var i = 0; i < gr.length; i++) { var g = gr[i]; if (AVP.some(function (x) { return x.nome === g.nome && x.bytes === g.bytes; })) continue;
+      if (g.bytes <= 300e6 && !refOk()) { await avJuntar(g, null); } else AVP.push(g); }
+    avBarra(); if (AVP.length) aviso("📼 " + AVP.length + " take" + (AVP.length > 1 ? "s" : "") + " de filmadora: toque no botão para juntar."); }
+  window.__veAvchd = {pend: function () { return AVP.slice(); }, receber: avReceber};
   async function importar(files, refs) {
     var n = 0, fora = 0, ruins = [], falhou = [], gs = [];
     files = [].slice.call(files || []);
+    if (window.BWAvchd) { var tsA = files.filter(BWAvchd.ehTs); if (tsA.length) { if (refs) refs = [].slice.call(refs).filter(function (x, k) { return !BWAvchd.ehTs(files[k]); }); files = files.filter(function (x) { return !BWAvchd.ehTs(x); }); await avReceber(tsA); if (!files.length) return; } }
     if (IOS) for (var j = 0; j < files.length; j++) { var tj = tipoDe(files[j]); if (!tj) continue; if (files.length > 1) aviso("⏳ Guardando " + (j + 1) + " de " + files.length + "…"); gs[j] = await guardarPrimeiro(files[j], tj); }
     for (var i = 0; i < files.length; i++) { var f = files[i], t = tipoDe(f); if (!t) { fora++; continue; }
       if (files.length > 1) aviso("⏳ Trazendo " + (i + 1) + " de " + files.length + ": " + String(f.name).slice(0, 40) + "…");

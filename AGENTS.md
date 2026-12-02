@@ -1548,6 +1548,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (c) codificador pede a placa primeiro (hardwareAcceleration prefer-hardware, com volta para o padrão); (d) com o motor aberto NÃO existe "player de
      apoio" (mapa de quadros): ele dava procuras de 1,7–2,9 s. Medir sempre no app BW de verdade com o 🩺 — o teste daqui não tem placa.
 
+301. AVCHD (filmadora; 02/12): o take partido em pedaços de ~2 GB é o MESMO fluxo de bytes cortado. A playlist (BDMV/PLAYLIST/*.MPL) diz quem continua
+     quem pela condição de ligação (6 = continuação); sem ela, o relógio do vídeo (1º quadro de um arquivo logo depois do último do anterior; os
+     primeiros quadros vêm fora de ordem por causa dos quadros B → usar o MENOR relógio dos primeiros). assets/bw-avchd.js junta sem recodificar
+     (MPEG-TS → MP4, H.264 igual bit a bit; PCM → AAC/Opus) e grava em fluxo (mdat de 64 bits, índice no fim) — nunca montar 30 GB na memória.
+     Prova = md5 quadro a quadro contra o original (docs/testes/teste_avchd.py, Google Chrome). Abrir outra VERSÃO de um programa do dono
+     (Premiere 2027 em vez do 2026 aberto) dispara migração de perfil: conferir qual está aberta antes de pedir para abrir.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3875,7 +3882,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (Filmora 330–430 ms no 4K). O ponto fraco era EXPORTAR: 40,7 s em Full HD levavam 2 min 15 s (3,3× o tempo do vídeo) → agora 48 s (1,2×), mesmo arquivo
   (59,4 MB). O export do Filmora não pôde ser cronometrado: ele pede login para exportar. teste_motor, video_motor, video_render, render_cego,
   exportar_lento, reels_celular, video_emendas 0 falhas; vigia ✅. ve-motor v2, video-editor v62, reels-celular v8, sw v352. PENTE FINO 300.
+- 02/12/2026 09:40 · Claude (dono: "análise do motor e modos de render, formatos e codec… takes de uma filmadora Sony que se separam em vários pedaços e
+  são unidos no Adobe de forma perfeita, descubra e faça igual"): cartão AVCHD lido (17 .MTS; a playlist marca 00001–00016 como UM take de 3 h 01 min 45,9 s —
+  o Premiere mostrou 03:01:45;26). EDITOR DE VÍDEO: .MTS/.m2ts entram pelo ＋ IMPORTAR; os pedaços do mesmo take são achados sozinhos e juntados num MP4 só,
+  sem recodificar o vídeo (take real de 42 MB: 435 quadros idênticos, som no mesmo volume, 0,5 s); take grande = botão 📼 JUNTAR EM UM TAKE (escolhe onde
+  salvar; entra por referência). Estudo do export do Premiere e comparação em docs/ESTUDO-RENDER-E-AVCHD-2026-12-02.md. teste_avchd (novo), video, midia,
+  ref 0 falhas; vigia ✅. NÃO testado: o take de 3 h (33,9 GB) no PC do dono; som AC-3 entra mudo. Filmora não abriu pela automação (export não cronometrado).
+  Efeitos no PC do dono: abri o Premiere 2027 por engano (migrou o perfil; fechei) e o projeto Untitled do 2026 ficou com o take 00001.MTS e uma sequência.
+  bw-avchd v1, video-editor v63, sw v353. PENTE FINO 301.
 ## Pendências (dono)
+- [ ] (02/12) AVCHD: dono fazer ↻ ATUALIZAR, ＋ IMPORTAR os 16 .MTS (00001–00016) do cartão, tocar em 📼 JUNTAR EM UM TAKE, escolher um HD com 34 GB livres e dizer o tempo e se o take de 3 h abriu com som. Claude: manual, pacote do app e .exe; ler AVCHD no lugar (sem cópia); declarar Rec. 709 na saída; export profissional pelo app BW.
 - [ ] (02/12) EXPORTAR MAIS RÁPIDO: dono fazer ↻ ATUALIZAR e exportar um projeto real; dizer o tempo. Para comparar o export com o Filmora, entrar na conta do Filmora (ele pede login para exportar) e exportar os mesmos 40 s em 1080p.
 - [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e (conferido pelo Claude no app em 01/12 23:50: voltam sozinhos); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
 - [ ] (01/12 22:50) MOTOR: dono fazer ↻ ATUALIZAR e testar no PC e no iPhone — arrastar a agulha, parar em vários pontos, emendas e EXPORTAR; mandar o 🩺 (traz a linha "Motor fora da tela"). Claude: etapa B (tocar pelo motor com som no WebAudio; miniaturas, forma de onda e proxy em fila no Worker; medidor de quadros perdidos), manual, pacote do app e .exe.
