@@ -1572,6 +1572,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 305. PUBLICOU ≠ ESTÁ NO AR: o GitHub Pages leva ~4 min e a automação do Android gera um 2º build (que pode falhar ou cancelar o 1º); o HTML fica até
      10 min no cache. Antes de medir no app: Ctrl+Shift+R e conferir "versão NN" no cabeçalho do 🩺 (em 02/12 medi duas vezes a versão velha).
 
+306. PLAY PELO MOTOR (02/12, estudo do CapCut em docs/ESTUDO-CAPCUT-2026-12-02.md — só o jeito, nada copiado): tocando, a IMAGEM vem do motor e o SOM de um
+     player só de som (`<audio>` do mesmo arquivo; funciona também sem faixa de som), que é o relógio (playMotor/o.soSom). Fora: iPhone, gravação em tempo
+     real, mídia que o motor não abre (3 s sem quadro = o take volta ao player comum); `?mplay=0` / ui_ve_mplay=0 desliga. Os takes dos próximos 12 s são
+     abertos no motor antes (motorAquecer). Armadilhas medidas: (a) pedido de vários quadros fora do render — o Worker tem de ENTREGAR o que decodificou
+     além do pedido (m.corre), senão fica um buraco e ele recomeça do quadro-chave a cada 0,3 s; (b) a fila nunca tira os quadros À FRENTE do take que
+     toca por causa de outro take que chegou: sai primeiro o que ficou para trás da agulha e a mídia que ninguém pede há > 4 s. Medir sempre
+     "recomeçou N×" e "decodificou × entregou" no teste (docs/testes/teste_video_mplay.py) e no 🩺 (linha "Play pelo motor").
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3916,7 +3924,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Testes novos teste_video_render_60p e teste_video_render_5994; avchd, render, motor, render_cego 0 falhas; vigia ✅. NÃO feito: exportar take AVCHD pelo
   motor (vai pelo caminho lento), som de projeto de horas no render, AC-3, manual, pacote do app e .exe; export do Filmora segue sem cronometrar.
   bw-avchd v2, ve-motor v6 (worker v6), reels-celular v10, ve-diag v5, video-editor v70, sw v360. PENTE FINO 302–305.
+- 02/12/2026 16:00 · Claude (dono: "o principal é deixar ele rodando bem com o motor funcionando do jeito certo… analise o CapCut… pegue o que há de bom neles"):
+  CapCut do PC analisado (lista do programa + configurações; docs/ESTUDO-CAPCUT-2026-12-02.md) e o padrão comum com Filmora/Premiere aplicado: PLAY PELO
+  MOTOR — tocando, a imagem vem do motor e o som de um player só de som (relógio); próximos takes aquecidos; quadro mais perto em vez de parar. Corrigidos
+  dois desperdícios do motor achados no teste (recomeços 24 → 5 em 10 s; decodificações 760 → 342). 🩺 ganhou a linha "Play pelo motor". Teste novo
+  teste_video_mplay + motor, video_motor, play, emendas, render, render_cego, render_60p, exportar_lento, ios_play, video, som, trecho, atalhos,
+  mudo_excluir 0 falhas; vigia ✅. iPhone e AVCHD seguem no caminho antigo. ve-motor v7 (worker v7), video-editor v71, ve-diag v6, sw v361. PENTE FINO 306.
 ## Pendências (dono)
+- [ ] (02/12 16:00) PLAY PELO MOTOR: dono fazer ↻ ATUALIZAR no app BW (versão 71), tocar um projeto real com 🩺 ligado e mandar o relatório (linha "Play pelo motor"). Claude: take coberto não decodificar, 60p→30 no play, render de prévia, motor para AVCHD, manual + pacote do app + .exe.
 - [ ] (02/12 15:20) AVCHD NO LUGAR + RENDER: dono fazer ↻ ATUALIZAR no app BW, abrir o take "00001 (16 pedaços).MTS" (já está na biblioteca), conferir o SOM e pular para
       1 h e 2 h 30; exportar um projeto real e dizer o tempo. Claude: motor para MPEG-TS (exportar AVCHD rápido), som de projeto longo no render, tocar pelo motor
       (etapa B), marca de cor Rec. 709, manual + pacote do app + .exe.

@@ -10,7 +10,7 @@
   var ORC = (CEL ? 26 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
-  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=6"); } catch (e) { morto = true; return null; }
+  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=7"); } catch (e) { morto = true; return null; }
     W.onmessage = function (ev) { var p = ev.data || {}, m = MID[p.id];
       if (p.a === "aberto") { if (!m) return; m.ok = !!p.ok; m.motivo = p.motivo || ""; if (p.ok) { m.w = p.w; m.h = p.h; m.dur = p.dur; m.fps = p.fps; m.dq = 1 / (p.fps || 30); m.chaves = p.chaves; m.codec = p.codec; m.fimTs = p.fimTs; } m.abrindo = false; (m.esp || []).forEach(function (f) { f(m.ok ? m : null); }); m.esp = null; return; }
       if (p.a === "q") { if (p.vf) {   /* render: o quadro veio inteiro; reduz aqui (placa) e solta o original na hora */
@@ -30,8 +30,8 @@
     if (i < q.length && Math.abs(q[i].ts - ts) < 1e-4) { try { q[i].bmp.close(); } catch (e) {} q[i] = {ts: ts, ate: ate, bmp: bmp, px: bmp.width * bmp.height}; } else q.splice(i, 0, {ts: ts, ate: ate, bmp: bmp, px: bmp.width * bmp.height});
     aparar(m); }
   /* tira os quadros mais longe do ponto que a pessoa está vendo (primeiro os de trás) até caber no orçamento */
-  function aparar(pref) { var tot = pixels(), voltas = 0; while (tot > ORC && voltas++ < 400) { var pior = null, pd = -1;
-      Object.keys(MID).forEach(function (k) { var m = MID[k]; if (!m.q.length) return; var a = m.q[0], b = m.q[m.q.length - 1], da = (m.ver - a.ts) * 3 + (m === pref ? 0 : 1e3), db = (b.ts - m.ver) + (m === pref ? 0 : 1e3);
+  function aparar(pref) { var tot = pixels(), voltas = 0, ag = performance.now(); while (tot > ORC && voltas++ < 400) { var pior = null, pd = -1;
+      Object.keys(MID).forEach(function (k) { var m = MID[k]; if (!m.q.length) return; var par = ag - (m.ultEm || 0) > 4000 ? 50 : 0, a = m.q[0], b = m.q[m.q.length - 1], atr = m.ver - a.ate, da = (atr > 0.2 ? 5 + atr * 3 : atr > 0 ? atr * 3 : -1) + par, db = (b.ts - m.ver) + par;   /* 02/12: sai primeiro o que ficou para trás da agulha e o que ninguém pede há tempo — nunca os quadros à frente do take que toca só porque outro take chegou (o decodificador recomeçava a cada emenda) */
         if (m.q.length > 1 || m !== pref) { if (da > pd) { pd = da; pior = [m, 0]; } if (db > pd) { pd = db; pior = [m, m.q.length - 1]; } } });
       if (!pior) break; var x = pior[0].q.splice(pior[1], 1)[0]; tot -= x.px; try { x.bmp.close(); } catch (e) {} } }
   /* abre uma mídia (o arquivo é lido aos pedaços pelo Worker) */

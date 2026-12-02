@@ -107,7 +107,7 @@ async function entregar(m, frame, ger) {
     if (ger !== m.ger || ts < m.alvoUs - ix.durQ * 0.6 && !(m.rapido && m.mandouChave !== m.ger)) { frame.close(); m.pend--; return; }
     /* 02/12: no render, o que já foi decodificado além do pedido é ENTREGUE (antes era jogado fora; quando o decodificador andava mais rápido que os
        pedidos ficava um buraco, a página esperava 0,7 s e o decodificador recomeçava do quadro-chave) */
-    if (ts > m.ateUs + ix.durQ * (m.lote ? m.folga + 2 : 1)) { frame.close(); m.pend--; return; }
+    if (ts > m.ateUs + ix.durQ * (m.lote || m.corre ? m.folga + 2 : 1)) { frame.close(); m.pend--; return; }   /* 02/12: tocando (pedido de vários quadros) vale o mesmo — o que foi decodificado além do pedido é entregue, senão fica um buraco e o decodificador recomeça a cada 0,3 s */
     if (m.grade && !(m.rapido && m.mandouChave !== m.ger)) { var px0 = quadroEm(ix, ts), prx0 = px0 + 1 < ix.ordem.length ? ix.us[ix.ordem[px0 + 1]] : ts + ix.durQ;
       if (!grUsa(m, ts, prx0)) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
     var tc0 = performance.now();
@@ -174,7 +174,7 @@ function vigiar(m) { clearTimeout(m.vg); var ger = m.ger; m.vg = setTimeout(func
 function ver(p) {
   var m = M[p.id]; if (!m) return; var ix = m.ix, us = Math.max(0, Math.round(p.t * 1e6));
   var pos = quadroEm(ix, us + (p.passo > 0 ? p.passo * 1e6 * 0.02 : 0)), alvoUs = ix.us[ix.ordem[pos]],   /* no render, a mesma folga da grade: o quadro que começa um tiquinho depois do ponto é o que vale */ fimPos = Math.min(ix.ordem.length - 1, pos + Math.max(0, (p.n || 1) - 1)), ateUs = ix.us[ix.ordem[fimPos]];
-  if (p.max) m.max = p.max; m.seq = p.seq || 0; m.rapido = !!p.rapido;
+  if (p.max) m.max = p.max; m.seq = p.seq || 0; m.rapido = !!p.rapido; m.corre = (p.n || 1) > 1 && !p.rapido;
   m.grade = p.passo > 0 ? {t0: Math.round((p.g0 != null ? p.g0 : p.t) * 1e6), passo: p.passo * 1e6} : null;
   if (m.grade) { fimPos = quadroEm(ix, Math.round(m.grade.t0 + Math.max(0, (p.n || 1) - 1) * m.grade.passo)); if (fimPos < pos) fimPos = pos; ateUs = ix.us[ix.ordem[fimPos]]; }
   var ri = !!p.ri; if (ri) { var agR = performance.now(); if (m.riAlvo === alvoUs && agR - (m.riEm || 0) < 2500) ri = false; else { m.riAlvo = alvoUs; m.riEm = agR; } }   /* "recomece de verdade" vale uma vez a cada 2,5 s para o mesmo ponto (senão o recomeço nunca termina) */
