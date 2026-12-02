@@ -21,7 +21,7 @@
   function nota(tipo, txt, peso) {
     if (!D) return; D.n[tipo] = (D.n[tipo] || 0) + 1;
     if (D.ev.length >= MAX) D.ev.splice(0, 200);
-    D.ev.push([+f2(agora() + (D.base || 0)), tipo, String(txt).slice(0, 220) + estado(), peso || 0]);
+    D.ev.push([+f2(agora() + (D.base || 0)), tipo, String(txt).slice(0, tipo === "render" ? 700 : 220) + estado(), peso || 0]);
     if (peso >= 2) atualizarPill();
   }
 
