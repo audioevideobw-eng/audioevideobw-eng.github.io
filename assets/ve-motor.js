@@ -7,7 +7,7 @@
   "use strict";
   var W = null, MID = {}, SEQ = 0, ouv = [], morto = false, CVF = null, CXF = null;
   var CEL = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
-  var ORC = (CEL ? 26 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
+  var ORC = (CEL ? 14 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
   function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=7"); } catch (e) { morto = true; return null; }
@@ -37,7 +37,7 @@
   /* abre uma mídia (o arquivo é lido aos pedaços pelo Worker) */
   function abrir(id, blob, op) { var m = MID[id]; if (m && m.blob === blob) return m.abrindo ? new Promise(function (ok) { (m.esp = m.esp || []).push(ok); }) : Promise.resolve(m.ok ? m : null);
     if (m) fechar(id); if (!suporta() || !blob || !worker()) return Promise.resolve(null);
-    m = MID[id] = {id: id, blob: blob, ok: false, abrindo: true, q: [], ver: 0, esp: [], max: (op && op.max) || (CEL ? 960 : 1280), ultPed: -1, ultN: 0, ultEm: 0};
+    m = MID[id] = {id: id, blob: blob, ok: false, abrindo: true, q: [], ver: 0, esp: [], max: (op && op.max) || (CEL ? 720 : 1280), ultPed: -1, ultN: 0, ultEm: 0};
     return new Promise(function (ok) { m.esp.push(ok); W.postMessage({a: "abrir", id: id, blob: blob, max: m.max, lote: op && op.lote ? (typeof OffscreenCanvas === "function" && !window.__veSemVf ? 2 : 1) : 0}); setTimeout(function () { if (m.abrindo) { m.abrindo = false; m.ok = false; m.motivo = "demorou para abrir"; (m.esp || []).forEach(function (f) { f(null); }); m.esp = null; } }, 15000); }); }
   function fechar(id) { var m = MID[id]; if (!m) return; limpar(m); delete MID[id]; if (W) W.postMessage({a: "fechar", id: id}); }
   function pronta(id) { var m = MID[id]; return !!(m && m.ok); }

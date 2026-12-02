@@ -1580,6 +1580,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      toca por causa de outro take que chegou: sai primeiro o que ficou para trás da agulha e a mídia que ninguém pede há > 4 s. Medir sempre
      "recomeçou N×" e "decodificou × entregou" no teste (docs/testes/teste_video_mplay.py) e no 🩺 (linha "Play pelo motor").
 
+307. CELULAR TEM POUCOS DECODIFICADORES (02/12, relatórios 🩺 reais do Android e do iPhone, versão 71: Android com 10 mídias abertas no motor + 5 players e 10
+     "PIPELINE_ERROR_DECODE" em .MOV do iPhone, 44% do play sem quadro; motor levando 7–11 s por quadro no 4K HEVC nos dois; iPhone parando 0,8–0,9 s em cima
+     das fotos .heic de 12 MP): no celular (CEL) o motor só trabalha PARADO/arrastando, com no máximo 2 mídias abertas, fecha tudo ao tocar (os decodificadores
+     ficam para os players) e sai de cena para o original se ficar > 1,5 s por quadro ou der 3 erros (MOTLENTO; com proxy continua). O play pelo motor é só do PC.
+     Erro de decodificação num player: solta os motores, abre o player de novo (3×) e depois converte o take no lugar. Foto grande: a prévia do celular usa cópia
+     ≤ 1440 px (m.imgL); exportar usa a inteira. Novidade do motor testada só no PC NÃO vai para o celular sem relatório real (auto: teste_video_movel.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3930,7 +3937,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   dois desperdícios do motor achados no teste (recomeços 24 → 5 em 10 s; decodificações 760 → 342). 🩺 ganhou a linha "Play pelo motor". Teste novo
   teste_video_mplay + motor, video_motor, play, emendas, render, render_cego, render_60p, exportar_lento, ios_play, video, som, trecho, atalhos,
   mudo_excluir 0 falhas; vigia ✅. iPhone e AVCHD seguem no caminho antigo. ve-motor v7 (worker v7), video-editor v71, ve-diag v6, sw v361. PENTE FINO 306.
+- 02/12/2026 16:50 · Claude (dono mandou 2 vídeos e 2 relatórios 🩺: "no Android e no iPhone muitos travamentos, fica sem imagem às vezes" + "foque nos dispositivos
+  móveis"): os dois vídeos exportados estão certos (o preto do fim no do Android é o som mais comprido que a imagem; os trechos parados do iPhone são as fotos).
+  O problema é na EDIÇÃO, medido nos relatórios: o motor novo e os players disputavam os poucos decodificadores do celular (Android: 10 erros de decodificação,
+  44% do play sem quadro; motor a 7–11 s por quadro no 4K HEVC) e as fotos de 12 MP paravam a tela do iPhone por 0,8–0,9 s. Agora, no celular: play só pelos
+  players, motor só parado (2 mídias no máximo) e desligado para o original pesado, player com erro é reaberto sozinho e o take é convertido se insistir,
+  fotos com cópia leve na prévia, motor com metade da memória. 🩺 ganhou a linha "Celular: …" (motor, erros de decodificação, proxy). Teste novo
+  teste_video_movel + motor, mplay, emendas, ios_play, play, app, render, diag, video 0 falhas. NÃO testado em aparelho real. video-editor v72, ve-motor v8,
+  ve-diag v7, sw v362. PENTE FINO 307.
 ## Pendências (dono)
+- [ ] (02/12 16:50) CELULAR: dono fazer ↻ ATUALIZAR no Android e no iPhone (versão 72), usar o MESMO projeto com 🩺 ligado e mandar os relatórios (linha "Celular: …"); dizer se o ⚡ proxy automático aparece nos takes .MOV.
 - [ ] (02/12 16:00) PLAY PELO MOTOR: dono fazer ↻ ATUALIZAR no app BW (versão 71), tocar um projeto real com 🩺 ligado e mandar o relatório (linha "Play pelo motor"). Claude: take coberto não decodificar, 60p→30 no play, render de prévia, motor para AVCHD, manual + pacote do app + .exe.
 - [ ] (02/12 15:20) AVCHD NO LUGAR + RENDER: dono fazer ↻ ATUALIZAR no app BW, abrir o take "00001 (16 pedaços).MTS" (já está na biblioteca), conferir o SOM e pular para
       1 h e 2 h 30; exportar um projeto real e dizer o tempo. Claude: motor para MPEG-TS (exportar AVCHD rápido), som de projeto longo no render, tocar pelo motor
