@@ -584,6 +584,7 @@
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
       if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
+        if (!GRAV) { var mkp = motorDe(c, true); if (mkp) VEMotor.pedir(mkp, a0, {n: 8, forcar: true}); }   /* 01/12: o motor já deixa pronto o 1º quadro do próximo take */
         if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = a0; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = a0; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
         else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
@@ -612,7 +613,8 @@
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = MEST && MEST.id === c.id && !GRAV ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
-    else { if (!e.paused && !o.kick) e.pause(); if (Math.abs(e.currentTime - alvo) > (RENDER ? 0.004 : 0.04)) { if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} } if (RENDER) { o.vfAntes = e.__vfN || 0; o.pulo = performance.now(); }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
+    else { if (!e.paused && !o.kick) e.pause(); if (Math.abs(e.currentTime - alvo) > (RENDER ? 0.004 : 0.04)) { if (MOTSEG === 1 || (MOTSEG === 2 && e.seeking)) return o;   /* 01/12: a imagem vem do motor — o <video> só é posto no ponto quando o arraste acaba (sem fila de pulos) */
+      if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} } if (RENDER) { o.vfAntes = e.__vfN || 0; o.pulo = performance.now(); }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
     return o;
   }
   /* camada de efeito (fora da tela): a mídia é desenhada aqui, recebe o efeito por modos de mistura e volta por cima com a intensidade escolhida */
@@ -883,8 +885,28 @@
     else { cx.shadowColor = "rgba(0,0,0,.6)"; cx.shadowBlur = px * 0.18; cx.shadowOffsetY = px * 0.05; }
     cx.fillStyle = c.cor || "#fff"; linhas.forEach(function (l, i) { cx.fillText(l, cxm, cym + (i - (linhas.length - 1) / 2) * lh); }); cx.restore();
   }
+  /* 01/12 (dono: "aprenda com o Filmora como ele faz para não travar"): MOTOR FORA DA TELA (assets/ve-motor.js). O arquivo é lido e decodificado pela placa
+     num Worker; a página só desenha quadros prontos. Usado: parado e arrastando (quadro exato sem esperar o <video> procurar), na emenda (o 1º quadro do
+     próximo take já está pronto) e no RENDER (quadro exato de cada instante, sem depender de play). Onde o motor não abre o arquivo, vale o caminho de antes. */
+  var MOT = {}, MOTUSO = 0, MOTSEG = 0, MOTFALTA = [], MOTFORA = {}, MOTOFF = /[?&]motor=0/.test(location.search) || (function () { try { return localStorage.getItem("ui_ve_motor") === "0"; } catch (e) { return false; } })();
+  function motorDe(c, soPronto) { if (MOTOFF || !window.VEMotor || !VEMotor.suporta()) return null; var m = MID[c.mid]; if (!m || m.tipo !== "video" || m.ruim || m.ph) return null;
+    var x = PX[m.id], usaPx = !!(x && x.blob && PXCFG.usar && !ORIGINAL), bl = usaPx ? x.blob : m.blob; if (!bl) return null; var k = m.id + (RENDER ? "#r" : usaPx ? "#p" : "#o");
+    if (!MOT[k]) { MOT[k] = 1; VEMotor.abrir(k, bl, RENDER ? {max: Math.max(cv.width, cv.height)} : null).then(function (i) { MOT[k] = i ? 2 : 3; if (i && !TOCANDO && !GRAV) desenhar(); }); }
+    return MOT[k] === 2 ? k : (soPronto ? null : MOT[k] === 1 ? "?" + k : null); }
+  function motorFechar(mid, suf) { Object.keys(MOT).forEach(function (k) { if ((!mid || k.indexOf(mid + "#") === 0) && (!suf || k.slice(-2) === suf)) { try { VEMotor.fechar(k); } catch (e) {} delete MOT[k]; } }); }
+  if (window.VEMotor) { var motRaf = 0; VEMotor.aoQuadro(function () { if (TOCANDO || GRAV || motRaf) return; motRaf = requestAnimationFrame(function () { motRaf = 0; if (!TOCANDO && !GRAV) desenhar(); }); }); }
   function fonteDe(c, t, ativo) { if (c.tipo === "imagem") { var m = MID[c.mid]; return m && m.img ? {el: m.img, w: m.img.naturalWidth, h: m.img.naturalHeight} : null; }
-    var o = sincronizar(c, t, ativo); var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
+    var alvoM = (c.corte || 0) + (t - c.ini) * vel(c), mk = c.tipo === "video" && ativo ? motorDe(c) : null;
+    if (mk && RENDER) {   /* render: o quadro exato vem do motor; se ainda não chegou, o laço do render espera por ele e desenha de novo */
+      if (mk.charAt(0) === "?") { MOTFALTA.push({k: mk.slice(1), abrir: 1}); FALTOU = 1; return null; }
+      var qr = VEMotor.quadro(mk, alvoM); if (qr) { MOTUSO++; return qr; } var chF = mk + "|" + Math.round(alvoM * 1000);
+      if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF}); FALTOU = 1; return null; } }
+    if (mk && mk.charAt(0) === "?") mk = null;
+    var rasp = !!window.__veRaspa; MOTSEG = mk && !TOCANDO && !GRAV ? (rasp ? 1 : 2) : 0;
+    var o = sincronizar(c, t, ativo); MOTSEG = 0; var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
+    if (mk && !GRAV) {
+      if (!TOCANDO) { VEMotor.pedir(mk, alvoM, {n: 1, rapido: rasp}); var qm = VEMotor.quadro(mk, alvoM, rasp ? 1.5 : null); if (qm) return qm; }   /* parado ou arrastando: quadro do motor (exato; arrastando, o mais perto enquanto o exato vem) */
+      else if (o && (o.e.seeking || o.e.readyState < 2 || !o.vivo || !o.e.videoWidth)) { var qe = VEMotor.quadro(mk, alvoM, 0.6); if (qe) return qe; } }   /* tocando: enquanto o take ainda não anda (emenda), a tela mostra o quadro já pronto */
     if (o && c.tipo === "video" && !TOCANDO && ativo && (o.e.seeking || o.e.readyState < 2)) { var qq = qPerto(c.mid, (c.corte || 0) + (t - c.ini) * vel(c)); if (qq) return qq; }   /* 01/12: arrastando, mostra o quadro guardado mais perto do ponto (tempo real) */
     if (o && c.tipo === "video" && o.e.readyState >= 2 && o.e.videoWidth) { if (!o.e.seeking) qGuardar(c.mid, o.e); return {el: o.e, w: o.e.videoWidth, h: o.e.videoHeight}; }
     if (o && c.tipo === "video" && ativo && !(MID[c.mid] && MID[c.mid].ruim)) FALTOU = FALTOU === 2 || o.e.seeking || window.__veRaspa ? 2 : 1; return null; }
@@ -1494,10 +1516,10 @@
   function pendRender() { return Object.keys(EL).some(function (k) { var o = EL[k], e = o.e; return e.tagName === "VIDEO" && e.getAttribute("src") && (e.seeking || e.readyState < 2 || (RENDER && quadroPend(o))); }); }
   function esperaRender(ms) { return new Promise(function (ok) { var t0 = performance.now(); (function v() { if (!pendRender()) ok(true); else if (performance.now() - t0 > ms) ok(false); else setTimeout(v, 8); })(); }); }
   async function renderSemTocar(op, x) {
-    var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
+    var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), motFal = 0, faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
     var txt = function (s) { $("veOcupTxt").textContent = s; };
     $("veProg").value = 0; $("veOcup").hidden = false; txt("Preparando o som… a mídia não toca durante o render");
-    GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
+    GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; MOTFORA = {}; MOTFALTA = []; MOTUSO = 0; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
     try {
       var som = null; try { som = await somOffline(tDe, tAte, function (p) { $("veProg").value = p * 0.04; }); } catch (e) { som = null; }
       if (cancel) throw new Error("cancelado");
@@ -1506,6 +1528,9 @@
         var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, cancelar: function () { return cancel; },
           desenhar: async function (t, ctx, ow, oh) {
             T = Math.min(tAte, tDe + t);
+            for (var pm = 0; pm < 3; pm++) { MOTFALTA = []; desenhar(); if (!MOTFALTA.length) break; var lf = MOTFALTA; MOTFALTA = [];   /* 01/12: quadro exato pelo motor (sem play, sem procurar no <video>) */
+              var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000); }));
+              rs.forEach(function (r, i) { if (!r && !lf[i].abrir) { MOTFORA[lf[i].ch] = 1; motFal++; if (motFal > 6) MOTFORA[lf[i].k] = 1; } }); }
             for (var k = 0; k < 4; k++) { desenhar(); if (k && !pendRender()) break;
               if (IOS) Object.keys(EL).forEach(function (q) { var o = EL[q], e = o.e; if (e.tagName !== "VIDEO" || o.kick || !e.getAttribute("src") || (e.readyState >= 2 && (!o.ativo || o.chutes >= 3 || temPixel(e)))) return; o.chutes = (o.chutes || 0) + 1; chutes++;   /* iPhone: o 1º quadro só vem depois de um play (mudo, não precisa de toque) */
                 o.kick = 1; var mu = e.muted; e.muted = true; var fimK = function () { try { e.pause(); } catch (z) {} e.muted = mu; o.kick = 0; }, pr; try { pr = e.play(); } catch (z) {} if (pr && pr.then) pr.then(function () { setTimeout(fimK, 60); }, fimK); else setTimeout(fimK, 60); });
@@ -1521,12 +1546,12 @@
         saida = {blob: res.blob.type ? res.blob : new Blob([res.blob], {type: "video/mp4"}), nome: x.base + ".mp4", res: res};
       }
     } catch (e) { erro = e; }
-    RENDER = false; T = cancel || erro ? tDe : tAte; x.voltar();
+    RENDER = false; MOTFALTA = []; motorFechar(null, "#r"); T = cancel || erro ? tDe : tAte; x.voltar();
     if (cancel) { aviso("Exportação cancelada."); return; }
     if (erro) { if (!feitos && !soAudio || /sem-codificador/.test(String(erro && erro.message))) { exportar(Object.assign({}, op, {tempoReal: 1})); return; }   /* o aparelho não tem o codificador: grava em tempo real, como antes */
       aviso("O render parou: " + (erro && erro.message || erro), true); return; }
-    x.entregar(saida.blob, saida.nome); window.__veRender = {quadros: feitos, faltas: faltas, som: som ? som.n : -1, somInfo: saida.res && saida.res.somInfo, seg: (performance.now() - ini) / 1000, chutes: chutes, faltaEm: faltaEm, vfOff: Object.keys(EL).filter(function (q) { return EL[q].vfOff; }).length, vf: !!(window.HTMLVideoElement && HTMLVideoElement.prototype.requestVideoFrameCallback)};
-    if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "render: " + feitos + " quadros em " + Math.round(window.__veRender.seg) + " s · sem carregar " + faltas + (faltaEm.length ? " (em " + faltaEm.join(", ") + " s)" : "") + " · plays de aquecer " + chutes + " · aviso de quadro " + (window.__veRender.vf ? "sim" : "não") + (window.__veRender.vfOff ? " (desligado em " + window.__veRender.vfOff + ")" : ""), faltas ? 3 : 1);
+    x.entregar(saida.blob, saida.nome); window.__veRender = {quadros: feitos, faltas: faltas, som: som ? som.n : -1, somInfo: saida.res && saida.res.somInfo, seg: (performance.now() - ini) / 1000, chutes: chutes, motor: MOTUSO, motorFalhou: motFal, faltaEm: faltaEm, vfOff: Object.keys(EL).filter(function (q) { return EL[q].vfOff; }).length, vf: !!(window.HTMLVideoElement && HTMLVideoElement.prototype.requestVideoFrameCallback)};
+    if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "render: " + feitos + " quadros em " + Math.round(window.__veRender.seg) + " s · sem carregar " + faltas + (faltaEm.length ? " (em " + faltaEm.join(", ") + " s)" : "") + " · motor " + MOTUSO + (motFal ? " (falhou " + motFal + ")" : "") + " · plays de aquecer " + chutes + " · aviso de quadro " + (window.__veRender.vf ? "sim" : "não") + (window.__veRender.vfOff ? " (desligado em " + window.__veRender.vfOff + ")" : ""), faltas ? 3 : 1);
     var bur = buracos(tDe, tAte); window.__veRender.buracos = bur;
     if (!faltas && !soAudio && bur.length) setTimeout(function () { aviso("⚠ Há " + (bur.length > 1 ? bur.length + " espaços vazios" : "um espaço vazio") + " na linha do tempo (em " + fmtT(bur[0][0]) + ") — sai preto no vídeo.", true); }, 400);
     else if (faltas) setTimeout(function () { aviso("⚠ " + faltas + " quadro(s) não carregaram — faça o ⚡ PROXY desses takes e exporte de novo.", true); }, 400);
@@ -2127,7 +2152,7 @@
   try { var pc0 = JSON.parse(localStorage.getItem("ui_ve_proxy") || "{}"); if (pc0.usar === false) PXCFG.usar = false; if (pc0.curto) PXCFG.curto = pc0.curto; if (pc0.auto === false) PXCFG.auto = false; } catch (e) {}
   function gravarPxCfg() { try { localStorage.setItem("ui_ve_proxy", JSON.stringify(PXCFG)); } catch (e) {} }
   function urlDe(m) { var x = PX[m.id]; return x && x.url && PXCFG.usar && !ORIGINAL && m.tipo === "video" ? x.url : m.url; }
-  function recarregarEls(mid) { Object.keys(EL).forEach(function (k) { var c = P.clips.filter(function (x) { return x.id === k; })[0]; if (!mid || (c && c.mid === mid)) soltarEl(k); }); if (!TOCANDO) desenhar(); }
+  function recarregarEls(mid) { motorFechar(mid, "#p"); Object.keys(EL).forEach(function (k) { var c = P.clips.filter(function (x) { return x.id === k; })[0]; if (!mid || (c && c.mid === mid)) soltarEl(k); }); if (!TOCANDO) desenhar(); }
   function usarOriginais(sim) { if (ORIGINAL === !!sim) return; ORIGINAL = !!sim; if (Object.keys(PX).length) recarregarEls(); }
 
   /* PARADO = QUALIDADE TOTAL (23/11, dono: "vi isso na Adobe: só fica com qualidade total parado, e no play volta a baixa para rodar liso"):
@@ -2293,7 +2318,7 @@
   async function carregarProxies() {
     var l = (await tx("proxies", "readonly", function (s) { return s.getAll(); })) || [];
     for (var i = 0; i < l.length; i++) { var x = l[i]; if (!MID[x.id]) continue; var b = x.blob || (x.arquivo ? await lerDaPasta("cache", x.arquivo) : null);
-      PX[x.id] = {url: b ? URL.createObjectURL(b) : "", bytes: x.bytes || (b ? b.size : 0), w: x.w, h: x.h, curto: x.curto, comSom: x.comSom, arquivo: x.arquivo || "", trancado: !b}; }
+      PX[x.id] = {blob: b || null, url: b ? URL.createObjectURL(b) : "", bytes: x.bytes || (b ? b.size : 0), w: x.w, h: x.h, curto: x.curto, comSom: x.comSom, arquivo: x.arquivo || "", trancado: !b}; }
   }
   async function guardarProxy(mid, r) {
     var nome = "", reg = {id: mid, w: r.w, h: r.h, curto: r.curto, comSom: r.comSom, bytes: r.blob.size, criado: Date.now()};
@@ -2301,7 +2326,7 @@
     if (!nome) reg.blob = r.blob;
     var ok = true; try { await tx("proxies", "readwrite", function (s) { return s.put(reg); }); } catch (e) { ok = false; }
     if (PX[mid] && PX[mid].url) try { URL.revokeObjectURL(PX[mid].url); } catch (e) {}
-    PX[mid] = {url: URL.createObjectURL(r.blob), bytes: r.blob.size, w: r.w, h: r.h, curto: r.curto, comSom: r.comSom, arquivo: reg.arquivo || ""};
+    PX[mid] = {blob: r.blob, url: URL.createObjectURL(r.blob), bytes: r.blob.size, w: r.w, h: r.h, curto: r.curto, comSom: r.comSom, arquivo: reg.arquivo || ""};
     return ok;
   }
   async function apagarProxy(mid) { var x = PX[mid]; if (!x) return; if (x.url) try { URL.revokeObjectURL(x.url); } catch (e) {} if (x.arquivo) await apagarDaPasta("cache", x.arquivo); delete PX[mid]; await tx("proxies", "readwrite", function (s) { return s.delete(mid); }); }
@@ -2682,7 +2707,7 @@
    ["addClip", function (f) { addClip = f; }, function () { return addClip; }], ["addTexto", function (f) { addTexto = f; }, function () { return addTexto; }]].forEach(function (q) {
     var orig = q[2](); q[1](function () { gravarHist(); var r = orig.apply(this, arguments); gravarHist(); return r; }); });
   window.addEventListener("bw-cor-lut", function () { if (!TOCANDO) desenhar(); });
-  window.__video = {DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
+  window.__video = {MOT: MOT, motorOff: function (v) { MOTOFF = !!v; if (v) motorFechar(); }, DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
     trocarProjeto: function (np) { parar(); Object.keys(EL).forEach(soltarEl); P = np; SEL = null; T = 0; formato(); desenharLib(); tudo(); },
     backup: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "anterior", p: JSON.parse(JSON.stringify(P))}); }); },
     anterior: function () { return new Promise(function (ok) { db().then(function (d) { var q = d.transaction("estado").objectStore("estado").get("anterior"); q.onsuccess = function () { ok(q.result && q.result.p); }; q.onerror = function () { ok(null); }; }); }); },

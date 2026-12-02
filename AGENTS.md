@@ -1521,6 +1521,18 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      linha do tempo continua à vista. Ferramenta nova na faixa do editor = pôr também em GRP/ORD do controle.html. Botões do editor por nome: cmd "bt" → __video.botao
      (lista fechada: marcaE, marcaS, duplicar).
 
+298. MOTOR FORA DA TELA (01/12, dono: "analise um software e aprenda como ele faz para não travar" — estudo do Filmora em docs/ESTUDO-FILMORA-2026-12-01.md;
+     nada do programa copiado, só o jeito): assets/ve-motor-worker.js lê o índice do MP4/MOV (quadros-chave, ordem de apresentação, giro), decodifica
+     pela placa (WebCodecs VideoDecoder) num WORKER e manda quadros prontos (ImageBitmap no tamanho da prévia); assets/ve-motor.js guarda a FILA com
+     orçamento de memória (26 M px no celular, 70 M no PC; os mais longe da agulha saem primeiro) — o pedido mais novo sempre ganha. No editor
+     (motorDe/fonteDe): PARADO e ARRASTANDO a imagem vem do motor (o <video> só é posto no ponto quando o arraste acaba, sem fila de pulos);
+     na EMENDA o 1º quadro do próximo take já está pronto; no RENDER cada quadro é o exato do motor (MOTFALTA → VEMotor.exato → desenha de novo),
+     sem play e sem procurar no <video>. Onde o motor não abre (codec que o aparelho não decodifica, sem WebCodecs) vale o caminho de antes
+     (?motor=0 ou ui_ve_motor=0 desliga). Armadilhas: depois de flush() o decodificador exige quadro-chave → só dar flush no fim do arquivo; a placa
+     segura os últimos quadros → vigiar e dar mais alguns; "quadro certo" = ts ≤ t < início do próximo (o Worker manda o `ate`), nunca "o mais perto".
+     Teste com vídeo em que cada quadro leva o NÚMERO em faixas claras/escuras (cor muda com a compressão): docs/testes/teste_motor.py e
+     teste_video_motor.py (Google Chrome). FALTA (etapa B): tocar pelo motor com o som no WebAudio, miniaturas/forma de onda/proxy em fila no Worker.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3826,7 +3838,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Ajustar, Animação, Aparar, Duplicar, Mais, Excluir; sem take: Texto, Marcar entrada/saída, Ajustes, passos); ajustes abrem ao lado. teste_controle
   (3 tamanhos, 844×390 deitado), render, exportar_lento, diag, ios_play, app 0 falhas; vigia ✅. NÃO testado em iPhone de verdade. video-editor v58, ve-diag v3,
   bw-controle v4, sw v348. PENTE FINO 296–297.
+- 01/12/2026 22:50 · Claude (dono: "o editor de vídeo tá muito ruim e longe do esperado para ser comercial… analise um software e aprenda como ele faz para não travar" →
+  pasta do Filmora 16 + "faça testes" + "faça tudo"): ESTUDO do Filmora pelos registros e teste ao vivo com os takes Sony 4K 60p (docs/ESTUDO-FILMORA-2026-12-01.md):
+  importar sem copiar, miniaturas e motor em processos separados, decodificação pela placa com 90 quadros prontos à frente, índice de quadros-chave,
+  prévia menor, vigia de memória, medidor de quadros perdidos. ETAPA A feita: MOTOR FORA DA TELA (ve-motor.js + ve-motor-worker.js) — parado e arrastando
+  o quadro vem do motor (8–13 ms por pulo no teste; a página não trava), o 1º quadro do próximo take fica pronto antes da emenda, e o RENDER usa o quadro
+  exato do motor (360/360 quadros com os <video> "pesados" de propósito, sem preto, com som). 🩺 ganhou a linha do motor. teste_motor (novo),
+  teste_video_motor (novo) e 11 testes do editor 0 falhas; vigia ✅. NÃO testado em iPhone nem com os takes 4K reais. video-editor v59, ve-diag v4, sw v349. PENTE FINO 298.
 ## Pendências (dono)
+- [ ] (01/12 22:50) MOTOR: dono fazer ↻ ATUALIZAR e testar no PC e no iPhone — arrastar a agulha, parar em vários pontos, emendas e EXPORTAR; mandar o 🩺 (traz a linha "Motor fora da tela"). Claude: etapa B (tocar pelo motor com som no WebAudio; miniaturas, forma de onda e proxy em fila no Worker; medidor de quadros perdidos), manual, pacote do app e .exe.
 - [ ] (01/12 20:30) iPhone: ↻ ATUALIZAR, 🩺 ligado, exportar o MESMO projeto e mandar o vídeo + relatório (agora traz a linha "render: …"). Controle: abrir com o celular DEITADO e dizer o que falta.
 - [ ] (01/12) CONTROLE NOVO: dono testar com dois aparelhos — arrastar o take (segurar e arrastar), ⚙ AJUSTES e ⋯ OPÇÕES; dizer o que falta.
 - [ ] (01/12) VÍDEO COM TRECHO PRETO (3,9–5,4 s): dono dizer se havia um espaço vazio ali na linha do tempo; se não, ↻ ATUALIZAR, exportar de novo com 🩺 ligado e mandar o relatório (agora lista os takes).

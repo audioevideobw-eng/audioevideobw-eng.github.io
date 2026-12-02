@@ -313,6 +313,11 @@ if os.path.exists("assets/bw-decupar.js"):
     if re.search(r"\.storage|user_data|\.upload\(|BWSync\.(?!cliente)|antesDeSalvar|localStorage\.(?!getItem\(\"ui_minhas_ias\"\))", _dc): problemas.append("assets/bw-decupar.js: não pode guardar nada (conta, Storage ou aparelho) — quem guarda o resultado é o editor")
     if "confirm(" not in ler("assets/video-editor.js") or "BWDecupar.analisar" not in ler("assets/video-editor.js"): problemas.append("assets/video-editor.js: a decupagem precisa do confirm() antes de chamar BWDecupar.analisar")
 if os.path.exists("assets/bw-proxy.js") and re.search(r"fetch\(|XMLHttpRequest|supabase\.|BWSync\.|\.upload\(|https?://", ler("assets/bw-proxy.js")): problemas.append("assets/bw-proxy.js: o proxy é feito no aparelho e não pode enviar nada (PENTE FINO 182)")
+# MOTOR FORA DA TELA (01/12/2026): lê e decodifica no aparelho, num Worker — nada de rede, conta nem armazenamento
+for _mt in ("assets/ve-motor.js", "assets/ve-motor-worker.js"):
+    if not os.path.exists(_mt): problemas.append(_mt + ": falta o motor de vídeo fora da tela (PENTE FINO 298)")
+    elif re.search(r"fetch\(|XMLHttpRequest|supabase\.|BWSync\.|\.upload\(|https?://|localStorage|indexedDB", ler(_mt)): problemas.append(_mt + ": o motor só lê o arquivo do aparelho — sem rede, conta ou armazenamento")
+if os.path.exists("video.html") and "assets/ve-motor.js" not in ler("video.html"): problemas.append("video.html: precisa carregar assets/ve-motor.js antes do video-editor.js (PENTE FINO 298)")
 if os.path.exists("video.html") and "assets/bw-proxy.js" not in ler("video.html"): problemas.append("video.html: precisa carregar assets/bw-proxy.js (FAZER PROXY, PENTE FINO 182)")
 # TELAS EM MOVIMENTO (20/11): fotos, vídeos e música ficam no aparelho — motor e editor sem rede, conta ou envio
 for _f in ("assets/telas-motor.js", "assets/telas.js", "assets/album-motor.js", "assets/album.js"):
