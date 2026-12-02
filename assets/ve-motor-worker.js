@@ -83,7 +83,7 @@ async function abrir(id, blob, max, lote) {
   if (!sup || !sup.supported) { delete cfg.hardwareAcceleration; try { sup = await VideoDecoder.isConfigSupported(cfg); } catch (e) { sup = null; } }
   if (!sup || !sup.supported) return diz({a: "aberto", id: id, ok: false, motivo: "este aparelho não decodifica " + ix.codec});
   var deitado = ix.rot === 90 || ix.rot === 270;
-  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1, env: 0, envTs: [], lote: !!lote};
+  M[id] = {id: id, blob: blob, ix: ix, cfg: cfg, dec: null, prox: -1, alvoUs: -1, ateUs: -1, fedUs: -1, folga: 6, seq: 0, max: max || 1280, pend: 0, bomba: false, ger: 0, erros: 0, mandouChave: -1, ultimoMandado: -1, env: 0, envTs: [], lote: !!lote, vfOk: lote === 2};
   diz({a: "aberto", id: id, ok: true, w: deitado ? ix.h : ix.w, h: deitado ? ix.w : ix.h, dur: ix.dur, fps: ix.fps, n: ix.n, chaves: ix.nChaves, codec: ix.codec, fimTs: ix.us[ix.ordem[ix.ordem.length - 1]] / 1e6});
 }
 
@@ -112,10 +112,9 @@ async function entregar(m, frame, ger) {
       if (!grUsa(m, ts, prx0)) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
     var tc0 = performance.now();
     var fw = frame.displayWidth, fh = frame.displayHeight, s = Math.min(1, m.max / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * s)), h = Math.max(2, Math.round(fh * s));
-    if (m.lote && !ix.rot && !m.semOC) {   /* 02/12 (medido: 8,4 ms por quadro 4K → Full HD no createImageBitmap): no render o quadro é reduzido por um canvas fora da tela, sem esperar */
-      try { if (!m.oc || m.oc.width !== w || m.oc.height !== h) { m.oc = new OffscreenCanvas(w, h); m.ocx = m.oc.getContext("2d", {alpha: false, desynchronized: true}); }
-        m.ocx.drawImage(frame, 0, 0, w, h); bmp = m.oc.transferToImageBitmap(); } catch (e) { bmp = null; m.semOC = 1; } }
-    if (bmp) { /* pronto */ } else
+    /* 02/12 (medido no PC do dono: converter o quadro 4K aqui custava 8,6 ms cada, 55% do tempo do motor): no render o quadro vai INTEIRO para a
+       página (sem cópia) e é a página que o reduz, na placa; aqui o decodificador fica livre para o próximo */
+    var vfOut = null; if (m.lote && !ix.rot && m.vfOk) vfOut = frame; else
     if (ix.rot) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
       var deit = ix.rot === 90 || ix.rot === 270, cw = deit ? h : w, chh = deit ? w : h; if (!OC) OC = new OffscreenCanvas(cw, chh); if (OC.width !== cw || OC.height !== chh) { OC.width = cw; OC.height = chh; }
       var c2 = OC.getContext("2d"); c2.save(); c2.translate(cw / 2, chh / 2); c2.rotate(ix.rot * Math.PI / 180); c2.drawImage(frame, -w / 2, -h / 2, w, h); c2.restore(); bmp = OC.transferToImageBitmap();
@@ -123,15 +122,16 @@ async function entregar(m, frame, ger) {
       try { bmp = await createImageBitmap(frame, {resizeWidth: w, resizeHeight: h, resizeQuality: "low"}); }
       catch (e) { if (!OC) OC = new OffscreenCanvas(w, h); if (OC.width !== w || OC.height !== h) { OC.width = w; OC.height = h; } OC.getContext("2d").drawImage(frame, 0, 0, w, h); bmp = OC.transferToImageBitmap(); }
     }
-    frame.close(); m.pend--; ST.conv += performance.now() - tc0; ST.ent++;
-    if (ger !== m.ger) { bmp.close(); return; }
+    if (!vfOut) frame.close(); m.pend--; ST.conv += performance.now() - tc0; ST.ent++;
+    if (ger !== m.ger) { if (bmp) bmp.close(); if (vfOut) vfOut.close(); return; }
     m.mandouChave = m.ger; if (ts > m.ultimoMandado) m.ultimoMandado = ts; m.env++; m.envTs.push(ts); if (m.envTs.length > 96) m.envTs.splice(0, 32);
     var pp = quadroEm(ix, ts), prx = pp + 1 < ix.ordem.length ? ix.us[ix.ordem[pp + 1]] : ts + ix.durQ;
     if (m.grade) { var gx = grPonto(m, prx); if (gx > prx) { var pf = quadroEm(ix, gx + m.grade.passo * 0.02);   /* mesma folga do arredondamento: sem ela o quadro "acabava" um quadro antes e a página pedia de novo (o decodificador recomeçava) */ prx = ix.us[ix.ordem[pf]] > ts ? ix.us[ix.ordem[pf]] : prx; } }   /* render: o quadro vale até o próximo quadro que a grade usa */
     /* 02/12 (render 59,94 → 30: um quadro do take do dono nunca "chegava" e o render esperava 6 s): quando o quadro começa um tiquinho DEPOIS do ponto
        da grade (dentro da folga), o tempo dele vai para a página já encostado no ponto — o motor e a página passam a concordar sobre qual quadro vale ali */
     var tsP = ts, ateP = prx; if (m.grade) { tsP = Math.min(ts, grPonto(m, ts)); ateP = Math.min(prx, grPonto(m, prx)); if (ateP <= tsP) ateP = prx; }
-    diz({a: "q", id: m.id, ts: tsP, ate: ateP, seq: m.seq, bmp: bmp, st: [Math.round(ST.ler), Math.round(ST.conv), ST.pul, ST.dec, ST.ent, ST.rein, ST.mot, ST.ex]}, [bmp]);
+    var msg = {a: "q", id: m.id, ts: tsP, ate: ateP, seq: m.seq, st: [Math.round(ST.ler), Math.round(ST.conv), ST.pul, ST.dec, ST.ent, ST.rein, ST.mot, ST.ex]};
+    if (vfOut) { msg.vf = vfOut; try { diz(msg, [vfOut]); } catch (e) { m.vfOk = false; try { vfOut.close(); } catch (x) {} } } else { msg.bmp = bmp; diz(msg, [bmp]); }
   } catch (e) { try { frame.close(); } catch (x) {} m.pend--; if (bmp) try { bmp.close(); } catch (x) {} }
 }
 function novoDec(m) {
