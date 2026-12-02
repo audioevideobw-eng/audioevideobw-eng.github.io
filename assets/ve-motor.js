@@ -10,7 +10,7 @@
   var ORC = (CEL ? 26 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
-  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=4"); } catch (e) { morto = true; return null; }
+  function worker() { if (W || morto) return W; try { W = new Worker("assets/ve-motor-worker.js?v=5"); } catch (e) { morto = true; return null; }
     W.onmessage = function (ev) { var p = ev.data || {}, m = MID[p.id];
       if (p.a === "aberto") { if (!m) return; m.ok = !!p.ok; m.motivo = p.motivo || ""; if (p.ok) { m.w = p.w; m.h = p.h; m.dur = p.dur; m.fps = p.fps; m.dq = 1 / (p.fps || 30); m.chaves = p.chaves; m.codec = p.codec; m.fimTs = p.fimTs; } m.abrindo = false; (m.esp || []).forEach(function (f) { f(m.ok ? m : null); }); m.esp = null; return; }
       if (p.a === "q") { if (p.st) { EST.lerMs = p.st[0]; EST.convMs = p.st[1]; EST.pulados = p.st[2]; EST.decod = p.st[3]; EST.entregues = p.st[4]; EST.reinicios = p.st[5]; window.__veMotMot = [p.st[6], p.st[7]]; } if (!m || !m.ok) { try { p.bmp.close(); } catch (e) {} return; } m.rec = (m.rec || 0) + 1; guardar(m, p.ts / 1e6, p.bmp, p.ate / 1e6);

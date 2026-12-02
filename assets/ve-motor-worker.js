@@ -128,7 +128,10 @@ async function entregar(m, frame, ger) {
     m.mandouChave = m.ger; if (ts > m.ultimoMandado) m.ultimoMandado = ts; m.env++; m.envTs.push(ts); if (m.envTs.length > 96) m.envTs.splice(0, 32);
     var pp = quadroEm(ix, ts), prx = pp + 1 < ix.ordem.length ? ix.us[ix.ordem[pp + 1]] : ts + ix.durQ;
     if (m.grade) { var gx = grPonto(m, prx); if (gx > prx) { var pf = quadroEm(ix, gx + m.grade.passo * 0.02);   /* mesma folga do arredondamento: sem ela o quadro "acabava" um quadro antes e a página pedia de novo (o decodificador recomeçava) */ prx = ix.us[ix.ordem[pf]] > ts ? ix.us[ix.ordem[pf]] : prx; } }   /* render: o quadro vale até o próximo quadro que a grade usa */
-    diz({a: "q", id: m.id, ts: ts, ate: prx, seq: m.seq, bmp: bmp, st: [Math.round(ST.ler), Math.round(ST.conv), ST.pul, ST.dec, ST.ent, ST.rein, ST.mot, ST.ex]}, [bmp]);
+    /* 02/12 (render 59,94 → 30: um quadro do take do dono nunca "chegava" e o render esperava 6 s): quando o quadro começa um tiquinho DEPOIS do ponto
+       da grade (dentro da folga), o tempo dele vai para a página já encostado no ponto — o motor e a página passam a concordar sobre qual quadro vale ali */
+    var tsP = ts, ateP = prx; if (m.grade) { tsP = Math.min(ts, grPonto(m, ts)); ateP = Math.min(prx, grPonto(m, prx)); if (ateP <= tsP) ateP = prx; }
+    diz({a: "q", id: m.id, ts: tsP, ate: ateP, seq: m.seq, bmp: bmp, st: [Math.round(ST.ler), Math.round(ST.conv), ST.pul, ST.dec, ST.ent, ST.rein, ST.mot, ST.ex]}, [bmp]);
   } catch (e) { try { frame.close(); } catch (x) {} m.pend--; if (bmp) try { bmp.close(); } catch (x) {} }
 }
 function novoDec(m) {
@@ -170,7 +173,7 @@ function vigiar(m) { clearTimeout(m.vg); var ger = m.ger; m.vg = setTimeout(func
 /* "quero ver o tempo t (s), e mais n quadros à frente" — o pedido mais novo sempre ganha */
 function ver(p) {
   var m = M[p.id]; if (!m) return; var ix = m.ix, us = Math.max(0, Math.round(p.t * 1e6));
-  var pos = quadroEm(ix, us), alvoUs = ix.us[ix.ordem[pos]], fimPos = Math.min(ix.ordem.length - 1, pos + Math.max(0, (p.n || 1) - 1)), ateUs = ix.us[ix.ordem[fimPos]];
+  var pos = quadroEm(ix, us + (p.passo > 0 ? p.passo * 1e6 * 0.02 : 0)), alvoUs = ix.us[ix.ordem[pos]],   /* no render, a mesma folga da grade: o quadro que começa um tiquinho depois do ponto é o que vale */ fimPos = Math.min(ix.ordem.length - 1, pos + Math.max(0, (p.n || 1) - 1)), ateUs = ix.us[ix.ordem[fimPos]];
   if (p.max) m.max = p.max; m.seq = p.seq || 0; m.rapido = !!p.rapido;
   m.grade = p.passo > 0 ? {t0: Math.round((p.g0 != null ? p.g0 : p.t) * 1e6), passo: p.passo * 1e6} : null;
   if (m.grade) { fimPos = quadroEm(ix, Math.round(m.grade.t0 + Math.max(0, (p.n || 1) - 1) * m.grade.passo)); if (fimPos < pos) fimPos = pos; ateUs = ix.us[ix.ordem[fimPos]]; }
