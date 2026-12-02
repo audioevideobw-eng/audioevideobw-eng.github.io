@@ -3946,6 +3946,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   teste_video_movel + motor, mplay, emendas, ios_play, play, app, render, diag, video 0 falhas. NÃO testado em aparelho real. video-editor v72, ve-motor v8,
   ve-diag v7, sw v362. PENTE FINO 307.
 ## Pendências (dono)
+- [ ] (02/12 16:58, dono: "depois testamos") DEPURAÇÃO USB DO XIAOMI MI 11T PRO: o PC enxerga o aparelho em chrome://inspect mas fica "Offline — Pending authentication" (o celular não mostra a janela "Permitir depuração USB?", mesmo revogando autorizações e reconectando). Tentar depois: ligar "Depuração USB (Configurações de segurança)" com conta Mi logada e chip, modo USB "Só carregar". NÃO é necessário para o editor: o caminho é o 🩺 da versão 72. O Claude só OLHA o Chrome do PC (não clica) e chrome://inspect não abre pelas ferramentas de navegador — os cliques são do dono.
 - [ ] (02/12 16:50) CELULAR: dono fazer ↻ ATUALIZAR no Android e no iPhone (versão 72), usar o MESMO projeto com 🩺 ligado e mandar os relatórios (linha "Celular: …"); dizer se o ⚡ proxy automático aparece nos takes .MOV.
 - [ ] (02/12 16:00) PLAY PELO MOTOR: dono fazer ↻ ATUALIZAR no app BW (versão 71), tocar um projeto real com 🩺 ligado e mandar o relatório (linha "Play pelo motor"). Claude: take coberto não decodificar, 60p→30 no play, render de prévia, motor para AVCHD, manual + pacote do app + .exe.
 - [ ] (02/12 15:20) AVCHD NO LUGAR + RENDER: dono fazer ↻ ATUALIZAR no app BW, abrir o take "00001 (16 pedaços).MTS" (já está na biblioteca), conferir o SOM e pular para
