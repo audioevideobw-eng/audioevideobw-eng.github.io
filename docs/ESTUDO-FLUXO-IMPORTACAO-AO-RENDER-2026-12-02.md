@@ -31,7 +31,14 @@ Nada dos programas foi copiado — só o jeito de trabalhar.
 | 02/12 manhã (motor) | 48 s | não medido por etapa |
 | 02/12 13:55 (v64, com medidor) | **43 s** | **39,2 s esperando quadro do decodificador**, 0,6 s desenhando, 0,3 s codificando |
 | 02/12 14:10 (v65) | **26 s** | 2,9 s esperando quadro, **20,2 s na fila do codificador** |
-| 02/12 (v66, dois codificadores) | ver diário | — |
+| 02/12 (v67, dois codificadores) | 38 s | fila do codificador caiu para 1,5 s, mas o motor falhou 2 vezes (31 s esperando) |
+| 02/12 (v68) | 31 s | 1 falha fixa em T=17,33 (59,94 → 30: motor e página discordavam do quadro) = 6 s parado |
+| 02/12 15:13 (v69) | **25 s** | 0 falhas; 18,5 s esperando quadro, dos quais 10,9 s convertendo 4K → Full HD no motor |
+| 02/12 15:15 (v70, quadro inteiro reduzido na página) | **24 s** | 3,6 s esperando quadro, 9,7 s reduzindo na página, 16,5 s de fila do codificador (as etapas se sobrepõem) |
+
+Leitura final: 40,7 s de vídeo saem em 24 s (0,6× o tempo do vídeo; era 3,3×). O que sobra é o piso da máquina: decodificar 1.667 quadros 4K
+(60p) e reduzir 1.244 deles (~8 ms cada, em qualquer lugar que se faça). Próximo ganho possível, não feito: desenhar o quadro do decodificador
+direto no quadro final (um desenho em vez de dois) — arriscado, porque segurar quadros 4K prende a fila do decodificador.
 
 O que estava errado, na ordem em que apareceu:
 
@@ -63,7 +70,7 @@ seria no escuro (regra 287).
   à frente da agulha, e o que ficou para trás é solto. O som PCM da câmera vai sem perda (FLAC sem compressão).
 - Exportar: o som do trecho usado é lido direto do PCM (exato); a imagem, por enquanto, pelo `<video>` (mais lento que o motor).
 - Conferido: quadro exato em cada pulo (comparado com o FFmpeg, inclusive nas emendas dos pedaços), no take real `00000.MTS` do cartão
-  partido em três. O take de 3 h (16 pedaços, 33,9 GB): ver diário.
+  partido em três. O take de 3 h (16 pedaços, 33,9 GB) abriu no app do dono em ~20 s, sem cópia; pulo e play em tempo real conferidos até ~10 min (som não ouvido por mim; pulos mais fundos e exportar não testados).
 
 ## 4. O que ainda separa a Brightway dos editores de mesa (em ordem de ganho)
 

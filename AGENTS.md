@@ -1555,6 +1555,23 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Prova = md5 quadro a quadro contra o original (docs/testes/teste_avchd.py, Google Chrome). Abrir outra VERSÃO de um programa do dono
      (Premiere 2027 em vez do 2026 aberto) dispara migração de perfil: conferir qual está aberta antes de pedir para abrir.
 
+302. AVCHD NO LUGAR (02/12, dono: "faça igual" ao Premiere): os pedaços .MTS NÃO são copiados nem juntados — assets/bw-avchd.js lê o MPEG-TS direto do
+     cartão/HD e entrega ao <video> por MediaSource (vídeo H.264 como está; som PCM → FLAC sem compressão), com endereço próprio "bwavchd:<id>"
+     (gancho no src). Sem índice no arquivo: o pulo é por estimativa de bytes + correção pelo relógio, guardando os quadros-chave achados. A mídia
+     guarda só os atalhos ({refs, avchd:1}); JUNTAR EM UM TAKE continua como opção (ui_ve_avchd = "juntar"). Quem lê o ARQUIVO (motor, proxy, decupagem,
+     análise) pula a mídia avchd — exportar um take AVCHD ainda vai pelo <video> (caminho lento). Prova = quadro exato contra o ffmpeg + play com som
+     (docs/testes/teste_avchd.py). No PC do dono: 16 pedaços (33,9 GB) abertos em ~20 s.
+303. RENDER SE MEDE POR ETAPA, NUNCA NO PALPITE (02/12): o 🩺 anota quanto tempo foi em som, esperando quadro, desenhando, codificando, fila do
+     codificador e fechando, mais o que o motor fez (decodificou, pulou, entregou, recomeçou e por quê). Cada conserto do dia veio de uma linha
+     dessas: decodificador recomeçando por arredondamento da grade (folga de 2% do passo), quadro "em trânsito" pedido de novo, fim do arquivo,
+     quadro decodificado além do pedido jogado fora, e 59,94 → 30 (motor e página discordando do quadro: o tempo vai ENCOSTADO no ponto da grade).
+     Teste local não mede velocidade (aqui não há placa nem AAC): o número vale só no app do dono.
+304. RENDER EXCLUSIVO (dono, 02/12: "que não haja nada rodando junto"): durante o render a fila de proxy pausa, os motores da prévia e o player de
+     qualidade total fecham, a tela não dorme (wake lock) e o motor trabalha em LOTE (sem pressa de latência, 24 quadros à frente, pula quadro que a
+     saída não usa e que ninguém referencia). No PC, DOIS codificadores se revezam por grupo de quadros (só se os dois derem o mesmo cabeçalho).
+305. PUBLICOU ≠ ESTÁ NO AR: o GitHub Pages leva ~4 min e a automação do Android gera um 2º build (que pode falhar ou cancelar o 1º); o HTML fica até
+     10 min no cache. Antes de medir no app: Ctrl+Shift+R e conferir "versão NN" no cabeçalho do 🩺 (em 02/12 medi duas vezes a versão velha).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3890,7 +3907,19 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ref 0 falhas; vigia ✅. NÃO testado: o take de 3 h (33,9 GB) no PC do dono; som AC-3 entra mudo. Filmora não abriu pela automação (export não cronometrado).
   Efeitos no PC do dono: abri o Premiere 2027 por engano (migrou o perfil; fechei) e o projeto Untitled do 2026 ficou com o take 00001.MTS e uma sequência.
   bw-avchd v1, video-editor v63, sw v353. PENTE FINO 301.
+- 02/12/2026 15:20 · Claude (dono: "faça igual e os testes" + "funcionar como os concorrentes… ler arquivos diversos… sem travamentos" + "entenda o processo de cada
+  passo… desde a importação até o render final" + "render rápido e sem nada rodando junto"): (1) AVCHD NO LUGAR — os .MTS abrem direto do cartão, sem copiar nem
+  juntar; no app do dono os 16 pedaços (33,9 GB, 3 h) abriram em ~20 s, com pulo e play em tempo real (conferido até ~10 min; som e pulos fundos não).
+  (2) RENDER MEDIDO E EXCLUSIVO — mesmo trecho de 40,7 s (12 takes Sony 4K 60p → Full HD 30p) no app do dono: 2 min 15 s (01/12) → 48 s → 43 → 26 → 25 →
+  24 s, 0 quadros sem carregar; nada roda junto (proxy pausa, prévia fecha), dois codificadores no PC, motor em lote. Estudo do caminho inteiro (importar →
+  índice → proxy → prévia → play → render → arquivo, e o porquê de cada passo nos concorrentes) em docs/ESTUDO-FLUXO-IMPORTACAO-AO-RENDER-2026-12-02.md.
+  Testes novos teste_video_render_60p e teste_video_render_5994; avchd, render, motor, render_cego 0 falhas; vigia ✅. NÃO feito: exportar take AVCHD pelo
+  motor (vai pelo caminho lento), som de projeto de horas no render, AC-3, manual, pacote do app e .exe; export do Filmora segue sem cronometrar.
+  bw-avchd v2, ve-motor v6 (worker v6), reels-celular v10, ve-diag v5, video-editor v70, sw v360. PENTE FINO 302–305.
 ## Pendências (dono)
+- [ ] (02/12 15:20) AVCHD NO LUGAR + RENDER: dono fazer ↻ ATUALIZAR no app BW, abrir o take "00001 (16 pedaços).MTS" (já está na biblioteca), conferir o SOM e pular para
+      1 h e 2 h 30; exportar um projeto real e dizer o tempo. Claude: motor para MPEG-TS (exportar AVCHD rápido), som de projeto longo no render, tocar pelo motor
+      (etapa B), marca de cor Rec. 709, manual + pacote do app + .exe.
 - [ ] (02/12) AVCHD: dono fazer ↻ ATUALIZAR, ＋ IMPORTAR os 16 .MTS (00001–00016) do cartão, tocar em 📼 JUNTAR EM UM TAKE, escolher um HD com 34 GB livres e dizer o tempo e se o take de 3 h abriu com som. Claude: manual, pacote do app e .exe; ler AVCHD no lugar (sem cópia); declarar Rec. 709 na saída; export profissional pelo app BW.
 - [ ] (02/12) EXPORTAR MAIS RÁPIDO: dono fazer ↻ ATUALIZAR e exportar um projeto real; dizer o tempo. Para comparar o export com o Filmora, entrar na conta do Filmora (ele pede login para exportar) e exportar os mesmos 40 s em 1080p.
 - [ ] (01/12 23:35) IMPORTAR POR REFERÊNCIA: dono fechar e abrir o app BW e (conferido pelo Claude no app em 01/12 23:50: voltam sozinhos); takes já importados antes continuam como cópia (tirar e importar de novo para liberar o espaço).
