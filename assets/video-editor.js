@@ -1007,7 +1007,7 @@
     if (mk && RENDER) {   /* render: o quadro exato vem do motor; se ainda não chegou, o laço do render espera por ele e desenha de novo */
       if (mk.charAt(0) === "?") { MOTFALTA.push({k: mk.slice(1), abrir: 1}); FALTOU = 1; return null; }
       var rp = vel(c) / (RFPS || 30), qr = VEMotor.quadro(mk, alvoM);
-      if (qr) { MOTUSO++; VEMotor.pedir(mk, alvoM, {n: RFRENTE, passo: rp}); return qr; }   /* 02/12: já pede os próximos enquanto este quadro é gravado (como a fila de 90 do Filmora) */
+      if (qr) { MOTUSO++; RSERV[c.id] = 1; VEMotor.pedir(mk, alvoM, {n: RFRENTE, passo: rp}); return qr; }   /* 02/12: já pede os próximos enquanto este quadro é gravado (como a fila de 90 do Filmora) */
       var chF = mk + "|" + Math.round(alvoM * 1000);
       if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF, passo: rp}); FALTOU = 1; return null; } }
     if (mk && mk.charAt(0) === "?") mk = null;
@@ -1546,7 +1546,18 @@
     var soAudio = !!op.audio, tipo = op.mime || (soAudio ? "" : tipoGravacao());
     if (!soAudio && (!tipo || !cv.captureStream)) { aviso("Este navegador não grava vídeo — use o Chrome ou o app BW", true); return; }
     parar(); var a = audioCtx(); if (a && a.state === "suspended") a.resume();
-    usarOriginais(true); if (!soAudio) tamanhoReal(true, op.saida);   /* tamanho de saída, nunca o da prévia leve */
+    /* 02/12 (dono, iPhone: "render de 1 min dando quase uma hora"): no iPhone cada quadro do original (HEVC 4K) era procurado no <video> (~1,7 s por quadro).
+       Agora o render usa uma CÓPIA H.264 no tamanho da saída, feita antes tocando o take (rápido) e guardada como o proxy do take — o motor lê ela quadro a quadro. */
+    var iosCopia = IOS && !soAudio && !op.tempoReal && window.BWProxy && BWProxy.suporta() && window.VideoEncoder;
+    if (iosCopia) { var sa = op.saida || tamReal(), cur = Math.min(sa[0], sa[1]), trI = trecho(), dI = trI ? trI[0] : 0, aI = trI ? trI[1] : total(), falt = [], usados = {};
+      P.clips.forEach(function (c) { var m = MID[c.mid]; if (c.off || c.tipo !== "video" || !m || m.ruim || m.ph || m.avchd || m.falta || c.ini >= aI || c.ini + c.dur <= dI) return; usados[m.id] = 1;
+        var px = PX[m.id], prec = Math.min(cur, Math.min(m.w || cur, m.h || cur)); if ((!px || !px.blob || (px.curto || 0) < prec - 2) && falt.indexOf(m.id) < 0 && !(op.semCopia || {})[m.id]) falt.push(m.id); });
+      if (falt.length && !op.copiasFeitas) { if (FILA) { aviso("⏳ Esperando a cópia leve terminar…", "", 0); var esp = setInterval(function () { if (!FILA) { clearInterval(esp); exportar(op); } }, 500); return; }
+        aviso("⏳ Preparando os takes para o render (" + falt.length + ")…", "", 0);
+        filaProxy(falt, cur).then(function () { var sem = {}; falt.forEach(function (k) { if (!PX[k] || (PX[k].curto || 0) < Math.min(cur, Math.min(MID[k].w || cur, MID[k].h || cur)) - 2) sem[k] = 1; }); exportar(Object.assign({}, op, {copiasFeitas: 1, semCopia: sem})); }); return; }
+      iosCopia = Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob && PXCFG.usar !== false; }); }
+    window.__veRenderCopia = !!iosCopia;
+    usarOriginais(!iosCopia); if (!soAudio) tamanhoReal(true, op.saida);   /* tamanho de saída, nunca o da prévia leve */
     var fps = op.fps || 30, fluxo = null, mr = null, partes = [], wav = null, cancelado = false;
     function voltar() { GRAV = null; tamanhoReal(false); usarOriginais(false); $("veOcup").hidden = true; if (fluxo) fluxo.getVideoTracks().forEach(function (t) { t.stop(); }); }
     function entregar(blob, nome) {
@@ -1634,7 +1645,8 @@
     if ((e.__vfN || 0) > o.vfAntes || Math.abs((e.__vfT || 0) - e.currentTime) <= 0.06) { o.vfFalha = 0; return false; }
     if (performance.now() - (o.pulo || 0) > 450) { o.vfFalha = (o.vfFalha || 0) + 1; if (o.vfFalha >= 3) o.vfOff = 1; o.vfAntes = null; return false; }   /* o navegador não avisou: segue (3 vezes seguidas = desliga a conferência nesse take) */
     return true; }
-  function pendRender() { return Object.keys(EL).some(function (k) { var o = EL[k], e = o.e; return e.tagName === "VIDEO" && e.getAttribute("src") && (e.seeking || e.readyState < 2 || (RENDER && quadroPend(o))); }); }
+  var RSERV = {};   /* 02/12: takes cujo quadro deste instante veio do motor no render (o <video> deles não precisa estar pronto) */
+  function pendRender() { return Object.keys(EL).some(function (k) { var o = EL[k], e = o.e; if (RENDER && window.__veRenderCopia && (RSERV[k] || !o.ativo)) return false; return e.tagName === "VIDEO" && e.getAttribute("src") && (e.seeking || e.readyState < 2 || (RENDER && quadroPend(o))); }); }
   function esperaRender(ms) { return new Promise(function (ok) { var t0 = performance.now(); (function v() { if (!pendRender()) ok(true); else if (performance.now() - t0 > ms) ok(false); else setTimeout(v, 8); })(); }); }
   async function renderSemTocar(op, x) {
     var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), motFal = 0, faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
@@ -1654,19 +1666,19 @@
       else {
         var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, cancelar: function () { return cancel; },
           desenhar: async function (t, ctx, ow, oh) {
-            T = Math.min(tAte, tDe + t);
+            T = Math.min(tAte, tDe + t); var mu0 = MOTUSO; RSERV = {};
             for (var pm = 0; pm < 3; pm++) { MOTFALTA = []; tr0 = performance.now(); desenhar(); TR.desenho += performance.now() - tr0; desenhos++; if (!MOTFALTA.length) break; var lf = MOTFALTA; MOTFALTA = []; tr0 = performance.now();   /* 01/12: quadro exato pelo motor (sem play, sem procurar no <video>) */
               var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000, {n: RFRENTE, passo: f.passo}); }));
               TR.motor += performance.now() - tr0;
               rs.forEach(function (r, i) { if (!r && !lf[i].abrir) { MOTFORA[lf[i].ch] = 1; motFal++; if (motFal > 6) MOTFORA[lf[i].k] = 1; } }); }
-            var jaVale = !IOS && !MOTFALTA.length && !pendRender();   /* 02/12: tudo veio pronto do motor (ou de imagem/texto) — o quadro desenhado acima já é o certo; antes era desenhado mais 2 vezes */
+            var jaVale = (!IOS || (window.__veRenderCopia && MOTUSO > mu0)) && !MOTFALTA.length && !pendRender();   /* 02/12: tudo veio pronto do motor (ou de imagem/texto) — o quadro desenhado acima já é o certo; antes era desenhado mais 2 vezes */
             for (var k = jaVale ? 4 : 0; k < 4; k++) { desenhar(); desenhos++; if (k && !pendRender()) break;
               if (IOS) Object.keys(EL).forEach(function (q) { var o = EL[q], e = o.e; if (e.tagName !== "VIDEO" || o.kick || !e.getAttribute("src") || (e.readyState >= 2 && (!o.ativo || o.chutes >= 3 || temPixel(e)))) return; o.chutes = (o.chutes || 0) + 1; chutes++;   /* iPhone: o 1º quadro só vem depois de um play (mudo, não precisa de toque) */
                 o.kick = 1; var mu = e.muted; e.muted = true; var fimK = function () { try { e.pause(); } catch (z) {} e.muted = mu; o.kick = 0; }, pr; try { pr = e.play(); } catch (z) {} if (pr && pr.then) pr.then(function () { setTimeout(fimK, 60); }, fimK); else setTimeout(fimK, 60); });
               tr0 = performance.now(); var okQ = await esperaRender(seguidas >= 3 ? 250 : (BKP && BKP.__ok ? 8000 : 4000)); TR.espera += performance.now() - tr0;
               if (!okQ) { if (!(BKP && BKP.__ok) && k < 3) continue;   /* ainda não há nenhum quadro bom: insiste (novo play mudo) antes de gravar preto */
                 faltas++; seguidas++; if (faltaEm.length < 12) faltaEm.push(+T.toFixed(2)); break; } else seguidas = 0; }
-            if (IOS) { var frio = false; Object.keys(EL).forEach(function (q) { var o = EL[q]; if (o.e.tagName === "VIDEO" && o.e.readyState >= 2 && !o.q1) { o.q1 = 1; frio = true; } });   /* 01/12 (vídeo do dono com 1 quadro preto na emenda): 1º quadro de um player novo — espera o quadro chegar ao canvas */
+            if (IOS && !jaVale) { var frio = false; Object.keys(EL).forEach(function (q) { var o = EL[q]; if (o.e.tagName === "VIDEO" && o.e.readyState >= 2 && !o.q1) { o.q1 = 1; frio = true; } });   /* 01/12 (vídeo do dono com 1 quadro preto na emenda): 1º quadro de um player novo — espera o quadro chegar ao canvas */
               if (frio) { await new Promise(function (r) { setTimeout(r, 140); }); desenhar(); await esperaRender(2000); desenhar(); } }
             ctx.drawImage(cv, 0, 0, ow, oh); feitos++;
             var p = Math.min(1, (t + 1 / fps) / tDur), gasto = (performance.now() - ini) / 1000; $("veProg").value = 0.04 + p * 0.9;

@@ -1594,6 +1594,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      folha), encaixe em 0/90/180/270 a ±4°, Shift de 15 em 15, dois dedos também giram; pílula no meio de cada lado puxa só aquela borda. Alças medidas em px
      da TELA (ED.px = px do desenho por px da tela), não do desenho. Teste: pixel antes/depois do corte só muda na faixa cortada (teste_pdf_fotos.py).
 
+309. RENDER NO IPHONE (dono, 02/12: "render de 1 min dando quase uma hora"): procurar cada quadro do original HEVC 4K no <video> do iPhone leva ~1–2 s.
+     O export no iPhone faz ANTES a cópia H.264 no tamanho da saída (BWProxy.fazer tocando o take, fica como o proxy do take) e o render lê a cópia pelo
+     motor, sem esperar o <video> (RSERV: take servido pelo motor não conta em pendRender). O som continua do original. Teste: teste_video_render_ios.py
+     (aparelho como iPhone, takes "lentos": antes 7,5 s de espera em 12 s; agora 0).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3957,7 +3962,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   e CÍRCULO DE GIRO na prévia (segurar e girar; encaixa em 0/90/180; Shift = 15°; dois dedos também giram); o corte das bordas virou MÁSCARA: a mídia não
   muda de tamanho nem de lugar, só a borda escolhida entra, e as pílulas no meio de cada lado cortam arrastando. teste_pdf_fotos (+8 × 1280/390) e
   teste_pdf_visor 0 falhas; vigia ✅. pdf-fotos.js v4, sw v363. PENTE FINO 308.
+- 02/12/2026 23:05 · Claude (dono, print do iPhone: "Renderizando 4% · faltam 53 min" num vídeo de 1 min 04 s; "a tela dá bug nas transições entre os takes"):
+  no iPhone o render procurava cada quadro no original HEVC 4K (~1,7 s por quadro). Agora o EXPORTAR no iPhone primeiro faz a cópia H.264 de cada take no
+  tamanho da saída (barra ⚡, tocando o take, ~1× a duração) e o render lê a cópia pelo motor; a cópia fica como proxy, então a edição e as emendas também
+  ficam leves depois. teste_video_render_ios (novo) + render, render_cego, exportar_lento, render_60p, movel, ios_play, salvar, trecho 0 falhas.
+  NÃO testado em iPhone de verdade. video-editor v73, sw v364. PENTE FINO 309.
 ## Pendências (dono)
+- [ ] (02/12 23:05) iPhone: ↻ ATUALIZAR (versão 73), exportar o mesmo projeto de 1 min e dizer quanto levou (cópia + render); depois dar play nas emendas (os takes já terão a cópia).
 - [ ] (02/12) PDF: dono testar o GIRAR LIVRE (círculo) e o corte que não redimensiona no celular e no PC. Tutorial "Transformar fotos em PDF" a refazer (passos de girar e cortar mudaram) — só no fim (regra 279).
 - [ ] (02/12 16:58, dono: "depois testamos") DEPURAÇÃO USB DO XIAOMI MI 11T PRO: o PC enxerga o aparelho em chrome://inspect mas fica "Offline — Pending authentication" (o celular não mostra a janela "Permitir depuração USB?", mesmo revogando autorizações e reconectando). Tentar depois: ligar "Depuração USB (Configurações de segurança)" com conta Mi logada e chip, modo USB "Só carregar". NÃO é necessário para o editor: o caminho é o 🩺 da versão 72. O Claude só OLHA o Chrome do PC (não clica) e chrome://inspect não abre pelas ferramentas de navegador — os cliques são do dono.
 - [ ] (02/12 16:50) CELULAR: dono fazer ↻ ATUALIZAR no Android e no iPhone (versão 72), usar o MESMO projeto com 🩺 ligado e mandar os relatórios (linha "Celular: …"); dizer se o ⚡ proxy automático aparece nos takes .MOV.
