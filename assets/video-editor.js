@@ -676,7 +676,27 @@
   function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.12) : IOSLAT * 0.7 + (seg + 0.08) * 0.3, 0.12, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
     o.emN = 0; o.emOk = 1; EMLOG.push(s); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
+  /* 03/12 (relatório do iPhone v75: emendas com o relógio esperando 0 ms, mas o take DIVIDIDO — mesmo arquivo, corte colado — trocava de player à toa e
+     uma entrou 0,57 s atrasada): quando o take seguinte é a CONTINUAÇÃO do anterior (mesmo arquivo, mesmo ponto, mesma velocidade, sem transição), o
+     player que já está tocando passa para ele — não há pausa, pulo nem troca de som. O take que cedeu não reabre player enquanto o play segue. */
+  var CEDIDO = {}, CEDN = 0, CONTN = 0;
+  function contDe(c) { if (c.tipo !== "video" || c.off || transDe(c)) return null; var vc = vel(c), k0 = c.corte || 0;
+    for (var i = 0; i < P.clips.length; i++) { var x = P.clips[i]; if (x !== c && x.mid === c.mid && x.trilha === c.trilha && x.tipo === "video" && !x.off && Math.abs(x.ini + x.dur - c.ini) < 0.04 && Math.abs(vel(x) - vc) < 0.001 && Math.abs((x.corte || 0) + x.dur * vc - k0) < 0.04) return x; }
+    return null; }
+  function sucDe(a, t) { for (var i = 0; i < P.clips.length; i++) { var x = P.clips[i]; if (x !== a && x.mid === a.mid && x.trilha === a.trilha && t >= x.ini && t < x.ini + x.dur && contDe(x) === a) return x; } return null; }
+  function passar(ca, c, t) { var oa = EL[ca.id]; if (!oa || oa.e.paused || oa.e.ended || !!oa.soSom !== !!playMotor(c)) return false;
+    if (Math.abs(oa.e.currentTime - ((c.corte || 0) + (t - c.ini) * vel(c))) > 0.35) return false;
+    if (EL[c.id]) soltarEl(c.id); EL[c.id] = oa; delete EL[ca.id]; CEDIDO[ca.id] = 1; CEDN++; CONTN++; window.__veCont = CONTN;
+    oa.emOk = 1; oa.emN = 0; oa.pre = 0; oa.adiant = 0; oa.adMed = 0; oa.ativo = true; if (MEST && MEST.id === ca.id) MEST.id = c.id;
+    var sC = "emenda em " + c.ini.toFixed(2) + " s · mesmo arquivo: o player continuou (sem troca)"; EMLOG.push(sC); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", sC); } catch (x) {} return true; }
   function sincronizar(c, t, ativo) {
+    if (!TOCANDO && CEDN) { CEDIDO = {}; CEDN = 0; }
+    if (TOCANDO && !GRAV && !RENDER && c.tipo === "video") {
+      if (!ativo && CEDIDO[c.id] && !EL[c.id] && t >= c.ini + c.dur) return null;
+      if (!ativo && t >= c.ini + c.dur && t < c.ini + c.dur + 0.5 && EL[c.id] && !EL[c.id].e.paused) { var su = sucDe(c, t); if (su && passar(c, su, t)) return null; }   /* o take que acabou é visto antes do seguinte: passa o player em vez de pausar */
+      var ca = (!ativo && t < c.ini) || (ativo && t - c.ini < 0.5 && !(EL[c.id] && EL[c.id].ativo)) ? contDe(c) : null, oa = ca && EL[ca.id];
+      if (oa && !oa.e.paused && !oa.e.ended && !!oa.soSom === !!playMotor(c)) { if (!ativo) return EL[c.id] || null;   /* ainda vai entrar: nada a preparar, o player do take anterior segue direto */
+        passar(ca, c, t); } }
     var o = elDe(c); if (!o) return null;
     if (c.tipo === "video" && o.soSom && !playMotor(c)) { soltarEl(c.id); o = elDe(c); if (!o) return null; }
     var e = o.e; o.ativo = !!ativo;
@@ -689,7 +709,7 @@
       if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
       if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) o.vivo = 0;
       if (IOS && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
-        var aA = c.corte || 0; if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
+        var aA = Math.max(0, (c.corte || 0) - 0.08); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
         if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
         /* 03/12 (relatório do iPhone v74: 4 pré-arranques e o relógio AINDA parou ~0,4 s por emenda, demora medida no teto de 0,8 s): o take adiantado
            não andava enquanto o anterior tocava — o iPhone só deixa UM vídeo com som andar por vez. O pré-arranque agora é com o player MUDO de verdade
@@ -1045,6 +1065,9 @@
       else if (o && (o.e.seeking || o.e.readyState < 2 || !o.vivo || !o.e.videoWidth)) { var qe = VEMotor.quadro(mk, alvoM, 0.6); if (qe) return qe; } }   /* tocando: enquanto o take ainda não anda (emenda), a tela mostra o quadro já pronto */
     if (o && c.tipo === "video" && !TOCANDO && ativo && (o.e.seeking || o.e.readyState < 2)) { var qq = qPerto(c.mid, (c.corte || 0) + (t - c.ini) * vel(c)); if (qq) return qq; }   /* 01/12: arrastando, mostra o quadro guardado mais perto do ponto (tempo real) */
     if (o && o.soSom) { if (ativo) FALTOU = 2; return null; }
+    /* 03/12 (relatório do iPhone v75: telas paradas de ~1,0 s sempre junto de uma procura de quadro, parado numa emenda): no iPhone, desenhar um <video>
+       que ainda PROCURA o quadro prende a página até 1 s. Enquanto procura, vale o quadro guardado mais perto ou o último quadro bom; o "seeked" redesenha. */
+    if (IOS && !RENDER && o && c.tipo === "video" && o.e.seeking) { var qs = qPerto(c.mid, alvoM); if (qs) return qs; if (ativo) FALTOU = 2; return null; }
     if (o && c.tipo === "video" && o.e.readyState >= 2 && o.e.videoWidth) { if (!o.e.seeking) qGuardar(c.mid, o.e); return {el: o.e, w: o.e.videoWidth, h: o.e.videoHeight}; }
     if (o && c.tipo === "video" && ativo && !(MID[c.mid] && MID[c.mid].ruim)) FALTOU = FALTOU === 2 || o.e.seeking || window.__veRaspa ? 2 : 1; return null; }
   /* 01/12 (dono, Android: "rolando o take a tela fica preta até eu parar"): enquanto o vídeo procura o quadro ele não tem imagem — a tela mostra o
@@ -1699,7 +1722,7 @@
       encNota("som " + (som && som.n ? "pronto" : "sem som") + " em " + (TR.som / 1000).toFixed(1) + " s" + (som && som.semLer ? " · não li " + som.semLer + " arquivo(s)" : "")); encEtapa(3, "indo"); var encT = 0, encUlt = performance.now();
       if (soAudio) { if (!som) throw new Error("sem-codificador"); saida = {blob: wavDe([som.L], [som.R], 48000, op.bits || 24), nome: x.base + ".wav"}; }
       else {
-        var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, cancelar: function () { return cancel; },
+        var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, nota: encNota, cancelar: function () { return cancel; },
           desenhar: async function (t, ctx, ow, oh) {
             T = Math.min(tAte, tDe + t); var mu0 = MOTUSO; RSERV = {};
             var ativosR = P.clips.filter(function (c) { return c.tipo === "video" && !c.off && T >= c.ini && T < c.ini + c.dur; }).map(function (c) { return c.id; }).join("+");   /* registro: cada troca de take e cada quadro demorado */

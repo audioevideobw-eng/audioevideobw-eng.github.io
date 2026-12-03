@@ -74,7 +74,8 @@
   /* quadro a quadro: tela parada e agulha voltando */
   function laco(ts) {
     if (!D) return;
-    if (ultRaf && !document.hidden) { var gap = ts - ultRaf; if (gap > 150) { var v = V(); D.travadas = (D.travadas || 0) + 1; D.travMs = (D.travMs || 0) + gap; nota("tela_parada", "tela parada " + Math.round(gap) + " ms · players com endereço: " + nVivos(), gap > 700 ? 3 : 2); } }
+    if (ultRaf && !document.hidden) { var gap = ts - ultRaf; if (gap > 150) { var v = V(); D.travadas = (D.travadas || 0) + 1; D.travMs = (D.travMs || 0) + gap; nota("tela_parada", "tela parada " + Math.round(gap) + " ms · players com endereço: " + nVivos(), gap > 700 ? 3 : 2); }
+      else if (gap > 60) { var vq = V(), tq = false; try { tq = !!(vq && vq.tocando()); } catch (e) {} if (tq) { D.soluco = (D.soluco || 0) + 1; D.solucoMs = Math.max(D.solucoMs || 0, gap); if ((D.n.soluco || 0) < 40) nota("soluco", "soluço no play: quadro de " + Math.round(gap) + " ms", 1); } } }
     ultRaf = ts;
     var v2 = V(); if (v2) { try { var T = v2.T(), toc = v2.tocando(); if (toc && ultT != null && T < ultT - 0.05) nota("agulha_voltou", "agulha voltou de " + f2(ultT) + " para " + f2(T), 2); ultT = toc ? T : null; } catch (e) {} }
     requestAnimationFrame(laco);
@@ -102,7 +103,7 @@
       /* 01/12: a ordem dos takes (camada, tempo e trecho do arquivo) — sem isso não dava para saber se um trecho preto era espaço vazio ou take que não carregou */
       P.clips.slice().sort(function (x, y) { return x.ini - y.ini; }).slice(0, 40).forEach(function (c) { var m = MID[c.mid];
         L.push("  take " + c.trilha + " · " + f2(c.ini) + "–" + f2(c.ini + c.dur) + " s · " + c.tipo + (m ? " " + String(m.nome || "").slice(0, 24) : "") + (c.tipo === "video" || c.tipo === "audio" ? " · arquivo " + f2(c.corte || 0) + "–" + f2((c.corte || 0) + c.dur * (c.vel || 1)) + (c.vel && c.vel !== 1 ? " · " + c.vel + "×" : "") : "") + (c.off ? " · desativado" : "")); });
-      try { if (window.__vePreArr || window.__veIosLat) L.push("Emendas (iPhone): próximo take pré-arrancado " + (window.__vePreArr || 0) + "× · demora medida do play " + (window.__veIosLat != null ? (+window.__veIosLat).toFixed(2) + " s" : "ainda não medida")); } catch (e) {}
+      try { if (window.__vePreArr || window.__veIosLat) L.push("Emendas (iPhone): próximo take pré-arrancado " + (window.__vePreArr || 0) + "× · continuou no mesmo player " + (window.__veCont || 0) + "× · demora medida do play " + (window.__veIosLat != null ? (+window.__veIosLat).toFixed(2) + " s" : "ainda não medida")); } catch (e) {}
       try { (window.__veEmendas || []).slice(-12).forEach(function (x) { L.push("  · " + x); }); } catch (e) {}
       try { if (window.__veEnc && window.__veEnc.length) { L.push("ÚLTIMO RENDER (registro):"); window.__veEnc.slice(-40).forEach(function (x) { L.push("  " + String(x).slice(0, 260)); }); } } catch (e) {}
       try { if (window.VEMotor) { var em = VEMotor.estat(); L.push("Motor fora da tela: " + (VEMotor.suporta() ? "ligado" : "este aparelho não tem") + " · " + em.midias + " mídias · fila " + em.fila + " quadros (" + em.mb + " de " + em.orcMb + " MB) · pedidos " + em.pedidos + " · pulos " + em.pulos + " · quadro em ~" + em.msMed + " ms · erros " + em.erros + (em.encolheu ? " · encolheu " + em.encolheu + "×" : "")); var mv = window.__video && __video.movel && __video.movel(); if (mv) L.push("Celular: " + (mv.cel ? "sim" : "não") + " · motor do original " + (mv.lento ? "DESLIGADO (pesado demais para o aparelho)" : "em uso") + " · motores abertos " + mv.motores + " · erros de decodificação " + mv.errDec + " · proxy: " + (mv.px ? "aparelho faz" : "aparelho NÃO faz") + (mv.fila ? " · fazendo agora" : "") + (mv.pend ? " · " + mv.pend + " na fila" : "") + (mv.auto ? "" : " · automático desligado")); var mp = window.__video && __video.mplay && __video.mplay(); if (mp) L.push("Play pelo motor: " + (mp.off ? "desligado" : mp.takes + " takes") + " · " + mp.q + " quadros desenhados · " + mp.falta + " sem quadro na hora" + (mp.q + mp.falta ? " (" + Math.round(mp.falta * 1000 / (mp.q + mp.falta)) / 10 + "%)" : ""));
@@ -118,7 +119,7 @@
     var linhas = ["🩺 DIAGNÓSTICO DO EDITOR DE VÍDEO · " + new Date(D.ini).toLocaleString("pt-BR") + " · gravado " + Math.round(dur) + " s",
       aparelho(), projeto(),
       "",
-      "RESUMO: telas paradas " + (D.travadas || 0) + " (" + Math.round((D.travMs || 0) / 1000 * 10) / 10 + " s no total) · esperas longas " + (n.espera_longa || 0) + " · procuras lentas " + (n.procura_lenta || 0) +
+      "RESUMO: telas paradas " + (D.travadas || 0) + " (" + Math.round((D.travMs || 0) / 1000 * 10) / 10 + " s no total) · soluços no play (60–150 ms) " + (D.soluco || 0) + (D.soluco ? " (maior " + Math.round(D.solucoMs) + " ms)" : "") + " · esperas longas " + (n.espera_longa || 0) + " · procuras lentas " + (n.procura_lenta || 0) +
         " (média " + (D.seeks ? Math.round(D.seekMs / D.seeks) : 0) + " ms em " + (D.seeks || 0) + ") · agulha voltou " + (n.agulha_voltou || 0) + " · som interrompido " + (n.som_estado || 0) +
         " · erros " + ((n.erro_js || 0) + (n.erro_midia || 0)) + " · play recusado " + (n.play_recusado || 0) + " · página recarregou sozinha " + (D.quedas || 0) + " · players abertos no máximo " + (D.vivosMax || 0),
       "", "PIORES MOMENTOS (segundos desde o início):"];

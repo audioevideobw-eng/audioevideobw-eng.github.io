@@ -1621,6 +1621,20 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      <video>/<audio> soltos no body ficam de fora porque a cópia do iPhone precisa do vídeo "na página"). Fica na MESMA página: numa página nova o iPhone
      perderia os players liberados pelo toque e reabriria todas as mídias (auto: teste_video_render.py).
 
+314. CODIFICADOR QUE CAI NO MEIO (03/12, print do iPhone: "O render parou: VideoEncoder is not configured"): no Safari essa frase quer dizer só "o codificador
+     não está mais aberto" — ele caiu ANTES (o iPhone tira a peça de vídeo do app que sai da frente, falta de memória, erro da peça) e o motivo real ficava
+     escondido. BWReelsCelular.gerar agora RETOMA: fecha o que caiu, abre outro e refaz a partir do último grupo de quadros inteiro (grupo = começa em
+     quadro-chave; descarta o grupo em aberto); espera a página voltar para a frente; na 4ª queda troca para o codificador padrão e recomeça do zero
+     (o cabeçalho pode mudar); 6 quedas = para e diz o motivo REAL. Cada queda vai para o registro do render (o.nota → encNota → 🩺). Saída de codificador
+     velho nunca entra no arquivo (confere encs.indexOf). Teste derruba o codificador 2× de propósito e confere o ARQUIVO (teste_video_render_cai.py).
+315. TAKE DIVIDIDO = MESMO PLAYER (relatório do iPhone v75): pedaços colados do MESMO arquivo (mesmo ponto, mesma velocidade, sem transição) não trocam de
+     player no play — o que já toca passa para o pedaço seguinte (passar/contDe/sucDe em sincronizar); o take que acabou é visto ANTES do seguinte no laço,
+     então a passagem acontece no lado de quem acabou (senão ele era pausado primeiro). 0 play, 0 pausa, 0 pulo na emenda (teste_video_continua.py).
+316. iPhone: desenhar no canvas um <video> que ainda PROCURA o quadro (seeking) prende a página até ~1 s (relatório v75: toda "tela parada" de ~1,0 s vinha
+     colada numa "procura lenta", parado numa emenda/aplicando transição). No iPhone, enquanto procura vale o quadro guardado mais perto ou o último quadro
+     bom; o "seeked" redesenha. O relatório v75 também mostrou o pré-arranque funcionando (relógio esperou 0 ms em todas as emendas) com o take entrando
+     ~0,08 s adiantado → o pré-arranque começa 0,08 s antes do corte. O 🩺 passou a contar "soluços no play" (quadro de 60–150 ms) para medir o que sobrar.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4004,7 +4018,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   guardada e cada emenda é anotada no 🩺. TELA DE RENDER: ao exportar o play para, o editor inteiro some e fica só a tela do render (título, 4 etapas, barra,
   tempo, registro, CANCELAR). Testes: emendas (falha sem o conserto), render (+3), render_ios, ios_play, play, exportar_lento, diag, render_cego, movel, video, app,
   trecho, salvar, proxy 0 falhas. NÃO testado em iPhone real. video-editor v75, ve-diag v9, sw v366. PENTE FINO 312–313.
+- 03/12/2026 08:10 · Claude (dono, print do iPhone: "O render parou: VideoEncoder is not configured" + "engasgo no play entre os takes e travamento ao aplicar
+  transição e tocar"): lido o 🩺 do iPhone na versão 75 — o conserto das emendas funcionou (relógio esperou 0 ms nas 10 emendas), sobravam: takes divididos
+  trocando de player à toa (um entrou 0,57 s atrasado), take entrando ~0,08 s adiantado e telas paradas de ~1 s ao parar numa emenda (desenho de vídeo que
+  ainda procurava o quadro). Feito: (1) RENDER RETOMA quando o codificador do aparelho cai (antes parava com a frase do print) e anota o motivo;
+  (2) take dividido continua no mesmo player; (3) iPhone não desenha vídeo procurando quadro; (4) pré-arranque sem pulo; (5) 🩺 conta soluços de 60–150 ms.
+  Testes novos teste_video_render_cai e teste_video_continua (falham sem o conserto) + bateria do play/render 0 falhas. NÃO testado em iPhone real; o motivo
+  de o codificador ter caído no iPhone do dono ainda não é conhecido (o relatório foi enviado antes do render). video-editor v76, ve-diag v10,
+  reels-celular v11, sw v367. PENTE FINO 314–316.
 ## Pendências (dono)
+- [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).
 - [ ] (03/12 00:20) iPhone: ↻ ATUALIZAR (versão 75), 🩺 ligado, PLAY pelas emendas e mandar o relatório (linhas "emenda em…"); EXPORTAR e dizer se a tela de render ficou como queria.
 - [ ] (02/12 23:40) iPhone: ↻ ATUALIZAR (versão 74), 🩺 ligado, dar PLAY pelas emendas e EXPORTAR; mandar o relatório (agora traz "Emendas (iPhone)" e "ÚLTIMO RENDER"). Dizer se o engasgo é no play do editor ou no vídeo pronto.
 - [ ] (02/12 23:05) iPhone: ↻ ATUALIZAR (versão 73), exportar o mesmo projeto de 1 min e dizer quanto levou (cópia + render); depois dar play nas emendas (os takes já terão a cópia).

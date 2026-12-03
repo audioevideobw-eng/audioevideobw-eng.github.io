@@ -195,30 +195,54 @@
         e.configure(cfgV); var c0 = document.createElement("canvas"); c0.width = ow; c0.height = oh; c0.getContext("2d").fillRect(0, 0, ow, oh); var f0 = new VideoFrame(c0, { timestamp: 0, duration: Math.round(1e6 / fps) }); e.encode(f0, { keyFrame: true }); f0.close(); await e.flush(); e.close(); return er ? null : ds; }
       if (o.desenhar && !CELQ && !um && o.paralelo !== false && total > fps * 4) { try { var cab2 = await Promise.all([cabecalhoDe(), cabecalhoDe()]); if (igualB(cab2[0], cab2[1])) nEnc = 2; } catch (x) { nEnc = 1; } }
       var GOPF = nEnc > 1 ? Math.max(8, Math.round(fps / 2)) : fps * 2, LIMF = nEnc > 1 ? 10 : 6, grupos = [], difer = false;
-      function novoEnc() { var e = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) { var dc = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description); if (!avcC) avcC = dc; else if (!igualB(avcC, dc)) difer = true; }
-          var d = new Uint8Array(ch.byteLength); ch.copyTo(d); var nf = Math.round(ch.timestamp * fps / 1e6), g = Math.floor(nf / GOPF); (grupos[g] = grupos[g] || []).push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key", nf: nf }); }, error: function (x) { erro = x; } }); e.configure(cfgV); return e; }
+      function novoEnc() { var e = new VideoEncoder({ output: function (ch, meta) { if (encs.indexOf(e) < 0) return; if (meta && meta.decoderConfig && meta.decoderConfig.description) { var dc = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description); if (!avcC) avcC = dc; else if (!igualB(avcC, dc)) difer = true; }
+          var d = new Uint8Array(ch.byteLength); ch.copyTo(d); var nf = Math.round(ch.timestamp * fps / 1e6), g = Math.floor(nf / GOPF); (grupos[g] = grupos[g] || []).push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key", nf: nf }); }, error: function (x) { if (encs.indexOf(e) >= 0) erro = x; } }); e.configure(cfgV); return e; }
       var encs = []; for (var ne = 0; ne < nEnc; ne++) encs.push(novoEnc()); var enc = encs[0];
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var ctx = cv.getContext("2d"), xs = new XMLSerializer();
       var TP = { fila: 0, quadro: 0, fim: 0, pausas: 0 }, tp0;   /* 02/12: onde o tempo do render vai (para o 🩺) */
-      for (var f = 0; f < total; f++) {
-        if (erro) throw erro; if (o.cancelar && o.cancelar()) throw new Error("cancelado");
-        if (o.desenhar) await o.desenhar(f / fps, ctx, ow, oh);
-        else {
-          await win.__seek(f / fps);
-          var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="100%" height="100%">' + xs.serializeToString(doc.documentElement) + "</foreignObject></svg>";
-          var img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
-          ctx.drawImage(img, 0, 0, ow, oh); img.src = ""; img = null; svg = null;
-        }
-        tp0 = performance.now();
-        var vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) });
-        enc = encs[Math.floor(f / GOPF) % nEnc];
-        enc.encode(vf, { keyFrame: f % GOPF === 0 }); vf.close(); TP.quadro += performance.now() - tp0; tp0 = performance.now();
-        while (enc.encodeQueueSize > LIMF) await dorme(2);
-        TP.fila += performance.now() - tp0;
-        if (f % 15 === 0) { tp0 = performance.now(); prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); TP.pausas += performance.now() - tp0; }
+      /* 03/12 (print do dono, iPhone: "O render parou: VideoEncoder is not configured"): o codificador do aparelho pode CAIR no meio (o iPhone tira a peça
+         de vídeo do app quando ele sai da frente, falta memória ou a peça dá erro) e o encode seguinte só dizia "não configurado", escondendo o motivo.
+         Agora o render RETOMA: fecha o que caiu, abre outro e refaz a partir do último grupo de quadros inteiro (cada grupo começa num quadro-chave);
+         na 2ª queda troca para o codificador padrão do aparelho e recomeça do zero (o cabeçalho pode mudar). Até 6 vezes; depois diz o motivo real. */
+      var f = 0, refez = 0;
+      async function refazer(motivo) {
+        if (refez >= 6) throw new Error("o codificador de vídeo do aparelho parou " + (refez + 1) + " vezes (" + motivo + ")");
+        refez++; var velhos = encs; encs = []; velhos.forEach(function (e) { try { if (e.state !== "closed") e.close(); } catch (x) {} });
+        var gp = Math.floor(Math.max(0, f - 1) / GOPF); if (gp > 0 && (nEnc > 1 || f - gp * GOPF < 12)) gp--;
+        if (refez >= 4) { gp = 0; avcC = null; difer = false; cfgV = Object.assign({}, cfgV); delete cfgV.hardwareAcceleration; }
+        if (o.nota) o.nota("codificador caiu no quadro " + f + " (" + motivo + ") · retomando do quadro " + gp * GOPF + " · tentativa " + refez + (refez >= 4 ? " · codificador padrão, do começo" : ""));
+        grupos.length = gp; f = gp * GOPF; await dorme(350); while (document.hidden) await dorme(500);
+        erro = null; for (var i = 0; i < nEnc; i++) encs.push(novoEnc()); enc = encs[0];
       }
-      tp0 = performance.now(); await Promise.all(encs.map(function (e) { return e.flush(); })); encs.forEach(function (e) { e.close(); }); TP.fim = performance.now() - tp0; TP.cods = nEnc;
-      if (difer) { try { localStorage.setItem("ui_render_enc", "1"); } catch (x) {} throw new Error("os dois codificadores deram cabeçalhos diferentes — exporte de novo (agora com um só)"); }
+      for (;;) {
+        while (f < total) {
+          if (o.cancelar && o.cancelar()) throw new Error("cancelado");
+          if (erro) { await refazer(erro.message || String(erro)); continue; }
+          if (o.desenhar) await o.desenhar(f / fps, ctx, ow, oh);
+          else {
+            await win.__seek(f / fps);
+            var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + W + '" height="' + H + '"><foreignObject x="0" y="0" width="100%" height="100%">' + xs.serializeToString(doc.documentElement) + "</foreignObject></svg>";
+            var img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+            ctx.drawImage(img, 0, 0, ow, oh); img.src = ""; img = null; svg = null;
+          }
+          tp0 = performance.now();
+          enc = encs[Math.floor(f / GOPF) % nEnc];
+          if (erro || enc.state !== "configured") { await refazer(erro ? (erro.message || String(erro)) : "o codificador fechou sozinho"); continue; }
+          var vf = new VideoFrame(cv, { timestamp: Math.round(f * 1e6 / fps), duration: Math.round(1e6 / fps) }), caiu = null;
+          try { enc.encode(vf, { keyFrame: f % GOPF === 0 }); } catch (xe) { caiu = xe; }
+          vf.close(); if (caiu) { await refazer(erro ? (erro.message || String(erro)) : (caiu.message || String(caiu))); continue; }
+          TP.quadro += performance.now() - tp0; tp0 = performance.now();
+          while (enc.state === "configured" && enc.encodeQueueSize > LIMF) await dorme(2);
+          TP.fila += performance.now() - tp0;
+          if (f % 15 === 0) { tp0 = performance.now(); prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); TP.pausas += performance.now() - tp0; }
+          f++;
+        }
+        tp0 = performance.now(); var caiuF = null;
+        try { await Promise.all(encs.map(function (e) { return e.flush(); })); } catch (xf) { caiuF = xf; }
+        if (erro || caiuF) { await refazer(erro ? (erro.message || String(erro)) : (caiuF.message || String(caiuF))); continue; }
+        encs.forEach(function (e) { e.close(); }); TP.fim = performance.now() - tp0; TP.cods = nEnc; TP.refez = refez; break;
+      }
+      if (difer) { try { localStorage.setItem("ui_render_enc", "1"); } catch (x) {} throw new Error(refez ? "o codificador do aparelho mudou no meio do vídeo — exporte de novo" : "os dois codificadores deram cabeçalhos diferentes — exporte de novo (agora com um só)"); }
       grupos.forEach(function (g) { if (!g) return; g.sort(function (a, b) { return a.nf - b.nf; }); for (var i = 0; i < g.length; i++) vAm.push(g[i]); }); tp0 = performance.now(); if (erro) throw erro; if (!avcC) throw new Error("o aparelho não entregou o vídeo comprimido");
       trilhas.push({ tipo: "v", escala: 90000, w: ow, h: oh, amostras: vAm, stsd: stsdVideo(ow, oh, avcC) });
 
