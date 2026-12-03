@@ -190,6 +190,9 @@
 .ve-aviso[hidden]{display:none}
 .ve-ocup{position:fixed;inset:0;z-index:9000;background:rgba(6,8,13,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#F5F1EA;font:700 15px Inter,sans-serif;text-align:center;padding:24px}
 .ve-ocup[hidden]{display:none}
+html.ve-render .ve-ocup{background:#06080d}
+html.ve-render body>*:not(#veOcup):not(video):not(audio){visibility:hidden!important}
+.ve-ocup-tit{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px}.ve-ocup-tit b{font:800 13px Inter,sans-serif;letter-spacing:.22em;color:#E8B54A}.ve-ocup-tit span{font:500 12px Inter,sans-serif;color:#9aa3b5;text-transform:none}.ve-ocup-tit i{font:600 11px ui-monospace,Menlo,monospace;color:#8b93a6;font-style:normal;min-height:14px}
 .ve-enc-et{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:min(520px,92vw)}
 .ve-enc-et span{font:600 11px Inter,sans-serif;padding:5px 9px;border-radius:99px;border:1px solid rgba(255,255,255,.18);color:#9aa3b5}
 .ve-enc-et span[data-s="indo"]{color:#F5F1EA;border-color:#7C5CFF}.ve-enc-et span[data-s="ok"]{color:#5fd39a;border-color:rgba(95,211,154,.5)}.ve-enc-et span[data-s="erro"]{color:#ff8a8a;border-color:rgba(255,138,138,.6)}
@@ -406,7 +409,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-cor-nos.js?v=1"></script>
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
-<script src="assets/ve-diag.js?v=8"></script>
+<script src="assets/ve-diag.js?v=9"></script>
 <script src="assets/ve-app.js?v=20"></script>
 <script src="assets/reels-celular.js?v=10"></script>
 <script src="assets/bw-proxy.js?v=7"></script>
@@ -418,7 +421,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=8"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=74"></script>
+<script src="assets/video-editor.js?v=75"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

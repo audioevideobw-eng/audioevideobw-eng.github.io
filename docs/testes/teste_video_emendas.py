@@ -25,8 +25,13 @@ Object.defineProperty(P,'currentTime',{configurable:true,get(){if(this.__alvo!=n
  set(v){const el=this;if(!(el instanceof HTMLVideoElement)||!window.__simula)return dCT.set.call(el,v);
   try{if(window.__video&&__video.tocando()&&!el.paused){const c=__video.P().clips.find(x=>__video.EL[x.id]&&__video.EL[x.id].e===el);if(c){const de=dCT.get.call(el);if(v<de-0.3)__voltas.push({de:+de.toFixed(2),para:+(+v).toFixed(2)})}}}catch(e){}
   el.__fs=true;el.__alvo=v;clearTimeout(el.__tm);el.__tm=setTimeout(()=>{dCT.set.call(el,el.__alvo);el.__alvo=null;setTimeout(()=>{el.__fs=false;el.dispatchEvent(new Event('seeked'))},40)},160)}});
-P.play=function(){const el=this;if(window.__simula&&el instanceof HTMLVideoElement){el.__cg=dCT.get.call(el);el.__ateCg=performance.now()+700}const r=play0.call(this);
- if(!window.__simula)return r;return new Promise((ok,no)=>{r.then(()=>setTimeout(ok,900),no)})};
+window.__vids=new Set();window.__umSo=0;
+/* 03/12 (relatório do iPhone v74): o iPhone só deixa UM vídeo COM SOM andar por vez — o play() de um segundo vídeo não-mudo só começa quando o outro para.
+   Vídeo mudo (muted) anda junto. */
+const outroComSom=el=>{for(const v of __vids){if(v!==el&&!v.muted&&!v.paused&&!v.ended)return true}return false};
+P.play=function(){const el=this;if(!(window.__simula&&el instanceof HTMLVideoElement))return play0.call(this);__vids.add(el);
+ if(window.__iphone&&!el.muted&&outroComSom(el)){__umSo++;return new Promise((ok,no)=>{const t0=performance.now();(function q(){if(!window.__simula||el.muted||!outroComSom(el)||performance.now()-t0>4000){el.__cg=dCT.get.call(el);el.__ateCg=performance.now()+700;play0.call(el).then(()=>setTimeout(ok,900),no)}else setTimeout(q,30)})()})}
+ el.__cg=dCT.get.call(el);el.__ateCg=performance.now()+700;const r=play0.call(this);return new Promise((ok,no)=>{r.then(()=>setTimeout(ok,900),no)})};
 window.__Ts=[];window.__pretos=0;window.__amostras=0;
 (function q(){try{if(window.__medindo&&window.__video){__Ts.push(__video.T())}}catch(e){}requestAnimationFrame(q)})();
 setInterval(()=>{try{if(!window.__medindo||!window.__video)return;const cv=__video.cv(),x=cv.getContext('2d');const W=cv.width,H=cv.height;let preto=true;
@@ -42,7 +47,7 @@ def montar(pg):
     return pg.evaluate("__video.P().clips.filter(c=>c.tipo==='video').sort((a,b)=>a.ini-b.ini).map(c=>[c.ini,c.dur])")
 def play(pg, nome):
     pg.evaluate("__video.parar(); __video.irPara(0)"); pg.wait_for_timeout(1500)
-    pg.evaluate("window.__simula=true; __voltas.length=0; __Ts.length=0; __pretos=0; __amostras=0; window.__medindo=true; window.__w0=performance.now(); __video.tocar()")
+    pg.evaluate("window.__iphone=" + ("true" if nome.startswith("iPhone") else "false") + "; window.__simula=true; window.__umSo=0; __voltas.length=0; __Ts.length=0; __pretos=0; __amostras=0; window.__medindo=true; window.__w0=performance.now(); __video.tocar()")
     pg.wait_for_timeout(9500)
     r = pg.evaluate("""(()=>{window.__medindo=false;const w=(performance.now()-__w0)/1000,T=__video.T();__video.parar();window.__simula=false;
       let volta=0,maior=0;for(let i=1;i<__Ts.length;i++){const d=__Ts[i]-__Ts[i-1];if(d<-0.02){volta++;maior=Math.min(maior,d)}}
@@ -58,6 +63,8 @@ def play(pg, nome):
     if nome.startswith("iPhone"):
         ok(pa[0] >= 2, f"{nome}: o próximo take começa a tocar antes da emenda ({pa[0]} pré-arranques)")
         ok(atraso < 1.5, f"{nome}: o relógio quase não para nas emendas ({atraso:.2f} s parado em 2 emendas + o começo)")
+        em = pg.evaluate("(window.__veEmendas||[]).slice(-4)"); print("   " + "\n   ".join(em))
+        ok(len(em) >= 2 and "já andando ao entrar sim" in em[-1], f"{nome}: o take adiantado (mudo) já está andando quando entra, mesmo com outro vídeo com som tocando ({pg.evaluate('window.__umSo')} plays presos pela regra de um vídeo com som)")
 PIX = """(()=>{const cv=__video.cv(),x=cv.getContext('2d'),W=cv.width,H=cv.height,o=[];for(const [a,b] of [[.25,.3],[.5,.5],[.75,.65],[.4,.8]]){const d=x.getImageData(Math.floor(W*a),Math.floor(H*b),1,1).data;o.push(d[0],d[1],d[2])}return o})()"""
 def tempo_real(pg, nome, clips):
     """2ª passada: pula de 1 em 1 s (cruzando as emendas). Logo depois do pulo (vídeo ainda procurando) a tela já deve mostrar o take CERTO

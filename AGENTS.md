@@ -1611,6 +1611,16 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      O próximo take começa a tocar SEM SOM um pouco antes do corte (IOSLAT, medido a cada emenda, 0,12–0,8 s) e entra já andando; só iPhone, só play
      (auto: teste_video_emendas.py). No teste o "play lento" é só o tempo informado parado (o vídeo anda de verdade), então lá o relógio adianta — o número real é o do aparelho.
 
+312. iPhone só deixa UM vídeo COM SOM andar por vez (relatório real v74, 02/12: 4 pré-arranques e o relógio ainda parou ~0,4 s por emenda, demora medida no teto):
+     o take adiantado com som (ganho 0 no WebAudio NÃO conta como mudo) só começava quando o anterior parava. Pré-arranque = player com `muted` de verdade,
+     som de volta quando o take entra; a demora do play fica guardada no aparelho (ui_ve_ioslat, até 1,5 s; entrou antes de andar = vale a medida na hora).
+     Cada emenda vai para o 🩺 ("emenda em X s · pré-arranque · já andando ao entrar · adiantado · relógio esperou N ms") — o próximo conserto sai dessa linha.
+     Teste imita a regra (play de vídeo não-mudo fica preso enquanto outro com som toca) e FALHA sem o conserto (teste_video_emendas.py).
+313. TELA DE RENDER (dono, 02/12: "quando for executar o render, tudo para… só ele em execução"): ocup(1/0) é o ÚNICO jeito de mostrar/esconder o #veOcup — para o
+     play, leva a tela para o <body>, opaca, e html.ve-render deixa o resto invisível (visibility, NUNCA display:none: o ResizeObserver do palco zeraria a prévia;
+     <video>/<audio> soltos no body ficam de fora porque a cópia do iPhone precisa do vídeo "na página"). Fica na MESMA página: numa página nova o iPhone
+     perderia os players liberados pelo toque e reabriria todas as mídias (auto: teste_video_render.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3988,7 +3998,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   falha sem o conserto), emendas, ios_play, play, render, render_cego, exportar_lento, proxy, decupar, diag, movel, app, video 0 falhas. NÃO testado em iPhone real.
   NÃO feito: fila com vários renders/presets em sequência (o "Encoder" hoje é um render por vez com etapas e registro), itens do PC (AVCHD), manual, pacote do app e .exe.
   video-editor v74, bw-proxy v7, ve-diag v8, sw v365. PENTE FINO 310–311.
+- 03/12/2026 00:20 · Claude (dono: "enviei o relatório… o erro no play ainda ocorre" + "no render o vídeo fica passando… tudo para e ele vai para uma página separada, só ele
+  em execução"): lido o 🩺 do iPhone na versão 74 — o pré-arranque aconteceu 4× mas o relógio ainda parou ~0,4 s em cada emenda (0,42 · 0,45 · 0,39 · 0,57 s) com a
+  demora medida no teto: o take adiantado não andava enquanto o anterior tocava. Agora o pré-arranque é MUDO de verdade (anda junto), a demora do aparelho fica
+  guardada e cada emenda é anotada no 🩺. TELA DE RENDER: ao exportar o play para, o editor inteiro some e fica só a tela do render (título, 4 etapas, barra,
+  tempo, registro, CANCELAR). Testes: emendas (falha sem o conserto), render (+3), render_ios, ios_play, play, exportar_lento, diag, render_cego, movel, video, app,
+  trecho, salvar, proxy 0 falhas. NÃO testado em iPhone real. video-editor v75, ve-diag v9, sw v366. PENTE FINO 312–313.
 ## Pendências (dono)
+- [ ] (03/12 00:20) iPhone: ↻ ATUALIZAR (versão 75), 🩺 ligado, PLAY pelas emendas e mandar o relatório (linhas "emenda em…"); EXPORTAR e dizer se a tela de render ficou como queria.
 - [ ] (02/12 23:40) iPhone: ↻ ATUALIZAR (versão 74), 🩺 ligado, dar PLAY pelas emendas e EXPORTAR; mandar o relatório (agora traz "Emendas (iPhone)" e "ÚLTIMO RENDER"). Dizer se o engasgo é no play do editor ou no vídeo pronto.
 - [ ] (02/12 23:05) iPhone: ↻ ATUALIZAR (versão 73), exportar o mesmo projeto de 1 min e dizer quanto levou (cópia + render); depois dar play nas emendas (os takes já terão a cópia).
 - [ ] (02/12) PDF: dono testar o GIRAR LIVRE (círculo) e o corte que não redimensiona no celular e no PC. Tutorial "Transformar fotos em PDF" a refazer (passos de girar e cortar mudaram) — só no fim (regra 279).

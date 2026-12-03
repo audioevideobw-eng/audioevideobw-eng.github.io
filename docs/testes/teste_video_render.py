@@ -41,7 +41,16 @@ with sync_playwright() as p:
     for mid in ids: pg.evaluate(f"__video.addClip(__video.MID['{mid}'])")
     pg.wait_for_timeout(1500); tot = pg.evaluate("__video.total()")
     pg.evaluate("window.__lento=true; window.__contar=true; __video.exportar({fps:30, saida:[640,360], mime:'video/mp4'})")
+    # 03/12 (dono: "quando for executar o render, tudo para e só ele fica em execução"): TELA DE RENDER
+    pg.wait_for_function("document.documentElement.classList.contains('ve-render')", timeout=15000)
+    tr = pg.evaluate("""(()=>{const oc=document.getElementById('veOcup'),w=document.querySelector('.wrap')||document.querySelector('.bw-shell')||document.body.firstElementChild,cv=__video.cv();
+      const al=getComputedStyle(oc).backgroundColor.match(/[\\d.]+/g).map(Number);return {pai:oc.parentNode===document.body,opaco:al.length<4||al[3]===1,vis:getComputedStyle(oc).visibility,
+      fora:[...document.body.children].filter(e=>e!==oc&&!/^(VIDEO|AUDIO|SCRIPT|STYLE)$/.test(e.tagName)&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>e.id||e.className||e.tagName),
+      cvVis:getComputedStyle(cv).visibility,tit:!!document.getElementById('veOcupTit'),toc:__video.tocando&&__video.tocando()&&!document.documentElement.classList.contains('ve-render')}})()""")
+    ok(tr["pai"] and tr["opaco"] and tr["vis"] == "visible" and tr["tit"], f"tela de render: opaca, sozinha por cima de tudo, com o título ({tr})")
+    ok(not tr["fora"] and tr["cvVis"] == "hidden", f"durante o render o editor inteiro deixa de ser pintado (visíveis: {tr['fora']}; prévia {tr['cvVis']})")
     pg.wait_for_function("window.__veSaida && window.__veSaida.bytes > 0", timeout=120000)
+    pg.wait_for_timeout(300); ok(not pg.evaluate("document.documentElement.classList.contains('ve-render')") and pg.evaluate("document.getElementById('veOcup').hidden"), "acabou o render: o editor volta")
     b64 = pg.evaluate("(async()=>{const a=new Uint8Array(await __veSaida.blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)})()")
     arq = f"{S}/saida." + ("mp4" if "mp4" in pg.evaluate("__veSaida.tipo") else "webm"); open(arq, "wb").write(base64.b64decode(b64))
     dur, pretos, seq = medir(arq)
