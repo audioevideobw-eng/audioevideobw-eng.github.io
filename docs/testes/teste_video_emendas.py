@@ -52,6 +52,12 @@ def play(pg, nome):
     ok(r["nv"] == 0, f"{nome}: nenhum take tocando volta para trás ({r['voltas']})")
     ok(r["pretos"] <= 1, f"{nome}: a tela não fica preta no play ({r['pretos']} de {r['am']} amostras)")
     ok(r["T"] > min(r["w"] * 0.6, 4.5), f"{nome}: o play anda (T {r['T']:.1f} de {r['w']:.1f} s)")
+    # 02/12: PRÉ-ARRANQUE no iPhone — o próximo take já vem andando na emenda; o relógio não espera o play() em cada corte
+    pa = pg.evaluate("[window.__vePreArr||0, window.__veIosLat||0]"); atraso = r["w"] - r["T"]
+    print(f"   [{nome}] relógio parado {atraso:.2f} s em {r['w']:.1f} s de play · pré-arranques {pa[0]} · demora medida do play {pa[1]:.2f} s")
+    if nome.startswith("iPhone"):
+        ok(pa[0] >= 2, f"{nome}: o próximo take começa a tocar antes da emenda ({pa[0]} pré-arranques)")
+        ok(atraso < 1.5, f"{nome}: o relógio quase não para nas emendas ({atraso:.2f} s parado em 2 emendas + o começo)")
 PIX = """(()=>{const cv=__video.cv(),x=cv.getContext('2d'),W=cv.width,H=cv.height,o=[];for(const [a,b] of [[.25,.3],[.5,.5],[.75,.65],[.4,.8]]){const d=x.getImageData(Math.floor(W*a),Math.floor(H*b),1,1).data;o.push(d[0],d[1],d[2])}return o})()"""
 def tempo_real(pg, nome, clips):
     """2ª passada: pula de 1 em 1 s (cruzando as emendas). Logo depois do pulo (vídeo ainda procurando) a tela já deve mostrar o take CERTO

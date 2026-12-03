@@ -671,12 +671,23 @@
   function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id];
     if (IOS && o.e) { var tipo = o.e.tagName === "VIDEO" ? "video" : "audio"; if (o.g) o.g.gain.value = 0; if (RESERVA[tipo].length < 12) RESERVA[tipo].push(o.e); } }
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
+  var IOSLAT = 0.35, PREARR = 0;
   function sincronizar(c, t, ativo) {
     var o = elDe(c); if (!o) return null;
     if (c.tipo === "video" && o.soSom && !playMotor(c)) { soltarEl(c.id); o = elDe(c); if (!o) return null; }
     var e = o.e; o.ativo = !!ativo;
     if (!ativo && TOCANDO && c.tipo === "video" && !o.soSom && e.paused && playMotor(c)) { soltarEl(c.id); o = elDe(c); if (!o) return null; e = o.e; o.ativo = false; }   /* o motor ficou pronto: o take que ainda vai entrar troca para o player só de som */
-    if (!ativo) { if (!e.paused && !o.aq) e.pause(); if (e.paused) o.vivo = 0;
+    if (!ativo) {
+      /* 02/12 23h (relatório do iPhone v73 + dono: "entre os takes ele engasga e continua"): o play() do iPhone leva ~0,3–0,6 s para o vídeo ANDAR, e o
+         relógio esperava esse tempo em TODA emenda. PRÉ-ARRANQUE: o próximo take começa a tocar (sem som) um pouco antes do corte — o tempo que o aparelho
+         mostrou precisar (medido a cada emenda) — e, quando entra na tela, já está andando. Só no iPhone, só no play. */
+      if (o.adiant && (!TOCANDO || GRAV || t >= c.ini + 0.05 || c.ini - t > 1.2)) { o.adiant = 0; o.adMed = 0; }
+      if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03) { o.adMed = 1; IOSLAT = lim(IOSLAT * 0.5 + (performance.now() - o.adiant) / 1000 * 0.5, 0.12, 0.8); window.__veIosLat = IOSLAT; }
+      if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) o.vivo = 0;
+      if (IOS && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
+        var aA = c.corte || 0; if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
+        if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
+        var pA = e.play(); if (pA && pA.catch) pA.catch(function () { o.adiant = 0; }); return o; }
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
       if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
@@ -685,7 +696,7 @@
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
         else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
       return o; }
-    o.pre = 0;
+    o.pre = 0; if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
     if (o.g) { o.g.gain.value = v; e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
     /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
@@ -705,7 +716,7 @@
         var tv = c.ini + (e.currentTime - (c.corte || 0)) / vel(c), agoraS = performance.now();
         /* 01/12 (dono, iPhone: "em cada emenda o áudio para, volta alguns segundos, a tela trava"): logo depois do play o iPhone ainda não andou o vídeo
            (currentTime parado). Enquanto o take não ANDA de verdade, o relógio espera e ninguém mexe nele (nem puxa, nem vira mestre). */
-        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) o.vivo = 1; else { if (c.tipo === "video" && !GRAV) ESPERA = true; return o; } }
+        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) { o.vivo = 1; if (o.adT0) { IOSLAT = lim(IOSLAT * 0.5 + (agoraS - o.adT0) / 1000 * 0.5, 0.12, 0.8); window.__veIosLat = IOSLAT; o.adT0 = 0; } } else { if (c.tipo === "video" && !GRAV) ESPERA = true; return o; } }
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = MEST && MEST.id === c.id && !GRAV ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
@@ -1553,8 +1564,18 @@
       P.clips.forEach(function (c) { var m = MID[c.mid]; if (c.off || c.tipo !== "video" || !m || m.ruim || m.ph || m.avchd || m.falta || c.ini >= aI || c.ini + c.dur <= dI) return; usados[m.id] = 1;
         var px = PX[m.id], prec = Math.min(cur, Math.min(m.w || cur, m.h || cur)); if ((!px || !px.blob || (px.curto || 0) < prec - 2) && falt.indexOf(m.id) < 0 && !(op.semCopia || {})[m.id]) falt.push(m.id); });
       if (falt.length && !op.copiasFeitas) { if (FILA) { aviso("⏳ Esperando a cópia leve terminar…", "", 0); var esp = setInterval(function () { if (!FILA) { clearInterval(esp); exportar(op); } }, 500); return; }
-        aviso("⏳ Preparando os takes para o render (" + falt.length + ")…", "", 0);
-        filaProxy(falt, cur).then(function () { var sem = {}; falt.forEach(function (k) { if (!PX[k] || (PX[k].curto || 0) < Math.min(cur, Math.min(MID[k].w || cur, MID[k].h || cur)) - 2) sem[k] = 1; }); exportar(Object.assign({}, op, {copiasFeitas: 1, semCopia: sem})); }); return; }
+        /* 02/12 23h: a cópia fica SOZINHA — todos os players e motores da prévia são fechados antes (o iPhone tem poucos decodificadores; com 4 players
+           abertos o take da cópia não recebia dados) e cada take diz no registro se deu, quanto levou ou por que não deu. */
+        encZerar(); $("veProg").value = 0; $("veOcup").hidden = false; $("veOcupTxt").textContent = "Preparando os takes para o render (" + falt.length + ")… deixe esta tela aberta"; encEtapa(1, "indo", falt.length + " take(s)");
+        encNota("início · saída " + sa[0] + "×" + sa[1] + " · " + falt.length + " take(s) sem cópia de " + cur + " px · players abertos " + Object.keys(EL).length);
+        try { Object.keys(EL).forEach(soltarEl); motorFechar(); if (NIT && NIT.els) Object.keys(NIT.els).forEach(function (q) { try { soltarMidia(NIT.els[q]); } catch (e) {} delete NIT.els[q]; }); } catch (e) {}
+        filaProxy(falt, cur).then(function () { var sem = {}, fimC = window.__veCopiaFim || {}; falt.forEach(function (k) { if (!PX[k] || (PX[k].curto || 0) < Math.min(cur, Math.min(MID[k].w || cur, MID[k].h || cur)) - 2) sem[k] = 1; });
+          var nSem = Object.keys(sem).length; $("veOcup").hidden = true;
+          if (fimC.cancelado) { encNota("preparo cancelado"); aviso("Exportação cancelada."); return; }
+          if (nSem) { encEtapa(1, "erro", nSem + " sem cópia"); encNota(nSem + " take(s) ficaram sem cópia: " + (fimC.falhas || []).join("; ").slice(0, 300));
+            var segL = Math.round(((trI ? trI[1] - trI[0] : total()) * (op.fps || 30)) * 1.7 / 60);
+            if (!confirm("Não consegui preparar " + nSem + " take(s) para o render rápido:\n" + ((fimC.falhas || []).slice(0, 3).join("\n") || "sem motivo informado") + "\n\nContinuar pelo caminho lento (pode levar perto de " + segL + " min)?\nCANCELAR = parar e mandar o 🩺 diagnóstico.")) { aviso("Render parado. Mande o 🩺 — ele diz o motivo de cada take.", true); return; } }
+          exportar(Object.assign({}, op, {copiasFeitas: 1, semCopia: sem})); }); return; }
       iosCopia = Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob && PXCFG.usar !== false; }); }
     window.__veRenderCopia = !!iosCopia;
     usarOriginais(!iosCopia); if (!soAudio) tamanhoReal(true, op.saida);   /* tamanho de saída, nunca o da prévia leve */
@@ -1651,7 +1672,9 @@
   async function renderSemTocar(op, x) {
     var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), motFal = 0, faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
     var txt = function (s) { $("veOcupTxt").textContent = s; };
-    $("veProg").value = 0; $("veOcup").hidden = false; txt("Preparando o som… a mídia não toca durante o render");
+    $("veProg").value = 0; $("veOcup").hidden = false; txt("Preparando o som… a mídia não toca durante o render"); if (!op.copiasFeitas) encZerar(); encEtapa(2, "indo");
+    encNota("render " + cv.width + "×" + cv.height + " · " + tDur.toFixed(1) + " s · " + (window.__veRenderCopia ? "pelas cópias (motor)" : IOS ? "iPhone SEM cópias (caminho lento)" : "pelo motor/originais"));
+    if (IOS) try { Object.keys(EL).forEach(soltarEl); } catch (e) {}   /* iPhone: nenhum player da prévia fica aberto disputando o decodificador */
     GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; RFPS = fps; MOTFORA = {}; MOTFALTA = []; MOTUSO = 0; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
     /* 02/12 (dono: "render rápido e que não haja nada rodando junto"): o render fica SOZINHO — proxy na fila espera, as prévias da biblioteca e as
        miniaturas já param com GRAV, os decodificadores da prévia são fechados (a placa fica só para o render) e a tela não apaga. */
@@ -1662,11 +1685,15 @@
     try {
       var som = null; try { som = await somOffline(tDe, tAte, function (p) { $("veProg").value = p * 0.04; }); } catch (e) { som = null; } TR.som = performance.now() - tr0;
       if (cancel) throw new Error("cancelado");
+      encNota("som " + (som && som.n ? "pronto" : "sem som") + " em " + (TR.som / 1000).toFixed(1) + " s" + (som && som.semLer ? " · não li " + som.semLer + " arquivo(s)" : "")); encEtapa(3, "indo"); var encT = 0, encUlt = performance.now();
       if (soAudio) { if (!som) throw new Error("sem-codificador"); saida = {blob: wavDe([som.L], [som.R], 48000, op.bits || 24), nome: x.base + ".wav"}; }
       else {
         var res = await BWReelsCelular.gerar({largura: cv.width, altura: cv.height, fps: fps, duracao: tDur, som: som && som.n ? som : null, audioCtx: ACTX, alturaSaida: cv.height, vbps: op.vbps, cancelar: function () { return cancel; },
           desenhar: async function (t, ctx, ow, oh) {
             T = Math.min(tAte, tDe + t); var mu0 = MOTUSO; RSERV = {};
+            var ativosR = P.clips.filter(function (c) { return c.tipo === "video" && !c.off && T >= c.ini && T < c.ini + c.dur; }).map(function (c) { return c.id; }).join("+");   /* registro: cada troca de take e cada quadro demorado */
+            if (ativosR !== encT) { encNota("T=" + T.toFixed(2) + " · take " + (P.clips.filter(function (c) { return ativosR.split("+").indexOf(c.id) >= 0; }).map(function (c) { return (MID[c.mid] || {}).nome || c.id; }).join(" + ") || "nenhum") + " · quadro " + feitos); encT = ativosR; }
+            var encQ0 = performance.now();
             for (var pm = 0; pm < 3; pm++) { MOTFALTA = []; tr0 = performance.now(); desenhar(); TR.desenho += performance.now() - tr0; desenhos++; if (!MOTFALTA.length) break; var lf = MOTFALTA; MOTFALTA = []; tr0 = performance.now();   /* 01/12: quadro exato pelo motor (sem play, sem procurar no <video>) */
               var rs = await Promise.all(lf.map(function (f) { return f.abrir ? new Promise(function (ok) { var t0 = performance.now(); (function v() { if (MOT[f.k] !== 1 || performance.now() - t0 > 15000) ok(MOT[f.k] === 2); else setTimeout(v, 20); })(); }) : VEMotor.exato(f.k, f.t, 6000, {n: RFRENTE, passo: f.passo}); }));
               TR.motor += performance.now() - tr0;
@@ -1681,13 +1708,15 @@
             if (IOS && !jaVale) { var frio = false; Object.keys(EL).forEach(function (q) { var o = EL[q]; if (o.e.tagName === "VIDEO" && o.e.readyState >= 2 && !o.q1) { o.q1 = 1; frio = true; } });   /* 01/12 (vídeo do dono com 1 quadro preto na emenda): 1º quadro de um player novo — espera o quadro chegar ao canvas */
               if (frio) { await new Promise(function (r) { setTimeout(r, 140); }); desenhar(); await esperaRender(2000); desenhar(); } }
             ctx.drawImage(cv, 0, 0, ow, oh); feitos++;
+            var encDq = performance.now() - encQ0; if (encDq > 1500 && performance.now() - encUlt > 3000) { encUlt = performance.now(); encNota("quadro lento em T=" + T.toFixed(2) + ": " + Math.round(encDq) + " ms · motor " + (MOTUSO > mu0 ? "sim" : "não") + " · faltas " + faltas); }
             var p = Math.min(1, (t + 1 / fps) / tDur), gasto = (performance.now() - ini) / 1000; $("veProg").value = 0.04 + p * 0.9;
             txt("Renderizando o vídeo · " + Math.round(p * 100) + "% · faltam " + tempoTxt(p > 0.02 ? gasto * (1 - p) / p : null) + " — a mídia não toca; deixe esta tela aberta"); },
-          aoProgredir: function (e) { if (e && e.pct >= 93) txt(e.etapa + "…"); }});
+          aoProgredir: function (e) { if (e && e.pct >= 93) { txt(e.etapa + "…"); encEtapa(4, "indo"); } }});
         saida = {blob: res.blob.type ? res.blob : new Blob([res.blob], {type: "video/mp4"}), nome: x.base + ".mp4", res: res};
       }
     } catch (e) { erro = e; }
     RENDER = false; MOTFALTA = []; motorFechar(null, "#r"); try { if (window.VEMotor && VEMotor.reservar) VEMotor.reservar(0); } catch (e) {} T = cancel || erro ? tDe : tAte; x.voltar(); try { if (travaTela) travaTela.release(); } catch (e) {}
+    encNota(cancel ? "cancelado em T=" + T.toFixed(2) : erro ? "PAROU: " + (erro && erro.message || erro) + " · quadros " + feitos : "pronto · " + feitos + " quadros em " + ((performance.now() - ini) / 1000).toFixed(1) + " s · sem carregar " + faltas); if (!cancel && !erro) encEtapa(4, "ok");
     if (cancel) { aviso("Exportação cancelada."); return; }
     if (erro) { if (!feitos && !soAudio || /sem-codificador/.test(String(erro && erro.message))) { exportar(Object.assign({}, op, {tempoReal: 1})); return; }   /* o aparelho não tem o codificador: grava em tempo real, como antes */
       aviso("O render parou: " + (erro && erro.message || erro), true); return; }
@@ -1770,7 +1799,7 @@
   $("veFmt").onchange = function () { var tr = tamReal(); P.fmt = this.value; if (P.fmt === "livre" && !P.w) { P.w = tr[0]; P.h = tr[1]; } formato(); guardar(); };
   ["veLargura", "veAltura"].forEach(function (id) { $(id).onchange = function () { if (P.fmt !== "livre") return; var par = function (v) { v = Math.round(Number(v) || 0); return lim(v - v % 2, 240, 4096); }; P.w = par($("veLargura").value); P.h = par($("veAltura").value); formato(); guardar(); aviso("Tamanho " + P.w + " × " + P.h + " px."); }; });
   $("veNovo").onclick = function () { if (P.clips.length && !confirm("Começar um vídeo novo? A linha do tempo atual é apagada (a biblioteca de mídia continua).")) return; parar(); Object.keys(EL).forEach(soltarEl); P = {fmt: P.fmt, clips: []}; SEL = null; T = 0; tudo(); aviso(""); };
-  $("veExportar").onclick = function () { abrirExportar(); }; $("veCancelar").onclick = function () { if (GRAV) GRAV.cancelar(); };
+  $("veExportar").onclick = function () { abrirExportar(); }; $("veCancelar").onclick = function () { if (GRAV) GRAV.cancelar(); else if (FILA) { FILA.cancelado = true; $("veOcupTxt").textContent = "Cancelando…"; } };
   $("veFecharSaida").onclick = function () { $("veSaida").hidden = true; try { $("veVideoPronto").pause(); } catch (e) {} };
   /* 01/12 (dono, iPhone: "não dá opção de salvar o vídeo, só o texto"): o iPhone só mostra SALVAR VÍDEO na folha de compartilhar quando o arquivo vem com
      tipo LIMPO ("video/mp4", sem ";codecs=…" do gravador) e com a extensão certa; e, no app instalado, o link de baixar não leva para a galeria.
@@ -2546,6 +2575,15 @@
   function proxyAuto() { if (PXCFG.auto === false || !window.BWProxy || !BWProxy.suporta()) return; var ids = Object.keys(MID).filter(function (k) { return pesado(MID[k]) && PEND.indexOf(k) < 0; });
     if (!ids.length) return; if (FILA) { PEND = PEND.concat(ids); return; } filaProxy(ids, PXCFG.curto || 720, true); }
   window.__veProxyAuto = proxyAuto;
+  /* 02/12 (dono: "faça um sistema de render, igual Adobe Encoder… reveja cada processo e encontre o motivo do travamento"): REGISTRO DO RENDER.
+     Cada etapa (preparar os takes, som, imagem, arquivo) anota o que fez, quanto levou e por que parou — vai para o 🩺 e para a janela do render. */
+  var ENC = {linhas: [], t0: 0};
+  function encNota(t) { var s = (ENC.t0 ? ((performance.now() - ENC.t0) / 1000).toFixed(1) + " s · " : "") + t; ENC.linhas.push(s); if (ENC.linhas.length > 80) ENC.linhas.shift(); window.__veEnc = ENC.linhas;
+    try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "render: " + t); } catch (e) {} var el = $("veEncLog"); if (el) { el.textContent = ENC.linhas.slice(-6).join("\n"); } }
+  function encEtapa(n, estado, txt) { var el = $("veEncEt"); if (!el) { var oc = $("veOcup"); if (!oc) return; el = document.createElement("div"); el.id = "veEncEt"; el.className = "ve-enc-et"; var lg = document.createElement("pre"); lg.id = "veEncLog"; lg.className = "ve-enc-log"; oc.appendChild(el); oc.appendChild(lg);
+      ["1 · Preparar os takes", "2 · Som", "3 · Imagem", "4 · Arquivo"].forEach(function (r, i) { var d = document.createElement("span"); d.dataset.e = i + 1; d.textContent = r; el.appendChild(d); }); }
+    [].forEach.call(el.children, function (d) { var i = +d.dataset.e; if (i === n) { d.dataset.s = estado; d.textContent = (estado === "ok" ? "✓ " : estado === "erro" ? "⚠ " : "⏳ ") + ["", "Preparar os takes", "Som", "Imagem", "Arquivo"][i] + (txt ? " · " + txt : ""); } else if (i < n && d.dataset.s !== "erro" && d.dataset.s !== "ok") { d.dataset.s = "ok"; d.textContent = "✓ " + ["", "Preparar os takes", "Som", "Imagem", "Arquivo"][i]; } }); }
+  function encZerar() { ENC.linhas = []; ENC.t0 = performance.now(); var el = $("veEncEt"); if (el) { el.remove(); var lg = $("veEncLog"); if (lg) lg.remove(); } }
   async function filaProxy(ids, curto, auto) {
     if (FILA) { if (auto) { PEND = PEND.concat(ids); return; } aviso("Já tem proxy sendo feito — espere terminar ou cancele.", true); return; }
     var lista = ids.map(function (k) { return MID[k]; }).filter(Boolean), totSeg = lista.reduce(function (t, m) { return t + (m.dur || 1); }, 0), feitoSeg = 0, t0 = performance.now(), feitos = 0, falhas = [];
@@ -2560,16 +2598,19 @@
     for (var i = 0; i < lista.length && !FILA.cancelado; i++) {
       var m = lista[i], dm = m.dur || 1; $("veCpN").textContent = (i + 1) + " de " + lista.length; $("veCpNome").textContent = m.nome;
       try {
-        var r = await BWProxy.fazer(m.blob, {curto: curto, cancelar: function () { return FILA.cancelado; }, pausar: function () { return TOCANDO && !GRAV || !!(GRAV && GRAV.render) || !!window.__veRaspa; }, aoProgredir: function (p) {
+        var tp0 = performance.now(), notas = [];
+        var r = await BWProxy.fazer(m.blob, {curto: curto, nota: function (t) { notas.push(t); }, cancelar: function () { return FILA.cancelado; }, pausar: function () { return TOCANDO && !GRAV || !!(GRAV && GRAV.render) || !!window.__veRaspa; }, aoProgredir: function (p) {
           var f = (p.pct || 0) / 100, proc = feitoSeg + f * dm, gasto = (performance.now() - t0) / 1000, falta = proc > 0.5 ? gasto * (totSeg - proc) / proc : null;
           $("veCpB1").style.width = (p.pct || 0).toFixed(1) + "%"; $("veCpI1").textContent = Math.floor(p.pct || 0) + "% · " + (p.etapa || "") + (p.falta != null ? " · faltam " + tempoTxt(p.falta) : "") + (p.ow ? " · " + p.ow + "×" + p.oh : "");
+          if (!GRAV && !$("veOcup").hidden) { $("veProg").value = proc / totSeg; $("veOcupTxt").textContent = "Preparando os takes · " + (feitos + 1) + " de " + lista.length + " · " + Math.floor(proc / totSeg * 100) + "% · faltam " + tempoTxt(falta) + " — deixe esta tela aberta"; }
           $("veCpB2").style.width = (proc / totSeg * 100).toFixed(1) + "%"; $("veCpI2").textContent = Math.floor(proc / totSeg * 100) + "% · " + feitos + " pronto" + (feitos === 1 ? "" : "s") + " · tempo esperado até concluir: " + tempoTxt(falta); }});
         await guardarProxy(m.id, r); feitos++; recarregarEls(m.id); desenharLib(); medir();
+        encNota("cópia de " + m.nome + ": pronta em " + ((performance.now() - tp0) / 1000).toFixed(1) + " s · " + r.w + "×" + r.h + (r.comSom ? "" : " · sem som") + " · " + notas.join(" · "));
         if (!r.comSom && !r.semFaixa) aviso("⚡ " + m.nome + ": proxy pronto SEM SOM" + (r.motivoSom ? " (" + r.motivoSom + ")" : "") + " — na prévia este take fica mudo; a exportação tem o som do original.", true);
-      } catch (e) { if (!FILA.cancelado) falhas.push(m.nome + " (" + (e && e.message || e) + ")"); }
+      } catch (e) { if (!FILA.cancelado) { falhas.push(m.nome + " (" + (e && e.message || e) + ")"); encNota("cópia de " + m.nome + ": NÃO DEU depois de " + ((performance.now() - tp0) / 1000).toFixed(1) + " s — " + (e && e.message || e) + (notas.length ? " · " + notas.join(" · ") : "")); } }
       feitoSeg += dm;
     }
-    var cancel = FILA.cancelado; FILA = null; c.remove(); medir();
+    var cancel = FILA.cancelado; FILA = null; c.remove(); medir(); window.__veCopiaFim = {feitos: feitos, falhas: falhas.slice(), cancelado: cancel};
     if (!cancel && PEND.length) { var prox = PEND.filter(function (k) { return MID[k] && !PX[k]; }); PEND = []; if (prox.length) { setTimeout(function () { filaProxy(prox, curto, true); }, 300); return; } }
     if (auto && !falhas.length && !cancel) { aviso("⚡ " + feitos + " vídeo" + (feitos === 1 ? "" : "s") + " com cópia leve — a edição já usa ela"); return; }
     aviso(cancel ? "Proxy cancelado. " + feitos + " ficou" + (feitos === 1 ? "" : "aram") + " pronto" + (feitos === 1 ? "" : "s") + "." : falhas.length ? "⚡ " + feitos + " proxy pronto(s). Não deu: " + falhas.slice(0, 2).join("; ") : "⚡ " + feitos + " proxy" + (feitos === 1 ? "" : "s") + " pronto" + (feitos === 1 ? "" : "s") + " em " + tempoTxt((performance.now() - t0) / 1000) + ". A edição já usa a versão leve.", !!falhas.length && !cancel);

@@ -39,7 +39,9 @@
     if (ids.has(e)) return; ids.set(e, ++idN);
     var seekIni = 0, espIni = 0;
     function on(n, fn) { e.addEventListener(n, function () { if (D) fn(); }); }
-    on("waiting", function () { espIni = performance.now(); nota("esperando", quem(e) + " esperando dados (rs " + e.readyState + ")", 1); });
+    /* 02/12: a espera só conta enquanto o player QUER tocar — player criado parado (reserva do iPhone) e tocado 60 s depois aparecia como "espera longa de 60 s" */
+    on("pause", function () { espIni = 0; }); on("play", function () { if (e.readyState < 3) espIni = performance.now(); });
+    on("waiting", function () { espIni = e.paused ? 0 : performance.now(); nota("esperando", quem(e) + " esperando dados (rs " + e.readyState + ")", 1); });
     on("playing", function () { if (espIni) { var ms = performance.now() - espIni; espIni = 0; nota(ms > 400 ? "espera_longa" : "voltou", quem(e) + " voltou a tocar depois de " + Math.round(ms) + " ms", ms > 400 ? 2 : 0); } });
     on("stalled", function () { nota("travou_rede", quem(e) + " parou de receber dados (stalled)", 1); });
     on("seeking", function () { seekIni = performance.now(); });
@@ -100,6 +102,8 @@
       /* 01/12: a ordem dos takes (camada, tempo e trecho do arquivo) — sem isso não dava para saber se um trecho preto era espaço vazio ou take que não carregou */
       P.clips.slice().sort(function (x, y) { return x.ini - y.ini; }).slice(0, 40).forEach(function (c) { var m = MID[c.mid];
         L.push("  take " + c.trilha + " · " + f2(c.ini) + "–" + f2(c.ini + c.dur) + " s · " + c.tipo + (m ? " " + String(m.nome || "").slice(0, 24) : "") + (c.tipo === "video" || c.tipo === "audio" ? " · arquivo " + f2(c.corte || 0) + "–" + f2((c.corte || 0) + c.dur * (c.vel || 1)) + (c.vel && c.vel !== 1 ? " · " + c.vel + "×" : "") : "") + (c.off ? " · desativado" : "")); });
+      try { if (window.__vePreArr || window.__veIosLat) L.push("Emendas (iPhone): próximo take pré-arrancado " + (window.__vePreArr || 0) + "× · demora medida do play " + (window.__veIosLat != null ? (+window.__veIosLat).toFixed(2) + " s" : "ainda não medida")); } catch (e) {}
+      try { if (window.__veEnc && window.__veEnc.length) { L.push("ÚLTIMO RENDER (registro):"); window.__veEnc.slice(-40).forEach(function (x) { L.push("  " + String(x).slice(0, 260)); }); } } catch (e) {}
       try { if (window.VEMotor) { var em = VEMotor.estat(); L.push("Motor fora da tela: " + (VEMotor.suporta() ? "ligado" : "este aparelho não tem") + " · " + em.midias + " mídias · fila " + em.fila + " quadros (" + em.mb + " de " + em.orcMb + " MB) · pedidos " + em.pedidos + " · pulos " + em.pulos + " · quadro em ~" + em.msMed + " ms · erros " + em.erros + (em.encolheu ? " · encolheu " + em.encolheu + "×" : "")); var mv = window.__video && __video.movel && __video.movel(); if (mv) L.push("Celular: " + (mv.cel ? "sim" : "não") + " · motor do original " + (mv.lento ? "DESLIGADO (pesado demais para o aparelho)" : "em uso") + " · motores abertos " + mv.motores + " · erros de decodificação " + mv.errDec + " · proxy: " + (mv.px ? "aparelho faz" : "aparelho NÃO faz") + (mv.fila ? " · fazendo agora" : "") + (mv.pend ? " · " + mv.pend + " na fila" : "") + (mv.auto ? "" : " · automático desligado")); var mp = window.__video && __video.mplay && __video.mplay(); if (mp) L.push("Play pelo motor: " + (mp.off ? "desligado" : mp.takes + " takes") + " · " + mp.q + " quadros desenhados · " + mp.falta + " sem quadro na hora" + (mp.q + mp.falta ? " (" + Math.round(mp.falta * 1000 / (mp.q + mp.falta)) / 10 + "%)" : ""));
         Object.keys(v.MOT || {}).forEach(function (k) { var i = VEMotor.info(k); if (i && !i.ok) L.push("  · motor não abriu " + k.slice(-2) + ": " + (i.motivo || "?")); }); } } catch (e) {}
       try { var bur = v.buracos ? v.buracos() : []; if (bur.length) L.push("  ⚠ espaço vazio (sai preto): " + bur.map(function (x) { return f2(x[0]) + "–" + f2(x[1]) + " s"; }).join(", ")); } catch (e) {}

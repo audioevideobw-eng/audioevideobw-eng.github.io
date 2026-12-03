@@ -161,14 +161,23 @@
     op = op || {}; var prog = op.aoProgredir || function () {}, cancelar = op.cancelar || function () { return false; };
     if (!suporta()) throw new Error("este navegador não faz proxy (use o Chrome ou o Edge atualizados)");
     var url = URL.createObjectURL(blob), v = document.createElement("video");
-    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
-    function soltar() { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} URL.revokeObjectURL(url); }
+    /* 02/12 (2º relatório do iPhone, versão 73: os takes continuavam "sem proxy" e o render ficava parado): no iPhone um <video> criado só para ler NÃO
+       dispara loadeddata sem play (regra 205) e fora da página pode nem avisar os quadros — a cópia esperava 30 s por take e desistia. Agora: o vídeo
+       fica NA PÁGINA (2 px, invisível), abre pelos METADADOS, toca mudo, e cada etapa tem prazo e diz onde parou (op.nota). */
+    var nota = op.nota || function () {}, IOSP = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.setAttribute("muted", ""); v.preload = "auto";
+    v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; try { document.body.appendChild(v); } catch (e) {}
+    v.src = url;
+    function soltar() { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} try { v.remove(); } catch (e) {} URL.revokeObjectURL(url); }
+    function prazo(pr, ms, msg) { return new Promise(function (ok, erro) { var tm = setTimeout(function () { erro(new Error(msg)); }, ms); pr.then(function (r) { clearTimeout(tm); ok(r); }, function (e) { clearTimeout(tm); erro(e); }); }); }
     try {
-      await new Promise(function (ok, erro) { var tm = setTimeout(function () { erro(new Error("o arquivo não abriu a tempo")); }, 30000); v.onloadeddata = function () { clearTimeout(tm); ok(); }; v.onerror = function () { clearTimeout(tm); erro(new Error("o navegador não abre este arquivo (HEVC? tente no app BW)")); }; });
+      await new Promise(function (ok, erro) { var feito = false, tm = setTimeout(function () { erro(new Error("o arquivo não abriu a tempo (20 s, estado " + v.readyState + ")")); }, 20000), pronto = function () { if (feito || !v.videoWidth || !isFinite(v.duration)) return; feito = true; clearTimeout(tm); ok(); };
+        v.onloadedmetadata = pronto; v.onloadeddata = pronto; v.oncanplay = pronto; v.onerror = function () { clearTimeout(tm); erro(new Error("o navegador não abre este arquivo (HEVC? tente no app BW)")); }; try { v.load(); } catch (e) {} });
+      nota("abriu " + v.videoWidth + "×" + v.videoHeight + " · " + (v.duration || 0).toFixed(1) + " s");
       var dur = v.duration; if (!isFinite(dur) || dur <= 0) throw new Error("não consegui ler a duração do take");
       var W0 = v.videoWidth, H0 = v.videoHeight, curto = op.curto || 720, k = Math.min(1, curto / Math.min(W0, H0)), ow = par(W0 * k), oh = par(H0 * k);
       prog({ etapa: "Lendo o som", pct: 0, ow: ow, oh: oh, dur: dur });
-      var avisoSom = {}, som = await lerSom(blob, avisoSom); if (cancelar()) throw new Error("cancelado");
+      var avisoSom = {}, som = null; try { som = op.semSom ? null : await prazo(lerSom(blob, avisoSom), 25000, "som demorou"); } catch (e) { som = null; avisoSom.motivo = "não deu para ler o som a tempo"; nota("som: " + (e && e.message || e)); } if (cancelar()) throw new Error("cancelado");
       var cfgV = await BWReelsCelular.configVideo(ow, oh, 30); if (!cfgV) throw new Error("este aparelho não comprime vídeo em " + ow + "×" + oh);
       cfgV.bitrate = op.kbps ? op.kbps * 1000 : Math.round(Math.max(2e6, Math.min(11e6, 5.5e6 * (ow * oh) / (1280 * 720))));   /* +~40% para os quadros-chave mais frequentes */
       /* 25/11: op.qps (quadros por segundo no máximo) + op.kbps + op.somKbps = CÓPIA LEVE para a decupagem com IA (bw-decupar.js) */
@@ -177,16 +186,21 @@
       var enc = new VideoEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) avcC = meta.decoderConfig.description; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); am.push({ dados: d, ts: ch.timestamp, chave: ch.type === "key" }); }, error: function (x) { erro = x; } });
       enc.configure(cfgV);
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var cx = cv.getContext("2d");
-      var ult = -1, chave = -1, quadros = 0, t0 = performance.now(), rate = op.velocidade || (W0 * H0 > 2.5e6 ? 1.5 : 2), fim = false;
+      var ult = -1, chave = -1, quadros = 0, t0 = performance.now(), rate = op.velocidade || (IOSP ? 1 : W0 * H0 > 2.5e6 ? 1.5 : 2), fim = false, viaVfc = 0, viaRel = 0, replays = 0;
       v.playbackRate = rate;
       await new Promise(function (ok, falhou) {
         var vigia = setInterval(function () {
           if (cancelar()) { fim = true; clearInterval(vigia); falhou(new Error("cancelado")); }
           else if (erro) { fim = true; clearInterval(vigia); falhou(erro); }
-          else if (!v.paused && performance.now() - ultQ > 15000) { fim = true; clearInterval(vigia); falhou(new Error("o take parou de tocar no meio")); }
-        }, 300), ultQ = performance.now();
-        function quadro(agora, meta) {
-          if (fim) return;
+          else if (!v.paused && performance.now() - ultQ > 15000) { fim = true; clearInterval(vigia); falhou(new Error("o take parou de tocar em " + ult.toFixed(1) + " s (estado " + v.readyState + ", " + quadros + " quadros)")); }
+          else if (v.paused && !esperandoNos && !v.ended && performance.now() - ultQ > 2500) {   /* o aparelho pausou sozinho (iPhone faz isso): toca de novo; depois de 6 vezes, desiste dizendo o motivo */
+            if (++replays > 6) { fim = true; clearInterval(vigia); falhou(new Error("o aparelho pausou o take em " + ult.toFixed(1) + " s e não deixou continuar")); } else { ultQ = performance.now(); v.play().catch(function () {}); } }
+          else if (v.ended || (dur - v.currentTime < 0.05 && performance.now() - ultQ > 1500)) { fim = true; clearInterval(vigia); clearInterval(relogio); ok(); }   /* fim sem o evento "ended" */
+        }, 300), ultQ = performance.now(), esperandoNos = false, ultVfc = performance.now();
+        /* sem aviso de quadro (o vídeo fora da tela no Safari pode não avisar): um relógio de 33 ms lê o quadro pelo tempo do vídeo */
+        var relogio = setInterval(function () { if (fim || v.paused || performance.now() - ultVfc < 400) return; viaRel++; quadro(0, null, 1); }, 33);
+        function quadro(agora, meta, doRelogio) {
+          if (fim) return; if (!doRelogio) { ultVfc = performance.now(); viaVfc++; }
           var ts = meta && meta.mediaTime != null ? meta.mediaTime : v.currentTime;
           if (ts > ult + 1e-4 && ts - ultEnc < passoQ - 1e-3) { ult = ts; ultQ = performance.now(); }
           else if (ts > ult + 1e-4) {
@@ -197,24 +211,25 @@
             prog({ etapa: "Copiando os quadros", pct: pct, falta: pct > 1 ? gasto * (100 - pct) / pct : null, ow: ow, oh: oh, dur: dur });
           }
           if (op.pausar && op.pausar() && !v.paused) {   /* 28/11: o editor está tocando/arrastando — a cópia leve espera (no iPhone ela disputava o decodificador e o play engasgava) */
-            v.pause(); (function espera2() { if (fim) return; if (op.pausar()) { ultQ = performance.now(); return setTimeout(espera2, 250); } v.play().catch(function () {}); })();
+            esperandoNos = true; v.pause(); (function espera2() { if (fim) return; if (op.pausar()) { ultQ = performance.now(); return setTimeout(espera2, 250); } esperandoNos = false; ultQ = performance.now(); v.play().catch(function () {}); })();
           }
           else if (enc.encodeQueueSize > 8 && !v.paused) {   // o codificador ficou para trás: espera ele alcançar
-            v.pause(); (function espera() { if (fim) return; if (enc.encodeQueueSize > 2) return setTimeout(espera, 10); v.play().catch(function () {}); })();
+            esperandoNos = true; v.pause(); (function espera() { if (fim) return; if (enc.encodeQueueSize > 2) return setTimeout(espera, 10); esperandoNos = false; ultQ = performance.now(); v.play().catch(function () {}); })();
           }
-          v.requestVideoFrameCallback(quadro);
+          if (!doRelogio) v.requestVideoFrameCallback(quadro);
         }
-        v.onended = function () { if (fim) return; fim = true; clearInterval(vigia); ok(); };
+        v.onended = function () { if (fim) return; fim = true; clearInterval(vigia); clearInterval(relogio); ok(); };
         v.requestVideoFrameCallback(quadro);
-        v.play().catch(function (e) { fim = true; clearInterval(vigia); falhou(e); });
-      });
-      await enc.flush(); enc.close(); if (erro) throw erro; if (!avcC || !am.length) throw new Error("o navegador não entregou o vídeo comprimido");
+        v.play().catch(function (e) { fim = true; clearInterval(vigia); clearInterval(relogio); falhou(new Error("o aparelho não deixou tocar o take (" + (e && e.name || e) + ")")); });
+      }).then(function () { clearInterval(0); }, function (e) { fim = true; throw e; });
+      nota("quadros " + quadros + " em " + ((performance.now() - t0) / 1000).toFixed(1) + " s (aviso de quadro " + viaVfc + ", relógio " + viaRel + ", replays " + replays + ")");
+      await prazo(enc.flush(), 20000, "o codificador não terminou (20 s)"); enc.close(); if (erro) throw erro; if (!avcC || !am.length) throw new Error("o navegador não entregou o vídeo comprimido");
       prog({ etapa: "Juntando o som", pct: 99, ow: ow, oh: oh, dur: dur });
       am.sort(function (a, b) { return a.ts - b.ts; });
       am.forEach(function (a, i) { var prox = i + 1 < am.length ? am[i + 1].ts : a.ts + 1e6 / (op.qps || 30); a.dur = Math.max(1, Math.round((prox - a.ts) * 90000 / 1e6)); });
       if (am[0].ts > 0) am[0].dur += Math.round(am[0].ts * 90000 / 1e6);   // o 1º quadro cobre o comecinho do take
       var trilhas = [{ tipo: "v", escala: 90000, w: ow, h: oh, amostras: am, stsd: BWReelsCelular._stsdVideo(ow, oh, avcC) }];
-      var ta = await somAac(som, op.somKbps); if (ta) trilhas.push(ta);
+      var ta = null; try { ta = som ? await prazo(somAac(som, op.somKbps), Math.max(30000, dur * 2500), "o som demorou demais") : null; } catch (e) { ta = null; avisoSom.motivo = String(e && e.message || e); nota("som: " + avisoSom.motivo); } if (ta) trilhas.push(ta);
       var saida = BWReelsCelular._mp4(trilhas, Math.round(dur * 1000));
       prog({ etapa: "Pronto", pct: 100, ow: ow, oh: oh, dur: dur });
       return { blob: saida, w: ow, h: oh, comSom: !!ta, motivoSom: ta ? "" : (avisoSom.motivo || (som ? "o codificador de som do navegador falhou" : "")), semFaixa: !!avisoSom.semFaixa, segundos: (performance.now() - t0) / 1000, quadros: quadros, curto: curto };

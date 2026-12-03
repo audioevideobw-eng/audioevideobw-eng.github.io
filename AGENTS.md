@@ -1599,6 +1599,18 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      motor, sem esperar o <video> (RSERV: take servido pelo motor não conta em pendRender). O som continua do original. Teste: teste_video_render_ios.py
      (aparelho como iPhone, takes "lentos": antes 7,5 s de espera em 12 s; agora 0).
 
+310. CÓPIA/RENDER NO IPHONE — CADA ETAPA COM PRAZO, MOTIVO E REGISTRO (02/12 23h, 2º relatório do iPhone v73: takes continuavam "sem proxy"): (a) <video> criado só
+     para ler, no iPhone, NÃO avisa loadeddata/canplay antes de um play (regra 205 de novo) e fora da página pode não avisar os quadros — a cópia (BWProxy.fazer)
+     abre pelos METADADOS, fica NA PÁGINA (2 px), toca mudo a 1×, tem relógio de 33 ms de reserva para ler os quadros, retoma se o aparelho pausar e cada etapa
+     (abrir 20 s, som 25 s, codificador 20 s) tem prazo e diz onde parou; (b) antes da cópia e do render, TODOS os players e motores da prévia são fechados;
+     (c) cópia que não dá NUNCA cai calada no caminho lento: confirm() com o motivo de cada take; (d) REGISTRO DO RENDER (encNota → window.__veEnc → 🩺
+     "ÚLTIMO RENDER"): etapas 1 takes · 2 som · 3 imagem · 4 arquivo na tela, cada troca de take, quadro lento, fim/erro. Pesquisa do dia: Safari 16.4–18.7 só tem
+     a parte de VÍDEO do WebCodecs e a decodificação HEVC por ele falha em vários casos — por isso no iPhone o caminho é cópia H.264 pelo <video> + motor lendo a cópia.
+     O 🩺 marcava "espera longa" de player criado parado e tocado depois (não era travada): a espera só conta enquanto o player QUER tocar.
+311. EMENDA NO IPHONE = PRÉ-ARRANQUE: o play() do iPhone leva ~0,3–0,6 s para o vídeo andar e o relógio esperava isso em toda emenda (relatório: ~0,5 s por emenda).
+     O próximo take começa a tocar SEM SOM um pouco antes do corte (IOSLAT, medido a cada emenda, 0,12–0,8 s) e entra já andando; só iPhone, só play
+     (auto: teste_video_emendas.py). No teste o "play lento" é só o tempo informado parado (o vídeo anda de verdade), então lá o relógio adianta — o número real é o do aparelho.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3967,7 +3979,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   tamanho da saída (barra ⚡, tocando o take, ~1× a duração) e o render lê a cópia pelo motor; a cópia fica como proxy, então a edição e as emendas também
   ficam leves depois. teste_video_render_ios (novo) + render, render_cego, exportar_lento, render_60p, movel, ios_play, salvar, trecho 0 falhas.
   NÃO testado em iPhone de verdade. video-editor v73, sw v364. PENTE FINO 309.
+- 02/12/2026 23:40 · Claude (dono: "render travado e bugado entre os takes… reconstrua o motor, avalie erros, testes precisos" + "sistema de render igual Adobe Encoder, pesquise" +
+  "reveja cada processo e encontre o motivo"; depois: "no Android melhorou e o render foi bem"; "no iPhone o render passou, mas entre os takes engasga e continua"):
+  lido o 🩺 do iPhone (v73). Achados: (1) a etapa de cópia do iPhone podia esperar 30 s por take e desistir (loadeddata não chega sem play) e aí caía calada no caminho
+  de ~1 h; (2) o relógio do play parava ~0,5 s em cada emenda esperando o play() do iPhone; (3) o 🩺 chamava de "espera longa" o player criado parado. Feito: cópia
+  robusta com prazos e motivo, players fechados antes, confirmação em vez de caminho lento calado, REGISTRO DO RENDER com 4 etapas na tela e no 🩺, PRÉ-ARRANQUE do
+  próximo take no iPhone. Testes: teste_video_render_ios (iPhone imitado: sem loadeddata, sem aviso de quadro, folga 0,01 s e sobra 0,02 s nas emendas, cópia recusada —
+  falha sem o conserto), emendas, ios_play, play, render, render_cego, exportar_lento, proxy, decupar, diag, movel, app, video 0 falhas. NÃO testado em iPhone real.
+  NÃO feito: fila com vários renders/presets em sequência (o "Encoder" hoje é um render por vez com etapas e registro), itens do PC (AVCHD), manual, pacote do app e .exe.
+  video-editor v74, bw-proxy v7, ve-diag v8, sw v365. PENTE FINO 310–311.
 ## Pendências (dono)
+- [ ] (02/12 23:40) iPhone: ↻ ATUALIZAR (versão 74), 🩺 ligado, dar PLAY pelas emendas e EXPORTAR; mandar o relatório (agora traz "Emendas (iPhone)" e "ÚLTIMO RENDER"). Dizer se o engasgo é no play do editor ou no vídeo pronto.
 - [ ] (02/12 23:05) iPhone: ↻ ATUALIZAR (versão 73), exportar o mesmo projeto de 1 min e dizer quanto levou (cópia + render); depois dar play nas emendas (os takes já terão a cópia).
 - [ ] (02/12) PDF: dono testar o GIRAR LIVRE (círculo) e o corte que não redimensiona no celular e no PC. Tutorial "Transformar fotos em PDF" a refazer (passos de girar e cortar mudaram) — só no fim (regra 279).
 - [ ] (02/12 16:58, dono: "depois testamos") DEPURAÇÃO USB DO XIAOMI MI 11T PRO: o PC enxerga o aparelho em chrome://inspect mas fica "Offline — Pending authentication" (o celular não mostra a janela "Permitir depuração USB?", mesmo revogando autorizações e reconectando). Tentar depois: ligar "Depuração USB (Configurações de segurança)" com conta Mi logada e chip, modo USB "Só carregar". NÃO é necessário para o editor: o caminho é o 🩺 da versão 72. O Claude só OLHA o Chrome do PC (não clica) e chrome://inspect não abre pelas ferramentas de navegador — os cliques são do dono.

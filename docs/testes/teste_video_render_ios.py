@@ -20,6 +20,13 @@ LENTO = """(()=>{const P=HTMLMediaElement.prototype,dRS=Object.getOwnPropertyDes
  Object.defineProperty(P,'readyState',{configurable:true,get(){if(window.__lento&&this instanceof HTMLVideoElement&&performance.now()<(this.__ate||0))return 1;return dRS.get.call(this)}});
  Object.defineProperty(P,'currentTime',{configurable:true,get(){return dCT.get.call(this)},set(v){if(window.__lento&&this instanceof HTMLVideoElement&&Math.abs(v-dCT.get.call(this))>0.5)fria(this);dCT.set.call(this,v)}});
  P.play=function(){if(window.__lento&&this instanceof HTMLVideoElement&&this.paused&&!this.__jaFoi){this.__jaFoi=1;fria(this)}return play0.call(this)};})()"""
+# 02/12 23h (2º relatório do iPhone, v73: takes "sem proxy", render parado): o Safari do iPhone NÃO avisa loadeddata/canplay de um <video> criado só para ler
+# antes de um play, e pode não avisar os quadros (requestVideoFrameCallback) — aqui os dois são imitados. Sem o conserto a cópia desistia em 30 s por take.
+IOSQ = """(()=>{const P=HTMLMediaElement.prototype,ae=EventTarget.prototype.addEventListener,play1=P.play,mudos={loadeddata:1,canplay:1,canplaythrough:1};
+ P.play=function(){this.__tocou=1;return play1.call(this)};
+ EventTarget.prototype.addEventListener=function(n,f,o){if(this instanceof HTMLVideoElement&&mudos[n]&&typeof f==='function'){const el=this;return ae.call(this,n,function(ev){if(window.__iosq&&!el.__tocou)return;return f.call(this,ev)},o)}return ae.call(this,n,f,o)};
+ ['onloadeddata','oncanplay'].forEach(k=>{const d=Object.getOwnPropertyDescriptor(HTMLElement.prototype,k)||Object.getOwnPropertyDescriptor(P,k);if(!d)return;Object.defineProperty(HTMLVideoElement.prototype,k,{configurable:true,get(){return this['__'+k]||null},set(f){this['__'+k]=f;const el=this;d.set.call(this,f?function(ev){if(window.__iosq&&!el.__tocou)return;return f.call(this,ev)}:null)}})});
+ const rv=HTMLVideoElement.prototype.requestVideoFrameCallback;HTMLVideoElement.prototype.requestVideoFrameCallback=function(f){if(window.__semVfc&&!this.isConnected===false&&this.style.opacity==='0.01')return 0;return rv.call(this,f)};})()"""
 def medir(arq):
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", arq], capture_output=True, text=True).stdout.strip() or 0)
     bd = subprocess.run(["ffmpeg", "-i", arq, "-vf", "blackdetect=d=0.15:pix_th=0.08", "-an", "-f", "null", "-"], capture_output=True, text=True).stderr
@@ -33,15 +40,26 @@ def medir(arq):
     return dur, pretos, seq
 with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 1280, "height": 900}, service_workers="block", user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.7 Mobile/15E148 Safari/604.1")
-    ctx.route("**/*", rota); ctx.add_init_script(LENTO); ctx.add_init_script("try{localStorage.setItem('ui_ve_render','sem-tocar')}catch(e){}; (()=>{const p0=HTMLMediaElement.prototype.play;window.__plays=0;HTMLMediaElement.prototype.play=function(){if(window.__contar)window.__plays++;return p0.call(this)}})()"); pg = ctx.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
+    ctx.route("**/*", rota); ctx.add_init_script(LENTO); ctx.add_init_script(IOSQ); ctx.add_init_script("try{localStorage.setItem('ui_ve_render','sem-tocar')}catch(e){}; (()=>{const p0=HTMLMediaElement.prototype.play;window.__plays=0;HTMLMediaElement.prototype.play=function(){if(window.__contar)window.__plays++;return p0.call(this)}})()"); pg = ctx.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
     pg.goto(BASE + "video.html?novo=1&layout=classico"); pg.wait_for_function("window.__veProntoOk === true", timeout=20000); pg.wait_for_timeout(600)
     pg.evaluate("__video.P().fmt='16:9'")
     pg.set_input_files("#veArq", [f"{S}/k{i}.mp4" for i in range(4)])
     pg.wait_for_function("Object.values(__video.MID).filter(m=>/^k\\d/.test(m.nome)&&m.dur>0).length >= 4", timeout=90000)
     ids = pg.evaluate("Object.values(__video.MID).filter(m=>/^k\\d/.test(m.nome)).sort((a,b)=>a.nome<b.nome?-1:1).map(m=>m.id)")
     for mid in ids: pg.evaluate(f"__video.addClip(__video.MID['{mid}'])")
+    # emendas como as do projeto do dono: folga de 0,01 s entre o 1º e o 2º take e 0,02 s de sobra entre o 3º e o 4º
+    pg.evaluate("(()=>{const c=__video.P().clips.filter(x=>x.tipo==='video').sort((a,b)=>a.ini-b.ini); c[1].ini=c[0].ini+c[0].dur+0.01; c[2].ini=c[1].ini+c[1].dur; c[3].ini=c[2].ini+c[2].dur-0.02;})()")
     pg.wait_for_timeout(1500); tot = pg.evaluate("__video.total()")
-    pg.evaluate("window.__lento=true; window.__t0=performance.now(); __video.exportar({fps:30, saida:[640,360], mime:'video/mp4'})")
+    # 1) a cópia não dá (aparelho recusa): o render NÃO cai calado no caminho lento — pergunta, e o registro diz o motivo de cada take
+    dl = []; pg.on("dialog", lambda d: (dl.append(d.message), d.dismiss()))
+    pg.evaluate("window.__fz=BWProxy.fazer; BWProxy.fazer=()=>Promise.reject(new Error('teste: o aparelho recusou')); __video.exportar({fps:30, saida:[640,360], mime:'video/mp4'})")
+    pg.wait_for_function("window.__veCopiaFim && window.__veCopiaFim.falhas.length === 4", timeout=30000); pg.wait_for_timeout(500)
+    ok(len(dl) == 1 and "caminho lento" in dl[0] and "recusou" in dl[0], f"cópia falhou: pergunta antes do caminho lento e mostra o motivo ({dl[:1]})")
+    ok(pg.evaluate("!window.__veSaida && document.getElementById('veOcup').hidden"), "recusando, o render para (nada de 1 hora calado)")
+    ok(pg.evaluate("(window.__veEnc||[]).filter(l=>/NÃO DEU/.test(l)&&/recusou/.test(l)).length") == 4, "o registro traz o motivo de cada take")
+    pg.evaluate("BWProxy.fazer=window.__fz; window.__veCopiaFim=null")
+    # 2) o iPhone de verdade: sem loadeddata antes do play e sem aviso de quadro na cópia; players da prévia abertos
+    pg.evaluate("window.__iosq=true; window.__semVfc=true; window.__lento=true; window.__t0=performance.now(); __video.exportar({fps:30, saida:[640,360], mime:'video/mp4'})")
     pg.wait_for_function("window.__veSaida && window.__veSaida.bytes > 0", timeout=240000)
     b64 = pg.evaluate("(async()=>{const a=new Uint8Array(await __veSaida.blob.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)})()")
     arq = f"{S}/saida." + ("mp4" if "mp4" in pg.evaluate("__veSaida.tipo") else "webm"); open(arq, "wb").write(base64.b64decode(b64))
@@ -57,6 +75,11 @@ with sync_playwright() as p:
     print("   tempo total (cópias + render):", pg.evaluate("((performance.now()-__t0)/1000).toFixed(1)"), "s · espera do render:", r and r["tempos"]["espera"], "s")
     ok(r and r["tempos"]["espera"] < 5, f"render quase sem espera de quadro ({r and r['tempos']['espera']} s)")
     ok("mp4" in pg.evaluate("__veSaida.tipo"), "saiu MP4")
+    enc = pg.evaluate("window.__veEnc||[]"); print("   registro do render:"); [print("     ", l[:170]) for l in enc]
+    ok(sum(1 for l in enc if "pronta em" in l) == 4 and any("relógio" in l for l in enc), "registro: as 4 cópias prontas, com o tempo e o caminho de cada uma")
+    ok(sum(1 for l in enc if l.find("· take ") > 0) >= 4 and any("pronto ·" in l for l in enc), "registro: cada troca de take e o fim do render")
+    ok(pg.evaluate("[...document.querySelectorAll('#veEncEt span')].map(s=>s.dataset.s).join()") == "ok,ok,ok,ok", "as 4 etapas (takes, som, imagem, arquivo) ficaram ✓")
+    ok(pg.evaluate("document.querySelectorAll('video').length") <= 3, "nenhum vídeo da cópia ficou na página")
     vols = []
     for k in range(4):
         v = subprocess.run(["ffmpeg", "-ss", str(k * 3 + 0.5), "-t", "2", "-i", arq, "-af", "volumedetect", "-vn", "-f", "null", "-"], capture_output=True, text=True).stderr
