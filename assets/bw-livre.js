@@ -111,8 +111,8 @@
   }
   var FA = { t: 0, v: false };
   function folhaAberta() {
-    var t = Date.now(); if (t - FA.t < 200) return FA.v; FA.t = t;
-    FA.v = FUNDOS.concat([".va-sheet", ".ma-sheet"]).some(function (sel) { return [].some.call(document.querySelectorAll(sel), visivel); }); return FA.v;
+    var t = Date.now(); if (t - FA.t < 120) return FA.v; FA.t = t;   /* 03/12 (print do dono, Android): as alças ficavam por cima do MENU de opções do take — menu aberto também esconde */
+    FA.v = FUNDOS.concat([".va-sheet", ".ma-sheet", ".bwf-menu"]).some(function (sel) { return [].some.call(document.querySelectorAll(sel), visivel); }); return FA.v;
   }
   function alcas(o) {
     var box = document.createElement("div"); box.className = "bwl-caixa"; box.hidden = true; document.body.appendChild(box);

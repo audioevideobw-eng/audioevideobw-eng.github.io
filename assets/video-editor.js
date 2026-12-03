@@ -683,6 +683,7 @@
   function contDe(c) { if (c.tipo !== "video" || c.off || transDe(c)) return null; var vc = vel(c), k0 = c.corte || 0;
     for (var i = 0; i < P.clips.length; i++) { var x = P.clips[i]; if (x !== c && x.mid === c.mid && x.trilha === c.trilha && x.tipo === "video" && !x.off && Math.abs(x.ini + x.dur - c.ini) < 0.04 && Math.abs(vel(x) - vc) < 0.001 && Math.abs((x.corte || 0) + x.dur * vc - k0) < 0.04) return x; }
     return null; }
+  function ganhoSuave(o, v, rampa) { var p = o.g.gain; try { if (rampa && ACTX) { p.setTargetAtTime(v, ACTX.currentTime, 0.012); o.gAuto = 1; } else { if (o.gAuto) { p.cancelScheduledValues(0); o.gAuto = 0; } p.value = v; } } catch (x) { p.value = v; } }
   function sucDe(a, t) { for (var i = 0; i < P.clips.length; i++) { var x = P.clips[i]; if (x !== a && x.mid === a.mid && x.trilha === a.trilha && t >= x.ini && t < x.ini + x.dur && contDe(x) === a) return x; } return null; }
   function passar(ca, c, t) { var oa = EL[ca.id]; if (!oa || oa.e.paused || oa.e.ended || !!oa.soSom !== !!playMotor(c)) return false;
     if (Math.abs(oa.e.currentTime - ((c.corte || 0) + (t - c.ini) * vel(c))) > 0.35) return false;
@@ -707,7 +708,7 @@
          mostrou precisar (medido a cada emenda) — e, quando entra na tela, já está andando. Só no iPhone, só no play. */
       if (o.adiant && (!TOCANDO || GRAV || t >= c.ini + 0.05 || c.ini - t > IOSLAT + 0.6)) { o.adiant = 0; o.adMed = 0; if (o.adMu) { try { e.pause(); e.muted = false; } catch (x) {} o.adMu = 0; } }
       if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
-      if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) o.vivo = 0;
+      if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) { o.vivo = 0; if (o.g && TOCANDO && !GRAV) ganhoSuave(o, 0, false); }
       if (IOS && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
         var aA = Math.max(0, (c.corte || 0) - 0.08); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
         if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
@@ -728,7 +729,9 @@
     if (o.adMu) { e.muted = false; o.adMu = 0; o.entT = performance.now(); }
     if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
-    if (o.g) { o.g.gain.value = v; e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
+    /* 03/12 (dono, Android: "ao passar de um take para o outro tem um som seco, de microfone desligando"): o som do take era cortado de uma vez (estalo).
+       No play o volume agora sobe e desce em rampa curta: entra em ~30 ms e sai nos últimos 60 ms do take (menos quando o pedaço seguinte é a continuação). */
+    if (o.g) { var gv = v; if (TOCANDO && !GRAV && c.ini + c.dur - t < 0.06 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
     /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
        (no iPhone ele precisa de play para dar o 1º quadro, então toca mudo até o quadro chegar) — senão ele corria na frente durante a espera */
     if (GRAV && GRAV.esperando && TOCANDO) { var pronto = !(c.tipo === "video" && (e.seeking || e.readyState < 2)), alvoE = (c.corte || 0) + (t - c.ini) * vel(c);
@@ -1393,7 +1396,7 @@
   /* EMENDAS: ◆ entre dois takes encostados na mesma camada. Com transição = ◆ cheio com o nome (arrastar muda o tempo, tocar troca);
      sem transição = ◇ discreto (tocar escolhe uma; soltar uma transição aqui aplica). */
   function juntas(tr) { if (fam(tr) !== "v") return ""; return P.clips.filter(function (c) { return c.trilha === tr && anteriorDe(c); }).map(function (c) { var td = transDe(c);
-    return '<i class="ve-junta' + (td ? " com" : "") + '" data-junta="' + c.id + '" style="left:' + (c.ini * PPS) + 'px' + (td ? ";--jw:" + Math.max(28, Math.round(td * PPS)) + "px" : "") + '" role="button" tabindex="0" aria-label="' + (td ? "Transição " + esc(TRANS[c.trans.tipo]) + " — arraste para mudar o tempo" : "Emenda sem transição — toque para escolher uma") + '" title="' + (td ? esc(TRANS[c.trans.tipo]) + " · " + String(Math.round(td * 10) / 10).replace(".", ",") + " s — arraste para os lados para mudar o tempo; toque para trocar" : "Emenda — toque para escolher uma transição ou solte uma aqui") + '">' + (td ? "<b>" + esc(TRANS[c.trans.tipo]) + "</b>" : "") + '</i>'; }).join(""); }
+    return '<i class="ve-junta' + (td ? " com" : "") + '" data-junta="' + c.id + '" style="left:' + (c.ini * PPS) + 'px' + (td ? ";--jw:" + Math.max(28, Math.round(td * PPS)) + "px" : "") + '" role="button" tabindex="0" aria-label="' + (td ? "Transição " + esc(TRANS[c.trans.tipo]) + " — arraste para mudar o tempo" : "Emenda sem transição") + '" title="' + (td ? esc(TRANS[c.trans.tipo]) + " · " + String(Math.round(td * 10) / 10).replace(".", ",") + " s — arraste para os lados para mudar o tempo; toque para trocar" : "Emenda — toque para escolher uma transição ou solte uma aqui") + '">' + (td ? "<b>" + esc(TRANS[c.trans.tipo]) + "</b>" : "") + '</i>'; }).join(""); }
   /* 22/11 10:05 (dono): a transição vai na EMENDA onde está a agulha (entre dois takes). Tolerância: ~14 px da tela ou 0,12 s */
   function emendaNaAgulha() { var tol = Math.max(0.12, 14 / PPS), m = null, md = 1e9; P.clips.forEach(function (c) { if (famDoClip(c) !== "v" || c.tipo === "texto" || c.tipo === "audio" || !anteriorDe(c)) return; var d = Math.abs(T - c.ini) + (c.trilha === "v1" ? 0 : 0.001); if (d <= tol && d < md) { md = d; m = c; } }); return m; }
   function marcarEmenda() { var fx = $("veFaixas"); if (!fx) return; var e = emendaNaAgulha(), id = e ? e.id : ""; fx.querySelectorAll(".ve-junta").forEach(function (j) { j.classList.toggle("agulha", j.dataset.junta === id); }); document.documentElement.classList.toggle("ve-na-emenda", !!e); }
@@ -1672,6 +1675,8 @@
         var v = vel(c), ta = Math.max(c.ini, de), tb = Math.min(c.ini + c.dur, ate), a = (c.corte || 0) + (ta - c.ini) * v - o0, b = (c.corte || 0) + (tb - c.ini) * v - o0;
         var ia = Math.max(0, Math.floor(a * sr)), ib = Math.min(s.L.length, Math.ceil(b * sr)); if (ib - ia < 2) return;
         var buf = oc.createBuffer(2, ib - ia, sr); buf.getChannelData(0).set(s.L.subarray(ia, ib)); buf.getChannelData(1).set((s.R || s.L).subarray(ia, ib));
+        /* 03/12: sem estalo na emenda do arquivo exportado — 6 ms de subida e de descida nas pontas de cada pedaço de som */
+        var nfd = Math.min(Math.round(0.006 * sr), (ib - ia) >> 1); for (var chd = 0; chd < 2; chd++) { var dd = buf.getChannelData(chd), nn = dd.length; for (var qd = 0; qd < nfd; qd++) { var kd = qd / nfd; dd[qd] *= kd; dd[nn - 1 - qd] *= kd; } }
         var src = oc.createBufferSource(), ult = src; src.buffer = buf; src.playbackRate.value = v;
         if (c.ruido || c.voz) { var r = RUIDO[c.ruido || 0] || RUIDO[0], hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor();
           hp.type = "highpass"; hp.frequency.value = r[0]; lp.type = "lowpass"; lp.frequency.value = r[1]; pk.type = "peaking"; pk.frequency.value = 3000; pk.Q.value = 0.9; pk.gain.value = c.voz ? 4 : 0;
@@ -2006,7 +2011,7 @@
       var rr = $("veRolo").getBoundingClientRect(); if (e.clientX > rr.right - 30) { $("veRolo").scrollLeft += 12; arr.x0 -= 12; } else if (e.clientX < rr.left + 30 && $("veRolo").scrollLeft > 0) { $("veRolo").scrollLeft -= 12; arr.x0 += 12; } return; }
     if (arr.tipo === "grupo") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var dg = Math.max(-arr.min, (e.clientX - arr.x0) / PPS);
       arr.itens.forEach(function (i) { i.c.ini = Math.max(0, Math.round((i.ini + dg) * 20) / 20); if (i.el) i.el.style.left = (i.c.ini * PPS) + "px"; }); if (!TOCANDO) desenhar(); return; }
-    if (arr.tipo === "trans") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var ct = arr.c, ant = anteriorDe(ct); if (!ct.trans) ct.trans = {tipo: "dissolver", dur: arr.dur0};
+    if (arr.tipo === "trans") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var ct = arr.c, ant = anteriorDe(ct); if (!ct.trans) { if (e.pointerType !== "mouse") { arr = null; return; } ct.trans = {tipo: "dissolver", dur: arr.dur0}; }
       ct.trans.dur = Math.round(lim(arr.dur0 + (e.clientX - arr.x0) / PPS, 0.1, Math.min(ct.dur, ant ? ant.dur : ct.dur) * 0.9) * 10) / 10;
       var fx2 = $("veFaixas").querySelector('[data-clip="' + ct.id + '"] .tr'); if (fx2) fx2.style.width = Math.max(10, ct.trans.dur * PPS) + "px"; var jj = $("veFaixas").querySelector('[data-junta="' + ct.id + '"]'); if (jj) { jj.classList.add("com"); jj.style.setProperty("--jw", Math.max(28, Math.round(ct.trans.dur * PPS)) + "px"); jj.innerHTML = "<b>" + esc(TRANS[ct.trans.tipo]) + " · " + String(ct.trans.dur).replace(".", ",") + " s</b>"; }
       if (!TOCANDO) { irPara(ct.ini + ct.trans.dur / 2); } return; }
@@ -2052,7 +2057,7 @@
     if (a.tipo === "mover" && a.moveu && a.vert) { camadaNova(a.c, a.vert); tudo(); marcar(a.c.id); aviso((a.vert === "cima" ? "⬆" : "⬇") + " Camada nova: " + infoTr(a.c.trilha)[0] + "."); return; }
     if (a.tipo === "mover" && a.moveu && a.troca) { tudo(true); escolherSobre(a, ultimoXY); return; }
     if (a.tipo === "mover" && a.moveu && a.encosta) encostar(a);
-    if (a.tipo === "trans") { if (!a.moveu) { menuTrans(a.c, a.x0, a.y0); return; } tudo(); marcar(a.c.id); aviso("◧ Transição “" + TRANS[a.c.trans.tipo] + "” com " + String(a.c.trans.dur).replace(".", ",") + " s" + (a.tinha ? "." : " (Dissolver — toque no ◆ para trocar).")); return; }
+    if (a.tipo === "trans") { if (!a.moveu) { if (a.c.trans) menuTrans(a.c, a.x0, a.y0); return; }   /* 03/12 (dono): tocar na emenda SEM transição não abre mais a lista — transição entra pela biblioteca (arrastar, ou agulha na emenda + tocar) */ tudo(); marcar(a.c.id); aviso("◧ Transição “" + TRANS[a.c.trans.tipo] + "” com " + String(a.c.trans.dur).replace(".", ",") + " s" + (a.tinha ? "." : " (Dissolver — toque no ◆ para trocar).")); return; }
     if (a.tipo !== "agulha" && a.tipo !== "mao" && (a.moveu || a.tipo === "trans")) tudo(); });
   /* ARRASTAR DA BIBLIOTECA (22/11): mídia, som, transição e efeito vão por arrasto até a linha do tempo (rato depois de 5 px; dedo depois de segurar
      ~0,22 s, senão é rolagem — regra 111). Mídia solta em cima de outro take = camada nova; transição solta num take/emenda; efeito solto num take. */

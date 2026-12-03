@@ -78,7 +78,7 @@ with sync_playwright() as p:
         ok(pg.evaluate(f"__video.P().clips.find(x=>x.id==='{cl[-1][0]}').trans") is None, "EXCLUIR tira a transição")
         j = pg.locator(f'#veFaixas [data-junta="{cl[-1][0]}"]'); j.click(); pg.wait_for_timeout(400)
         txt = pg.locator(".bwf-menu").first.inner_text() if pg.locator(".bwf-menu").count() else ""
-        ok("Persiana" in txt, "emenda sem transição abre a lista para escolher")
+        ok(txt == "", "emenda SEM transição: tocar não abre mais a lista (03/12, dono: só pela biblioteca)")
         pg.keyboard.press("Escape")
     ok(not er, f"sem erros de JS {er[:2]}")
     b.close()

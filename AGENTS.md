@@ -1635,6 +1635,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      bom; o "seeked" redesenha. O relatório v75 também mostrou o pré-arranque funcionando (relógio esperou 0 ms em todas as emendas) com o take entrando
      ~0,08 s adiantado → o pré-arranque começa 0,08 s antes do corte. O 🩺 passou a contar "soluços no play" (quadro de 60–150 ms) para medir o que sobrar.
 
+317. SOM SECO NA EMENDA (dono, Android, 03/12: "som de microfone desligando ao passar de um take para o outro"): cortar o som de um take de uma vez dá estalo.
+     No play o volume do take anda em rampa curta (ganhoSuave: setTargetAtTime 12 ms; entra do zero e desce nos últimos 60 ms, menos quando o pedaço
+     seguinte é a continuação do mesmo arquivo); no arquivo exportado (somOffline) cada pedaço de som leva 6 ms de subida e de descida. Quem usa rampa e
+     depois escreve .value cancela a rampa antes (cancelScheduledValues).
+318. ALÇAS × MENU (print do dono, Android): as alças do BWLivre ficavam por cima do menu de opções (.bwf-menu) — menu aberto entra na lista do folhaAberta.
+     TRANSIÇÃO SÓ PELA BIBLIOTECA (decisão do dono, 03/12): tocar na emenda SEM transição não abre mais a lista e, no dedo, arrastar a emenda vazia não cria
+     Dissolver; emenda COM transição continua abrindo as opções dela (regra 225). No PC, arrastar o ◆ vazio com o mouse continua criando.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4026,6 +4034,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Testes novos teste_video_render_cai e teste_video_continua (falham sem o conserto) + bateria do play/render 0 falhas. NÃO testado em iPhone real; o motivo
   de o codificador ter caído no iPhone do dono ainda não é conhecido (o relatório foi enviado antes do render). video-editor v76, ve-diag v10,
   reels-celular v11, sw v367. PENTE FINO 314–316.
+- 03/12/2026 08:40 · Claude (dono, 🩺 e 2 prints do Android na versão 75: "sem travamento nem bug no play; som seco ao passar de take; a tela fica na camada
+  de cima; tirar o clique na emenda para adicionar transição; o render foi bem"): (1) volume em rampa nas emendas, no play e no arquivo exportado;
+  (2) alças amarelas somem quando o menu de opções abre; (3) tocar na emenda sem transição não abre mais a lista (só biblioteca). Relatório do Android:
+  emendas com 33–65 ms de espera, render de 33,6 s em 105 s (74 s esperando quadro dos .MOV HEVC sem proxy, 11 erros de decodificação) — fica para
+  depois: oferecer a cópia leve antes do render também no Android. video-editor v77, bw-livre v6, sw v368. PENTE FINO 317–318.
 ## Pendências (dono)
 - [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).
 - [ ] (03/12 00:20) iPhone: ↻ ATUALIZAR (versão 75), 🩺 ligado, PLAY pelas emendas e mandar o relatório (linhas "emenda em…"); EXPORTAR e dizer se a tela de render ficou como queria.
