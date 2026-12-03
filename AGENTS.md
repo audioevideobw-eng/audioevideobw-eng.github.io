@@ -1642,6 +1642,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 318. ALÇAS × MENU (print do dono, Android): as alças do BWLivre ficavam por cima do menu de opções (.bwf-menu) — menu aberto entra na lista do folhaAberta.
      TRANSIÇÃO SÓ PELA BIBLIOTECA (decisão do dono, 03/12): tocar na emenda SEM transição não abre mais a lista e, no dedo, arrastar a emenda vazia não cria
      Dissolver; emenda COM transição continua abrindo as opções dela (regra 225). No PC, arrastar o ◆ vazio com o mouse continua criando.
+319. MESMO PADRÃO EM TODOS OS APARELHOS (regra do dono, 03/12: "sempre faça o mesmo padrão para os dispositivos, adequando a situação de cada ambiente"):
+     conserto, função ou fluxo feito para um aparelho (iPhone, Android, PC, app BW) é levado na MESMA entrega aos outros, ajustado ao que cada ambiente
+     pede — nunca fica "só no iPhone". Ex.: a cópia leve antes do render (iPhone: todo take; Android: só o take PESADO — HEVC, > Full HD, > 12 Mbps ou que
+     já tem proxy; PC: não precisa, o motor lê o original pela placa); emenda vazia não cria transição ao arrastar em nenhum aparelho (nem com o mouse).
+     Ao fechar a entrega, dizer numa linha o que valeu para cada aparelho e o que ficou diferente e por quê (auto: teste_video_render_android.py).
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -4039,7 +4044,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (2) alças amarelas somem quando o menu de opções abre; (3) tocar na emenda sem transição não abre mais a lista (só biblioteca). Relatório do Android:
   emendas com 33–65 ms de espera, render de 33,6 s em 105 s (74 s esperando quadro dos .MOV HEVC sem proxy, 11 erros de decodificação) — fica para
   depois: oferecer a cópia leve antes do render também no Android. video-editor v77, bw-livre v6, sw v368. PENTE FINO 317–318.
+- 03/12/2026 09:10 · Claude (dono: "pode fazer. vamos melhorar" + "regra: sempre o mesmo padrão para os dispositivos, adequando a cada ambiente"): (1) ANDROID —
+  o EXPORTAR prepara antes a cópia H.264 do take PESADO (HEVC, 4K, > 12 Mbps), como no iPhone; take leve segue direto (relatório real: 74 s de 105 s eram
+  espera de quadro dos .MOV HEVC). (2) Emenda vazia não cria mais Dissolver ao arrastar o ◆ com o mouse (transição só pela biblioteca, em todo aparelho).
+  Teste novo teste_video_render_android (0 falhas) + bateria do editor. NÃO testado em Android real. video-editor v78, sw v369. PENTE FINO 319.
 ## Pendências (dono)
+- [ ] (03/12 09:10) Android: ↻ ATUALIZAR (versão 78), exportar o mesmo projeto com os .MOV do iPhone e dizer quanto levou (preparo + render); mandar o 🩺 depois do render.
 - [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).
 - [ ] (03/12 00:20) iPhone: ↻ ATUALIZAR (versão 75), 🩺 ligado, PLAY pelas emendas e mandar o relatório (linhas "emenda em…"); EXPORTAR e dizer se a tela de render ficou como queria.
 - [ ] (02/12 23:40) iPhone: ↻ ATUALIZAR (versão 74), 🩺 ligado, dar PLAY pelas emendas e EXPORTAR; mandar o relatório (agora traz "Emendas (iPhone)" e "ÚLTIMO RENDER"). Dizer se o engasgo é no play do editor ou no vídeo pronto.

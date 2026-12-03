@@ -1596,9 +1596,12 @@
     parar(); var a = audioCtx(); if (a && a.state === "suspended") a.resume();
     /* 02/12 (dono, iPhone: "render de 1 min dando quase uma hora"): no iPhone cada quadro do original (HEVC 4K) era procurado no <video> (~1,7 s por quadro).
        Agora o render usa uma CÓPIA H.264 no tamanho da saída, feita antes tocando o take (rápido) e guardada como o proxy do take — o motor lê ela quadro a quadro. */
-    var iosCopia = IOS && !soAudio && !op.tempoReal && window.BWProxy && BWProxy.suporta() && window.VideoEncoder;
+    /* 03/12 (regra 319, dono: "mesmo padrão para os dispositivos, adequando a cada ambiente"): no ANDROID vale o mesmo preparo, só para o take PESADO
+       (HEVC, acima de Full HD, > 12 Mbps ou que já tem proxy) — o relatório real mostrou 74 s de 105 s esperando quadro dos .MOV HEVC. Take leve segue pelo original. */
+    var precisaCopia = function (m) { if (IOS) return true; var mb = m.blob && m.dur ? m.blob.size * 8 / m.dur / 1e6 : 0; return !!PX[m.id] || m.codec === "hevc" || (m.w || 0) * (m.h || 0) > 1920 * 1088 || mb > 12 || !!m.erroDec; };
+    var iosCopia = CEL && !soAudio && !op.tempoReal && window.BWProxy && BWProxy.suporta() && window.VideoEncoder;
     if (iosCopia) { var sa = op.saida || tamReal(), cur = Math.min(sa[0], sa[1]), trI = trecho(), dI = trI ? trI[0] : 0, aI = trI ? trI[1] : total(), falt = [], usados = {};
-      P.clips.forEach(function (c) { var m = MID[c.mid]; if (c.off || c.tipo !== "video" || !m || m.ruim || m.ph || m.avchd || m.falta || c.ini >= aI || c.ini + c.dur <= dI) return; usados[m.id] = 1;
+      P.clips.forEach(function (c) { var m = MID[c.mid]; if (c.off || c.tipo !== "video" || !m || m.ruim || m.ph || m.avchd || m.falta || c.ini >= aI || c.ini + c.dur <= dI || !precisaCopia(m)) return; usados[m.id] = 1;
         var px = PX[m.id], prec = Math.min(cur, Math.min(m.w || cur, m.h || cur)); if ((!px || !px.blob || (px.curto || 0) < prec - 2) && falt.indexOf(m.id) < 0 && !(op.semCopia || {})[m.id]) falt.push(m.id); });
       if (falt.length && !op.copiasFeitas) { if (FILA) { aviso("⏳ Esperando a cópia leve terminar…", "", 0); var esp = setInterval(function () { if (!FILA) { clearInterval(esp); exportar(op); } }, 500); return; }
         /* 02/12 23h: a cópia fica SOZINHA — todos os players e motores da prévia são fechados antes (o iPhone tem poucos decodificadores; com 4 players
@@ -1613,7 +1616,7 @@
             var segL = Math.round(((trI ? trI[1] - trI[0] : total()) * (op.fps || 30)) * 1.7 / 60);
             if (!confirm("Não consegui preparar " + nSem + " take(s) para o render rápido:\n" + ((fimC.falhas || []).slice(0, 3).join("\n") || "sem motivo informado") + "\n\nContinuar pelo caminho lento (pode levar perto de " + segL + " min)?\nCANCELAR = parar e mandar o 🩺 diagnóstico.")) { aviso("Render parado. Mande o 🩺 — ele diz o motivo de cada take.", true); return; } }
           exportar(Object.assign({}, op, {copiasFeitas: 1, semCopia: sem})); }); return; }
-      iosCopia = Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob && PXCFG.usar !== false; }); }
+      iosCopia = (IOS || Object.keys(usados).length > 0) && Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob && PXCFG.usar !== false; }); }
     window.__veRenderCopia = !!iosCopia;
     usarOriginais(!iosCopia); if (!soAudio) tamanhoReal(true, op.saida);   /* tamanho de saída, nunca o da prévia leve */
     var fps = op.fps || 30, fluxo = null, mr = null, partes = [], wav = null, cancelado = false;
@@ -1712,7 +1715,7 @@
     var soAudio = !!op.audio, trE = trecho(), tDe = trE ? trE[0] : 0, tAte = trE ? trE[1] : total(), tDur = tAte - tDe, cancel = false, fps = op.fps || 30, ini = performance.now(), motFal = 0, faltas = 0, seguidas = 0, chutes = 0, faltaEm = [], feitos = 0, erro = null, saida = null;
     var txt = function (s) { $("veOcupTxt").textContent = s; };
     $("veProg").value = 0; ocup(1); txt("Preparando o som… a mídia não toca durante o render"); if (!op.copiasFeitas) encZerar(); encEtapa(2, "indo");
-    encNota("render " + cv.width + "×" + cv.height + " · " + tDur.toFixed(1) + " s · " + (window.__veRenderCopia ? "pelas cópias (motor)" : IOS ? "iPhone SEM cópias (caminho lento)" : "pelo motor/originais"));
+    encNota("render " + cv.width + "×" + cv.height + " · " + tDur.toFixed(1) + " s · " + (window.__veRenderCopia ? "pelas cópias (motor)" : IOS ? "iPhone SEM cópias (caminho lento)" : CEL ? "celular pelos originais (sem take pesado ou sem cópia)" : "pelo motor/originais"));
     if (IOS) try { Object.keys(EL).forEach(soltarEl); } catch (e) {}   /* iPhone: nenhum player da prévia fica aberto disputando o decodificador */
     GRAV = {render: 1, prog: function () {}, fim: function () {}, cancelar: function () { cancel = true; }}; RENDER = true; RFPS = fps; MOTFORA = {}; MOTFALTA = []; MOTUSO = 0; if (BKP) BKP.__ok = 0; Object.keys(EL).forEach(function (q) { EL[q].chutes = 0; EL[q].vfOff = 0; EL[q].vfFalha = 0; EL[q].vfAntes = null; EL[q].vf0 = 0; });
     /* 02/12 (dono: "render rápido e que não haja nada rodando junto"): o render fica SOZINHO — proxy na fila espera, as prévias da biblioteca e as
@@ -2011,7 +2014,7 @@
       var rr = $("veRolo").getBoundingClientRect(); if (e.clientX > rr.right - 30) { $("veRolo").scrollLeft += 12; arr.x0 -= 12; } else if (e.clientX < rr.left + 30 && $("veRolo").scrollLeft > 0) { $("veRolo").scrollLeft -= 12; arr.x0 += 12; } return; }
     if (arr.tipo === "grupo") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var dg = Math.max(-arr.min, (e.clientX - arr.x0) / PPS);
       arr.itens.forEach(function (i) { i.c.ini = Math.max(0, Math.round((i.ini + dg) * 20) / 20); if (i.el) i.el.style.left = (i.c.ini * PPS) + "px"; }); if (!TOCANDO) desenhar(); return; }
-    if (arr.tipo === "trans") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var ct = arr.c, ant = anteriorDe(ct); if (!ct.trans) { if (e.pointerType !== "mouse") { arr = null; return; } ct.trans = {tipo: "dissolver", dur: arr.dur0}; }
+    if (arr.tipo === "trans") { if (!arr.moveu && Math.abs(e.clientX - arr.x0) < 4) return; arr.moveu = true; var ct = arr.c, ant = anteriorDe(ct); if (!ct.trans) { arr = null; return; }   /* 03/12: emenda vazia não cria transição ao arrastar, nem com o mouse — só pela biblioteca */
       ct.trans.dur = Math.round(lim(arr.dur0 + (e.clientX - arr.x0) / PPS, 0.1, Math.min(ct.dur, ant ? ant.dur : ct.dur) * 0.9) * 10) / 10;
       var fx2 = $("veFaixas").querySelector('[data-clip="' + ct.id + '"] .tr'); if (fx2) fx2.style.width = Math.max(10, ct.trans.dur * PPS) + "px"; var jj = $("veFaixas").querySelector('[data-junta="' + ct.id + '"]'); if (jj) { jj.classList.add("com"); jj.style.setProperty("--jw", Math.max(28, Math.round(ct.trans.dur * PPS)) + "px"); jj.innerHTML = "<b>" + esc(TRANS[ct.trans.tipo]) + " · " + String(ct.trans.dur).replace(".", ",") + " s</b>"; }
       if (!TOCANDO) { irPara(ct.ini + ct.trans.dur / 2); } return; }
