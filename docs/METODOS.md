@@ -1061,3 +1061,9 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
   de todos os pedaços). `localStorage ui_ve_avchd = "juntar"` volta ao modo de juntar num MP4.
 - Teste: docs/testes/teste_avchd.py (Google Chrome): quadro exato por pulo comparado com o FFmpeg, tocar com som, exportar pelo editor.
 - No PC do dono (seletor de arquivos): digitar a PASTA na caixa Nome → Abrir; depois os nomes entre aspas ("00001.MTS" "00002.MTS" …) → Abrir.
+
+## Corte como máscara e giro livre (app PDF, 02/12/2026)
+- Tamanho/lugar da mídia sempre do arquivo inteiro; corte = `ctx.translate(centro); ctx.rotate(ang); ctx.rect(área visível); ctx.clip()` e desenha a mídia inteira.
+- Alça de giro: ângulo = ângulo inicial + (atan2(ponteiro − centro) agora − no começo); encaixe ±4° em múltiplos de 90.
+- Arrastar a borda: ponteiro → espaço da mídia (desfaz o giro) → % daquele lado só.
+- Prova: duas renderizações (com e sem corte) e conferir que só a faixa cortada mudou.

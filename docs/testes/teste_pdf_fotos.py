@@ -109,8 +109,37 @@ with sync_playwright() as p:
         ce = pg.evaluate("BWPdfFotos.paginas()[0].itens[0].corte")
         ok(ce["e"] == 20 and ce["d"] == 0 and ce["c"] == 0, "barra ESQUERDA corta só a esquerda (20%%)")
         ok(pg.locator("#pfCtEv").inner_text() == "20%", "o valor do corte aparece ao lado da barra")
+        # 02/12: o corte é MÁSCARA — a mídia não muda de tamanho nem de lugar; a outra borda não mexe
+        dif = pg.evaluate("""(()=>{const pgx=BWPdfFotos.paginas()[0],it=pgx.itens[0],C=it.corte,sv=Object.assign({},C);
+          const A=BWPdfFotos.desenharPagina(pgx,300,true).getContext('2d'),W=A.canvas.width,H=A.canvas.height;C.e=0;C.d=0;C.c=0;C.b=0;
+          const B=BWPdfFotos.desenharPagina(pgx,300,true).getContext('2d');Object.assign(C,sv);
+          const a=A.getImageData(0,0,W,H).data,b=B.getImageData(0,0,W,H).data;let minx=W,maxx=-1;
+          for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=(y*W+x)*4;if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12){if(x<minx)minx=x;if(x>maxx)maxx=x;}}
+          return [minx,maxx,W]})()""")
+        ok(dif[1] >= 0 and dif[1] < dif[2] * .6, "cortar a esquerda só some a esquerda: o resto da mídia fica igual, no mesmo lugar (" + str(dif) + ")")
         pg.evaluate("(()=>{const r=document.getElementById('pfCtD');r.value=80;r.oninput()})()")
         ok(pg.evaluate("BWPdfFotos.paginas()[0].itens[0].corte.d") == 45, "o corte tem limite (não some a mídia inteira)")
+        # giro livre: barra e círculo de segurar e girar
+        pg.evaluate("(()=>{const r=document.getElementById('pfAng');r.value=30;r.oninput()})()")
+        ok(pg.evaluate("BWPdfFotos.paginas()[0].itens[0].ang") == 30, "barra GIRAR LIVRE gira 30° (não só 90)")
+        ok(pg.locator("#pfAngV").inner_text() == "30°", "o ângulo aparece ao lado da barra")
+        pg.click("#pfAng0"); ok(pg.evaluate("BWPdfFotos.paginas()[0].itens[0].ang") == 0, "↺ 0° volta sem giro")
+        pg.wait_for_timeout(150); al = pg.evaluate("BWPdfFotos.alcas()"); vb = pg.locator("#pfVista").bounding_box()
+        gx, gy = vb["x"] + al["giro"][0] * vb["width"], vb["y"] + al["giro"][1] * vb["height"]
+        ccx, ccy = vb["x"] + al["centro"][0] * vb["width"], vb["y"] + al["centro"][1] * vb["height"]
+        import math
+        rr = math.hypot(gx - ccx, gy - ccy); ang = math.atan2(gy - ccy, gx - ccx) + math.radians(40)
+        pg.mouse.move(gx, gy); pg.mouse.down()
+        for k in range(1, 9):
+            a2 = math.atan2(gy - ccy, gx - ccx) + math.radians(40) * k / 8; pg.mouse.move(ccx + rr * math.cos(a2), ccy + rr * math.sin(a2))
+        pg.mouse.up(); g2 = pg.evaluate("BWPdfFotos.paginas()[0].itens[0].ang")
+        ok(abs(g2 - 40) < 2, "segurar o círculo e girar com o mouse gira livre (" + str(g2) + "°)")
+        pg.click("#pfAng0"); pg.wait_for_timeout(150)
+        al = pg.evaluate("BWPdfFotos.alcas()"); vb = pg.locator("#pfVista").bounding_box()
+        ex, ey = vb["x"] + al["e"][0] * vb["width"], vb["y"] + al["e"][1] * vb["height"]
+        pg.mouse.move(ex, ey); pg.mouse.down(); pg.mouse.move(ex + vb["width"] * .1, ey, steps=5); pg.mouse.up()
+        ce2 = pg.evaluate("BWPdfFotos.paginas()[0].itens[0].corte")
+        ok(ce2["e"] > 0 and ce2["c"] == 0 and ce2["b"] == 0, "puxar a pílula da esquerda corta só a esquerda (" + str(ce2) + ")")
         pg.click("#pfSemCorte"); ok(pg.evaluate("JSON.stringify(BWPdfFotos.paginas()[0].itens[0].corte)") == '{"e":0,"d":0,"c":0,"b":0}', "↺ SEM CORTE volta tudo")
         bx = pg.locator("#pfVista").bounding_box()
         ok(abs(bx["width"] / bx["height"] - 595.28 / 841.89) < .03, "a folha da prévia é A4 em pé")

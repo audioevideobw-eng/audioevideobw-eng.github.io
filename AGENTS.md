@@ -1587,6 +1587,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Erro de decodificação num player: solta os motores, abre o player de novo (3×) e depois converte o take no lugar. Foto grande: a prévia do celular usa cópia
      ≤ 1440 px (m.imgL); exportar usa a inteira. Novidade do motor testada só no PC NÃO vai para o celular sem relatório real (auto: teste_video_movel.py).
 
+308. CORTE É MÁSCARA, GIRO É LIVRE (app PDF, dono 02/12: "girar livre e não só em 90, com círculo que você segura e gira; o corte precisa cortar e não
+     redimensionar; a mídia fica parada e o corte vem; mexer num eixo não altera o outro"): o tamanho e o lugar da mídia saem do arquivo SEM o corte (dims,
+     recortado) e o corte é só um recorte (clip) no espaço da mídia — antes a parte recortada era reencaixada e crescia. Giro livre = it.ang aplicado na hora
+     de desenhar (rotate em volta do centro), além dos ±90° (it.rot, que mexe nos cantos). Na prévia: círculo de giro acima da área visível (embaixo se sair da
+     folha), encaixe em 0/90/180/270 a ±4°, Shift de 15 em 15, dois dedos também giram; pílula no meio de cada lado puxa só aquela borda. Alças medidas em px
+     da TELA (ED.px = px do desenho por px da tela), não do desenho. Teste: pixel antes/depois do corte só muda na faixa cortada (teste_pdf_fotos.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -3945,7 +3952,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   fotos com cópia leve na prévia, motor com metade da memória. 🩺 ganhou a linha "Celular: …" (motor, erros de decodificação, proxy). Teste novo
   teste_video_movel + motor, mplay, emendas, ios_play, play, app, render, diag, video 0 falhas. NÃO testado em aparelho real. video-editor v72, ve-motor v8,
   ve-diag v7, sw v362. PENTE FINO 307.
+- 02/12/2026 22:50 · Claude (dono: "a mídia precisa girar livre e não só em 90… círculo de giro que você segura e gira… o corte precisa cortar e não
+  redimensionar, a mídia fica parada e o corte vem; quando corta outro eixo, não altera"): FOTOS E DOCUMENTOS → PDF — barra ⟳ GIRAR LIVRE (−180…180) + ↺ 0°
+  e CÍRCULO DE GIRO na prévia (segurar e girar; encaixa em 0/90/180; Shift = 15°; dois dedos também giram); o corte das bordas virou MÁSCARA: a mídia não
+  muda de tamanho nem de lugar, só a borda escolhida entra, e as pílulas no meio de cada lado cortam arrastando. teste_pdf_fotos (+8 × 1280/390) e
+  teste_pdf_visor 0 falhas; vigia ✅. pdf-fotos.js v4, sw v363. PENTE FINO 308.
 ## Pendências (dono)
+- [ ] (02/12) PDF: dono testar o GIRAR LIVRE (círculo) e o corte que não redimensiona no celular e no PC. Tutorial "Transformar fotos em PDF" a refazer (passos de girar e cortar mudaram) — só no fim (regra 279).
 - [ ] (02/12 16:58, dono: "depois testamos") DEPURAÇÃO USB DO XIAOMI MI 11T PRO: o PC enxerga o aparelho em chrome://inspect mas fica "Offline — Pending authentication" (o celular não mostra a janela "Permitir depuração USB?", mesmo revogando autorizações e reconectando). Tentar depois: ligar "Depuração USB (Configurações de segurança)" com conta Mi logada e chip, modo USB "Só carregar". NÃO é necessário para o editor: o caminho é o 🩺 da versão 72. O Claude só OLHA o Chrome do PC (não clica) e chrome://inspect não abre pelas ferramentas de navegador — os cliques são do dono.
 - [ ] (02/12 16:50) CELULAR: dono fazer ↻ ATUALIZAR no Android e no iPhone (versão 72), usar o MESMO projeto com 🩺 ligado e mandar os relatórios (linha "Celular: …"); dizer se o ⚡ proxy automático aparece nos takes .MOV.
 - [ ] (02/12 16:00) PLAY PELO MOTOR: dono fazer ↻ ATUALIZAR no app BW (versão 71), tocar um projeto real com 🩺 ligado e mandar o relatório (linha "Play pelo motor"). Claude: take coberto não decodificar, 60p→30 no play, render de prévia, motor para AVCHD, manual + pacote do app + .exe.
