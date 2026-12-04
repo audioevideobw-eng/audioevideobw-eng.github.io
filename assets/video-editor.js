@@ -721,7 +721,7 @@
       if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03 * PRERATE) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
       if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) { o.vivo = 0; if (o.g && TOCANDO && !GRAV) ganhoSuave(o, 0, false); }
       /* 03/12 noite (dono, Android v78: "um mute rápido no play ao passar de take diferente"; relatório: relógio esperou 31–68 ms em toda emenda, sem pré-arranque): o mesmo pré-arranque do iPhone vale no Android (regra 319), com demora inicial menor. */
-      if (CEL && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= preLead() && !(o.negado && performance.now() - o.negado < 1200)) {
+      if (CEL && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= (IOS ? 1 : 2) && !e.seeking && t < c.ini && c.ini - t <= preLead() && !(o.negado && performance.now() - o.negado < 1200)) {
         var aA = Math.max(0, (c.corte || 0) - preRec()); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
         if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
         /* 03/12 (relatório do iPhone v74: 4 pré-arranques e o relógio AINDA parou ~0,4 s por emenda, demora medida no teto de 0,8 s): o take adiantado
@@ -735,12 +735,17 @@
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
       /* 04/12 (🩺 Android v91: play começando a ~0,5 s da emenda → 2 de 5 vezes "já andando não"): com a agulha PARADA perto da emenda (celular, sem arrastar) o próximo take já fica no ponto — ao dar play o pré-arranque acha o take pronto. */
-      var prePar = !TOCANDO && CEL && !GRAV && !RENDER && !window.__veRaspa && c.ini - t < 1.2 && !(IOS && e.readyState < 2);
+      var prePar = !TOCANDO && CEL && !GRAV && !RENDER && !window.__veRaspa && c.ini - t < 1.2;
       if ((TOCANDO || prePar) && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0, aP = CEL && !GRAV ? Math.max(0, a0 - preRec()) : a0;   /* 03/12 23h (relatórios v82: toda emenda com take que começa no MEIO do arquivo dava "adiantado -0,08 s · relógio esperou 230–380 ms"): o preparo deixava o take no corte e o pré-arranque pedia OUTRA procura 0,08 s atrás, em cima da hora. O preparo já deixa no ponto do pré-arranque. */
         if (!GRAV) { var mkp = motorDe(c, true); if (mkp) VEMotor.pedir(mkp, a0, {n: playMotor(c) ? 20 : 8, forcar: true}); }   /* 01/12: o motor já deixa pronto o 1º quadro do próximo take */
         if (TOCANDO && IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = aP; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = aP; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
-        else if (Math.abs(e.currentTime - aP) > 0.05 && !e.seeking) { try { e.currentTime = aP; } catch (x) {} } }
+        else if (Math.abs(e.currentTime - aP) > 0.05 && !e.seeking) { try { e.currentTime = aP; o.preT = performance.now(); } catch (x) {} } }
+      /* 04/12 (🩺 iPhone v92: 6 emendas "pré-arranque não · adiantado 0,30–1,99 s · relógio esperou 250–416 ms" — sempre voltando a agulha e tocando de novo):
+         o próximo take tinha ficado PARADO no ponto da passada anterior; o preparo era de UMA vez só (o.pre) e pulava se o player ainda procurava, e o
+         pré-arranque exigia quadro carregado (no iPhone, parado, não carrega). O preparo agora CONFERE o ponto enquanto o take espera (no máximo a cada 0,4 s). */
+      if ((TOCANDO || prePar) && CEL && !GRAV && !RENDER && c.tipo === "video" && !o.soSom && t < c.ini && c.ini - t < 2.2 && e.paused && !o.adiant && !o.aq && !e.seeking && performance.now() - (o.preT || 0) > 400) {
+        var aQ = Math.max(0, (c.corte || 0) - preRec()); if (Math.abs(e.currentTime - aQ) > 0.08) { try { e.currentTime = aQ; } catch (x) {} o.preT = performance.now(); } }
       return o; }
     o.pre = 0; if (TOCANDO && !GRAV && c.tipo === "video" && !o.emN && !o.emOk && t - c.ini < 0.4 && c.ini > 0.05) { o.emN = performance.now(); o.emPre = o.adiant ? 1 : 0; o.emAnd = o.adMed ? 1 : 0; o.emAd = e.currentTime - (c.corte || 0); }
     /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
