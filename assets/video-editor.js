@@ -673,7 +673,7 @@
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
   var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.04 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
   /* a demora do play() do aparelho: se o take entrou ANTES de andar, vale a demora medida + folga (na hora, sem média); se andou cedo, encurta devagar. Fica guardada no aparelho. */
-  function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.12) : IOSLAT * 0.7 + seg * 0.3, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
+  function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.03) : IOSLAT * 0.7 + seg * 0.3, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
     o.emN = 0; o.emOk = 1; EMLOG.push(s); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
   /* 03/12 (relatório do iPhone v75: emendas com o relógio esperando 0 ms, mas o take DIVIDIDO — mesmo arquivo, corte colado — trocava de player à toa e
@@ -716,7 +716,9 @@
         /* 03/12 (relatório do iPhone v74: 4 pré-arranques e o relógio AINDA parou ~0,4 s por emenda, demora medida no teto de 0,8 s): o take adiantado
            não andava enquanto o anterior tocava — o iPhone só deixa UM vídeo com som andar por vez. O pré-arranque agora é com o player MUDO de verdade
            (muted), que o iPhone deixa andar junto; o som volta quando o take entra na tela. Cada emenda é anotada no 🩺. */
-        e.muted = true; o.adMu = 1;
+        /* 03/12 22h30 (dono, Android v80: "som de transição muito forte entre os takes"): no Android TIRAR o mudo com o vídeo andando dá um estalo (a trilha de som
+           do player religa). Lá o take adiantado anda só com o volume em zero (o Android deixa dois vídeos com som andarem juntos); o "muted" fica só no iPhone. */
+        if (IOS) { e.muted = true; o.adMu = 1; }
         var pA = e.play(); if (pA && pA.catch) pA.catch(function () { o.adiant = 0; if (o.adMu) { e.muted = false; o.adMu = 0; } }); return o; }
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
@@ -730,12 +732,12 @@
     /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
        a antecedência do pré-arranque encolhe com o que sobrou de adiantamento em cada emenda (e cresce de novo pelo iosLat(…, true) se o relógio tiver de esperar). */
     if (o.emN && o.emPre && o.emAnd && o.emAd > 0.04 && !o.emAj) { o.emAj = 1; IOSLAT = lim(IOSLAT - o.emAd * 0.5, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (x) {} }
-    if (o.adMu) { e.muted = false; o.adMu = 0; o.entT = performance.now(); }
+    if (o.adMu) { e.muted = false; o.adMu = 0; } if (o.adiant) o.entT = performance.now();
     if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
     /* 03/12 (dono, Android: "ao passar de um take para o outro tem um som seco, de microfone desligando"): o som do take era cortado de uma vez (estalo).
        No play o volume agora sobe e desce em rampa curta: entra em ~30 ms e sai nos últimos 60 ms do take (menos quando o pedaço seguinte é a continuação). */
-    if (o.g) { var gv = v; if (TOCANDO && !GRAV && c.ini + c.dur - t < 0.03 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
+    if (o.g) { var gv = v; var rst = c.ini + c.dur - t; if (e.duration > 0 && isFinite(e.duration)) rst = Math.min(rst, (e.duration - e.currentTime) / (vel(c) || 1)); if (TOCANDO && !GRAV && rst < 0.09 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
     /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
        (no iPhone ele precisa de play para dar o 1º quadro, então toca mudo até o quadro chegar) — senão ele corria na frente durante a espera */
     if (GRAV && GRAV.esperando && TOCANDO) { var pronto = !(c.tipo === "video" && (e.seeking || e.readyState < 2)), alvoE = (c.corte || 0) + (t - c.ini) * vel(c);
