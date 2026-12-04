@@ -163,7 +163,13 @@
     }
     if (!desc) desc = new Uint8Array([SR === 44100 ? 0x12 : 0x11, SR === 44100 ? 0x10 : 0x90]).buffer;
     var d0 = new Uint8Array(desc);
-    if (d0[0] === 3) { (som._pai || som).falha = "descrição do som em formato não esperado"; return null; }   // descritor inteiro (raro no PC): sem som no proxy em vez de arriscar um arquivo quebrado
+    if (d0[0] === 3) {   /* 04/12 (🩺 iPhone v89: toda cópia "SEM SOM — descrição do som em formato não esperado"): o Safari devolve o descritor INTEIRO (como dentro do esds) — pega só a configuração, igual ao reels-celular */
+      var q = 1, tam = function () { var n = 0, b; do { b = d0[q++]; n = (n << 7) | (b & 127); } while (b & 128 && q < d0.length); return n; }, achou = null;
+      try { tam(); q += 2; var fl = d0[q++]; if (fl & 0x80) q += 2; if (fl & 0x40) q += d0[q] + 1; if (fl & 0x20) q += 2;
+        if (d0[q++] === 4) { tam(); q += 13; if (d0[q++] === 5) { var nn = tam(); if (nn >= 2 && q + nn <= d0.length) achou = d0.slice(q, q + nn).buffer; } } } catch (e) {}
+      if (!achou) { (som._pai || som).falha = "descrição do som em formato não esperado (esds sem configuração)"; return null; }
+      desc = achou;
+    }
     return { tipo: "a", escala: SR, amostras: am, stsd: BWReelsCelular._stsdAudio("aac", SR, desc) };
   }
 
