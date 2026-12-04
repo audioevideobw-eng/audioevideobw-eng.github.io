@@ -722,11 +722,11 @@
         var pA = e.play(); if (pA && pA.catch) pA.catch(function () { o.adiant = 0; if (o.adMu) { e.muted = false; o.adMu = 0; } }); return o; }
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
-      if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0;
+      if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0, aP = CEL && !GRAV ? Math.max(0, a0 - 0.08) : a0;   /* 03/12 23h (relatórios v82: toda emenda com take que começa no MEIO do arquivo dava "adiantado -0,08 s · relógio esperou 230–380 ms"): o preparo deixava o take no corte e o pré-arranque pedia OUTRA procura 0,08 s atrás, em cima da hora. O preparo já deixa no ponto do pré-arranque. */
         if (!GRAV) { var mkp = motorDe(c, true); if (mkp) VEMotor.pedir(mkp, a0, {n: playMotor(c) ? 20 : 8, forcar: true}); }   /* 01/12: o motor já deixa pronto o 1º quadro do próximo take */
-        if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = a0; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = a0; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
+        if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = aP; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = aP; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
-        else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
+        else if (Math.abs(e.currentTime - aP) > 0.05 && !e.seeking) { try { e.currentTime = aP; } catch (x) {} } }
       return o; }
     o.pre = 0; if (TOCANDO && !GRAV && c.tipo === "video" && !o.emN && !o.emOk && t - c.ini < 0.4 && c.ini > 0.05) { o.emN = performance.now(); o.emPre = o.adiant ? 1 : 0; o.emAnd = o.adMed ? 1 : 0; o.emAd = e.currentTime - (c.corte || 0); }
     /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
