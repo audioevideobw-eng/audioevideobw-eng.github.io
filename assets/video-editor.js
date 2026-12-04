@@ -673,6 +673,11 @@
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
   var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.04 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
   /* a demora do play() do aparelho: se o take entrou ANTES de andar, vale a demora medida + folga (na hora, sem média); se andou cedo, encurta devagar. Fica guardada no aparelho. */
+  /* 04/12 (relatório do Android v87: 7 de 12 emendas "já andando ao entrar NÃO · adiantado 0,03 s" — o take tinha acabado de dar play e o aparelho ainda não
+     entregava quadro = o "apagão rápido" que o dono viu): o pré-arranque começa MAIS CEDO (PRELEAD) e o take adiantado anda em CÂMERA LENTA (PRERATE) até entrar —
+     o decodificador já está rodando e o começo do take não é pulado (0,25 s adiantado a 0,1× = 0,02 s de imagem). Ao entrar, a velocidade volta ao normal. */
+  var PRERATE = IOS ? 0.5 : 0.1, PREREC = 0.02;
+  function preLead() { return IOS ? IOSLAT + 0.12 : Math.max(0.24, IOSLAT + 0.16); }
   function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.03) : IOSLAT * 0.7 + seg * 0.3, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
     o.emN = 0; o.emOk = 1; EMLOG.push(s); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
@@ -706,12 +711,12 @@
       /* 02/12 23h (relatório do iPhone v73 + dono: "entre os takes ele engasga e continua"): o play() do iPhone leva ~0,3–0,6 s para o vídeo ANDAR, e o
          relógio esperava esse tempo em TODA emenda. PRÉ-ARRANQUE: o próximo take começa a tocar (sem som) um pouco antes do corte — o tempo que o aparelho
          mostrou precisar (medido a cada emenda) — e, quando entra na tela, já está andando. Só no iPhone, só no play. */
-      if (o.adiant && (!TOCANDO || GRAV || t >= c.ini + 0.05 || c.ini - t > IOSLAT + 0.6)) { o.adiant = 0; o.adMed = 0; if (o.adMu) { try { e.pause(); e.muted = false; } catch (x) {} o.adMu = 0; } }
-      if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
+      if (o.adiant && (!TOCANDO || GRAV || t >= c.ini + 0.05 || c.ini - t > preLead() + 0.6)) { o.adiant = 0; o.adMed = 0; o.adLento = 0; if (o.adMu) { try { e.pause(); e.muted = false; } catch (x) {} o.adMu = 0; } }
+      if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03 * PRERATE) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
       if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) { o.vivo = 0; if (o.g && TOCANDO && !GRAV) ganhoSuave(o, 0, false); }
       /* 03/12 noite (dono, Android v78: "um mute rápido no play ao passar de take diferente"; relatório: relógio esperou 31–68 ms em toda emenda, sem pré-arranque): o mesmo pré-arranque do iPhone vale no Android (regra 319), com demora inicial menor. */
-      if (CEL && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
-        var aA = Math.max(0, (c.corte || 0) - 0.08); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
+      if (CEL && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= preLead() && !(o.negado && performance.now() - o.negado < 1200)) {
+        var aA = Math.max(0, (c.corte || 0) - PREREC); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
         if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
         /* 03/12 (relatório do iPhone v74: 4 pré-arranques e o relógio AINDA parou ~0,4 s por emenda, demora medida no teto de 0,8 s): o take adiantado
            não andava enquanto o anterior tocava — o iPhone só deixa UM vídeo com som andar por vez. O pré-arranque agora é com o player MUDO de verdade
@@ -719,10 +724,11 @@
         /* 03/12 22h30 (dono, Android v80: "som de transição muito forte entre os takes"): no Android TIRAR o mudo com o vídeo andando dá um estalo (a trilha de som
            do player religa). Lá o take adiantado anda só com o volume em zero (o Android deixa dois vídeos com som andarem juntos); o "muted" fica só no iPhone. */
         if (IOS) { e.muted = true; o.adMu = 1; }
+        try { e.playbackRate = PRERATE; } catch (x) {} o.adLento = 1;
         var pA = e.play(); if (pA && pA.catch) pA.catch(function () { o.adiant = 0; if (o.adMu) { e.muted = false; o.adMu = 0; } }); return o; }
       /* 28/11 (dono, iPhone: "o PLAY fica engasgando"): o take seguinte é PREPARADO antes da emenda (como os editores de verdade, que deixam o
          decodificador quente): já fica no ponto do corte e, no iPhone (que só carrega o quadro depois de um play), dá um play mudo e pausa. */
-      if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0, aP = CEL && !GRAV ? Math.max(0, a0 - 0.08) : a0;   /* 03/12 23h (relatórios v82: toda emenda com take que começa no MEIO do arquivo dava "adiantado -0,08 s · relógio esperou 230–380 ms"): o preparo deixava o take no corte e o pré-arranque pedia OUTRA procura 0,08 s atrás, em cima da hora. O preparo já deixa no ponto do pré-arranque. */
+      if (TOCANDO && c.tipo === "video" && t < c.ini && c.ini - t < (GRAV ? 3 : 2.2) && !o.pre) { o.pre = 1; var a0 = c.corte || 0, aP = CEL && !GRAV ? Math.max(0, a0 - PREREC) : a0;   /* 03/12 23h (relatórios v82: toda emenda com take que começa no MEIO do arquivo dava "adiantado -0,08 s · relógio esperou 230–380 ms"): o preparo deixava o take no corte e o pré-arranque pedia OUTRA procura 0,08 s atrás, em cima da hora. O preparo já deixa no ponto do pré-arranque. */
         if (!GRAV) { var mkp = motorDe(c, true); if (mkp) VEMotor.pedir(mkp, a0, {n: playMotor(c) ? 20 : 8, forcar: true}); }   /* 01/12: o motor já deixa pronto o 1º quadro do próximo take */
         if (IOS && e.readyState < 2) { o.aq = 1; var mu = e.muted; e.muted = true; try { e.currentTime = aP; } catch (x) {} var pq = e.play(); var vol = function () { if (!o.ativo) { try { e.pause(); e.currentTime = aP; } catch (x) {} } e.muted = mu; o.aq = 0; };   /* 01/12: no iPhone o play() responde devagar — se o take já entrou na tela, NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda) */
           if (pq && pq.then) pq.then(function () { setTimeout(vol, 60); }, vol); else vol(); }
@@ -756,7 +762,7 @@
         /* 01/12 (dono, iPhone: "em cada emenda o áudio para, volta alguns segundos, a tela trava"): logo depois do play o iPhone ainda não andou o vídeo
            (currentTime parado). Enquanto o take não ANDA de verdade, o relógio espera e ninguém mexe nele (nem puxa, nem vira mestre). */
         if (o.vivo && o.emN) emendaNota(o, c, agoraS);
-        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > 0.03 || agoraS - (o.come || 0) > 1500) { o.vivo = 1; emendaNota(o, c, agoraS); if (o.adT0) { iosLat((agoraS - o.adT0) / 1000, true); o.adT0 = 0; } } else { if (c.tipo === "video" && !GRAV) ESPERA = true; return o; } }
+        if (!o.vivo) { if (o.ct0 == null || Math.abs(e.currentTime - o.ct0) > (o.adLento ? 0.03 * PRERATE : 0.03) || agoraS - (o.come || 0) > 1500) { o.vivo = 1; o.adLento = 0; emendaNota(o, c, agoraS); if (o.adT0) { iosLat((agoraS - o.adT0) / 1000, true); o.adT0 = 0; } } else { if (c.tipo === "video" && !GRAV) ESPERA = true; return o; } }
         if (!GRAV && rt > 0 && !e.seeking && e.readyState >= 3 && (!MEST || MEST.id === c.id || agoraS - MEST.at > 250)) MEST = {id: c.id, tv: tv, at: agoraS, rt: rt};
         var lim0 = (MEST && MEST.id === c.id && !GRAV) || (o.entT && agoraS - o.entT < 1500) ? 1.5 : (IOS ? 0.6 : 0.35) * Math.max(1, rt);
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
