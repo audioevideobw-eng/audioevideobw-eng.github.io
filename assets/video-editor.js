@@ -68,7 +68,7 @@
     aviso("⇄ Trocados de lugar" + extra + ". Ctrl + Z desfaz.");
   }
   /* ENCOSTAR: o take solto um pouco por cima do vizinho encosta nele (antes ou depois, o mais perto); sem lugar, volta para onde estava */
-  function encostar(a) { var c = a.c, o = a.encosta, depois = Math.round((o.ini + o.dur) * 20) / 20, antes = Math.round((o.ini - c.dur) * 20) / 20, ops = [depois, antes].filter(function (v) { return v >= 0; })
+  function encostar(a) { var c = a.c, o = a.encosta, depois = Math.round((o.ini + o.dur) * 100) / 100, antes = Math.round((o.ini - c.dur) * 100) / 100, ops = [depois, antes].filter(function (v) { return v >= 0; })
       .sort(function (x, y) { return Math.abs(x - c.ini) - Math.abs(y - c.ini); });
     for (var i = 0; i < ops.length; i++) if (livreEm(c.trilha, ops[i], c.dur, c)) { c.ini = ops[i]; return; }
     c.ini = a.ini; c.trilha = a.trOrig; aviso("Não coube ali — o take voltou para onde estava.", true); }
@@ -1585,7 +1585,14 @@
       (visual ? '<label class="um"><span>Camada</span><select data-p="trilha" aria-label="Camada do clipe">' + trilhas().filter(function (x) { return fam(x[0]) === famDoClip(c); }).map(function (x) { return '<option value="' + x[0] + '"' + (c.trilha === x[0] ? " selected" : "") + '>' + x[1].charAt(0) + x[1].slice(1).toLowerCase() + (x[0] === "v1" ? " (embaixo)" : "") + '</option>'; }).join("") + '<option value="+">＋ Camada nova (em cima)</option>' + '</select></label>' : ""), c.tipo === "texto");
     b.innerHTML = h;
   }
-  function tudo(semHist) { if (P.trExtra && P.trExtra.length) P.trExtra = P.trExtra.filter(function (t) { return !P.clips.some(function (c) { return c.trilha === t; }); }); desenharTL(); desenharProp(); desenhar(); guardar(); if (!semHist) marcarHist(); }
+  /* 04/12 (relatórios 🩺 v86 do Android e do iPhone: takes em 7.94→7.95, 20.02×20.00, 32.43→32.45 — o começo do take ia para a grade de 0,05 s e a
+     duração fica em centésimos, então toda emenda tinha um BURACO ou uma SOBRA de 0,01–0,02 s: quadro sem take, dois sons juntos por um instante ("som
+     forte") e engasgo na passagem): takes vizinhos da mesma camada a menos de 0,055 s um do outro ficam COLADOS no fim exato do anterior. */
+  function colarEmendas() { var por = {}, n = 0; P.clips.forEach(function (c) { (por[c.trilha] = por[c.trilha] || []).push(c); });
+    Object.keys(por).forEach(function (k) { var l = por[k].sort(function (x, y) { return x.ini - y.ini; });
+      for (var i = 1; i < l.length; i++) { var fim = Math.round((l[i - 1].ini + l[i - 1].dur) * 100) / 100, d = l[i].ini - fim; if (d !== 0 && Math.abs(d) < 0.055) { l[i].ini = fim; n++; } } });
+    return n; }
+  function tudo(semHist) { colarEmendas(); if (P.trExtra && P.trExtra.length) P.trExtra = P.trExtra.filter(function (t) { return !P.clips.some(function (c) { return c.trilha === t; }); }); desenharTL(); desenharProp(); desenhar(); guardar(); if (!semHist) marcarHist(); }
   function verTransicao(c) { if (!transDe(c) || !anteriorDe(c)) return; parar(); irPara(Math.max(0, c.ini - 0.4)); tocar(); var fim = c.ini + transDe(c) + 0.5, olha = function () { if (!TOCANDO) return; if (T >= fim) parar(); else setTimeout(olha, 60); }; olha(); }
   /* PRÉVIA LEVE (22/11, dono: "o computador é bem exigido"): enquanto se edita, a prévia é desenhada em no máximo 1280 px no lado maior
      (o mesmo "preview scaling" dos editores de mesa); exportar e salvar quadro voltam ao tamanho real. Tudo é medido em % de W/H, então só a nitidez muda. */
@@ -2989,7 +2996,7 @@
       if (window.VEModelos && VEModelos.garantir) { try { await VEModelos.garantir(P); } catch (e) {} }   /* espaços e música de modelo são refeitos (não ficam guardados) */
       P.clips = P.clips.filter(function (c) { return c.tipo === "texto" || MID[c.mid]; }); }
     } catch (e0) { console.warn("começo do editor", e0); try { aviso("Parte do projeto guardado não abriu (" + (e0 && e0.message || e0) + ") — o editor segue.", true); } catch (x) {} }
-    formato(); desenharFerramentas(); desenharLib(); montarCache(); desenharTL(); desenharProp(); desenhar(); window.__veProntoOk = true; try { refBarra(); } catch (e) {}
+    formato(); desenharFerramentas(); desenharLib(); montarCache(); if (colarEmendas()) guardar(); desenharTL(); desenharProp(); desenhar(); window.__veProntoOk = true; try { refBarra(); } catch (e) {}
     if (window.BWMascara) BWMascara.carregar(Object.keys(MID)).then(function () { desenharProp(); desenhar(); });
     await chegouCriacao();
   })();
