@@ -2389,7 +2389,11 @@
        as travadas que sobravam vinham dos originais sem cópia): a cópia leve automática volta a valer para todos UMA vez (r = 1); quem desligar depois fica desligado. */
     /* 03/12 23:30 (dono, depois de testar a v84 nos dois celulares: "não foi uma boa experiência… melhor abortar o automático"): no celular a cópia leve
        automática fica DESLIGADA; quem quiser liga em ⚡ (ou faz na hora, pelo botão). No PC continua como estava. */
-    if ((pc0.r || 0) < 2 && CEL) PXCFG.auto = false; PXCFG.r = 2; } catch (e) {}
+    if ((pc0.r || 0) < 2 && CEL) PXCFG.auto = false;
+    /* 03/12 23:50 (dono: "criar o novo sistema estilo CapCut para o app APK Android… ao mesmo tempo, a solução nova para Safari e Google"): a opção volta
+       ligada UMA vez, com outro jeito em cada ambiente — APP ANDROID: cópia feita pelo próprio Android, fora da página (BWCopiaNativa), em silêncio;
+       NAVEGADOR DO CELULAR: os takes pesados são preparados NA IMPORTAÇÃO, numa tela de espera com PULAR (nada roda durante a edição); PC: como sempre. */
+    if ((pc0.r || 0) < 3) PXCFG.auto = true; PXCFG.r = 3; } catch (e) {}
   function gravarPxCfg() { try { localStorage.setItem("ui_ve_proxy", JSON.stringify(PXCFG)); } catch (e) {} }
   function urlDe(m) { var x = PX[m.id]; return x && x.url && (PXCFG.usar || (RENDER && window.__veRenderCopia)) && !ORIGINAL && m.tipo === "video" ? x.url : m.url; }
   function recarregarEls(mid) { motorFechar(mid, "#p"); Object.keys(EL).forEach(function (k) { var c = P.clips.filter(function (x) { return x.id === k; })[0]; if (!mid || (c && c.mid === mid)) soltarEl(k); }); if (!TOCANDO) desenhar(); }
@@ -2578,7 +2582,7 @@
     d.innerHTML = '<div class="ve-linha"><button class="ve-bt" id="veProxyBt" type="button" title="Faz cópias leves (720p) dos vídeos para editar sem pesar — a exportação usa o original">⚡ FAZER PROXY</button><button class="ve-bt" id="veDecupBt" type="button" title="A IA assiste aos takes e marca os melhores trechos (falas, plateia, palco, detalhes)">🎬 DECUPAR COM IA</button><button class="ve-bt" id="veLimparBt" type="button" title="Libera espaço: proxies, análises de pessoa, arquivos fora da linha do tempo">🧹 LIMPAR CACHE</button><button class="ve-bt ic" id="veCfgBt" type="button" title="Onde o projeto, o cache e os arquivos exportados são salvos" aria-label="Configurar pastas e proxy">⚙</button></div>'
       + '<div class="ve-uso" id="veUso" aria-live="polite">Medindo o espaço…</div>'
       + '<label class="ve-px"><input type="checkbox" id="veUsarPx"' + (PXCFG.usar ? " checked" : "") + '> Editar com os proxies (mais leve) <small id="vePxConta"></small></label>'
-      + '<label class="ve-px"><input type="checkbox" id="vePxAuto"' + (PXCFG.auto !== false ? " checked" : "") + '> Fazer a cópia leve sozinho ao importar vídeo pesado (4K, HEVC)</label>';
+      + '<label class="ve-px"><input type="checkbox" id="vePxAuto"' + (PXCFG.auto !== false ? " checked" : "") + '> ' + (CEL && !NATIVO ? "Preparar os vídeos pesados (4K, HEVC) ao importar — tela de espera com PULAR" : "Fazer a cópia leve sozinho ao importar vídeo pesado (4K, HEVC)") + '</label>';
     lib.parentNode.insertBefore(d, lib.nextSibling);
     $("veProxyBt").onclick = abrirProxy; $("veDecupBt").onclick = function () { abrirDecup(); }; $("veLimparBt").onclick = abrirLimpar; $("veCfgBt").onclick = abrirCfg;
     $("vePxAuto").onchange = function () { PXCFG.auto = this.checked; gravarPxCfg(); if (this.checked) proxyAuto(); };
@@ -2647,7 +2651,14 @@
     try { if (navigator.storage && navigator.storage.estimate) { var e = await navigator.storage.estimate(); if (e && e.quota && e.quota - (e.usage || 0) < Math.max(150e6, seg * 0.4e6)) return "pouco espaço no aparelho"; } } catch (er) {}
     try { if (CEL && navigator.getBattery) { var bt = await navigator.getBattery(); if (bt && !bt.charging && bt.level < 0.15) return "bateria no fim"; } } catch (er) {}
     return ""; }
-  function proxyAuto() { if (PXCFG.auto === false || !window.BWProxy || !BWProxy.suporta() || AUTOQ) return; var ids = Object.keys(MID).filter(function (k) { return pesado(MID[k]) && PEND.indexOf(k) < 0; });
+  var NATIVO = !!(window.BWCopiaNativa && window.BWCopiaNativa.novo), PULOU = {}; try { (JSON.parse(localStorage.getItem("ui_ve_px_pulou") || "[]") || []).forEach(function (k) { PULOU[k] = 1; }); } catch (e) {}
+  function prepararImport() { if (FILA || GRAV || TOCANDO) return; var ids = Object.keys(MID).filter(function (k) { return pesado(MID[k]) && !PULOU[k]; }); if (!ids.length) return;
+    $("veProg").value = 0; ocup(1); var tt = $("veOcupTit"); if (tt) { tt.querySelector("b").textContent = "PREPARANDO OS TAKES"; tt.querySelector("span").textContent = "cópia leve dos vídeos pesados — depois a edição e o play ficam leves"; }
+    $("veOcupTxt").textContent = "Preparando " + ids.length + " take" + (ids.length === 1 ? "" : "s") + " para editar leve… deixe esta tela aberta"; $("veCancelar").textContent = "PULAR (EDITAR ASSIM MESMO)";
+    try { Object.keys(EL).forEach(soltarEl); motorFechar(); if (NIT && NIT.els) Object.keys(NIT.els).forEach(function (q) { try { soltarMidia(NIT.els[q]); } catch (e) {} delete NIT.els[q]; }); } catch (e) {}
+    filaProxy(ids, PXCFG.curto || 720).then(function () { ocup(0); $("veCancelar").textContent = "CANCELAR"; var mudou = 0; ids.forEach(function (k) { if (!PX[k]) { PULOU[k] = 1; mudou = 1; } });
+      if (mudou) try { localStorage.setItem("ui_ve_px_pulou", JSON.stringify(Object.keys(PULOU).slice(-200))); } catch (e) {} tudo(); }); }
+  function proxyAuto() { if (PXCFG.auto === false || !window.BWProxy || !BWProxy.suporta() || AUTOQ) return; if (CEL && !NATIVO) { prepararImport(); return; } var ids = Object.keys(MID).filter(function (k) { return pesado(MID[k]) && PEND.indexOf(k) < 0; });
     if (!ids.length) return; ids = ordemAuto(ids); if (FILA) { PEND = PEND.concat(ids); return; }
     AUTOQ = 1; autoPode(ids).then(function (nao) { AUTOQ = 0; if (nao) { if (!AUTOAV) { AUTOAV = 1; aviso("⚡ Cópia leve automática em espera: " + nao); } return; }
       ids = ids.filter(function (k) { return pesado(MID[k]); }); if (ids.length) filaProxy(ids, PXCFG.curto || 720, true); }); }
@@ -2661,6 +2672,7 @@
   var OCT = 0;
   function ocup(on) { var oc = $("veOcup"); if (!oc) return; if (on) { if (TOCANDO && !GRAV) { try { parar(); } catch (e) {} } if (oc.parentNode !== document.body) document.body.appendChild(oc);
       if (!$("veOcupTit")) { var h = document.createElement("div"); h.id = "veOcupTit"; h.className = "ve-ocup-tit"; h.innerHTML = "<b>RENDER</b><span>o editor está parado — só o render roda agora</span><i id=\"veOcupRel\"></i>"; oc.insertBefore(h, oc.firstChild); }
+      if (oc.hidden) { $("veOcupTit").querySelector("b").textContent = "RENDER"; $("veOcupTit").querySelector("span").textContent = "o editor está parado — só o render roda agora"; }
       if (oc.hidden) { var t0r = performance.now(); clearInterval(OCT); OCT = setInterval(function () { var r = $("veOcupRel"); if (r) r.textContent = "tempo: " + fmtT((performance.now() - t0r) / 1000); }, 1000); }
       oc.hidden = false; document.documentElement.classList.add("ve-render"); }
     else { oc.hidden = true; clearInterval(OCT); OCT = 0; document.documentElement.classList.remove("ve-render"); } }
@@ -2686,7 +2698,7 @@
       var m = lista[i], dm = m.dur || 1; $("veCpN").textContent = (i + 1) + " de " + lista.length; $("veCpNome").textContent = m.nome;
       try {
         var tp0 = performance.now(), notas = [];
-        var r = await BWProxy.fazer(m.blob, {curto: curto, nota: function (t) { notas.push(t); }, cancelar: function () { return FILA.cancelado; }, pausar: function () { return TOCANDO && !GRAV || !!(GRAV && GRAV.render) || !!window.__veRaspa || (auto && (!!window.__bwSegurando || document.hidden)); }, aoProgredir: function (p) {
+        var r = await BWProxy.fazer(m.blob, {curto: curto, nota: function (t) { notas.push(t); }, cancelar: function () { return FILA.cancelado; }, pausar: function () { return TOCANDO && !GRAV || !!(GRAV && GRAV.render) || !!window.__veRaspa || (auto && (!!window.__bwSegurando || document.hidden)); }, soNativa: !!(auto && NATIVO), aoProgredir: function (p) {
           var f = (p.pct || 0) / 100, proc = feitoSeg + f * dm, gasto = (performance.now() - t0) / 1000, falta = proc > 0.5 ? gasto * (totSeg - proc) / proc : null;
           $("veCpB1").style.width = (p.pct || 0).toFixed(1) + "%"; $("veCpI1").textContent = Math.floor(p.pct || 0) + "% · " + (p.etapa || "") + (p.falta != null ? " · faltam " + tempoTxt(p.falta) : "") + (p.ow ? " · " + p.ow + "×" + p.oh : "");
           if (!GRAV && !$("veOcup").hidden) { $("veProg").value = proc / totSeg; $("veOcupTxt").textContent = "Preparando os takes · " + (feitos + 1) + " de " + lista.length + " · " + Math.floor(proc / totSeg * 100) + "% · faltam " + tempoTxt(falta) + " — deixe esta tela aberta"; }

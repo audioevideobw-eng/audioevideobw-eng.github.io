@@ -20,29 +20,46 @@ with sync_playwright() as p:
             ctx.add_init_script("try{if(!localStorage.getItem('ui_ve_proxy'))localStorage.setItem('ui_ve_proxy'," + repr(cfg) + ")}catch(e){};" + antes)
             pg = ctx.new_page(); pg.goto(BASE + "video.html" + ("?layout=classico" if cel else "")); pg.wait_for_function("window.__veProntoOk === true", timeout=15000); pg.wait_for_timeout(400); return ctx, pg
         AND = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Mobile Safari/537.36"
-        # 1) 03/12 23:30 (dono: "melhor abortar o automático"): no CELULAR a cópia automática nasce desligada, mesmo para quem tinha a v84 ligada
-        ctx, pg = abrir('{"usar":true,"auto":true,"r":1}', ua=AND)
-        ok(pg.evaluate("__video.movel().auto") is False, "1) celular: a cópia leve automática fica desligada (mesmo vindo ligada da versão 84)")
-        pg.set_input_files("#veArq", [FS[0]]); pg.wait_for_function("Object.keys(__video.MID).length>=1", timeout=30000); pg.wait_for_timeout(5000)
-        ok(pg.evaluate(PXN) == 0 and pg.locator("#veCopia").count() == 0, "…importar não faz cópia nem mostra nada na tela")
-        ctx.close()
-        # 2) quem LIGOU por escolha (r:2): faz sozinho e o sinal é só um ícone pequeno ao lado da tela
-        ctx, pg = abrir('{"usar":true,"auto":true,"r":2}', ua=AND)
-        ok(pg.evaluate("__video.movel().auto") is True, "2) celular: quem ligou a opção continua com ela ligada")
+        OC = "(()=>{const o=document.getElementById('veOcup');return [!o.hidden,(document.getElementById('veOcupTit')||{}).textContent||'',document.getElementById('veCancelar').textContent]})()"
+        # 1) NAVEGADOR DO CELULAR (03/12 23:50): os takes pesados são preparados NA IMPORTAÇÃO, numa tela de espera com PULAR — nada roda durante a edição
+        ctx, pg = abrir('{"usar":true,"auto":false,"r":2}', ua=AND)
+        ok(pg.evaluate("__video.movel().auto") is True, "1) navegador do celular: a opção de preparar ao importar vem ligada")
         pg.set_input_files("#veArq", [FS[0]]); pg.wait_for_function("Object.keys(__video.MID).length>=1", timeout=30000)
-        try:
-            pg.wait_for_selector("#veCopia", timeout=20000); bx = pg.evaluate("(()=>{const r=document.getElementById('veCopia').getBoundingClientRect();return [r.width,r.height,document.getElementById('bwAviso')&&getComputedStyle(document.getElementById('bwAviso')).opacity!=='0'&&/c[óo]pia|proxy/i.test(document.getElementById('bwAviso').textContent)]})()")
-        except Exception: bx = [999, 999, True]
-        print("   ícone da cópia:", bx)
-        ok(bx[0] <= 110 and bx[1] <= 44, f"…o sinal da cópia é um ícone pequeno ({bx[0]:.0f}×{bx[1]:.0f} px)")
-        ok(not bx[2], "…sem mensagem no meio da tela")
-        try: pg.wait_for_function(PXN + ">=1", timeout=60000); fez = True
+        try: pg.wait_for_function("!document.getElementById('veOcup').hidden", timeout=15000); oc = pg.evaluate(OC)
+        except Exception: oc = [False, "", ""]
+        print("   tela de preparo:", oc)
+        ok(oc[0] and "PREPARANDO" in oc[1] and "PULAR" in oc[2], "…importar abre a tela PREPARANDO OS TAKES com o botão PULAR")
+        try: pg.wait_for_function(PXN + ">=1 && document.getElementById('veOcup').hidden", timeout=60000); fez = True
         except Exception: fez = False
-        ok(fez, "…e a cópia fica pronta sozinha")
+        ok(fez, "…a cópia fica pronta e a tela de preparo fecha sozinha")
         ctx.close()
-        # 2b) PC: continua como estava (automático ligado por padrão; desligado por escolha continua desligado)
-        ctx, pg = abrir('{}'); ok(pg.evaluate("__video.movel().auto") is True, "PC: automático continua ligado por padrão"); ctx.close()
-        ctx, pg = abrir('{"usar":true,"auto":false,"r":1}'); ok(pg.evaluate("__video.movel().auto") is False, "PC: quem desligou continua desligado"); ctx.close()
+        # 1b) PULAR: fecha, não faz a cópia e não oferece de novo para o mesmo take
+        ctx, pg = abrir('{}', ua=AND)
+        pg.set_input_files("#veArq", FS); pg.wait_for_function("!document.getElementById('veOcup').hidden", timeout=30000); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('veCancelar').click()")
+        try: pg.wait_for_function("document.getElementById('veOcup').hidden", timeout=30000); fechou = True
+        except Exception: fechou = False
+        pg.wait_for_timeout(600); pul = pg.evaluate("JSON.parse(localStorage.getItem('ui_ve_px_pulou')||'[]').length")
+        ok(fechou and pg.evaluate(PXN) < 2 and pul >= 1, f"1b) PULAR fecha a tela e guarda que a pessoa pulou ({pul} take(s))")
+        ctx.close()
+        # 2) APP ANDROID (cópia nativa simulada): sem tela de espera, só o ícone pequeno, e a cópia vem do Android
+        NAT = """window.__nat={ped:0,ler:0,fazer:0};(function(){var id='',st='nada',pct=0,dados=atob('GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYEC');
+          window.BWCopiaNativa={versao:function(){return 1},novo:function(){id='0123456789abcdef';st='recebendo';pct=0;return id},pedaco:function(i,b){__nat.ped++;return i===id&&b.length>0},
+            fazer:function(i,c){__nat.fazer++;st='fazendo';var t=setInterval(function(){pct+=20;if(pct>=100){clearInterval(t);st='pronto'}},150)},
+            estado:function(i){return JSON.stringify({e:st,pct:pct,erro:'',bytes:st==='pronto'?dados.length:0,w:720,h:406,som:true})},
+            ler:function(i,p,n){__nat.ler++;return btoa(dados.slice(p,p+n))},limpar:function(i){st='nada'}}})();"""
+        ctx, pg = abrir('{}', NAT, ua=AND)
+        pg.set_input_files("#veArq", [FS[0]]); pg.wait_for_function("Object.keys(__video.MID).length>=1", timeout=30000)
+        try: pg.wait_for_function(PXN + ">=1", timeout=30000); fez = True
+        except Exception: fez = False
+        nat = pg.evaluate("__nat"); print("   chamadas ao Android:", nat)
+        ok(fez and nat["fazer"] == 1 and nat["ped"] >= 1 and nat["ler"] >= 1, "2) app Android: a cópia é feita pelo Android (arquivo entregue, cópia lida de volta)")
+        ok(pg.evaluate("document.getElementById('veOcup').hidden"), "…sem tela de espera (em silêncio, a pessoa continua editando)")
+        ctx.close()
+        # 2b) PC: continua como estava; quem desligou depois continua desligado
+        ctx, pg = abrir('{}'); ok(pg.evaluate("__video.movel().auto") is True, "PC: automático ligado por padrão"); ctx.close()
+        ctx, pg = abrir('{"usar":true,"auto":false,"r":3}'); ok(pg.evaluate("__video.movel().auto") is False, "PC: quem desligou continua desligado"); ctx.close()
+        ctx, pg = abrir('{"usar":true,"auto":false,"r":3}', ua=AND); ok(pg.evaluate("__video.movel().auto") is False, "celular: quem desligou continua desligado"); ctx.close()
         # 3) e 4) espera enquanto a pessoa segura; uma por vez
         ctx, pg = abrir('{}', "window.__bwSegurando=1;window.__maxV=0;setInterval(function(){var n=[].filter.call(document.querySelectorAll('video'),function(v){return !v.paused&&!v.closest('#vePalco')}).length;if(n>window.__maxV)window.__maxV=n},50);")
         pg.set_input_files("#veArq", FS); pg.wait_for_function("Object.keys(__video.MID).length>=2", timeout=30000); pg.wait_for_timeout(7000)

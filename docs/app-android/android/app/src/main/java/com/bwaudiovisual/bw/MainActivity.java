@@ -16,6 +16,7 @@ import com.getcapacitor.BridgeActivity;
      sistema aumentava os textos e fazia a tela andar para o lado). */
 public class MainActivity extends BridgeActivity {
     private BwFala fala;
+    private BwCopia copia;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -38,12 +39,15 @@ public class MainActivity extends BridgeActivity {
         /* 28/11/2026: voz do Android para o assistente (o WebView não tem speechSynthesis — BwFala.java). A interface só aparece na página
            carregada DEPOIS de registrada, por isso a primeira página é aberta de novo (antes isso só acontecia sem internet). */
         try { fala = new BwFala(this, wv); wv.addJavascriptInterface(fala, "BWFalaNativa"); } catch (Exception e) { fala = null; }
+        /* 03/12/2026: cópia leve dos vídeos feita pelo Android (BwCopia.java), fora da página — o editor de vídeo não disputa o decodificador com o play. */
+        try { copia = new BwCopia(this); wv.addJavascriptInterface(copia, "BWCopiaNativa"); } catch (Throwable e) { copia = null; }
         wv.post(() -> { wv.stopLoading(); wv.loadUrl(getBridge().getAppUrl()); });
     }
 
     @Override
     public void onDestroy() {
         if (fala != null) fala.desligar();
+        if (copia != null) copia.desligar();
         super.onDestroy();
     }
 

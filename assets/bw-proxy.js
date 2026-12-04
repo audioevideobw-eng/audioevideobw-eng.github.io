@@ -10,7 +10,8 @@
   function dorme(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function par(v) { v = Math.max(2, Math.round(v)); return v - v % 2; }
 
-  function suporta() {
+  function suporta() { if (window.BWCopiaNativa && window.BWCopiaNativa.novo) return true; return suportaPagina(); }
+  function suportaPagina() {
     return !!(window.VideoEncoder && window.VideoFrame && window.HTMLVideoElement && "requestVideoFrameCallback" in HTMLVideoElement.prototype && window.BWReelsCelular && BWReelsCelular._mp4);
   }
 
@@ -157,9 +158,39 @@
     return { tipo: "a", escala: SR, amostras: am, stsd: BWReelsCelular._stsdAudio("aac", SR, desc) };
   }
 
+  /* 03/12/2026 — CÓPIA NATIVA (app BW para Android, BwCopia.java): o próprio Android faz a cópia (decodificador e codificador do aparelho, fora da
+     página). A página manda o arquivo em pedaços, acompanha o andamento e lê o MP4 pronto. Qualquer falha cai no caminho de sempre (fazerPagina). */
+  function b64De(buf) { var u = new Uint8Array(buf), s = "", P = 0x8000; for (var i = 0; i < u.length; i += P) s += String.fromCharCode.apply(null, u.subarray(i, i + P)); return btoa(s); }
+  function bytesDe(b64) { var s = atob(b64), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function dorme(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  async function fazerNativa(blob, op) {
+    var N = window.BWCopiaNativa, prog = op.aoProgredir || function () {}, cancelar = op.cancelar || function () { return false; }, t0 = performance.now(), curto = op.curto || 720;
+    var id = N.novo(); if (!id) throw new Error("outra cópia em andamento");
+    try {
+      var PED = 1024 * 1024, tot = blob.size;
+      for (var p = 0; p < tot; p += PED) { if (cancelar()) throw new Error("cancelado");
+        if (!N.pedaco(id, b64De(await blob.slice(p, p + PED).arrayBuffer()))) throw new Error((JSON.parse(N.estado(id) || "{}").erro) || "o app não guardou o arquivo");
+        prog({ etapa: "Entregando ao Android", pct: p / tot * 12 }); if ((p / PED) % 8 === 7) await dorme(0); }
+      N.fazer(id, curto); var e, parado = 0, ult = -1;
+      for (;;) { await dorme(250); if (cancelar()) throw new Error("cancelado"); e = JSON.parse(N.estado(id) || "{}");
+        if (e.e === "pronto") break; if (e.e !== "fazendo") throw new Error(e.erro || "o Android não fez a cópia");
+        if (e.pct === ult) { parado += 250; if (parado > 90000) throw new Error("o Android parou em " + e.pct + "%"); } else { parado = 0; ult = e.pct; }
+        prog({ etapa: "Copiando (Android)", pct: 12 + (e.pct || 0) * 0.8, ow: e.w, oh: e.h }); }
+      var partes = [], lidos = 0; while (lidos < e.bytes) { var b = N.ler(id, lidos, PED * 2); if (!b) throw new Error("não li a cópia pronta"); var u = bytesDe(b); partes.push(u); lidos += u.length; prog({ etapa: "Trazendo a cópia", pct: 92 + lidos / e.bytes * 8 }); if (partes.length % 4 === 3) await dorme(0); }
+      prog({ etapa: "Pronto", pct: 100, ow: e.w, oh: e.h });
+      return { blob: new Blob(partes, { type: "video/mp4" }), w: e.w, h: e.h, comSom: !!e.som, motivoSom: "", semFaixa: !e.som, segundos: (performance.now() - t0) / 1000, quadros: 0, curto: curto, nativa: true };
+    } finally { try { N.limpar(id); } catch (x) {} }
+  }
   async function fazer(blob, op) {
+    op = op || {};
+    if (window.BWCopiaNativa && window.BWCopiaNativa.novo && !op.qps && !op.kbps && !op.semNativa) {
+      try { var rn = await fazerNativa(blob, op); if (op.nota) op.nota("feita pelo Android em " + rn.segundos.toFixed(1) + " s"); return rn; }
+      catch (en) { if (String(en && en.message) === "cancelado") throw en; if (op.soNativa) throw en; if (op.nota) op.nota("cópia pelo Android não deu (" + String(en && en.message || en).slice(0, 120) + ") — feita pela página"); } }
+    return fazerPagina(blob, op);
+  }
+  async function fazerPagina(blob, op) {
     op = op || {}; var prog = op.aoProgredir || function () {}, cancelar = op.cancelar || function () { return false; };
-    if (!suporta()) throw new Error("este navegador não faz proxy (use o Chrome ou o Edge atualizados)");
+    if (!suportaPagina()) throw new Error("este navegador não faz proxy (use o Chrome ou o Edge atualizados)");
     var url = URL.createObjectURL(blob), v = document.createElement("video");
     /* 02/12 (2º relatório do iPhone, versão 73: os takes continuavam "sem proxy" e o render ficava parado): no iPhone um <video> criado só para ler NÃO
        dispara loadeddata sem play (regra 205) e fora da página pode nem avisar os quadros — a cópia esperava 30 s por take e desistia. Agora: o vídeo
