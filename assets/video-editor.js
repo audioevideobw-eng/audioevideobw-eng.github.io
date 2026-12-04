@@ -1106,6 +1106,14 @@
         var x = lista[i++], tmo = 0, ok = function () { clearTimeout(tmo); e.removeEventListener("seeked", ok); qGuardar(c.mid, e); setTimeout(prox, 30); }; tmo = setTimeout(ok, 6000); e.addEventListener("seeked", ok); try { e.currentTime = x; } catch (y) { e.removeEventListener("seeked", ok); } }
       if (e.readyState >= 1) prox(); else e.addEventListener("loadedmetadata", prox, {once: true}); }, 1200); }
   function soltarQpre() { if (!QPRE) return; try { QPRE.e.pause(); QPRE.e.removeAttribute("src"); QPRE.e.load(); } catch (x) {} QPRE = null; }
+  /* play: 1 = folga curta sem take (segura o quadro) · 2 = um take acabou de entrar colado no anterior (quadro anterior por baixo) · 0 = nada */
+  function emendaPlay(t) { var vis = P.clips.filter(function (c) { return !c.off && (c.tipo === "video" || c.tipo === "imagem"); });
+    var at = vis.filter(function (c) { return t >= c.ini && t < c.ini + c.dur; });
+    if (!at.length) return emendaVazia(t) ? 1 : 0;
+    if (at.length > 1) return 0;
+    var c = at[0]; if (c.tipo !== "video" || t - c.ini > 0.3 || c.ini < 0.05) return 0;
+    return vis.some(function (x) { var f = x.ini + x.dur; return x !== c && f <= c.ini + 0.02 && f > c.ini - 0.12; }) ? 2 : 0; }
+  function fimPerto(t) { return P.clips.some(function (c) { if (c.off || (c.tipo !== "video" && c.tipo !== "imagem")) return false; var r = c.ini + c.dur - t; return r > 0 && r < 0.15; }); }
   function emendaVazia(t) { var vis = P.clips.filter(function (c) { return !c.off && (c.tipo === "video" || c.tipo === "imagem"); });
     if (vis.some(function (c) { return t >= c.ini && t < c.ini + c.dur; })) return false;
     var antes = -1e9, depois = 1e9; vis.forEach(function (c) { var f = c.ini + c.dur; if (f <= t + 1e-6 && f > antes) antes = f; if (c.ini > t && c.ini < depois) depois = c.ini; });
@@ -1115,6 +1123,9 @@
   function desenhar() { if (!window.__veAlcas) alcasVideo();
     nitChecar(); FALTOU = false;
     var t = T, W = cv.width, H = cv.height, frente = []; cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
+    /* 03/12 (dono, Android e iPhone v83: "leve apagão na transição entre takes no play"): tocando, na folga de centésimos entre dois takes e nos primeiros
+       instantes do take que entra (o aparelho ainda não entregou o quadro dele ao canvas), o fundo é o ÚLTIMO quadro bom em vez de preto. */
+    var EMV = 0; if (TOCANDO && !GRAV && BKP && BKP.__ok) { EMV = emendaPlay(t); if (EMV) cx.drawImage(BKP, 0, 0, W, H); }
     var ordemDes = pilha().slice();   /* de baixo para cima: a camada de cima é desenhada por último */
     ordemDes.concat(trilhas().map(function (x) { return x[0]; }).filter(function (id) { return fam(id) === "a"; })).forEach(function (tr) { var pintados = {};
       P.clips.forEach(function (c) { if (c.trilha !== tr) return; var ativo = t >= c.ini && t < c.ini + c.dur;
@@ -1148,8 +1159,8 @@
     frenteSel.forEach(function (c) { var f = fonteDe(c, t, true); if (f) desenharMidia(f.el, f.w, f.h, c, t, {soSel: true}); });
     if (GRAV && GRAV.render && !FALTOU && emendaVazia(t)) FALTOU = 1;   /* folga de centésimos entre dois takes: segura o quadro (saía 1 quadro preto) */
     if (GRAV && GRAV.render) { if (FALTOU) { if (BKP && BKP.__ok && BKP.width === W && BKP.height === H) cx.drawImage(BKP, 0, 0); } else guardarQuadro(); }   /* 01/12: no render, take que não carregou segura o último quadro (antes saía preto) */
-    if (!GRAV) { var agB = performance.now(); if (FALTOU) { if (!faltaDesde || FALTOU === 2) faltaDesde = agB; if (BKP && BKP.__ok && BKP.width === W && BKP.height === H && agB - faltaDesde < 1500) cx.drawImage(BKP, 0, 0); }   /* procurando quadro (arrastar) = sem prazo */
-      else { faltaDesde = 0; if (!TOCANDO || agB - bkpEm > 200) guardarQuadro(); } if (!TOCANDO && !window.__veRaspa) qPreencher(); }
+    if (!GRAV) { var agB = performance.now(); if (FALTOU) { if (!faltaDesde || FALTOU === 2) faltaDesde = agB; if (BKP && BKP.__ok && agB - faltaDesde < 1500) cx.drawImage(BKP, 0, 0, W, H); }   /* 03/12: a prévia muda de tamanho ao dar play no celular — o quadro guardado vale esticado (saía 1 quadro preto) */   /* procurando quadro (arrastar) = sem prazo */
+      else { faltaDesde = 0; if (EMV !== 1 && (!TOCANDO || agB - bkpEm > (fimPerto(t) ? 45 : 200))) guardarQuadro(); } if (!TOCANDO && !window.__veRaspa) qPreencher(); }
     if (SELDES && !GRAV) { var cs = P.clips.filter(function (x) { return x.id === SELDES; })[0], bx = cs && caixaTake(cs); if (bx) { cx.save(); cx.strokeStyle = "#FFD21F"; cx.lineWidth = Math.max(2, cv.width / 300); cx.setLineDash([cx.lineWidth * 4, cx.lineWidth * 3]);
       cx.strokeRect(bx.x, bx.y, bx.w, bx.h); if (cs.selm && cs.selm.pts && cs.selm.pts.length > 1) { cx.translate(bx.x, bx.y); caminhoSel(cx, cs.selm, bx.w, bx.h); cx.fillStyle = "rgba(255,210,31,.22)"; cx.fill(); cx.setLineDash([]); cx.stroke(); } cx.restore(); } }
     var vt = $("veTempo"), tt = fmtT(T) + " / " + fmtT(total()); if (vt.textContent !== tt) vt.textContent = tt; var ag = $("veAgulha"); if (ag) ag.style.left = (T * PPS) + "px"; if (!TOCANDO) marcarEmenda();
@@ -2376,7 +2387,9 @@
   try { var pc0 = JSON.parse(localStorage.getItem("ui_ve_proxy") || "{}"); if (pc0.usar === false) PXCFG.usar = false; if (pc0.curto) PXCFG.curto = pc0.curto; if (pc0.auto === false) PXCFG.auto = false;
     /* 03/12 23h (dono: "ele vai fazendo a cópia enquanto o usuário edita… ninguém quer esperar"; relatórios v82: "automático desligado" nos dois celulares e
        as travadas que sobravam vinham dos originais sem cópia): a cópia leve automática volta a valer para todos UMA vez (r = 1); quem desligar depois fica desligado. */
-    if (!pc0.r) { PXCFG.auto = true; PXCFG.usar = true; } PXCFG.r = 1; } catch (e) {}
+    /* 03/12 23:30 (dono, depois de testar a v84 nos dois celulares: "não foi uma boa experiência… melhor abortar o automático"): no celular a cópia leve
+       automática fica DESLIGADA; quem quiser liga em ⚡ (ou faz na hora, pelo botão). No PC continua como estava. */
+    if ((pc0.r || 0) < 2 && CEL) PXCFG.auto = false; PXCFG.r = 2; } catch (e) {}
   function gravarPxCfg() { try { localStorage.setItem("ui_ve_proxy", JSON.stringify(PXCFG)); } catch (e) {} }
   function urlDe(m) { var x = PX[m.id]; return x && x.url && (PXCFG.usar || (RENDER && window.__veRenderCopia)) && !ORIGINAL && m.tipo === "video" ? x.url : m.url; }
   function recarregarEls(mid) { motorFechar(mid, "#p"); Object.keys(EL).forEach(function (k) { var c = P.clips.filter(function (x) { return x.id === k; })[0]; if (!mid || (c && c.mid === mid)) soltarEl(k); }); if (!TOCANDO) desenhar(); }
@@ -2662,11 +2675,12 @@
     var lista = ids.map(function (k) { return MID[k]; }).filter(Boolean), totSeg = lista.reduce(function (t, m) { return t + (m.dur || 1); }, 0), feitoSeg = 0, t0 = performance.now(), feitos = 0, falhas = [];
     FILA = {cancelado: false};
     var c = document.createElement("div"); c.className = "ve-copia"; c.id = "veCopia"; c.setAttribute("role", "status");
-    c.innerHTML = '<div class="ve-copia-t"><b>⚡ FAZENDO PROXY</b><span id="veCpN"></span><button type="button" class="ve-bt ic" id="veCpMin" aria-label="Minimizar" title="Minimizar">—</button></div><div class="ve-copia-corpo"><div class="ve-cp-nome" id="veCpNome"></div>'
+    c.innerHTML = '<div class="ve-copia-t"><b>⚡ FAZENDO PROXY</b><i class="ve-cp-pct" id="veCpPct">⚡</i><span id="veCpN"></span><button type="button" class="ve-bt ic" id="veCpMin" aria-label="Minimizar" title="Minimizar">—</button></div><div class="ve-copia-corpo"><div class="ve-cp-nome" id="veCpNome"></div>'
       + '<div class="ve-cp-barra"><i id="veCpB1"></i></div><div class="ve-cp-info" id="veCpI1"></div><div class="ve-cp-rot">TOTAL</div><div class="ve-cp-barra total"><i id="veCpB2"></i></div><div class="ve-cp-info" id="veCpI2"></div>'
       + '<div class="ve-linha"><button class="ve-bt perigo" type="button" id="veCpCancelar">CANCELAR</button></div></div>';
-    document.body.appendChild(c); if (auto) { c.classList.add("min"); $("veCpMin").textContent = "▢"; aviso("⚡ Fazendo cópia leve dos vídeos pesados — a edição fica mais leve"); }
-    $("veCpMin").onclick = function () { c.classList.toggle("min"); this.textContent = c.classList.contains("min") ? "▢" : "—"; };
+    document.body.appendChild(c); if (auto || CEL) { c.classList.add("min"); $("veCpMin").textContent = "▢"; }   /* 03/12: minimizado = só um ícone pequeno ao lado da tela (⚡ + %), sem mensagem que aparece e some */
+    $("veCpMin").onclick = function (ev) { ev.stopPropagation(); c.classList.toggle("min"); this.textContent = c.classList.contains("min") ? "▢" : "—"; };
+    c.querySelector(".ve-copia-t").onclick = function () { if (c.classList.contains("min")) { c.classList.remove("min"); $("veCpMin").textContent = "—"; } };
     $("veCpCancelar").onclick = function () { FILA.cancelado = true; this.disabled = true; this.textContent = "CANCELANDO…"; };
     for (var i = 0; i < lista.length && !FILA.cancelado; i++) {
       var m = lista[i], dm = m.dur || 1; $("veCpN").textContent = (i + 1) + " de " + lista.length; $("veCpNome").textContent = m.nome;
@@ -2676,7 +2690,7 @@
           var f = (p.pct || 0) / 100, proc = feitoSeg + f * dm, gasto = (performance.now() - t0) / 1000, falta = proc > 0.5 ? gasto * (totSeg - proc) / proc : null;
           $("veCpB1").style.width = (p.pct || 0).toFixed(1) + "%"; $("veCpI1").textContent = Math.floor(p.pct || 0) + "% · " + (p.etapa || "") + (p.falta != null ? " · faltam " + tempoTxt(p.falta) : "") + (p.ow ? " · " + p.ow + "×" + p.oh : "");
           if (!GRAV && !$("veOcup").hidden) { $("veProg").value = proc / totSeg; $("veOcupTxt").textContent = "Preparando os takes · " + (feitos + 1) + " de " + lista.length + " · " + Math.floor(proc / totSeg * 100) + "% · faltam " + tempoTxt(falta) + " — deixe esta tela aberta"; }
-          $("veCpB2").style.width = (proc / totSeg * 100).toFixed(1) + "%"; $("veCpI2").textContent = Math.floor(proc / totSeg * 100) + "% · " + feitos + " pronto" + (feitos === 1 ? "" : "s") + " · tempo esperado até concluir: " + tempoTxt(falta); }});
+          $("veCpPct").textContent = "⚡ " + Math.floor(proc / totSeg * 100) + "%"; $("veCpB2").style.width = (proc / totSeg * 100).toFixed(1) + "%"; $("veCpI2").textContent = Math.floor(proc / totSeg * 100) + "% · " + feitos + " pronto" + (feitos === 1 ? "" : "s") + " · tempo esperado até concluir: " + tempoTxt(falta); }});
         await guardarProxy(m.id, r); feitos++; recarregarEls(m.id); desenharLib(); medir();
         encNota("cópia de " + m.nome + ": pronta em " + ((performance.now() - tp0) / 1000).toFixed(1) + " s · " + r.w + "×" + r.h + (r.comSom ? "" : " · sem som") + " · " + notas.join(" · "));
         if (!r.comSom && !r.semFaixa) aviso("⚡ " + m.nome + ": proxy pronto SEM SOM" + (r.motivoSom ? " (" + r.motivoSom + ")" : "") + " — na prévia este take fica mudo; a exportação tem o som do original.", true);
@@ -2685,7 +2699,7 @@
     }
     var cancel = FILA.cancelado; FILA = null; c.remove(); medir(); window.__veCopiaFim = {feitos: feitos, falhas: falhas.slice(), cancelado: cancel};
     if (!cancel && PEND.length) { var prox = PEND.filter(function (k) { return MID[k] && !PX[k]; }); PEND = []; if (prox.length) { setTimeout(function () { filaProxy(prox, curto, true); }, 300); return; } }
-    if (auto && !falhas.length && !cancel) { aviso("⚡ " + feitos + " vídeo" + (feitos === 1 ? "" : "s") + " com cópia leve — a edição já usa ela"); return; }
+    if (auto && !falhas.length && !cancel) return;
     aviso(cancel ? "Proxy cancelado. " + feitos + " ficou" + (feitos === 1 ? "" : "aram") + " pronto" + (feitos === 1 ? "" : "s") + "." : falhas.length ? "⚡ " + feitos + " proxy pronto(s). Não deu: " + falhas.slice(0, 2).join("; ") : "⚡ " + feitos + " proxy" + (feitos === 1 ? "" : "s") + " pronto" + (feitos === 1 ? "" : "s") + " em " + tempoTxt((performance.now() - t0) / 1000) + ". A edição já usa a versão leve.", !!falhas.length && !cancel);
   }
 

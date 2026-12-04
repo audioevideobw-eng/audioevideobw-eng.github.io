@@ -65,6 +65,20 @@ def play(pg, nome):
         ok(atraso < 1.5, f"{nome}: o relógio quase não para nas emendas ({atraso:.2f} s parado em 2 emendas + o começo)")
         em = pg.evaluate("(window.__veEmendas||[]).slice(-4)"); print("   " + "\n   ".join(em))
         ok(len(em) >= 2 and "já andando ao entrar sim" in em[-1], f"{nome}: o take adiantado (mudo) já está andando quando entra, mesmo com outro vídeo com som tocando ({pg.evaluate('window.__umSo')} plays presos pela regra de um vídeo com som)")
+def folga(pg, nome):
+    """03/12 (dono: 'leve apagão na transição entre takes no play'): takes com 0,01 s de folga (como nos projetos reais) — nenhum quadro preto, olhando TODO quadro."""
+    cl = pg.evaluate("""(()=>{__video.parar();const cs=__video.P().clips.filter(c=>c.tipo==='video').sort((a,b)=>a.ini-b.ini);cs.forEach(c=>{c.dur=+(c.dur-0.05).toFixed(3)});return cs.map(c=>[c.ini,c.dur])})()""")
+    t0 = max(0, cl[0][0] + cl[0][1] - 1.2)
+    pg.evaluate(f"__video.irPara({t0})"); pg.wait_for_timeout(1200)
+    pg.evaluate("""(()=>{window.__pR=0;window.__aR=0;window.__pT=[];window.__medR=true;const f=()=>{if(!window.__medR)return;try{const cv=__video.cv(),x=cv.getContext('2d'),W=cv.width,H=cv.height;let preto=true;
+      for(const [a,b] of [[.3,.3],[.5,.5],[.7,.6],[.2,.7],[.8,.3]]){const d=x.getImageData(Math.floor(W*a),Math.floor(H*b),1,1).data;if(d[0]>14||d[1]>14||d[2]>14){preto=false;break}}
+      __aR++;if(preto){__pR++;(window.__pT=window.__pT||[]).push(+__video.T().toFixed(3))}}catch(e){}requestAnimationFrame(f)};
+      window.__iphone=%s;window.__simula=true;__video.tocar();setTimeout(()=>requestAnimationFrame(f),120)})()""" % ("true" if nome.startswith("iPhone") else "false"))
+    pg.wait_for_timeout(int((cl[1][0] + cl[1][1] - t0 + 1.2) * 1000))
+    r = pg.evaluate("(()=>{window.__medR=false;__video.parar();window.__simula=false;return {p:__pR,a:__aR,T:__video.T(),pt:window.__pT||[]}})()")
+    print(f"   [{nome} · folga de 0,05 s] quadros pretos {r['p']}/{r['a']} em {r['pt']} {cl[:3]} · T={r['T']:.1f}")
+    ok(r["a"] > 60 and r["T"] > cl[1][0] + 0.5, f"{nome}: o play passou pelas emendas com folga ({r['a']} quadros, T {r['T']:.1f})")
+    ok(r["p"] == 0, f"{nome}: nenhum quadro preto na emenda com folga de centésimos ({r['p']} de {r['a']})")
 PIX = """(()=>{const cv=__video.cv(),x=cv.getContext('2d'),W=cv.width,H=cv.height,o=[];for(const [a,b] of [[.25,.3],[.5,.5],[.75,.65],[.4,.8]]){const d=x.getImageData(Math.floor(W*a),Math.floor(H*b),1,1).data;o.push(d[0],d[1],d[2])}return o})()"""
 def tempo_real(pg, nome, clips):
     """2ª passada: pula de 1 em 1 s (cruzando as emendas). Logo depois do pulo (vídeo ainda procurando) a tela já deve mostrar o take CERTO
@@ -101,7 +115,7 @@ with sync_playwright() as p:
         ctx.route("**/*", rota); ctx.add_init_script(SIMULA); pg = ctx.new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)))
         cdp = ctx.new_cdp_session(pg); cdp.send("Emulation.setCPUThrottlingRate", {"rate": 2})
         clips = montar(pg); ok(len(clips) >= 4, f"{nome}: {len(clips)} takes na linha do tempo")
-        play(pg, nome); arrastar(pg, nome, clips); tempo_real(pg, nome, clips)
+        play(pg, nome); arrastar(pg, nome, clips); tempo_real(pg, nome, clips); folga(pg, nome)
         ok(not er, f"{nome}: sem erro de JS {er[:2]}")
         ctx.close()
     b.close()
