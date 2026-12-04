@@ -195,8 +195,14 @@
         e.configure(cfgV); var c0 = document.createElement("canvas"); c0.width = ow; c0.height = oh; c0.getContext("2d").fillRect(0, 0, ow, oh); var f0 = new VideoFrame(c0, { timestamp: 0, duration: Math.round(1e6 / fps) }); e.encode(f0, { keyFrame: true }); f0.close(); await e.flush(); e.close(); return er ? null : ds; }
       if (o.desenhar && !CELQ && !um && o.paralelo !== false && total > fps * 4) { try { var cab2 = await Promise.all([cabecalhoDe(), cabecalhoDe()]); if (igualB(cab2[0], cab2[1])) nEnc = 2; } catch (x) { nEnc = 1; } }
       var GOPF = nEnc > 1 ? Math.max(8, Math.round(fps / 2)) : fps * 2, LIMF = nEnc > 1 ? 10 : 6, grupos = [], difer = false;
+      /* 03/12 22h (🩺 do iPhone v79: render PELAS CÓPIAS e o codificador ainda caiu 7× no quadro 1–11, "Encoding task failed"; a cópia leve usa a MESMA
+         configuração e funciona — a diferença é o RITMO: a cópia entrega 1 quadro a cada ~33 ms, o render entregava vários de uma vez): no iPhone o render
+         entrega UM quadro por vez (espera o codificador devolver antes do próximo); se ele segurar quadros (olha à frente) a espera desiste sozinha.
+         A cada queda a receita MUDA em vez de repetir: 2ª = modo "realtime"; 4ª = sem pedir a placa; 5ª = taxa menor. */
+      var IOSQ = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent)), PASSO = IOSQ || o.passo ? 1 : 0, env = 0, saiu = 0, semVolta = 0;
+      if (PASSO) { LIMF = 0; if (o.nota) o.nota("codificador: um quadro por vez (" + cfgV.codec + ", " + Math.round(cfgV.bitrate / 1e5) / 10 + " Mbps)"); }
       function novoEnc() { var e = new VideoEncoder({ output: function (ch, meta) { if (encs.indexOf(e) < 0) return; if (meta && meta.decoderConfig && meta.decoderConfig.description) { var dc = new Uint8Array(meta.decoderConfig.description.slice ? meta.decoderConfig.description.slice(0) : meta.decoderConfig.description); if (!avcC) avcC = dc; else if (!igualB(avcC, dc)) difer = true; }
-          var d = new Uint8Array(ch.byteLength); ch.copyTo(d); var nf = Math.round(ch.timestamp * fps / 1e6), g = Math.floor(nf / GOPF); (grupos[g] = grupos[g] || []).push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key", nf: nf }); }, error: function (x) { if (encs.indexOf(e) >= 0) erro = x; } }); e.configure(cfgV); return e; }
+          saiu++; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); var nf = Math.round(ch.timestamp * fps / 1e6), g = Math.floor(nf / GOPF); (grupos[g] = grupos[g] || []).push({ dados: d, dur: Math.round(90000 / fps), chave: ch.type === "key", nf: nf }); }, error: function (x) { if (encs.indexOf(e) >= 0) erro = x; } }); e.configure(cfgV); return e; }
       var encs = []; for (var ne = 0; ne < nEnc; ne++) encs.push(novoEnc()); var enc = encs[0];
       var cv = document.createElement("canvas"); cv.width = ow; cv.height = oh; var ctx = cv.getContext("2d"), xs = new XMLSerializer();
       var TP = { fila: 0, quadro: 0, fim: 0, pausas: 0 }, tp0;   /* 02/12: onde o tempo do render vai (para o 🩺) */
@@ -210,7 +216,9 @@
         refez++; var velhos = encs; encs = []; velhos.forEach(function (e) { try { if (e.state !== "closed") e.close(); } catch (x) {} });
         var gp = Math.floor(Math.max(0, f - 1) / GOPF); if (gp > 0 && (nEnc > 1 || f - gp * GOPF < 12)) gp--;
         if (refez >= 4) { gp = 0; avcC = null; difer = false; cfgV = Object.assign({}, cfgV); delete cfgV.hardwareAcceleration; }
-        if (o.nota) o.nota("codificador caiu no quadro " + f + " (" + motivo + ") · retomando do quadro " + gp * GOPF + " · tentativa " + refez + (refez >= 4 ? " · codificador padrão, do começo" : ""));
+        if (PASSO && refez >= 2) { gp = 0; avcC = null; difer = false; cfgV = Object.assign({}, cfgV, { latencyMode: "realtime" }); if (refez >= 5) cfgV.bitrate = Math.min(cfgV.bitrate, 4e6); }
+        env = 0; saiu = 0; semVolta = 0;
+        if (o.nota) o.nota("codificador caiu no quadro " + f + " (" + motivo + ") · retomando do quadro " + gp * GOPF + " · tentativa " + refez + (refez >= 4 ? " · codificador padrão, do começo" : "") + (PASSO ? " · um quadro por vez" + (refez >= 2 ? ", modo realtime" : "") + (refez >= 5 ? ", taxa menor" : "") : ""));
         grupos.length = gp; f = gp * GOPF; await dorme(350 + 450 * (refez - 1));   /* 03/12: espera cresce a cada queda (iPhone: 7 quedas em 2,7 s não deram tempo de a peça voltar) */ while (document.hidden) await dorme(500);
         erro = null; for (var i = 0; i < nEnc; i++) encs.push(novoEnc()); enc = encs[0];
       }
@@ -232,7 +240,8 @@
           try { enc.encode(vf, { keyFrame: f % GOPF === 0 }); } catch (xe) { caiu = xe; }
           vf.close(); if (caiu) { await refazer(erro ? (erro.message || String(erro)) : (caiu.message || String(caiu))); continue; }
           TP.quadro += performance.now() - tp0; tp0 = performance.now();
-          while (enc.state === "configured" && enc.encodeQueueSize > LIMF) await dorme(2);
+          env++; while (enc.state === "configured" && enc.encodeQueueSize > LIMF) await dorme(2);
+          if (PASSO && semVolta < 6) { var lp = performance.now() + (f < 3 ? 600 : 160); while (!erro && enc.state === "configured" && saiu < env && performance.now() < lp) await dorme(3); if (saiu < env) semVolta++; else semVolta = 0; }
           TP.fila += performance.now() - tp0;
           if (f % 15 === 0) { tp0 = performance.now(); prog({ etapa: "Desenhando o vídeo", pct: 2 + Math.round(f / total * 90) }); await dorme(0); TP.pausas += performance.now() - tp0; }
           f++;

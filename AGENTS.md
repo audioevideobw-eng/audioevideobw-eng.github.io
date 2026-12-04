@@ -4066,7 +4066,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   começo do take; iPhone v78: 0,09–0,30 s). A antecedência do pré-arranque tinha piso de 0,12 s + folga de 0,08 s; agora o piso é 0,04 s, sem folga, e ela ENCOLHE
   com o adiantamento medido em cada emenda (cresce de novo se o relógio esperar). emendas, ios_play, play 0 falhas. iPhone: o relatório recebido ainda era da v78.
   video-editor v80, sw v371. Regra: pré-arranque se regula pelos DOIS lados (relógio esperou → mais cedo; entrou adiantado → mais tarde).
+- 03/12/2026 22:35 · Claude (🩺 do iPhone na v79): o render foi PELAS CÓPIAS e o codificador caiu 7× do mesmo jeito (quadro 1–11, "Encoding task failed") — a
+  hipótese "4K HEVC abrindo junto" (regra 320) estava ERRADA para o iPhone. A cópia leve usa a mesma configuração e funciona; a diferença é o ritmo de entrega.
+  reels-celular v13: no iPhone o render entrega UM quadro por vez (espera a saída; desiste sozinho se o codificador segurar quadros) e cada queda MUDA a receita
+  (2ª realtime, 4ª sem pedir a placa, 5ª taxa ≤ 4 Mbps); o registro diz a receita. HIPÓTESE, não provada: só o 🩺 da v81 diz. Emendas do iPhone v79: 0,04–0,17 s
+  adiantado (o ajuste da v80 já cobre). render_cai, render, render_ios, reels_celular 0 falhas. video-editor v81, sw v372.
+  PENTE FINO 321: retomada que repete a MESMA receita 6× não é plano — cada tentativa muda uma coisa (ritmo, modo, placa, taxa) e anota qual.
 ## Pendências (dono)
+- [ ] (03/12 22:35) iPhone: fechar e abrir o app (versão 81), EXPORTAR com 🩺 ligado e só depois PARAR E ENVIAR — o registro mostra "um quadro por vez" e em qual receita passou ou caiu.
 - [ ] (03/12 22:15) Android e iPhone: ↻ ATUALIZAR (versão 80), play pelas emendas 2–3 vezes (a antecedência se ajusta a cada passagem) e mandar o 🩺; iPhone: EXPORTAR e só depois PARAR E ENVIAR.
 - [ ] (03/12 22:00) iPhone e Android: ↻ ATUALIZAR (versão 79), 🩺 ligado, PLAY pelas emendas, EXPORTAR e só depois ■ PARAR E ENVIAR. Conferir no registro "pelas cópias (motor)".
 - [ ] (03/12 09:10) Android: ↻ ATUALIZAR (versão 78), exportar o mesmo projeto com os .MOV do iPhone e dizer quanto levou (preparo + render); mandar o 🩺 depois do render.
