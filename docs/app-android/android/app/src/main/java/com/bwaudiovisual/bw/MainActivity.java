@@ -41,6 +41,8 @@ public class MainActivity extends BridgeActivity {
         try { fala = new BwFala(this, wv); wv.addJavascriptInterface(fala, "BWFalaNativa"); } catch (Exception e) { fala = null; }
         /* 03/12/2026: cópia leve dos vídeos feita pelo Android (BwCopia.java), fora da página — o editor de vídeo não disputa o decodificador com o play. */
         try { copia = new BwCopia(this); wv.addJavascriptInterface(copia, "BWCopiaNativa"); } catch (Throwable e) { copia = null; }
+        /* 04/12/2026: vídeo pronto direto na galeria (BwGaleria.java → Movies/Brightway). */
+        try { wv.addJavascriptInterface(new BwGaleria(this), "BWGaleriaNativa"); } catch (Throwable e) { }
         wv.post(() -> { wv.stopLoading(); wv.loadUrl(getBridge().getAppUrl()); });
     }
 

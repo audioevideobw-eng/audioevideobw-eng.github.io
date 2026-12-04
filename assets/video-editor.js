@@ -1680,7 +1680,20 @@
       $("veSaidaTxt").textContent = (soAudio ? "Áudio pronto · " : "Vídeo pronto · ") + (blob.size / 1048576).toFixed(1).replace(".", ",") + " MB · " + nome + (!soAudio && !/mp4/.test(blob.type) ? " · WebM" : "");
       $("veSaida").hidden = false; $("veSaida")._blob = blob; $("veSaida")._nome = nome;
       salvarNaPasta("export", nome, blob).then(function (ok) { if (ok) $("veSaidaTxt").textContent += " · salvo na pasta " + ok; });
+      paraGaleria(blob).then(function (onde) { if (onde && $("veSaida")._blob === blob) $("veSaidaTxt").textContent += " · " + onde; });
     }
+    /* 04/12 (dono, Android: "ao finalizar o render, o arquivo ir direto para a galeria, mantendo a página de compartilhamento"): no app Android o arquivo é
+       gravado na galeria pelo lado nativo (BWGaleriaNativa → Movies/Brightway); no Chrome do Android é baixado sozinho (pasta Download, que a galeria mostra).
+       iPhone: o navegador não deixa gravar em Fotos sem o toque em "Salvar vídeo" — continua pela folha de compartilhar. PC: como estava (pasta de exportações). */
+    async function paraGaleria(blob) { if (IOS || !/Android/i.test(navigator.userAgent)) return "";
+      var f = arquivoSaida(), N = window.BWGaleriaNativa;
+      try { if (N && N.novo) { var id = N.novo(); if (!id) return ""; var PED = 3 * 1048576;
+          for (var pos = 0; pos < blob.size; pos += PED) { var u8 = new Uint8Array(await blob.slice(pos, pos + PED).arrayBuffer()), s = ""; for (var i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768));
+            if (!N.pedaco(id, btoa(s))) return ""; await new Promise(function (r) { setTimeout(r, 0); }); }
+          var r = String(N.salvar(id, f.name, f.type) || ""); encNota("galeria: " + r); return r.indexOf("ok:") === 0 ? "✓ salvo na galeria (" + r.slice(3) + ")" : ""; }
+        if (/BW-Android/.test(navigator.userAgent)) return "";   /* app antigo, sem a peça nativa: o link de baixar abriria o compartilhar sozinho */
+        var a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.style.display = "none"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 120000);
+        encNota("galeria: baixado pelo navegador"); return "✓ baixado no aparelho (pasta Download, aparece na galeria)"; } catch (e) { encNota("galeria: não deu — " + (e && e.message)); return ""; } }
     var base = (op.nome || (P.nome || "video-brightway")).replace(/[^\w\-]+/g, "-");
     /* 01/12 (dono: "no render ele fica tocando a mídia; tem como fazer o render sem a mídia tocar?" + iPhone gravando preto): RENDER SEM TOCAR —
        o vídeo é desenhado quadro a quadro (cada take é posto no ponto exato e ESPERADO) e codificado no aparelho; o som é misturado à parte, sem alto-falante.
