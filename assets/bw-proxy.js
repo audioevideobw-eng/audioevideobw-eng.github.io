@@ -193,7 +193,10 @@
         prog({ etapa: "Copiando (Android)", pct: 12 + (e.pct || 0) * 0.8, ow: e.w, oh: e.h }); }
       var partes = [], lidos = 0; while (lidos < e.bytes) { var b = N.ler(id, lidos, PED * 2); if (!b) throw new Error("não li a cópia pronta"); var u = bytesDe(b); partes.push(u); lidos += u.length; prog({ etapa: "Trazendo a cópia", pct: 92 + lidos / e.bytes * 8 }); if (partes.length % 4 === 3) await dorme(0); }
       prog({ etapa: "Pronto", pct: 100, ow: e.w, oh: e.h });
-      return { blob: new Blob(partes, { type: "video/mp4" }), w: e.w, h: e.h, comSom: !!e.som, motivoSom: "", semFaixa: !e.som, segundos: (performance.now() - t0) / 1000, quadros: 0, curto: curto, nativa: true };
+      /* 04/12 (🩺 Android v91: cópia nativa "sem som" de take que TEM som baixo): só vale como "sem faixa" se o ARQUIVO não tem faixa de som —
+         senão a cópia é muda por falha e o play fica com o original (regra 336). */
+      var semFx = false, motN = ""; if (!e.som) { var avN = {}; try { await Promise.race([lerSom(blob, avN), dorme(8000)]); } catch (er) {} semFx = !!avN.semFaixa; motN = semFx ? "" : "a cópia feita pelo Android saiu sem a faixa de som"; }
+      return { blob: new Blob(partes, { type: "video/mp4" }), w: e.w, h: e.h, comSom: !!e.som, motivoSom: motN, semFaixa: semFx, segundos: (performance.now() - t0) / 1000, quadros: 0, curto: curto, nativa: true };
     } finally { try { N.limpar(id); } catch (x) {} }
   }
   async function fazer(blob, op) {
