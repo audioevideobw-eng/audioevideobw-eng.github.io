@@ -132,10 +132,19 @@
     } catch (e) { aviso.motivo = (aviso.motivo ? aviso.motivo + "; " : "") + "o navegador não decodificou o som (" + (e && e.message || e) + ")"; return null; } finally { try { if (ac) ac.close(); } catch (e) {} }
   }
 
+  /* 04/12 (prints do iPhone: "proxy pronto SEM SOM — o codificador de som do navegador falhou" em todo take): o Safari recusava a configuração (o campo
+     "aac" e/ou a taxa do arquivo). Agora tenta várias receitas — com e sem o campo aac, na taxa do arquivo e em 48 kHz (o som é reamostrado) — e diz o MOTIVO. */
+  function reamostrar(a, de, para) { if (de === para) return a; var n = Math.floor(a.length * para / de), o = new Float32Array(n), k = de / para; for (var i = 0; i < n; i++) { var x = i * k, i0 = Math.floor(x), f = x - i0, v0 = a[i0] || 0, v1 = a[i0 + 1] == null ? v0 : a[i0 + 1]; o[i] = v0 + (v1 - v0) * f; } return o; }
   async function somAac(som, kbps) {
-    if (!som || !window.AudioEncoder || !window.AudioData) return null;
-    var SR = som.sr, cfg = { codec: "mp4a.40.2", sampleRate: SR, numberOfChannels: 2, bitrate: (kbps || 160) * 1000, aac: { format: "aac" } }, opus = false;
-    try { if (!(await AudioEncoder.isConfigSupported(cfg)).supported) { cfg = { codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: (kbps ? Math.max(32, kbps) : 128) * 1000 }; opus = true; if (SR !== 48000 || !(await AudioEncoder.isConfigSupported(cfg)).supported) return null; } } catch (e) { return null; }   /* sem AAC (Chromium aberto): Opus dentro do MP4 */
+    if (!som) return null; som.falha = "";
+    if (!window.AudioEncoder || !window.AudioData) { som.falha = "este navegador não tem codificador de som"; return null; }
+    var SR = som.sr, cfg = null, opus = false, br = (kbps || 160) * 1000, tent = [];
+    var cands = [{ sr: SR, aac: 1 }, { sr: SR }, { sr: 48000, aac: 1 }, { sr: 48000 }, { sr: 48000, br: 128000 }, { sr: 44100 }];
+    for (var q = 0; q < cands.length && !cfg; q++) { var k = cands[q], c = { codec: "mp4a.40.2", sampleRate: k.sr, numberOfChannels: 2, bitrate: k.br || br }; if (k.aac) c.aac = { format: "aac" };
+      try { if ((await AudioEncoder.isConfigSupported(c)).supported) cfg = c; else tent.push(k.sr + (k.aac ? "+aac" : "")); } catch (e) { tent.push(k.sr + ":" + (e && e.name || "erro")); } }
+    if (!cfg) { var co = { codec: "opus", sampleRate: 48000, numberOfChannels: 2, bitrate: (kbps ? Math.max(32, kbps) : 128) * 1000 }; try { if ((await AudioEncoder.isConfigSupported(co)).supported) { cfg = co; opus = true; } } catch (e) {} }   /* sem AAC (Chromium aberto): Opus dentro do MP4 */
+    if (!cfg) { som.falha = "o navegador não aceitou nenhuma configuração de som (" + tent.join(", ") + ")"; return null; }
+    if (cfg.sampleRate !== SR) { som = { L: reamostrar(som.L, SR, cfg.sampleRate), R: reamostrar(som.R, SR, cfg.sampleRate), sr: cfg.sampleRate, _pai: som }; SR = cfg.sampleRate; }
     var am = [], desc = null, erro = null;
     var ae = new AudioEncoder({ output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) desc = meta.decoderConfig.description; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); am.push({ dados: d, dur: opus ? (ch.duration ? Math.round(ch.duration * SR / 1e6) : 960) : 1024 }); }, error: function (x) { erro = x; } });
     ae.configure(cfg);
@@ -145,7 +154,7 @@
       var ad = new AudioData({ format: "f32-planar", sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(p * 1e6 / SR), data: dados }); ae.encode(ad); ad.close();
       if (ae.encodeQueueSize > 40) await dorme(2);
     }
-    await ae.flush(); ae.close(); if (erro || !am.length) return null;
+    try { await ae.flush(); ae.close(); } catch (e) { erro = erro || e; } if (erro || !am.length) { (som._pai || som).falha = erro ? "o codificador de som deu erro (" + (erro.message || erro.name || erro) + ")" : "o codificador de som não devolveu nada"; return null; }
     if (opus) return { tipo: "a", escala: SR, amostras: am, stsd: BWReelsCelular._stsdAudio("opus", SR, desc) };
     var a0 = am[0].dados;
     if (a0[0] === 0xff && (a0[1] & 0xf6) === 0xf0) {   // blocos com cabeçalho ADTS: tira o cabeçalho e monta a descrição a partir dele
@@ -154,7 +163,7 @@
     }
     if (!desc) desc = new Uint8Array([SR === 44100 ? 0x12 : 0x11, SR === 44100 ? 0x10 : 0x90]).buffer;
     var d0 = new Uint8Array(desc);
-    if (d0[0] === 3) return null;   // descritor inteiro (raro no PC): sem som no proxy em vez de arriscar um arquivo quebrado
+    if (d0[0] === 3) { (som._pai || som).falha = "descrição do som em formato não esperado"; return null; }   // descritor inteiro (raro no PC): sem som no proxy em vez de arriscar um arquivo quebrado
     return { tipo: "a", escala: SR, amostras: am, stsd: BWReelsCelular._stsdAudio("aac", SR, desc) };
   }
 
@@ -263,7 +272,7 @@
       var ta = null; try { ta = som ? await prazo(somAac(som, op.somKbps), Math.max(30000, dur * 2500), "o som demorou demais") : null; } catch (e) { ta = null; avisoSom.motivo = String(e && e.message || e); nota("som: " + avisoSom.motivo); } if (ta) trilhas.push(ta);
       var saida = BWReelsCelular._mp4(trilhas, Math.round(dur * 1000));
       prog({ etapa: "Pronto", pct: 100, ow: ow, oh: oh, dur: dur });
-      return { blob: saida, w: ow, h: oh, comSom: !!ta, motivoSom: ta ? "" : (avisoSom.motivo || (som ? "o codificador de som do navegador falhou" : "")), semFaixa: !!avisoSom.semFaixa, segundos: (performance.now() - t0) / 1000, quadros: quadros, curto: curto };
+      return { blob: saida, w: ow, h: oh, comSom: !!ta, motivoSom: ta ? "" : (avisoSom.motivo || (som ? (som.falha || "o codificador de som do navegador falhou") : "")), semFaixa: !!avisoSom.semFaixa, segundos: (performance.now() - t0) / 1000, quadros: quadros, curto: curto };
     } finally { soltar(); }
   }
 

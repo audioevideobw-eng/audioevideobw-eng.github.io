@@ -676,8 +676,8 @@
   /* 04/12 (relatório do Android v87: 7 de 12 emendas "já andando ao entrar NÃO · adiantado 0,03 s" — o take tinha acabado de dar play e o aparelho ainda não
      entregava quadro = o "apagão rápido" que o dono viu): o pré-arranque começa MAIS CEDO (PRELEAD) e o take adiantado anda em CÂMERA LENTA (PRERATE) até entrar —
      o decodificador já está rodando e o começo do take não é pulado (0,25 s adiantado a 0,1× = 0,02 s de imagem). Ao entrar, a velocidade volta ao normal. */
-  var PRERATE = IOS ? 0.5 : 0.1, PREREC = 0.02;
-  function preLead() { return IOS ? IOSLAT + 0.12 : Math.max(0.24, IOSLAT + 0.16); }
+  var PRERATE = IOS ? 0.25 : 0.1, PREREC = 0.02;
+  function preLead() { return IOS ? Math.max(0.4, IOSLAT + 0.25) : Math.max(0.24, IOSLAT + 0.16);   /* iPhone v87: demora do play 0,16–0,26 s e ainda entrava sem andar */ }
   function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.03) : IOSLAT * 0.7 + seg * 0.3, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
     o.emN = 0; o.emOk = 1; EMLOG.push(s); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
@@ -738,12 +738,12 @@
     /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
        a antecedência do pré-arranque encolhe com o que sobrou de adiantamento em cada emenda (e cresce de novo pelo iosLat(…, true) se o relógio tiver de esperar). */
     if (o.emN && o.emPre && o.emAnd && o.emAd > 0.04 && !o.emAj) { o.emAj = 1; IOSLAT = lim(IOSLAT - o.emAd * 0.5, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (x) {} }
-    if (o.adMu) { e.muted = false; o.adMu = 0; } if (o.adiant) o.entT = performance.now();
+    if (o.adMu) { e.muted = false; o.adMu = 0; o.somEm = performance.now() + 90; } if (o.adiant) o.entT = performance.now();
     if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
     /* 03/12 (dono, Android: "ao passar de um take para o outro tem um som seco, de microfone desligando"): o som do take era cortado de uma vez (estalo).
        No play o volume agora sobe e desce em rampa curta: entra em ~30 ms e sai nos últimos 60 ms do take (menos quando o pedaço seguinte é a continuação). */
-    if (o.g) { var gv = v; var rst = c.ini + c.dur - t; if (e.duration > 0 && isFinite(e.duration)) rst = Math.min(rst, (e.duration - e.currentTime) / (vel(c) || 1)); if (TOCANDO && !GRAV && rst < 0.09 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
+    if (o.g) { var gv = v; var rst = c.ini + c.dur - t; if (e.duration > 0 && isFinite(e.duration)) rst = Math.min(rst, (e.duration - e.currentTime) / (vel(c) || 1)); if (TOCANDO && !GRAV && rst < 0.09 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; if (o.somEm) { if (performance.now() < o.somEm) gv = 0; else o.somEm = 0; }   /* 04/12 iPhone: tirar o mudo com o vídeo andando dá um estalo — o volume só sobe 90 ms depois */ ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
     /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
        (no iPhone ele precisa de play para dar o 1º quadro, então toca mudo até o quadro chegar) — senão ele corria na frente durante a espera */
     if (GRAV && GRAV.esperando && TOCANDO) { var pronto = !(c.tipo === "video" && (e.seeking || e.readyState < 2)), alvoE = (c.corte || 0) + (t - c.ini) * vel(c);
@@ -2718,7 +2718,7 @@
           $("veCpPct").textContent = "⚡ " + Math.floor(proc / totSeg * 100) + "%"; $("veCpB2").style.width = (proc / totSeg * 100).toFixed(1) + "%"; $("veCpI2").textContent = Math.floor(proc / totSeg * 100) + "% · " + feitos + " pronto" + (feitos === 1 ? "" : "s") + " · tempo esperado até concluir: " + tempoTxt(falta); }});
         await guardarProxy(m.id, r); feitos++; recarregarEls(m.id); desenharLib(); medir();
         encNota("cópia de " + m.nome + ": pronta em " + ((performance.now() - tp0) / 1000).toFixed(1) + " s · " + r.w + "×" + r.h + (r.comSom ? "" : " · sem som") + " · " + notas.join(" · "));
-        if (!r.comSom && !r.semFaixa) aviso("⚡ " + m.nome + ": proxy pronto SEM SOM" + (r.motivoSom ? " (" + r.motivoSom + ")" : "") + " — na prévia este take fica mudo; a exportação tem o som do original.", true);
+        if (!r.comSom && !r.semFaixa) { encNota("cópia de " + m.nome + ": SEM SOM — " + (r.motivoSom || "motivo não informado")); if (!CEL) aviso("⚡ " + nm0(m) + ": cópia sem som na prévia (a exportação tem o som).", true); }   /* 04/12: no celular não abre aviso (tampava a tela a cada take); o motivo vai para o 🩺 */
       } catch (e) { if (!FILA.cancelado) { falhas.push(m.nome + " (" + (e && e.message || e) + ")"); encNota("cópia de " + m.nome + ": NÃO DEU depois de " + ((performance.now() - tp0) / 1000).toFixed(1) + " s — " + (e && e.message || e) + (notas.length ? " · " + notas.join(" · ") : "")); } }
       feitoSeg += dm;
     }
