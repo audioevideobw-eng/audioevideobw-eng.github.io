@@ -1648,6 +1648,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      já tem proxy; PC: não precisa, o motor lê o original pela placa); emenda vazia não cria transição ao arrastar em nenhum aparelho (nem com o mouse).
      Ao fechar a entrega, dizer numa linha o que valeu para cada aparelho e o que ficou diferente e por quê (auto: teste_video_render_android.py).
 
+320. CÓPIA FEITA TEM DE SER USADA (relatórios reais v78 do Android e do iPhone, 03/12 noite): o preparo fazia as cópias H.264 e o render dizia "SEM cópias / pelos
+     originais" — a conferência final exigia a opção "Editar com os proxies" LIGADA (PXCFG.usar), que é preferência de EDIÇÃO e não tem nada a ver com o render.
+     Android: 150 s para 30 s de vídeo (120 s esperando quadro, 272 quadros sem carregar); iPhone: o codificador caiu 7× ("Encoding task failed") com o 4K HEVC
+     abrindo junto. No render a cópia vale sempre (motorDe/urlDe: PXCFG.usar OU render com cópia) e o registro diz POR QUE uma cópia não foi usada. Preferência
+     de edição nunca decide caminho de render. Pré-arranque do próximo take (mudo) vale também no Android (o "mute rápido" na emenda era o relógio esperando
+     31–68 ms + rampa de som); a descida do som no fim do take caiu de 60 para 30 ms. Espera entre as quedas do codificador cresce (350 ms + 450 por queda).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4048,7 +4055,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   o EXPORTAR prepara antes a cópia H.264 do take PESADO (HEVC, 4K, > 12 Mbps), como no iPhone; take leve segue direto (relatório real: 74 s de 105 s eram
   espera de quadro dos .MOV HEVC). (2) Emenda vazia não cria mais Dissolver ao arrastar o ◆ com o mouse (transição só pela biblioteca, em todo aparelho).
   Teste novo teste_video_render_android (0 falhas) + bateria do editor. NÃO testado em Android real. video-editor v78, sw v369. PENTE FINO 319.
+- 03/12/2026 22:00 · Claude (dono testou a v78 e mandou os 🩺: iPhone — menos travamento, bug na passagem entre takes diferentes, render com erro no fim;
+  Android — sem bug entre takes, "mute rápido" na emenda, render passou mas demorou): os dois relatórios mostraram o MESMO defeito no render — as cópias leves
+  eram feitas e NÃO usadas (dependiam da opção de edição com proxy). Corrigido: render pelas cópias sempre que elas existem; registro diz o motivo se não usar.
+  Android: pré-arranque do próximo take também (regra 319) e descida do som mais curta. iPhone: espera maior entre as quedas do codificador. Vídeo do Android
+  conferido: 893 quadros, sem preto. Testes emendas, render, render_android, render_ios, render_cai, movel, play, continua, ios_play 0 falhas. NÃO testado em
+  aparelho real; a causa do "Encoding task failed" no iPhone só fica provada no próximo relatório. video-editor v79, reels-celular v12, sw v370. PENTE FINO 320.
 ## Pendências (dono)
+- [ ] (03/12 22:00) iPhone e Android: ↻ ATUALIZAR (versão 79), 🩺 ligado, PLAY pelas emendas, EXPORTAR e só depois ■ PARAR E ENVIAR. Conferir no registro "pelas cópias (motor)".
 - [ ] (03/12 09:10) Android: ↻ ATUALIZAR (versão 78), exportar o mesmo projeto com os .MOV do iPhone e dizer quanto levou (preparo + render); mandar o 🩺 depois do render.
 - [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).
 - [ ] (03/12 00:20) iPhone: ↻ ATUALIZAR (versão 75), 🩺 ligado, PLAY pelas emendas e mandar o relatório (linhas "emenda em…"); EXPORTAR e dizer se a tela de render ficou como queria.

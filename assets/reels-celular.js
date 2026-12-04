@@ -211,7 +211,7 @@
         var gp = Math.floor(Math.max(0, f - 1) / GOPF); if (gp > 0 && (nEnc > 1 || f - gp * GOPF < 12)) gp--;
         if (refez >= 4) { gp = 0; avcC = null; difer = false; cfgV = Object.assign({}, cfgV); delete cfgV.hardwareAcceleration; }
         if (o.nota) o.nota("codificador caiu no quadro " + f + " (" + motivo + ") · retomando do quadro " + gp * GOPF + " · tentativa " + refez + (refez >= 4 ? " · codificador padrão, do começo" : ""));
-        grupos.length = gp; f = gp * GOPF; await dorme(350); while (document.hidden) await dorme(500);
+        grupos.length = gp; f = gp * GOPF; await dorme(350 + 450 * (refez - 1));   /* 03/12: espera cresce a cada queda (iPhone: 7 quedas em 2,7 s não deram tempo de a peça voltar) */ while (document.hidden) await dorme(500);
         erro = null; for (var i = 0; i < nEnc; i++) encs.push(novoEnc()); enc = encs[0];
       }
       for (;;) {

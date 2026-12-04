@@ -671,7 +671,7 @@
   function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id];
     if (IOS && o.e) { var tipo = o.e.tagName === "VIDEO" ? "video" : "audio"; if (o.g) o.g.gain.value = 0; if (RESERVA[tipo].length < 12) RESERVA[tipo].push(o.e); } }
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
-  var IOSLAT = 0.35, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.12 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
+  var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.12 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
   /* a demora do play() do aparelho: se o take entrou ANTES de andar, vale a demora medida + folga (na hora, sem média); se andou cedo, encurta devagar. Fica guardada no aparelho. */
   function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.12) : IOSLAT * 0.7 + (seg + 0.08) * 0.3, 0.12, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
@@ -709,7 +709,8 @@
       if (o.adiant && (!TOCANDO || GRAV || t >= c.ini + 0.05 || c.ini - t > IOSLAT + 0.6)) { o.adiant = 0; o.adMed = 0; if (o.adMu) { try { e.pause(); e.muted = false; } catch (x) {} o.adMu = 0; } }
       if (o.adiant && !o.adMed && o.ct0 != null && Math.abs(e.currentTime - o.ct0) > 0.03) { o.adMed = 1; iosLat((performance.now() - o.adiant) / 1000, false); }
       if (!e.paused && !o.aq && !o.adiant) e.pause(); if (e.paused) { o.vivo = 0; if (o.g && TOCANDO && !GRAV) ganhoSuave(o, 0, false); }
-      if (IOS && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
+      /* 03/12 noite (dono, Android v78: "um mute rápido no play ao passar de take diferente"; relatório: relógio esperou 31–68 ms em toda emenda, sem pré-arranque): o mesmo pré-arranque do iPhone vale no Android (regra 319), com demora inicial menor. */
+      if (CEL && TOCANDO && !GRAV && RITMO > 0 && c.tipo === "video" && !o.soSom && !o.adiant && !o.aq && e.paused && e.readyState >= 2 && !e.seeking && t < c.ini && c.ini - t <= IOSLAT && !(o.negado && performance.now() - o.negado < 1200)) {
         var aA = Math.max(0, (c.corte || 0) - 0.08); if (Math.abs(e.currentTime - aA) > 0.05) { try { e.currentTime = aA; } catch (x) {} }
         if (o.g) o.g.gain.value = 0; else e.volume = 0; o.adiant = performance.now(); o.adMed = 0; o.vivo = 0; o.come = o.adiant; o.ct0 = e.currentTime; PREARR++; window.__vePreArr = PREARR;
         /* 03/12 (relatório do iPhone v74: 4 pré-arranques e o relógio AINDA parou ~0,4 s por emenda, demora medida no teto de 0,8 s): o take adiantado
@@ -731,7 +732,7 @@
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
     /* 03/12 (dono, Android: "ao passar de um take para o outro tem um som seco, de microfone desligando"): o som do take era cortado de uma vez (estalo).
        No play o volume agora sobe e desce em rampa curta: entra em ~30 ms e sai nos últimos 60 ms do take (menos quando o pedaço seguinte é a continuação). */
-    if (o.g) { var gv = v; if (TOCANDO && !GRAV && c.ini + c.dur - t < 0.06 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
+    if (o.g) { var gv = v; if (TOCANDO && !GRAV && c.ini + c.dur - t < 0.03 && !sucDe(c, c.ini + c.dur + 0.002)) gv = 0; ganhoSuave(o, gv, TOCANDO && !GRAV); e.volume = 1; filtrosSom(o, c); } else e.volume = Math.min(1, v);
     /* gravando e esperando um take carregar: quem já tem quadro fica PARADO no lugar; o take que carrega também espera parado no ponto certo
        (no iPhone ele precisa de play para dar o 1º quadro, então toca mudo até o quadro chegar) — senão ele corria na frente durante a espera */
     if (GRAV && GRAV.esperando && TOCANDO) { var pronto = !(c.tipo === "video" && (e.seeking || e.readyState < 2)), alvoE = (c.corte || 0) + (t - c.ini) * vel(c);
@@ -1031,7 +1032,7 @@
      próximo take já está pronto) e no RENDER (quadro exato de cada instante, sem depender de play). Onde o motor não abre o arquivo, vale o caminho de antes. */
   var MOTLENTO = false, MOTVEZ = {}, motVisto = 0, RFPS = 30, MOT = {}, MOTUSO = 0, MOTSEG = 0, MOTFALTA = [], MOTFORA = {}, MOTOFF = /[?&]motor=0/.test(location.search) || (function () { try { return localStorage.getItem("ui_ve_motor") === "0"; } catch (e) { return false; } })();
   function motorDe(c, soPronto) { if (MOTOFF || !window.VEMotor || !VEMotor.suporta()) return null; var m = MID[c.mid]; if (!m || m.tipo !== "video" || m.ruim || m.ph || m.avchd) return null;
-    var x = PX[m.id], usaPx = !!(x && x.blob && PXCFG.usar && !ORIGINAL), bl = usaPx ? x.blob : m.blob; if (!bl) return null; var k = m.id + (RENDER ? "#r" : usaPx ? "#p" : "#o");
+    var x = PX[m.id], usaPx = !!(x && x.blob && (PXCFG.usar || (RENDER && window.__veRenderCopia)) && !ORIGINAL), bl = usaPx ? x.blob : m.blob; if (!bl) return null; var k = m.id + (RENDER ? "#r" : usaPx ? "#p" : "#o");
     if (CEL && !RENDER) {   /* 02/12 (relatórios do Android e do iPhone: motor levando 7–11 s por quadro no 4K HEVC, erros de decodificação): no celular o motor só trabalha PARADO/arrastando, com no máximo 2 mídias abertas, e sai de cena se o original for pesado demais para o aparelho */
       if (TOCANDO || (MOTLENTO && !usaPx)) return null; var agm = performance.now(); if (!usaPx && agm - motVisto > 1000) { motVisto = agm; var es = VEMotor.estat(); if ((es.quadros >= 3 && es.msMed > 1500) || es.erros >= 3) { MOTLENTO = true; motorFechar(null, "#o"); return null; } }
       MOTVEZ[k] = agm; var abertos = Object.keys(MOT).filter(function (x) { return x !== k && x.slice(-2) !== "#r"; }); if (abertos.length > 1) { abertos.sort(function (a, b) { return (MOTVEZ[b] || 0) - (MOTVEZ[a] || 0); }).slice(1).forEach(function (x) { try { VEMotor.fechar(x); } catch (e) {} delete MOT[x]; }); } }
@@ -1616,7 +1617,8 @@
             var segL = Math.round(((trI ? trI[1] - trI[0] : total()) * (op.fps || 30)) * 1.7 / 60);
             if (!confirm("Não consegui preparar " + nSem + " take(s) para o render rápido:\n" + ((fimC.falhas || []).slice(0, 3).join("\n") || "sem motivo informado") + "\n\nContinuar pelo caminho lento (pode levar perto de " + segL + " min)?\nCANCELAR = parar e mandar o 🩺 diagnóstico.")) { aviso("Render parado. Mande o 🩺 — ele diz o motivo de cada take.", true); return; } }
           exportar(Object.assign({}, op, {copiasFeitas: 1, semCopia: sem})); }); return; }
-      iosCopia = (IOS || Object.keys(usados).length > 0) && Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob && PXCFG.usar !== false; }); }
+      iosCopia = (IOS || Object.keys(usados).length > 0) && Object.keys(usados).every(function (k) { return PX[k] && PX[k].blob; });
+      if (!iosCopia && Object.keys(usados).length) encNota("cópias NÃO usadas: " + Object.keys(usados).filter(function (k) { return !(PX[k] && PX[k].blob); }).map(function (k) { return (MID[k].nome || k) + (PX[k] ? " sem arquivo da cópia" : " sem cópia"); }).join("; ").slice(0, 200)); }
     window.__veRenderCopia = !!iosCopia;
     usarOriginais(!iosCopia); if (!soAudio) tamanhoReal(true, op.saida);   /* tamanho de saída, nunca o da prévia leve */
     var fps = op.fps || 30, fluxo = null, mr = null, partes = [], wav = null, cancelado = false;
@@ -2368,7 +2370,7 @@
   var PX = {}, ORIGINAL = false, PASTAS = {projeto: null, cache: null, export: null}, PXCFG = {usar: true, curto: 720, auto: true};
   try { var pc0 = JSON.parse(localStorage.getItem("ui_ve_proxy") || "{}"); if (pc0.usar === false) PXCFG.usar = false; if (pc0.curto) PXCFG.curto = pc0.curto; if (pc0.auto === false) PXCFG.auto = false; } catch (e) {}
   function gravarPxCfg() { try { localStorage.setItem("ui_ve_proxy", JSON.stringify(PXCFG)); } catch (e) {} }
-  function urlDe(m) { var x = PX[m.id]; return x && x.url && PXCFG.usar && !ORIGINAL && m.tipo === "video" ? x.url : m.url; }
+  function urlDe(m) { var x = PX[m.id]; return x && x.url && (PXCFG.usar || (RENDER && window.__veRenderCopia)) && !ORIGINAL && m.tipo === "video" ? x.url : m.url; }
   function recarregarEls(mid) { motorFechar(mid, "#p"); Object.keys(EL).forEach(function (k) { var c = P.clips.filter(function (x) { return x.id === k; })[0]; if (!mid || (c && c.mid === mid)) soltarEl(k); }); if (!TOCANDO) desenhar(); }
   function usarOriginais(sim) { if (ORIGINAL === !!sim) return; ORIGINAL = !!sim; if (Object.keys(PX).length) recarregarEls(); }
 
