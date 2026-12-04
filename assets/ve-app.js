@@ -201,7 +201,7 @@
       var ver = function () { var v = V(), vazio = !v || !v.MID || !Object.keys(v.MID).length; inp.hidden = !vazio; }; ver(); setInterval(ver, 600); })();
     $("vaSheetOk").onclick = fechar;
     $("vaMais").onclick = function (e) { if (!window.BWFerr) return; var r = e.currentTarget.getBoundingClientRect();
-      BWFerr.menu(r.right - 220, r.bottom + 4, [{icone: "＋", rot: "Projeto novo", fn: function () { clicar("veNovo"); }}, {icone: "🎬", rot: "Modelos prontos", fn: function () { if (window.VEModelos) VEModelos.abrir(); }},
+      BWFerr.menu(r.right - 220, r.bottom + 4, [{icone: "📁", rot: "Projetos (novo, abrir, mídia)", fn: function () { if (window.__veEntrada) window.__veEntrada(); else clicar("veNovo"); }}, {icone: "🎬", rot: "Modelos prontos", fn: function () { if (window.VEModelos) VEModelos.abrir(); }},
         {icone: "✦", rot: "Criar com as ferramentas", fn: function () { abrir("criar"); }}, {icone: "🖥", rot: "Prévia no 2º monitor", fn: function () { clicar("veSegunda"); }}, {icone: "📱", rot: "Controle pelo celular", fn: function () { clicar("veCelular"); }},
         {icone: "☰", rot: "Mostrar todas as camadas", fn: function () { clicar("veTlMin"); }}, {icone: "🩺", rot: window.VEDiag && VEDiag.ativo() ? "Parar diagnóstico e enviar" : "Gravar diagnóstico (travou?)", fn: function () { if (!window.VEDiag) return; if (VEDiag.ativo()) VEDiag.parar(); else VEDiag.iniciar(); }}], "PROJETO"); };
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !SHEET.hidden && !document.querySelector(".bwf-menu,#vmFolha:not([hidden])")) { fechar(); e.stopPropagation(); } }, true);

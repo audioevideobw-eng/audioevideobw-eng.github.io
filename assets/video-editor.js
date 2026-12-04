@@ -139,7 +139,7 @@
   function gravarHist() { clearTimeout(tHist); var s = JSON.stringify(P); if (HIST[HIST.length - 1] !== s) { HIST.push(s); if (HIST.length > 60) HIST.shift(); FUT = []; } }
   function desfazer() { gravarHist(); if (HIST.length < 2) { aviso("Nada para desfazer."); return; } FUT.push(HIST.pop()); P = JSON.parse(HIST[HIST.length - 1]); SEL = sel() ? SEL : null; tudo(true); aviso("↶ Desfeito."); }
   function refazer() { if (!FUT.length) { aviso("Nada para refazer."); return; } var s = FUT.pop(); HIST.push(s); P = JSON.parse(s); tudo(true); aviso("↷ Refeito."); }
-  function guardar() { clearTimeout(tSalvar); tSalvar = setTimeout(function () { tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); if (typeof copiaProjeto === "function") copiaProjeto(); }, 400); }
+  function guardar() { clearTimeout(tSalvar); tSalvar = setTimeout(function () { try { projGuardar(); } catch (e) {} var regA = {id: "atual", p: JSON.parse(JSON.stringify(P))}; tx("estado", "readwrite", function (s) { return s.put(regA); }); if (typeof copiaProjeto === "function") copiaProjeto(); }, 400); }
   var AVISO_T = 0;
   function aviso(t, erro) { if (window.BWAviso) BWAviso(t, erro ? "erro" : "", /^⏳/.test(t || "") ? 0 : undefined); }   /* 23/11: aviso único do ecossistema (layout.js BWAviso) */
   function fmtT(t) { t = Math.max(0, t); var m = Math.floor(t / 60), s = t - m * 60; return m + ":" + (s < 10 ? "0" : "") + s.toFixed(1).replace(".", ","); }
@@ -249,7 +249,7 @@
      editores de mesa. No PC (Chrome/Edge/app BW) o vídeo fica ONDE ESTÁ no HD: o editor guarda só o ATALHO (FileSystemFileHandle) e lê o
      arquivo de lá. Foto e áudio pequenos continuam copiados (leves e não dependem do HD). iPhone/Android: como antes. ui_ve_ref = "0" desliga. */
   var REFP = [];
-  function refOk() { try { return !IOS && typeof window.showOpenFilePicker === "function" && localStorage.getItem("ui_ve_ref") !== "0" && !(navigator.webdriver && !window.__veRefTeste); } catch (e) { return false; } }
+  function refOk() { try { return !CEL && typeof window.showOpenFilePicker === "function" && localStorage.getItem("ui_ve_ref") !== "0" && !(navigator.webdriver && !window.__veRefTeste); } catch (e) { return false; } }
   function refServe(f, t) { return t === "video" || f.size >= 80e6; }
   async function escolherRef() {
     try { var hs = await window.showOpenFilePicker({id: "bwvideo", multiple: true, types: [{description: "Vídeo, imagem e áudio", accept: {"video/*": [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".mts", ".m2ts"], "image/*": [".jpg", ".jpeg", ".png", ".webp", ".heic", ".gif"], "audio/*": [".mp3", ".wav", ".m4a", ".aac", ".ogg"]}}]});
@@ -268,7 +268,7 @@
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "veRefBarra"; b.className = "ve-bt pri"; b.style.cssText = "width:100%;margin:0 0 8px;white-space:normal;line-height:1.3;padding:8px 10px"; lib.parentNode.insertBefore(b, lib);
       b.onclick = async function () { b.disabled = true; for (var i = 0; i < REFP.length; i++) { var h = REFP[i].ref; if (h && h.requestPermission) { try { await h.requestPermission({mode: "read"}); } catch (e) {} } } location.reload(); }; }
     var nf = REFP.filter(function (r) { return r.falta; }).length, np = REFP.length - nf;
-    b.textContent = np ? "🔓 LIBERAR " + np + " TAKE" + (np === 1 ? "" : "S") + " DO HD" + (nf ? " (+" + nf + " não achado" + (nf === 1 ? "" : "s") + ")" : "") : "⚠ " + nf + " ARQUIVO" + (nf === 1 ? "" : "S") + " NÃO ACHADO" + (nf === 1 ? "" : "S") + " NO HD — LIGUE O HD E TOQUE AQUI";
+    b.textContent = np ? "🔓 LIBERAR " + np + " TAKE" + (np === 1 ? "" : "S") + " DO HD" + (nf ? " (+" + nf + " não achado" + (nf === 1 ? "" : "s") + ")" : "") : "⚠ " + nf + " ARQUIVO" + (nf === 1 ? "" : "S") + " NÃO ACHADO" + (nf === 1 ? "" : "S") + (CEL ? " — IMPORTE DE NOVO" : " NO HD — LIGUE O HD E TOQUE AQUI");
     b.title = "Os vídeos ficam no seu HD, sem cópia. Toque para o editor ler de novo."; }
   window.__veRef = {ok: refOk, pend: function () { return REFP.slice(); }, importar: function (fs, hs) { return importar(fs, hs); }};
   /* 02/12 (dono: takes de filmadora AVCHD "se separam em vários pedaços e são unidos no Adobe de forma perfeita — faça igual"): .MTS/.m2ts não abre
@@ -1083,11 +1083,19 @@
     /* 03/12 (relatório do iPhone v75: telas paradas de ~1,0 s sempre junto de uma procura de quadro, parado numa emenda): no iPhone, desenhar um <video>
        que ainda PROCURA o quadro prende a página até 1 s. Enquanto procura, vale o quadro guardado mais perto ou o último quadro bom; o "seeked" redesenha. */
     if (IOS && !RENDER && o && c.tipo === "video" && o.e.seeking) { var qs = qPerto(c.mid, alvoM); if (qs) return qs; if (ativo) FALTOU = 2; return null; }
+    if (o && c.tipo === "video" && ativo && TOCANDO && !GRAV && o.e.readyState >= 2 && o.e.videoWidth && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok && !(o.pxOk && performance.now() - o.pxOk < 700)) {
+      /* 04/12 (Android v88: emendas "já andando · relógio 0 ms" e o dono ainda vê um apagão): o player diz que tem quadro mas entrega PRETO ao canvas nos
+         primeiros instantes. Confere o pixel (8×8); enquanto vier preto, fica o quadro anterior. Os quadros pretos segurados vão para o 🩺. */
+      var pv = PXP || (PXP = document.createElement("canvas")); if (pv.width !== 8) { pv.width = 8; pv.height = 8; } var claro = 0;
+      try { var pc = PXC || (PXC = pv.getContext("2d", {willReadFrequently: true})); pc.clearRect(0, 0, 8, 8); pc.drawImage(o.e, 0, 0, 8, 8); var pd = pc.getImageData(0, 0, 8, 8).data; for (var pi = 0; pi < pd.length; pi += 4) if (pd[pi + 3] > 8 && (pd[pi] > 14 || pd[pi + 1] > 14 || pd[pi + 2] > 14)) { claro = 1; break; } } catch (x) { claro = 1; }
+      if (claro) { if (o.pxN) { try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", "emenda em " + c.ini.toFixed(2) + " s · o aparelho entregou " + o.pxN + " quadro(s) PRETO(S) por " + Math.round(performance.now() - o.pxD) + " ms — ficou o quadro anterior"); } catch (x) {} PXTOT += o.pxN; window.__vePretos = PXTOT; } o.pxN = 0; o.pxOk = performance.now(); }
+      else { if (!o.pxN) o.pxD = performance.now(); o.pxN = (o.pxN || 0) + 1; FALTOU = 2; return null; } }
+    else if (o && o.pxOk && TOCANDO && t - c.ini < 0.45) o.pxOk = performance.now();
     if (o && c.tipo === "video" && o.e.readyState >= 2 && o.e.videoWidth) { if (!o.e.seeking) qGuardar(c.mid, o.e); return {el: o.e, w: o.e.videoWidth, h: o.e.videoHeight}; }
     if (o && c.tipo === "video" && ativo && !(MID[c.mid] && MID[c.mid].ruim)) FALTOU = FALTOU === 2 || o.e.seeking || window.__veRaspa ? 2 : 1; return null; }
   /* 01/12 (dono, Android: "rolando o take a tela fica preta até eu parar"): enquanto o vídeo procura o quadro ele não tem imagem — a tela mostra o
      ÚLTIMO quadro bom (BKP) em vez de preto, como os editores de mesa. No máximo 1,5 s seguidos (mídia que não abre continua avisando). */
-  var FALTOU = false, BKP = null, bkpEm = 0, faltaDesde = 0;
+  var FALTOU = false, BKP = null, bkpEm = 0, faltaDesde = 0, PXP = null, PXC = null, PXTOT = 0;
   /* 01/12 (dono: "tem como rolar em tempo real?"): MAPA DE QUADROS — cópias pequenas (256 px) de quadros de cada mídia, a cada 0,2 s do arquivo.
      Arrastando a agulha, enquanto o vídeo ainda procura o quadro, a tela mostra o quadro guardado mais perto do ponto (como a "tira" dos editores de mesa).
      Guardados quando aparecem na tela e, com o editor parado, preenchidos em volta da agulha por um vídeo à parte (um só, solto depois). Até 140 quadros (~20 MB). */
@@ -1871,7 +1879,47 @@
   $("veZoomMais").onclick = function () { PPS = Math.min(200, Math.round(PPS * 1.4)); desenharTL(); }; $("veZoomMenos").onclick = function () { PPS = Math.max(12, Math.round(PPS / 1.4)); desenharTL(); };
   $("veFmt").onchange = function () { var tr = tamReal(); P.fmt = this.value; if (P.fmt === "livre" && !P.w) { P.w = tr[0]; P.h = tr[1]; } formato(); guardar(); };
   ["veLargura", "veAltura"].forEach(function (id) { $(id).onchange = function () { if (P.fmt !== "livre") return; var par = function (v) { v = Math.round(Number(v) || 0); return lim(v - v % 2, 240, 4096); }; P.w = par($("veLargura").value); P.h = par($("veAltura").value); formato(); guardar(); aviso("Tamanho " + P.w + " × " + P.h + " px."); }; });
-  $("veNovo").onclick = function () { if (P.clips.length && !confirm("Começar um vídeo novo? A linha do tempo atual é apagada (a biblioteca de mídia continua).")) return; parar(); Object.keys(EL).forEach(soltarEl); P = {fmt: P.fmt, clips: []}; SEL = null; T = 0; tudo(); aviso(""); };
+  $("veNovo").onclick = function () { if (navigator.webdriver && !window.__veEntradaTeste) { if (P.clips.length && !confirm("Começar um vídeo novo? A linha do tempo atual é apagada (a biblioteca de mídia continua).")) return; projNovo(); aviso(""); return; } entrada(); };
+  /* ---------- 04/12 (dono: "quando entra vai direto para o projeto… crie uma janela com Novo Projeto, Projetos, Mídia") ----------
+     Cada projeto fica guardado no aparelho (loja "estado", id "proj:<pid>"); a biblioteca de mídia é uma só para todos. */
+  function projNome() { var d = new Date(), z = function (n) { return (n < 10 ? "0" : "") + n; }; return "Projeto " + z(d.getDate()) + "/" + z(d.getMonth() + 1) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); }
+  function projFim(p) { var f = 0; (p.clips || []).forEach(function (c) { if (c.ini + c.dur > f) f = c.ini + c.dur; }); return f; }
+  function projGuardar() { if (!P || !P.clips || !P.clips.length) return; if (!P.pid) { P.pid = uid("pj"); P.nome = P.nome || projNome(); }
+    var capa = ""; P.clips.slice().sort(function (a, b) { return a.ini - b.ini; }).some(function (c) { var m = MID[c.mid]; if (m && m.capa && (c.tipo === "video" || c.tipo === "imagem")) { capa = m.capa; return true; } return false; });
+    var reg = {id: "proj:" + P.pid, nome: P.nome || "Projeto", mod: Date.now(), dur: projFim(P), n: P.clips.length, capa: capa, p: JSON.parse(JSON.stringify(P))};   /* a foto é tirada AGORA: a gravação é depois, e o P já pode ser outro projeto */
+    tx("estado", "readwrite", function (s) { return s.put(reg); }); }
+  async function projLista() { var l = []; try { l = (await tx("estado", "readonly", function (s) { return s.getAll(); })) || []; } catch (e) {} return l.filter(function (x) { return x && String(x.id).indexOf("proj:") === 0 && x.p; }).sort(function (a, b) { return (b.mod || 0) - (a.mod || 0); }); }
+  function projTrocar(p) { parar(); Object.keys(EL).forEach(soltarEl); P = p; SEL = null; T = 0; HIST = []; FUT = []; tudo(); }
+  function projNovo() { clearTimeout(tSalvar); try { projGuardar(); } catch (e) {} projTrocar({fmt: P.fmt, clips: [], pid: uid("pj"), nome: projNome()}); }
+  async function projAbrir(reg) { clearTimeout(tSalvar); try { projGuardar(); } catch (e) {} var p = JSON.parse(JSON.stringify(reg.p)); p.pid = p.pid || String(reg.id).slice(5); p.nome = reg.nome || p.nome;
+    for (var k = 0; k < p.clips.length; k++) { var c = p.clips[k]; if (c.mid && !MID[c.mid] && c.mid.indexOf("som-") === 0) { var ix = SONS.map(function (s) { return "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); }).indexOf(c.mid); if (ix >= 0) try { await porSom(ix); } catch (e) {} } }
+    var antes = p.clips.length; p.clips = p.clips.filter(function (c) { return c.tipo === "texto" || c.tipo === "elemento" || MID[c.mid]; }); projTrocar(p); if (p.clips.length < antes) aviso((antes - p.clips.length) + " take(s) sem a mídia na biblioteca ficaram de fora.", true); }
+  function entradaFechar() { var j = $("veEntrada"); if (j) j.remove(); }
+  async function entrada(vista) { entradaFechar(); var l = await projLista(), j = document.createElement("div"); j.className = "ve-jan"; j.id = "veEntrada";
+    var esc = function (x) { return String(x == null ? "" : x).replace(/[&<>"']/g, function (ch) { return "&#" + ch.charCodeAt(0) + ";"; }); };
+    var dt = function (ms) { var d = new Date(ms || Date.now()), z = function (n) { return (n < 10 ? "0" : "") + n; }; return z(d.getDate()) + "/" + z(d.getMonth() + 1) + " " + z(d.getHours()) + ":" + z(d.getMinutes()); };
+    var h = '<div class="ve-jan-c ve-ent"><div class="ve-jan-t"><span>' + (vista === "lista" ? "📁 PROJETOS" : "🎬 EDITOR DE VÍDEO") + '</span><button class="ve-bt" type="button" data-ent="fechar" aria-label="Fechar">✕</button></div><div class="ve-jan-corpo">';
+    if (vista === "lista") { h += '<button class="ve-bt" type="button" data-ent="voltar">‹ VOLTAR</button><div class="ve-ent-l">';
+      if (!l.length) h += '<p class="ve-ent-v">Nenhum projeto guardado ainda. Os projetos aparecem aqui sozinhos quando você põe algo na linha do tempo.</p>';
+      l.forEach(function (x, i) { h += '<div class="ve-ent-p' + (P.pid && x.id === "proj:" + P.pid ? " atual" : "") + '" data-ent="abrir" data-i="' + i + '" role="button" tabindex="0">' + (x.capa ? '<img alt="" src="' + esc(x.capa) + '">' : '<span class="ve-ent-sc">🎬</span>') + '<span class="ve-ent-n"><b>' + esc(x.nome || "Projeto") + '</b><small>' + fmtT(x.dur || 0) + " · " + (x.n || 0) + " take" + (x.n === 1 ? "" : "s") + " · " + dt(x.mod) + '</small></span><button class="ve-bt" type="button" data-ent="nome" data-i="' + i + '" aria-label="Renomear">✎</button><button class="ve-bt perigo" type="button" data-ent="apagar" data-i="' + i + '" aria-label="Excluir projeto">✕</button></div>'; });
+      h += "</div>"; }
+    else { h += '<div class="ve-ent-g">';
+      if (P.clips.length) h += '<button class="ve-bt pri ve-ent-b" type="button" data-ent="fechar"><i>▶</i><b>CONTINUAR</b><small>' + esc(P.nome || "Projeto atual") + " · " + fmtT(projFim(P)) + '</small></button>';
+      h += '<button class="ve-bt ve-ent-b" type="button" data-ent="novo"><i>＋</i><b>NOVO PROJETO</b><small>Linha do tempo vazia</small></button>'
+        + '<button class="ve-bt ve-ent-b" type="button" data-ent="lista"><i>📁</i><b>PROJETOS</b><small>' + (l.length ? l.length + " guardado" + (l.length === 1 ? "" : "s") + " neste aparelho" : "Nenhum guardado ainda") + '</small></button>'
+        + '<label class="ve-bt ve-ent-b ve-imp" role="button"><i>🎞</i><b>MÍDIA</b><small>Escolha vídeos e fotos: vira um projeto novo</small><input type="file" id="veEntArq" multiple accept="video/*,image/*,audio/*,.mts,.m2ts,.heic"></label></div>'
+        + '<p class="ve-ent-v">Os projetos ficam guardados neste aparelho. A biblioteca de mídia é a mesma para todos.</p>'; }
+    j.innerHTML = h + "</div></div>"; document.body.appendChild(j);
+    var midia = async function (fs, hh) { if (!fs.length) return; projNovo(); entradaFechar(); var antes = {}; Object.keys(MID).forEach(function (k) { antes[k] = 1; }); await importar(fs, hh);
+      Object.keys(MID).filter(function (k) { return !antes[k] && !MID[k].ruim && !MID[k].falta; }).forEach(function (k) { try { addClip(MID[k]); } catch (e) {} }); T = 0; tudo(); };
+    var inp = $("veEntArq"); if (inp) { inp.onchange = function () { var fs = [].slice.call(inp.files || []); inp.value = ""; midia(fs); };
+      if (refOk()) inp.onclick = function (e) { e.preventDefault(); (async function () { try { var hs = await window.showOpenFilePicker({id: "bwvideo", multiple: true}), fs = [], hh = []; for (var i = 0; i < hs.length; i++) { try { fs.push(await hs[i].getFile()); hh.push(hs[i]); } catch (x) {} } midia(fs, hh); } catch (x) {} })(); }; }
+    j.onclick = async function (e) { if (e.target === j) { entradaFechar(); return; } var b = e.target.closest("[data-ent]"); if (!b) return; var a = b.getAttribute("data-ent"), x = l[+b.getAttribute("data-i")];
+      if (a === "fechar") entradaFechar(); else if (a === "novo") { projNovo(); entradaFechar(); } else if (a === "lista") entrada("lista"); else if (a === "voltar") entrada();
+      else if (a === "nome" && x) { e.stopPropagation(); var nn = prompt("Nome do projeto:", x.nome || ""); if (nn && nn.trim()) { x.nome = nn.trim().slice(0, 60); x.p.nome = x.nome; if (P.pid && x.id === "proj:" + P.pid) P.nome = x.nome; await tx("estado", "readwrite", function (s) { return s.put(x); }); entrada("lista"); } }
+      else if (a === "apagar" && x) { e.stopPropagation(); if (!confirm("Excluir o projeto “" + (x.nome || "Projeto") + "”? As mídias continuam na biblioteca.")) return; await tx("estado", "readwrite", function (s) { return s.delete(x.id); }); if (P.pid && x.id === "proj:" + P.pid) { clearTimeout(tSalvar); P = {fmt: P.fmt, clips: [], pid: uid("pj"), nome: projNome()}; projTrocar(P); } entrada("lista"); }
+      else if (a === "abrir" && x) { await projAbrir(x); entradaFechar(); } }; }
+  window.__veEntrada = entrada;
   $("veExportar").onclick = function () { abrirExportar(); }; $("veCancelar").onclick = function () { if (GRAV) GRAV.cancelar(); else if (FILA) { FILA.cancelado = true; $("veOcupTxt").textContent = "Cancelando…"; } };
   $("veFecharSaida").onclick = function () { $("veSaida").hidden = true; try { $("veVideoPronto").pause(); } catch (e) {} };
   /* 01/12 (dono, iPhone: "não dá opção de salvar o vídeo, só o texto"): o iPhone só mostra SALVAR VÍDEO na folha de compartilhar quando o arquivo vem com
@@ -2994,7 +3042,9 @@
         try { var ma = await porAvchd(arqsA, ms[i].nome, null, ms[i].id, ms[i].dur, ms[i].capa); ma.ref = 1; delete ma.soAgora; } catch (e) { MID[ms[i].id] = fal; }
         continue; }
       var eRef = !!(ms[i].ref && !ms[i].blob);
-      if (eRef) { var fr = await abrirRef(ms[i]); if (!fr) { MID[ms[i].id] = {id: ms[i].id, nome: ms[i].nome, tipo: ms[i].tipo, blob: new Blob([]), url: "", dur: ms[i].dur || 5, capa: ms[i].capa || "", ref: 1, falta: true, ruim: true}; continue; } ms[i].blob = fr; }
+      if (eRef) { var fr = CEL ? null : await abrirRef(ms[i]);
+        if (!fr && CEL) { try { var pxr = await tx("proxies", "readonly", function (s) { return s.get(ms[i].id); }); if (pxr && pxr.blob && pxr.blob.size) fr = new File([pxr.blob], ms[i].nome, {type: "video/mp4"}); } catch (e) {} if (fr) { try { await tx("midias", "readwrite", function (s) { return s.put({id: ms[i].id, nome: ms[i].nome, tipo: ms[i].tipo, blob: fr, dur: ms[i].dur, capa: ms[i].capa || ""}); }); } catch (e) {} eRef = false; } else REFP.push({id: ms[i].id, falta: 1}); }   /* 04/12 (Android: "13 arquivos não achados no HD"): no celular o atalho do arquivo se perde ao recarregar — a cópia leve guardada vira a mídia */
+        if (!fr) { MID[ms[i].id] = {id: ms[i].id, nome: ms[i].nome, tipo: ms[i].tipo, blob: new Blob([]), url: "", dur: ms[i].dur || 5, capa: ms[i].capa || "", ref: 1, falta: true, ruim: true}; continue; } ms[i].blob = fr; }
       var mm = await porMidia(ms[i].blob, ms[i].nome, ms[i].tipo, ms[i].id, ms[i].dur, ms[i].capa, true); if (eRef) mm.ref = 1; if (ms[i].cr) { mm.cr = ms[i].cr; mm.crCriado = ms[i].crCriado; mm.criacao = true; } } catch (e) {} }
     await carregarPastas(); try { await pfCarregar(); } catch (e) {} await carregarProxies(); setTimeout(function () { try { proxyAuto(); } catch (e) {} }, 4000);
     var st = await tx("estado", "readonly", function (s) { return s.get("atual"); });
@@ -3005,6 +3055,8 @@
     formato(); desenharFerramentas(); desenharLib(); montarCache(); if (colarEmendas()) guardar(); desenharTL(); desenharProp(); desenhar(); window.__veProntoOk = true; try { refBarra(); } catch (e) {}
     if (window.BWMascara) BWMascara.carregar(Object.keys(MID)).then(function () { desenharProp(); desenhar(); });
     await chegouCriacao();
+    try { if (P.clips.length && !P.pid) projGuardar();   /* o projeto que já existia entra na lista */
+      if ((!navigator.webdriver || window.__veEntradaTeste) && !/[?&](criacao|p|voltar|controle|diag)=/.test(location.search) && !window.__veSemEntrada) entrada(); } catch (e) {}
   })();
   /* 22/11: cada AÇÃO de botão/tecla (aparar, dividir, duplicar, apagar, colar, pôr take/texto) é um passo próprio do desfazer — antes, duas ações
      feitas em menos de 0,3 s viravam um passo só e o ↶ desfazia as duas (o histórico que espera é para arrastes, não para cliques) */
