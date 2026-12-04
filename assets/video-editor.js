@@ -1082,7 +1082,7 @@
       if (!MOTFORA[chF] && !MOTFORA[mk]) { MOTFALTA.push({k: mk, t: alvoM, ch: chF, passo: rp}); FALTOU = 1; return null; } }
     if (mk && mk.charAt(0) === "?") mk = null;
     var rasp = !!window.__veRaspa; MOTSEG = mk && !TOCANDO && !GRAV ? (rasp ? 1 : 2) : 0;
-    var o = sincronizar(c, t, ativo); MOTSEG = 0; var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
+    var ts0 = performance.now(); var o = sincronizar(c, t, ativo); if (TOCANDO && !GRAV && ativo && c.tipo === "video" && c.ini > 0.05 && t - c.ini < 0.6) { if (!EMD || EMD.id !== c.id) EMD = {id: c.id, ini: c.ini, mid: c.mid, sinc: 0, px: 0, des: 0, gap: 0}; EMD.sinc = Math.max(EMD.sinc, performance.now() - ts0); } MOTSEG = 0; var hq = NIT.on && NIT.els[c.id]; if (hq && c.tipo === "video" && hq.readyState >= 2 && hq.videoWidth) return {el: hq, w: hq.videoWidth, h: hq.videoHeight};
     if (mk && !GRAV) {
       if (!TOCANDO) { VEMotor.pedir(mk, alvoM, {n: 1, rapido: rasp}); var qm = VEMotor.quadro(mk, alvoM, rasp ? 1.5 : null); if (qm) return qm; }   /* parado ou arrastando: quadro do motor (exato; arrastando, o mais perto enquanto o exato vem) */
       else if (o && o.soSom) {   /* tocando pelo motor: pede os próximos e desenha o quadro do instante (o mais perto enquanto o exato chega) */
@@ -1096,11 +1096,15 @@
     /* 03/12 (relatório do iPhone v75: telas paradas de ~1,0 s sempre junto de uma procura de quadro, parado numa emenda): no iPhone, desenhar um <video>
        que ainda PROCURA o quadro prende a página até 1 s. Enquanto procura, vale o quadro guardado mais perto ou o último quadro bom; o "seeked" redesenha. */
     if (IOS && !RENDER && o && c.tipo === "video" && o.e.seeking) { var qs = qPerto(c.mid, alvoM); if (qs) return qs; if (ativo) FALTOU = 2; return null; }
-    if (o && c.tipo === "video" && ativo && TOCANDO && !GRAV && o.e.readyState >= 2 && o.e.videoWidth && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok && !(o.pxOk && performance.now() - o.pxOk < 700)) {
+    /* 04/12 (🩺 iPhone v94: relógio certo nas 10 emendas, mas a página PARAVA 0,58–0,69 s logo que entrava um .mov 4K sem cópia leve; nas emendas para .mp4, nada):
+       no iPhone a conferência de pixel (ler o canvas de volta) saiu — ler um quadro 4K HEVC de volta prende a página. Lá, fica o quadro anterior só enquanto o take
+       ainda não andou (o.vivo), que não custa nada. HIPÓTESE: o 🩺 agora mede a troca, o desenho e a maior parada de cada emenda. */
+    if (IOS && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && !o.vivo && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok) { FALTOU = 2; return null; }
+    if (!IOS && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && o.e.readyState >= 2 && o.e.videoWidth && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok && !(o.pxOk && performance.now() - o.pxOk < 700)) {
       /* 04/12 (Android v88: emendas "já andando · relógio 0 ms" e o dono ainda vê um apagão): o player diz que tem quadro mas entrega PRETO ao canvas nos
          primeiros instantes. Confere o pixel (8×8); enquanto vier preto, fica o quadro anterior. Os quadros pretos segurados vão para o 🩺. */
       var pv = PXP || (PXP = document.createElement("canvas")); if (pv.width !== 8) { pv.width = 8; pv.height = 8; } var claro = 0;
-      try { var pc = PXC || (PXC = pv.getContext("2d", {willReadFrequently: true})); pc.clearRect(0, 0, 8, 8); pc.drawImage(o.e, 0, 0, 8, 8); var pd = pc.getImageData(0, 0, 8, 8).data; for (var pi = 0; pi < pd.length; pi += 4) if (pd[pi + 3] > 8 && (pd[pi] > 14 || pd[pi + 1] > 14 || pd[pi + 2] > 14)) { claro = 1; break; } } catch (x) { claro = 1; }
+      var tp0 = performance.now(); try { var pc = PXC || (PXC = pv.getContext("2d", {willReadFrequently: true})); pc.clearRect(0, 0, 8, 8); pc.drawImage(o.e, 0, 0, 8, 8); var pd = pc.getImageData(0, 0, 8, 8).data; for (var pi = 0; pi < pd.length; pi += 4) if (pd[pi + 3] > 8 && (pd[pi] > 14 || pd[pi + 1] > 14 || pd[pi + 2] > 14)) { claro = 1; break; } } catch (x) { claro = 1; } if (EMD) EMD.px = Math.max(EMD.px, performance.now() - tp0);
       if (claro) { if (o.pxN) { try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", "emenda em " + c.ini.toFixed(2) + " s · o aparelho entregou " + o.pxN + " quadro(s) PRETO(S) por " + Math.round(performance.now() - o.pxD) + " ms — ficou o quadro anterior"); } catch (x) {} PXTOT += o.pxN; window.__vePretos = PXTOT; } o.pxN = 0; o.pxOk = performance.now(); }
       else { if (!o.pxN) o.pxD = performance.now(); o.pxN = (o.pxN || 0) + 1; FALTOU = 2; return null; } }
     else if (o && o.pxOk && TOCANDO && t - c.ini < 0.45) o.pxOk = performance.now();
@@ -1108,6 +1112,10 @@
     if (o && c.tipo === "video" && ativo && !(MID[c.mid] && MID[c.mid].ruim)) FALTOU = FALTOU === 2 || o.e.seeking || window.__veRaspa ? 2 : 1; return null; }
   /* 01/12 (dono, Android: "rolando o take a tela fica preta até eu parar"): enquanto o vídeo procura o quadro ele não tem imagem — a tela mostra o
      ÚLTIMO quadro bom (BKP) em vez de preto, como os editores de mesa. No máximo 1,5 s seguidos (mídia que não abre continua avisando). */
+  var EMD = null, EMDLOG = [];
+  function emdNota() { var d = EMD; EMD = null; if (!d) return; var m = MID[d.mid], px = m && PX[d.mid] && urlDe(m) === PX[d.mid].url;
+    var s = "depois da emenda em " + d.ini.toFixed(2) + " s · maior parada " + Math.round(d.gap) + " ms · desenho " + Math.round(d.des) + " ms · troca de take " + Math.round(d.sinc) + " ms" + (d.px ? " · conferência de pixel " + Math.round(d.px) + " ms" : "") + " · take: " + (px ? "cópia leve " + (PX[d.mid].w || "?") + "×" + (PX[d.mid].h || "?") : "ORIGINAL " + ((m && m.w) || "?") + "×" + ((m && m.h) || "?") + (m && m.codec ? " " + m.codec : ""));
+    EMDLOG.push(s); if (EMDLOG.length > 30) EMDLOG.shift(); window.__veEmendasD = EMDLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
   var FALTOU = false, BKP = null, bkpEm = 0, faltaDesde = 0, PXP = null, PXC = null, PXTOT = 0;
   /* 01/12 (dono: "tem como rolar em tempo real?"): MAPA DE QUADROS — cópias pequenas (256 px) de quadros de cada mídia, a cada 0,2 s do arquivo.
      Arrastando a agulha, enquanto o vídeo ainda procura o quadro, a tela mostra o quadro guardado mais perto do ponto (como a "tira" dos editores de mesa).
@@ -1211,8 +1219,13 @@
     var Tant = T; T = t0 + (agora - p0) / 1000 * (GRAV ? 1 : RITMO); if (!GRAV && RITMO > 0 && T < Tant) { p0 = agora - (Tant - t0) * 1000 / RITMO; T = Tant; }   /* 01/12: a agulha do play nunca volta para trás */
     if (T <= 0 && RITMO < 0 && !GRAV) { T = 0; desenhar(); parar(); return; } var fim = GRAV && GRAV.ate != null ? GRAV.ate : total(); if (T >= fim) { T = fim; desenhar(); parar(); if (GRAV) GRAV.fim(); return; }
     if (!GRAV && LEVE() && agora - (ultDes || 0) < 30) { raf = requestAnimationFrame(passo); return; }   /* 28/11: no celular o play desenha a ~30 q/s (o vídeo tem 30) — metade do trabalho */
-    ultDes = agora; desenhar(); if (GRAV) GRAV.prog((T - (GRAV.de || 0)) / Math.max(0.01, fim - (GRAV.de || 0))); var ag = $("veAgulha"), ro = $("veRolo"); if (ag && !GRAV && (T * PPS > ro.scrollLeft + ro.clientWidth - 40)) ro.scrollLeft = T * PPS - 60; raf = requestAnimationFrame(passo); }
-  function tocar() { if (TOCANDO) return; if (!P.clips.length) { aviso("Coloque um vídeo, imagem ou som na linha do tempo para tocar.", true); return; } var a = audioCtx(); if (a && a.state === "suspended") a.resume(); if (T >= total() - 0.05 && RITMO > 0) T = 0; if (CEL) motorFechar(); motorAquecer(1); P.clips.forEach(function (c) { var o = EL[c.id]; if (c.tipo === "video" && o && !o.soSom && playMotor(c)) soltarEl(c.id); });
+    if (EMD && ultDes) EMD.gap = Math.max(EMD.gap, agora - ultDes); ultDes = agora; desenhar(); if (EMD) { EMD.des = Math.max(EMD.des, performance.now() - agora); if (T - EMD.ini >= 0.6 || T < EMD.ini) emdNota(); } if (GRAV) GRAV.prog((T - (GRAV.de || 0)) / Math.max(0.01, fim - (GRAV.de || 0))); var ag = $("veAgulha"), ro = $("veRolo"); if (ag && !GRAV && (T * PPS > ro.scrollLeft + ro.clientWidth - 40)) ro.scrollLeft = T * PPS - 60; raf = requestAnimationFrame(passo); }
+  var PERGPREP = 0;
+  function tocar() { if (TOCANDO) return; if (!P.clips.length) { aviso("Coloque um vídeo, imagem ou som na linha do tempo para tocar.", true); return; }
+    /* 04/12 (🩺 iPhone v94: os 5 .mov 4K do projeto tocavam pelo ORIGINAL — a diferença para o Android, que toca cópias 720p): no navegador do celular, na 1ª vez
+       que toca um projeto com take pesado sem cópia leve, a pessoa escolhe preparar agora (tela de espera) ou tocar assim mesmo. Nunca sozinho (regra 325). */
+    if (CEL && !NATIVO && !GRAV && !FILA && !PERGPREP && window.BWProxy && BWProxy.suporta()) { var sc = semCopiaNaLinha(); if (sc.length) { PERGPREP = 1; var seg = sc.reduce(function (a, k) { return a + (MID[k].dur || 1); }, 0);
+      if (confirm(sc.length + " take" + (sc.length === 1 ? "" : "s") + " pesado" + (sc.length === 1 ? "" : "s") + " (4K) ainda sem cópia leve — por isso o play trava nas emendas.\n\nPreparar agora? Leva uns " + tempoTxt(seg * 1.5) + " com esta tela aberta; depois o play fica leve.\n\nCancelar = tocar assim mesmo.")) { prepararImport(sc); return; } } } var a = audioCtx(); if (a && a.state === "suspended") a.resume(); if (T >= total() - 0.05 && RITMO > 0) T = 0; if (CEL) motorFechar(); motorAquecer(1); P.clips.forEach(function (c) { var o = EL[c.id]; if (c.tipo === "video" && o && !o.soSom && playMotor(c)) soltarEl(c.id); });
     TOCANDO = true; t0 = T; p0 = performance.now(); ultP = 0; ESPERA = false; MEST = null; ultDes = 0; if (LEVE()) nitTam(); $("vePlay").textContent = "⏸ PAUSAR"; raf = requestAnimationFrame(passo); }
   var RITMO = 1;   /* L repetido: 1× → 2× → 4× → 8×; J: para trás */
   function ritmo(r) { if (GRAV) return; if (!TOCANDO) { RITMO = r; if (r < 0 && T <= 0) return; tocarRitmo(); } else { t0 = T; p0 = performance.now(); RITMO = r; } aviso(r === 1 ? "▶ 1×" : r > 0 ? "▶▶ " + r + "×" : "◀◀ " + (-r) + "×"); }
@@ -2747,7 +2760,9 @@
     try { if (CEL && navigator.getBattery) { var bt = await navigator.getBattery(); if (bt && !bt.charging && bt.level < 0.15) return "bateria no fim"; } } catch (er) {}
     return ""; }
   var NATIVO = !!(window.BWCopiaNativa && window.BWCopiaNativa.novo), PULOU = {}; try { (JSON.parse(localStorage.getItem("ui_ve_px_pulou") || "[]") || []).forEach(function (k) { PULOU[k] = 1; }); } catch (e) {}
-  function prepararImport() { if (FILA || GRAV || TOCANDO) return; var ids = Object.keys(MID).filter(function (k) { return pesado(MID[k]) && !PULOU[k] && noProj(k); }); if (!ids.length) return;
+  function naLinha(k) { for (var i = 0; i < P.clips.length; i++) if (P.clips[i].mid === k) return true; return false; }
+  function semCopiaNaLinha() { return Object.keys(MID).filter(function (k) { return pesado(MID[k]) && naLinha(k); }); }
+  function prepararImport(so) { if (FILA || GRAV || TOCANDO) return; var ids = so || Object.keys(MID).filter(function (k) { return pesado(MID[k]) && !PULOU[k] && noProj(k); }); if (!ids.length) return; ids = ordemAuto(ids);
     $("veProg").value = 0; ocup(1); var tt = $("veOcupTit"); if (tt) { tt.querySelector("b").textContent = "PREPARANDO OS TAKES"; tt.querySelector("span").textContent = "cópia leve dos vídeos pesados — depois a edição e o play ficam leves"; }
     $("veOcupTxt").textContent = "Preparando " + ids.length + " take" + (ids.length === 1 ? "" : "s") + " para editar leve… deixe esta tela aberta"; $("veCancelar").textContent = "PULAR (EDITAR ASSIM MESMO)";
     try { Object.keys(EL).forEach(soltarEl); motorFechar(); if (NIT && NIT.els) Object.keys(NIT.els).forEach(function (q) { try { soltarMidia(NIT.els[q]); } catch (e) {} delete NIT.els[q]; }); } catch (e) {}
