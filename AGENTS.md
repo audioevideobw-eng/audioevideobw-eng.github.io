@@ -4061,7 +4061,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Android: pré-arranque do próximo take também (regra 319) e descida do som mais curta. iPhone: espera maior entre as quedas do codificador. Vídeo do Android
   conferido: 893 quadros, sem preto. Testes emendas, render, render_android, render_ios, render_cai, movel, play, continua, ios_play 0 falhas. NÃO testado em
   aparelho real; a causa do "Encoding task failed" no iPhone só fica provada no próximo relatório. video-editor v79, reels-celular v12, sw v370. PENTE FINO 320.
+- 03/12/2026 22:15 · Claude (🩺 do Android na v79 + iPhone v78; dono: "render normal; ainda um atraso e pequeno bug entre os takes, menor que antes"): Android v79 —
+  render de 29,8 s em 14 s pelas cópias (era 150 s), 0 quadros sem carregar. Emendas: relógio esperou 0 ms, mas o take entrava 0,09–0,19 s ADIANTADO (pulava o
+  começo do take; iPhone v78: 0,09–0,30 s). A antecedência do pré-arranque tinha piso de 0,12 s + folga de 0,08 s; agora o piso é 0,04 s, sem folga, e ela ENCOLHE
+  com o adiantamento medido em cada emenda (cresce de novo se o relógio esperar). emendas, ios_play, play 0 falhas. iPhone: o relatório recebido ainda era da v78.
+  video-editor v80, sw v371. Regra: pré-arranque se regula pelos DOIS lados (relógio esperou → mais cedo; entrou adiantado → mais tarde).
 ## Pendências (dono)
+- [ ] (03/12 22:15) Android e iPhone: ↻ ATUALIZAR (versão 80), play pelas emendas 2–3 vezes (a antecedência se ajusta a cada passagem) e mandar o 🩺; iPhone: EXPORTAR e só depois PARAR E ENVIAR.
 - [ ] (03/12 22:00) iPhone e Android: ↻ ATUALIZAR (versão 79), 🩺 ligado, PLAY pelas emendas, EXPORTAR e só depois ■ PARAR E ENVIAR. Conferir no registro "pelas cópias (motor)".
 - [ ] (03/12 09:10) Android: ↻ ATUALIZAR (versão 78), exportar o mesmo projeto com os .MOV do iPhone e dizer quanto levou (preparo + render); mandar o 🩺 depois do render.
 - [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).

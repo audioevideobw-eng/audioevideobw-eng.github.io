@@ -671,9 +671,9 @@
   function soltarEl(id) { var o = EL[id]; if (!o) return; try { o.e.pause(); o.e.removeAttribute("src"); o.e.load(); } catch (e) {} delete EL[id];
     if (IOS && o.e) { var tipo = o.e.tagName === "VIDEO" ? "video" : "audio"; if (o.g) o.g.gain.value = 0; if (RESERVA[tipo].length < 12) RESERVA[tipo].push(o.e); } }
   function fade(c, t) { if (c.off) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
-  var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.12 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
+  var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.04 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
   /* a demora do play() do aparelho: se o take entrou ANTES de andar, vale a demora medida + folga (na hora, sem média); se andou cedo, encurta devagar. Fica guardada no aparelho. */
-  function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.12) : IOSLAT * 0.7 + (seg + 0.08) * 0.3, 0.12, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
+  function iosLat(seg, tarde) { IOSLAT = lim(tarde ? Math.max(IOSLAT, seg + 0.12) : IOSLAT * 0.7 + seg * 0.3, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (e) {} }
   function emendaNota(o, c, agora) { if (!o.emN) return; var esp = Math.round(agora - o.emN), s = "emenda em " + c.ini.toFixed(2) + " s · pré-arranque " + (o.emPre ? "sim" : "não") + " · já andando ao entrar " + (o.emAnd ? "sim" : "não") + " · adiantado " + (o.emAd || 0).toFixed(2) + " s · relógio esperou " + esp + " ms";
     o.emN = 0; o.emOk = 1; EMLOG.push(s); if (EMLOG.length > 30) EMLOG.shift(); window.__veEmendas = EMLOG; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("emenda", s); } catch (x) {} }
   /* 03/12 (relatório do iPhone v75: emendas com o relógio esperando 0 ms, mas o take DIVIDIDO — mesmo arquivo, corte colado — trocava de player à toa e
@@ -702,7 +702,7 @@
     if (c.tipo === "video" && o.soSom && !playMotor(c)) { soltarEl(c.id); o = elDe(c); if (!o) return null; }
     var e = o.e; o.ativo = !!ativo;
     if (!ativo && TOCANDO && c.tipo === "video" && !o.soSom && e.paused && playMotor(c)) { soltarEl(c.id); o = elDe(c); if (!o) return null; e = o.e; o.ativo = false; }   /* o motor ficou pronto: o take que ainda vai entrar troca para o player só de som */
-    if (!ativo) { o.emOk = 0; o.emN = 0;
+    if (!ativo) { o.emOk = 0; o.emN = 0; o.emAj = 0;
       /* 02/12 23h (relatório do iPhone v73 + dono: "entre os takes ele engasga e continua"): o play() do iPhone leva ~0,3–0,6 s para o vídeo ANDAR, e o
          relógio esperava esse tempo em TODA emenda. PRÉ-ARRANQUE: o próximo take começa a tocar (sem som) um pouco antes do corte — o tempo que o aparelho
          mostrou precisar (medido a cada emenda) — e, quando entra na tela, já está andando. Só no iPhone, só no play. */
@@ -727,6 +727,9 @@
         else if (Math.abs(e.currentTime - a0) > 0.05 && !e.seeking) { try { e.currentTime = a0; } catch (x) {} } }
       return o; }
     o.pre = 0; if (TOCANDO && !GRAV && c.tipo === "video" && !o.emN && !o.emOk && t - c.ini < 0.4 && c.ini > 0.05) { o.emN = performance.now(); o.emPre = o.adiant ? 1 : 0; o.emAnd = o.adMed ? 1 : 0; o.emAd = e.currentTime - (c.corte || 0); }
+    /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
+       a antecedência do pré-arranque encolhe com o que sobrou de adiantamento em cada emenda (e cresce de novo pelo iosLat(…, true) se o relógio tiver de esperar). */
+    if (o.emN && o.emPre && o.emAnd && o.emAd > 0.04 && !o.emAj) { o.emAj = 1; IOSLAT = lim(IOSLAT - o.emAd * 0.5, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (x) {} }
     if (o.adMu) { e.muted = false; o.adMu = 0; o.entT = performance.now(); }
     if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t), 0, 4);
