@@ -87,7 +87,7 @@ with sync_playwright() as p:
         ok(pg.locator(".bwf-seta.esq.on").count() == 1 and pg.locator(".bwf-seta.dir.on").count() == 0, "no fim: aparece a setinha ‹ e some a ›")
         tocar_el(".bwf-seta.esq.on"); pg.wait_for_timeout(500); n2 = pg.evaluate("document.getElementById('vaFaixa').scrollLeft")
         ok(n2 < mx[0] - 60, f"tocar na setinha ‹ anda para a esquerda ({mx[0]:.0f} → {n2:.0f})")
-        if pg.locator(".bwf-seta.esq.on").count(): tocar_el(".bwf-seta.esq.on", segurar=1.2)
+        if pg.locator(".bwf-seta.esq.on").count(): tocar_el(".bwf-seta.esq.on", segurar=2.2)
         n3 = pg.evaluate("document.getElementById('vaFaixa').scrollLeft"); ok(n3 < 2, f"segurar a setinha vai até o começo ({n3:.0f})")
         ok(pg.locator(".bwf-seta.dir.on").count() == 1 and pg.locator(".bwf-seta.esq.on").count() == 0, "no começo: só a setinha ›")
         sb = pg.locator(".bwf-seta.dir").bounding_box(); ok(abs(sb["y"] - fb["y"]) < 2 and sb["x"] + sb["width"] <= fb["x"] + fb["width"] + 1, "a setinha fica em cima da faixa, na ponta")

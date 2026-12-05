@@ -239,6 +239,12 @@ fotosjs += ler("assets/fotos-inicio.js") if os.path.exists("assets/fotos-inicio.
 fotosjs += ler("assets/fotos-efeitos.js") if os.path.exists("assets/fotos-efeitos.js") else ""   # 24/11: efeitos desenhados no aparelho
 if "fotos.html" in todos and re.search(r"\.upload\(|from\(\"user_data\"\)|fetch\(|BWSync\.(antesDeSalvar|registrarAgora)", todos["fotos.html"] + fotosjs):
     problemas.append("fotos.html/assets/fotos.js: o editor não pode enviar fotos para a nuvem (regra 24)")
+# 05/12: RISADAS, PLATEIA E AMBIÊNCIAS (assets/ve-sons.js) — som feito por conta no aparelho: sem rede, conta, armazenamento nem arquivo de áudio
+if os.path.exists("assets/ve-sons.js"):
+    if re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase|https?://|\.mp3|\.ogg|new Audio", ler("assets/ve-sons.js")):
+        problemas.append("assets/ve-sons.js: os sons da casa são sintetizados no aparelho — sem rede, conta, armazenamento ou arquivo de áudio (regras 178/209)")
+    if "assets/ve-sons.js" not in ler("video.html") or ler("video.html").find("assets/ve-sons.js") > ler("video.html").find("assets/video-editor.js"):
+        problemas.append("video.html: assets/ve-sons.js precisa vir ANTES do video-editor.js (a lista SONS é montada ao carregar)")
 # 24/11: MOTIONS do BW Reels no editor de vídeo (assets/ve-motions.js) — só desenho em canvas: nada de rede nem de conta
 if os.path.exists("assets/ve-motions.js") and re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase", ler("assets/ve-motions.js")):
     problemas.append("assets/ve-motions.js: os motions do editor só desenham — sem rede, conta ou armazenamento")

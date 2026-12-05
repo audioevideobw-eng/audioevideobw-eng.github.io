@@ -81,7 +81,7 @@ with sync_playwright() as p:
             ok(pg.evaluate("getComputedStyle(document.getElementById('veProp')).position") != "fixed" and abs(pg.evaluate(R + "('.ve-palco')")[2] - pp0[2]) <= 6, "⇲ encaixa de novo no lugar")
             pg.click('#veEsq [data-some="esq"]'); pg.wait_for_timeout(250); ok(pg.evaluate(R + "('#veEsq')") is None, "✕ do painel esconde (não ocupa lugar)"); pg.click("#veTogEsq"); pg.wait_for_timeout(250)
             pg.click("#veTlMin"); pg.wait_for_timeout(300); tm = pg.evaluate(R + "('#veTl')")
-            ok(pg.evaluate(R + "('.ve-tl-corpo')") is None and tm[3] < 112 and pg.evaluate(R + "('#veCv')")[3] > cvr[3], f"▾ LINHA DO TEMPO guarda as camadas (fica só a barra, {tm[3]} px) e a prévia cresce")
+            ok(pg.evaluate(R + "('.ve-tl-corpo')") is None and tm[3] < 150 and pg.evaluate(R + "('#veCv')")[3] > cvr[3], f"▾ LINHA DO TEMPO guarda as camadas (fica só a barra, {tm[3]} px) e a prévia cresce")
             pg.click("#veTlMin"); pg.wait_for_timeout(300)
             # LINHA DO TEMPO também descola e some (painéis livres do bw-ferramentas)
             pg.click('#veTl .bwf-pega [data-bwf-p="solta"]'); pg.wait_for_timeout(300)

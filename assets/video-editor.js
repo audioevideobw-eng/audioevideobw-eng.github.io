@@ -440,8 +440,8 @@
     ["sfx", "Impacto", 0.9, "Impacto"], ["sfx", "Boom grave", 1.6, "Impacto"], ["sfx", "Batida", 0.3, "Impacto"], ["sfx", "Sub drop", 1.8, "Impacto"],
     ["sfx", "Subida", 1.6, "Subida e tensão"], ["sfx", "Descida", 1.4, "Subida e tensão"], ["sfx", "Suspense", 3, "Subida e tensão"], ["sfx", "Contagem", 0.35, "Subida e tensão"],
     ["sfx", "Pop", 0.25, "Interface"], ["sfx", "Clique", 0.12, "Interface"], ["sfx", "Tecla", 0.09, "Interface"], ["sfx", "Bolha", 0.22, "Interface"], ["sfx", "Ding", 1.4, "Interface"], ["sfx", "Notificação", 0.6, "Interface"], ["sfx", "Sucesso", 0.8, "Interface"], ["sfx", "Erro", 0.45, "Interface"],
-    ["sfx", "Câmera", 0.22, "Diversos"], ["sfx", "Glitch", 0.4, "Diversos"], ["sfx", "Brilho", 1.1, "Diversos"],
-    ["trilha", "Base calma", 24, "Trilhas"], ["trilha", "Base animada", 24, "Trilhas"], ["trilha", "Base corporativa", 24, "Trilhas"], ["trilha", "Base lo-fi", 24, "Trilhas"], ["trilha", "Base épica", 24, "Trilhas"]];
+    ["sfx", "Câmera", 0.22, "Diversos"], ["sfx", "Glitch", 0.4, "Diversos"], ["sfx", "Brilho", 1.1, "Diversos"]].concat(window.BWSonsVE ? BWSonsVE.LISTA : []).concat([
+    ["trilha", "Base calma", 24, "Trilhas"], ["trilha", "Base animada", 24, "Trilhas"], ["trilha", "Base corporativa", 24, "Trilhas"], ["trilha", "Base lo-fi", 24, "Trilhas"], ["trilha", "Base épica", 24, "Trilhas"]]);
   function wav(canais, taxa) {
     var n = canais[0].length, nc = canais.length, buf = new ArrayBuffer(44 + n * nc * 2), v = new DataView(buf), s = function (o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
     s(0, "RIFF"); v.setUint32(4, 36 + n * nc * 2, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nc, true); v.setUint32(24, taxa, true); v.setUint32(28, taxa * nc * 2, true); v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * nc * 2, true);
@@ -449,6 +449,8 @@
     return new Blob([buf], {type: "audio/wav"});
   }
   async function sintetizar(nome, dur) {
+    /* risadas, plateia e ambiências: conta pura em JS (assets/ve-sons.js), nenhum arquivo de áudio */
+    if (window.BWSonsVE && BWSonsVE.tem(nome)) { await new Promise(function (r) { setTimeout(r, 30); }); return wav([BWSonsVE.gerar(nome, dur)], BWSonsVE.taxa); }
     var sr = 44100, O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, Math.ceil(dur * sr), sr), g = o.createGain(); g.connect(o.destination);
     var ruido = function () { var b = o.createBuffer(1, Math.ceil(dur * sr), sr), d = b.getChannelData(0), a = 12345; for (var i = 0; i < d.length; i++) { a = (a * 1664525 + 1013904223) >>> 0; d[i] = a / 2147483648 - 1; } var s = o.createBufferSource(); s.buffer = b; return s; };
     var tom = function (tipo, f0, f1, t0, d, vol) { var os = o.createOscillator(), gg = o.createGain(); os.type = tipo; os.frequency.setValueAtTime(f0, t0); if (f1) os.frequency.exponentialRampToValueAtTime(f1, t0 + d); gg.gain.setValueAtTime(0.0001, t0); gg.gain.exponentialRampToValueAtTime(vol, t0 + Math.min(0.02, d / 4)); gg.gain.exponentialRampToValueAtTime(0.0001, t0 + d); os.connect(gg); gg.connect(g); os.start(t0); os.stop(t0 + d + 0.02); };
@@ -2044,10 +2046,11 @@
   $("veSons").onclick = function () { ABA = "audio"; desenharLib(); };
   /* 23/11 (dono: "um botão à esquerda que abre a biblioteca de transições e efeitos; pegar, arrastar e soltar no local"): no PC abre o painel MÍDIA
      na aba de transições (a de efeitos fica ao lado); no celular abre a folha. O arrastar-e-soltar das abas já existia (take ou emenda). */
-  function abrirBib(aba) { if (window.VEApp && VEApp.ligado) { VEApp.abrir(aba === "efe" ? "efe" : "trans"); return; } if (window.__veVista && __veVista.mostrar) __veVista.mostrar("esq"); ABA = aba === "efe" ? "efe" : "trans"; desenharLib();
+  function abrirBib(aba) { aba = /^(audio|texto|motion|elem|telas|efe|trans)$/.test(aba) ? aba : "trans"; if (window.VEApp && VEApp.ligado) { VEApp.abrir(aba === "efe" || aba === "trans" ? aba : "aba:" + aba); return; } if (window.__veVista && __veVista.mostrar) __veVista.mostrar("esq"); ABA = aba; desenharLib();
     var l = $("veLib"); if (l) { try { l.scrollIntoView({block: "nearest"}); } catch (e) {} l.classList.remove("pisca"); void l.offsetWidth; l.classList.add("pisca"); setTimeout(function () { l.classList.remove("pisca"); }, 1200); }
-    aviso("Pegue, arraste e solte no take" + (ABA === "trans" ? " ou na emenda entre dois" : "")); }
+    aviso(ABA === "trans" || ABA === "efe" || ABA === "telas" ? "Pegue, arraste e solte no take" + (ABA === "efe" ? "" : " ou na emenda entre dois") : "Toque para pôr na agulha, ou arraste até a linha do tempo"); }
   if ($("veBib")) $("veBib").onclick = function () { abrirBib("trans"); };
+  [].forEach.call(document.querySelectorAll("[data-bib]"), function (b) { b.onclick = function () { abrirBib(b.dataset.bib); }; });
   $("veAbas").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) { ABA = b.dataset.aba; desenharLib(); } });
   $("veLib").addEventListener("click", async function (e) {
     if (Date.now() - LD_FIM < 400) return;   /* o clique que vem depois de arrastar não conta */
@@ -2066,7 +2069,7 @@
     var d = e.target.closest("[data-del]"); if (d) { e.stopPropagation(); var id = d.dataset.del; if (P.clips.some(function (c) { return c.mid === id; }) && !confirm("Este arquivo está na linha do tempo. Tirar da biblioteca apaga os clipes dele. Continuar?")) return; P.clips.filter(function (c) { return c.mid === id; }).forEach(function (c) { soltarEl(c.id); }); P.clips = P.clips.filter(function (c) { return c.mid !== id; }); if (MID[id]) URL.revokeObjectURL(MID[id].url); delete MID[id]; if (window.BWMascara) BWMascara.apagar(id); await tx("midias", "readwrite", function (s) { return s.delete(id); }); desenharLib(); tudo(); return; }
     var tp = e.target.closest("[data-texto]"); if (tp) { porTextoPronto(tp.dataset.texto); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
     var ep = e.target.closest("[data-elem]"); if (ep) { addElemento(ep.dataset.elem); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
-    var s = e.target.closest("[data-som]"); if (s) { var ms = await porSom(+s.dataset.som); addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
+    var s = e.target.closest("[data-som]"); if (s) { if (SONS[+s.dataset.som][2] >= 10 && !MID["som-" + SONS[+s.dataset.som][1].toLowerCase().replace(/\s+/g, "-")]) aviso("⏳ Preparando o som…", "", 0); var ms = await porSom(+s.dataset.som); addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
     var ed = e.target.closest("[data-editar]"); if (ed) { e.stopPropagation(); editarNaOrigem(ed.dataset.editar); return; }
     var m = e.target.closest("[data-mid]"); if (!m || !MID[m.dataset.mid]) return; var mm = MID[m.dataset.mid], cs = sel();
     if (cs && cs.ph && mm.tipo !== "audio" && cs.tipo !== "audio") { trocarEspaco(cs, mm); return; }

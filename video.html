@@ -84,7 +84,7 @@
 .ve-prop input[type=color]{width:44px;height:34px;border:0;background:transparent;padding:0}
 /* linha do tempo */
 .ve-tl{margin-top:12px;border-radius:20px;background:#12151c;border:1px solid rgba(245,241,234,.08);padding:10px 0 10px 10px}
-.ve-grp{display:contents}.ve-bt.ic b{font-weight:inherit}.ve-tl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:10px;margin-bottom:8px}
+.ve-atalhos{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding-right:10px}.ve-atalhos::-webkit-scrollbar{display:none}.ve-atalhos .ve-bt{flex:0 0 auto;white-space:nowrap;min-height:26px;height:26px;padding:0 10px;font-size:10.5px;letter-spacing:.04em}html.ve-app .ve-atalhos{display:none}.ve-grp{display:contents}.ve-bt.ic b{font-weight:inherit}.ve-tl-barra{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-right:10px;margin-bottom:8px}
 .ve-tl-corpo{display:grid;grid-template-columns:92px minmax(0,1fr)}
 .ve-rot{display:flex;flex-direction:column}
 .ve-rot div{height:52px;margin-bottom:6px;display:flex;align-items:center;font:800 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--c);border-left:3px solid var(--c);padding-left:8px}
@@ -397,8 +397,8 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
   </div>
   <div class="ve-div" id="veDiv" role="separator" aria-orientation="horizontal" aria-label="Arraste para dar mais espaço à prévia ou à linha do tempo" title="Arraste: mais prévia ou mais linha do tempo (dois toques volta ao padrão)"></div>
   <div class="ve-tl" id="veTl">
+    <div class="ve-atalhos" role="group" aria-label="Abrir a biblioteca"><button class="ve-bt" id="veBib" type="button" title="Transições — arraste até a emenda entre dois takes">⋈ TRANSIÇÕES</button><button class="ve-bt" data-bib="efe" type="button" title="Efeitos — arraste até o take">✦ EFEITOS</button><button class="ve-bt" data-bib="elem" type="button" title="Elementos animados, overlays, desenhos e emojis">✺ ELEMENTOS</button><button class="ve-bt" data-bib="telas" type="button" title="Transições de tela e divisões de tela">▦ TELAS</button><button class="ve-bt" data-bib="motion" type="button" title="Textos animados, gráficos e números">◆ MOTIONS</button><button class="ve-bt" data-bib="texto" type="button" title="Textos prontos e legenda automática">T TEXTO</button><button class="ve-bt" data-bib="audio" type="button" title="Efeitos sonoros, risadas, ambiências e trilhas">♪ SONS</button></div>
     <div class="ve-tl-barra">
-      <button class="ve-bt" id="veBib" type="button" title="Abre a biblioteca de transições e efeitos — pegue, arraste e solte no take ou na emenda entre dois takes">◧ TRANSIÇÕES E EFEITOS</button>
       <div id="veFerr"></div>
       <span class="ve-grp"><button class="ve-bt ic" id="veDesf" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="ve-bt ic" id="veRef" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button></span>
       <span class="ve-grp"><button class="ve-bt ic" id="veCortar" type="button" title="DIVIDIR na agulha (Ctrl+K)" aria-label="Dividir na agulha">✂<b> DIVIDIR</b></button><button class="ve-bt ic" id="veApIni" type="button" title="Cortar o COMEÇO do take até a agulha e puxar o resto (Q)" aria-label="Cortar o começo até a agulha">⇤]</button><button class="ve-bt ic" id="veApFim" type="button" title="Cortar o FIM do take na agulha (W)" aria-label="Cortar o fim na agulha">[⇥</button></span>
@@ -428,7 +428,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
-<script src="assets/ve-app.js?v=22"></script>
+<script src="assets/ve-app.js?v=23"></script>
 <script src="assets/reels-celular.js?v=14"></script>
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-decupar.js?v=2"></script>
@@ -436,11 +436,12 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/telas-motor.js?v=4"></script>
 <script src="assets/convite-anim.js?v=6"></script>
 <script src="assets/ve-motions.js?v=2"></script>
+<script src="assets/ve-sons.js?v=1"></script>
 <script src="assets/bw-heic.js?v=1"></script>
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=8"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=97"></script>
+<script src="assets/video-editor.js?v=98"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

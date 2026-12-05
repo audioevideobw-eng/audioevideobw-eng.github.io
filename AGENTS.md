@@ -1660,6 +1660,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (dividirEm reparte pelo MEIO de cada palavra; aparar à esquerda desloca). Saída para a IA só pelo assets/bw-legendas.js → bw-ia, só o SOM, depois do confirm() (vigia).
      Fonte nova no canvas: pedir pelo document.fonts.load e redesenhar quando chegar; peso real da fonte em PESO (auto: teste_video_legendas.py).
 
+343. SOM NOVO DA CASA = CONTA PURA EM JS (assets/ve-sons.js, 05/12): risadas, plateia e ambiências são geradas amostra por amostra (voz = pulso + 3 formantes; palmas =
+     estalos de ruído; burburinho = sílabas sem palavra ouvidas de longe), sem WebAudio — por isso dá para medir no Node (pico e RMS de cada um) antes de publicar.
+     Semente pelo NOME (o mesmo som sai igual ao reabrir o projeto); som novo = uma linha em LISTA + uma função em F; o ve-sons.js vem ANTES do video-editor.js.
+     Botão posto numa barra flex com nowrap ENCOLHE e quebra o texto (a barra da linha do tempo foi a 256 px): fileira própria com flex:0 0 auto e white-space:nowrap.
+     Folha do app aberta por um nome novo ("aba:elem") precisa responder "midia" no VEApp.aberta(), senão não fecha depois de pôr o item.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4118,7 +4124,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   aproximado dentro de cada frase. Teste novo teste_video_legendas (0 falhas × 1280/390); vigia ✅ (regra nova bw-legendas). Manual 88 → 89 p.
   video-editor v97, ve-app v22, bw-legendas v1, sw v390. PENTE FINO 342.
 - 05/12/2026 17:45 · Claude (dono: "sim"): função bw-ia publicada pelo painel do Supabase com ?palavras=1 (antes no ar = 5ff8e4f2…, igual ao repositório anterior; depois e1fae564…, igual ao novo — conferido recarregando). Teste no ar, logado, pelo próprio BWLegendas.transcrever com a narração instalar-app-0 (11,5 s): 35 palavras com tempo de cada uma (exato: true) em 3,3 s. Agora a legenda acende palavra por palavra no tempo certo.
+- 05/12/2026 18:40 · Claude (dono: "no bloco sonoro uma biblioteca de risada, ambiência de lugares — floresta, aeroporto, roça…" + "deixe um ícone mais evidente, onde fica a
+  transição, cortes… crie a aba elementos, telas etc."): EDITOR DE VÍDEO — aba Áudio ganhou RISADAS E PLATEIA (14: risada, grave, aguda, risadinha, gargalhada, criança,
+  maligna, de desenho, plateia rindo, rindo e aplaudindo, aplausos, aplausos curtos, "óóóh", comemoração) e AMBIÊNCIA DE LUGARES (16 de 16 s: floresta, aeroporto, roça,
+  praia, chuva, tempestade, vento, rio e cachoeira, fogueira, noite no campo, cidade, trânsito, escritório, restaurante, festa, estádio) — 29 → 59 sons, todos SINTETIZADOS
+  no aparelho (não são gravações; soam "de desenho", principalmente as risadas e os bichos). Acima da linha do tempo (PC), fileira de atalhos TRANSIÇÕES · EFEITOS ·
+  ELEMENTOS · TELAS · MOTIONS · TEXTO · SONS; no celular a faixa ganhou Telas e Motions e Elementos abre a biblioteca inteira. Os emojis e elementos animados já existiam
+  (dono conferiu). Teste novo teste_video_sons (0 falhas × 1280/390) + video, app, layout, legendas, vivo, telas, rolagem 0 falhas; vigia ✅. Manual 89 p.
+  NÃO ouvido por ninguém ainda (aqui só medi pico e volume). video-editor v98, ve-app v23, ve-sons v1, sw v391. PENTE FINO 343.
 ## Pendências (dono)
+- [ ] (05/12 18:40) SONS NOVOS: dono OUVIR as risadas e ambiências (PC e celular) e dizer quais ficaram boas, quais refazer e quais lugares faltam. Se quiser som de GRAVAÇÃO real (risada de gente, floresta de verdade), só com arquivo CC0 ou gravado por ele — decidir. App do PC/.exe: pendente.
 - [ ] (05/12 17:45) LEGENDA AUTOMÁTICA: função bw-ia com ?palavras=1 PUBLICADA e testada no ar. Falta o dono testar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
 - [ ] (04/12 10:15) iPhone: fechar e abrir o app (versão 96), abrir o projeto, tocar em ▶ — aceitar "Preparar agora" (deixar a tela aberta até terminar), depois PLAY pelas emendas com 🩺 e mandar o relatório (linhas "depois da emenda…").
 - [ ] (04/12 12:10) GALERIA: instalar o .apk novo (Downloads) e exportar um vídeo — conferir "✓ salvo na galeria" e o arquivo em Galeria → Brightway (pasta Movies/Brightway). iPhone continua pelo Salvar vídeo.

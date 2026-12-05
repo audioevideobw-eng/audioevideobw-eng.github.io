@@ -1075,3 +1075,10 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
 - Estilo novo = UMA linha em `LEG_EST`. O desenho (`desenharLegenda(c, t, g, W, H)`) recebe o canvas de quem chama: a prévia, o render e as miniaturas da galeria usam o mesmo código.
 - Fontes do Google: um link CSS só quando precisa + `document.fonts.load` por fonte e redesenho quando chega (o canvas NÃO espera a fonte). `PESO` = peso real da fonte (fonte de um peso só com 800 sai com negrito falso).
 - Teste: `docs/testes/teste_video_legendas.py` (IA simulada; confere o WAV que sai, as legendas, o pixel do karaokê, o painel, o .SRT, dividir, a função antiga e os erros).
+
+## Sons sintetizados em JS puro (05/12/2026 — assets/ve-sons.js)
+- Gerar amostra por amostra (Float32Array) em vez de montar grafo de WebAudio: roda igual no navegador e no Node.
+- Conferir sem ouvir: `node -e "const S=require('./assets/ve-sons.js'); for(const x of S.LISTA){const a=S.gerar(x[1],x[2]); …pico, rms…}"` — pico entre 0,3 e 1, RMS > 0,01, sem NaN.
+- Voz/risada: dente de serra + sopro → 3 passa-faixas (formantes da vogal) → passa-baixa; risada = vários "ha" com o tom caindo e um sopro antes de cada um.
+- Multidão: somar 14–20 vozes com sementes diferentes e passar um passa-baixa (fica "de longe").
+- Semente pelo nome do som; pico acertado no fim (0,85 efeito, 0,7 ambiência) e 6–12 ms de subida/descida nas pontas.
