@@ -1,6 +1,7 @@
 // IA Brightway (Edge Function "bw-ia") — 15/11/2026, Claude
 // Recebe {sistema, pedido, max} de um usuário LOGADO, chama a Groq com a chave guardada no Supabase
 // (Secret GROQ_API_KEY) e devolve {texto}. Também transcreve áudio (Content-Type audio/*) com whisper-large-v3-turbo. A chave nunca vai para o site. Limite: 60 pedidos/dia por conta.
+// 05/12/2026: ?palavras=1 → devolve também {palavras:[{i,f,w}]} (tempo de cada palavra) para a legenda automática.
 // {ping:true} só diz se está pronta (tem chave). Nada do texto é gravado.
 // 22/11/2026: níveis RÁPIDO/INTELIGENTE (BW Smart) com cadeia de reserva — ver CADEIAS.
 // 19/11/2026 (PROMPT IA, com o "sim" do dono): {imagem:"data:image/jpeg;base64,…", sistema, pedido} → modelo com VISÃO da Groq lê a imagem
@@ -56,12 +57,16 @@ Deno.serve(async (req) => {
     fd.append("model", "whisper-large-v3-turbo");
     fd.append("response_format", "verbose_json");
     fd.append("timestamp_granularities[]", "segment");
+    const palavras = new URL(req.url).searchParams.get("palavras") === "1";   // 05/12/2026: legenda automática do editor de vídeo pede o tempo de cada palavra
+    if (palavras) fd.append("timestamp_granularities[]", "word");
     fd.append("temperature", "0");
     if (lang) fd.append("language", lang);
     const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", { method: "POST", headers: { "Authorization": `Bearer ${chave}` }, body: fd });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return resp({ erro: r.status === 429 ? "ocupada" : "groq", detalhe: j?.error?.message?.slice(0, 200) }, r.status === 429 ? 429 : 502);
-    return resp({ texto: j.text || "", trechos: (j.segments || []).map((s: { start: number; end: number; text: string }) => ({ i: s.start, f: s.end, t: s.text })) });
+    const saida: Record<string, unknown> = { texto: j.text || "", trechos: (j.segments || []).map((s: { start: number; end: number; text: string }) => ({ i: s.start, f: s.end, t: s.text })) };
+    if (palavras) saida.palavras = (j.words || []).map((w: { start: number; end: number; word: string }) => ({ i: w.start, f: w.end, w: w.word }));
+    return resp(saida);
   }
 
   let corpo: { ping?: boolean; sistema?: string; pedido?: string; max?: number; imagem?: string; nivel?: string } = {};

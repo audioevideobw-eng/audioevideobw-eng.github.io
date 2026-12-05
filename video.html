@@ -152,6 +152,15 @@
 .ve-junta.com:hover{background:rgba(175,180,192,.75)!important;box-shadow:inset 0 0 0 1.5px #fff}
 .ve-junta.com::before{left:50%;top:50%;margin:-6px 0 0 -8px;width:16px;height:12px;border-radius:0;background:#fff;clip-path:polygon(0 0,50% 36%,100% 0,100% 100%,50% 64%,0 100%)}
 .ve-junta b{left:50%!important;top:-13px!important;transform:translateX(-50%)!important;opacity:0;transition:opacity .1s}.ve-junta:hover b{opacity:1}
+/* 05/12: LEGENDA AUTOMÁTICA — cartão de chamada e galeria de estilos (prévia viva em canvas) */
+.ve-legcta{display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,181,71,.45);background:linear-gradient(135deg,rgba(255,181,71,.16),rgba(124,92,255,.14));color:#F5F1EA;cursor:pointer;font:inherit;margin-bottom:6px}
+.ve-legcta b{font:800 13px var(--bw-font-texto,Inter,sans-serif);letter-spacing:.04em;color:#FFC870}.ve-legcta span{font-size:11.5px;color:#cfd6e2;text-transform:none}
+.ve-legcta:hover{border-color:rgba(255,181,71,.85)}
+.ve-legest{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin:4px 0 8px;min-width:0}
+.ve-legest button{display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:10px;border:1px solid rgba(245,241,234,.14);background:rgba(255,255,255,.04);color:#dfe5ef;cursor:pointer;font:700 10.5px var(--bw-font-texto,Inter,sans-serif);min-width:0}
+.ve-legest button canvas{width:100%;height:auto;aspect-ratio:180/96;border-radius:7px;display:block}
+.ve-legest button.on{border-color:#FFB547;box-shadow:0 0 0 2px rgba(255,181,71,.35)}
+.ve-legest button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ve-lib.pisca{animation:veLibPisca 1.1s ease-out}@keyframes veLibPisca{0%{box-shadow:0 0 0 3px rgba(124,92,255,.9)}100%{box-shadow:0 0 0 3px rgba(124,92,255,0)}}
 .ve-junta.agulha{box-shadow:0 0 0 3px #FFD23F,0 0 14px rgba(255,210,63,.8)!important}
 .ve-junta{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;transform:rotate(45deg);border-radius:4px;background:rgba(255,255,255,.18);border:1.5px dashed rgba(255,255,255,.55);z-index:4;cursor:pointer;touch-action:none}
@@ -419,10 +428,11 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
-<script src="assets/ve-app.js?v=21"></script>
+<script src="assets/ve-app.js?v=22"></script>
 <script src="assets/reels-celular.js?v=14"></script>
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-decupar.js?v=2"></script>
+<script src="assets/bw-legendas.js?v=1"></script>
 <script src="assets/telas-motor.js?v=4"></script>
 <script src="assets/convite-anim.js?v=6"></script>
 <script src="assets/ve-motions.js?v=2"></script>
@@ -430,7 +440,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=8"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=96"></script>
+<script src="assets/video-editor.js?v=97"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

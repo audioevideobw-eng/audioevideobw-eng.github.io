@@ -1655,6 +1655,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      de edição nunca decide caminho de render. Pré-arranque do próximo take (mudo) vale também no Android (o "mute rápido" na emenda era o relógio esperando
      31–68 ms + rampa de som); a descida do som no fim do take caiu de 60 para 30 ms. Espera entre as quedas do codificador cresce (350 ms + 450 por queda).
 
+342. LEGENDA = CLIPE DE TEXTO COM PALAVRAS (05/12): legenda automática do editor de vídeo é um clipe de texto com c.leg (palavras com tempo desde o começo do clipe),
+     não um tipo novo — herda arrastar, aparar, camadas, dividir, desfazer e render. Tudo que corta/move um clipe de texto precisa levar as palavras junto
+     (dividirEm reparte pelo MEIO de cada palavra; aparar à esquerda desloca). Saída para a IA só pelo assets/bw-legendas.js → bw-ia, só o SOM, depois do confirm() (vigia).
+     Fonte nova no canvas: pedir pelo document.fonts.load e redesenhar quando chegar; peso real da fonte em PESO (auto: teste_video_legendas.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4104,7 +4109,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   PENTE FINO 340: arquivo pronto vai para onde a pessoa procura (galeria) SEM tirar a tela de salvar/compartilhar; no app Android isso é peça nativa (MediaStore com IS_PENDING, temporário no cache apagado no fim), no navegador é download automático UMA vez, e app antigo sem a peça não faz nada sozinho (o link de baixar abriria o compartilhar).
 - 04/12/2026 10:15 · Claude (🩺 do iPhone v94; dono: "iPhone bem ruim e com travamentos no play entre take; aplique o que aprendeu no Android levando em conta as diferenças"): o relatório mostra o relógio CERTO nas 10 emendas ("pré-arranque sim · já andando sim · esperou 0 ms"), mas a página PARAVA 0,58–0,69 s logo que entrava um .mov 4K (os 5 do projeto SEM cópia leve); nas 2 emendas para .mp4, nenhuma parada. Diferença do Android: lá o play é das cópias 720p (peça nativa); no iPhone, dos originais 4K HEVC. Feito só para o navegador do celular (PC e app Android como estavam, regra 319): (1) iPhone sem a conferência de pixel na entrada do take (ler um quadro 4K de volta prende a página) — fica o quadro anterior só enquanto o take ainda não andou; (2) ao dar PLAY num projeto com take pesado sem cópia, pergunta UMA vez: preparar agora (tela de espera, só os takes da linha do tempo, mais perto da agulha primeiro) ou tocar assim mesmo; (3) 🩺 ganhou "depois da emenda em X s · maior parada · desenho · troca de take · conferência de pixel · take: cópia leve ou ORIGINAL". HIPÓTESE: só o 🩺 da v96 prova. Relatório completo do editor em docs/RELATORIO-EDITOR-VIDEO-2026-12-04.md. emendas, continua, play, px_mudo, copia_auto, render_ios, movel 0 falhas; vigia ✅. video-editor v96, sw v389.
   PENTE FINO 341: no iPhone, nada de ler o canvas de volta (getImageData) no meio do play — com vídeo 4K HEVC prende a página por mais de meio segundo; a mesma checagem que é grátis no Android custa caro no iPhone. Antes de copiar um conserto de um aparelho para o outro, conferir no 🩺 se a CAUSA é a mesma (Android: player entregando preto; iPhone: página parada).
+- 05/12/2026 17:40 · Claude (dono: "upgrade no editor de vídeo: legenda automática com várias opções de fontes"): 📝 LEGENDA AUTOMÁTICA (aba Texto da
+  biblioteca; no celular, "Legendas" na faixa). Mistura o som da linha do tempo no aparelho, manda SÓ o áudio (WAV 16 kHz) para a bw-ia (Whisper), depois do
+  confirm(), e cria as legendas numa camada de texto, palavra por palavra no tempo. 16 estilos (clássica, karaokê, destaque, caixa na palavra, marca-texto,
+  uma palavra, pop, quadrinho, neon, sublinhado, fita branca, jornal/TV, minimalista, elegante, escrito à mão, máquina) com prévia viva, 27 fontes (Google,
+  pedidas só quando precisa), cor/destaque/contorno/fundo da linha/posição/maiúsculas em todas de uma vez, PALAVRAS POR LEGENDA (reorganiza sem IA), corrigir o
+  texto, dividir, ⬇ .SRT, apagar todas. Função bw-ia com ?palavras=1 (tempo exato por palavra) ESCRITA, NÃO PUBLICADA — até publicar, o tempo das palavras é
+  aproximado dentro de cada frase. Teste novo teste_video_legendas (0 falhas × 1280/390); vigia ✅ (regra nova bw-legendas). Manual 88 → 89 p.
+  video-editor v97, ve-app v22, bw-legendas v1, sw v390. PENTE FINO 342.
 ## Pendências (dono)
+- [ ] (05/12 17:40) LEGENDA AUTOMÁTICA: publicar a função bw-ia nova (docs/supabase/functions/bw-ia/index.ts, ?palavras=1) pelo painel do Supabase — precisa do "sim" do
+      dono; depois testar no ar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
 - [ ] (04/12 10:15) iPhone: fechar e abrir o app (versão 96), abrir o projeto, tocar em ▶ — aceitar "Preparar agora" (deixar a tela aberta até terminar), depois PLAY pelas emendas com 🩺 e mandar o relatório (linhas "depois da emenda…").
 - [ ] (04/12 12:10) GALERIA: instalar o .apk novo (Downloads) e exportar um vídeo — conferir "✓ salvo na galeria" e o arquivo em Galeria → Brightway (pasta Movies/Brightway). iPhone continua pelo Salvar vídeo.
 - [ ] (04/12 11:30) iPhone: fechar e abrir o app (versão 94), 🩺 ligado, tocar pelas emendas, VOLTAR a agulha e tocar a mesma emenda de novo 2–3 vezes; mandar o relatório.

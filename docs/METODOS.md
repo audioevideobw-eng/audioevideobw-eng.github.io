@@ -1067,3 +1067,11 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
 - Alça de giro: ângulo = ângulo inicial + (atan2(ponteiro − centro) agora − no começo); encaixe ±4° em múltiplos de 90.
 - Arrastar a borda: ponteiro → espaço da mídia (desfaz o giro) → % daquele lado só.
 - Prova: duas renderizações (com e sem corte) e conferir que só a faixa cortada mudou.
+
+## Legenda automática no editor de vídeo (05/12/2026)
+- Som: `somOffline(de, ate)` (o MESMO som que sai no vídeo, respeita mudo/volume) → `BWLegendas.para16k` → pedaços de 150 s em WAV 16 kHz mono → `bw-ia?palavras=1&lang=pt`.
+- A função devolve `palavras:[{i,f,w}]` (Whisper com `timestamp_granularities[]=word`). Função antiga (sem palavras): `espalhar()` reparte o tempo da frase pelo tamanho de cada palavra — o editor funciona com as duas.
+- Clipe de legenda = clipe de TEXTO com `c.leg = {g (grupo), est, modo, cor2, contorno, linha, maius, brilho, porLeg, pal:[{w,i,f}]}`; tempos das palavras CONTADOS DO COMEÇO DO CLIPE. Dividir reparte as palavras pelo MEIO de cada uma (pelo começo/fim, a palavra que passa no corte ficava nas duas partes); aparar a ponta esquerda desloca as palavras.
+- Estilo novo = UMA linha em `LEG_EST`. O desenho (`desenharLegenda(c, t, g, W, H)`) recebe o canvas de quem chama: a prévia, o render e as miniaturas da galeria usam o mesmo código.
+- Fontes do Google: um link CSS só quando precisa + `document.fonts.load` por fonte e redesenho quando chega (o canvas NÃO espera a fonte). `PESO` = peso real da fonte (fonte de um peso só com 800 sai com negrito falso).
+- Teste: `docs/testes/teste_video_legendas.py` (IA simulada; confere o WAV que sai, as legendas, o pixel do karaokê, o painel, o .SRT, dividir, a função antiga e os erros).

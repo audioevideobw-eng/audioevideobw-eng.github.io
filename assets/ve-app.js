@@ -20,7 +20,7 @@
   var $ = function (i) { return document.getElementById(i); }, V = function () { return window.__video; };
   var IC = {
     mais: '<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>', audio: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
-    texto: '<path d="M4 7V5h12v2M10 5v14M7 19h6"/><path d="M17 13v6M14 16h6"/>', modelos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>',
+    texto: '<path d="M4 7V5h12v2M10 5v14M7 19h6"/><path d="M17 13v6M14 16h6"/>', legenda: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h7M16 15h1"/>', modelos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>',
     trans: '<path d="M4 6l7 6-7 6zM20 6l-7 6 7 6z"/>', efe: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
     criar: '<path d="M5 19L19 5"/><path d="M15 5h4v4"/><path d="M5 9V5h4M5 15v4h4"/>', prop: '<rect x="6" y="3" width="12" height="18" rx="2"/>',
     tela: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', cel: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
@@ -227,8 +227,8 @@
     var v = V(), c = v && v.selAtual();
     if (!c) {
       if (SUB === "audio") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["sons", "Sons e trilhas", function () { clicar("veSons"); abrir("midia", "SONS E TRILHAS"); }], ["importar", "Importar som", function () { abrir("midia", "IMPORTAR SOM — TOQUE EM ＋ IMPORTAR"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }], ["extrair", "Extrair áudio", function () { aviso("Toque no take de vídeo e depois em EXTRAIR ÁUDIO."); }]];
-      if (SUB === "texto") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["texto", "Adicionar texto", function () { clicar("veTexto"); setTimeout(function () { abrir("g:texto"); }, 60); }], ["pessoa", "Texto atrás da pessoa", function () { if (window.VEModelos) VEModelos.abrir("mascara"); }], ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }]];
-      return [["mais", "Mídia", function () { abrir("midia"); }], ["audio", "Áudio", function () { SUB = "audio"; faixa(); }], ["texto", "Texto", function () { SUB = "texto"; faixa(); }], ["efe", "Elementos", function () { var v = V(); if (v && v.menuElementos) v.menuElementos(innerWidth / 2 - 90, innerHeight * 0.45); }],
+      if (SUB === "texto") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["texto", "Adicionar texto", function () { clicar("veTexto"); setTimeout(function () { abrir("g:texto"); }, 60); }], ["legenda", "Legenda automática", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }, "destaque"], ["pessoa", "Texto atrás da pessoa", function () { if (window.VEModelos) VEModelos.abrir("mascara"); }], ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }]];
+      return [["mais", "Mídia", function () { abrir("midia"); }], ["audio", "Áudio", function () { SUB = "audio"; faixa(); }], ["texto", "Texto", function () { SUB = "texto"; faixa(); }], ["legenda", "Legendas", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }], ["efe", "Elementos", function () { var v = V(); if (v && v.menuElementos) v.menuElementos(innerWidth / 2 - 90, innerHeight * 0.45); }],
         ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }], ["trans", "Transições", function () { abrir("trans"); }], ["efe", "Efeitos", function () { abrir("efe"); }],
         ["criar", "Criar", function () { abrir("criar"); }], ["dividir", "Marcar entrada", function () { clicar("veMarcaE"); }], ["dividir", "Marcar saída", function () { clicar("veMarcaS"); }], ["prop", "Formato", function () { abrir("prop"); }], ["camadas", "Camadas", function () { clicar("veTlMin"); }],
         ["tela", "Outra tela", function () { clicar("veSegunda"); }], ["cel", "Controle", function () { clicar("veCelular"); }]];
@@ -237,7 +237,8 @@
     if (c.ph) L.push(["trocar", "Trocar pelo meu take", function () { abrir("midia", "ESCOLHA O TAKE"); }, "destaque"]);
     if (c.phMusica) L.push(["audio", "Trocar a música", function () { abrir("midia", "ESCOLHA A MÚSICA"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }, "destaque"]);
     var g = function (k, ic, rot) { if (tem(k)) L.push([ic, rot, function () { abrir("g:" + k); }]); };
-    if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
+    if (c.tipo === "texto" && c.leg) { g("legenda", "legenda", "Estilo da legenda"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("tempo", "anima", "Tempo"); }
+    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
     else {
       g("elem", "efe", "Elemento");
       L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("som", "volume", c.tipo === "audio" ? "Volume e limpeza" : "Volume"); g("vel", "vel", "Velocidade");

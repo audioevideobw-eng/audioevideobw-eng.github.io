@@ -120,7 +120,42 @@
   var TR_DESC = {dissolver: "B aparece aos poucos por cima de A", preto: "A escurece e B nasce do preto", branco: "Clarão branco entre os dois", desfoque: "A desfoca e B entra nítido", empurrar: "B empurra A para a esquerda", "empurrar-d": "B empurra A para a direita", deslizar: "B sobe por cima de A", descer: "B desce por cima de A", girar: "A gira e some, B gira e entra", zoom: "A cresce e some, B entra", "zoom-saida": "A encolhe e B aparece", "zoom-giro": "Zoom com giro entre os dois", cortina: "B abre como cortina da direita", "cortina-v": "B desce como cortina", circulo: "B abre num círculo do meio", losango: "B abre num losango do meio", barras: "B entra em listras (persiana)", relogio: "B entra girando como ponteiro"};
   var EF_DESC = {pb: "Tira a cor", sepia: "Tom de foto antiga", vintage: "Desbotado com vinheta", desbotado: "Cor fraca e suave", quente: "Puxa para o laranja", frio: "Puxa para o azul", vivido: "Cores mais fortes", contraste: "Escuros e claros mais fortes", dourado: "Luz de fim de tarde", azulado: "Azul nas sombras, laranja na pele", rosado: "Tom rosa", cinema: "Look de filme", noite: "Escurece e esfria", vinheta: "Escurece as bordas", duotom: "Duas cores", grao: "Grão de filme que se mexe", vhs: "Falha de fita VHS", desfoque: "Desfoca o take"};
   var VELS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3];
-  var FONTES = ["Inter", "Montserrat", "Georgia", "Impact", "Courier New"];
+  /* 05/12/2026 (dono: "legenda automática com várias opções de fontes"): fontes do Google pedidas UMA vez, só quando o editor precisa delas
+     (legenda, ou um texto que use uma delas). Sem internet, o desenho cai na fonte do sistema e continua. PESO = peso que a fonte tem de verdade
+     (fonte de um peso só desenhada com 800 sai com "negrito falso", feio). */
+  var FONTES = ["Montserrat", "Poppins", "Inter", "Anton", "Bebas Neue", "Oswald", "Archivo Black", "Rubik", "Nunito", "Roboto Condensed", "Russo One", "Bungee", "Titan One", "Luckiest Guy", "Bangers", "Fredoka", "Righteous", "Permanent Marker", "Caveat", "Lobster", "Pacifico", "Playfair Display", "Space Mono", "Georgia", "Impact", "Courier New", "Arial"];
+  var PESO = {"Anton": 400, "Bebas Neue": 400, "Archivo Black": 400, "Russo One": 400, "Bungee": 400, "Titan One": 400, "Luckiest Guy": 400, "Bangers": 400, "Righteous": 400, "Permanent Marker": 400, "Lobster": 400, "Pacifico": 400, "Caveat": 700, "Oswald": 700, "Space Mono": 700, "Fredoka": 700, "Georgia": 700, "Impact": 400, "Courier New": 700, "Arial": 800, "Playfair Display": 800, "Roboto Condensed": 800};
+  var FONTES_SIS = {"Georgia": 1, "Impact": 1, "Courier New": 1, "Arial": 1}, FONTE_ST = {}, FONTES_LINK = false;
+  function pesoDe(f) { return PESO[f] || 800; }
+  function fonteCss(f, px, ital) { return (ital ? "italic " : "") + pesoDe(f) + " " + px + "px \"" + (f || "Inter") + "\", Inter, system-ui, sans-serif"; }
+  function pedirFontes() { if (FONTES_LINK) return; FONTES_LINK = true; try { var l = document.createElement("link"); l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Montserrat:wght@800;900&family=Poppins:wght@800&family=Inter:wght@800&family=Anton&family=Bebas+Neue&family=Oswald:wght@700&family=Archivo+Black&family=Rubik:wght@800&family=Nunito:wght@800&family=Roboto+Condensed:wght@800&family=Russo+One&family=Bungee&family=Titan+One&family=Luckiest+Guy&family=Bangers&family=Fredoka:wght@700&family=Righteous&family=Permanent+Marker&family=Caveat:wght@700&family=Lobster&family=Pacifico&family=Playfair+Display:ital,wght@0,800;1,800&family=Space+Mono:wght@700&display=swap";
+      document.head.appendChild(l); } catch (e) {} }
+  /* a fonte já está pronta para o canvas? se não, pede e redesenha quando chegar (o canvas não espera a fonte sozinho) */
+  function garantirFonte(f, ital) { if (!f || FONTES_SIS[f] || FONTE_ST[f] === 2 || FONTE_ST[f] === 3) return; if (FONTES.indexOf(f) < 0) return; pedirFontes();
+    if (FONTE_ST[f] === 1 || !document.fonts || !document.fonts.load) return; FONTE_ST[f] = 1;
+    document.fonts.load(fonteCss(f, 40, ital)).then(function (l) { FONTE_ST[f] = l && l.length ? 2 : 3; if (FONTE_ST[f] === 2 && !TOCANDO && !GRAV) desenhar(); }, function () { FONTE_ST[f] = 3; }); }
+  /* ESTILOS DE LEGENDA — estilo novo = UMA linha aqui. modo: frase (parada) · karaoke (pinta o que já foi dito) · atual (só a palavra da vez) ·
+     caixa (caixa colorida atrás da palavra da vez) · pop (as palavras aparecem conforme são ditas) · palavra (uma palavra por vez, grande) ·
+     sublinha (barra embaixo da palavra da vez). linha = fundo atrás de cada linha; brilho = luz de neon; porLeg = palavras por legenda. */
+  var LEG_EST = [
+    ["classica", "Clássica", {fonte: "Montserrat", tam: 4.6, cor: "#ffffff", cor2: "#ffffff", modo: "frase", contorno: "#000000", porLeg: 5}],
+    ["karaoke", "Karaokê", {fonte: "Montserrat", tam: 5, cor: "#ffffff", cor2: "#FFC83D", modo: "karaoke", contorno: "#000000", porLeg: 4, maius: true}],
+    ["destaque", "Destaque", {fonte: "Anton", tam: 6.2, cor: "#ffffff", cor2: "#FFE600", modo: "atual", contorno: "#000000", porLeg: 3, maius: true, cresce: true}],
+    ["caixa", "Caixa na palavra", {fonte: "Poppins", tam: 5, cor: "#ffffff", cor2: "#7C5CFF", modo: "caixa", contorno: "#000000", porLeg: 4, maius: true}],
+    ["marca", "Marca-texto", {fonte: "Rubik", tam: 5, cor: "#ffffff", cor2: "#FFE14D", corCx: "#111111", modo: "caixa", contorno: "#000000", porLeg: 4}],
+    ["palavra", "Uma palavra", {fonte: "Bebas Neue", tam: 9.5, cor: "#ffffff", cor2: "#ffffff", modo: "palavra", contorno: "#000000", porLeg: 1, maius: true}],
+    ["pop", "Pop", {fonte: "Luckiest Guy", tam: 5.6, cor: "#ffffff", cor2: "#FF4FD8", modo: "pop", contorno: "#1b0f3a", porLeg: 4, maius: true}],
+    ["quadrinho", "Quadrinho", {fonte: "Bangers", tam: 6, cor: "#FFE600", cor2: "#ffffff", modo: "pop", contorno: "#000000", porLeg: 3, maius: true}],
+    ["neon", "Neon", {fonte: "Righteous", tam: 5, cor: "#C8FFE0", cor2: "#39FF14", modo: "atual", brilho: true, porLeg: 4}],
+    ["sublinha", "Sublinhado", {fonte: "Poppins", tam: 4.8, cor: "#ffffff", cor2: "#FFB547", modo: "sublinha", contorno: "#000000", porLeg: 4}],
+    ["fita", "Fita branca", {fonte: "Montserrat", tam: 4.4, cor: "#111111", cor2: "#7C5CFF", modo: "atual", linha: "#ffffff", porLeg: 5}],
+    ["tv", "Jornal / TV", {fonte: "Roboto Condensed", tam: 4.2, cor: "#ffffff", cor2: "#ffffff", modo: "frase", linha: "rgba(0,0,0,.72)", porLeg: 7}],
+    ["minimal", "Minimalista", {fonte: "Inter", tam: 3.8, cor: "#ffffff", cor2: "#ffffff", modo: "frase", porLeg: 6}],
+    ["elegante", "Elegante", {fonte: "Playfair Display", tam: 4.6, cor: "#ffffff", cor2: "#F3D9A4", modo: "karaoke", ital: true, porLeg: 5}],
+    ["mao", "Escrito à mão", {fonte: "Permanent Marker", tam: 5.2, cor: "#ffffff", cor2: "#FFB547", modo: "karaoke", contorno: "#000000", porLeg: 4}],
+    ["maquina", "Máquina", {fonte: "Space Mono", tam: 4.2, cor: "#ffffff", cor2: "#39FF14", modo: "pop", linha: "rgba(0,0,0,.6)", porLeg: 5}]];
+  function legEst(id) { return (LEG_EST.filter(function (e) { return e[0] === id; })[0] || LEG_EST[1]); }
   var RFRENTE = 24;
   var NIT = {on: false, T: -1, els: {}, tm: 0, dentro: false, n: 0}, NITCFG = true; try { NITCFG = localStorage.getItem("ui_ve_nitido") !== "nao"; } catch (e) {}
   var P = {fmt: "9:16", clips: []}, MID = {}, SEL = null, T = 0, TOCANDO = false, PPS = 60, ABA = "tudo", EL = {}, GRAV = null;
@@ -473,7 +508,7 @@
   function vel(c) { return +c.vel > 0 ? +c.vel : 1; }
   // corta o clipe c no tempo t (devolve a 2ª parte); a lâmina (C), o Ctrl+K e o ✂ DIVIDIR usam esta
   function dividirEm(c, t) { t = Math.round(t * 20) / 20; if (!c || t <= c.ini + 0.05 || t >= c.ini + c.dur - 0.05) return null;
-    var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ini = t; d.dur = Math.round((c.ini + c.dur - t) * 100) / 100; if (c.tipo !== "texto" && c.tipo !== "imagem") d.corte = (c.corte || 0) + (t - c.ini) * vel(c); d.fin = 0; d.trans = null; c.dur = Math.round((t - c.ini) * 100) / 100; c.fout = 0; P.clips.push(d); return d; }
+    var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ini = t; d.dur = Math.round((c.ini + c.dur - t) * 100) / 100; if (d.leg) { var dl = t - c.ini; d.leg.pal = d.leg.pal.map(function (w) { return {w: w.w, i: w.i - dl, f: w.f - dl}; }).filter(function (w) { return (w.i + w.f) / 2 >= 0; }); c.leg.pal = c.leg.pal.filter(function (w) { return (w.i + w.f) / 2 < dl; }); d.txt = d.leg.pal.map(function (w) { return w.w; }).join(" ") || d.txt; c.txt = c.leg.pal.map(function (w) { return w.w; }).join(" ") || c.txt; } if (c.tipo !== "texto" && c.tipo !== "imagem") d.corte = (c.corte || 0) + (t - c.ini) * vel(c); d.fin = 0; d.trans = null; c.dur = Math.round((t - c.ini) * 100) / 100; c.fout = 0; P.clips.push(d); return d; }
   function dividir() { var c = sel(), alvos = c ? [c] : P.clips.filter(function (x) { return T > x.ini + 0.05 && T < x.ini + x.dur - 0.05; });
     var n = 0, ult = null; alvos.forEach(function (x) { var d = dividirEm(x, T); if (d) { n++; ult = d; } });
     if (!n) { aviso("Ponha a agulha em cima de um clipe para dividir", true); return; } if (ult) SEL = ult.id; tudo(); aviso("✂ Dividido" + (n > 1 ? " em " + n + " camadas" : "") + "."); }
@@ -1026,7 +1061,7 @@
   /* ANEL: o texto dá a volta na pessoa; a metade de trás (parte "tras") sai antes dela, a da frente depois */
   function textoAnel(c, t, parte) {
     var W = cv.width, H = cv.height, px = Math.max(10, H * (c.tam || 6) / 100), rx = W * (c.raio || 38) / 100, ry = rx * 0.26, cxm = W / 2 + (c.x || 0) / 100 * W, cym = H / 2 + (c.y || 0) / 100 * H;
-    cx.save(); cx.font = "800 " + px + "px " + (c.fonte || "Inter") + ", Inter, system-ui, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.save(); cx.font = fonteCss(c.fonte, px); cx.textAlign = "center"; cx.textBaseline = "middle";
     var base = String(c.txt || "TEXTO").replace(/\n/g, " ").trim() + "  •  ", wb = cx.measureText(base).width, circ = Math.PI * (rx + ry) * 1.1, rep = Math.max(1, Math.round(circ / Math.max(1, wb))), txt = new Array(rep + 1).join(base), n = txt.length;
     var giro = (t - c.ini) * (c.velAnel == null ? 0.7 : c.velAnel), a0 = (c.op == null ? 100 : c.op) / 100 * fade(c, t);
     cx.fillStyle = c.cor || "#fff";
@@ -1035,18 +1070,53 @@
       cx.save(); cx.globalAlpha = a0 * (sn < 0 ? 0.7 : 1); cx.translate(x, y); cx.scale(sx * k, k); cx.fillText(txt[i], 0, 0); cx.restore(); }
     cx.restore();
   }
+  /* LEGENDA (05/12/2026): um clipe de texto com c.leg = {pal:[{w,i,f}] (tempo em s desde o começo do clipe), est, modo, cor2…}. Desenha em qualquer
+     canvas (prévia, render, miniaturas da galeria de estilos) — g/W/H vêm de quem chama. Só canvas 2D: vale igual no PC, Android e iPhone. */
+  function legPal(c) { var L = (c.leg && c.leg.pal) || []; return L.filter(function (w) { return w.f > -0.01 && w.i < c.dur + 0.01; }); }
+  function desenharLegenda(c, t, g, W, H) {
+    var L = c.leg, pal = legPal(c); if (!pal.length) return; var rel = t - c.ini, modo = L.modo || "frase", maius = !!L.maius, f = c.fonte || "Montserrat";
+    garantirFonte(f, L.ital);
+    var at = -1; for (var i = 0; i < pal.length; i++) if (pal[i].i <= rel + 0.02) at = i; if (at < 0 && modo !== "pop") at = modo === "palavra" ? 0 : -1;
+    var vis = modo === "palavra" ? (at >= 0 ? [at] : []) : modo === "pop" ? pal.map(function (w, k) { return k; }).filter(function (k) { return k <= at; }) : pal.map(function (w, k) { return k; });
+    if (!vis.length) return;
+    var px = Math.max(8, H * (c.tam || 5) / 100), maxW = W * 0.86; g.font = fonteCss(f, px, L.ital); g.textAlign = "left"; g.textBaseline = "middle";
+    var txt = function (k) { var w = pal[k].w; return maius ? w.toLocaleUpperCase("pt-BR") : w; }, esp = g.measureText(" ").width;
+    var med = vis.map(function (k) { return g.measureText(txt(k)).width; }), tot = med.reduce(function (s, x) { return s + x; }, 0) + esp * (vis.length - 1);
+    if (modo === "palavra" && tot > maxW) { px = px * maxW / tot; g.font = fonteCss(f, px, L.ital); esp = g.measureText(" ").width; med = vis.map(function (k) { return g.measureText(txt(k)).width; }); }
+    var linhas = [], cur = null; vis.forEach(function (k, n) { if (!cur || (cur.w + esp + med[n] > maxW && cur.it.length)) { cur = {it: [], w: 0}; linhas.push(cur); } cur.w += (cur.it.length ? esp : 0) + med[n]; cur.it.push({k: k, w: med[n]}); });
+    var lh = px * 1.22, cxm = W / 2 + (c.x || 0) / 100 * W, cym = H / 2 + (c.y || 0) / 100 * H, y0 = cym - (linhas.length - 1) * lh / 2;
+    var ent = Math.min(1, Math.max(0, rel / 0.12)), escE = modo === "palavra" ? 1 : 0.9 + 0.1 * ease(ent);
+    g.save(); g.translate(cxm, cym); g.scale(escE, escE); g.translate(-cxm, -cym); g.lineJoin = "round";
+    linhas.forEach(function (ln, li) { var y = y0 + li * lh, x = cxm - ln.w / 2;
+      if (L.linha) { var pd = px * 0.32; g.fillStyle = L.linha; g.beginPath(); if (g.roundRect) g.roundRect(x - pd, y - lh / 2 + px * 0.06, ln.w + pd * 2, lh - px * 0.04, px * 0.2); else g.rect(x - pd, y - lh / 2, ln.w + pd * 2, lh); g.fill(); }
+      ln.it.forEach(function (it) { var k = it.k, w = pal[k], vez = k === at, dito = k <= at, cor = c.cor || "#fff", s1 = 1;
+        if (modo === "karaoke" && dito) cor = L.cor2; else if ((modo === "atual" || modo === "sublinha") && vez) cor = L.cor2;
+        if (vez && (modo === "pop" || modo === "palavra" || L.cresce)) { var q = Math.min(1, Math.max(0, (rel - w.i) / 0.14)); s1 = (modo === "palavra" ? 1.18 : 1.12) - (modo === "palavra" ? 0.18 : 0.12) * ease(q); if (L.cresce && modo === "atual") s1 = Math.max(s1, 1.08); }
+        var mx = x + it.w / 2;
+        g.save(); if (s1 !== 1) { g.translate(mx, y); g.scale(s1, s1); g.translate(-mx, -y); }
+        if (modo === "caixa" && vez) { var pd2 = px * 0.16; g.fillStyle = L.cor2; g.beginPath(); if (g.roundRect) g.roundRect(x - pd2, y - px * 0.58, it.w + pd2 * 2, px * 1.12, px * 0.18); else g.rect(x - pd2, y - px * 0.58, it.w + pd2 * 2, px * 1.12); g.fill(); if (L.corCx) cor = L.corCx; }
+        if (modo === "sublinha" && vez) { g.fillStyle = L.cor2; g.fillRect(x, y + px * 0.46, it.w, Math.max(2, px * 0.1)); }
+        if (L.brilho) { g.shadowColor = vez ? L.cor2 : cor; g.shadowBlur = px * (vez ? 0.7 : 0.35); }
+        else if (!L.contorno && !L.linha) { g.shadowColor = "rgba(0,0,0,.65)"; g.shadowBlur = px * 0.2; g.shadowOffsetY = px * 0.05; }
+        if (L.contorno && !(modo === "caixa" && vez && L.corCx)) { g.strokeStyle = L.contorno; g.lineWidth = Math.max(2, px * 0.17); g.strokeText(txt(k), x, y); }
+        g.fillStyle = cor; g.fillText(txt(k), x, y); g.restore();
+        x += it.w + esp; }); });
+    g.restore();
+  }
   function desenharTexto(c, t, parte) {
     c = comRastro(c, t, "tam");
+    if (c.leg) { cx.save(); cx.globalAlpha = (c.op == null ? 100 : c.op) / 100 * fade(c, t); desenharLegenda(c, t, cx, cv.width, cv.height); cx.restore(); return; }
     if (c.anima === "anel") { textoAnel(c, t, parte || "tudo"); return; }
+    garantirFonte(c.fonte);
     var W = cv.width, H = cv.height, px = Math.max(10, H * (c.tam || 6) / 100), linhas = String(c.txt || "").split("\n"), lh = px * 1.18, rel = t - c.ini, dy = 0, dx = 0, esc2 = 1;
     if (c.anima === "maquina") { var nch = Math.floor(rel * 22), conta = 0; linhas = linhas.map(function (l) { var r = l.slice(0, Math.max(0, nch - conta)); conta += l.length; return r; }); }
-    cx.save(); cx.globalAlpha = (c.op == null ? 100 : c.op) / 100 * fade(c, t); cx.font = "800 " + px + "px " + (c.fonte || "Inter") + ", Inter, system-ui, sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
+    cx.save(); cx.globalAlpha = (c.op == null ? 100 : c.op) / 100 * fade(c, t); cx.font = fonteCss(c.fonte, px); cx.textAlign = "center"; cx.textBaseline = "middle";
     var cxm = W / 2 + (c.x || 0) / 100 * W, cym = H / 2 + (c.y || 0) / 100 * H, larg = Math.max.apply(0, linhas.map(function (l) { return cx.measureText(l).width; }).concat([0]));
     if (c.anima === "subir") dy = (1 - ease(rel / 0.9)) * H * 0.32; else if (c.anima === "descer") dy = -(1 - ease(rel / 0.9)) * H * 0.32;
     else if (c.anima === "zoom") esc2 = 0.55 + 0.45 * ease(rel / 0.7) + 0.02 * rel; else if (c.anima === "pulsar") esc2 = 1 + 0.06 * Math.sin(rel * 6.5);
     else if (c.anima === "letreiro") { var lx = Math.max(larg, W * 0.5); dx = (W / 2 + lx / 2) - (W + lx) * lim(rel / Math.max(0.5, c.dur), 0, 1); dx = dx - (cxm - W / 2); }
     if (dx || dy || esc2 !== 1) { cx.translate(cxm + dx, cym + dy); cx.scale(esc2, esc2); cx.translate(-cxm, -cym); }
-    if (larg > W * 0.92 && c.anima !== "letreiro") { px = px * W * 0.92 / larg; lh = px * 1.18; cx.font = "800 " + px + "px " + (c.fonte || "Inter") + ", Inter, system-ui, sans-serif"; larg = W * 0.92; }   /* texto longo encolhe para caber na tela */
+    if (larg > W * 0.92 && c.anima !== "letreiro") { px = px * W * 0.92 / larg; lh = px * 1.18; cx.font = fonteCss(c.fonte, px); larg = W * 0.92; }   /* texto longo encolhe para caber na tela */
     if (c.fundo) { cx.fillStyle = c.fundo; var pd = px * 0.35; cx.beginPath(); if (cx.roundRect) cx.roundRect(cxm - larg / 2 - pd, cym - lh * linhas.length / 2 - pd * 0.6, larg + pd * 2, lh * linhas.length + pd * 1.2, px * 0.25); else cx.rect(cxm - larg / 2 - pd, cym - lh * linhas.length / 2 - pd * 0.6, larg + pd * 2, lh * linhas.length + pd * 1.2); cx.fill(); }
     else { cx.shadowColor = "rgba(0,0,0,.6)"; cx.shadowBlur = px * 0.18; cx.shadowOffsetY = px * 0.05; }
     cx.fillStyle = c.cor || "#fff"; linhas.forEach(function (l, i) { cx.fillText(l, cxm, cym + (i - (linhas.length - 1) / 2) * lh); }); cx.restore();
@@ -1247,7 +1317,7 @@
       var resto = Object.keys(L).filter(function (k) { return !usados[k] && k.indexOf("tl:") !== 0; }); if (resto.length) h += tit("Mais") + resto.map(cartao).join("");
       lib.innerHTML = h; return; }
     if (ABA === "pasta") { desenharPasta(); return; }
-    if (ABA === "texto") { lib.innerHTML = '<p class="ve-nota" style="grid-column:1/-1;margin:0 0 4px">Cada cartão mostra o texto se mexendo. Toque para pôr na agulha; depois troque as palavras em AJUSTES. 🧠 = fica atrás da pessoa quando o take tem PESSOA E FUNDO (IA).</p>' + tit("Textos prontos") + TEXTOS.map(function (t) { return '<div class="ve-item ve-tx" role="button" tabindex="0" data-texto="' + t[0] + '" aria-label="Pôr texto ' + esc(t[1]) + '">' + vv("tx:" + t[0]) + '<span>' + esc(t[1]) + '</span></div>'; }).join(""); return; }
+    if (ABA === "texto") { lib.innerHTML = '<button type="button" class="ve-legcta" id="veLegLib" style="grid-column:1/-1"><b>📝 LEGENDA AUTOMÁTICA</b><span>A IA ouve a fala e escreve as legendas no tempo certo · 16 estilos e ' + FONTES.length + ' fontes</span></button><p class="ve-nota" style="grid-column:1/-1;margin:0 0 4px">Cada cartão mostra o texto se mexendo. Toque para pôr na agulha; depois troque as palavras em AJUSTES. 🧠 = fica atrás da pessoa quando o take tem PESSOA E FUNDO (IA).</p>' + tit("Textos prontos") + TEXTOS.map(function (t) { return '<div class="ve-item ve-tx" role="button" tabindex="0" data-texto="' + t[0] + '" aria-label="Pôr texto ' + esc(t[1]) + '">' + vv("tx:" + t[0]) + '<span>' + esc(t[1]) + '</span></div>'; }).join(""); return; }
     if (ABA === "telas") { desenharTelasLib(lib, tit); return; }
     if (ABA === "motion") { desenharMotionLib(lib, tit); return; }
     if (ABA === "elem" && ELSUB !== "anim") { desenharElemLib(lib, tit); return; }
@@ -1544,7 +1614,8 @@
       b.innerHTML = '<div class="ve-g"><h4>O PROJETO</h4><p class="ve-nota" style="margin:0 0 4px">Tamanho: <b>' + tamReal()[0] + " × " + tamReal()[1] + ' px</b>' + (escalaPrev() < 1 ? '<br><span style="opacity:.75">Prévia leve: ' + cv.width + ' × ' + cv.height + ' (o vídeo sai no tamanho real)</span>' : '') + '<br><label style="display:flex;gap:6px;align-items:center;margin-top:4px;text-transform:none"><input type="checkbox" id="vePreviaCheia"' + (CHEIA ? ' checked' : '') + '> Prévia em tamanho cheio (mais pesado)</label><label style="display:flex;gap:6px;align-items:center;margin-top:4px;text-transform:none"><input type="checkbox" id="veNitido"' + (NITCFG ? ' checked' : '') + '> Parado em qualidade total (no play volta a leve)</label><br>Duração: <b>' + fmtT(total()) + '</b><br>Clipes: <b>' + nC + '</b></p></div>' + gpuPainel() + '<p class="ve-nota" style="margin:0">Toque num clipe da linha do tempo: este painel mostra os ajustes daquele tipo de clipe (vídeo e foto, som ou texto).</p>'; return; }
     if (c.id !== ULT_SEL) { ULT_SEL = c.id; if (window.__veVista) window.__veVista.aoSelecionar(); }
     var visual = c.tipo !== "audio", g = function (k, t, corpo, fechada) { return corpo ? '<div class="ve-g" data-g="' + k + '"><h4 data-seta="ve-' + k + '"' + (fechada ? ' data-seta-padrao="fechada"' : "") + '>' + t + '</h4><div>' + corpo + '</div></div>' : ""; }, h = "";
-    if (c.tipo === "texto") h += g("texto", "TEXTO", '<label class="um"><span>Texto</span><textarea data-p="txt" rows="3" maxlength="200" aria-label="Texto do clipe">' + esc(c.txt) + '</textarea></label><label class="um"><span>Fonte</span><select data-p="fonte" aria-label="Fonte">' + FONTES.map(function (f) { return '<option' + (f === c.fonte ? " selected" : "") + '>' + f + '</option>'; }).join("") + '</select></label>' + faixaR("tam", "Tamanho", 2, 20, c.tam, "%", 0.5) +
+    if (c.tipo === "texto" && c.leg) h += g("legenda", "📝 LEGENDA", legPainel(c));
+    else if (c.tipo === "texto") h += g("texto", "TEXTO", '<label class="um"><span>Texto</span><textarea data-p="txt" rows="3" maxlength="200" aria-label="Texto do clipe">' + esc(c.txt) + '</textarea></label><label class="um"><span>Fonte</span><select data-p="fonte" aria-label="Fonte">' + FONTES.map(function (f) { return '<option' + (f === c.fonte ? " selected" : "") + '>' + f + '</option>'; }).join("") + '</select></label>' + faixaR("tam", "Tamanho", 2, 20, c.tam, "%", 0.5) +
       '<label class="um"><span>Cor</span><input type="color" data-p="cor" value="' + esc(c.cor || "#ffffff") + '" aria-label="Cor do texto"></label><label class="um"><span>Fundo</span><select data-p="fundo" aria-label="Fundo do texto"><option value=""' + (!c.fundo ? " selected" : "") + '>Sem fundo (sombra)</option><option value="#000000"' + (c.fundo === "#000000" ? " selected" : "") + '>Caixa preta</option><option value="#ffffff"' + (c.fundo === "#ffffff" ? " selected" : "") + '>Caixa branca</option><option value="#7C5CFF"' + (c.fundo === "#7C5CFF" ? " selected" : "") + '>Caixa roxa</option><option value="#FFB547"' + (c.fundo === "#FFB547" ? " selected" : "") + '>Caixa âmbar</option></select></label>' +
       '<label class="um"><span>Movimento</span><select data-p="anima" aria-label="Movimento do texto">' + ANIMAS.map(function (a) { return '<option value="' + a[0] + '"' + ((c.anima || "") === a[0] ? " selected" : "") + '>' + a[1] + '</option>'; }).join("") + '</select></label><div class="ve-vchips" role="group" aria-label="Movimento do texto">' + ANIMAS.map(function (a) { return '<button type="button" data-animapick="' + a[0] + '"' + ((c.anima || "") === a[0] ? ' class="on"' : "") + ' title="' + esc(a[1]) + '">' + vv("an:" + a[0], 160, 100) + '<span>' + esc(a[1].replace(/ \(.*\)/, "")) + '</span></button>'; }).join("") + '</div>' +
       (c.anima === "anel" ? faixaR("raio", "Tamanho do anel", 15, 60, c.raio || 38, "%") + faixaR("velAnel", "Velocidade do giro", -2, 2, c.velAnel == null ? 0.7 : c.velAnel, "", 0.1) : "") +
@@ -1623,7 +1694,107 @@
         '<p class="ve-nota" style="margin:6px 0 0">Ponha este clipe na camada SOBREPOSIÇÃO e o fundo novo na camada VÍDEO, no mesmo trecho. Tudo é feito neste aparelho.</p>' : '<p class="ve-nota" style="margin:0">Para vídeo ou foto gravados com fundo verde ou azul liso.</p>'), true);
     h += g("tempo", "TEMPO E CAMADA", faixaR("fin", "Entra suave", 0, 3, c.fin || 0, " s", 0.1) + faixaR("fout", "Sai suave", 0, 3, c.fout || 0, " s", 0.1) + faixaR("dur", "Duração", 0.2, Math.min(120, Math.round(maxDur(c) * 10) / 10), Math.round(c.dur * 10) / 10, " s", 0.1) +
       (visual ? '<label class="um"><span>Camada</span><select data-p="trilha" aria-label="Camada do clipe">' + trilhas().filter(function (x) { return fam(x[0]) === famDoClip(c); }).map(function (x) { return '<option value="' + x[0] + '"' + (c.trilha === x[0] ? " selected" : "") + '>' + x[1].charAt(0) + x[1].slice(1).toLowerCase() + (x[0] === "v1" ? " (embaixo)" : "") + '</option>'; }).join("") + '<option value="+">＋ Camada nova (em cima)</option>' + '</select></label>' : ""), c.tipo === "texto");
-    b.innerHTML = h;
+    b.innerHTML = h; if (c.leg) legMinis(b);
+  }
+  /* ---------- LEGENDA AUTOMÁTICA (05/12/2026) ---------- */
+  var LEGTODAS = true; try { LEGTODAS = localStorage.getItem("ui_ve_leg_todas") !== "0"; } catch (e) {}
+  var LEG_AMOSTRA = [{w: "Sua", i: 0, f: 0.4}, {w: "legenda", i: 0.4, f: 0.9}, {w: "fica", i: 0.9, f: 1.3}, {w: "assim", i: 1.3, f: 1.9}];
+  function legGrupo(c) { var gid = c && c.leg && c.leg.g; return gid ? P.clips.filter(function (x) { return x.leg && x.leg.g === gid; }) : (c ? [c] : []); }
+  function legAlvos(c) { return LEGTODAS ? legGrupo(c) : [c]; }
+  function legMini(cvs, est, extra) { var e = legEst(est)[2], W = cvs.width, H = cvs.height, gg = cvs.getContext("2d"), t = (performance.now() / 1000) % 2.4;
+    var fake = {ini: 0, dur: 2.4, fonte: (extra && extra.fonte) || e.fonte, tam: e.tam * 3.1, cor: e.cor, x: 0, y: 0, leg: Object.assign({pal: LEG_AMOSTRA}, e)};
+    if (e.modo === "palavra") fake.tam = e.tam * 2.6;
+    gg.clearRect(0, 0, W, H); var gr = gg.createLinearGradient(0, 0, W, H); gr.addColorStop(0, "#2a3550"); gr.addColorStop(1, "#11182a"); gg.fillStyle = gr; gg.fillRect(0, 0, W, H);
+    desenharLegenda(fake, Math.min(2.2, t), gg, W, H); }
+  var LEGRAF = 0;
+  function legMinis(box) { var l = box.querySelectorAll("canvas[data-legmini]"); if (!l.length) return; pedirFontes(); LEG_EST.forEach(function (e) { garantirFonte(e[2].fonte, e[2].ital); });
+    cancelAnimationFrame(LEGRAF); var ult = 0;
+    (function laco(ts) { if (!box.isConnected || !box.querySelector("canvas[data-legmini]")) return; if (ts - ult > 66 && !TOCANDO && !GRAV && !document.hidden) { ult = ts; box.querySelectorAll("canvas[data-legmini]").forEach(function (cv2) { var r = cv2.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < innerHeight) legMini(cv2, cv2.dataset.legmini); }); }
+      LEGRAF = requestAnimationFrame(laco); })(0); }
+  function legCartoes(atual, attr) { return '<div class="ve-legest">' + LEG_EST.map(function (e) { return '<button type="button" ' + attr + '="' + e[0] + '"' + (atual === e[0] ? ' class="on"' : "") + ' title="' + esc(e[1]) + '"><canvas data-legmini="' + e[0] + '" width="180" height="96" aria-hidden="true"></canvas><span>' + esc(e[1]) + '</span></button>'; }).join("") + '</div>'; }
+  function legPainel(c) { var L = c.leg, n = legGrupo(c).length, cont = L.contorno || "", lin = L.linha || "";
+    return '<label class="um"><span>Texto desta legenda</span><textarea data-p="txt" rows="2" maxlength="200" aria-label="Texto desta legenda">' + esc(c.txt) + '</textarea></label>'
+      + '<label class="ve-px" style="margin:2px 0 6px"><input type="checkbox" id="veLegTodas"' + (LEGTODAS ? " checked" : "") + '> Mudar todas as ' + n + ' legendas juntas</label>'
+      + '<p class="ve-sub">ESTILO</p>' + legCartoes(L.est, "data-legest")
+      + '<label class="um"><span>Fonte</span><select data-p="fonte" aria-label="Fonte da legenda">' + FONTES.map(function (f) { return '<option' + (f === c.fonte ? " selected" : "") + '>' + f + '</option>'; }).join("") + '</select></label>'
+      + faixaR("tam", "Tamanho", 2, 14, c.tam, "%", 0.2)
+      + '<label class="um"><span>Cor</span><input type="color" data-p="cor" value="' + esc(c.cor || "#ffffff") + '" aria-label="Cor da letra"></label>'
+      + '<label class="um"><span>Destaque</span><input type="color" data-lp="cor2" value="' + esc(L.cor2 || "#FFC83D") + '" aria-label="Cor do destaque"></label>'
+      + '<p class="ve-sub">CONTORNO</p><div class="ve-chips">' + [["", "Sem"], ["#000000", "Preto"], ["#ffffff", "Branco"]].map(function (o) { return '<button type="button" data-legcont="' + o[0] + '"' + (cont === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>'
+      + '<p class="ve-sub">FUNDO DA LINHA</p><div class="ve-chips">' + [["", "Sem"], ["rgba(0,0,0,.72)", "Preto"], ["#ffffff", "Branco"], ["rgba(124,92,255,.85)", "Roxo"], ["rgba(255,181,71,.92)", "Âmbar"]].map(function (o) { return '<button type="button" data-leglin="' + o[0] + '"' + (lin === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>'
+      + '<p class="ve-sub">POSIÇÃO</p><div class="ve-chips">' + [[-32, "Em cima"], [0, "No meio"], [30, "Embaixo"]].map(function (o) { return '<button type="button" data-legy="' + o[0] + '"' + (Math.abs((c.y || 0) - o[0]) < 4 ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>'
+      + '<div class="ve-chips"><button type="button" data-legmaius="1"' + (L.maius ? ' class="on"' : "") + '>MAIÚSCULAS</button><button type="button" data-legmaius="0"' + (!L.maius ? ' class="on"' : "") + '>Normal</button></div>'
+      + '<p class="ve-sub">PALAVRAS POR LEGENDA (reorganiza todas, sem gastar IA)</p><div class="ve-chips">' + [1, 2, 3, 4, 5, 7].map(function (k) { return '<button type="button" data-legpor="' + k + '"' + ((L.porLeg || 4) === k ? ' class="on"' : "") + '>' + k + '</button>'; }).join("") + '</div>'
+      + '<div class="ve-linha" style="flex-wrap:wrap;margin-top:8px"><button class="ve-bt" type="button" data-legacao="srt">⬇ BAIXAR .SRT</button><button class="ve-bt" type="button" data-legacao="nova">✨ GERAR DE NOVO</button><button class="ve-bt perigo" type="button" data-legacao="apagar">🗑 APAGAR TODAS</button></div>'
+      + '<p class="ve-nota" style="margin:6px 0 0">Errou uma palavra? Corrija no texto acima. Para mudar o tempo, arraste ou apare a legenda na linha do tempo, como um texto.</p>'; }
+  function legAplicarEst(lst, id) { var e = legEst(id)[2]; lst.forEach(function (x) { x.fonte = e.fonte; x.tam = e.tam; x.cor = e.cor; x.fundo = "";
+      var pal = x.leg.pal, g0 = x.leg.g, por = x.leg.porLeg; x.leg = Object.assign({}, e, {pal: pal, g: g0, est: id, porLeg: por || e.porLeg}); delete x.leg.fonte; delete x.leg.tam; delete x.leg.cor; }); }
+  /* reorganiza as palavras de todas as legendas do grupo em N palavras por legenda (sem chamar a IA de novo) */
+  function legReorg(c, por) { var G = legGrupo(c).sort(function (a, b) { return a.ini - b.ini; }); if (!G.length) return; var base = G[0], pal = [];
+    G.forEach(function (x) { legPal(x).forEach(function (w) { pal.push({w: w.w, i: x.ini + Math.max(0, w.i), f: x.ini + Math.min(x.dur, w.f)}); }); });
+    var tr = base.trilha, sel0 = SEL; P.clips = P.clips.filter(function (x) { return !(x.leg && x.leg.g === base.leg.g); }); var novos = legCriar(pal, 0, {modelo: base, por: por, trilha: tr}); if (novos.length) SEL = sel0 && novos.some(function (x) { return x.id === sel0; }) ? sel0 : novos[0].id; return novos; }
+  /* cria os clipes de legenda a partir das palavras (tempos do projeto, + desl) */
+  function legCriar(pal, desl, op) { var m = op.modelo, por = op.por || (m && m.leg.porLeg) || 4, gid = (m && m.leg.g) || "lg" + uid(), grp = BWLegendas.agrupar(pal, {porLegenda: por, letras: por === 1 ? 40 : 34}), out = [];
+    var tr = op.trilha || novaTrilha("t");
+    grp.forEach(function (q, i) { var ini = desl + q.ini, prox = grp[i + 1] ? desl + grp[i + 1].ini : ini + 99, fim = desl + q.fim + 0.25; if (prox - fim < 0.35) fim = prox; fim = Math.min(fim, prox);
+      var ini2 = Math.round(ini * 100) / 100, dur = Math.max(0.3, Math.round((fim - ini2) * 100) / 100);
+      var c = {id: uid(), trilha: tr, tipo: "texto", ini: ini2, dur: dur, txt: q.pal.map(function (w) { return w.w; }).join(" "), fonte: m ? m.fonte : "Montserrat", tam: m ? m.tam : 5, cor: m ? m.cor : "#ffffff", fundo: "", x: m ? (m.x || 0) : 0, y: m ? (m.y == null ? 30 : m.y) : (op.y == null ? 30 : op.y), op: 100, fin: 0, fout: 0,
+        leg: Object.assign({}, m ? m.leg : {}, {g: gid, porLeg: por, pal: q.pal.map(function (w) { return {w: w.w, i: Math.round((desl + w.i - ini2) * 1000) / 1000, f: Math.round((desl + w.f - ini2) * 1000) / 1000}; })})};
+      if (!m) { var e = legEst(op.est || "karaoke")[2]; c.fonte = op.fonte || e.fonte; c.tam = e.tam; c.cor = e.cor; Object.assign(c.leg, e, {est: op.est || "karaoke"}); delete c.leg.fonte; delete c.leg.tam; delete c.leg.cor; if (op.maius != null) c.leg.maius = op.maius; c.leg.porLeg = por; }
+      P.clips.push(c); out.push(c); });
+    return out; }
+  /* texto da legenda corrigido à mão: as palavras novas ocupam o tempo das antigas, pelo tamanho de cada uma */
+  function legRefazTexto(c) { var p0 = legPal(c), a = p0.length ? Math.max(0, p0[0].i) : 0, b = p0.length ? Math.min(c.dur, p0[p0.length - 1].f) : c.dur; c.leg.pal = BWLegendas.espalhar({t: c.txt, i: a, f: Math.max(a + 0.2, b)}); }
+  function legSrt(c) { var G = legGrupo(c).sort(function (a, b) { return a.ini - b.ini; }); if (!G.length || !window.BWLegendas) return;
+    var txt = BWLegendas.srt(G.map(function (x) { return {ini: x.ini, fim: x.ini + x.dur, txt: x.txt}; })), bl = new Blob([txt], {type: "text/plain"}), a = document.createElement("a");
+    a.href = URL.createObjectURL(bl); a.download = (P.nome || "legendas").replace(/[^\wÀ-ú -]+/g, "").trim().slice(0, 40) + ".srt"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); aviso("⬇ Legendas baixadas (.srt)"); }
+  function abrirLegendas() {
+    if (!window.BWLegendas) { aviso("A legenda automática não carregou. Recarregue a página.", true); return; }
+    var c = sel(), tr = trecho(), temSomLinha = P.clips.some(function (x) { return temSom(x) && !x.off; });
+    if (!temSomLinha) { aviso("Ponha na linha do tempo um vídeo com fala (ou um áudio) antes", true); return; }
+    var est = "karaoke", origem = tr ? "trecho" : "tudo", pos = 30, por = 0, maius = null, lang = "pt"; try { est = localStorage.getItem("ui_ve_leg_est") || est; lang = localStorage.getItem("ui_ve_leg_lang") || lang; } catch (e) {}
+    var takeOk = c && (c.tipo === "video" || c.tipo === "audio");
+    var j = janela("veJanLeg", "LEGENDA AUTOMÁTICA", '<p class="ve-nota" style="margin:0 0 8px">A IA ouve a fala do vídeo e escreve as legendas na linha do tempo, palavra por palavra no tempo certo. Depois dá para trocar o estilo, a fonte, as cores e corrigir qualquer palavra.</p>'
+      + '<p class="ve-sub">DE ONDE</p><div class="ve-chips" id="veLgOrig"><button type="button" data-o="tudo">Vídeo inteiro</button>' + (takeOk ? '<button type="button" data-o="take">Só o take escolhido</button>' : "") + (tr ? '<button type="button" data-o="trecho">Trecho marcado</button>' : "") + '</div>'
+      + '<p class="ve-sub">ESTILO</p>' + legCartoes(est, "data-lgest")
+      + '<p class="ve-sub">FONTE</p><select class="ve-sel" id="veLgFonte" style="width:100%"><option value="">A do estilo</option>' + FONTES.map(function (f) { return '<option>' + f + '</option>'; }).join("") + '</select>'
+      + '<p class="ve-sub">ONDE FICA</p><div class="ve-chips" id="veLgPos"><button type="button" data-y="-32">Em cima</button><button type="button" data-y="0">No meio</button><button type="button" data-y="30">Embaixo</button></div>'
+      + '<p class="ve-sub">PALAVRAS POR LEGENDA</p><div class="ve-chips" id="veLgPor"><button type="button" data-p="0">Do estilo</button>' + [1, 2, 3, 5, 7].map(function (k) { return '<button type="button" data-p="' + k + '">' + k + '</button>'; }).join("") + '</div>'
+      + '<p class="ve-sub">IDIOMA DA FALA</p><select class="ve-sel" id="veLgLang"><option value="pt">Português</option><option value="en">Inglês</option><option value="es">Espanhol</option><option value="">Descobrir sozinho</option></select>'
+      + '<p class="ve-nota" id="veLgInfo" style="margin:10px 0 4px"></p><div class="ve-linha"><button class="ve-bt pri" type="button" id="veLgIr">✨ GERAR LEGENDAS</button><button class="ve-bt" type="button" data-fechar>CANCELAR</button></div>');
+    function marca() { j.querySelectorAll("#veLgOrig [data-o]").forEach(function (b) { b.classList.toggle("on", b.dataset.o === origem); }); j.querySelectorAll("[data-lgest]").forEach(function (b) { b.classList.toggle("on", b.dataset.lgest === est); });
+      j.querySelectorAll("#veLgPos [data-y]").forEach(function (b) { b.classList.toggle("on", +b.dataset.y === pos); }); j.querySelectorAll("#veLgPor [data-p]").forEach(function (b) { b.classList.toggle("on", +b.dataset.p === por); });
+      var r = faixa(); $("veLgInfo").textContent = "Vai ouvir " + fmtT(r[1] - r[0]) + " de som · o áudio vai para a IA Brightway transcrever e não fica guardado"; }
+    function faixa() { if (origem === "take" && takeOk) return [c.ini, c.ini + c.dur]; if (origem === "trecho" && tr) return [tr[0], tr[1]]; return [0, total()]; }
+    $("veLgLang").value = lang; marca(); legMinis(j);
+    j.addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.o) origem = b.dataset.o; else if (b.dataset.lgest) est = b.dataset.lgest; else if (b.dataset.y != null) pos = +b.dataset.y; else if (b.dataset.p != null && b.closest("#veLgPor")) por = +b.dataset.p; else return; marca(); });
+    $("veLgIr").onclick = function () { var r = faixa(), fonte = $("veLgFonte").value, lg = $("veLgLang").value;
+      try { localStorage.setItem("ui_ve_leg_est", est); localStorage.setItem("ui_ve_leg_lang", lg); } catch (e) {}
+      var velhas = P.clips.filter(function (x) { return x.leg && x.ini < r[1] && x.ini + x.dur > r[0]; });
+      if (!confirm("Vou mandar só o SOM de " + fmtT(r[1] - r[0]) + " do vídeo para a IA Brightway (Whisper, na Groq) escrever as legendas.\n\nO som não fica guardado na Brightway.\n\n" + (velhas.length ? "As " + velhas.length + " legendas que já existem nesse trecho serão trocadas.\n\n" : "") + "Continuar?")) return;
+      fecharJan(j); rodarLegendas(r[0], r[1], {est: est, fonte: fonte, y: pos, por: por || 0, lang: lg, velhas: velhas}); };
+  }
+  var LG_RODANDO = false;
+  async function rodarLegendas(de, ate, op) {
+    if (LG_RODANDO) { aviso("Já tem uma legenda sendo gerada", true); return; } LG_RODANDO = true; var parar = false;
+    if (TOCANDO) parar();
+    var j = janela("veJanLegRun", "GERANDO A LEGENDA", '<div class="ve-barra"><i id="veLgBarra" style="width:0%"></i></div><p class="ve-nota" id="veLgEtapa">Juntando o som do vídeo…</p><div class="ve-linha"><button class="ve-bt" type="button" id="veLgParar">CANCELAR</button></div>');
+    $("veLgParar").onclick = function () { parar = true; $("veLgEtapa").textContent = "Cancelando…"; };
+    var bar = function (p, t) { var b = $("veLgBarra"), e = $("veLgEtapa"); if (b) b.style.width = Math.round(p) + "%"; if (e && t && !parar) e.textContent = t; };
+    try {
+      var som = await somOffline(de, ate, function (p) { bar(p * 30, "Juntando o som do vídeo…"); });
+      if (parar) return; if (!som || !som.n) { aviso(som && som.semLer ? "Não consegui ler o som destes arquivos" : "Não achei som no trecho", true); return; }
+      var r = await BWLegendas.transcrever({L: som.L, R: som.R, sr: 48000}, {lang: op.lang, cancelar: function () { return parar; }, aoProgredir: function (x) { bar(30 + x.pct * 0.65, "A IA está ouvindo… parte " + x.parte + " de " + x.de); }});
+      if (r.erro) { if (r.erro !== "cancelado") aviso(BWLegendas.msg(r.erro).slice(0, 85), true); return; }
+      bar(98, "Escrevendo as legendas…");
+      var tr = op.velhas.length ? op.velhas[0].trilha : null; P.clips = P.clips.filter(function (x) { return op.velhas.indexOf(x) < 0; });
+      var e = legEst(op.est)[2], novos = legCriar(r.palavras, de, {est: op.est, fonte: op.fonte, y: op.y, por: op.por || e.porLeg, trilha: tr});
+      if (!novos.length) { aviso("Não achei fala no som do vídeo", true); return; }
+      SEL = novos[0].id; tudo();
+      aviso("📝 " + novos.length + " legendas prontas" + (r.exato ? "" : " (tempo aproximado)"));
+    } catch (err) { aviso("A legenda não deu: " + String(err && err.message || err).slice(0, 60), true); }
+    finally { LG_RODANDO = false; fecharJan(j); }
   }
   /* 04/12 (relatórios 🩺 v86 do Android e do iPhone: takes em 7.94→7.95, 20.02×20.00, 32.43→32.45 — o começo do take ia para a grade de 0,05 s e a
      duração fica em centésimos, então toda emenda tinha um BURACO ou uma SOBRA de 0,01–0,02 s: quadro sem take, dois sons juntos por um instante ("som
@@ -1980,9 +2151,24 @@
     if (k === "volDb") { var db = +el.value; c.vol = db <= -40 ? 0 : Math.round(100 * Math.pow(10, db / 20)); var oo = el.nextElementSibling; if (oo) oo.textContent = db <= -40 ? "mudo" : String(db).replace(".", ",") + " dB"; desenharTL(); desenhar(); guardar(); marcarHist(); return; }
     if (k.indexOf("g:") === 0) { c.grade = c.grade || {}; c.grade[k.slice(2)] = +el.value; c.look = ""; var o0 = el.nextElementSibling; if (o0) o0.textContent = el.value; desenhar(); guardar(); marcarHist(); return; } var v = el.type === "range" ? +el.value : el.value;
     if (k === "trilha" && v === "+") { v = novaTrilha(famDoClip(c)); c.trilha = v; desenharTL(); desenharProp(); desenhar(); guardar(); marcarHist(); aviso("＋ Camada nova: " + infoTr(v)[0] + "."); return; }
-    if (k === "dur") v = lim(v, 0.2, maxDur(c)); if (k === "transDur") { if (c.trans) c.trans.dur = v; } else c[k] = v; if (el.type === "range") { var o = el.nextElementSibling; if (o) o.textContent = String(v).replace(".", ",") + (o.textContent.replace(/^[\d.,\-]+/, "")); }
+    if (k === "dur") v = lim(v, 0.2, maxDur(c)); if (k === "transDur") { if (c.trans) c.trans.dur = v; } else c[k] = v;
+    if (c.leg) { if (k === "txt") legRefazTexto(c); else if (LEGTODAS && /^(fonte|tam|cor|x|y|op)$/.test(k)) legGrupo(c).forEach(function (x) { x[k] = v; }); if (k === "fonte") garantirFonte(v, c.leg.ital); } if (el.type === "range") { var o = el.nextElementSibling; if (o) o.textContent = String(v).replace(".", ",") + (o.textContent.replace(/^[\d.,\-]+/, "")); }
     if (k === "anima") desenharProp();
     if (k === "trilha" || k === "dur" || k === "txt" || k === "transDur" || k === "anima") desenharTL(); desenhar(); guardar(); marcarHist(); });
+  /* legenda: estilo, contorno, fundo da linha, posição, maiúsculas, palavras por legenda e ações (valem para todas as legendas do grupo, se marcado) */
+  $("vePropCorpo").addEventListener("change", function (e) { if (e.target.id === "veLegTodas") { LEGTODAS = e.target.checked; try { localStorage.setItem("ui_ve_leg_todas", LEGTODAS ? "1" : "0"); } catch (x) {} } });
+  $("vePropCorpo").addEventListener("input", function (e) { var k = e.target.dataset && e.target.dataset.lp, c = sel(); if (!k || !c || !c.leg) return; legAlvos(c).forEach(function (x) { x.leg[k] = e.target.value; }); desenhar(); guardar(); marcarHist(); });
+  $("vePropCorpo").addEventListener("click", function (e) { var b = e.target.closest("button"), c = sel(); if (!b || !c || !c.leg) return; var d = b.dataset, A = legAlvos(c);
+    if (d.legest) { legAplicarEst(A, d.legest); garantirFonte(c.fonte, c.leg.ital); try { localStorage.setItem("ui_ve_leg_est", d.legest); } catch (x) {} tudo(); aviso("Estilo “" + legEst(d.legest)[1] + "”" + (A.length > 1 ? " em " + A.length + " legendas" : "")); }
+    else if (d.legcont != null) { A.forEach(function (x) { x.leg.contorno = d.legcont; }); tudo(); }
+    else if (d.leglin != null) { A.forEach(function (x) { x.leg.linha = d.leglin; }); tudo(); }
+    else if (d.legy != null) { A.forEach(function (x) { x.y = +d.legy; }); tudo(); }
+    else if (d.legmaius != null) { A.forEach(function (x) { x.leg.maius = d.legmaius === "1"; }); tudo(); }
+    else if (d.legpor) { var nv = legReorg(c, +d.legpor); tudo(); if (nv) aviso("Agora " + nv.length + " legendas com até " + d.legpor + " palavra" + (+d.legpor > 1 ? "s" : "")); }
+    else if (d.legacao === "srt") legSrt(c);
+    else if (d.legacao === "nova") abrirLegendas();
+    else if (d.legacao === "apagar") { var G = legGrupo(c); if (!confirm("Apagar as " + G.length + " legendas?")) return; P.clips = P.clips.filter(function (x) { return G.indexOf(x) < 0; }); SEL = null; tudo(); aviso("Legendas apagadas (Ctrl+Z desfaz)"); }
+    else return; e.stopImmediatePropagation(); }, true);
   $("vePropCorpo").addEventListener("click", function (e) { var b = e.target.closest("button"), c = sel(); if (!b || !c) return;
     if (b.hasAttribute("data-vel")) mudarVel(c, +b.dataset.vel);
     else if (b.hasAttribute("data-trans")) { var k = b.dataset.trans; c.trans = k ? {tipo: k, dur: (c.trans && c.trans.dur) || 0.6} : null; tudo(); if (k) { verTransicao(c); aviso("Transição “" + TRANS[k] + "”" + (anteriorDe(c) ? "." : " — encoste o clipe no fim de outro para ela aparecer.")); } }
@@ -2116,7 +2302,7 @@
        PEGA o take e já arrasta (antes segurar abria o menu e atrapalhava o arraste; o menu ficou no ⋯ MAIS) */
     if (toqueApp && SEL !== c.id) { segurarPegar(e, el, c, al); return; }
     if (SEL !== c.id) { SEL = c.id; $("veFaixas").querySelectorAll(".ve-clip").forEach(function (x) { x.classList.toggle("on", x === el); }); desenharProp(); }
-    arr = {tipo: al ? "al" + al : "mover", c: c, el: el, x0: e.clientX, y0: e.clientY, ini: c.ini, dur: c.dur, corte: c.corte || 0, trOrig: c.trilha, moveu: false, dup: dupIds}; e.preventDefault();
+    arr = {tipo: al ? "al" + al : "mover", c: c, el: el, x0: e.clientX, y0: e.clientY, ini: c.ini, dur: c.dur, corte: c.corte || 0, legPal: c.leg ? JSON.parse(JSON.stringify(c.leg.pal)) : null, trOrig: c.trilha, moveu: false, dup: dupIds}; e.preventDefault();
   });
   window.addEventListener("pointermove", function (e) {
     if (!arr) { lamina(e); return; }
@@ -2151,14 +2337,14 @@
         else { arr.encosta = alvo; dicaArr(e, "", "⇤ ENCOSTAR no take ao lado (solte)"); } }
       else dicaArr(null);
       arr.el.classList.toggle("nova", !!arr.troca); if (arr.troca) arr.el.setAttribute("data-dica", "SOLTE E ESCOLHA"); } }
-    else if (arr.tipo === "ale") { var dd = lim(d, temFonte ? -arr.corte / vel(c) : -arr.ini, arr.dur - 0.2); dd = Math.max(dd, -arr.ini); c.ini = r(arr.ini + dd); c.dur = r(arr.dur - dd); if (temFonte) c.corte = Math.max(0, arr.corte + dd * vel(c)); }
+    else if (arr.tipo === "ale") { var dd = lim(d, temFonte ? -arr.corte / vel(c) : -arr.ini, arr.dur - 0.2); dd = Math.max(dd, -arr.ini); c.ini = r(arr.ini + dd); c.dur = r(arr.dur - dd); if (temFonte) c.corte = Math.max(0, arr.corte + dd * vel(c)); if (c.leg && arr.legPal) { var dd2 = c.ini - arr.ini; c.leg.pal = arr.legPal.map(function (w) { return {w: w.w, i: w.i - dd2, f: w.f - dd2}; }); } }
     else { c.dur = r(lim(arr.dur + d, 0.2, temFonte ? maxDur(c) : 600)); }
     arr.el.style.left = (c.ini * PPS) + "px"; arr.el.style.width = Math.max(18, c.dur * PPS) + "px"; if (!TOCANDO) desenhar();
   });
   var SEG = null;
   function segurarPegar(e, el, c, al) { soltarSeg(); SEG = {x: e.clientX, y: e.clientY, x1: e.clientX, y1: e.clientY, t: setTimeout(function () { if (!SEG) return; var s0 = SEG;
       window.__bwSegurando = true; SEL = c.id; $("veFaixas").querySelectorAll(".ve-clip").forEach(function (x) { x.classList.toggle("on", x.dataset.clip === c.id); }); desenharProp();
-      arr = {tipo: al ? "al" + al : "mover", c: c, el: el, x0: s0.x1, y0: s0.y1 || s0.y, ini: c.ini, dur: c.dur, corte: c.corte || 0, trOrig: c.trilha, moveu: false, segurou: true};
+      arr = {tipo: al ? "al" + al : "mover", c: c, el: el, x0: s0.x1, y0: s0.y1 || s0.y, ini: c.ini, dur: c.dur, corte: c.corte || 0, legPal: c.leg ? JSON.parse(JSON.stringify(c.leg.pal)) : null, trOrig: c.trilha, moveu: false, segurou: true};
       if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {} aviso("✋ Take pego — arraste para o lugar e solte."); }, 320)}; }
   /* 22/11 (dono: "jogo o take para cima/baixo e nada acontece"): depois de PEGAR o take segurando, o dedo que sobe/desce não pode virar rolagem
      da linha do tempo (o navegador cancelava o arraste) — touchmove com preventDefault só enquanto o take está pego */
@@ -3115,7 +3301,8 @@
    ["addClip", function (f) { addClip = f; }, function () { return addClip; }], ["addTexto", function (f) { addTexto = f; }, function () { return addTexto; }]].forEach(function (q) {
     var orig = q[2](); q[1](function () { gravarHist(); var r = orig.apply(this, arguments); gravarHist(); return r; }); });
   window.addEventListener("bw-cor-lut", function () { if (!TOCANDO) desenhar(); });
-  window.__video = {MOT: MOT, temProxy: function (k) { return !!(PX[k] && PX[k].url); }, urlPlay: function (k) { return MID[k] ? urlDe(MID[k]) : ""; }, pxInfo: function (k) { return PX[k] ? {comSom: PX[k].comSom, semFaixa: PX[k].semFaixa, url: PX[k].url} : null; }, mudas: function () { return MUDAS; }, movel: function () { return {cel: CEL, lento: MOTLENTO, errDec: ERRDEC, motores: Object.keys(MOT).length, px: !!(window.BWProxy && BWProxy.suporta()), fila: !!FILA, pend: PEND.length, auto: PXCFG.auto !== false}; }, mplay: function () { return {q: MPST.q, falta: MPST.falta, takes: MPST.takes, off: MPOFF}; }, motorOff: function (v) { MOTOFF = !!v; if (v) motorFechar(); }, DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
+  document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("#veLegLib")) abrirLegendas(); });
+  window.__video = {abrirLegendas: function () { abrirLegendas(); }, legGrupo: function (c) { return legGrupo(c || sel()); }, LEG_EST: LEG_EST, FONTES: FONTES, MOT: MOT, temProxy: function (k) { return !!(PX[k] && PX[k].url); }, urlPlay: function (k) { return MID[k] ? urlDe(MID[k]) : ""; }, pxInfo: function (k) { return PX[k] ? {comSom: PX[k].comSom, semFaixa: PX[k].semFaixa, url: PX[k].url} : null; }, mudas: function () { return MUDAS; }, movel: function () { return {cel: CEL, lento: MOTLENTO, errDec: ERRDEC, motores: Object.keys(MOT).length, px: !!(window.BWProxy && BWProxy.suporta()), fila: !!FILA, pend: PEND.length, auto: PXCFG.auto !== false}; }, mplay: function () { return {q: MPST.q, falta: MPST.falta, takes: MPST.takes, off: MPOFF}; }, motorOff: function (v) { MOTOFF = !!v; if (v) motorFechar(); }, DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
     trocarProjeto: function (np) { parar(); Object.keys(EL).forEach(soltarEl); P = np; SEL = null; T = 0; formato(); desenharLib(); tudo(); },
     backup: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "anterior", p: JSON.parse(JSON.stringify(P))}); }); },
     anterior: function () { return new Promise(function (ok) { db().then(function (d) { var q = d.transaction("estado").objectStore("estado").get("anterior"); q.onsuccess = function () { ok(q.result && q.result.p); }; q.onerror = function () { ok(null); }; }); }); },
