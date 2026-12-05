@@ -4117,9 +4117,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   texto, dividir, ⬇ .SRT, apagar todas. Função bw-ia com ?palavras=1 (tempo exato por palavra) ESCRITA, NÃO PUBLICADA — até publicar, o tempo das palavras é
   aproximado dentro de cada frase. Teste novo teste_video_legendas (0 falhas × 1280/390); vigia ✅ (regra nova bw-legendas). Manual 88 → 89 p.
   video-editor v97, ve-app v22, bw-legendas v1, sw v390. PENTE FINO 342.
+- 05/12/2026 17:45 · Claude (dono: "sim"): função bw-ia publicada pelo painel do Supabase com ?palavras=1 (antes no ar = 5ff8e4f2…, igual ao repositório anterior; depois e1fae564…, igual ao novo — conferido recarregando). Teste no ar, logado, pelo próprio BWLegendas.transcrever com a narração instalar-app-0 (11,5 s): 35 palavras com tempo de cada uma (exato: true) em 3,3 s. Agora a legenda acende palavra por palavra no tempo certo.
 ## Pendências (dono)
-- [ ] (05/12 17:40) LEGENDA AUTOMÁTICA: publicar a função bw-ia nova (docs/supabase/functions/bw-ia/index.ts, ?palavras=1) pelo painel do Supabase — precisa do "sim" do
-      dono; depois testar no ar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
+- [ ] (05/12 17:45) LEGENDA AUTOMÁTICA: função bw-ia com ?palavras=1 PUBLICADA e testada no ar. Falta o dono testar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
 - [ ] (04/12 10:15) iPhone: fechar e abrir o app (versão 96), abrir o projeto, tocar em ▶ — aceitar "Preparar agora" (deixar a tela aberta até terminar), depois PLAY pelas emendas com 🩺 e mandar o relatório (linhas "depois da emenda…").
 - [ ] (04/12 12:10) GALERIA: instalar o .apk novo (Downloads) e exportar um vídeo — conferir "✓ salvo na galeria" e o arquivo em Galeria → Brightway (pasta Movies/Brightway). iPhone continua pelo Salvar vídeo.
 - [ ] (04/12 11:30) iPhone: fechar e abrir o app (versão 94), 🩺 ligado, tocar pelas emendas, VOLTAR a agulha e tocar a mesma emenda de novo 2–3 vezes; mandar o relatório.
