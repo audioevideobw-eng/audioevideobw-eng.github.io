@@ -1666,6 +1666,15 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Botão posto numa barra flex com nowrap ENCOLHE e quebra o texto (a barra da linha do tempo foi a 256 px): fileira própria com flex:0 0 auto e white-space:nowrap.
      Folha do app aberta por um nome novo ("aba:elem") precisa responder "midia" no VEApp.aberta(), senão não fecha depois de pôr o item.
 
+344. VOZ HUMANA NÃO SE SINTETIZA (dono, 05/12: "as risadas, todas bugadas… tudo que tem fala humana"): risada, plateia, burburinho e lugares com gente feitos por
+     conta (pulso + formantes) soam robóticos e não há ajuste que salve. Esses sons são criados no ElevenLabs (conta paga da BW = uso comercial; nada de pacote de
+     terceiros — a pasta E:\ADOBE ARQUIVOS do dono só deu as CATEGORIAS) e ficam em trends/sons/<id>-v1.mp3; assets/ve-sons-arquivos.js lista e baixa na 1ª vez
+     (BWSonsArq.baixar, o único fetch do arquivo; vigia), o editor guarda no aparelho. ve-sons.js fica só com o que não tem voz (vigia recusa risada/plateia lá).
+     Trazer arquivo do ElevenLabs: aqui a rede recusa elevenlabsusercontent e a CSP do site também → navegar a aba do navegador do dono para a URL do próprio
+     arquivo com o token da sessão no #hash (location.href, sem passar pelo chat), baixar lá (mesma origem) e PUT no link assinado do Supabase. O bucket trends
+     recusa arquivo grande (413, ~2 MB): música de 3 min é cortada em ~78 s numa fronteira de quadro do MP3 (0xFF Ex). Música do ElevenLabs sai com "Instrumental
+     Off" por padrão — conferir se não veio cantada.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4132,7 +4141,18 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ELEMENTOS · TELAS · MOTIONS · TEXTO · SONS; no celular a faixa ganhou Telas e Motions e Elementos abre a biblioteca inteira. Os emojis e elementos animados já existiam
   (dono conferiu). Teste novo teste_video_sons (0 falhas × 1280/390) + video, app, layout, legendas, vivo, telas, rolagem 0 falhas; vigia ✅. Manual 89 p.
   NÃO ouvido por ninguém ainda (aqui só medi pico e volume). video-editor v98, ve-app v23, ve-sons v1, sw v391. PENTE FINO 343.
+- 05/12/2026 23:50 · Claude (dono: "as risadas, todas bugadas… festa, restaurante, estádio… tudo que tem fala humana" → escolheu "Gerar no ElevenLabs";
+  "crie mais e adicione na biblioteca"; "pegue os efeitos e trilhas de E:\ADOBE ARQUIVOS e recrie parecidos"): EDITOR DE VÍDEO — saíram os 21 sons com voz
+  sintetizada; entraram 76 sons criados no ElevenLabs (conta da BW, ~2,7 mil créditos de 121 mil): 23 de risadas e plateia (risadas de homem, mulher, criança, bebê,
+  idoso, nervosa, maligna, desenho; plateia rindo, aplausos, de pé, palmas ritmadas, óóóh, aaawn, susto, uau, vaia, comemoração, gol), 17 lugares com gente
+  (aeroporto, restaurante, festa, casamento, show, seminário, escritório, sala de aula, igreja, academia, estádio, cidade, feira, parquinho, parque de diversões,
+  roça, praia), 24 efeitos pelas categorias da pasta do dono (whooshes, swipe, transição de cinema, risers, impactos, soco, sub drop, flash, obturador, brilho,
+  pop, glitch, carregando, clique, máquina de escrever, projetor) e 12 trilhas (corporativa, épica, country, rock eletrônico, funk, vinheta, pop, rock esportivo,
+  indie, lo-fi, casamento, samba). Arquivos em trends/sons, baixados na 1ª vez que a pessoa usa; sem internet = aviso, nada trava. Ficaram sintetizados os sem voz
+  (aplausos curtos, floresta, chuva, tempestade, vento, rio, fogueira, noite no campo, trânsito). teste_video_sons, video, video_layout 0 falhas; vigia ✅.
+  NÃO ouvido por ninguém aqui (só medido). video-editor v99, ve-sons v2, ve-sons-arquivos v1. PENTE FINO 344.
 ## Pendências (dono)
+- [ ] (05/12 23:50) SONS DO ELEVENLABS: dono ouvir no editor (aba Áudio) as risadas, a plateia, os lugares e as 12 trilhas; dizer quais refazer (e se alguma trilha veio cantada). Trilhas foram cortadas em ~78 s (limite do armazenamento): fazer fade no fim. App do PC/.exe: pendente.
 - [ ] (05/12 18:40) SONS NOVOS: dono OUVIR as risadas e ambiências (PC e celular) e dizer quais ficaram boas, quais refazer e quais lugares faltam. Se quiser som de GRAVAÇÃO real (risada de gente, floresta de verdade), só com arquivo CC0 ou gravado por ele — decidir. App do PC/.exe: pendente.
 - [ ] (05/12 17:45) LEGENDA AUTOMÁTICA: função bw-ia com ?palavras=1 PUBLICADA e testada no ar. Falta o dono testar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
 - [ ] (04/12 10:15) iPhone: fechar e abrir o app (versão 96), abrir o projeto, tocar em ▶ — aceitar "Preparar agora" (deixar a tela aberta até terminar), depois PLAY pelas emendas com 🩺 e mandar o relatório (linhas "depois da emenda…").

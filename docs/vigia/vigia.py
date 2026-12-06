@@ -243,6 +243,16 @@ if "fotos.html" in todos and re.search(r"\.upload\(|from\(\"user_data\"\)|fetch\
 if os.path.exists("assets/ve-sons.js"):
     if re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase|https?://|\.mp3|\.ogg|new Audio", ler("assets/ve-sons.js")):
         problemas.append("assets/ve-sons.js: os sons da casa são sintetizados no aparelho — sem rede, conta, armazenamento ou arquivo de áudio (regras 178/209)")
+    if re.search(r'"Risada"|"Gargalhada"|"Plateia rindo"|"Aeroporto"|"Festa"|"Restaurante"', ler("assets/ve-sons.js")):
+        problemas.append("assets/ve-sons.js: voz humana sintetizada soa robótica (dono, 05/12) — risadas, plateia e lugares com gente vêm de assets/ve-sons-arquivos.js")
+# 05/12: SONS EM ARQUIVO (ElevenLabs, criação da BW) — o arquivo só lista endereços de trends/sons; nada de conta, gravação ou outro domínio
+if os.path.exists("assets/ve-sons-arquivos.js"):
+    _sa = ler("assets/ve-sons-arquivos.js")
+    if re.search(r"XMLHttpRequest|localStorage|indexedDB|BWSync|upload|method|POST", _sa) or _sa.count("fetch(") != 1 or [u for u in re.findall(r"https?://[^\"' ]+", _sa) if not u.startswith("https://zdtnetplvdonogmdvarx.supabase.co/storage/v1/object/public/trends/sons/")]:
+        problemas.append("assets/ve-sons-arquivos.js: só pode listar arquivos de trends/sons (público, só leitura) — sem rede, conta ou outro endereço")
+    if ler("video.html").find("assets/ve-sons-arquivos.js") < 0 or ler("video.html").find("assets/ve-sons-arquivos.js") > ler("video.html").find("assets/video-editor.js"):
+        problemas.append("video.html: assets/ve-sons-arquivos.js precisa vir ANTES do video-editor.js")
+if os.path.exists("assets/ve-sons.js"):
     if "assets/ve-sons.js" not in ler("video.html") or ler("video.html").find("assets/ve-sons.js") > ler("video.html").find("assets/video-editor.js"):
         problemas.append("video.html: assets/ve-sons.js precisa vir ANTES do video-editor.js (a lista SONS é montada ao carregar)")
 # 24/11: MOTIONS do BW Reels no editor de vídeo (assets/ve-motions.js) — só desenho em canvas: nada de rede nem de conta

@@ -440,8 +440,8 @@
     ["sfx", "Impacto", 0.9, "Impacto"], ["sfx", "Boom grave", 1.6, "Impacto"], ["sfx", "Batida", 0.3, "Impacto"], ["sfx", "Sub drop", 1.8, "Impacto"],
     ["sfx", "Subida", 1.6, "Subida e tensão"], ["sfx", "Descida", 1.4, "Subida e tensão"], ["sfx", "Suspense", 3, "Subida e tensão"], ["sfx", "Contagem", 0.35, "Subida e tensão"],
     ["sfx", "Pop", 0.25, "Interface"], ["sfx", "Clique", 0.12, "Interface"], ["sfx", "Tecla", 0.09, "Interface"], ["sfx", "Bolha", 0.22, "Interface"], ["sfx", "Ding", 1.4, "Interface"], ["sfx", "Notificação", 0.6, "Interface"], ["sfx", "Sucesso", 0.8, "Interface"], ["sfx", "Erro", 0.45, "Interface"],
-    ["sfx", "Câmera", 0.22, "Diversos"], ["sfx", "Glitch", 0.4, "Diversos"], ["sfx", "Brilho", 1.1, "Diversos"]].concat(window.BWSonsVE ? BWSonsVE.LISTA : []).concat([
-    ["trilha", "Base calma", 24, "Trilhas"], ["trilha", "Base animada", 24, "Trilhas"], ["trilha", "Base corporativa", 24, "Trilhas"], ["trilha", "Base lo-fi", 24, "Trilhas"], ["trilha", "Base épica", 24, "Trilhas"]]);
+    ["sfx", "Câmera", 0.22, "Diversos"], ["sfx", "Glitch", 0.4, "Diversos"], ["sfx", "Brilho", 1.1, "Diversos"]].concat(window.BWSonsArq ? BWSonsArq.LISTA.filter(function (x) { return x[0] === "sfx"; }) : []).concat(window.BWSonsVE ? BWSonsVE.LISTA : []).concat([
+    ["trilha", "Base calma", 24, "Trilhas"], ["trilha", "Base animada", 24, "Trilhas"], ["trilha", "Base corporativa", 24, "Trilhas"], ["trilha", "Base lo-fi", 24, "Trilhas"], ["trilha", "Base épica", 24, "Trilhas"]]).concat(window.BWSonsArq ? BWSonsArq.LISTA.filter(function (x) { return x[0] === "trilha"; }) : []);
   function wav(canais, taxa) {
     var n = canais[0].length, nc = canais.length, buf = new ArrayBuffer(44 + n * nc * 2), v = new DataView(buf), s = function (o, t) { for (var i = 0; i < t.length; i++) v.setUint8(o + i, t.charCodeAt(i)); };
     s(0, "RIFF"); v.setUint32(4, 36 + n * nc * 2, true); s(8, "WAVE"); s(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nc, true); v.setUint32(24, taxa, true); v.setUint32(28, taxa * nc * 2, true); v.setUint16(32, nc * 2, true); v.setUint16(34, 16, true); s(36, "data"); v.setUint32(40, n * nc * 2, true);
@@ -450,6 +450,8 @@
   }
   async function sintetizar(nome, dur) {
     /* risadas, plateia e ambiências: conta pura em JS (assets/ve-sons.js), nenhum arquivo de áudio */
+    /* 05/12: risadas, plateia, lugares com gente, whooshes e trilhas criados no ElevenLabs (assets/ve-sons-arquivos.js) — baixados na 1ª vez */
+    if (window.BWSonsArq && BWSonsArq.url(nome)) return await BWSonsArq.baixar(nome);
     if (window.BWSonsVE && BWSonsVE.tem(nome)) { await new Promise(function (r) { setTimeout(r, 30); }); return wav([BWSonsVE.gerar(nome, dur)], BWSonsVE.taxa); }
     var sr = 44100, O = window.OfflineAudioContext || window.webkitOfflineAudioContext, o = new O(1, Math.ceil(dur * sr), sr), g = o.createGain(); g.connect(o.destination);
     var ruido = function () { var b = o.createBuffer(1, Math.ceil(dur * sr), sr), d = b.getChannelData(0), a = 12345; for (var i = 0; i < d.length; i++) { a = (a * 1664525 + 1013904223) >>> 0; d[i] = a / 2147483648 - 1; } var s = o.createBufferSource(); s.buffer = b; return s; };
@@ -2069,7 +2071,7 @@
     var d = e.target.closest("[data-del]"); if (d) { e.stopPropagation(); var id = d.dataset.del; if (P.clips.some(function (c) { return c.mid === id; }) && !confirm("Este arquivo está na linha do tempo. Tirar da biblioteca apaga os clipes dele. Continuar?")) return; P.clips.filter(function (c) { return c.mid === id; }).forEach(function (c) { soltarEl(c.id); }); P.clips = P.clips.filter(function (c) { return c.mid !== id; }); if (MID[id]) URL.revokeObjectURL(MID[id].url); delete MID[id]; if (window.BWMascara) BWMascara.apagar(id); await tx("midias", "readwrite", function (s) { return s.delete(id); }); desenharLib(); tudo(); return; }
     var tp = e.target.closest("[data-texto]"); if (tp) { porTextoPronto(tp.dataset.texto); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
     var ep = e.target.closest("[data-elem]"); if (ep) { addElemento(ep.dataset.elem); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
-    var s = e.target.closest("[data-som]"); if (s) { if (SONS[+s.dataset.som][2] >= 10 && !MID["som-" + SONS[+s.dataset.som][1].toLowerCase().replace(/\s+/g, "-")]) aviso("⏳ Preparando o som…", "", 0); var ms = await porSom(+s.dataset.som); addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
+    var s = e.target.closest("[data-som]"); if (s) { if ((SONS[+s.dataset.som][2] >= 10 || (window.BWSonsArq && BWSonsArq.url(SONS[+s.dataset.som][1]))) && !MID["som-" + SONS[+s.dataset.som][1].toLowerCase().replace(/\s+/g, "-")]) aviso("⏳ Preparando o som…", "", 0); var ms; try { ms = await porSom(+s.dataset.som); } catch (er) { aviso("✕ Sem internet para baixar o som", 1); return; } addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
     var ed = e.target.closest("[data-editar]"); if (ed) { e.stopPropagation(); editarNaOrigem(ed.dataset.editar); return; }
     var m = e.target.closest("[data-mid]"); if (!m || !MID[m.dataset.mid]) return; var mm = MID[m.dataset.mid], cs = sel();
     if (cs && cs.ph && mm.tipo !== "audio" && cs.tipo !== "audio") { trocarEspaco(cs, mm); return; }
@@ -3286,7 +3288,7 @@
       var mm = await porMidia(ms[i].blob, ms[i].nome, ms[i].tipo, ms[i].id, ms[i].dur, ms[i].capa, true); if (eRef) mm.ref = 1; if (ms[i].cr) { mm.cr = ms[i].cr; mm.crCriado = ms[i].crCriado; mm.criacao = true; } } catch (e) {} }
     await carregarPastas(); try { await pfCarregar(); } catch (e) {} await carregarProxies(); if (MUDAS) try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("proxy", MUDAS + " cópia(s) leve(s) SEM SOM jogada(s) fora ao abrir (serão refeitas com som)"); } catch (e) {} setTimeout(function () { try { proxyAuto(); } catch (e) {} }, 4000);
     var st = await tx("estado", "readonly", function (s) { return s.get("atual"); });
-    if (st && st.p && Array.isArray(st.p.clips)) { P = st.p; for (var k = 0; k < P.clips.length; k++) { var c = P.clips[k]; if (c.mid && !MID[c.mid] && c.mid.indexOf("som-") === 0) { var ix = SONS.map(function (s) { return "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); }).indexOf(c.mid); if (ix >= 0) await porSom(ix); } }
+    if (st && st.p && Array.isArray(st.p.clips)) { P = st.p; for (var k = 0; k < P.clips.length; k++) { var c = P.clips[k]; if (c.mid && !MID[c.mid] && c.mid.indexOf("som-") === 0) { var ix = SONS.map(function (s) { return "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); }).indexOf(c.mid); if (ix >= 0) try { await porSom(ix); } catch (e) {} } }
       if (window.VEModelos && VEModelos.garantir) { try { await VEModelos.garantir(P); } catch (e) {} }   /* espaços e música de modelo são refeitos (não ficam guardados) */
       P.clips = P.clips.filter(function (c) { return c.tipo === "texto" || MID[c.mid]; }); }
     } catch (e0) { console.warn("começo do editor", e0); try { aviso("Parte do projeto guardado não abriu (" + (e0 && e0.message || e0) + ") — o editor segue.", true); } catch (x) {} }
