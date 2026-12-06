@@ -4143,7 +4143,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   NÃO ouvido por ninguém ainda (aqui só medi pico e volume). video-editor v98, ve-app v23, ve-sons v1, sw v391. PENTE FINO 343.
 - 05/12/2026 23:50 · Claude (dono: "as risadas, todas bugadas… festa, restaurante, estádio… tudo que tem fala humana" → escolheu "Gerar no ElevenLabs";
   "crie mais e adicione na biblioteca"; "pegue os efeitos e trilhas de E:\ADOBE ARQUIVOS e recrie parecidos"): EDITOR DE VÍDEO — saíram os 21 sons com voz
-  sintetizada; entraram 76 sons criados no ElevenLabs (conta da BW, ~2,7 mil créditos de 121 mil): 23 de risadas e plateia (risadas de homem, mulher, criança, bebê,
+  sintetizada; entraram 76 sons criados no ElevenLabs (conta da BW, ~12 mil créditos de 114 mil — 17 por efeito, 900 por trilha): 23 de risadas e plateia (risadas de homem, mulher, criança, bebê,
   idoso, nervosa, maligna, desenho; plateia rindo, aplausos, de pé, palmas ritmadas, óóóh, aaawn, susto, uau, vaia, comemoração, gol), 17 lugares com gente
   (aeroporto, restaurante, festa, casamento, show, seminário, escritório, sala de aula, igreja, academia, estádio, cidade, feira, parquinho, parque de diversões,
   roça, praia), 24 efeitos pelas categorias da pasta do dono (whooshes, swipe, transição de cinema, risers, impactos, soco, sub drop, flash, obturador, brilho,
