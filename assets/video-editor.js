@@ -503,6 +503,7 @@
   function addClip(m, trilha, em) {
     var tr = trilha || (m.tipo === "audio" ? (m.som === "sfx" ? "a2" : "a1") : "v1");
     var c = {id: uid(), trilha: tr, tipo: m.tipo, mid: m.id, ini: em != null ? Math.max(0, Math.round(em * 20) / 20) : tr === "a2" || tr === "v2" ? Math.round(T * 10) / 10 : fimDaTrilha(tr), dur: Math.round(Math.min(m.dur, m.tipo === "imagem" ? 4 : 43200) * 100) / 100   /* 02/12: take longo (filmadora, 3 h) entra inteiro; antes parava em 10 min */, corte: 0, vel: 1, vol: 100, op: 100, esc: 100, x: 0, y: 0, fin: 0, fout: 0, encaixe: m.id.indexOf("pe-") === 0 ? "caber" : "cobrir"};
+    if (m.tipo === "audio" && m.som === "trilha" && window.BWSonsArq && m.id.indexOf("som-") === 0) { c.fin = 0.5; c.fout = 3; }   /* 05/12: trilha do ElevenLabs foi cortada em ~78 s — entra e sai suave */
     if (!livreEm(c.trilha, c.ini, c.dur, null)) { if (fam(c.trilha) === "a") c.trilha = novaTrilha("a"); else c.trilha = trilhaTopo(fam(c.trilha), c.ini, c.dur); }   /* em cima de outro take = camada nova (vídeo/foto: acima de tudo) */
     P.clips.push(c); SEL = c.id; tudo(); return c;
   }
