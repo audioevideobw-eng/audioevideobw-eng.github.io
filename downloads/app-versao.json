@@ -1,24 +1,24 @@
 {
- "versao": "1.9.79",
- "data": "01/12/2026",
+ "versao": "1.9.80",
+ "data": "05/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "1b8f0b56d4ca1e7b12a2c66ee7a8320f9bd91c370a46895d4823bba7f6021be7",
- "bytes": 85650620,
+ "sha256": "01e86cebdd03a5b3e6a8da98f9d6b236ead4aaf52c4f1d02042a6745422ae395",
+ "bytes": 85692504,
  "novidades": [
   {
-   "titulo": "Play sem engasgo nas emendas",
-   "texto": "No editor de vídeo, o take que já está tocando não para nem volta na emenda, e a agulha nunca anda para trás.",
+   "titulo": "Biblioteca de sons nova",
+   "texto": "No editor de vídeo, aba Áudio: risadas, plateia, lugares com gente, efeitos e 12 trilhas novas.",
    "abrir": "video"
   },
   {
-   "titulo": "Arrastar a agulha em tempo real",
-   "texto": "Ao arrastar a linha do tempo, a imagem acompanha o ponto, sem tela preta.",
+   "titulo": "Legenda automática",
+   "texto": "O editor ouve o vídeo e cria as legendas palavra por palavra, com 16 estilos e 27 fontes.",
    "abrir": "video"
   },
   {
-   "titulo": "Tutoriais refeitos",
-   "texto": "As telas dos tutoriais foram refeitas com a versão de hoje, e há um tutorial novo: Editar no celular.",
-   "abrir": "tutoriais"
+   "titulo": "Play e exportação mais estáveis",
+   "texto": "Emendas sem apagão, render pelas cópias leves e a janela de projetos: Novo, Projetos e Mídia.",
+   "abrir": "video"
   }
  ]
 }
