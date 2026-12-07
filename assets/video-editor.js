@@ -496,7 +496,7 @@
         if (anim) for (var q = 0; q < 4 && t + q * b < dur - 0.2; q++) { tom("sine", 140, 45, t + q * b, 0.22, 0.5); tom("square", acordes[k % 4][(q + k) % 3] * 2, 0, t + q * b + b / 2, 0.12, 0.035); } } }
     var rb = await o.startRendering(); return wav([rb.getChannelData(0)], sr);
   }
-  async function porSom(i) { var s = SONS[i], id = "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); if (!MID[id]) { var m = await porMidia(await sintetizar(s[1], s[2]), s[1], "audio", id, s[2]); m.som = s[0]; } return MID[id]; }
+  async function porSom(i) { var s = SONS[i], id = "som-" + s[1].toLowerCase().replace(/\s+/g, "-"); if (!MID[id]) { var m = await porMidia(await somBlob(i), s[1], "audio", id, s[2]); m.som = s[0]; } return MID[id]; }
 
   /* ---------- clipes ---------- */
   function fimDaTrilha(tr) { return P.clips.filter(function (c) { return c.trilha === tr; }).reduce(function (m, c) { return Math.max(m, c.ini + c.dur); }, 0); }
@@ -1301,7 +1301,7 @@
        que toca um projeto com take pesado sem cópia leve, a pessoa escolhe preparar agora (tela de espera) ou tocar assim mesmo. Nunca sozinho (regra 325). */
     if (CEL && !NATIVO && !GRAV && !FILA && !PERGPREP && window.BWProxy && BWProxy.suporta()) { var sc = semCopiaNaLinha(); if (sc.length) { PERGPREP = 1; var seg = sc.reduce(function (a, k) { return a + (MID[k].dur || 1); }, 0);
       if (confirm(sc.length + " take" + (sc.length === 1 ? "" : "s") + " pesado" + (sc.length === 1 ? "" : "s") + " (4K) ainda sem cópia leve — por isso o play trava nas emendas.\n\nPreparar agora? Leva uns " + tempoTxt(seg * 1.5) + " com esta tela aberta; depois o play fica leve.\n\nCancelar = tocar assim mesmo.")) { prepararImport(sc); return; } } } var a = audioCtx(); if (a && a.state === "suspended") a.resume(); if (T >= total() - 0.05 && RITMO > 0) T = 0; if (CEL) motorFechar(); motorAquecer(1); P.clips.forEach(function (c) { var o = EL[c.id]; if (c.tipo === "video" && o && !o.soSom && playMotor(c)) soltarEl(c.id); });
-    TOCANDO = true; t0 = T; p0 = performance.now(); ultP = 0; ESPERA = false; MEST = null; ultDes = 0; if (LEVE()) nitTam(); $("vePlay").textContent = "⏸ PAUSAR"; raf = requestAnimationFrame(passo); }
+    try { spCalar(); } catch (e) {} TOCANDO = true; t0 = T; p0 = performance.now(); ultP = 0; ESPERA = false; MEST = null; ultDes = 0; if (LEVE()) nitTam(); $("vePlay").textContent = "⏸ PAUSAR"; raf = requestAnimationFrame(passo); }
   var RITMO = 1;   /* L repetido: 1× → 2× → 4× → 8×; J: para trás */
   function ritmo(r) { if (GRAV) return; if (!TOCANDO) { RITMO = r; if (r < 0 && T <= 0) return; tocarRitmo(); } else { t0 = T; p0 = performance.now(); RITMO = r; } aviso(r === 1 ? "▶ 1×" : r > 0 ? "▶▶ " + r + "×" : "◀◀ " + (-r) + "×"); }
   function tocarRitmo() { var r = RITMO; tocar(); RITMO = r; }
@@ -1510,7 +1510,16 @@
   var _dLib = desenharLib; desenharLib = function () { _dLib.apply(this, arguments); ligarVivos($("veLib")); };
   var _dProp = desenharProp; desenharProp = function () { _dProp.apply(this, arguments); ligarVivos($("vePropCorpo")); };
   window.__veVivo = {pintar: vvPintar, ligar: ligarVivos, ativos: function () { return VV.set.length; }};
-  function somCartao(x, i) { return '<div class="ve-item ve-sm" role="button" tabindex="0" data-som="' + i + '" aria-label="Pôr ' + x[1] + ' na linha do tempo"><span class="mini eq" aria-hidden="true"><em>' + (x[0] === "sfx" ? "🔊" : "🎼") + '</em><i></i><i></i><i></i><i></i><i></i></span><span>' + x[1] + '</span></div>'; }
+  function somCartao(x, i) { var on = (SP || {}).i === i; return '<div class="ve-item ve-sm' + (on ? " ouvindo" : "") + '" role="button" tabindex="0" data-som="' + i + '" aria-label="Ouvir ' + x[1] + '"><span class="mini eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="ve-so ouvir' + (on ? " on" : "") + '" data-somouvir="' + i + '" title="Ouvir antes" aria-label="Ouvir ' + x[1] + '">' + (on ? "■" : "🔊") + '</button><button type="button" class="ve-so add" data-somadd="' + i + '" title="Pôr na linha do tempo" aria-label="Pôr ' + x[1] + ' na linha do tempo">＋</button><span>' + (x[0] === "sfx" ? "" : "🎼 ") + x[1] + '</span></div>'; }
+  /* 06/12: prévia do som na biblioteca — toca sem pôr na linha do tempo; o arquivo fica guardado para o ＋ não refazer */
+  var SP = {a: null, u: null, b: null, i: -1, cache: {}, vez: 0};
+  function spCalar() { SP.vez++; if (SP.a) { try { SP.a.pause(); } catch (e) {} } if (SP.u) { try { URL.revokeObjectURL(SP.u); } catch (e) {} } document.querySelectorAll(".ve-sm.ouvindo").forEach(function (c) { c.classList.remove("ouvindo"); var b = c.querySelector("[data-somouvir]"); if (b) { b.textContent = "🔊"; b.classList.remove("on"); } }); SP.a = null; SP.u = null; SP.b = null; SP.i = -1; }
+  async function somBlob(i) { var s = SONS[i]; if (!SP.cache[i]) SP.cache[i] = await sintetizar(s[1], s[2]); return SP.cache[i]; }
+  async function somOuvir(i, b) { var era = SP.i === i; spCalar(); if (era) return; var vez = SP.vez, card = b.closest(".ve-sm"); SP.i = i; SP.b = b; b.classList.add("on"); b.textContent = "…"; if (card) card.classList.add("ouvindo");
+    try { if (TOCANDO) parar(); } catch (e) {}
+    var bl; try { bl = await somBlob(i); } catch (er) { if (vez === SP.vez) { spCalar(); aviso("✕ Sem internet para baixar o som", 1); } return; }
+    if (vez !== SP.vez) return; SP.u = URL.createObjectURL(bl); SP.a = new Audio(SP.u); SP.a.onended = function () { if (vez === SP.vez) spCalar(); }; b.textContent = "■";
+    try { await SP.a.play(); } catch (er) { if (vez === SP.vez) { spCalar(); aviso("Não consegui tocar este som.", true); } } }
   function porTextoPronto(k) { var t = TEXTOS.filter(function (x) { return x[0] === k; })[0]; if (!t) return; var c = addTexto({}); Object.keys(t[2]).forEach(function (p) { c[p] = t[2][p]; }); c.txt = String(t[2].txt).replace(/\\n/g, "\n"); tudo(); aviso("✓ Texto “" + t[1] + "” na agulha"); return c; }
   function desenharTL() { botoesES();
     var fim = Math.max(total() + 8, 20), larg = Math.ceil(fim * PPS), passoR = PPS >= 90 ? 1 : PPS >= 40 ? 2 : 5, h = '<div class="ve-regua" id="veRegua" style="width:' + larg + 'px">';
@@ -2072,7 +2081,9 @@
     var d = e.target.closest("[data-del]"); if (d) { e.stopPropagation(); var id = d.dataset.del; if (P.clips.some(function (c) { return c.mid === id; }) && !confirm("Este arquivo está na linha do tempo. Tirar da biblioteca apaga os clipes dele. Continuar?")) return; P.clips.filter(function (c) { return c.mid === id; }).forEach(function (c) { soltarEl(c.id); }); P.clips = P.clips.filter(function (c) { return c.mid !== id; }); if (MID[id]) URL.revokeObjectURL(MID[id].url); delete MID[id]; if (window.BWMascara) BWMascara.apagar(id); await tx("midias", "readwrite", function (s) { return s.delete(id); }); desenharLib(); tudo(); return; }
     var tp = e.target.closest("[data-texto]"); if (tp) { porTextoPronto(tp.dataset.texto); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
     var ep = e.target.closest("[data-elem]"); if (ep) { addElemento(ep.dataset.elem); if (window.VEApp && VEApp.aberta && VEApp.aberta()) VEApp.fechar(); return; }
-    var s = e.target.closest("[data-som]"); if (s) { if ((SONS[+s.dataset.som][2] >= 10 || (window.BWSonsArq && BWSonsArq.url(SONS[+s.dataset.som][1]))) && !MID["som-" + SONS[+s.dataset.som][1].toLowerCase().replace(/\s+/g, "-")]) aviso("⏳ Preparando o som…", "", 0); var ms; try { ms = await porSom(+s.dataset.som); } catch (er) { aviso("✕ Sem internet para baixar o som", 1); return; } addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
+    var so = e.target.closest("[data-somouvir]"); if (so) { somOuvir(+so.dataset.somouvir, so); return; }   /* 06/12: 🔊 ouve antes, ＋ põe na linha do tempo (dono) */
+    var sc = e.target.closest("[data-som]"); if (sc && !e.target.closest("[data-somadd]")) { var bo = sc.querySelector("[data-somouvir]"); if (bo) somOuvir(+bo.dataset.somouvir, bo); return; }
+    var s = e.target.closest("[data-somadd]"); if (s) { spCalar(); s = {dataset: {som: s.dataset.somadd}}; if ((SONS[+s.dataset.som][2] >= 10 || (window.BWSonsArq && BWSonsArq.url(SONS[+s.dataset.som][1]))) && !MID["som-" + SONS[+s.dataset.som][1].toLowerCase().replace(/\s+/g, "-")]) aviso("⏳ Preparando o som…", "", 0); var ms; try { ms = await porSom(+s.dataset.som); } catch (er) { aviso("✕ Sem internet para baixar o som", 1); return; } addClip(ms, null, T); if (window.VEApp && VEApp.aberta && VEApp.aberta() === "midia") VEApp.fechar(); aviso("✓ " + SONS[+s.dataset.som][1] + " na linha do tempo (" + (ms.som === "sfx" ? "EFEITOS, na posição da agulha" : "TRILHA") + ")."); return; }
     var ed = e.target.closest("[data-editar]"); if (ed) { e.stopPropagation(); editarNaOrigem(ed.dataset.editar); return; }
     var m = e.target.closest("[data-mid]"); if (!m || !MID[m.dataset.mid]) return; var mm = MID[m.dataset.mid], cs = sel();
     if (cs && cs.ph && mm.tipo !== "audio" && cs.tipo !== "audio") { trocarEspaco(cs, mm); return; }

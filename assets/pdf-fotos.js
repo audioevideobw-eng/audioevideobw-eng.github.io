@@ -325,6 +325,7 @@
     if (!pg || !pg.itens.length) return;
     if (pg.itens.indexOf(it) < 0) it = pg.itens[0];
     ED = { pg: pg, it: it, vista: "pagina" };   /* 30/11: uma vista só — os cortes ficam nas barras */
+    $("pfEd").classList.remove("pf-rec"); lupaEsconder();
     var j = $("pfEd"); j.hidden = false; document.documentElement.classList.add("pf-aberto");
     $("pfEdTit").textContent = "Página " + (paginas.indexOf(pg) + 1);
     var ch = $("pfItens"); ch.innerHTML = "";
@@ -356,6 +357,9 @@
       var iw = Math.round(g.width * k * dpr), ih = Math.round(g.height * k * dpr), pd = PAD * dpr;   /* folga em volta: as alças da borda ficam inteiras */
       cv.width = iw + 2 * pd; cv.height = ih + 2 * pd; cv.style.width = g.width * k + 2 * PAD + "px"; cv.style.height = g.height * k + 2 * PAD + "px";
       var x = cv.getContext("2d"); x.drawImage(g, pd, pd, iw, ih);
+      VC = { k: k, pad: PAD };
+      if (ED.marca) { desenharMarca(x, pd, iw, ih, dpr); VC.marca = true; }
+      else {
       var q = ED.it.quad.map(function (p) { return [pd + p[0] * iw, pd + p[1] * ih]; });
       x.save(); x.fillStyle = "rgba(6,8,13,.55)"; x.beginPath(); x.rect(pd, pd, iw, ih); x.moveTo(q[0][0], q[0][1]); for (var i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.fill("evenodd"); x.restore();
       x.strokeStyle = "#E8B54A"; x.lineWidth = 2 * dpr; x.beginPath(); x.moveTo(q[0][0], q[0][1]); for (i = 1; i < 4; i++) x.lineTo(q[i][0], q[i][1]); x.closePath(); x.stroke();
@@ -364,7 +368,7 @@
         var a = q[l[0]], b = q[l[1]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
         x.save(); x.translate(mx, my); x.rotate(ang); x.beginPath(); if (x.roundRect) x.roundRect(-14 * dpr, -5 * dpr, 28 * dpr, 10 * dpr, 5 * dpr); else x.rect(-14 * dpr, -5 * dpr, 28 * dpr, 10 * dpr);
         x.fillStyle = "#E8B54A"; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = "#fff"; x.stroke(); x.restore(); });
-      VC = { k: k, pad: PAD };
+      }
     } else {
       var lg = Math.min(1600, Math.max(bw, bh) * Math.min(2, window.devicePixelRatio || 1)), tp = tamanhoPagina(ED.pg), mt = Math.max(tp[0], tp[1]);
       ED.px = 1 / Math.min(bw / (tp[0] * lg / mt), bh / (tp[1] * lg / mt));   /* px do desenho por px da tela: alças com o mesmo tamanho em qualquer tela */
@@ -373,8 +377,63 @@
       cv.width = pcv.width; cv.height = pcv.height; cv.style.width = pcv.width * kk + "px"; cv.style.height = pcv.height * kk + "px";
       cv.getContext("2d").drawImage(pcv, 0, 0); VC = null;
     }
+    if (ED.vista === "recorte") lupaDesenhar();
     $("pfDica").textContent = ED.vista === "recorte" ? "" : ((ED.it.auto ? "✦ Folha achada e endireitada. " : "") + "Arraste a mídia na folha; rodinha ou dois dedos dão zoom. Segure o ◯ para girar; as pílulas cortam.");
     var Lz = lay(ED.it); if ($("pfZoom")) { $("pfZoom").value = Math.round(Lz.z * 100); $("pfZoomV").textContent = Math.round(Lz.z * 100) + "%"; }
+  }
+  /* ---------- 06/12: RECORTE LIVRE (dono) — marcar os 4 cantos como a caneta da Adobe, com lupa ao lado ---------- */
+  var NOMES_PT = ["1º", "2º", "3º", "4º"];
+  function desenharMarca(x, pd, iw, ih, dpr) {   /* pontos já marcados, linhas e a linha "elástica" até o dedo/mouse */
+    var m = ED.marca, c = ED.cur, P = function (p) { return [pd + p[0] * iw, pd + p[1] * ih]; };
+    x.save(); x.fillStyle = "rgba(6,8,13,.28)"; x.fillRect(pd, pd, iw, ih); x.restore();
+    var todos = m.slice(); if (c && m.length < 4) todos.push(c);
+    if (todos.length >= 3) {   /* 3 pontos ou mais: o contorno já fecha na ordem certa (nunca cruza, em qualquer ordem de clique) */
+      var cx = 0, cy = 0; todos.forEach(function (p) { cx += p[0] / todos.length; cy += p[1] / todos.length; });
+      var ord = todos.slice().sort(function (a, b) { return Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx); }).map(P);
+      x.save(); x.fillStyle = "rgba(232,181,74,.16)"; x.beginPath(); ord.forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.fill();
+      x.lineWidth = 2 * dpr; x.strokeStyle = "#E8B54A"; if (c) x.setLineDash([8 * dpr, 6 * dpr]); x.stroke(); x.restore();
+    } else if (todos.length === 2) { var a = P(todos[0]), b = P(todos[1]); x.save(); x.lineWidth = 2 * dpr; x.strokeStyle = "#E8B54A"; if (c) x.setLineDash([8 * dpr, 6 * dpr]); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.restore(); }
+    m.map(P).forEach(function (p, i) { x.beginPath(); x.arc(p[0], p[1], 9 * dpr, 0, 7); x.fillStyle = "#E8B54A"; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = "#fff"; x.stroke();
+      x.fillStyle = "#1a1205"; x.font = "800 " + Math.round(10 * dpr) + "px Inter,sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(String(i + 1), p[0], p[1] + .5 * dpr); });
+    if (c) { var q = P(c); x.save(); x.strokeStyle = "#fff"; x.lineWidth = 1.5 * dpr; x.beginPath(); x.arc(q[0], q[1], 7 * dpr, 0, 7); x.stroke(); x.restore(); }
+  }
+  function ordenarCantos(m) {   /* qualquer ordem de clique → TL, TR, BR, BL (a seleção nunca sai "torcida") */
+    var cx = (m[0][0] + m[1][0] + m[2][0] + m[3][0]) / 4, cy = (m[0][1] + m[1][1] + m[2][1] + m[3][1]) / 4;
+    var q = m.slice().sort(function (a, b) { return Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx); });   /* sentido horário na tela */
+    var k = 0; q.forEach(function (p, i) { if (p[0] + p[1] < q[k][0] + q[k][1]) k = i; });
+    return q.slice(k).concat(q.slice(0, k));
+  }
+  function areaQuad(q) { var a = 0; for (var i = 0; i < 4; i++) { var j = (i + 1) % 4; a += q[i][0] * q[j][1] - q[j][0] * q[i][1]; } return Math.abs(a) / 2; }
+  function concluirMarca() {
+    var q = ordenarCantos(ED.marca);
+    if (areaQuad(q) < .004) { aviso("Os pontos ficaram muito juntos — marque de novo."); ED.marca = []; ED.cur = null; recBarra(); vista(); return; }
+    var it = ED.it; it.quad = q.map(function (p) { return [Math.round(p[0] * 10000) / 10000, Math.round(p[1] * 10000) / 10000]; });
+    it.auto = false; it.ang = 0; it.corte = { e: 0, d: 0, c: 0, b: 0 }; it.lay = { x: 0, y: 0, z: 1 };   /* a seleção manda: página endireitada e enquadrada na folha */
+    mudou(it); sairRecorte(); aviso("✓ Página endireitada pela sua seleção", true);
+  }
+  function irRecorte(marcar) { if (!ED) return; ED.vista = "recorte"; ED.marca = marcar ? [] : null; ED.cur = null; $("pfEd").classList.add("pf-rec"); recBarra(); vista(); }
+  function sairRecorte() { if (!ED) return; ED.marca = null; ED.cur = null; $("pfEd").classList.remove("pf-rec"); lupaEsconder(); abrirEditor(ED.pg, ED.it); }
+  function recBarra() {
+    var b = $("pfRecBar"); if (!b) return; var m = ED && ED.marca;
+    b.querySelector(".pf-rec-txt").textContent = m ? (m.length < 4 ? "Toque no " + NOMES_PT[m.length] + " canto da página" + (m.length ? " (" + m.length + " de 4)" : "") : "") : "Arraste os cantos ou as pílulas para ajustar";
+    $("pfRecDesf").hidden = !m || !m.length;
+  }
+  function lupaEsconder() { var l = $("pfLupa"); if (l) l.hidden = true; }
+  function lupaDesenhar() {   /* tela menor ao lado com zoom onde está o mouse ou o dedo */
+    var l = $("pfLupa"); if (!l) return; var c = ED && ED.vista === "recorte" && (ED.cur || (ED.lupa && ED.lupa.p));
+    if (!c || !VC) { l.hidden = true; return; }
+    var g = fonteGirada(ED.it), S = l.clientWidth || 160, dpr = Math.min(2, window.devicePixelRatio || 1), Z = 4, s = VC.k * Z;
+    if (l.width !== Math.round(S * dpr)) { l.width = l.height = Math.round(S * dpr); }
+    var x = l.getContext("2d"), X = c[0] * g.width, Y = c[1] * g.height, w = S / s;   /* largura da área mostrada, em px da foto */
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.fillStyle = "#0B1222"; x.fillRect(0, 0, S, S); x.imageSmoothingQuality = "high";
+    x.drawImage(g, X - w / 2, Y - w / 2, w, w, 0, 0, S, S);
+    var T = function (p) { return [(p[0] * g.width - X) * s + S / 2, (p[1] * g.height - Y) * s + S / 2]; };
+    var pts = ED.marca ? ED.marca : ED.it.quad;
+    x.strokeStyle = "#E8B54A"; x.lineWidth = 2; x.beginPath(); pts.map(T).forEach(function (p, i) { if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); if (!ED.marca) x.closePath(); x.stroke();
+    pts.map(T).forEach(function (p) { x.beginPath(); x.arc(p[0], p[1], 5, 0, 7); x.fillStyle = "#E8B54A"; x.fill(); });
+    x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 1; x.beginPath(); x.moveTo(S / 2, S / 2 - 14); x.lineTo(S / 2, S / 2 - 4); x.moveTo(S / 2, S / 2 + 4); x.lineTo(S / 2, S / 2 + 14); x.moveTo(S / 2 - 14, S / 2); x.lineTo(S / 2 - 4, S / 2); x.moveTo(S / 2 + 4, S / 2); x.lineTo(S / 2 + 14, S / 2); x.stroke();
+    x.strokeStyle = "rgba(0,0,0,.6)"; x.beginPath(); x.arc(S / 2, S / 2, 2.5, 0, 7); x.stroke();
+    var esq = c[0] < .45 && c[1] < .45; l.classList.toggle("dir", esq); l.hidden = false;   /* foge do dedo: se o ponto está no canto de cima à esquerda, a lupa vai para a direita */
   }
   var arr = null, toques = {}, pinca = null, rafV = 0;
   function redesenhar() { if (rafV) return; rafV = requestAnimationFrame(function () { rafV = 0; vista(); }); }
@@ -414,6 +473,7 @@
         var L0 = lay(alvo.it); arr = { modo: "mover", p: P, x: L0.x, y: L0.y, r: alvo.r };
         try { cv.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); return;
       }
+      if (ED.marca) { var pm = pontoVista(e); ED.cur = [Math.max(0, Math.min(1, pm[0])), Math.max(0, Math.min(1, pm[1]))]; arr = { marca: true }; try { cv.setPointerCapture(e.pointerId); } catch (er) { } e.preventDefault(); vista(); return; }
       var p = pontoVista(e), r = p[2], melhor = -1, dist = 1e9, q = ED.it.quad;
       q.forEach(function (c, i) { var d = Math.hypot((c[0] - p[0]) * r.width, (c[1] - p[1]) * r.height); if (d < dist) { dist = d; melhor = i; } });
       var lado = -1, dl = 1e9;
@@ -442,17 +502,25 @@
         if (Math.abs(L.x) < .015) L.x = 0; if (Math.abs(L.y) < .015) L.y = 0;   /* encaixa no centro */
         limitar(L); redesenhar(); return;
       }
-      if (!arr) return; var p = pontoVista(e), cl = function (v) { return Math.max(0, Math.min(1, v)); };
+      var cl = function (v) { return Math.max(0, Math.min(1, v)); };
+      if (ED.marca) { if (!arr && e.pointerType !== "mouse") return; var pm = pontoVista(e); ED.cur = [cl(pm[0]), cl(pm[1])]; redesenhar(); return; }   /* mouse: a lupa e a linha seguem sem clicar */
+      if (!arr) { if (e.pointerType === "mouse") { var ph = pontoVista(e); ED.lupa = { p: [cl(ph[0]), cl(ph[1])] }; lupaDesenhar(); } return; }
+      var p = pontoVista(e);
       if (arr.lado != null) {   /* corta a borda: move os 2 cantos daquele lado na direção de dentro/fora */
         var l = [[0, 1], [1, 2], [2, 3], [3, 0]][arr.lado], A = arr.q[l[0]], B = arr.q[l[1]], ex = B[0] - A[0], ey = B[1] - A[1], n = Math.hypot(ex, ey) || 1, nx = -ey / n, ny = ex / n;
         var dd = (p[0] - arr.p[0]) * nx + (p[1] - arr.p[1]) * ny;
         ED.it.quad[l[0]] = [cl(A[0] + nx * dd), cl(A[1] + ny * dd)]; ED.it.quad[l[1]] = [cl(B[0] + nx * dd), cl(B[1] + ny * dd)];
       } else ED.it.quad[arr.i] = [cl(p[0]), cl(p[1])];
+      ED.lupa = { p: arr.lado != null ? [cl(p[0]), cl(p[1])] : ED.it.quad[arr.i].slice() };
       ED.it.auto = false; vista();
     });
     ["pointerup", "pointercancel"].forEach(function (t) { cv.addEventListener(t, function (e) {
       delete toques[e.pointerId]; if (Object.keys(toques).length < 2) pinca = null;
-      if (!arr) return; var eraCorte = !arr.modo; arr = null; if (ED && eraCorte) mudou(ED.it); if (ED) vista(); }); });
+      if (arr && arr.marca) { arr = null; if (!ED || !ED.marca || t === "pointercancel") return; var pm = pontoVista(e), cl2 = function (v) { return Math.max(0, Math.min(1, v)); };
+        ED.marca.push([cl2(pm[0]), cl2(pm[1])]); ED.cur = e.pointerType === "mouse" ? ED.marca[ED.marca.length - 1].slice() : null; if (e.pointerType !== "mouse") lupaEsconder();
+        if (ED.marca.length >= 4) { concluirMarca(); return; } recBarra(); vista(); return; }
+      if (!arr) return; var eraCorte = !arr.modo; arr = null; if (ED && eraCorte) mudou(ED.it); if (ED && ED.vista === "recorte" && e.pointerType !== "mouse") { ED.lupa = null; lupaEsconder(); } if (ED) vista(); }); });
+    cv.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && ED && ED.vista === "recorte" && !arr) { ED.lupa = null; if (ED.marca) { ED.cur = null; vista(); } lupaEsconder(); } });
     cv.addEventListener("wheel", function (e) { if (!ED || ED.vista === "recorte") return; e.preventDefault(); zoomItem(ED.it, lay(ED.it).z * Math.exp(-e.deltaY * .0015)); redesenhar(); }, { passive: false });
   }
 
@@ -487,11 +555,13 @@
     ed.innerHTML =
       '<div class="pf-ed-caixa" role="dialog" aria-label="Ajustar a página">' +
         '<div class="pf-ed-topo"><b id="pfEdTit">Página</b><span class="pf-vistas"></span><button type="button" class="pf-x" id="pfFechar" aria-label="Fechar">✕</button></div>' +
-        '<div class="pf-ed-corpo"><div class="pf-ed-vista"><canvas id="pfVista"></canvas></div>' +
+        '<div class="pf-ed-corpo"><div class="pf-ed-vista"><canvas id="pfVista"></canvas><canvas id="pfLupa" class="pf-lupa" hidden aria-hidden="true"></canvas>' +
+          '<div class="pf-recbar" id="pfRecBar"><span class="pf-rec-txt"></span><button type="button" class="pf-acao" id="pfRecDesf">↶ DESFAZER PONTO</button><button type="button" class="pf-acao" id="pfRecCanc">✕ SAIR</button></div></div>' +
         '<div class="pf-ed-lado">' +
           '<div class="pf-itens" id="pfItens"></div>' +
           '<p class="pf-dica" id="pfDica"></p>' +
           '<h4>RECORTE E POSIÇÃO</h4><div class="pf-linha">' +
+            '<button type="button" class="pf-acao pf-rec-bt" id="pfRecLivre">✎ RECORTE LIVRE · MARCAR OS 4 CANTOS</button><button type="button" class="pf-acao" id="pfRecAjust">⌖ AJUSTAR OS CANTOS</button>' +
             '<button type="button" class="pf-acao" id="pfAchar">✦ ENQUADRAR SOZINHO</button><button type="button" class="pf-acao" id="pfInteira">⤢ MÍDIA INTEIRA</button>' +
             '<button type="button" class="pf-acao" id="pfGirE" aria-label="Girar para a esquerda">⟲ 90°</button><button type="button" class="pf-acao" id="pfGirD" aria-label="Girar para a direita">⟳ 90°</button><button type="button" class="pf-acao" id="pfAng0" aria-label="Sem giro livre">↺ 0°</button></div>' +
           '<label class="pf-barra"><span>⟳ Girar livre</span><input type="range" id="pfAng" min="-180" max="180" step="0.5" value="0"><b class="pf-zv" id="pfAngV">0°</b></label>' +
@@ -515,7 +585,13 @@
     document.body.appendChild(ed);
     ed.addEventListener("click", function (e) { if (e.target === ed) fecharEditor(); });
     $("pfFechar").onclick = fecharEditor; $("pfPronto").onclick = fecharEditor;
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && ED) fecharEditor(); });
+    document.addEventListener("keydown", function (e) { if (!ED) return;
+      if (ED.vista === "recorte" && ED.marca && ED.marca.length && (e.key === "Backspace" || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z"))) { e.preventDefault(); ED.marca.pop(); recBarra(); vista(); return; }
+      if (e.key === "Escape") { if (ED.vista === "recorte") sairRecorte(); else fecharEditor(); } });
+    $("pfRecLivre").onclick = function () { irRecorte(true); };
+    $("pfRecAjust").onclick = function () { irRecorte(false); };
+    $("pfRecDesf").onclick = function () { if (ED && ED.marca && ED.marca.length) { ED.marca.pop(); recBarra(); vista(); } };
+    $("pfRecCanc").onclick = sairRecorte;
     var tCt = null, CT = [["pfCtE", "e"], ["pfCtD", "d"], ["pfCtC", "c"], ["pfCtB", "b"]];
     CT.forEach(function (b) {
       $(b[0]).oninput = function () { if (!ED) return; var C = corte(ED.it), oposto = { e: "d", d: "e", c: "b", b: "c" }[b[1]];
@@ -574,6 +650,6 @@
     var esc = $("pfVista").getBoundingClientRect().width / t[0], G = geo(L), R = alcaGiro(G, 30 / esc, t[0], t[1]), f = function (p) { return [p[0] / t[0], p[1] / t[1]]; };
     var o = { giro: f(R.p), centro: f([G.cx, G.cy]) }; alcasCorte(G).forEach(function (h) { o[h[0]] = f(h[1]); }); return o;
   }
-  window.BWPdfFotos = { paginas: function () { return paginas; }, adicionar: adicionarArquivos, abrirEditor: abrirEditor, detectar: detectar, desenharPagina: desenharPagina, gerar: gerar, cfg: cfg, alcas: alcasTela, novaPagina: function () { var p = novaPagina(); desenharLista(); return p; } };
+  window.BWPdfFotos = { paginas: function () { return paginas; }, adicionar: adicionarArquivos, abrirEditor: abrirEditor, detectar: detectar, desenharPagina: desenharPagina, gerar: gerar, cfg: cfg, alcas: alcasTela, ordenarCantos: ordenarCantos, recorte: function (m) { irRecorte(m !== false); }, ed: function () { return ED; }, novaPagina: function () { var p = novaPagina(); desenharLista(); return p; } };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
 })();

@@ -1675,6 +1675,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      recusa arquivo grande (413, ~2 MB): música de 3 min é cortada em ~78 s numa fronteira de quadro do MP3 (0xFF Ex). Música do ElevenLabs sai com "Instrumental
      Off" por padrão — conferir se não veio cantada.
 
+345. ESCOLHER ANTES DE PÔR (dono, 06/12): item de biblioteca que tem prévia (som) separa as ações — 🔊/toque no cartão = OUVIR (não mexe na linha do tempo),
+     ＋ = PÔR; arrastar continua pondo. A prévia para ao dar play, ao pôr o item e ao tocar em outro; o arquivo da prévia fica guardado e o ＋ não refaz.
+     Teste que clicava no cartão para pôr passa a clicar no ＋ (data-somadd).
+346. RECORTE LIVRE DO PDF (dono, 06/12): marcar os 4 cantos como a caneta da Adobe — o ponto entra ao SOLTAR (o dedo ajusta antes), a LUPA fica num canto
+     da prévia com zoom 4× no ponto e foge para o outro lado quando o dedo está embaixo dela; o contorno é desenhado já ordenado (nunca cruza) e, no 4º ponto,
+     os cantos viram TL·TR·BR·BL (ordenarCantos), a perspectiva endireita a página e giro/cortes/lugar zeram. Elemento com atributo hidden dentro de um
+     contêiner cuja regra põe display:block precisa de regra própria [hidden]{display:none} (a lupa nunca sumia) (auto: teste_pdf_recorte.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4152,7 +4160,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (aplausos curtos, floresta, chuva, tempestade, vento, rio, fogueira, noite no campo, trânsito). teste_video_sons, video, video_layout 0 falhas; vigia ✅.
   NÃO ouvido por ninguém aqui (só medido). video-editor v99, ve-sons v2, ve-sons-arquivos v1. PENTE FINO 344.
 - 06/12/2026 00:55 · Claude (dono: "PODE FAZER" + "GEREI O INSTALADOR" — o .exe gerado às 23:35 era igual ao 1.9.79, mesmo tamanho byte a byte: a pasta do PC ainda não tinha a versão nova): trilhas do ElevenLabs entram com 0,5 s e saem com 3 s de fade (video-editor v100, sw v393); APP BW 1.9.80 a partir do pacote PUBLICADO 1.9.79 (cópia sem internet com sons, legendas, emendas e janela de projetos; tutorial; novidades; teste-app ✓) e BW-Setup.exe 1.9.80 gerado pelo Claude no PC e publicado (48 MB, versão conferida dentro do .exe).
+- 06/12/2026 22:55 · Claude (dono: "no áudio do editor de vídeo o alto-falante para ouvir a prévia e o + para adicionar" + "no PDF, área de recorte livre como a caneta da Adobe, com zoom ao lado nas quinas; ao fechar os 4 pontos a página fica no enquadramento certo"):
+  (1) EDITOR DE VÍDEO › Áudio: cada som tem 🔊 (ouvir antes; tocar no cartão também só ouve) e ＋ (pôr na linha do tempo); a prévia para no play e ao pôr.
+  (2) PDF › ajuste da página: ✎ RECORTE LIVRE · MARCAR OS 4 CANTOS (em qualquer ordem, com LUPA 4× ao lado do ponto, ↶ desfazer ponto, Esc sai) e
+  ⌖ AJUSTAR OS CANTOS; no 4º ponto a página é endireitada pela seleção e enquadrada na folha. Testes: teste_pdf_recorte (novo, mouse e dedo, 0 falhas),
+  teste_video_sons (+6), video, video_app, pdf_fotos, pdf_visor 0 falhas. video-editor v101, pdf-fotos v5, sw v394. PENTE FINO 345–346.
+  Tutorial do PDF a refazer no fim (regra 279). App do PC/.exe: na próxima entrega.
 ## Pendências (dono)
+- [ ] (06/12) Testar no celular e no PC: 🔊/＋ dos sons do editor de vídeo e o ✎ RECORTE LIVRE do PDF (foto torta de um documento); depois refazer o tutorial do PDF.
 - [ ] (05/12 23:50) SONS DO ELEVENLABS: dono ouvir no editor (aba Áudio) as risadas, a plateia, os lugares e as 12 trilhas; dizer quais refazer (e se alguma trilha veio cantada). Fade no fim FEITO; app 1.9.80 e .exe FEITOS (06/12).
 - [ ] (05/12 18:40) SONS NOVOS: dono OUVIR as risadas e ambiências (PC e celular) e dizer quais ficaram boas, quais refazer e quais lugares faltam. Se quiser som de GRAVAÇÃO real (risada de gente, floresta de verdade), só com arquivo CC0 ou gravado por ele — decidir. App do PC/.exe: pendente.
 - [ ] (05/12 17:45) LEGENDA AUTOMÁTICA: função bw-ia com ?palavras=1 PUBLICADA e testada no ar. Falta o dono testar com um vídeo real com fala (PC e celular) e dizer quais estilos/fontes faltam. Tutorial só no fim (regra 279). Pacote do app do PC/.exe: pendente.
