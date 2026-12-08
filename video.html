@@ -366,6 +366,19 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 #veLib .ve-subs button.on{background:rgba(255,181,71,.18);border-color:rgba(255,181,71,.6);color:#FFB547}
 .ve-mo-campo textarea{width:100%;min-height:64px;resize:vertical;font:500 13px Inter,sans-serif;background:rgba(255,255,255,.06);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:6px}
 .ve-item.ve-el img{width:100%;aspect-ratio:1;object-fit:contain;border-radius:8px;background:radial-gradient(circle,#2b2346,#141826)}
+
+/* CONTROLE DE AJUSTES (08/12) */
+.ve-ctl{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:4px 6px;align-items:center;padding:6px 6px;margin:0 0 4px;border:1px solid rgba(245,241,234,.1);border-radius:9px;background:rgba(255,255,255,.03)}
+.ve-ctl.off{opacity:.5}.ve-ctl-n{font:700 11.5px Inter,sans-serif;color:var(--m-texto,#F5F1EA);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ve-ctl input[type=range]{grid-column:1/3;width:100%;min-width:0}.ve-ctl output{font:700 11px Inter,sans-serif;color:var(--m-texto2,#aab3c5);min-width:38px;text-align:right}
+.ve-ctl-s{grid-column:1/4;font:italic 10.5px Inter,sans-serif;color:var(--m-texto3,#8791a6)}
+.ve-ctl select{grid-column:1/3;min-width:0;font-size:12px;padding:3px 6px;border-radius:7px;background:transparent;color:inherit;border:1px solid rgba(245,241,234,.14)}
+.ve-ctl-on,.ve-ctl-b{width:26px;height:26px;border-radius:50%;border:1px solid rgba(245,241,234,.18);background:transparent;color:#58d68d;font-size:13px;line-height:1;cursor:pointer;padding:0}
+.ve-ctl-on[aria-pressed=false]{color:#8791a6}.ve-ctl-b{color:#E8B54A;border-radius:8px}
+.ve-ctl-g{border:1px solid rgba(232,181,74,.35);border-radius:11px;padding:6px;margin:0 0 6px}.ve-ctl-g.off .ve-ctl{opacity:.45}
+.ve-ctl-gt{display:flex;align-items:center;gap:6px;margin:0 0 6px;font:800 11.5px Inter,sans-serif;color:var(--m-texto,#F5F1EA)}.ve-ctl-gt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ve-ctl-gt span{opacity:.6}
+.ve-ajp{padding:10px 8px 8px!important;text-align:center!important}.ve-ajp .mini{display:block;font-size:24px;margin:2px 0 4px}.ve-ajp>span:not(.mini){display:block;font:700 11px Inter,sans-serif;white-space:normal}
+.ve-ajp-x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;cursor:pointer}
 </style>
 <script src="assets/modos.js?v=17"></script>
 <link rel="stylesheet" href="assets/ve-app.css?v=16">
@@ -440,7 +453,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
-<script src="assets/ve-app.js?v=24"></script>
+<script src="assets/ve-app.js?v=25"></script>
 <script src="assets/reels-celular.js?v=14"></script>
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-decupar.js?v=2"></script>
@@ -454,7 +467,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=9"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=108"></script>
+<script src="assets/video-editor.js?v=109"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

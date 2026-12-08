@@ -603,7 +603,7 @@ if _pf and "position=\"relative\"" not in _pf.replace("'", '"') and 'style.posit
 if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-fotos.js")
 # 08/12: comprimir, PDF pesquisável e tarja — só no aparelho; a tarja refaz a página como imagem e CONFERE o resultado
 # 08/12: redutor de ruído e retoque (manchas) — tudo no aparelho, código próprio
-for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js"):
+for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js", "assets/fotos-local.js", "assets/bw-raw.js", "assets/bw-som-worklet.js"):
     _rt = _arq(_rn)
     if not _rt or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB", _rt): problemas.append(_rn + ": falta ou passou a usar rede/conta/armazenamento (ruído e manchas são só contas no aparelho)")
 if "assets/bw-ruido.js" not in todos.get("fotos.html", "") or "assets/fotos-retoque.js" not in todos.get("fotos.html", "") or "assets/bw-ruido.js" not in todos.get("video.html", ""): problemas.append("fotos.html/video.html: sem assets/bw-ruido.js ou fotos-retoque.js")

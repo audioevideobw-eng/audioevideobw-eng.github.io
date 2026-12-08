@@ -19,6 +19,7 @@
 
   var $ = function (i) { return document.getElementById(i); }, V = function () { return window.__video; };
   var IC = {
+    ctl: '<path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="18" cy="17" r="2"/>',
     mais: '<path d="M4 4h16v16H4z"/><path d="M12 8v8M8 12h8"/>', audio: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
     texto: '<path d="M4 7V5h12v2M10 5v14M7 19h6"/><path d="M17 13v6M14 16h6"/>', legenda: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 11h4M13 11h4M7 15h7M16 15h1"/>', modelos: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18M8 5v4M16 5v4"/>',
     trans: '<path d="M4 6l7 6-7 6zM20 6l-7 6 7 6z"/>', efe: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
@@ -228,7 +229,7 @@
     if (!c) {
       if (SUB === "audio") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["sons", "Sons e trilhas", function () { clicar("veSons"); abrir("midia", "SONS E TRILHAS"); }], ["importar", "Importar som", function () { abrir("midia", "IMPORTAR SOM — TOQUE EM ＋ IMPORTAR"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }], ["extrair", "Extrair áudio", function () { aviso("Toque no take de vídeo e depois em EXTRAIR ÁUDIO."); }]];
       if (SUB === "texto") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["texto", "Adicionar texto", function () { clicar("veTexto"); setTimeout(function () { abrir("g:texto"); }, 60); }], ["legenda", "Legenda automática", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }, "destaque"], ["pessoa", "Texto atrás da pessoa", function () { if (window.VEModelos) VEModelos.abrir("mascara"); }], ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }]];
-      return [["mais", "Mídia", function () { abrir("midia"); }], ["audio", "Áudio", function () { SUB = "audio"; faixa(); }], ["texto", "Texto", function () { SUB = "texto"; faixa(); }], ["legenda", "Legendas", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }], ["efe", "Elementos", function () { abrir("aba:elem"); }], ["tela", "Telas", function () { abrir("aba:telas"); }], ["anima", "Motions", function () { abrir("aba:motion"); }],
+      return [["mais", "Mídia", function () { abrir("midia"); }], ["audio", "Áudio", function () { SUB = "audio"; faixa(); }], ["texto", "Texto", function () { SUB = "texto"; faixa(); }], ["legenda", "Legendas", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }], ["efe", "Elementos", function () { abrir("aba:elem"); }], ["tela", "Telas", function () { abrir("aba:telas"); }], ["anima", "Motions", function () { abrir("aba:motion"); }], ["ctl", "Meus ajustes", function () { abrir("aba:aj"); }],
         ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }], ["trans", "Transições", function () { abrir("trans"); }], ["efe", "Efeitos", function () { abrir("efe"); }],
         ["criar", "Criar", function () { abrir("criar"); }], ["dividir", "Marcar entrada", function () { clicar("veMarcaE"); }], ["dividir", "Marcar saída", function () { clicar("veMarcaS"); }], ["prop", "Formato", function () { abrir("prop"); }], ["camadas", "Camadas", function () { clicar("veTlMin"); }],
         ["tela", "Outra tela", function () { clicar("veSegunda"); }], ["cel", "Controle", function () { clicar("veCelular"); }]];
@@ -241,7 +242,7 @@
     else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
     else {
       g("elem", "efe", "Elemento");
-      L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("som", "volume", c.tipo === "audio" ? "Volume e limpeza" : "Volume"); g("vel", "vel", "Velocidade");
+      L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("ctl", "ctl", "Controle"); g("som", "volume", c.tipo === "audio" ? "Volume e limpeza" : "Volume"); g("vel", "vel", "Velocidade");
       if (c.tipo !== "audio") { g("cor", "cor", "Cor"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); g("pos", "pos", "Ajustar"); }
       g("tempo", "anima", "Animação"); L.push(["apIni", "Aparar início", function () { clicar("veApIni"); }], ["apFim", "Aparar fim", function () { clicar("veApFim"); }]);
     }

@@ -1738,6 +1738,21 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Onde a imagem mudou (movimento) o histórico não entra. Reverberação = resposta sintetizada no aparelho (ruído que decai), a MESMA no play e no arquivo (regra 359).
      IGUALAR protege o tom de pele (peso menor na faixa de matiz da pele). Busca da linha do tempo só escolhe e leva a agulha, nunca muda nada.
 
+364. CONTROLE DE AJUSTES (dono, 08/12: "uma aba com todas as alterações… ajustar a intensidade de cada ajuste… grupos… desligar e ligar para comparação"): ajuste NOVO de
+     imagem ou som no editor de vídeo entra na lista CTLS (chave, família v/a, campos que ele usa, tem(), zera() e, se tiver dose, esc()) — é ela que alimenta o painel,
+     os grupos e os PRESETS DE AJUSTES (ui_ve_ajpresets, do aparelho; cartão data-arr="j:id" na aba Ajustes; arrastar = ajpAplicar). Desligar/dosar NUNCA muda o valor
+     guardado: o desenho e o som leem comCtl(c) (Object.create, cache por WeakMap); os painéis leem o take de verdade. Som: a dose entra em somCfg (contínuo), a mesma
+     conta do play e do arquivo. Teste confere o PIXEL (desligado = original; 50% = meio) (auto: teste_video_controle_ajustes.py).
+365. SOM QUE PRECISA "OUVIR" O SINAL (sibilância dinâmica, eco da sala) = AudioWorklet (assets/bw-som-worklet.js), carregado no AudioContext do play e no
+     OfflineAudioContext do render (wkCarregar); sem ele vale o corte fixo. A conta é amostra a amostra, sem atraso, e é testada no Node com sinais feitos na hora
+     (docs/testes/teste_som_worklet.py): o "sss" cai, a voz não muda, o rabo depois da palavra cai. O worklet entra DEPOIS de tirar o zumbido (senão o ronco domina
+     e o detector não vê o sss) e antes da reverberação.
+366. FOTOS — camada de ajuste (f.locais) e liquefazer (f.liq) guardam só NÚMEROS em fração da foto; a máscara (cor tocada, céu, degradê) é refeita no tamanho de
+     cada saída. "Ver onde vale" nunca sai no arquivo salvo (limparVer fora da prévia). Céu = claro/azulado e LISO ligado ao alto da foto (cópia pequena + ampliar
+     suave). Cache do liquefazer leva junto a chave das manchas/ruído (o canvas de origem é o mesmo objeto). RAW: abre a foto pronta (JPEG) de dentro do arquivo —
+     dizer na tela e no manual que NÃO é revelação; teste com RAW de mentira (TIFF + miniatura + foto grande) e, quando houver, com RAW real do dono.
+     Em teste Playwright (Python) `d.default_value` é PROPRIEDADE: chamar como função derruba o tratador e o diálogo trava o teste.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4248,7 +4263,17 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   reverberação, curvas por matiz. Nada testado com material real nem em celular. video-editor v108, sw v403. PENTE FINO 363.
 - 08/12/2026 23:30 · Claude: APP BW 1.9.82 a partir do pacote PUBLICADO 1.9.81 — cópia sem internet com o site de hoje (fala limpa, ruído, movimento, busca), tutorial e novidades; teste-app ✓; pacote 85,7 MB.
 - 08/12/2026 23:50 · Claude: BW-Setup.exe 1.9.82 gerado no PC do dono (arquivos da 1.9.82 copiados antes) e publicado (48 MB, versão conferida dentro do .exe).
+- 08/12/2026 19:40 (hora real; as 4 linhas acima saíram com hora adiantada) · Claude (dono: "faça tudo primeiro" + "sistema em que o editor cria uma aba com todas as alterações feitas no áudio ou vídeo… intensidade de cada ajuste…
+  grupos… desligar e ligar para comparação" + "salvar cada alteração e grupo na biblioteca de Preset de Ajustes; só arrastar para o take"): EDITOR DE VÍDEO — 🎚 CONTROLE DE
+  AJUSTES (lista do que foi mexido no take, ● liga/desliga, barra de intensidade, 📁 grupos, ◐ ver sem os ajustes) e ★ PRESETS DE AJUSTES (aba Ajustes da biblioteca;
+  arrastar até o take ou tocar); no celular, "Controle" e "Meus ajustes" na faixa. SOM: sibilância DINÂMICA e ECO DA SALA (AudioWorklet, igual no play e no arquivo).
+  EDITOR DE FOTOS: CAMADAS DE AJUSTE (foto toda, uma cor tocada, céu, degradê, centro/bordas; 👁 ver onde vale), LIQUEFAZER (empurrar, inchar, encolher) e abrir RAW de
+  câmera (foto pronta de dentro do arquivo). Manual 93 → 94 p. Testes novos teste_video_controle_ajustes, teste_som_worklet, teste_fotos_local (0 falhas × 1280/390).
+  NÃO feito: curvas por matiz desenhadas (ficam as CORES POR FAIXA), revelar RAW, camada de ajuste por cima de textos/adesivos, tirar reverberação por espectro.
+  NÃO testado: nada em celular real, RAW real, EMPURRAR por arraste, o worklet no iPhone. video-editor v109, ve-app v25, fotos v30, sw v404. PENTE FINO 364–366.
 ## Pendências (dono)
+- [ ] (08/12 19:40) TESTAR: CONTROLE DE AJUSTES num take com cor + som tratados (ligar/desligar, dosar, grupo, ★ e arrastar o preset para outro take); ECO DA SALA e
+      sibilância num depoimento real; fotos: ＋ CÉU, ＋ UMA COR, LIQUEFAZER e abrir um RAW da câmera (mandar um .ARW/.CR2 se não abrir).
 - [x] (08/12 23:50) BW-Setup.exe 1.9.82 gerado pelo Claude e publicado.
 - [ ] (08/12 22:10) TESTAR COM MATERIAL REAL: take escuro de evento → COR → REDUZIR RUÍDO DA IMAGEM (comparar com o Neat Video); depoimento com zumbido/"sss" → SOM;
       foto com ISO alto → AJUSTES → REDUZIR RUÍDO e ✚ REMOVER MANCHA; MOVIMENTO (zoom lento numa foto); ⚖ IGUALAR dois takes de câmeras diferentes. Dizer o que ajustar.

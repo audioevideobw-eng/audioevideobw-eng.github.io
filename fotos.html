@@ -313,6 +313,8 @@ body{padding-top:env(safe-area-inset-top,0px)}
 .fx-mini{width:30px;height:28px;border-radius:8px;border:1px solid rgba(245,241,234,.16);background:rgba(0,0,0,.2);color:var(--bw-marfim);cursor:pointer;font-size:11px}
 .fx-mini:disabled{opacity:.3}
 .fx-cor{display:flex;align-items:center;gap:6px;font:600 11px var(--bw-font-texto);color:var(--bw-texto-2)}
+
+.lc-cam{border:1px solid rgba(245,241,234,.14);border-radius:10px;padding:6px;margin:0 0 6px}.lc-cam.off{opacity:.55}
 </style>
 <script src="assets/modos.js?v=17"></script>
 </head>
@@ -322,7 +324,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
   <div class="tf-card" style="margin-top:0">
     <h3>EDITOR DE FOTOS</h3>
     <p class="tf-sub">Ajuste automático, texto, logo, molduras, recorte de fundo com IA e carrossel — numa foto ou em todas do evento de uma vez. As fotos ficam no seu aparelho: nada é enviado para a nuvem.</p>
-    <label class="fx-solta" id="solta"><input id="arquivos" type="file" accept="image/*,.heic,.heif,.psd" multiple hidden>📷 <b style="color:var(--bw-marfim)">ESCOLHER FOTOS</b> — ou arraste aqui (pode escolher várias)</label>
+    <label class="fx-solta" id="solta"><input id="arquivos" type="file" accept="image/*,.heic,.heif,.psd,.cr2,.cr3,.nef,.arw,.dng,.orf,.rw2,.raf,.pef,.srw" multiple hidden>📷 <b style="color:var(--bw-marfim)">ESCOLHER FOTOS</b> — ou arraste aqui (pode escolher várias)</label>
     <div class="fx-lista" id="lista"></div>
     <div class="tf-acoes">
       <button type="button" class="bw-btn bw-btn--primario" id="abrirEd" hidden>ABRIR O EDITOR</button>
@@ -381,8 +383,10 @@ body{padding-top:env(safe-area-inset-top,0px)}
 <script src="assets/bw-ruido.js?v=1"></script>
 <script src="assets/fotos-retoque.js?v=1"></script>
 <script src="assets/bw-psd.js?v=1"></script>
+<script src="assets/bw-raw.js?v=1"></script>
+<script src="assets/fotos-local.js?v=1"></script>
 <script src="assets/bw-heic.js?v=1"></script>
-<script src="assets/fotos.js?v=29"></script>
+<script src="assets/fotos.js?v=30"></script>
 <script src="assets/fotos-inicio.js?v=2"></script>
 </body>
 </html>

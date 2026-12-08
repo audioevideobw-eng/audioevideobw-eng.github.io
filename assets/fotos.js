@@ -150,8 +150,9 @@
     var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(W * s)); c.height = Math.max(1, Math.round(H * s));
     var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height); return c;
   }
+  var RAW_AVISO = 0;
   async function adicionar(files, abrir) {
-    files = [].filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif|psd)$/i.test(f.name); });
+    files = [].filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif|psd)$/i.test(f.name) || (window.BWRaw && BWRaw.eRaw(f.name, f.type)); });
     if (!files.length) return;
     for (var i = 0; i < files.length; i++) {
       $("lista").insertAdjacentHTML("beforeend", '<span id="carregando" class="tf-nota" style="margin:0;align-self:center">abrindo ' + (i + 1) + "/" + files.length + "…</span>");
@@ -167,6 +168,10 @@
           copia = await new Promise(function (ok) { basePsd.toBlob(function (bb) { ok(bb); }, "image/png"); }); basePsd.width = basePsd.height = 1;
           orig = { name: orig.name.replace(/\.psd$/i, ".png"), type: "image/png", size: copia.size };
         }
+        if (window.BWRaw && BWRaw.eRaw(orig.name, orig.type) && !/\.(jpe?g|png|webp)$/i.test(orig.name)) {   /* 08/12: RAW de câmera — abre a foto pronta que a câmera guarda dentro dele (assets/bw-raw.js) */
+          var rw = await BWRaw.jpeg(copia); copia = rw.blob; orig = { name: orig.name.replace(/\.[a-z0-9]+$/i, ".jpg"), type: "image/jpeg", size: copia.size };
+          if (!RAW_AVISO) { RAW_AVISO = 1; toast(rw.pequena ? "RAW: só achei uma prévia pequena (" + rw.w + " × " + rw.h + ")" : "RAW aberto pela foto pronta da câmera (" + rw.w + " × " + rw.h + ")", rw.pequena); }
+        }
         var im = await abrirImagem(copia, orig.name);
         if (/heic|heif/i.test((orig.type || "") + orig.name)) copia = await new Promise(function (ok) { var c0 = reduzir(im, 8000); c0.toBlob(function (bb) { c0.width = c0.height = 1; ok(bb); }, "image/jpeg", 0.95); });
         var nova = fotoNova(orig, im); nova.file = copia; FOTOS.push(nova);
@@ -175,7 +180,7 @@
           psd.camadas.forEach(function (l) { l.canvas.width = l.canvas.height = 1; });
           toast(psd.em.length ? "PSD aberto em " + (psd.em.length + 1) + " camadas (ajustes e efeitos do Photoshop não entram)" : "PSD aberto como imagem"); }
       }
-      catch (e) { toast(/\.psd$/i.test(files[i].name) && e && e.message && e.message !== "psd" ? ("PSD: " + e.message).slice(0, 85) : "Não deu para abrir " + files[i].name + "."); }
+      catch (e) { if (e && e.message === "raw-sem-previa") { toast("Este RAW não traz foto pronta dentro. Revele e salve em JPG.", true); continue; } toast(/\.psd$/i.test(files[i].name) && e && e.message && e.message !== "psd" ? ("PSD: " + e.message).slice(0, 85) : "Não deu para abrir " + files[i].name + "."); }
       var c = $("carregando"); if (c) c.remove();
     }
     if (ATUAL < 0 && FOTOS.length) ATUAL = 0;
@@ -863,7 +868,9 @@
   function camadaFoto(fonte, f, w, h, sem) {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
-    if (!sem && window.BWFotoRetoque) fonte = BWFotoRetoque.fonte(fonte, f);   /* 08/12: manchas tiradas e ruído reduzido na foto de origem */
+    var ehPrev = fonte === f.prev;
+    if (!sem && window.BWFotoRetoque) fonte = BWFotoRetoque.fonte(fonte, f);
+    if (!sem && window.BWFotoLocal) fonte = BWFotoLocal.fonte(fonte, f);   /* 08/12: liquefazer (empurrar, inchar, encolher) na foto de origem */   /* 08/12: manchas tiradas e ruído reduzido na foto de origem */
     var g = geometria(fonte, f, w, h);
     if (g.caber && (g.dw < w - 1 || g.dh < h - 1)) {   // encaixe: fundo desfocado ou cor
       if (G.encaixe === "cor") { x.fillStyle = G.encaixeCor; x.fillRect(0, 0, w, h); }
@@ -874,6 +881,7 @@
     desenharFonte(x, fonte, g, f);
     if (!sem) aplicarPixels(x, w, h, efetivo(f));
     if (!sem && f.aj && f.aj._cor && window.BWFotoCor) BWFotoCor.aplicar(x, w, h, f.aj._cor);   /* 08/12: curvas, níveis, cor por cor e LUT */
+    if (!sem && f.locais && f.locais.length && window.BWFotoLocal) BWFotoLocal.aplicar(x, w, h, ehPrev ? f.locais : BWFotoLocal.limparVer(f.locais));   /* 08/12: camadas de ajuste (uma cor, céu, degradê…) */
     if (!sem && iaAtiva(f)) retoqueIA(x, c, w, h, g, f);
     if (!sem && f.efs && f.efs.length && window.BWFotoFx) { var cFx = BWFotoFx.aplicar(c, f.efs); if (cFx !== c) { c.width = c.height = 1; c = cFx; } }   /* 24/11: EFEITOS na foto */
     if (sem || !f.mask || f.fundo.modo === "nenhum") return c;
@@ -1085,6 +1093,11 @@
     if (window.BWFerr && BWFerr.atual() === "z") { f.zoom = Math.round(lim((f.zoom || 100) * (ev.altKey ? 1 / 1.25 : 1.25), 100, 400)); sincSlider("zoom", f.zoom); agendar(true); gravarHist(); return; }
     try { palcoEl.setPointerCapture(ev.pointerId); } catch (e) {} ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var p = noCanvas(ev), ids = Object.keys(ptrs);
+    if (window.BWFotoLocal && ABA === "ajustes" && (BWFotoLocal.modoLiq() || BWFotoLocal.pegando())) { delete ptrs[ev.pointerId];
+      if (BWFotoLocal.pegando()) { var rc = cv.getBoundingClientRect(), dd = cv.getContext("2d").getImageData(Math.round((ev.clientX - rc.left) * cv.width / rc.width), Math.round((ev.clientY - rc.top) * cv.height / rc.height), 1, 1).data; if (dd[3] && BWFotoLocal.pegarCor(f, dd)) { agendar(false); gravarHist(); painel(); } return; }
+      var Pl = LAY.P, gl = geometria(f.prev, f, Pl.w, Pl.h), ql = BWFotoRetoque.ponto(p.x - Pl.x, p.y - Pl.y, gl, f, Pl); if (!ql) return;
+      if (BWFotoLocal.modoLiq() === "emp") { LIQ0 = { q: ql, id: ev.pointerId }; return; }
+      var tl = BWFotoLocal.traco(ql, null); if (tl) { f.liq = (f.liq || []).concat([tl]); agendar(false); gravarHist(); painel(); } return; }
     if (window.BWFotoRetoque && BWFotoRetoque.modo() && ABA === "ajustes") { var Pm = LAY.P, gm = geometria(f.prev, f, Pm.w, Pm.h), mm = BWFotoRetoque.ponto(p.x - Pm.x, p.y - Pm.y, gm, f, Pm); delete ptrs[ev.pointerId]; if (mm) { f.man = (f.man || []).concat([mm]); agendar(false); gravarHist(); painel(); } return; }
     if (PINTA) { var uv = localDaPintura(p); if (uv) { var m0 = mascAlvo(); if (m0) { var tr = { m: PINTA.modo, r: PINTA.r / 100, p: [uv[0], uv[1]] }; m0.tracos = (m0.tracos || []).concat([tr]); gesto = { tipo: "pinta", t: tr }; agendar(true); } } return; }
     if (ids.length === 2) {   /* segundo dedo: esticar o item que o primeiro dedo pegou, ou zoom da foto */
@@ -1162,7 +1175,9 @@
     var lx = dx * Math.cos(rd) - dy * Math.sin(rd), ly = dx * Math.sin(rd) + dy * Math.cos(rd); if (a.esp) lx = -lx; if (a.ev) ly = -ly;
     return [r4(lx / w + 0.5), r4(ly / h + 0.5)];
   }
-  function soltar(ev) { delete ptrs[ev.pointerId]; if (!Object.keys(ptrs).length) { clearTimeout(tSegura); if (SEGURA) { SEGURA = false; gesto = null; previa(); return; } if (gesto) agendar(); gesto = null; } }
+  var LIQ0 = null;
+  function soltar(ev) { if (LIQ0 && ev.pointerId === LIQ0.id) { var f0 = FOTOS[ATUAL], l0 = LIQ0; LIQ0 = null; if (f0 && LAY && ev.type === "pointerup" && window.BWFotoLocal) { var p2 = noCanvas(ev), P2 = LAY.P, g2 = geometria(f0.prev, f0, P2.w, P2.h), q2 = BWFotoRetoque.ponto(p2.x - P2.x, p2.y - P2.y, g2, f0, P2), t2 = q2 && BWFotoLocal.traco(l0.q, q2); if (t2) { f0.liq = (f0.liq || []).concat([t2]); agendar(false); gravarHist(); painel(); } } return; }
+    delete ptrs[ev.pointerId]; if (!Object.keys(ptrs).length) { clearTimeout(tSegura); if (SEGURA) { SEGURA = false; gesto = null; previa(); return; } if (gesto) agendar(); gesto = null; } }
   palcoEl.addEventListener("pointerup", soltar); palcoEl.addEventListener("pointercancel", soltar);
   $("palco").addEventListener("wheel", function (ev) {
     var f = FOTOS[ATUAL]; if (!f || ABA !== "foto") return; ev.preventDefault();
@@ -1171,7 +1186,7 @@
 
   /* ================= HISTÓRICO (desfazer / refazer) ================= */
   var HIST = [], HPOS = -1, tHist = 0;
-  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), man: clone(f.man || []), ruido: clone(f.ruido || null) }; }
+  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), man: clone(f.man || []), ruido: clone(f.ruido || null), liq: clone(f.liq || []), locais: clone(f.locais || []) }; }
   function snap() { return { g: JSON.stringify(G), f: JSON.stringify(FOTOS.map(foto2)), m: FOTOS.map(function (f) { return f.mask; }) }; }
   function igual(a, b) { return a && b && a.g === b.g && a.f === b.f && a.m.length === b.m.length && a.m.every(function (m, i) { return m === b.m[i]; }); }
   function marcarHist() { clearTimeout(tHist); tHist = setTimeout(gravarHist, 450); }
@@ -1207,7 +1222,7 @@
   function desenharAbas() {
     $("abas").innerHTML = ABAS.map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (a[0] === ABA ? "on" : "") + '" aria-pressed="' + (a[0] === ABA) + '"><svg viewBox="0 0 24 24">' + ICONES[a[0]] + "</svg>" + a[1] + "</button>"; }).join("");
   }
-  function irAba(a) { if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
+  function irAba(a) { if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); if (a !== "ajustes" && window.BWFotoLocal) BWFotoLocal.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
   function camposLivre(pre, o, titulo) {
     o = o || {}; var L = livreDe(o);
     return '<div class="c-livre"><div class="c-tit">' + titulo + '</div><div class="c-livre-l">' +
@@ -1360,6 +1375,7 @@
       var grupo = { exposicao: "LUZ", temperatura: "COR", desbotar: "EFEITOS" };
       h += AJ.map(function (a) { return (grupo[a[0]] ? '<div class="c-tit">' + grupo[a[0]] + "</div>" : "") + sl("aj:" + a[0], a[1], a[2], a[3], ver(a[0])); }).join("");
       if (window.BWFotoRetoque) h += BWFotoRetoque.html(f, sl);
+      if (window.BWFotoLocal) h += BWFotoLocal.html(f, sl);
       if (window.BWFotoCor) h += '<p class="c-nota" style="margin-top:10px">▾ COR AVANÇADA — vale para <b>esta foto</b> (use ⇉ para levar às outras).</p>' + BWFotoCor.html(f, sl);
       if (ESCOPO === "todas" && Object.keys(f.aj).length) h += '<p class="c-nota">Esta foto também tem ajustes próprios (AUTO ou SÓ ESTA), somados aos de todas. <button type="button" class="chip" data-k="limparFoto">LIMPAR OS DESTA FOTO</button></p>';
     } else if (ABA === "efeitos") {
@@ -1698,6 +1714,9 @@
       if (el.type === "range") { var o2 = el.nextElementSibling; if (o2) o2.textContent = v + "%"; } agendar(ehInput); return;
     } else if (k.indexOf("rt:") === 0) { if (window.BWFotoRetoque) BWFotoRetoque.definir(fotoAtual(), k.slice(3), v); if (el.type === "range") { var o3 = el.nextElementSibling; if (o3) o3.textContent = v + "%"; } agendar(ehInput); return;
     } else if (k.indexOf("rt") === 0 && window.BWFotoRetoque && BWFotoRetoque.ACOES[k]) { if (BWFotoRetoque.ACOES[k](v, fotoAtual(), { fotos: function () { return FOTOS; }, aviso: function (t, e) { toast(t, e); } }) === "painel") painel(); agendar(false); return;
+    } else if (k.indexOf("lq:") === 0) { if (window.BWFotoLocal) BWFotoLocal.definirLiq(k.slice(3), v); if (el.type === "range") { var o4 = el.nextElementSibling; if (o4) o4.textContent = v + "%"; } return;
+    } else if (k.indexOf("lc:") === 0) { if (window.BWFotoLocal) BWFotoLocal.definir(fotoAtual(), k.slice(3), v); if (el.type === "range") { var o5 = el.nextElementSibling; if (o5) o5.textContent = v + (el.min < 0 ? "" : "%"); } else painel(); agendar(ehInput); return;
+    } else if ((k.indexOf("lq") === 0 || k.indexOf("lc") === 0) && window.BWFotoLocal && BWFotoLocal.ACOES[k]) { if (BWFotoLocal.ACOES[k](v, fotoAtual(), {}) === "painel") painel(); agendar(false); gravarHist(); return;
     } else if (k.indexOf("cx:") === 0) { if (window.BWFotoCor) BWFotoCor.definir(fotoAtual(), k.slice(3), v);
     } else if (k.indexOf("aj:") === 0) {
       var c = k.slice(3), f = fotoAtual();
