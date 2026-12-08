@@ -1718,6 +1718,21 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 358. AVISO DE UMA FERRAMENTA DE CLICAR NA IMAGEM nunca fica POR CIMA da imagem (PDF, recorte livre: a barra "Toque no 4º canto" cobria os cantos de baixo da página) —
      vai para a barra de título/fora da área de toque; o teste confere com elementFromPoint que os 4 cantos da imagem recebem o toque.
 
+**Aprendidos em 08/12 à noite (comparativo FilmCraft/PhotoCraft aplicado e redutor de ruído)**
+359. CADEIA DE SOM NUM LUGAR SÓ: somCfg(c) decide os filtros (ruído, zumbido 50/60 Hz + 2 harmônicos, sibilância, EQ de voz, realce) e vale IGUAL no play
+     (filtrosSom) e no arquivo (somOffline); filtro novo de som = entra em somCfg/somExtras, nunca só num dos dois. Prova = medir o ARQUIVO por faixa (60 Hz,
+     1 kHz, > 5 kHz). A sibilância é um corte FIXO em 6,5 kHz (não é de-esser dinâmico) — dizer isso. Medidor LUFS ao vivo: caso conhecido 1 kHz estéreo 0,1 = −20 LUFS.
+360. MOVIMENTO (keyframes) no take: c.kf = {x|y|esc|giro|op: [{t, v}]} com t desde o começo do take; comKf(c, t) devolve o take daquele instante
+     (Object.create, como o comRastro) e só o DESENHO usa; barra mexida num ajuste que já tem pontos grava ponto na agulha (o valor fixo não muda);
+     DIVIDIR reparte os pontos e cria um ponto igual dos dois lados da emenda (sem pulo); copiar/remover atributos levam "kf".
+361. NÓ DE COR QUE PRECISA DE VÁRIOS PASSES (ruído: fino, médio, largo) é expandido na lista de passes dentro do aplicar() (Object.create(n) com `passo`),
+     não vira três nós na tela. Nível de ruído medido numa largura (w0) é reescalado pela largura de trabalho (w / w0) — prévia e render têm tamanhos diferentes.
+     Nó que tem de vir ANTES da cor entra por porNo(g, tipo, p, true) (logo depois da entrada).
+362. RETOQUE NA FOTO DE ORIGEM (manchas e ruído): feito antes do corte/zoom/cor e guardado em cache pela imagem + ajustes (WeakMap) — mexer em outra barra
+     não refaz a conta; mancha em FRAÇÃO da foto (vale na prévia reduzida e no arquivo cheio); putImageData de um pedaço volta no MESMO lugar (x0, y0) —
+     com (0, 0) o retoque "não acontecia". Campos novos da foto (man, ruido) entram no foto2() (desfazer) e nunca são mudados no lugar (objeto novo a cada mudança:
+     a foto duplicada divide a referência). Ruído em foto grande = ladrilhos de 640 px com sobra (memória não cresce com a foto).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4211,7 +4226,20 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 08/12/2026 17:35 · Claude (dono, print: "ajuste o aviso que fica atrapalhando a clicar nas pontas na ferramenta de PDF"): no ✎ RECORTE LIVRE o aviso "Toque no Nº canto" + ↶ DESFAZER PONTO + ✕ SAIR saiu de cima da página e foi para a barra de título da janela — os 4 cantos ficam livres (PC e celular). teste_pdf_recorte (+1), pdf_fotos 0 falhas; vigia ✅. pdf-fotos v6, sw v401. PENTE FINO 358.
 - 08/12/2026 18:10 · Claude (dono: "análise nas tecnologias de ajustes e ferramentas… dois app livres abertos… rigorosamente técnica"): FilmCraft e PhotoCraft olhados ao vivo no PC (painéis de cor, som essencial, efeitos, menus de ajustes/filtros/seleção) e comparados com o nosso código — docs/COMPARATIVO-FILMCRAFT-PHOTOCRAFT-2026-12-08.md (4 tabelas + 8 prioridades). Nada alterado no site. No Demo do FilmCraft ficou um clipe marcado como Diálogo (sem ajuste ligado).
 - 08/12/2026 18:30 · Claude (dono: "analise primeiro este plugin… tratamento de ruído profissional… como implantar no editor de fotos e de vídeo" — Neat Video v6): estudo pelo guia oficial em docs/ESTUDO-NEAT-VIDEO-2026-12-08.md (perfil de ruído por canal e faixa, filtro temporal, espacial, nitidez pelo perfil) + plano em 4 fases com código nosso (assets/bw-ruido.js). Nada do plugin copiado; a pasta do dono (só Presets e Profiles) não foi aberta. Nada alterado no site.
+- 08/12/2026 22:10 · Claude (dono: "faça primeiro as pendentes do outro e depois a ferramenta do neat"): do COMPARATIVO — vídeo: LIMPAR A FALA (tipo do som
+  Fala/Música/Efeito/Ambiente, zumbido 50/60 Hz, sibilância, equalizador de voz, ⇉ nos outros takes de fala), MEDIDOR LUFS ao vivo ao lado do tempo (PC),
+  MOVIMENTO por keyframes no take (7 prontos + ◆ por ajuste), nós COR DE UM ASSUNTO, VINHETA e ⚖ IGUALAR A OUTRO TAKE, MISTURA por take; fotos: EQUILÍBRIO
+  DE CORES, P&B por cor, MAPA DE DEGRADÊ, posterizar, limiar, inverter e ✚ REMOVER MANCHA. REDUTOR DE RUÍDO próprio (assets/bw-ruido.js): fotos — perfil
+  automático numa área lisa + filtro por faixa e por canal, nitidez pelo perfil, misturar com o original; vídeo — REDUZIR RUÍDO DA IMAGEM (mede o quadro e põe
+  o nó de 3 passes como primeiro da cor avançada). Testes novos teste_video_fala, teste_video_keyframes, teste_cor_nos2, teste_fotos_retoque (0 falhas × 1280/390)
+  + vídeo, som, cor, cor_nos, fotos, fotos_cor, video_app, video_layout, rolagem 0 falhas; vigia ✅. NÃO feito: filtro TEMPORAL do ruído (entre quadros), camadas de
+  ajuste e seleção por cor/céu nas fotos, curvas por matiz, busca na linha do tempo, liquefazer, reverberação, RAW, de-esser dinâmico, pele protegida no igualar;
+  medidor LUFS e nada disso testado em celular real nem com material real do dono; manual, tutoriais, pacote do app e .exe. video-editor v107, bw-cor-nos v+1,
+  fotos v29, fotos-cor v2, bw-ruido v1, fotos-retoque v1, sw v402. PENTE FINO 359–362.
 ## Pendências (dono)
+- [ ] (08/12 22:10) TESTAR COM MATERIAL REAL: take escuro de evento → COR → REDUZIR RUÍDO DA IMAGEM (comparar com o Neat Video); depoimento com zumbido/"sss" → SOM;
+      foto com ISO alto → AJUSTES → REDUZIR RUÍDO e ✚ REMOVER MANCHA; MOVIMENTO (zoom lento numa foto); ⚖ IGUALAR dois takes de câmeras diferentes. Dizer o que ajustar.
+      Depois: filtro temporal do ruído, manual, tutoriais, pacote do app e .exe.
 - [ ] (08/12) REDUZIR RUÍDO (estudo Neat Video): dono dizer se começa pela fase 1 (fotos) ou direto no vídeo, e separar 2–3 takes/fotos com ruído de evento para o teste.
 - [x] (08/12 17:00) BW-Setup.exe 1.9.81 gerado pelo Claude e publicado.
 - [ ] (08/12) Testar a aba COMPARAR do PDF com duas versões de um contrato/orçamento real.

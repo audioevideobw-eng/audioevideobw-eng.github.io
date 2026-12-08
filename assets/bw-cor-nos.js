@@ -35,6 +35,15 @@
       p: {sat: 0, vib: 0, tom: 0}, campos: [["sat", "Saturação", -100, 100, 0], ["vib", "Vibração", -100, 100, 0], ["tom", "Girar as cores (matiz)", -180, 180, 0]]},
     nit: {nome: "Nitidez", ic: "◈", cor: "#B8C4D6", dica: "Para a direita deixa mais nítido; para a esquerda suaviza.",
       p: {forca: 30, raio: 1}, campos: [["forca", "Força", -100, 100, 30], ["raio", "Raio (px)", 1, 6, 1]]},
+    ruido: {nome: "Reduzir ruído", ic: "✺", cor: "#8FD3FF", dica: "Tira o grão e as manchas de cor de imagem escura (ISO alto). Ponha como PRIMEIRO nó, antes da cor. Os dois níveis são medidos pelo botão do editor (REDUZIR RUÍDO DA IMAGEM); suba só se ainda sobrar grão. Esta versão limpa quadro a quadro (ainda não compara quadros vizinhos).",
+      p: {lum: 40, cor: 100, sy: 6, sc: 6, w0: 1280}, campos: [["lum", "Grão (brilho)", 0, 100, 40], ["cor", "Manchas de cor", 0, 100, 100], ["sy", "Nível do grão (medido)", 0, 40, 6], ["sc", "Nível da cor (medido)", 0, 40, 6]]},
+    hsl: {nome: "Cor de um assunto", ic: "🎯", cor: "#FF9F6B", dica: "Escolhe UMA cor da imagem (pele, céu, gramado, camisa) e mexe só nela. Ponha VER A SELEÇÃO em 1 para enxergar o que foi pego (o resto fica escuro) e volte a 0 no fim.",
+      p: {matiz: 25, faixa: 25, sMin: 12, lMin: 5, lMax: 95, suave: 30, ver: 0, temp: 0, tinta: 0, sat: 0, tom: 0, luz: 0}, campos: [["matiz", "Qual cor (0 vermelho · 60 amarelo · 120 verde · 240 azul)", 0, 360, 25], ["faixa", "Largura da cor", 5, 120, 25], ["sMin", "Só cor mais viva que", 0, 100, 12], ["lMin", "Só mais claro que", 0, 100, 5], ["lMax", "Só mais escuro que", 0, 100, 95], ["suave", "Suavizar a borda", 0, 100, 30], ["ver", "Ver a seleção (0 não · 1 sim)", 0, 1, 0],
+        ["temp", "Temperatura", -100, 100, 0], ["tinta", "Matiz (verde ↔ magenta)", -100, 100, 0], ["sat", "Saturação", -100, 100, 0], ["tom", "Girar a cor", -180, 180, 0], ["luz", "Luz", -100, 100, 0]]},
+    vin: {nome: "Vinheta", ic: "◉", cor: "#9AA7BD", dica: "Escurece (ou clareia) as bordas para puxar o olho ao centro.",
+      p: {qt: -30, meio: 50, red: 50, dif: 50}, campos: [["qt", "Quantidade (− escurece · + clareia)", -100, 100, -30], ["meio", "Ponto médio", 0, 100, 50], ["red", "Arredondamento", 0, 100, 50], ["dif", "Difusão", 5, 100, 50]]},
+    igual: {nome: "Igualar a outro take", ic: "⚖", cor: "#6BD6C9", dica: "Criado pelo botão ⚖ IGUALAR do editor: aproxima a luz e a cor deste take às do take de referência. A barra de mistura do nó dosa o efeito.",
+      p: {g: [1, 1, 1], o: [0, 0, 0]}},
     lut: {nome: "LUT", ic: "▦", cor: "#F2B200", dica: "Tabela de cor pronta (.cube). Use as suas ou as LUTs oficiais da câmera.",
       p: {lut: "", nome: ""}}
   };
@@ -61,6 +70,10 @@
       case "curv": return reta(p.y) && reta(p.r) && reta(p.g) && reta(p.b);
       case "sat": return !p.sat && !p.vib && !p.tom;
       case "nit": return !p.forca;
+      case "ruido": return !(+p.lum) && !(+p.cor);
+      case "hsl": return !p.ver && !p.temp && !p.tinta && !p.sat && !p.tom && !p.luz;
+      case "vin": return !p.qt;
+      case "igual": var gg = p.g || [1, 1, 1], oo = p.o || [0, 0, 0]; return Math.abs(gg[0] - 1) + Math.abs(gg[1] - 1) + Math.abs(gg[2] - 1) + Math.abs(oo[0]) + Math.abs(oo[1]) + Math.abs(oo[2]) < 0.004;
       case "lut": return !p.lut || !LUTS[p.lut];
     }
     return true;
@@ -130,6 +143,10 @@
       " else if(cu<7.5){vec3 a=(exp2((3.89616*x-2.27752)*3.321928)-.0108)/.9892;vec3 b=(x-.0929)/6.025;return mix(b,a,step(.14,x));}\n" +
       " return .18*exp2((x-.45)*8.)-.004;}\n" +
       "void main(){vec4 c=texture2D(t,v);vec3 l=max(dec(clamp(c.rgb,0.,1.)),0.)*ex;vec3 m=l*(1.+l/(wp*wp))/(1.+l);vec3 r=pow(max(m,0.),vec3(1./2.4));float L=dot(r,LW);r=mix(vec3(L),r,gs);FIM(r);}",
+    ruido: "uniform vec2 px;uniform float st,sl,sc,sg;vec3 yc(vec3 r){return vec3(dot(r,vec3(.299,.587,.114)),dot(r,vec3(-.168736,-.331264,.5)),dot(r,vec3(.5,-.418688,-.081312)));}float kk(float a){a=abs(a);return a<.5?.375:(a<1.5?.25:.0625);}void main(){vec4 c=texture2D(t,v);vec3 o=yc(c.rgb);float sy=0.,wy=0.,wc=0.;vec2 sC=vec2(0.);for(int i=-2;i<=2;i++){for(int j=-2;j<=2;j++){float k2=kk(float(i))*kk(float(j));vec3 s=yc(texture2D(t,v+vec2(float(i),float(j))*st*px).rgb);float dy=s.x-o.x;vec2 dc=s.yz-o.yz;float a=k2*exp(-dy*dy/sl);sy+=s.x*a;wy+=a;float b=k2*exp(-dot(dc,dc)/sc)*exp(-dy*dy/sg);sC+=s.yz*b;wc+=b;}}float Y=sy/max(wy,1e-6);vec2 C=sC/max(wc,1e-6);vec3 r=vec3(Y+1.402*C.y,Y-.344136*C.x-.714136*C.y,Y+1.772*C.x);FIM(r);}",
+    hsl: "uniform float hc,hw,sm,l0,l1,sf,vr,te,ti,sa,hu,lz;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;H/=6.;}float S=mx>.0001?d/mx:0.;float L=dot(q,LW);float e=.01+sf*.12;float dh=abs(mod(H-hc+.5,1.)-.5);float m=(1.-smoothstep(hw,hw+e+sf*.08,dh))*smoothstep(sm-e,sm+e,S)*smoothstep(l0-e,l0+e,L)*(1.-smoothstep(l1-e,l1+e,L));vec3 r=c.rgb;vec3 ax=vec3(.57735);float co=cos(hu),si=sin(hu);r=r*co+cross(ax,r)*si+ax*dot(ax,r)*(1.-co);r.r+=te*.15;r.b-=te*.15;r.g-=ti*.12;float Lr=dot(r,LW);r=mix(vec3(Lr),r,sa)*lz;r=mix(c.rgb,r,m);if(vr>.5)r=mix(vec3(L)*.22,c.rgb,m);FIM(r);}",
+    vin: "uniform float qt,me,rd,df;uniform vec2 px;void main(){vec4 c=texture2D(t,v);vec2 p=(v-.5)*2.;float as=px.y/px.x;vec2 pe=vec2(p.x*mix(1.,as,rd*step(1.,as)),p.y*mix(1.,1./as,rd*(1.-step(1.,as))));float dd=mix(max(abs(p.x),abs(p.y)),length(pe),.35+.65*rd);float m=smoothstep(me,me+df,dd);vec3 r=qt<0.?c.rgb*(1.+qt*m):c.rgb+(1.-c.rgb)*qt*m;FIM(r);}",
+    igual: "uniform vec3 g,o;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*g+o;FIM(r);}",
     wb: "uniform vec3 g;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*g;FIM(r);}",
     cont: "uniform float ex,ct,pv;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*ex;r=(r-pv)*ct+pv;FIM(r);}",
     prim: "uniform vec3 li,ga,gn,of;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*gn+of;r=r+li*(1.-r);r=pow(max(r,0.),1./ga);FIM(r);}",
@@ -186,6 +203,11 @@
         case "curv": var vc = JSON.stringify([p.y, p.r, p.g, p.b]), tc = TA["c" + n.id]; a = tc && tc.v === vc ? tc.t : aux("c" + n.id, vc, 256, 1, curvaTex(p));
           G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break;
         case "sat": f("sa", 1 + (+p.sat || 0) / 100); f("vi", (+p.vib || 0) / 100); f("hu", (+p.tom || 0) * Math.PI / 180); break;
+        case "ruido": G.uniform2f(P.u("px"), 1 / w, 1 / h); var ps = n.passo || 1, es = lim(w / (+p.w0 || 1280), 0.4, 2.5), sL = (+p.sy || 0) / 255 * es * 2.6 * (+p.lum || 0) / 100 / Math.sqrt(ps), sC = (+p.sc || 0) / 255 * es * 3.4 * (+p.cor || 0) / 100, sG = Math.max((+p.sy || 0) / 255 * es * 7, 0.03);
+          f("st", ps); f("sl", Math.max(2 * sL * sL, 1e-9)); f("sc", Math.max(2 * sC * sC, 1e-9)); f("sg", 2 * sG * sG); break;
+        case "hsl": f("hc", ((+p.matiz || 0) % 360) / 360); f("hw", lim(+p.faixa || 25, 2, 180) / 360 / 2); f("sm", (+p.sMin || 0) / 100); f("l0", (+p.lMin || 0) / 100); f("l1", (p.lMax == null ? 95 : +p.lMax) / 100); f("sf", (+p.suave || 0) / 100); f("vr", +p.ver ? 1 : 0); f("te", (+p.temp || 0) / 100); f("ti", (+p.tinta || 0) / 100); f("sa", 1 + (+p.sat || 0) / 100); f("hu", (+p.tom || 0) * Math.PI / 180); f("lz", Math.pow(2, (+p.luz || 0) / 100)); break;
+        case "vin": G.uniform2f(P.u("px"), 1 / w, 1 / h); f("qt", (+p.qt || 0) / 100); f("me", 0.25 + (p.meio == null ? 50 : +p.meio) / 100 * 0.9); f("rd", (p.red == null ? 50 : +p.red) / 100); f("df", 0.05 + (p.dif == null ? 50 : +p.dif) / 100 * 0.9); break;
+        case "igual": v3("g", p.g || [1, 1, 1]); v3("o", p.o || [0, 0, 0]); break;
         case "nit": G.uniform2f(P.u("px"), 1 / w, 1 / h); f("am", (+p.forca || 0) / (p.forca < 0 ? 100 : 40)); f("ra", lim(+p.raio || 1, 1, 6)); break;
         case "lut": var l = LUTS[p.lut]; a = aux("l" + l.id, l.v, l.n * l.n, l.n, l.dados); G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); f("n", l.n); break;
       }
@@ -196,6 +218,7 @@
       op = op || {}; if (!fonte || !fw || !fh) return null;
       var lista = cadeia(g); if (op.ate) { var ix = lista.map(function (n) { return n.id; }).indexOf(op.ate); if (ix >= 0) lista = lista.slice(0, ix); }
       lista = lista.filter(function (n) { return !neutro(n) && !(op.semEspacial && n.tipo === "nit"); });
+      var exp = []; lista.forEach(function (n) { if (n.tipo !== "ruido") { exp.push(n); return; } [1, 2, 4].forEach(function (ps) { var q = Object.create(n); q.passo = ps; q.k = 100; exp.push(q); }); }); lista = exp;   /* ruído = 3 passes (fino, médio, largo) */
       if (!lista.length && !op.sempre) return null; if (!iniciar()) return null;
       try {
         var d = op.exato ? [fw, fh] : medida(fw, fh, op.max || 2560), w = d[0], h = d[1]; alvos(w, h); GL.disable(GL.BLEND);
@@ -218,6 +241,11 @@
     return {n: n, dados: o}; }
 
   /* ───────── presets de fábrica (criação própria) ───────── */
+  /* põe (ou atualiza) um nó do tipo dado no FIM do fluxo — usado pelo ⚖ IGUALAR do editor */
+  function porNo(g, tipo, p, noComeco) { if (!g || !g.nos) g = vazio(); var n = g.nos.filter(function (x) { return x.tipo === tipo; })[0];
+    if (!n && noComeco) { n = novo(tipo, 40, 150); g.nos.push(n); var li = (g.lig || []).filter(function (q) { return q[0] === "in"; })[0]; if (li) { var para = li[1]; li[1] = n.id; g.lig.push([n.id, para]); } else { g.lig = g.lig || []; g.lig.push(["in", n.id], [n.id, "out"]); } }
+    if (!n) { n = novo(tipo, 150 + g.nos.length * 188, 60 + (g.nos.length % 2) * 46); g.nos.push(n); var l = (g.lig || []).filter(function (q) { return q[1] === "out"; })[0]; if (l) { var de = l[0]; l[1] = n.id; g.lig.push([n.id, "out"]); if (de === n.id) l[0] = "in"; } else { g.lig = g.lig || []; g.lig.push(["in", n.id], [n.id, "out"]); } }
+    Object.keys(p || {}).forEach(function (k) { n.p[k] = p[k]; }); n.off = false; return g; }
   function linha(lista) { var g = {nos: [], lig: []}, ant = "in"; lista.forEach(function (q, i) { var n = novo(q[0], 150 + i * 188, 60 + (i % 2) * 46); Object.keys(q[1] || {}).forEach(function (k) { n.p[k] = q[1][k]; }); if (q[2] != null) n.k = q[2]; g.nos.push(n); g.lig.push([ant, n.id]); ant = n.id; }); g.lig.push([ant, "out"]); return g; }
   var S = [[0, 0], [0.25, 0.2], [0.75, 0.8], [1, 1]], SF = [[0, 0.03], [0.22, 0.16], [0.78, 0.84], [1, 0.97]];
   var PRESETS = [
@@ -489,6 +517,6 @@
     TIPOS: TIPOS, LOGS: LOGS, PRESETS: PRESETS, LUTS: LUTS, novo: novo, vazio: vazio, cadeia: cadeia, ativo: ativo, neutro: neutro,
     aplicar: function (f, fw, fh, g, op) { return M1.aplicar(f, fw, fh, g, op); }, suporta: function () { return M1.ok(); }, bits: function () { return M1.bits(); },
     lerCube: lerCube, escreverCube: escreverCube, gerarLut: gerarLut, lutGuardar: lutGuardar, lutApagar: lutApagar, lutsCarregar: lutsCarregar, luts: function () { return LUTLISTA || []; },
-    curva256: curva256, rodaRGB: rodaRGB, escopos: escopos, abrir: abrir, fechar: fechar, aberta: function () { return !!A; }, tela: function () { return A && A.api; }, linha: linha
+    curva256: curva256, rodaRGB: rodaRGB, escopos: escopos, abrir: abrir, fechar: fechar, aberta: function () { return !!A; }, tela: function () { return A && A.api; }, linha: linha, porNo: porNo
   };
 })();

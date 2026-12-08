@@ -515,8 +515,28 @@
   function sel() { return P.clips.filter(function (c) { return c.id === SEL; })[0] || null; }
   function vel(c) { return +c.vel > 0 ? +c.vel : 1; }
   // corta o clipe c no tempo t (devolve a 2ª parte); a lâmina (C), o Ctrl+K e o ✂ DIVIDIR usam esta
+  /* 08/12 MOVIMENTO (keyframes) no take de vídeo/foto: c.kf = {x|y|esc|giro|op: [{t, v}]} com t em segundos desde o começo do take.
+     Entre dois pontos o valor anda suave (entra e sai devagar). comKf(c, T) devolve o take com os valores daquele instante — o desenho usa só isso. */
+  var KFP = ["esc", "x", "y", "giro", "op"], KFN = {esc: "Tamanho", x: "Posição ↔", y: "Posição ↕", giro: "Giro", op: "Opacidade"};
+  function kfBase(c, k) { return k === "esc" ? (c.esc || 100) : k === "op" ? (c.op == null ? 100 : c.op) : (c[k] || 0); }
+  function kfVal(a, rel) { if (rel <= a[0].t) return a[0].v; var n = a.length; if (rel >= a[n - 1].t) return a[n - 1].v; for (var i = 1; i < n; i++) if (rel <= a[i].t) { var p = (rel - a[i - 1].t) / Math.max(0.0001, a[i].t - a[i - 1].t); p = p * p * (3 - 2 * p); return a[i - 1].v + (a[i].v - a[i - 1].v) * p; } return a[n - 1].v; }
+  function comKf(c, t) { if (!c.kf) return c; var o = null, rel = t - c.ini; KFP.forEach(function (k) { var a = c.kf[k]; if (a && a.length) { o = o || Object.create(c); o[k] = kfVal(a, rel); } }); return o || c; }
+  function kfTem(c, k, rel) { var a = c.kf && c.kf[k]; if (!a) return -1; for (var i = 0; i < a.length; i++) if (Math.abs(a[i].t - rel) < 0.045) return i; return -1; }
+  function kfPor(c, k, rel, v) { c.kf = c.kf || {}; var a = c.kf[k] = c.kf[k] || [], i = kfTem(c, k, rel); rel = Math.round(lim(rel, 0, c.dur) * 100) / 100; if (i >= 0) a[i].v = v; else { a.push({t: rel, v: v}); a.sort(function (p, q) { return p.t - q.t; }); } }
+  function kfTirar(c, k, rel) { var i = kfTem(c, k, rel); if (i < 0) return; c.kf[k].splice(i, 1); if (!c.kf[k].length) delete c.kf[k]; if (!Object.keys(c.kf).length) delete c.kf; }
+  function kfConta(c) { var n = 0; if (c.kf) KFP.forEach(function (k) { n += (c.kf[k] || []).length; }); return n; }
+  var KFPRE = {zoomIn: {nome: "Zoom lento (aproxima)", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, e], [c.dur, Math.round(e * 1.18)]]}; }},
+    zoomOut: {nome: "Zoom lento (afasta)", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.round(e * 1.18)], [c.dur, e]]}; }},
+    dir: {nome: "Deslizar →", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], x: [[0, -4], [c.dur, 4]]}; }},
+    esq: {nome: "Deslizar ←", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], x: [[0, 4], [c.dur, -4]]}; }},
+    sobe: {nome: "Subir devagar", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], y: [[0, 4], [c.dur, -4]]}; }},
+    entra: {nome: "Entrar de baixo", f: function (c) { var d = Math.min(0.8, c.dur / 2), y = kfBase(c, "y"); return {y: [[0, y + 60], [d, y]], op: [[0, 0], [d * 0.6, kfBase(c, "op")]]}; }},
+    surge: {nome: "Surgir crescendo", f: function (c) { var d = Math.min(0.7, c.dur / 2), e = kfBase(c, "esc"); return {esc: [[0, Math.round(e * 0.6)], [d, e]], op: [[0, 0], [d * 0.7, kfBase(c, "op")]]}; }}};
+  function kfPreset(c, q) { var r = KFPRE[q].f(c); c.kf = {}; Object.keys(r).forEach(function (k) { c.kf[k] = r[k].map(function (p) { return {t: Math.round(p[0] * 100) / 100, v: p[1]}; }); }); }
+  function kfDividir(c, d, dl) { if (!c.kf) return; var antes = {}, depois = {}; KFP.forEach(function (k) { var a = c.kf[k]; if (!a || !a.length) return; var vm = kfVal(a, dl), e = a.filter(function (p) { return p.t < dl - 0.01; }), f = a.filter(function (p) { return p.t > dl + 0.01; }).map(function (p) { return {t: Math.round((p.t - dl) * 100) / 100, v: p.v}; });
+      e.push({t: Math.round(dl * 100) / 100, v: vm}); f.unshift({t: 0, v: vm}); antes[k] = e; depois[k] = f; }); c.kf = antes; d.kf = depois; }
   function dividirEm(c, t) { t = Math.round(t * 20) / 20; if (!c || t <= c.ini + 0.05 || t >= c.ini + c.dur - 0.05) return null;
-    var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ini = t; d.dur = Math.round((c.ini + c.dur - t) * 100) / 100; if (d.leg) { var dl = t - c.ini; d.leg.pal = d.leg.pal.map(function (w) { return {w: w.w, i: w.i - dl, f: w.f - dl}; }).filter(function (w) { return (w.i + w.f) / 2 >= 0; }); c.leg.pal = c.leg.pal.filter(function (w) { return (w.i + w.f) / 2 < dl; }); d.txt = d.leg.pal.map(function (w) { return w.w; }).join(" ") || d.txt; c.txt = c.leg.pal.map(function (w) { return w.w; }).join(" ") || c.txt; } if (c.tipo !== "texto" && c.tipo !== "imagem") d.corte = (c.corte || 0) + (t - c.ini) * vel(c); d.fin = 0; d.trans = null; c.dur = Math.round((t - c.ini) * 100) / 100; c.fout = 0; P.clips.push(d); return d; }
+    var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ini = t; d.dur = Math.round((c.ini + c.dur - t) * 100) / 100; if (d.leg) { var dl = t - c.ini; d.leg.pal = d.leg.pal.map(function (w) { return {w: w.w, i: w.i - dl, f: w.f - dl}; }).filter(function (w) { return (w.i + w.f) / 2 >= 0; }); c.leg.pal = c.leg.pal.filter(function (w) { return (w.i + w.f) / 2 < dl; }); d.txt = d.leg.pal.map(function (w) { return w.w; }).join(" ") || d.txt; c.txt = c.leg.pal.map(function (w) { return w.w; }).join(" ") || c.txt; } if (c.tipo !== "texto" && c.tipo !== "imagem") d.corte = (c.corte || 0) + (t - c.ini) * vel(c); d.fin = 0; d.trans = null; kfDividir(c, d, t - c.ini); c.dur = Math.round((t - c.ini) * 100) / 100; c.fout = 0; P.clips.push(d); return d; }
   function dividir() { var c = sel(), alvos = c ? [c] : P.clips.filter(function (x) { return T > x.ini + 0.05 && T < x.ini + x.dur - 0.05; });
     var n = 0, ult = null; alvos.forEach(function (x) { var d = dividirEm(x, T); if (d) { n++; ult = d; } });
     if (!n) { aviso("Ponha a agulha em cima de um clipe para dividir", true); return; } if (ult) SEL = ult.id; tudo(); aviso("✂ Dividido" + (n > 1 ? " em " + n + " camadas" : "") + "."); }
@@ -562,13 +582,13 @@
   function colar() { if (!COPIA) { aviso("Nada copiado ainda (Ctrl+C num clipe).", true); return; } if (Array.isArray(COPIA)) { var b0 = Math.min.apply(null, COPIA.map(function (x) { return x.ini; })), nv = []; COPIA.forEach(function (x) { var k = JSON.parse(JSON.stringify(x)); k.id = uid(); k.ini = Math.round((T + x.ini - b0) * 20) / 20; P.clips.push(k); nv.push(k.id); }); GRUPO = nv; SEL = nv[0]; tudo(); aviso(nv.length + " takes colados na agulha."); return; }
     var d = JSON.parse(JSON.stringify(COPIA)); d.id = uid(); d.ini = Math.round(T * 20) / 20; P.clips.push(d); SEL = d.id; tudo(); aviso("Colado na agulha."); }
   /* COPIAR E COLAR AJUSTES (atributos) de um take em outro: cada grupo só entra onde faz sentido (som em quem tem som, imagem em quem tem imagem) */
-  var ATRIB = null, AT_VIS = ["ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz"], AT_TEMPO = ["fin", "fout"];
+  var ATRIB = null, AT_VIS = ["kf", "mescla", "ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom"], AT_TEMPO = ["fin", "fout"];
   function temSom(c) { return c.tipo === "video" || c.tipo === "audio"; }
   function temImg(c) { return c.tipo === "video" || c.tipo === "imagem"; }
   /* ⟲ REMOVER ATRIBUTOS (24/11, dono: "no vídeo também, no menu do clique com o mouse"): o take volta ao original — sai cor, efeitos, chroma,
      pessoa e fundo, máscara, divisão de tela, transição, rastreio, posição/tamanho/opacidade, entradas suaves e tratamento de som.
      FICAM: o arquivo, o lugar na linha do tempo, os cortes, a velocidade, o texto escrito e o conteúdo do motion. Entra no desfazer. */
-  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
+  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "kf", "mescla", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
   function temAtrib(c) { return ATRIB_TIRAR.some(function (k) { return c[k] != null && c[k] !== "" && !(k === "esc" && c[k] === 100) && !(k === "op" && c[k] === 100) && !((k === "x" || k === "y") && !c[k]) && !(k === "vol" && c[k] === 100); }); }
   function removerAtrib(lst) { lst = (lst || []).filter(Boolean); if (!lst.length) return; lst.forEach(function (c) { ATRIB_TIRAR.forEach(function (k) { delete c[k]; });
       if (c.tipo === "texto") { c.tam = c.tam || 6; } if (c.tipo === "elemento" || c.tipo === "imagem" || c.tipo === "video") { c.esc = 100; c.op = 100; c.x = 0; c.y = 0; delete c.ex; delete c.ey; } if (c.tipo === "elemento" && String(c.el).indexOf("mo:") === 0) c.cor = "#FFC24A"; });
@@ -625,18 +645,47 @@
 
   /* ---------- prévia ---------- */
   var ACTX = null, MESTRE = null, DEST = null;
-  function audioCtx() { if (ACTX) return ACTX; var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ACTX = new C(); MESTRE = ACTX.createGain(); MESTRE.connect(ACTX.destination); DEST = ACTX.createMediaStreamDestination(); MESTRE.connect(DEST); Object.keys(EL).forEach(function (k) { ligarSom(EL[k]); }); return ACTX; }
+  function audioCtx() { if (ACTX) return ACTX; var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ACTX = new C(); MESTRE = ACTX.createGain(); MESTRE.connect(ACTX.destination); DEST = ACTX.createMediaStreamDestination(); MESTRE.connect(DEST); try { medidorLigar(); } catch (e) {} Object.keys(EL).forEach(function (k) { ligarSom(EL[k]); }); return ACTX; }
+  /* 08/12 MEDIDOR DE VOLUME AO VIVO (LUFS): o som do MESTRE passa pelos dois filtros "K" da norma BS.1770 (aproximados por biquads do
+     navegador) e é medido por canal na janela de ~0,34 s (momentâneo). Só mede — não muda o som. O número exato do arquivo é o do export. */
+  var MED = null;
+  function medidorLigar() { if (MED || !ACTX || !document.getElementById("veLufs")) return; var k1 = ACTX.createBiquadFilter(), k2 = ACTX.createBiquadFilter(), sp = ACTX.createChannelSplitter(2), aL = ACTX.createAnalyser(), aR = ACTX.createAnalyser(), aP = ACTX.createAnalyser();
+    k1.type = "highshelf"; k1.frequency.value = 1500; k1.gain.value = 4; k2.type = "highpass"; k2.frequency.value = 38; k2.Q.value = 0.5; aL.fftSize = aR.fftSize = 16384; aP.fftSize = 2048;
+    MESTRE.connect(k1); k1.connect(k2); k2.connect(sp); sp.connect(aL, 0); sp.connect(aR, 1); MESTRE.connect(aP);
+    MED = {aL: aL, aR: aR, aP: aP, bL: new Float32Array(16384), bR: new Float32Array(16384), bP: new Float32Array(2048), hist: [], pico: -99, el: document.getElementById("veLufs")};
+    setInterval(medidorPasso, 160); }
+  function medidorPasso() { var m = MED; if (!m || !m.el) return; if (!TOCANDO || GRAV) { if (m.on) { m.on = 0; m.hist = []; m.pico = -99; m.el.classList.remove("alto", "bom"); m.el.querySelector("b").textContent = "— LUFS"; m.el.querySelector("i").style.width = "0"; } return; } m.on = 1;
+    m.aL.getFloatTimeDomainData(m.bL); m.aR.getFloatTimeDomainData(m.bR); m.aP.getFloatTimeDomainData(m.bP); var q = 0, i, n = m.bL.length; for (i = 0; i < n; i++) q += m.bL[i] * m.bL[i] + m.bR[i] * m.bR[i]; q /= n;
+    var pk = 0; for (i = 0; i < m.bP.length; i++) { var v = Math.abs(m.bP[i]); if (v > pk) pk = v; } var pdb = pk > 0 ? 20 * Math.log10(pk) : -99; m.pico = Math.max(pdb, m.pico - 0.6);
+    m.hist.push(q); if (m.hist.length > 19) m.hist.shift(); var md = 0; m.hist.forEach(function (x) { md += x; }); md /= m.hist.length; var lu = md > 1e-9 ? -0.691 + 10 * Math.log10(md) : -70;
+    window.__veLufsVivo = {curto: lu, mom: q > 1e-9 ? -0.691 + 10 * Math.log10(q) : -70, pico: m.pico}; var alvo = (pad().lufs || -14);
+    m.el.querySelector("b").textContent = (lu <= -69 ? "silêncio" : lu.toFixed(1).replace(".", ",") + " LUFS") + (m.pico > -1 ? " · pico alto" : ""); m.el.querySelector("i").style.width = lim((lu + 50) / 50 * 100, 0, 100) + "%";
+    m.el.classList.toggle("alto", lu > alvo + 3 || m.pico > -1); m.el.classList.toggle("bom", lu <= alvo + 3 && lu >= alvo - 4 && m.pico <= -1); }
   /* cada take com som passa por: corta-grave (zumbido) → corta-agudo (chiado) → presença da voz → compressor → volume → mestre.
      Desligado, cada filtro fica neutro. A exportação grava o MESMO som (MESTRE → DEST), então o que se ouve é o que sai. */
-  function ligarSom(o) { if (!ACTX || o.g || !o.e || o.semSom) return; if (o.e.__som) { var k = o.e.__som; o.hp = k.hp; o.lp = k.lp; o.pk = k.pk; o.cp = k.cp; o.g = k.g; o.fx = ""; return; } try { var s = ACTX.createMediaElementSource(o.e);
+  function ligarSom(o) { if (!ACTX || o.g || !o.e || o.semSom) return; if (o.e.__som) { var k = o.e.__som; o.hp = k.hp; o.lp = k.lp; o.pk = k.pk; o.cp = k.cp; o.g = k.g; o.ex = k.ex; o.fx = ""; return; } try { var s = ACTX.createMediaElementSource(o.e);
       o.hp = ACTX.createBiquadFilter(); o.hp.type = "highpass"; o.hp.frequency.value = 10; o.lp = ACTX.createBiquadFilter(); o.lp.type = "lowpass"; o.lp.frequency.value = 20000;
       o.pk = ACTX.createBiquadFilter(); o.pk.type = "peaking"; o.pk.frequency.value = 3000; o.pk.Q.value = 0.9; o.pk.gain.value = 0;
       o.cp = ACTX.createDynamicsCompressor(); o.cp.threshold.value = 0; o.cp.ratio.value = 1; o.cp.attack.value = 0.005; o.cp.release.value = 0.2; o.cp.knee.value = 6;
-      o.g = ACTX.createGain(); s.connect(o.hp); o.hp.connect(o.lp); o.lp.connect(o.pk); o.pk.connect(o.cp); o.cp.connect(o.g); o.g.connect(MESTRE); o.fx = "";  o.e.__som = {hp: o.hp, lp: o.lp, pk: o.pk, cp: o.cp, g: o.g}; } catch (e) { o.semSom = true; } }
+      o.ex = somExtras(ACTX);
+      o.g = ACTX.createGain(); s.connect(o.hp); o.hp.connect(o.lp); o.lp.connect(o.ex.ent); o.ex.sai.connect(o.pk); o.pk.connect(o.cp); o.cp.connect(o.g); o.g.connect(MESTRE); o.fx = "";  o.e.__som = {hp: o.hp, lp: o.lp, pk: o.pk, cp: o.cp, g: o.g, ex: o.ex}; } catch (e) { o.semSom = true; } }
   var RUIDO = {0: [10, 20000], 1: [80, 14000], 2: [120, 10000], 3: [170, 7000]};
-  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0); if (!o.hp || o.fx === chave) return; o.fx = chave; var r = RUIDO[c.ruido || 0] || RUIDO[0], t = ACTX.currentTime;
-    o.hp.frequency.setTargetAtTime(r[0], t, 0.02); o.lp.frequency.setTargetAtTime(r[1], t, 0.02); o.pk.gain.setTargetAtTime(c.voz ? 4 : 0, t, 0.02);
-    o.cp.threshold.setTargetAtTime(c.voz ? -24 : 0, t, 0.02); o.cp.ratio.setTargetAtTime(c.voz ? 3 : 1, t, 0.02); }
+  /* 08/12 LIMPAR A FALA: zumbido da rede (50/60 Hz + 2 harmônicos), sibilância (corte fixo em 6,5 kHz) e equalizador de voz.
+     somCfg(c) é a ÚNICA conta: vale no play (filtrosSom) e no arquivo (somOffline). Desligado = tudo neutro. */
+  var EQV = {"": {nome: "Sem equalizador", ls: 0, pk: 0, hs: 0}, equil: {nome: "Voz equilibrada", ls: -3, pk: 2, hs: 2}, grave: {nome: "Voz encorpada", ls: 4, pk: 1, hs: 0}, clara: {nome: "Voz clara", ls: -5, pk: 3, hs: 4}, tel: {nome: "Telefone", ls: 0, pk: 3, hs: 0, hp: 300, lp: 3400}};
+  var TSOM = {fala: {nome: "Fala", ic: "🗣", p: {voz: 1, eq: "equil", ruido: 1, sib: 1}}, musica: {nome: "Música", ic: "🎵", p: {voz: 0, eq: "", ruido: 0, sib: 0}}, efeito: {nome: "Efeito", ic: "💥", p: {voz: 0, eq: "", ruido: 0, sib: 0}}, amb: {nome: "Ambiente", ic: "🌳", p: {voz: 0, eq: "", ruido: 0, sib: 0}}};
+  var SIB = [0, -5, -10];
+  function somCfg(c) { var r = RUIDO[c.ruido || 0] || RUIDO[0], e = EQV[c.eq || ""] || EQV[""], h = +c.hum || 0;
+    return {hp: Math.max(r[0], e.hp || 0), lp: Math.min(r[1], e.lp || 20000), hum: h, sib: SIB[c.sib || 0] || 0, ls: e.ls, hs: e.hs, pk: (c.voz ? 4 : 0) + e.pk, thr: c.voz ? -24 : 0, ratio: c.voz ? 3 : 1}; }
+  function somLigado(c) { return !!(c.ruido || c.voz || c.hum || c.sib || c.eq); }
+  function somExtras(ctx) { var n = [], bq = function (tipo, f, q) { var b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; b.gain.value = 0; n.push(b); return b; };
+    var x = {h1: bq("peaking", 60, 30), h2: bq("peaking", 120, 30), h3: bq("peaking", 180, 30), ds: bq("peaking", 6500, 1.4), ls: bq("lowshelf", 140), hs: bq("highshelf", 8000)};
+    for (var i = 1; i < n.length; i++) n[i - 1].connect(n[i]); x.ent = n[0]; x.sai = n[n.length - 1]; return x; }
+  function somExtrasAplicar(x, k, t) { var p = function (a, v) { if (t == null) a.value = v; else a.setTargetAtTime(v, t, 0.02); }, f = k.hum || 60, gh = k.hum ? -34 : 0;
+    p(x.h1.frequency, f); p(x.h2.frequency, f * 2); p(x.h3.frequency, f * 3); p(x.h1.gain, gh); p(x.h2.gain, gh ? -26 : 0); p(x.h3.gain, gh ? -20 : 0); p(x.ds.gain, k.sib); p(x.ls.gain, k.ls); p(x.hs.gain, k.hs); }
+  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0) + "|" + (c.hum || 0) + "|" + (c.sib || 0) + "|" + (c.eq || ""); if (!o.hp || o.fx === chave) return; o.fx = chave; var k = somCfg(c), t = ACTX.currentTime;
+    o.hp.frequency.setTargetAtTime(k.hp, t, 0.02); o.lp.frequency.setTargetAtTime(k.lp, t, 0.02); o.pk.gain.setTargetAtTime(k.pk, t, 0.02);
+    o.cp.threshold.setTargetAtTime(k.thr, t, 0.02); o.cp.ratio.setTargetAtTime(k.ratio, t, 0.02); if (o.ex) somExtrasAplicar(o.ex, k, t); }
   var ONDA = {}, ONDA_MAX = 200 * 1048576;
   function analisar(m) { if (!m || !m.blob || m.avchd || (m.tipo !== "audio" && m.tipo !== "video")) return Promise.resolve(null); if (ONDA[m.id]) return ONDA[m.id];
     if (m.blob.size > ONDA_MAX) { ONDA[m.id] = Promise.resolve(null); return ONDA[m.id]; }
@@ -896,7 +945,7 @@
     return {lufs: lu, ganho: gdb, limitou: limitou}; }
   /* EXTRAIR ÁUDIO: o som do vídeo vira um take próprio na camada TRILHA (mesmo trecho) e o vídeo fica mudo */
   function extrairAudio(c) { if (!c || c.tipo !== "video") return; var trilha = P.clips.some(function (x) { return x.trilha === "a1" && x.ini < c.ini + c.dur - 0.01 && x.ini + x.dur > c.ini + 0.01; }) ? "a2" : "a1";
-    var a = {id: uid(), trilha: trilha, tipo: "audio", mid: c.mid, ini: c.ini, dur: c.dur, corte: c.corte || 0, vel: vel(c), vol: c.vol == null ? 100 : c.vol, fin: c.fin || 0, fout: c.fout || 0, ruido: c.ruido || 0, voz: c.voz || 0, normG: c.normG};
+    var a = {id: uid(), trilha: trilha, tipo: "audio", mid: c.mid, ini: c.ini, dur: c.dur, corte: c.corte || 0, vel: vel(c), vol: c.vol == null ? 100 : c.vol, fin: c.fin || 0, fout: c.fout || 0, ruido: c.ruido || 0, voz: c.voz || 0, hum: c.hum || 0, sib: c.sib || 0, eq: c.eq || "", tsom: c.tsom || "", normG: c.normG};
     c.vol = 0; P.clips.push(a); SEL = a.id; tudo(); aviso("🎵 Áudio extraído para a camada " + (trilha === "a1" ? "TRILHA" : "EFEITOS") + " — o vídeo ficou mudo."); }
   /* ---------- MODELOS (21/11): espaços para trocar pelo take do usuário ---------- */
   function melhorCorte(m, dur, k) { if (m.tipo !== "video") return 0; var md = m.dur || 0; if (md >= dur + 8) return Math.min(md - dur, 4 + (k || 0) * dur); return Math.max(0, (md - dur) / 2); }
@@ -1253,9 +1302,10 @@
   function caixaTake(c) { var f = fonteDe(c, T, true); if (!f || !f.w) return null; var W = cv.width, H = cv.height, s = (c.encaixe === "caber" ? Math.min : Math.max)(W / f.w, H / f.h) * (c.esc || 100) / 100, w = f.w * s * (c.ex || 100) / 100, h = f.h * s * (c.ey || 100) / 100;
     return {x: (W - w) / 2 + (c.x || 0) / 100 * W, y: (H - h) / 2 + (c.y || 0) / 100 * H, w: w, h: h}; }
   /* 28/11 (dono: girar, virar como espelho, 90/180 e livre com os dedos): giro do take em volta do próprio centro (c.giro em graus, c.fh/c.fv espelhos) */
+  var MESCLAS = {"": "Normal", screen: "Clarear (tela)", lighten: "Só o mais claro", multiply: "Multiplicar (escurece)", darken: "Só o mais escuro", overlay: "Sobrepor (contraste)", "soft-light": "Luz suave", difference: "Diferença"};
   function girarTake(c, x, y, w, h) { if (!c.giro && !c.fh && !c.fv) return; cx.translate(x + w / 2, y + h / 2); if (c.giro) cx.rotate(c.giro * Math.PI / 180); if (c.fh || c.fv) cx.scale(c.fh ? -1 : 1, c.fv ? -1 : 1); cx.translate(-(x + w / 2), -(y + h / 2)); }
   function desenharMidia(fonte, fw, fh, c, t, mod) {
-    c = comRastro(c, t);
+    c = comRastro(comKf(c, t), t);
     if (!fw || !fh) return; mod = mod || {}; if (c.ck && !SEM_CK && window.BWChroma) { var semFundo = BWChroma.aplicar(fonte, fw, fh, c); if (semFundo) fonte = semFundo; }   /* chroma key: o fundo some antes de tudo */
     if (c.nos && !SEM_CK && window.BWCorNos && BWCorNos.ativo(c.nos)) { var comNos = BWCorNos.aplicar(fonte, fw, fh, c.nos, {max: Math.max(1280, cv.width, cv.height)}); if (comNos) fonte = comNos; }   /* COR AVANÇADA (nós): antes da cor simples */
     if (c.grade && !SEM_CK && window.BWCor && BWCor.ativo(c.grade)) { var comCor = BWCor.aplicar(fonte, fw, fh, c.grade); if (comCor) fonte = comCor; }   /* cor do take (BWCor), depois do recorte */
@@ -1265,7 +1315,7 @@
     var W = cv.width, H = cv.height, s = (c.encaixe === "caber" ? Math.min : Math.max)(W / fw, H / fh) * (c.esc || 100) / 100, w = fw * s * (c.ex || 100) / 100, h = fh * s * (c.ey || 100) / 100;
     var a = (c.op == null ? 100 : c.op) / 100 * fade(c, t) * (mod.a == null ? 1 : mod.a); if (a <= 0.001) return;
     var x = (W - w) / 2 + (c.x || 0) / 100 * W, y = (H - h) / 2 + (c.y || 0) / 100 * H;
-    cx.save(); if (mod.recorte) { cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); }
+    cx.save(); if (mod.recorte) { cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); } if (c.mescla && MESCLAS[c.mescla]) cx.globalCompositeOperation = c.mescla;
     if (mod.dx || mod.dy || (mod.k && mod.k !== 1) || mod.r) { cx.translate(W / 2 + (mod.dx || 0) * W, H / 2 + (mod.dy || 0) * H); if (mod.r) cx.rotate(mod.r); if (mod.k) cx.scale(mod.k, mod.k); cx.translate(-W / 2, -H / 2); }
     girarTake(c, x, y, w, h);
     var fonteFinal = fonte;
@@ -1874,8 +1924,12 @@
       (c.anima === "anel" ? faixaR("raio", "Tamanho do anel", 15, 60, c.raio || 38, "%") + faixaR("velAnel", "Velocidade do giro", -2, 2, c.velAnel == null ? 0.7 : c.velAnel, "", 0.1) : "") +
       '<p class="ve-sub">EM RELAÇÃO À PESSOA</p><div class="ve-vchips"><button type="button" data-frente="0"' + (!c.frente ? ' class="on"' : "") + '>' + vv("ia:t=0", 160, 100) + '<span>Atrás da pessoa</span></button><button type="button" data-frente="1"' + (c.frente ? ' class="on"' : "") + '>' + vv("ia:t=1", 160, 100) + '<span>Na frente</span></button></div>' +
       '<p class="ve-nota" style="margin:4px 0 0">"Atrás da pessoa" funciona quando o take tem PESSOA E FUNDO (IA) analisado com "pessoa na frente" ligado.</p>');
-    if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, c.esc, "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") + ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar ? BWGirar.html("veTake", { r: c.giro || 0, h: !!c.fh, v: !!c.fv }) : "") : "") +
-      faixaR("x", "Posição ↔", -60, 60, c.x || 0, "%") + faixaR("y", "Posição ↕", -60, 60, c.y || 0, "%") + faixaR("op", "Opacidade", 0, 100, c.op == null ? 100 : c.op, "%"));
+    var ck = comKf(c, T); if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, Math.round(ck.esc || 100), "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") + ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar ? BWGirar.html("veTake", { r: c.giro || 0, h: !!c.fh, v: !!c.fv }) : "") : "") +
+      (c.tipo !== "texto" ? '<label class="um"><span>Mistura com o que está embaixo</span><select data-p="mescla" aria-label="Modo de mistura">' + Object.keys(MESCLAS).map(function (q) { return '<option value="' + q + '"' + ((c.mescla || "") === q ? " selected" : "") + '>' + MESCLAS[q] + '</option>'; }).join("") + '</select></label>' : "") +
+      faixaR("x", "Posição ↔", -60, 60, Math.round(ck.x || 0), "%") + faixaR("y", "Posição ↕", -60, 60, Math.round(ck.y || 0), "%") + faixaR("op", "Opacidade", 0, 100, Math.round(ck.op == null ? 100 : ck.op), "%") +
+      ((c.tipo === "video" || c.tipo === "imagem") ? '<p class="ve-sub">MOVIMENTO (o take anda, cresce ou surge sozinho)</p><div class="ve-chips">' + Object.keys(KFPRE).map(function (q) { return '<button type="button" data-kfpre="' + q + '">' + KFPRE[q].nome + '</button>'; }).join("") + '</div>' +
+        '<p class="ve-nota" style="margin:4px 0">Do seu jeito: ponha a agulha num ponto, ajuste as barras e toque no ◆ do que deve mudar. Faça o mesmo em outro ponto — o take anda de um ao outro.</p><div class="ve-chips" id="veKfBts">' + KFP.map(function (k) { return '<button type="button" data-kf="' + k + '"' + (kfTem(c, k, T - c.ini) >= 0 ? ' class="on"' : "") + '>◆ ' + KFN[k] + (c.kf && c.kf[k] ? " (" + c.kf[k].length + ")" : "") + '</button>'; }).join("") + '</div>' +
+        (kfConta(c) ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="kfAnt">◀ PONTO</button><button class="ve-bt" type="button" data-acao="kfProx">PONTO ▶</button><button class="ve-bt perigo" type="button" data-acao="kfLimpar">✕ TIRAR O MOVIMENTO</button></div>' : "") : ""));
     if (c.tipo === "video" || c.tipo === "audio") h += g("som", "SOM", '<label><span>Volume</span><input type="range" data-p="volDb" min="-40" max="12" step="0.5" value="' + dbDe(c) + '" aria-label="Volume em dB"><output>' + (dbDe(c) <= -40 ? "mudo" : String(dbDe(c)).replace(".", ",") + " dB") + '</output></label>' +
       '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="mudo">' + (c.vol === 0 ? "🔈 DEVOLVER O SOM" : "🔇 MUDO") + '</button><button class="ve-bt' + (c.normG ? " on" : "") + '" type="button" data-acao="normalizar" title="Deixa o volume deste take no padrão, sem estourar">🔊 NORMALIZAR' + (c.normG ? " ✓" : "") + '</button>' + (c.normG ? '<button class="ve-bt" type="button" data-acao="desnormalizar">✕</button>' : "") + (c.tipo === "video" ? '<button class="ve-bt" type="button" data-acao="extrair">🎵 EXTRAIR ÁUDIO</button>' : "") + '<button class="ve-bt" type="button" data-acao="pausas" title="Acha os silêncios deste take e corta de uma vez">✂ TIRAR PAUSAS</button><button class="ve-bt" type="button" data-acao="texto" title="Escreve o que foi dito e você corta riscando as palavras">✍ CORTAR PELO TEXTO</button><button class="ve-bt' + (c.duck ? " on" : "") + '" type="button" data-acao="duck" title="Este take (a música) abaixa sozinho quando outro take com som fala por cima">🎚 ABAIXAR NA FALA' + (c.duck ? " ✓" : "") + '</button></div>' +
       (c.duck ? '<div class="ve-duck"><p class="ve-nota" style="margin:0 0 4px"><b>Como funciona:</b> quando alguém fala em outra camada, esta música desce para o volume que você escolher e volta sozinha depois.</p><canvas id="veDuckCv" class="ve-duck-cv" aria-label="Desenho: faixas azuis são a fala; a linha amarela é o volume da música"></canvas><p class="ve-nota" style="margin:2px 0 6px"><span style="color:#5FD4FF">▮ fala</span> · <span style="color:#E8B54A">▬ volume da música</span> · <span id="veDuckN">' + duckTxt(c) + '</span></p>' +
@@ -1885,8 +1939,13 @@
         '<p class="ve-nota" style="margin:0 0 4px">Descer e voltar</p><div class="ve-chips">' + Object.keys(DUCK_TR).map(function (q) { return '<button type="button" data-ducktr="' + q + '"' + ((c.duck.tr || "normal") === q ? ' class="on"' : "") + '>' + DUCK_TR[q].nome + '</button>'; }).join("") + '</div>' +
         '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="duckOuvir">▶ OUVIR UM TRECHO</button><button class="ve-bt" type="button" data-acao="duckPad">⭐ USAR SEMPRE ASSIM</button><button class="ve-bt" type="button" data-acao="duckTodos">⇉ NAS OUTRAS MÚSICAS</button></div></div>' : "") +
       '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="padroes">⭐ MEUS PADRÕES</button></div>' +
+      '<p class="ve-sub">O QUE É ESTE SOM? (já deixa os ajustes no ponto de partida)</p><div class="ve-chips">' + Object.keys(TSOM).map(function (q) { return '<button type="button" data-tsom="' + q + '"' + (c.tsom === q ? ' class="on"' : "") + '>' + TSOM[q].ic + " " + TSOM[q].nome + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">REDUZIR RUÍDO (zumbido e chiado)</p><div class="ve-chips">' + ["Desligado", "Leve", "Médio", "Forte"].map(function (n, i) { return '<button type="button" data-ruido="' + i + '"' + ((c.ruido || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">REALÇAR VOZ (mais presença e volume por igual)</p><div class="ve-chips"><button type="button" data-voz="0"' + (!c.voz ? ' class="on"' : "") + '>Desligado</button><button type="button" data-voz="1"' + (c.voz ? ' class="on"' : "") + '>Ligado</button></div>' +
+      '<p class="ve-sub">ZUMBIDO DA REDE ELÉTRICA (ronco fixo de tomada, cabo ou luz)</p><div class="ve-chips">' + [[0, "Desligado"], [60, "60 Hz (Brasil)"], [50, "50 Hz"]].map(function (o) { return '<button type="button" data-hum="' + o[0] + '"' + ((+c.hum || 0) === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>' +
+      '<p class="ve-sub">SIBILÂNCIA (o "sss" que machuca o ouvido)</p><div class="ve-chips">' + ["Desligado", "Suave", "Forte"].map(function (n, i) { return '<button type="button" data-sib="' + i + '"' + ((c.sib || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
+      '<p class="ve-sub">EQUALIZADOR DE VOZ</p><div class="ve-chips">' + Object.keys(EQV).map(function (q) { return '<button type="button" data-eqv="' + q + '"' + ((c.eq || "") === q ? ' class="on"' : "") + '>' + EQV[q].nome + '</button>'; }).join("") + '</div>' +
+      '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="somTodos">⇉ USAR ESTA LIMPEZA NOS OUTROS TAKES DE FALA</button></div>' +
       '<p class="ve-nota" style="margin:6px 0 0">Entrada e saída suave do som ficam em TEMPO E CAMADA. Tudo é feito neste aparelho; o que você ouve é o que sai no vídeo.</p>');
     if (c.tipo === "video" || c.tipo === "audio") h += g("vel", "VELOCIDADE", '<div class="ve-chips">' + VELS.map(function (v) { return '<button type="button" data-vel="' + v + '"' + (vel(c) === v ? ' class="on"' : "") + '>' + String(v).replace(".", ",") + '×</button>'; }).join("") + '</div>' + (c.tipo === "video" ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="congelar">❄ CONGELAR QUADRO</button></div>' : ""), true);
     if (visual && c.tipo !== "texto" && c.tipo !== "elemento") { var tt = c.trans && c.trans.tipo || "";
@@ -1903,6 +1962,8 @@
         '<p class="ve-sub">3 · ESTILO (OPCIONAL)</p><div class="ve-chips"><button type="button" data-look=""' + (!BWCor.ativo(gd) ? ' class="on"' : "") + '>Original</button>' + Object.keys(BWCor.LOOKS).map(function (k) { return '<button type="button" data-look="' + k + '"' + (c.look === k && BWCor.ativo(gd) ? ' class="on"' : "") + '>' + BWCor.LOOKS[k].nome + '</button>'; }).join("") +
         pre.map(function (p, i) { return '<button type="button" class="pre' + (c.look === "p" + i && BWCor.ativo(gd) ? " on" : "") + '" data-predef="' + i + '" title="Predefinição sua">★ ' + esc(p.nome) + '<i data-predel="' + i + '" title="Apagar esta predefinição" aria-label="Apagar a predefinição ' + esc(p.nome) + '">✕</i></button>'; }).join("") + '</div>' +
         BWCor.CAMPOS.map(function (f) { var t = (f[0] !== grupoAnt ? '<p class="ve-sub">' + (grupoAnt ? "" : "4 · AJUSTE FINO — ") + f[0] + '</p>' : ""); grupoAnt = f[0]; return t + faixaR("g:" + f[1], f[2], -100, 100, Math.round(+gd[f[1]] || 0), ""); }).join("") +
+        '<p class="ve-sub">REDUZIR RUÍDO DA IMAGEM (grão de lugar escuro)</p><div class="ve-chips">' + ["Desligado", "Leve", "Médio", "Forte"].map(function (n, i) { return '<button type="button" data-ruimg="' + i + '"' + (ruImgNivel(c) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
+        '<p class="ve-sub">IGUALAR A COR DE DOIS TAKES (câmeras diferentes)</p><div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="igRef" title="Com a agulha no take que está com a cor CERTA, guarda a luz e a cor dele">⚖ 1 · ESTE É A REFERÊNCIA</button><button class="ve-bt" type="button" data-acao="igAplicar" title="Com a agulha neste take, aproxima a luz e a cor dele às da referência">⚖ 2 · IGUALAR ESTE À REFERÊNCIA' + (IGREF ? " (" + IGREF.nome + ")" : "") + '</button></div>' +
         '<div class="ve-linha" style="flex-wrap:wrap;margin-top:8px"><button class="ve-bt pri" type="button" data-acao="corNos" title="Nós de cor ligados, rodas, curvas, LUTs, LOG e escopos">🎛 COR AVANÇADA' + (window.BWCorNos && c.nos && BWCorNos.cadeia(c.nos).length ? " · " + BWCorNos.cadeia(c.nos).length + " nó(s)" : "") + '</button></div>' +
         '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="corZerar">↺ ZERAR</button><button class="ve-bt" type="button" data-acao="corTodos" title="Põe esta mesma cor em todos os takes de vídeo e foto">⇉ APLICAR EM TODOS</button><button class="ve-bt" type="button" data-acao="corSalvar">★ SALVAR PREDEFINIÇÃO</button></div>' +
         '<p class="ve-nota" style="margin:6px 0 0">Dois toques numa barra volta ela a zero. Tudo é feito neste aparelho' + (BWCor.motor() === "2d" ? " (modo econômico: este navegador não tem WebGL, a prévia pode ficar mais lenta)" : "") + '.</p>', true); }
@@ -2194,10 +2255,10 @@
         /* 03/12: sem estalo na emenda do arquivo exportado — 6 ms de subida e de descida nas pontas de cada pedaço de som */
         var nfd = Math.min(Math.round(0.006 * sr), (ib - ia) >> 1); for (var chd = 0; chd < 2; chd++) { var dd = buf.getChannelData(chd), nn = dd.length; for (var qd = 0; qd < nfd; qd++) { var kd = qd / nfd; dd[qd] *= kd; dd[nn - 1 - qd] *= kd; } }
         var src = oc.createBufferSource(), ult = src; src.buffer = buf; src.playbackRate.value = v;
-        if (c.ruido || c.voz) { var r = RUIDO[c.ruido || 0] || RUIDO[0], hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor();
-          hp.type = "highpass"; hp.frequency.value = r[0]; lp.type = "lowpass"; lp.frequency.value = r[1]; pk.type = "peaking"; pk.frequency.value = 3000; pk.Q.value = 0.9; pk.gain.value = c.voz ? 4 : 0;
-          cp.threshold.value = c.voz ? -24 : 0; cp.ratio.value = c.voz ? 3 : 1; cp.attack.value = 0.005; cp.release.value = 0.2; cp.knee.value = 6;
-          src.connect(hp); hp.connect(lp); lp.connect(pk); pk.connect(cp); ult = cp; }
+        if (somLigado(c)) { var kc = somCfg(c), hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor(), xs = somExtras(oc);
+          hp.type = "highpass"; hp.frequency.value = kc.hp; lp.type = "lowpass"; lp.frequency.value = kc.lp; pk.type = "peaking"; pk.frequency.value = 3000; pk.Q.value = 0.9; pk.gain.value = kc.pk;
+          cp.threshold.value = kc.thr; cp.ratio.value = kc.ratio; cp.attack.value = 0.005; cp.release.value = 0.2; cp.knee.value = 6; somExtrasAplicar(xs, kc, null);
+          src.connect(hp); hp.connect(lp); lp.connect(xs.ent); xs.sai.connect(pk); pk.connect(cp); ult = cp; }
         var g = oc.createGain(), G = ganhoTake(c), val = function (t) { return lim(G * fade(c, t), 0, 4); }; ult.connect(g); g.connect(oc.destination);
         if (c.duck && duckRegs(c).length && tb - ta > 0.05) { var nc = Math.max(2, Math.ceil((tb - ta) / 0.02) + 1), cur = new Float32Array(nc); for (var qc = 0; qc < nc; qc++) { var tq = ta + (tb - ta) * qc / (nc - 1); cur[qc] = lim(G * fade(c, tq) * duckG(c, tq), 0, 4); } g.gain.setValueCurveAtTime(cur, ta - de, tb - ta); src.start(ta - de); usados++; return; }
         g.gain.setValueAtTime(val(ta), ta - de);
@@ -2421,7 +2482,7 @@
     if (k === "volDb") { var db = +el.value; c.vol = db <= -40 ? 0 : Math.round(100 * Math.pow(10, db / 20)); var oo = el.nextElementSibling; if (oo) oo.textContent = db <= -40 ? "mudo" : String(db).replace(".", ",") + " dB"; desenharTL(); desenhar(); guardar(); marcarHist(); return; }
     if (k.indexOf("g:") === 0) { c.grade = c.grade || {}; c.grade[k.slice(2)] = +el.value; c.look = ""; var o0 = el.nextElementSibling; if (o0) o0.textContent = el.value; desenhar(); guardar(); marcarHist(); return; } var v = el.type === "range" ? +el.value : el.value;
     if (k === "trilha" && v === "+") { v = novaTrilha(famDoClip(c)); c.trilha = v; desenharTL(); desenharProp(); desenhar(); guardar(); marcarHist(); aviso("＋ Camada nova: " + infoTr(v)[0] + "."); return; }
-    if (k === "dur") v = lim(v, 0.2, maxDur(c)); if (k === "transDur") { if (c.trans) c.trans.dur = v; } else c[k] = v;
+    if (k === "dur") v = lim(v, 0.2, maxDur(c)); if (k === "transDur") { if (c.trans) c.trans.dur = v; } else if (c.kf && c.kf[k] && KFP.indexOf(k) >= 0) kfPor(c, k, T - c.ini, v); else c[k] = v;
     if (c.leg) { if (k === "txt") legRefazTexto(c); else if (LEGTODAS && /^(fonte|tam|cor|x|y|op)$/.test(k)) legGrupo(c).forEach(function (x) { x[k] = v; }); if (k === "fonte") garantirFonte(v, c.leg.ital); } if (el.type === "range") { var o = el.nextElementSibling; if (o) o.textContent = String(v).replace(".", ",") + (o.textContent.replace(/^[\d.,\-]+/, "")); }
     if (k === "anima") desenharProp();
     if (k === "trilha" || k === "dur" || k === "txt" || k === "transDur" || k === "anima") desenharTL(); desenhar(); guardar(); marcarHist(); });
@@ -2452,11 +2513,20 @@
     else if (b.dataset.acao === "ckAuto") { var ach = corDoFundo(c); if (ach) { c.ckCor = ach; if (c.ckModo !== "manual") porNivel(c, nivelDoFundo(c)); tudo(); aviso("Fundo encontrado: " + ach + (c.ckModo !== "manual" ? " — nível " + c.ckNivel + " indicado para esta imagem." : ".")); } else aviso("Não achei um fundo verde ou azul nas bordas — use ESCOLHER NA TELA.", true); }
     else if (b.dataset.acao === "ckPegar") { PEGAR_CK = true; cv.style.cursor = "crosshair"; aviso("🎯 Toque no FUNDO do vídeo, na prévia, para escolher a cor."); }
     else if (b.dataset.acao === "congelar") congelar();
+    else if (b.hasAttribute("data-kfpre")) { kfPreset(c, b.dataset.kfpre); tudo(); aviso("◆ " + KFPRE[b.dataset.kfpre].nome + " — toque em ▶ para ver."); }
+    else if (b.hasAttribute("data-kf")) { var kk = b.dataset.kf, rl = lim(T - c.ini, 0, c.dur); if (kfTem(c, kk, rl) >= 0) { kfTirar(c, kk, rl); aviso("Ponto tirado."); } else { kfPor(c, kk, rl, kfBase(comKf(c, T), kk)); aviso("◆ Ponto de " + KFN[kk].toLowerCase() + " marcado aqui."); } tudo(); }
+    else if (b.dataset.acao === "kfLimpar") { delete c.kf; tudo(); aviso("Movimento tirado."); }
+    else if (b.dataset.acao === "kfAnt" || b.dataset.acao === "kfProx") { var ts = []; KFP.forEach(function (q) { (c.kf && c.kf[q] || []).forEach(function (p) { ts.push(c.ini + p.t); }); }); ts.sort(function (a, b2) { return a - b2; }); var alvo = b.dataset.acao === "kfProx" ? ts.filter(function (x) { return x > T + 0.03; })[0] : ts.filter(function (x) { return x < T - 0.03; }).pop(); if (alvo != null) { irPara(alvo); desenharProp(); } else aviso("Não há outro ponto para esse lado.", true); }
     else if (e.target.closest("[data-predel]")) { var ip = +e.target.closest("[data-predel]").dataset.predel, lp = predefCor(); if (lp[ip] && confirm("Apagar a predefinição “" + lp[ip].nome + "”?")) { lp.splice(ip, 1); predefCor(lp); desenharProp(); aviso("Predefinição apagada."); } }
     else if (b.hasAttribute("data-realce")) { var rl = BWCor.REALCE[+b.dataset.realce]; if (rl) { c.grade = c.grade || {}; if (rl[1]) c.grade.vib = rl[1]; else delete c.grade.vib; tudo(); aviso(rl[1] ? "Realce de cor: " + rl[0] : "Realce de cor desligado"); } }
     else if (b.hasAttribute("data-look")) { var lk = BWCor.LOOKS[b.dataset.look]; c.grade = lk ? comCorr(c, lk.g) : {}; if (!lk) delete c.corr; c.look = b.dataset.look; tudo(); aviso(lk ? "Cor “" + lk.nome + "” — ajuste as barras à vontade." : "Cor original."); }
     else if (b.hasAttribute("data-predef")) { var pr = predefCor()[+b.dataset.predef]; if (pr) { c.grade = comCorr(c, pr.g); c.look = "p" + b.dataset.predef; tudo(); aviso("Predefinição “" + pr.nome + "” aplicada."); } }
     else if (b.dataset.acao === "corNos") { corAvancada(c); }
+    else if (b.hasAttribute("data-ruimg")) { ruImg(c, +b.dataset.ruimg); }
+    else if (b.dataset.acao === "igRef") { var er = igMedir(); if (!er) { aviso("Não consegui ler a imagem aqui.", true); return; } IGREF = er; IGREF.nome = (c.nome || (MID[c.mid] && MID[c.mid].nome) || "take").slice(0, 14); IGREF.id = c.id; desenharProp(); aviso("⚖ Referência guardada. Agora vá ao outro take e toque em 2."); }
+    else if (b.dataset.acao === "igAplicar") { if (!IGREF) { aviso("Primeiro marque o take de referência (botão 1).", true); return; } if (IGREF.id === c.id) { aviso("Este é o próprio take de referência.", true); return; } if (!window.BWCorNos || !BWCorNos.suporta()) { aviso("Este aparelho não tem a cor avançada.", true); return; }
+      c.nos = BWCorNos.porNo(c.nos, "igual", {g: [1, 1, 1], o: [0, 0, 0]}); desenhar(); var ea = igMedir(); if (!ea) { aviso("Não consegui ler a imagem aqui.", true); return; }
+      var gi = lim(IGREF.s / Math.max(0.01, ea.s), 0.6, 1.7); c.nos = BWCorNos.porNo(c.nos, "igual", {g: [gi, gi, gi], o: [0, 1, 2].map(function (q) { return lim(IGREF.m[q] - ea.m[q] * gi, -0.5, 0.5); })}); tudo(); aviso("⚖ Cor aproximada à do take " + IGREF.nome + ". Dose pela barra do nó em COR AVANÇADA."); }
     else if (b.dataset.acao === "corZerar") { delete c.grade; delete c.corr; c.look = ""; tudo(); aviso("Cor zerada (original)."); }
     else if (b.dataset.acao === "corTodos") corEmTodos(c);
     else if (b.dataset.acao === "iaAnalisar") analisarPessoa(c);
@@ -2484,6 +2554,10 @@
     else if (b.hasAttribute("data-animapick")) { c.anima = b.dataset.animapick; tudo(); }
     else if (b.hasAttribute("data-ruido")) { c.ruido = +b.dataset.ruido; tudo(); aviso(c.ruido ? "Redução de ruído " + ["", "leve", "média", "forte"][c.ruido] + " (tira zumbido grave e chiado agudo)." : "Redução de ruído desligada."); }
     else if (b.hasAttribute("data-voz")) { c.voz = +b.dataset.voz; tudo(); }
+    else if (b.hasAttribute("data-hum")) { c.hum = +b.dataset.hum; tudo(); aviso(c.hum ? "Zumbido de " + c.hum + " Hz tirado." : "Zumbido: desligado."); }
+    else if (b.hasAttribute("data-sib")) { c.sib = +b.dataset.sib; tudo(); }
+    else if (b.hasAttribute("data-eqv")) { c.eq = b.dataset.eqv; tudo(); }
+    else if (b.hasAttribute("data-tsom")) { var tq = b.dataset.tsom; if (c.tsom === tq) c.tsom = ""; else { c.tsom = tq; var pp = TSOM[tq].p; Object.keys(pp).forEach(function (q) { c[q] = pp[q]; }); aviso(TSOM[tq].ic + " " + TSOM[tq].nome + ": ajustes no ponto de partida."); } tudo(); }
     else if (b.dataset.acao === "mudo") { c.vol = c.vol === 0 ? 100 : 0; tudo(); }
     else if (b.dataset.acao === "normalizar") normalizar(c);
     else if (b.dataset.acao === "desnormalizar") { delete c.normG; tudo(); aviso("Normalização tirada."); }
@@ -2496,6 +2570,7 @@
     else if (b.dataset.acao === "texto") abrirTexto(c);
     else if (b.dataset.acao === "padroes") abrirPadroes();
     else if (b.dataset.acao === "duckPad") { PAD.pct = duckPct(c); PAD.s = c.duck.s || 5; PAD.tr = c.duck.tr || "normal"; padGravar(); aviso("⭐ Guardado como o seu padrão"); }
+    else if (b.dataset.acao === "somTodos") { var ns = 0; P.clips.forEach(function (x) { if (x.id === c.id || (x.tipo !== "video" && x.tipo !== "audio")) return; if (x.tsom ? x.tsom !== "fala" : x.tipo === "audio") return; ["ruido", "voz", "hum", "sib", "eq"].forEach(function (q) { x[q] = c[q] || (q === "eq" ? "" : 0); }); x.tsom = "fala"; ns++; }); tudo(); aviso(ns ? "⇉ Limpeza aplicada em mais " + ns + (ns > 1 ? " takes" : " take") : "Não há outro take de fala", !ns); }
     else if (b.dataset.acao === "duckTodos") { var nd = 0; P.clips.forEach(function (x) { if (x.id !== c.id && x.tipo === "audio" && x.dur >= 15) { x.duck = {pct: duckPct(c), s: c.duck.s || 5, tr: c.duck.tr || "normal"}; nd++; } }); tudo(); aviso(nd ? "⇉ Aplicado em mais " + nd + (nd > 1 ? " músicas" : " música") : "Não há outra música na linha do tempo", !nd); }
     else if (b.dataset.acao === "duck") { if (c.duck) { delete c.duck; delete DUCKR[c.id]; aviso("Volume deste take volta a ficar fixo."); } else { c.duck = {pct: pad().pct, s: pad().s, tr: pad().tr}; aviso("🎚 Este take abaixa quando houver fala por cima"); } tudo(); }
     else if (b.dataset.acao === "corAuto") { corAuto(c); }
@@ -2532,6 +2607,23 @@
   /* predefinições de cor: preferência só deste aparelho (ui_ve_cor_predef) — servem para todos os projetos */
   function predefCor(lista) { try { if (lista) { localStorage.setItem("ui_ve_cor_predef", JSON.stringify(lista.slice(0, 24))); return lista; } var l = JSON.parse(localStorage.getItem("ui_ve_cor_predef") || "[]"); return Array.isArray(l) ? l.filter(function (x) { return x && x.nome && x.g; }) : []; } catch (er) { return lista || []; } }
   /* COR AVANÇADA (assets/bw-cor-nos.js): área própria em tela cheia; os nós ficam em c.nos e valem na prévia e na exportação */
+  /* 08/12 IGUALAR DOIS TAKES: mede a prévia (média de R, G, B e a variação da luz) num quadro reduzido; o nó "igual" leva ganho + deslocamento.
+     É uma aproximação de luz e cor geral — não separa pele; por isso tem a barra de mistura do nó. */
+  /* 08/12 REDUZIR RUÍDO DA IMAGEM: mede o grão numa área lisa do quadro da agulha (BWRuido.perfil) e põe o nó "ruido" como PRIMEIRO da cor avançada.
+     Limpa quadro a quadro (espacial); a comparação entre quadros vizinhos (temporal) ainda não existe. */
+  var RUIMG = [null, {lum: 30, cor: 80}, {lum: 50, cor: 100}, {lum: 80, cor: 100}];
+  function ruImgNo(c) { return c.nos && c.nos.nos ? c.nos.nos.filter(function (n) { return n.tipo === "ruido"; })[0] : null; }
+  function ruImgNivel(c) { var n = ruImgNo(c); if (!n || n.off || (!n.p.lum && !n.p.cor)) return 0; return n.p.lum <= 35 ? 1 : n.p.lum <= 60 ? 2 : 3; }
+  function ruImg(c, nv) { if (!window.BWCorNos || !BWCorNos.suporta() || !window.BWRuido) { aviso("Este aparelho não tem a redução de ruído de imagem.", true); return; }
+    if (!nv) { if (ruImgNo(c)) c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0}, true); tudo(); aviso("Redução de ruído da imagem: desligada."); return; }
+    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0}, true); desenhar(); var P = null; try { P = BWRuido.perfil(cx, cv.width, cv.height); } catch (e) {}
+    var sy = 6, sc = 6; if (P && P.s) { sy = lim(P.s[0][0] * 1.3, 1, 40); sc = lim(Math.sqrt(P.s[1][0] * P.s[1][0] + P.s[1][1] * P.s[1][1] + P.s[2][0] * P.s[2][0] + P.s[2][1] * P.s[2][1]) * 1.1, 1, 40); }
+    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: RUIMG[nv].lum, cor: RUIMG[nv].cor, sy: Math.round(sy * 10) / 10, sc: Math.round(sc * 10) / 10, w0: cv.width}, true); tudo();
+    aviso("✺ Ruído medido e reduzido" + (P && P.q < 40 ? " (não achei área lisa: confira)" : "") + ". Ajuste fino em COR AVANÇADA."); }
+  var IGREF = null;
+  function igMedir() { try { var k = document.createElement("canvas"); k.width = 64; k.height = Math.max(8, Math.round(64 * cv.height / cv.width)); var x = k.getContext("2d"); x.drawImage(cv, 0, 0, k.width, k.height); var d = x.getImageData(0, 0, k.width, k.height).data, n = d.length / 4, m = [0, 0, 0], sl = 0, sl2 = 0;
+      for (var i = 0; i < d.length; i += 4) { var r = d[i] / 255, g2 = d[i + 1] / 255, b2 = d[i + 2] / 255, L = 0.2126 * r + 0.7152 * g2 + 0.0722 * b2; m[0] += r; m[1] += g2; m[2] += b2; sl += L; sl2 += L * L; }
+      m = m.map(function (q) { return q / n; }); sl /= n; return {m: m, s: Math.sqrt(Math.max(0, sl2 / n - sl * sl))}; } catch (e) { return null; } }
   function corAvancada(c) {
     if (!window.BWCorNos || !c || (c.tipo !== "video" && c.tipo !== "imagem")) { aviso("Escolha um take de vídeo ou foto", true); return; }
     if (T < c.ini || T >= c.ini + c.dur) irPara(c.ini + Math.min(c.dur / 2, 0.5)); var tg = 0;

@@ -316,6 +316,7 @@ html.ve-render body>*:not(#veOcup):not(video):not(audio){visibility:hidden!impor
 .ve-copia.min .ve-copia-t{padding:5px 9px;border:0}.ve-copia.min .ve-copia-t b,.ve-copia.min .ve-copia-t span,.ve-copia.min .ve-copia-t .ve-bt{display:none}.ve-copia.min .ve-cp-pct{display:inline}
 .ve-item .selo.dc{left:auto;right:4px;top:4px;color:#FFB547;font-weight:800}
 .ve-dclista{display:grid;gap:6px;margin:10px 0}
+.ve-lufs{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--m-texto2,#9AA7BD);white-space:nowrap;flex:0 0 auto}.ve-lufs em{width:54px;height:6px;border-radius:4px;background:rgba(245,241,234,.12);overflow:hidden;display:block}.ve-lufs i{display:block;height:100%;width:0;background:#8FA3BF}.ve-lufs b{font-weight:600;min-width:74px}.ve-lufs.bom i{background:#2FD08A}.ve-lufs.alto i{background:#FF6B6B}.ve-lufs.alto b{color:#FF6B6B}html.ve-app .ve-lufs{display:none}
 .ve-barra{height:8px;border-radius:6px;background:rgba(245,241,234,.1);overflow:hidden;margin:6px 0}.ve-barra i{display:block;height:100%;background:#7C5CFF;transition:width .3s}
 .ve-dcfiltro{flex-wrap:wrap;gap:6px}.ve-dcfiltro .ve-bt{min-height:32px;padding:4px 10px;font-size:11px}
 .ve-dctake{margin:12px 0;border:1px solid rgba(245,241,234,.1);border-radius:12px;overflow:hidden}
@@ -400,7 +401,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
     </div>
     <div class="ve-cx ve-palco">
       <i class="ve-puxa e" id="vePuxaE" title="Arraste para alargar ou estreitar a MÍDIA (até o fim = esconde)"></i><i class="ve-puxa d" id="vePuxaD" title="Arraste para alargar ou estreitar os AJUSTES (até o fim = esconde)"></i><div class="ve-tela"><canvas id="veCv" width="720" height="1280" aria-label="Prévia do vídeo"></canvas></div>
-      <div class="ve-play"><button class="ve-bt" id="veInicio" type="button" aria-label="Voltar ao começo">⏮</button><button class="ve-bt pri" id="vePlay" type="button" aria-label="Tocar ou pausar">▶ TOCAR</button><span class="ve-tempo" id="veTempo">0:00,0 / 0:00,0</span><span class="ve-vista"><button class="ve-bt" id="veTogEsq" type="button" aria-pressed="true" aria-label="Mostrar ou esconder a mídia" title="Mostrar ou esconder a MÍDIA">◧</button><button class="ve-bt" id="veTogDir" type="button" aria-pressed="true" aria-label="Mostrar ou esconder os ajustes" title="Mostrar ou esconder os AJUSTES">◨</button><button class="ve-bt" id="veCheia" type="button" aria-pressed="false" aria-label="Tela grande" title="TELA GRANDE: esconde os painéis e deixa a prévia com a tela toda (Esc volta)">⛶</button><button class="ve-bt" id="veSegunda" type="button" aria-pressed="false" aria-label="Prévia em outra tela" title="PRÉVIA EM OUTRA TELA: abre a prévia numa janela para pôr no segundo monitor">🖥</button><button class="ve-bt" id="veCelular" type="button" aria-label="Controle pelo celular" title="CONTROLE PELO CELULAR: o celular vira o controle remoto (tocar, pausar, andar, cortar)">📱</button></span></div>
+      <div class="ve-play"><button class="ve-bt" id="veInicio" type="button" aria-label="Voltar ao começo">⏮</button><button class="ve-bt pri" id="vePlay" type="button" aria-label="Tocar ou pausar">▶ TOCAR</button><span class="ve-tempo" id="veTempo">0:00,0 / 0:00,0</span><span class="ve-lufs" id="veLufs" title="Volume do que está tocando (LUFS, média de 3 s). Verde = perto do seu volume padrão; vermelho = alto demais ou pico estourando. O número exato do arquivo é medido ao exportar."><em><i></i></em><b>— LUFS</b></span><span class="ve-vista"><button class="ve-bt" id="veTogEsq" type="button" aria-pressed="true" aria-label="Mostrar ou esconder a mídia" title="Mostrar ou esconder a MÍDIA">◧</button><button class="ve-bt" id="veTogDir" type="button" aria-pressed="true" aria-label="Mostrar ou esconder os ajustes" title="Mostrar ou esconder os AJUSTES">◨</button><button class="ve-bt" id="veCheia" type="button" aria-pressed="false" aria-label="Tela grande" title="TELA GRANDE: esconde os painéis e deixa a prévia com a tela toda (Esc volta)">⛶</button><button class="ve-bt" id="veSegunda" type="button" aria-pressed="false" aria-label="Prévia em outra tela" title="PRÉVIA EM OUTRA TELA: abre a prévia numa janela para pôr no segundo monitor">🖥</button><button class="ve-bt" id="veCelular" type="button" aria-label="Controle pelo celular" title="CONTROLE PELO CELULAR: o celular vira o controle remoto (tocar, pausar, andar, cortar)">📱</button></span></div>
     </div>
     <div class="ve-cx ve-prop" id="veProp"><div class="ve-pega" data-pega="dir"><span>⠿ AJUSTES</span><button type="button" data-solta="dir" title="Descolar: vira uma janela solta, que você arrasta e estica (de novo = encaixa)" aria-label="Descolar ou encaixar os ajustes">⇱</button><button type="button" data-some="dir" title="Esconder os ajustes" aria-label="Esconder os ajustes">✕</button></div><h3 data-seta="ve-ajustes">AJUSTES</h3><div id="vePropCorpo"></div></div>
   </div>
@@ -433,7 +434,8 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-criacoes.js?v=5"></script>
 <script src="assets/bw-chroma.js?v=1"></script>
 <script src="assets/bw-cor.js?v=2"></script>
-<script src="assets/bw-cor-nos.js?v=1"></script>
+<script src="assets/bw-ruido.js?v=1"></script>
+<script src="assets/bw-cor-nos.js?v=2"></script>
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
@@ -451,7 +453,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=9"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=106"></script>
+<script src="assets/video-editor.js?v=107"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

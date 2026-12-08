@@ -863,6 +863,7 @@
   function camadaFoto(fonte, f, w, h, sem) {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
     var x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
+    if (!sem && window.BWFotoRetoque) fonte = BWFotoRetoque.fonte(fonte, f);   /* 08/12: manchas tiradas e ruído reduzido na foto de origem */
     var g = geometria(fonte, f, w, h);
     if (g.caber && (g.dw < w - 1 || g.dh < h - 1)) {   // encaixe: fundo desfocado ou cor
       if (G.encaixe === "cor") { x.fillStyle = G.encaixeCor; x.fillRect(0, 0, w, h); }
@@ -1084,6 +1085,7 @@
     if (window.BWFerr && BWFerr.atual() === "z") { f.zoom = Math.round(lim((f.zoom || 100) * (ev.altKey ? 1 / 1.25 : 1.25), 100, 400)); sincSlider("zoom", f.zoom); agendar(true); gravarHist(); return; }
     try { palcoEl.setPointerCapture(ev.pointerId); } catch (e) {} ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var p = noCanvas(ev), ids = Object.keys(ptrs);
+    if (window.BWFotoRetoque && BWFotoRetoque.modo() && ABA === "ajustes") { var Pm = LAY.P, gm = geometria(f.prev, f, Pm.w, Pm.h), mm = BWFotoRetoque.ponto(p.x - Pm.x, p.y - Pm.y, gm, f, Pm); delete ptrs[ev.pointerId]; if (mm) { f.man = (f.man || []).concat([mm]); agendar(false); gravarHist(); painel(); } return; }
     if (PINTA) { var uv = localDaPintura(p); if (uv) { var m0 = mascAlvo(); if (m0) { var tr = { m: PINTA.modo, r: PINTA.r / 100, p: [uv[0], uv[1]] }; m0.tracos = (m0.tracos || []).concat([tr]); gesto = { tipo: "pinta", t: tr }; agendar(true); } } return; }
     if (ids.length === 2) {   /* segundo dedo: esticar o item que o primeiro dedo pegou, ou zoom da foto */
       clearTimeout(tSegura); var a = ptrs[ids[0]], b = ptrs[ids[1]], d0 = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), an0 = Math.atan2(b.y - a.y, b.x - a.x);
@@ -1169,7 +1171,7 @@
 
   /* ================= HISTÓRICO (desfazer / refazer) ================= */
   var HIST = [], HPOS = -1, tHist = 0;
-  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []) }; }
+  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), man: clone(f.man || []), ruido: clone(f.ruido || null) }; }
   function snap() { return { g: JSON.stringify(G), f: JSON.stringify(FOTOS.map(foto2)), m: FOTOS.map(function (f) { return f.mask; }) }; }
   function igual(a, b) { return a && b && a.g === b.g && a.f === b.f && a.m.length === b.m.length && a.m.every(function (m, i) { return m === b.m[i]; }); }
   function marcarHist() { clearTimeout(tHist); tHist = setTimeout(gravarHist, 450); }
@@ -1205,7 +1207,7 @@
   function desenharAbas() {
     $("abas").innerHTML = ABAS.map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (a[0] === ABA ? "on" : "") + '" aria-pressed="' + (a[0] === ABA) + '"><svg viewBox="0 0 24 24">' + ICONES[a[0]] + "</svg>" + a[1] + "</button>"; }).join("");
   }
-  function irAba(a) { if (a !== "camadas") PINTA = null; ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
+  function irAba(a) { if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
   function camposLivre(pre, o, titulo) {
     o = o || {}; var L = livreDe(o);
     return '<div class="c-livre"><div class="c-tit">' + titulo + '</div><div class="c-livre-l">' +
@@ -1357,6 +1359,7 @@
       h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button><button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button><button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>';
       var grupo = { exposicao: "LUZ", temperatura: "COR", desbotar: "EFEITOS" };
       h += AJ.map(function (a) { return (grupo[a[0]] ? '<div class="c-tit">' + grupo[a[0]] + "</div>" : "") + sl("aj:" + a[0], a[1], a[2], a[3], ver(a[0])); }).join("");
+      if (window.BWFotoRetoque) h += BWFotoRetoque.html(f, sl);
       if (window.BWFotoCor) h += '<p class="c-nota" style="margin-top:10px">▾ COR AVANÇADA — vale para <b>esta foto</b> (use ⇉ para levar às outras).</p>' + BWFotoCor.html(f, sl);
       if (ESCOPO === "todas" && Object.keys(f.aj).length) h += '<p class="c-nota">Esta foto também tem ajustes próprios (AUTO ou SÓ ESTA), somados aos de todas. <button type="button" class="chip" data-k="limparFoto">LIMPAR OS DESTA FOTO</button></p>';
     } else if (ABA === "efeitos") {
@@ -1693,6 +1696,8 @@
     if (k.indexOf("fx:") === 0 || k.indexOf("fxC1:") === 0 || k.indexOf("fxC2:") === 0) {
       var ef = fxAlvo().efs[+k.split(":")[1]]; if (ef) { if (k.indexOf("fx:") === 0) ef.f = +v; else ef[k.indexOf("fxC1") === 0 ? "c1" : "c2"] = v; }
       if (el.type === "range") { var o2 = el.nextElementSibling; if (o2) o2.textContent = v + "%"; } agendar(ehInput); return;
+    } else if (k.indexOf("rt:") === 0) { if (window.BWFotoRetoque) BWFotoRetoque.definir(fotoAtual(), k.slice(3), v); if (el.type === "range") { var o3 = el.nextElementSibling; if (o3) o3.textContent = v + "%"; } agendar(ehInput); return;
+    } else if (k.indexOf("rt") === 0 && window.BWFotoRetoque && BWFotoRetoque.ACOES[k]) { if (BWFotoRetoque.ACOES[k](v, fotoAtual(), { fotos: function () { return FOTOS; }, aviso: function (t, e) { toast(t, e); } }) === "painel") painel(); agendar(false); return;
     } else if (k.indexOf("cx:") === 0) { if (window.BWFotoCor) BWFotoCor.definir(fotoAtual(), k.slice(3), v);
     } else if (k.indexOf("aj:") === 0) {
       var c = k.slice(3), f = fotoAtual();

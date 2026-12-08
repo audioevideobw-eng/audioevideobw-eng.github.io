@@ -602,6 +602,11 @@ if _pf and "position=\"relative\"" not in _pf.replace("'", '"') and 'style.posit
     problemas.append("assets/pdf-fotos.js: o <label> do seletor precisa de position:relative (o input cobriria outros botões)")
 if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-fotos.js")
 # 08/12: comprimir, PDF pesquisável e tarja — só no aparelho; a tarja refaz a página como imagem e CONFERE o resultado
+# 08/12: redutor de ruído e retoque (manchas) — tudo no aparelho, código próprio
+for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js"):
+    _rt = _arq(_rn)
+    if not _rt or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB", _rt): problemas.append(_rn + ": falta ou passou a usar rede/conta/armazenamento (ruído e manchas são só contas no aparelho)")
+if "assets/bw-ruido.js" not in todos.get("fotos.html", "") or "assets/fotos-retoque.js" not in todos.get("fotos.html", "") or "assets/bw-ruido.js" not in todos.get("video.html", ""): problemas.append("fotos.html/video.html: sem assets/bw-ruido.js ou fotos-retoque.js")
 _pm = _arq("assets/pdf-mais.js")
 if not _pm or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage", _pm):
     problemas.append("assets/pdf-mais.js: falta ou passou a enviar/guardar algo (comprimir, pesquisável e tarja são só no aparelho)")

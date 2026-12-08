@@ -7,10 +7,26 @@
   var LUTS = {}, BANDAS = [["verm", "Vermelho", 0, "#ff4d4d"], ["lar", "Laranja", 30, "#ff9838"], ["ama", "Amarelo", 60, "#ffe14d"], ["verde", "Verde", 120, "#3ddc6a"], ["ciano", "Ciano", 180, "#35d6e0"], ["azul", "Azul", 225, "#4c7dff"], ["roxo", "Roxo", 275, "#9b5cff"], ["mag", "Magenta", 320, "#ff5cc8"]];
   var CANAIS = [["m", "LUZ", "#e6ecf7"], ["r", "R", "#ff5a5a"], ["g", "G", "#3ddc6a"], ["b", "B", "#5a8cff"]];
   var PRE = {s: ["CONTRASTE EM S", [[0, 0], [64, 48], [192, 208], [255, 255]]], clara: ["CLAREAR", [[0, 0], [118, 150], [255, 255]]], escura: ["ESCURECER", [[0, 0], [140, 112], [255, 255]]], matte: ["MATTE", [[0, 26], [70, 72], [255, 246]]], neg: ["NEGATIVO", [[0, 255], [255, 0]]]};
-  var EST = {canal: "m", banda: "verm", pega: -1};
+  var EST = {canal: "m", banda: "verm", pega: -1, faixa: "m"};
+  /* 08/12 MAIS AJUSTES: equilíbrio de cores (sombras/meios/altas), preto e branco por canal, mapa de degradê, posterizar, limiar e inverter */
+  var FAIXAS = [["s", "SOMBRAS"], ["m", "MEIOS-TONS"], ["a", "ALTAS LUZES"]];
+  var GRADS = {sepia: ["SÉPIA", [30, 18, 8], [255, 236, 200]], azul: ["AZUL FRIO", [6, 14, 40], [220, 240, 255]], duo: ["ROXO E LARANJA", [44, 10, 90], [255, 170, 60]], verde: ["VERDE MATA", [8, 30, 22], [230, 250, 210]], rosa: ["ROSA E AZUL", [20, 30, 110], [255, 150, 190]], ouro: ["PRETO E OURO", [8, 8, 10], [232, 181, 74]]};
+  function balOn(c) { var b = c && c.bal; if (!b) return false; for (var k in b) if (b[k] && (b[k].r || b[k].g || b[k].b)) return true; return false; }
+  function maisOn(c) { return !!(c && (balOn(c) || (c.pb && c.pb.on) || (c.grad && c.grad.id && GRADS[c.grad.id] && c.grad.int !== 0) || c.post >= 2 || c.lim > 0 || c.inv)); }
+  function maisDados(d, c) { var i, n = d.length;
+    if (balOn(c)) { var B = c.bal, z = {r: 0, g: 0, b: 0}, S = B.s || z, M = B.m || z, A = B.a || z, TS = new Float32Array(256), TM = new Float32Array(256), TA = new Float32Array(256);
+      for (i = 0; i < 256; i++) { var l = i / 255; TS[i] = Math.pow(1 - l, 2.2); TA[i] = Math.pow(l, 2.2); TM[i] = Math.max(0, 1 - TS[i] - TA[i]); }
+      for (i = 0; i < n; i += 4) { var L = (d[i] * 54 + d[i + 1] * 183 + d[i + 2] * 19) >> 8, ws = TS[L], wm = TM[L], wa = TA[L], dr = ((S.r || 0) * ws + (M.r || 0) * wm + (A.r || 0) * wa) * 0.6, dg = ((S.g || 0) * ws + (M.g || 0) * wm + (A.g || 0) * wa) * 0.6, db = ((S.b || 0) * ws + (M.b || 0) * wm + (A.b || 0) * wa) * 0.6, md = (dr * 54 + dg * 183 + db * 19) / 256;
+        d[i] += dr - md; d[i + 1] += dg - md; d[i + 2] += db - md; } }   /* tira a média: mexe na cor sem mudar a luz */
+    if (c.pb && c.pb.on) { var pr = (c.pb.r == null ? 30 : c.pb.r) / 100, pg = (c.pb.g == null ? 59 : c.pb.g) / 100, pb = (c.pb.b == null ? 11 : c.pb.b) / 100; for (i = 0; i < n; i += 4) { var v = d[i] * pr + d[i + 1] * pg + d[i + 2] * pb; d[i] = d[i + 1] = d[i + 2] = v; } }
+    var gr = c.grad && c.grad.id && GRADS[c.grad.id], gk = gr ? (c.grad.int == null ? 100 : c.grad.int) / 100 : 0;
+    if (gr && gk > 0) { var a0 = gr[1], a1 = gr[2]; for (i = 0; i < n; i += 4) { var t = (d[i] * 54 + d[i + 1] * 183 + d[i + 2] * 19) / 65280; d[i] += (a0[0] + (a1[0] - a0[0]) * t - d[i]) * gk; d[i + 1] += (a0[1] + (a1[1] - a0[1]) * t - d[i + 1]) * gk; d[i + 2] += (a0[2] + (a1[2] - a0[2]) * t - d[i + 2]) * gk; } }
+    if (c.post >= 2) { var np = Math.min(32, Math.round(c.post)), TP = new Uint8ClampedArray(256); for (i = 0; i < 256; i++) TP[i] = Math.round(Math.min(np - 1, Math.floor(i / 256 * np)) / (np - 1) * 255); for (i = 0; i < n; i += 4) { d[i] = TP[d[i]]; d[i + 1] = TP[d[i + 1]]; d[i + 2] = TP[d[i + 2]]; } }
+    if (c.lim > 0) { var lm = c.lim; for (i = 0; i < n; i += 4) { var q = ((d[i] * 54 + d[i + 1] * 183 + d[i + 2] * 19) >> 8) >= lm ? 255 : 0; d[i] = d[i + 1] = d[i + 2] = q; } }
+    if (c.inv) for (i = 0; i < n; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; } }
   function reta(p) { return !p || (p.length === 2 && p[0][0] === 0 && p[0][1] === 0 && p[1][0] === 255 && p[1][1] === 255); }
   function ativo(c) { if (!c) return false; if (c.cv) for (var k in c.cv) if (!reta(c.cv[k])) return true; if (c.nv && (c.nv.p || c.nv.m || (c.nv.b != null && c.nv.b !== 255))) return true;
-    if (c.sel) for (var q in c.sel) { var s = c.sel[q]; if (s && (s.h || s.s || s.l)) return true; } return !!(c.lut && c.lut.id && LUTS[c.lut.id] && c.lut.int !== 0); }
+    if (c.sel) for (var q in c.sel) { var s = c.sel[q]; if (s && (s.h || s.s || s.l)) return true; } if (maisOn(c)) return true; return !!(c.lut && c.lut.id && LUTS[c.lut.id] && c.lut.int !== 0); }
   /* curva suave que não "dá a volta" (monotônica, Fritsch–Carlson) → tabela de 256 */
   function tabela(pts) { var T = new Uint8ClampedArray(256), i; if (reta(pts)) { for (i = 0; i < 256; i++) T[i] = i; return T; }
     var p = pts.slice().sort(function (a, b) { return a[0] - b[0]; }), n = p.length, x = [], y = [], d = [], m = [];
@@ -44,6 +60,7 @@
             c001 = D[(r0 + g0 * Nn + bA * N2) * 3 + ch], c101 = D[(rA + g0 * Nn + bA * N2) * 3 + ch], c011 = D[(r0 + gA * Nn + bA * N2) * 3 + ch], c111 = D[(rA + gA * Nn + bA * N2) * 3 + ch];
           var x0 = c000 + (c100 - c000) * tr, x1 = c010 + (c110 - c010) * tr, x2 = c001 + (c101 - c001) * tr, x3 = c011 + (c111 - c011) * tr, y0 = x0 + (x1 - x0) * tg, y1 = x2 + (x3 - x2) * tg, val = (y0 + (y1 - y0) * tb) * 255;
           d[i + ch] = d[i + ch] + (val - d[i + ch]) * k2; } } }
+    if (maisOn(c)) maisDados(d, c);
     return d; }
   function aplicar(ctx, w, h, cor) { if (!ativo(cor)) return; var id = ctx.getImageData(0, 0, w, h); aplicarDados(id.data, cor); ctx.putImageData(id, 0, 0); }
   /* LUT 3D: .cube (r anda primeiro) e .3dl (b anda primeiro; valores inteiros). Guarda na ordem do .cube. */
@@ -77,7 +94,15 @@
       + '<div class="c-tit">LUT (.CUBE OU .3DL)</div><div class="c-linha"><label class="chip ok" style="position:relative;overflow:hidden;display:inline-flex;align-items:center">＋ IMPORTAR LUT<input type="file" id="cxLutArq" accept=".cube,.3dl,.CUBE,.3DL" multiple style="position:absolute;inset:0;opacity:0;cursor:pointer;font-size:16px"></label>' + (c.lut && c.lut.id ? '<button type="button" class="chip perigo" data-k="cxSemLut">SEM LUT</button>' : "") + "</div>"
       + (lst.length ? '<div class="c-rolar">' + lst.map(function (l) { return '<button type="button" class="chip' + (c.lut && c.lut.id === l.id ? " on" : "") + '" data-k="cxLut" data-v="' + l.id + '">▦ ' + esc(l.nome) + "</button>"; }).join("") + "</div>" + (c.lut && c.lut.id ? sl("cx:lut.int", "Força da LUT", 0, 100, c.lut.int == null ? 100 : c.lut.int, "%") + '<div class="c-linha"><button type="button" class="chip perigo" data-k="cxApagaLut">APAGAR ESTA LUT DO APARELHO</button></div>' : "")
         : '<p class="c-nota">LUT é uma tabela de cor pronta. Importe as suas (da câmera ou as que você comprou): elas ficam só neste aparelho.</p>')
-      + '<div class="c-linha" style="margin-top:8px"><button type="button" class="chip" data-k="cxTodas">⇉ USAR ESTA COR EM TODAS AS FOTOS</button><button type="button" class="chip" data-k="cxZerar">ZERAR CURVAS, NÍVEIS, CORES E LUT</button></div>';
+      + '<div class="c-tit">EQUILÍBRIO DE CORES</div><div class="c-linha">' + FAIXAS.map(function (q) { var z = (c.bal || {})[q[0]]; return '<button type="button" class="chip' + (EST.faixa === q[0] ? " on" : "") + '" data-k="cxFaixa" data-v="' + q[0] + '">' + q[1] + (z && (z.r || z.g || z.b) ? " •" : "") + "</button>"; }).join("") + "</div>"
+      + (function () { var z = (c.bal || {})[EST.faixa] || {}; return sl("cx:bal.r", "Ciano ↔ Vermelho", -100, 100, z.r || 0) + sl("cx:bal.g", "Magenta ↔ Verde", -100, 100, z.g || 0) + sl("cx:bal.b", "Amarelo ↔ Azul", -100, 100, z.b || 0); })()
+      + '<div class="c-tit">PRETO E BRANCO POR COR</div><div class="c-linha"><button type="button" class="chip' + (c.pb && c.pb.on ? " on" : "") + '" data-k="cxPb">' + (c.pb && c.pb.on ? "✓ LIGADO" : "LIGAR") + '</button>' + (c.pb && c.pb.on ? '<button type="button" class="chip" data-k="cxPbPre" data-v="60,35,5">CÉU ESCURO</button><button type="button" class="chip" data-k="cxPbPre" data-v="20,70,10">PELE CLARA</button><button type="button" class="chip" data-k="cxPbPre" data-v="30,59,11">NORMAL</button>' : "") + "</div>"
+      + (c.pb && c.pb.on ? sl("cx:pb.r", "Quanto do vermelho", -50, 150, c.pb.r == null ? 30 : c.pb.r, "%") + sl("cx:pb.g", "Quanto do verde", -50, 150, c.pb.g == null ? 59 : c.pb.g, "%") + sl("cx:pb.b", "Quanto do azul", -50, 150, c.pb.b == null ? 11 : c.pb.b, "%") : "")
+      + '<div class="c-tit">MAPA DE DEGRADÊ (duas cores)</div><div class="c-rolar">' + Object.keys(GRADS).map(function (k) { var g = GRADS[k]; return '<button type="button" class="chip' + (c.grad && c.grad.id === k ? " on" : "") + '" data-k="cxGrad" data-v="' + k + '"><i style="display:inline-block;width:26px;height:12px;border-radius:4px;vertical-align:middle;margin-right:5px;background:linear-gradient(90deg,rgb(' + g[1] + "),rgb(" + g[2] + '))"></i>' + g[0] + "</button>"; }).join("") + "</div>"
+      + (c.grad && c.grad.id ? sl("cx:grad.int", "Força do degradê", 0, 100, c.grad.int == null ? 100 : c.grad.int, "%") : "")
+      + '<div class="c-tit">POSTERIZAR, LIMIAR E INVERTER</div>' + sl("cx:ex.post", "Posterizar (níveis de cor; 0 = desligado)", 0, 16, c.post || 0) + sl("cx:ex.lim", "Limiar preto/branco (0 = desligado)", 0, 254, c.lim || 0)
+      + '<div class="c-linha"><button type="button" class="chip' + (c.inv ? " on" : "") + '" data-k="cxInv">' + (c.inv ? "✓ " : "") + 'INVERTER (NEGATIVO)</button></div>'
+      + '<div class="c-linha" style="margin-top:8px"><button type="button" class="chip" data-k="cxTodas">⇉ USAR ESTA COR EM TODAS AS FOTOS</button><button type="button" class="chip" data-k="cxZerar">ZERAR A COR AVANÇADA</button></div>';
     return h; }
   function pts(f, criar) { var c = corDe(f, criar); if (!c) return [[0, 0], [255, 255]]; c.cv = c.cv || {}; if (!c.cv[EST.canal]) { if (!criar) return [[0, 0], [255, 255]]; c.cv[EST.canal] = [[0, 0], [255, 255]]; } return c.cv[EST.canal]; }
   function pintar(f) { var k = document.getElementById("cxCurva"); if (!k) return; var x = k.getContext("2d"), W = k.width, p = pts(f), T = tabela(p), cor = CANAIS.filter(function (q) { return q[0] === EST.canal; })[0][2];
@@ -85,7 +110,8 @@
     x.strokeStyle = "rgba(255,255,255,.22)"; x.beginPath(); x.moveTo(0, W); x.lineTo(W, 0); x.stroke(); x.strokeStyle = cor; x.lineWidth = 3; x.beginPath(); for (var i = 0; i < 256; i++) { var px = i / 255 * W, py = W - T[i] / 255 * W; if (i) x.lineTo(px, py); else x.moveTo(px, py); } x.stroke();
     p.forEach(function (q, n) { x.beginPath(); x.arc(q[0] / 255 * W, W - q[1] / 255 * W, n === EST.pega ? 13 : 9, 0, 7); x.fillStyle = n === EST.pega ? "#E8B54A" : "#fff"; x.fill(); x.strokeStyle = "#000"; x.lineWidth = 2; x.stroke(); }); }
   function definir(f, chave, v) { var c = corDe(f, true), p = chave.split("."); v = +v;
-    if (p[0] === "nv") { c.nv = c.nv || {}; c.nv[p[1]] = v; } else if (p[0] === "sel") { c.sel = c.sel || {}; c.sel[EST.banda] = c.sel[EST.banda] || {}; c.sel[EST.banda][p[1]] = v; } else if (p[0] === "lut" && c.lut) c.lut.int = v; }
+    if (p[0] === "nv") { c.nv = c.nv || {}; c.nv[p[1]] = v; } else if (p[0] === "sel") { c.sel = c.sel || {}; c.sel[EST.banda] = c.sel[EST.banda] || {}; c.sel[EST.banda][p[1]] = v; } else if (p[0] === "lut" && c.lut) c.lut.int = v;
+    else if (p[0] === "bal") { c.bal = c.bal || {}; c.bal[EST.faixa] = c.bal[EST.faixa] || {}; c.bal[EST.faixa][p[1]] = v; } else if (p[0] === "pb" && c.pb) c.pb[p[1]] = v; else if (p[0] === "grad" && c.grad) c.grad.int = v; else if (p[0] === "ex") { c[p[1]] = p[1] === "post" && v < 2 ? 0 : v; } }
   /* liga a caixa de controles do editor: o.foto() = foto atual, o.fotos() = todas, o.mudou(rapido), o.painel(), o.aviso(t) */
   function ligar(caixa, o) { var ultToque = 0;
     function pos(e) { var k = document.getElementById("cxCurva"), b = k.getBoundingClientRect(); return [Math.max(0, Math.min(255, (e.clientX - b.left) / b.width * 255)), Math.max(0, Math.min(255, 255 - (e.clientY - b.top) / b.height * 255))]; }
@@ -110,6 +136,11 @@
     cxSemLut: function (v, f) { var c = corDe(f); if (c) delete c.lut; return "painel"; },
     cxApagaLut: function (v, f, o) { var c = corDe(f); if (!c || !c.lut) return; if (!confirm("Apagar esta LUT deste aparelho? As fotos que usam ficam sem ela.")) return; var id = c.lut.id; apagar(id); (o.fotos() || []).forEach(function (z) { if (z.aj._cor && z.aj._cor.lut && z.aj._cor.lut.id === id) delete z.aj._cor.lut; }); return "painel"; },
     cxZerar: function (v, f) { delete f.aj._cor; return "painel"; },
+    cxFaixa: function (v) { EST.faixa = v; return "painel"; },
+    cxPb: function (v, f) { var c = corDe(f, true); c.pb = c.pb || {r: 30, g: 59, b: 11}; c.pb.on = !c.pb.on; return "painel"; },
+    cxPbPre: function (v, f) { var c = corDe(f, true), q = v.split(","); c.pb = {on: true, r: +q[0], g: +q[1], b: +q[2]}; return "painel"; },
+    cxGrad: function (v, f) { var c = corDe(f, true); if (c.grad && c.grad.id === v) delete c.grad; else c.grad = {id: v, int: c.grad && c.grad.int != null ? c.grad.int : 100}; return "painel"; },
+    cxInv: function (v, f) { var c = corDe(f, true); c.inv = !c.inv; return "painel"; },
     cxTodas: function (v, f, o) { var c = corDe(f), n = 0; (o.fotos() || []).forEach(function (z) { if (z === f) return; if (c) z.aj._cor = JSON.parse(JSON.stringify(c)); else delete z.aj._cor; n++; }); o.aviso(n ? "⇉ Cor aplicada em " + n + " foto" + (n > 1 ? "s" : "") : "Só há esta foto aberta", !n); return "painel"; }
   };
   window.BWFotoCor = {aplicar: aplicar, aplicarDados: aplicarDados, ativo: ativo, tabela: tabela, lerLut: lerLut, guardar: guardar, LUTS: LUTS, pronto: pronto, html: html, ligar: ligar, definir: definir, ACOES: ACOES, pintar: pintar, EST: EST};
