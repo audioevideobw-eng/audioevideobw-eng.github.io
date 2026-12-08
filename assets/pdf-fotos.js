@@ -415,7 +415,7 @@
   function sairRecorte() { if (!ED) return; ED.marca = null; ED.cur = null; $("pfEd").classList.remove("pf-rec"); lupaEsconder(); abrirEditor(ED.pg, ED.it); }
   function recBarra() {
     var b = $("pfRecBar"); if (!b) return; var m = ED && ED.marca;
-    b.querySelector(".pf-rec-txt").textContent = m ? (m.length < 4 ? "Toque no " + NOMES_PT[m.length] + " canto da página" + (m.length ? " (" + m.length + " de 4)" : "") : "") : "Arraste os cantos ou as pílulas para ajustar";
+    b.querySelector(".pf-rec-txt").textContent = m ? (m.length < 4 ? "Toque no " + NOMES_PT[m.length] + " canto" + (m.length ? " (" + m.length + " de 4)" : "") : "") : "Arraste os cantos ou as pílulas";
     $("pfRecDesf").hidden = !m || !m.length;
   }
   function lupaEsconder() { var l = $("pfLupa"); if (l) l.hidden = true; }
@@ -554,9 +554,9 @@
     var ed = document.createElement("div"); ed.className = "pf-ed"; ed.id = "pfEd"; ed.hidden = true;
     ed.innerHTML =
       '<div class="pf-ed-caixa" role="dialog" aria-label="Ajustar a página">' +
-        '<div class="pf-ed-topo"><b id="pfEdTit">Página</b><span class="pf-vistas"></span><button type="button" class="pf-x" id="pfFechar" aria-label="Fechar">✕</button></div>' +
+        '<div class="pf-ed-topo"><b id="pfEdTit">Página</b><span class="pf-vistas"></span><div class="pf-recbar" id="pfRecBar"><span class="pf-rec-txt"></span><button type="button" class="pf-acao" id="pfRecDesf">↶ DESFAZER PONTO</button><button type="button" class="pf-acao" id="pfRecCanc">✕ SAIR</button></div><button type="button" class="pf-x" id="pfFechar" aria-label="Fechar">✕</button></div>' +
         '<div class="pf-ed-corpo"><div class="pf-ed-vista"><canvas id="pfVista"></canvas><canvas id="pfLupa" class="pf-lupa" hidden aria-hidden="true"></canvas>' +
-          '<div class="pf-recbar" id="pfRecBar"><span class="pf-rec-txt"></span><button type="button" class="pf-acao" id="pfRecDesf">↶ DESFAZER PONTO</button><button type="button" class="pf-acao" id="pfRecCanc">✕ SAIR</button></div></div>' +
+          '</div>' +
         '<div class="pf-ed-lado">' +
           '<div class="pf-itens" id="pfItens"></div>' +
           '<p class="pf-dica" id="pfDica"></p>' +

@@ -76,9 +76,11 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 .pf-ed-vista canvas.pf-lupa{max-width:none;max-height:none;touch-action:auto}
 .pf-lupa.dir{left:auto;right:12px}
 .pf-ed-vista canvas.pf-lupa[hidden]{display:none}
-.pf-recbar{display:none;position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px);padding:6px 8px;border-radius:14px;background:rgba(11,18,34,.88);color:#fff;border:1px solid rgba(255,255,255,.14)}
-.pf-recbar .pf-acao{min-height:34px;color:#fff;border-color:rgba(255,255,255,.25);background:transparent}
-.pf-rec-txt{font:700 12.5px Inter,sans-serif;padding:0 6px}
+.pf-recbar{display:none;flex:1 1 auto;min-width:0;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pf-recbar .pf-acao{min-height:32px;padding:4px 10px;white-space:nowrap}
+.pf-ed.pf-rec .pf-ed-topo{flex-wrap:wrap}
+.pf-ed.pf-rec .pf-vistas{display:none}
+.pf-rec-txt{font:700 12.5px Inter,sans-serif;padding:0 6px;margin-right:auto;color:var(--m-dest,#E8B54A)}
 .pf-ed.pf-rec .pf-recbar{display:flex}
 .pf-rec-bt{width:100%}
 .pf-ed-vista canvas{display:block;max-width:100%;max-height:100%;touch-action:none;box-shadow:0 12px 34px -10px rgba(0,0,0,.5);background:#fff}
@@ -578,7 +580,7 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
   };
 })();
 </script>
-<script src="assets/pdf-fotos.js?v=5"></script>
+<script src="assets/pdf-fotos.js?v=6"></script>
 <script src="assets/pdf-mais.js?v=3"></script>
 </body>
 </html>

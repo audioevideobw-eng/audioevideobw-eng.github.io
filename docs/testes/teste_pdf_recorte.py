@@ -53,6 +53,10 @@ with sync_playwright() as p:
         pg.locator("#pfRecLivre").scroll_into_view_if_needed(); pg.click("#pfRecLivre"); pg.wait_for_timeout(200)
         ok(pg.evaluate("document.getElementById('pfEd').classList.contains('pf-rec') && BWPdfFotos.ed().marca.length===0"), "✎ RECORTE LIVRE abre a marcação dos 4 cantos")
         ok("1º canto" in pg.inner_text("#pfRecBar"), "barra diz qual canto tocar")
+        ok(pg.evaluate("""(()=>{var b=document.getElementById('pfRecBar').getBoundingClientRect(),c=document.getElementById('pfVista').getBoundingClientRect();
+          var fora=b.bottom<=c.top+1||b.top>=c.bottom-1||b.right<=c.left+1||b.left>=c.right-1;
+          var cantos=[[c.left+3,c.top+3],[c.right-3,c.top+3],[c.left+3,c.bottom-3],[c.right-3,c.bottom-3]].every(function(q){var e=document.elementFromPoint(q[0],q[1]);return e&&e.id==='pfVista';});
+          return fora&&cantos&&b.width>0;})()"""), "aviso do recorte fica FORA da página: os 4 cantos recebem o toque")
         def ponto(f):
             r = pg.evaluate("(()=>{const r=document.getElementById('pfVista').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
             return (r[0] + 16 + f[0] * (r[2] - 32), r[1] + 16 + f[1] * (r[3] - 32))
