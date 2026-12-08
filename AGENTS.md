@@ -4247,7 +4247,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   rolagem, fotos_retoque 0 falhas; vigia ✅. NÃO feito (dito ao dono): camadas de ajuste e seleção por cor/céu nas fotos, liquefazer, RAW, de-esser dinâmico, tirar
   reverberação, curvas por matiz. Nada testado com material real nem em celular. video-editor v108, sw v403. PENTE FINO 363.
 - 08/12/2026 23:30 · Claude: APP BW 1.9.82 a partir do pacote PUBLICADO 1.9.81 — cópia sem internet com o site de hoje (fala limpa, ruído, movimento, busca), tutorial e novidades; teste-app ✓; pacote 85,7 MB.
+- 08/12/2026 23:50 · Claude: BW-Setup.exe 1.9.82 gerado no PC do dono (arquivos da 1.9.82 copiados antes) e publicado (48 MB, versão conferida dentro do .exe).
 ## Pendências (dono)
+- [x] (08/12 23:50) BW-Setup.exe 1.9.82 gerado pelo Claude e publicado.
 - [ ] (08/12 22:10) TESTAR COM MATERIAL REAL: take escuro de evento → COR → REDUZIR RUÍDO DA IMAGEM (comparar com o Neat Video); depoimento com zumbido/"sss" → SOM;
       foto com ISO alto → AJUSTES → REDUZIR RUÍDO e ✚ REMOVER MANCHA; MOVIMENTO (zoom lento numa foto); ⚖ IGUALAR dois takes de câmeras diferentes. Dizer o que ajustar.
       Depois: filtro temporal do ruído, manual, tutoriais, pacote do app e .exe.
