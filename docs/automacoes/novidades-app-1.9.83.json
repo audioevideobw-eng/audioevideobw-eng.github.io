@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Controle de ajustes",
+  "texto": "No editor de vídeo, tudo o que foi mexido no take numa lista: liga, desliga, dosa e agrupa para comparar.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Presets de ajustes",
+  "texto": "Guarde um ajuste ou um grupo com a estrela e arraste da aba Ajustes até outro take ou projeto.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Fotos: céu, liquefazer e RAW",
+  "texto": "Camadas de ajuste só no céu ou numa cor, liquefazer e abrir RAW de câmera pela foto pronta do arquivo.",
+  "abrir": "fotos"
+ }
+]

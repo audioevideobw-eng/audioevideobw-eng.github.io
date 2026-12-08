@@ -4271,6 +4271,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   câmera (foto pronta de dentro do arquivo). Manual 93 → 94 p. Testes novos teste_video_controle_ajustes, teste_som_worklet, teste_fotos_local (0 falhas × 1280/390).
   NÃO feito: curvas por matiz desenhadas (ficam as CORES POR FAIXA), revelar RAW, camada de ajuste por cima de textos/adesivos, tirar reverberação por espectro.
   NÃO testado: nada em celular real, RAW real, EMPURRAR por arraste, o worklet no iPhone. video-editor v109, ve-app v25, fotos v30, sw v404. PENTE FINO 364–366.
+- 08/12/2026 19:50 · Claude: APP BW 1.9.83 a partir do pacote PUBLICADO 1.9.82 (cópia sem internet com o controle de ajustes, presets e as fotos novas; tutorial; novidades; teste-app ✓) e BW-Setup.exe 1.9.83 gerado no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 ## Pendências (dono)
 - [ ] (08/12 19:40) TESTAR: CONTROLE DE AJUSTES num take com cor + som tratados (ligar/desligar, dosar, grupo, ★ e arrastar o preset para outro take); ECO DA SALA e
       sibilância num depoimento real; fotos: ＋ CÉU, ＋ UMA COR, LIQUEFAZER e abrir um RAW da câmera (mandar um .ARW/.CR2 se não abrir).

@@ -1,24 +1,24 @@
 {
- "versao": "1.9.82",
+ "versao": "1.9.83",
  "data": "08/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "f885f2cf25b46e135008bd93d529df158feac43a9c9497703d803b19f4478181",
- "bytes": 85732595,
+ "sha256": "6124bdeeaf6b2f3d87e20065bf60de2d2c617ec7707eb3a602e44075da1b54af",
+ "bytes": 85751870,
  "novidades": [
   {
-   "titulo": "Fala limpa no editor de vídeo",
-   "texto": "Zumbido, sibilância, equalizador de voz e reverberação num lugar só, com medidor de volume ao lado do tempo.",
+   "titulo": "Controle de ajustes",
+   "texto": "No editor de vídeo, tudo o que foi mexido no take numa lista: liga, desliga, dosa e agrupa para comparar.",
    "abrir": "video"
   },
   {
-   "titulo": "Imagem sem ruído",
-   "texto": "REDUZIR RUÍDO DA IMAGEM no vídeo (compara um quadro com o outro) e REDUZIR RUÍDO e REMOVER MANCHA nas fotos.",
+   "titulo": "Presets de ajustes",
+   "texto": "Guarde um ajuste ou um grupo com a estrela e arraste da aba Ajustes até outro take ou projeto.",
    "abrir": "video"
   },
   {
-   "titulo": "Movimento, cor e busca",
-   "texto": "Zoom lento e pontos de movimento no take, IGUALAR a cor de dois takes, cor de um assunto e busca na linha do tempo.",
-   "abrir": "video"
+   "titulo": "Fotos: céu, liquefazer e RAW",
+   "texto": "Camadas de ajuste só no céu ou numa cor, liquefazer e abrir RAW de câmera pela foto pronta do arquivo.",
+   "abrir": "fotos"
   }
  ]
 }
