@@ -709,6 +709,25 @@ window.BWAssistente = window.BWAssistente || {
   };
 })();
 
+/* ===== COMANDOS (08/12, estudo ArtCraft): UMA lista de comandos por página. Cada ferramenta registra o que sabe fazer
+   ({id, nome, frases:[...], fn}) e o assistente (texto ou voz) executa pelo nome — a mesma função do botão, com o mesmo desfazer.
+   Só AÇÃO DE TELA entra aqui (tocar, dividir, abrir janela…): nada que grave na conta, envie ou apague sem volta. ===== */
+(function () {
+  if (window.BWComandos) return;
+  var L = [];
+  function nz(s) { return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim(); }
+  function registrar(lista) { (lista || []).forEach(function (c) { if (!c || !c.id || typeof c.fn !== "function") return; L = L.filter(function (x) { return x.id !== c.id; }); c._f = (c.frases || []).concat([c.nome]).map(nz).filter(Boolean); L.push(c); }); }
+  function achar(frase) { var t = nz(frase); if (!t || !L.length || t.split(" ").length > 9) return null; var melhor = null, tam = 0;
+    if (/^(comandos|quais comandos|o que da para fazer aqui|o que voce faz aqui|ajuda aqui)$/.test(t)) return {id: "__lista"};
+    L.forEach(function (c) { c._f.forEach(function (f) { if (f.length <= tam) return; if (t === f || (" " + t + " ").indexOf(" " + f + " ") >= 0) { melhor = c; tam = f.length; } }); });
+    return melhor && tam >= Math.min(6, nz(melhor.nome).length) ? melhor : null; }
+  function executar(id, arg) { if (id === "__lista") return {ok: 1, nome: "Comandos", msg: "Aqui eu faço: " + L.map(function (c) { return c.nome; }).join(", ") + "."};
+    var c = L.filter(function (x) { return x.id === id; })[0]; if (!c) return {erro: "comando desconhecido"};
+    try { var r = c.fn(arg); return {ok: 1, nome: c.nome, msg: typeof r === "string" ? r : ""}; } catch (e) { return {erro: (e && e.message) || "não deu"}; } }
+  window.BWComandos = {registrar: registrar, achar: achar, executar: executar, listar: function () { return L.map(function (c) { return {id: c.id, nome: c.nome, grupo: c.grupo || ""}; }); }};
+  if (window.__bwCmds) registrar(window.__bwCmds);
+})();
+
 /* ===== BW HUB PRO (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
@@ -718,7 +737,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */
 (function () {
   if (window.BWLanca || document.querySelector('script[src*="bw-agente.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=27"; s.defer = true; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=28"; s.defer = true; document.head.appendChild(s);
 })();
 
 /* 18/11: SETAS de abrir/fechar seções (data-seta). Fechada por padrão com data-seta-padrao="fechada"; a escolha fica em ui_dobras. */

@@ -167,5 +167,10 @@
 
   var s1 = document.querySelector('[data-painel="comprimir"]'), s2 = document.querySelector('[data-painel="pesquisavel"]'), s3 = document.querySelector('[data-painel="tarja"]');
   if (s1) montarComprimir(s1); if (s2) montarPesquisavel(s2); if (s3) montarTarja(s3);
+  (function () { var ir = function (n) { return function () { var b = document.querySelector('#abas [data-aba="' + n + '"]'); if (b) b.click(); }; };
+    var lista = [["juntar", "Juntar PDFs", ["juntar pdf", "juntar pdfs", "unir pdf"]], ["separar", "Separar páginas", ["separar paginas", "separar pdf", "tirar paginas"]], ["assinar", "Assinar o PDF", ["assinar", "assinar pdf", "assinar o pdf"]], ["fotos", "Fotos em PDF", ["fotos em pdf", "foto em pdf", "transformar fotos em pdf", "escanear documento"]],
+      ["marca", "Marca d'água", ["marca d agua", "por marca d agua", "marca dagua"]], ["comprimir", "Comprimir o PDF", ["comprimir", "comprimir pdf", "diminuir o pdf", "deixar o pdf leve", "reduzir o pdf"]], ["pesquisavel", "PDF pesquisável", ["pdf pesquisavel", "ler o pdf escaneado", "deixar pesquisavel", "ocr"]], ["tarja", "Tarjar dados", ["tarja", "tarjar", "cobrir dados", "esconder cpf", "censurar"]]]
+      .map(function (x) { return {id: "pdf." + x[0], nome: x[1], frases: x[2], fn: ir(x[0])}; });
+    window.__bwCmds = (window.__bwCmds || []).concat(lista); if (window.BWComandos) BWComandos.registrar(lista); })();
   window.__pdfMais = {comprimir: comprimir, pesquisavel: pesquisavel, tarjar: tarjar, conferir: conferir, acharEm: acharEm, textoPg: textoPg};
 })();

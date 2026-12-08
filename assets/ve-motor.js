@@ -7,6 +7,7 @@
   "use strict";
   var W = null, MID = {}, SEQ = 0, ouv = [], morto = false, CVF = null, CXF = null;
   var CEL = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+  var MAXD = CEL ? 2 : 6, API = null;   /* decodificadores abertos ao mesmo tempo (fora do render) */
   var ORC = (CEL ? 14 : 70) * 1e6;   /* orçamento de pixels guardados (todas as mídias): ~100 MB no celular, ~280 MB no PC */
   var EST = {pedidos: 0, quadros: 0, pulos: 0, acertos: 0, faltas: 0, erros: 0, msUlt: 0, msMed: 0, encolheu: 0};
   function suporta() { return !morto && typeof Worker !== "undefined" && typeof window.VideoDecoder !== "undefined" && typeof createImageBitmap === "function"; }
@@ -37,7 +38,12 @@
   /* abre uma mídia (o arquivo é lido aos pedaços pelo Worker) */
   function abrir(id, blob, op) { var m = MID[id]; if (m && m.blob === blob) return m.abrindo ? new Promise(function (ok) { (m.esp = m.esp || []).push(ok); }) : Promise.resolve(m.ok ? m : null);
     if (m) fechar(id); if (!suporta() || !blob || !worker()) return Promise.resolve(null);
-    m = MID[id] = {id: id, blob: blob, ok: false, abrindo: true, q: [], ver: 0, esp: [], max: (op && op.max) || (CEL ? 720 : 1280), ultPed: -1, ultN: 0, ultEm: 0};
+    /* 08/12 (estudo ArtCraft): teto de decodificadores abertos ao mesmo tempo fora do render — passou do teto, fecha a mídia que ninguém pede há mais tempo
+       (nunca uma pedida nos últimos 4 s nem uma que ainda está abrindo). Quem usa o motor é avisado por API.aoFechar(id) para abrir de novo quando precisar. */
+    if (!(op && op.lote)) { var vivos = Object.keys(MID).filter(function (k) { return !MID[k].lote; }), agA = performance.now();
+      while (vivos.length >= MAXD) { var velho = null; vivos.forEach(function (k) { var x = MID[k]; if (x.abrindo || agA - (x.ultEm || x.nasc || 0) < 4000) return; if (!velho || (x.ultEm || x.nasc || 0) < (MID[velho].ultEm || MID[velho].nasc || 0)) velho = k; });
+        if (!velho) break; fechar(velho); EST.tetoFechou = (EST.tetoFechou || 0) + 1; vivos.splice(vivos.indexOf(velho), 1); try { if (API.aoFechar) API.aoFechar(velho); } catch (e) {} } }
+    m = MID[id] = {id: id, blob: blob, ok: false, abrindo: true, q: [], ver: 0, esp: [], max: (op && op.max) || (CEL ? 720 : 1280), ultPed: -1, ultN: 0, ultEm: 0, nasc: performance.now(), lote: !!(op && op.lote)};
     return new Promise(function (ok) { m.esp.push(ok); W.postMessage({a: "abrir", id: id, blob: blob, max: m.max, lote: op && op.lote ? (typeof OffscreenCanvas === "function" && !window.__veSemVf ? 2 : 1) : 0}); setTimeout(function () { if (m.abrindo) { m.abrindo = false; m.ok = false; m.motivo = "demorou para abrir"; (m.esp || []).forEach(function (f) { f(null); }); m.esp = null; } }, 15000); }); }
   function fechar(id) { var m = MID[id]; if (!m) return; limpar(m); delete MID[id]; if (W) W.postMessage({a: "fechar", id: id}); }
   function pronta(id) { var m = MID[id]; return !!(m && m.ok); }
@@ -74,4 +80,5 @@
   window.VEMotor = { suporta: suporta, abrir: abrir, fechar: fechar, pronta: pronta, quadro: quadro, frente: frente, pedir: pedir, exato: exato, parar: parar, apertar: apertar, reservar: reservar,
     aoQuadro: function (f) { ouv.push(f); }, info: function (id) { var m = MID[id]; return m ? {ok: m.ok, motivo: m.motivo, w: m.w, h: m.h, fps: m.fps, dur: m.dur, chaves: m.chaves, codec: m.codec, fila: m.q.length} : null; },
     estat: function () { var o = {}; Object.keys(EST).forEach(function (k) { o[k] = Math.round(EST[k] * 10) / 10; }); o.midias = Object.keys(MID).length; o.fila = Object.keys(MID).reduce(function (s, k) { return s + MID[k].q.length; }, 0); o.mb = Math.round(pixels() * 4 / 1e6); o.orcMb = Math.round(ORC * 4 / 1e6); return o; } };
+  API = window.VEMotor;
 })();

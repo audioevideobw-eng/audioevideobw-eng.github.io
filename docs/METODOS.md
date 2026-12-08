@@ -1082,3 +1082,29 @@ RENDER SEM TOCAR: ver PENTE FINO 291; teste `teste_video_render.py` (força com 
 - Voz/risada: dente de serra + sopro → 3 passa-faixas (formantes da vogal) → passa-baixa; risada = vários "ha" com o tom caindo e um sopro antes de cada um.
 - Multidão: somar 14–20 vozes com sementes diferentes e passar um passa-baixa (fica "de longe").
 - Semente pelo nome do som; pico acertado no fim (0,85 efeito, 0,7 ambiência) e 6–12 ms de subida/descida nas pontas.
+
+
+## 08/12/2026 — Leva "estudo ArtCraft": receitas
+
+**Cortar pelo texto (editor de vídeo).** Transcrição guardada por MÍDIA em tempo de mídia (`TXC[mid] = {pal, faixas}`); `txFica(c, pal, fora)` devolve os
+pedaços que ficam em tempo do clipe e o corte usa o MESMO `pausasCortar`. Teste: trocar `BWLegendas.transcrever` por uma função que devolve palavras com
+tempo (embrulhar em `() => { … }` no `pg.evaluate`, regra 158) e conferir os cortes pelo `corte` de cada pedaço.
+
+**PDF — comprimir / pesquisável / tarja (`assets/pdf-mais.js`).** Página → canvas pelo pdf.js → JPEG → `embedJpg`; texto invisível = `drawText` com
+`opacity: 0` (fonte padrão: só Latin-1, filtrar com `latin()`); posição do texto: `Util.transform(viewport.transform, item.transform)` dá x e a linha de base
+em pontos com y para baixo. OCR: `Tesseract.createWorker("por")` → `data.words[].bbox` (px do canvas) × (largura da página ÷ largura do canvas);
+`viewport.convertToPdfPoint` leva para o espaço da página original. Tarja: página refeita como imagem + `conferir()` relê o arquivo. Teste: PDFs feitos com
+pdf-lib no Node, Tesseract simulado (`window.Tesseract = {createWorker…}`), resultado conferido com `pypdf` (`extract_text`, `page.images[0].data` no PIL).
+
+**Fotos — cor avançada (`assets/fotos-cor.js`).** A cor mora em `f.aj._cor` (viaja com tudo o que clona `f.aj`). Teste no pixel com foto cinza 128 + faixa
+vermelha + faixa azul; LUT de teste 2×2×2 escrita à mão (.cube: r anda primeiro; .3dl: b anda primeiro, 0–1023).
+
+**PSD (`assets/bw-psd.js`).** Testar com PSD de verdade do `psd-tools` (`PSDImage.new` + `create_pixel_layer`, `layer.opacity`, `layer.visible`) e comparar
+o pixel com `psd.composite(force=True)`.
+
+**Lottie (`assets/motion-lottie.js`).** O motor roda escondido e o exportador lê `style.transform/opacity` de cada caixa por quadro (keyframes "segura",
+`h: 1`). Texto como camada de texto NÃO toca no modo canvas do lottie-web → texto vira imagem. Teste: `npm i lottie-web` em /tmp/lot, servir pelo
+`route`, `loadAnimation({renderer: "canvas"})`, esperar `DOMLoaded`, `goToAndStop(f, true)` e ler o pixel.
+
+**Comandos (`BWComandos`, layout.js).** Ferramenta registra `{id, nome, frases, fn}` (via `window.__bwCmds` se o layout ainda não carregou); o assistente
+consulta `BWComandos.achar(frase)` ANTES da IA. Frase com mais de 9 palavras ou sem frase inteira de comando não casa (dinheiro/agenda seguem para a IA).

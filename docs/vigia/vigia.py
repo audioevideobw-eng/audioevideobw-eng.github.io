@@ -237,6 +237,15 @@ if crmjs and ("toISOString().slice(0, 10)" in crmjs or "BWSync.antesDeSalvar(k, 
 fotosjs = ler("assets/fotos.js") if os.path.exists("assets/fotos.js") else ""
 fotosjs += ler("assets/fotos-inicio.js") if os.path.exists("assets/fotos-inicio.js") else ""   # 22/11: tela de entrada com biblioteca (só IndexedDB)
 fotosjs += ler("assets/fotos-efeitos.js") if os.path.exists("assets/fotos-efeitos.js") else ""   # 24/11: efeitos desenhados no aparelho
+fotosjs += ler("assets/fotos-cor.js") if os.path.exists("assets/fotos-cor.js") else ""   # 08/12: curvas, níveis, cor por cor e LUT (LUTs só no IndexedDB do aparelho)
+fotosjs += ler("assets/bw-psd.js") if os.path.exists("assets/bw-psd.js") else ""   # 08/12: leitor de PSD no aparelho
+if "fotos.html" in todos and ("assets/fotos-cor.js" not in todos["fotos.html"] or "assets/bw-psd.js" not in todos["fotos.html"]): problemas.append("fotos.html: faltam assets/fotos-cor.js ou assets/bw-psd.js")
+# 08/12: LOTTIE do Estúdio de motion — monta o arquivo no aparelho, lendo o próprio motor; sem rede nem conta
+_ml = ler("assets/motion-lottie.js") if os.path.exists("assets/motion-lottie.js") else ""
+if not _ml or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage|https?://", _ml): problemas.append("assets/motion-lottie.js: falta ou passou a enviar/guardar algo")
+if "motion.html" in todos and "assets/motion-lottie.js" not in todos["motion.html"]: problemas.append("motion.html: sem assets/motion-lottie.js")
+# 08/12: COMANDOS — a lista única fica no layout.js e o assistente consulta antes da IA
+if "window.BWComandos" not in ler("assets/layout.js") or "BWComandos.achar" not in ler("assets/bw-agente.js"): problemas.append("BWComandos: falta a lista no layout.js ou a consulta no bw-agente.js")
 if "fotos.html" in todos and re.search(r"\.upload\(|from\(\"user_data\"\)|fetch\(|BWSync\.(antesDeSalvar|registrarAgora)", todos["fotos.html"] + fotosjs):
     problemas.append("fotos.html/assets/fotos.js: o editor não pode enviar fotos para a nuvem (regra 24)")
 # 05/12: RISADAS, PLATEIA E AMBIÊNCIAS (assets/ve-sons.js) — som feito por conta no aparelho: sem rede, conta, armazenamento nem arquivo de áudio

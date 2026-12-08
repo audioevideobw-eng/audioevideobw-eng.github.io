@@ -781,6 +781,10 @@
   async function processar(txt, porVoz) {
     if (!porVoz) soltarMic();
     painel.querySelector(".bwg-fala").textContent = txt; ESTADO.porVoz = !!porVoz;
+    /* 08/12: comando da ferramenta aberta (BWComandos) — executa na hora, sem IA; é a mesma ação do botão, com desfazer */
+    var cmd = window.BWComandos && BWComandos.achar(txt);
+    if (cmd) { var rc = BWComandos.executar(cmd.id), fc = rc.erro ? "Não deu: " + rc.erro : (rc.msg || "Feito: " + rc.nome + ".");
+      ESTADO.acoes = [{ tipo: "responder", feito: true, texto: fc }]; ESTADO.via = "comando da ferramenta"; desenharAcoes(""); status(rc.erro ? "Não deu." : "Feito (comando desta tela)."); lembrar(txt, fc); falar(fc, ESTADO.porVoz ? continuar : null); return; }
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
     var r = await entender(txt);
     ESTADO.acoes = r.acoes; ESTADO.via = r.via;

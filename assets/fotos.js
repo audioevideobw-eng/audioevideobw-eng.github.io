@@ -151,19 +151,31 @@
     var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height); return c;
   }
   async function adicionar(files, abrir) {
-    files = [].filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif)$/i.test(f.name); });
+    files = [].filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif|psd)$/i.test(f.name); });
     if (!files.length) return;
     for (var i = 0; i < files.length; i++) {
       $("lista").insertAdjacentHTML("beforeend", '<span id="carregando" class="tf-nota" style="margin:0;align-self:center">abrindo ' + (i + 1) + "/" + files.length + "…</span>");
       try {
         /* 16/11: o iPhone invalida o arquivo escolhido depois que o seletor é limpo → na hora de SALVAR dava "decod".
            Agora guardamos uma CÓPIA do arquivo na memória ao abrir (e o HEIC já convertido para JPEG). */
-        var orig = files[i], copia = new Blob([await orig.arrayBuffer()], { type: orig.type || "image/jpeg" });
+        var orig = files[i], copia = new Blob([await orig.arrayBuffer()], { type: orig.type || "image/jpeg" }), psd = null;
+        if (/\.psd$/i.test(orig.name) || /photoshop/i.test(orig.type || "")) {   /* 08/12: arquivo do Photoshop — lido no aparelho (assets/bw-psd.js) */
+          if (!window.BWPsd) throw new Error("psd");
+          psd = BWPsd.ler(await copia.arrayBuffer()); var visiveis = psd.camadas.filter(function (l) { return l.vis; });
+          var emCam = visiveis.length > 1 && confirm("Este arquivo do Photoshop tem " + visiveis.length + " camadas.\n\nOK = abrir EM CAMADAS (cada uma vira uma camada que você move e esconde)\nCancelar = abrir como uma imagem só");
+          var basePsd = emCam ? BWPsd.montar(psd, [visiveis[0]]) : (psd.composto || BWPsd.montar(psd)); psd.em = emCam ? visiveis.slice(1, 41) : [];
+          copia = await new Promise(function (ok) { basePsd.toBlob(function (bb) { ok(bb); }, "image/png"); }); basePsd.width = basePsd.height = 1;
+          orig = { name: orig.name.replace(/\.psd$/i, ".png"), type: "image/png", size: copia.size };
+        }
         var im = await abrirImagem(copia, orig.name);
         if (/heic|heif/i.test((orig.type || "") + orig.name)) copia = await new Promise(function (ok) { var c0 = reduzir(im, 8000); c0.toBlob(function (bb) { c0.width = c0.height = 1; ok(bb); }, "image/jpeg", 0.95); });
         var nova = fotoNova(orig, im); nova.file = copia; FOTOS.push(nova);
+        if (psd) { psd.em.forEach(function (l) { var idc = uid("im"); CAM_IMG[idc] = reduzir(l.canvas, 1600);
+            nova.adesivos.push({ id: uid("ad"), img: idc, nome: l.nome.slice(0, 24), cx: (l.x + l.w / 2) / psd.w, cy: (l.y + l.h / 2) / psd.h, tam: Math.round(l.w / psd.w * 1000) / 10, rot: 0, op: l.op, sombra: false }); });
+          psd.camadas.forEach(function (l) { l.canvas.width = l.canvas.height = 1; });
+          toast(psd.em.length ? "PSD aberto em " + (psd.em.length + 1) + " camadas (ajustes e efeitos do Photoshop não entram)" : "PSD aberto como imagem"); }
       }
-      catch (e) { toast("Não deu para abrir " + files[i].name + "."); }
+      catch (e) { toast(/\.psd$/i.test(files[i].name) && e && e.message && e.message !== "psd" ? ("PSD: " + e.message).slice(0, 85) : "Não deu para abrir " + files[i].name + "."); }
       var c = $("carregando"); if (c) c.remove();
     }
     if (ATUAL < 0 && FOTOS.length) ATUAL = 0;
@@ -860,6 +872,7 @@
     }
     desenharFonte(x, fonte, g, f);
     if (!sem) aplicarPixels(x, w, h, efetivo(f));
+    if (!sem && f.aj && f.aj._cor && window.BWFotoCor) BWFotoCor.aplicar(x, w, h, f.aj._cor);   /* 08/12: curvas, níveis, cor por cor e LUT */
     if (!sem && iaAtiva(f)) retoqueIA(x, c, w, h, g, f);
     if (!sem && f.efs && f.efs.length && window.BWFotoFx) { var cFx = BWFotoFx.aplicar(c, f.efs); if (cFx !== c) { c.width = c.height = 1; c = cFx; } }   /* 24/11: EFEITOS na foto */
     if (sem || !f.mask || f.fundo.modo === "nenhum") return c;
@@ -1344,6 +1357,7 @@
       h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button><button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button><button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>';
       var grupo = { exposicao: "LUZ", temperatura: "COR", desbotar: "EFEITOS" };
       h += AJ.map(function (a) { return (grupo[a[0]] ? '<div class="c-tit">' + grupo[a[0]] + "</div>" : "") + sl("aj:" + a[0], a[1], a[2], a[3], ver(a[0])); }).join("");
+      if (window.BWFotoCor) h += '<p class="c-nota" style="margin-top:10px">▾ COR AVANÇADA — vale para <b>esta foto</b> (use ⇉ para levar às outras).</p>' + BWFotoCor.html(f, sl);
       if (ESCOPO === "todas" && Object.keys(f.aj).length) h += '<p class="c-nota">Esta foto também tem ajustes próprios (AUTO ou SÓ ESTA), somados aos de todas. <button type="button" class="chip" data-k="limparFoto">LIMPAR OS DESTA FOTO</button></p>';
     } else if (ABA === "efeitos") {
       var FX = window.BWFotoFx, alvo = fxAlvo(), lst = alvo.efs || [];
@@ -1562,8 +1576,8 @@
     corteTodas: function () { var f = fotoAtual(); FOTOS.forEach(function (o) { if (o !== f && o.rot === f.rot) { o.cx = f.cx; o.cy = f.cy; o.zoom = f.zoom; o.incl = f.incl; } }); toast("Corte copiado para as outras fotos (mesma orientação)."); },
     zoom: function (v) { fotoAtual().zoom = +v; },
     incl: function (v) { fotoAtual().incl = +v; },
-    auto1: function () { var f = fotoAtual(); f.aj = autoDe(f); ESCOPO = "esta"; painel(); toast("✦ AUTO aplicado nesta foto (desfazer: ↶)"); },
-    autoTodas: function () { FOTOS.forEach(function (f) { f.aj = autoDe(f); }); painel(); toast("✦ AUTO aplicado em " + FOTOS.length + " foto(s)"); },
+    auto1: function () { var f = fotoAtual(), cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; ESCOPO = "esta"; painel(); toast("✦ AUTO aplicado nesta foto (desfazer: ↶)"); },
+    autoTodas: function () { FOTOS.forEach(function (f) { var cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; }); painel(); toast("✦ AUTO aplicado em " + FOTOS.length + " foto(s)"); },
     zerarAj: function () { if (ESCOPO === "esta") fotoAtual().aj = {}; else G.aj = {}; painel(); },
     limparFoto: function () { fotoAtual().aj = {}; painel(); },
     filtro: function (v) { if (ESCOPO === "esta") fotoAtual().filtro = v; else { G.filtro = v; FOTOS.forEach(function (f) { f.filtro = null; }); } document.querySelectorAll("#flts .flt, #faixa .flt").forEach(function (b) { b.classList.toggle("on", (b.dataset.v || b.dataset.fx) === v); }); },
@@ -1679,10 +1693,12 @@
     if (k.indexOf("fx:") === 0 || k.indexOf("fxC1:") === 0 || k.indexOf("fxC2:") === 0) {
       var ef = fxAlvo().efs[+k.split(":")[1]]; if (ef) { if (k.indexOf("fx:") === 0) ef.f = +v; else ef[k.indexOf("fxC1") === 0 ? "c1" : "c2"] = v; }
       if (el.type === "range") { var o2 = el.nextElementSibling; if (o2) o2.textContent = v + "%"; } agendar(ehInput); return;
+    } else if (k.indexOf("cx:") === 0) { if (window.BWFotoCor) BWFotoCor.definir(fotoAtual(), k.slice(3), v);
     } else if (k.indexOf("aj:") === 0) {
       var c = k.slice(3), f = fotoAtual();
       if (ESCOPO === "esta") f.aj[c] = +v - (G.aj[c] || 0); else G.aj[c] = +v;
       if (!f.aj[c]) delete f.aj[c];
+    } else if (k.indexOf("cx") === 0 && window.BWFotoCor && BWFotoCor.ACOES[k]) { if (BWFotoCor.ACOES[k](v, fotoAtual(), { fotos: function () { return FOTOS; }, aviso: function (t, e) { toast(t, e); } }) === "painel") painel(); agendar(false); return;
     } else if (ACOES[k]) ACOES[k](v);
     else return;
     if (el.type === "range") { var o = el.nextElementSibling; if (o) o.textContent = v + (el.dataset.suf || ""); el.parentNode.classList.toggle("mexido", +v !== 0 && +el.min < 0); }
@@ -1694,6 +1710,7 @@
     agendar(ehInput);
   }
   $("ctrl").addEventListener("click", function (ev) { var el = ev.target.closest("button[data-k]"); if (el) aplicarAcao(el, false); });
+  if (window.BWFotoCor) { BWFotoCor.ligar($("ctrl"), { foto: fotoAtual, fotos: function () { return FOTOS; }, mudou: function (r) { agendar(r); }, painel: function () { painel(); }, aviso: function (t, e) { toast(t, e); } }); BWFotoCor.pronto.then(function () { if (ABA === "ajustes" && FOTOS.length) painel(); }); }
   $("ctrl").addEventListener("input", function (ev) { var el = ev.target; if (el.dataset && el.dataset.k) aplicarAcao(el, el.type === "range"); });
   $("ctrl").addEventListener("change", function (ev) { if (ev.target.type === "range") agendar(); });
   $("abas").addEventListener("click", function (ev) { var b = ev.target.closest("[data-aba]"); if (b) irAba(b.dataset.aba); });
