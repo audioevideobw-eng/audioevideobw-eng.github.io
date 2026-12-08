@@ -19,7 +19,7 @@
     ".pm-barra{height:6px;border-radius:99px;background:var(--m-linha,rgba(255,255,255,.14));overflow:hidden;margin:8px 0}.pm-barra i{display:block;height:100%;width:0;background:var(--m-dest,#E8B54A);transition:width .2s}" +
     ".pm-pgs{display:flex;flex-direction:column;gap:14px;margin:12px 0}.pm-pg{position:relative;align-self:center;max-width:100%;border:1px solid var(--m-linha,rgba(255,255,255,.14));border-radius:8px;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}" +
     ".pm-pg canvas{display:block;max-width:100%;height:auto}.pm-pg .pm-n{position:absolute;left:6px;top:6px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.6);color:#fff;font:700 11px Inter,sans-serif;pointer-events:none}" +
-    ".pm-pg.desenha{touch-action:none;cursor:crosshair}.pm-tj{position:absolute;background:rgba(0,0,0,.82);outline:1px solid #FF6B6B;cursor:pointer}.pm-tj.nova{background:rgba(255,90,90,.35)}.pm-tj:after{content:'✕';position:absolute;right:1px;top:-1px;color:#fff;font:700 10px Inter,sans-serif}";
+    ".pm-pg.desenha{touch-action:none;cursor:crosshair}.pm-tj{position:absolute;background:rgba(0,0,0,.82);outline:1px solid #FF6B6B;cursor:pointer}.pm-tj.nova{background:rgba(255,90,90,.35)}.pm-cmp.mudou,.pm-cmp.soA,.pm-cmp.soB{border-color:var(--dn,#FF6B6B)}.pm-dif{padding:8px 10px;font-size:12.5px;line-height:1.45;color:var(--m-texto,#E6ECF7);background:var(--m-cartao,rgba(255,255,255,.04));max-width:720px;overflow-wrap:anywhere}.pm-dif p{margin:2px 0}.pm-dif .s{color:var(--dn,#FF6B6B)}.pm-dif .e{color:var(--up,#2FD08A)}.pm-tj:after{content:'✕';position:absolute;right:1px;top:-1px;color:#fff;font:700 10px Inter,sans-serif}";
     document.head.appendChild(st); }
   function arqHtml(id, txt) { return '<label class="tf-soltar pm-arq"><b>' + txt + '</b><input type="file" id="' + id + '" accept="application/pdf,.pdf"></label>'; }
   function barra(id, p, t) { var b = $(id); if (!b) return; b.hidden = p == null; if (p != null) b.firstChild.style.width = Math.round(p) + "%"; if (t != null && $(id + "T")) $(id + "T").textContent = t; }
@@ -165,12 +165,60 @@
       } catch (e) { F.aviso("Erro: " + e.message); } barra("tBar", null); bt.disabled = false; };
     $("tBaixar").onclick = function () { if (res && res.conf && res.conf.ok) F.baixar(res.bytes, semExt(arq.name) + "-tarjado.pdf"); }; }
 
+  /* ============ COMPARAR DOIS PDFS (08/12) ============ texto palavra por palavra (o que saiu / o que entrou) + imagem com o que mudou em vermelho */
+  function palavras(t) { return t.itens.map(function (i) { return i.s; }).join(" ").split(/\s+/).filter(Boolean); }
+  function difTexto(a, b) { var n = a.length, m = b.length, saiu = [], entrou = [];
+    if (n * m > 9e6) { var sb = {}, sa = {}; b.forEach(function (w) { sb[w] = 1; }); a.forEach(function (w) { sa[w] = 1; }); a.forEach(function (w) { if (!sb[w]) saiu.push(w); }); b.forEach(function (w) { if (!sa[w]) entrou.push(w); }); return {saiu: saiu, entrou: entrou, aprox: true}; }
+    var L = new Uint16Array((n + 1) * (m + 1)), W = m + 1, i, j;
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i * W + j] = a[i] === b[j] ? L[(i + 1) * W + j + 1] + 1 : Math.max(L[(i + 1) * W + j], L[i * W + j + 1]);
+    var cs = [], ce = []; var fecha = function () { if (cs.length) saiu.push(cs.join(" ")); if (ce.length) entrou.push(ce.join(" ")); cs = []; ce = []; };
+    i = 0; j = 0; while (i < n || j < m) { if (i < n && j < m && a[i] === b[j]) { fecha(); i++; j++; } else if (j < m && (i >= n || L[i * W + j + 1] >= L[(i + 1) * W + j])) ce.push(b[j++]); else cs.push(a[i++]); } fecha();
+    return {saiu: saiu, entrou: entrou}; }
+  async function comparar(fa, fb, prog) { var A = await abrirJ(fa), B = await abrirJ(fb), n = Math.max(A.doc.numPages, B.doc.numPages), pags = [], LARG = 720;
+    for (var i = 1; i <= n; i++) { if (prog) prog(i - 1, n); var r = {n: i, saiu: [], entrou: [], pix: 0, cv: null};
+      var pa = i <= A.doc.numPages ? await A.doc.getPage(i) : null, pb = i <= B.doc.numPages ? await B.doc.getPage(i) : null;
+      if (!pa || !pb) { r.estado = pa ? "soA" : "soB"; r.cv = await desenhar(pa || pb, LARG, 4e6); pags.push(r); continue; }
+      var ta = await textoPg(A.J, pa), tb = await textoPg(B.J, pb), d = difTexto(palavras(ta), palavras(tb)); r.saiu = d.saiu; r.entrou = d.entrou; r.aprox = !!d.aprox;
+      var ca = await desenhar(pa, LARG, 4e6), cb = await desenhar(pb, LARG, 4e6), w = Math.max(ca.width, cb.width), h = Math.max(ca.height, cb.height);
+      var cv = document.createElement("canvas"); cv.width = w; cv.height = h; var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, w, h); cx.drawImage(ca, 0, 0); var da = cx.getImageData(0, 0, w, h).data;
+      cx.fillRect(0, 0, w, h); cx.drawImage(cb, 0, 0); var im = cx.getImageData(0, 0, w, h), db = im.data, dif = 0;
+      for (var q = 0; q < db.length; q += 4) { var ga = (da[q] * 0.299 + da[q + 1] * 0.587 + da[q + 2] * 0.114), gb = (db[q] * 0.299 + db[q + 1] * 0.587 + db[q + 2] * 0.114);
+        if (Math.abs(ga - gb) > 48) { dif++; db[q] = 235; db[q + 1] = 40; db[q + 2] = 40; } else { var c = 255 - (255 - gb) * 0.45; db[q] = db[q + 1] = db[q + 2] = c; } }
+      cx.putImageData(im, 0, 0); ca.width = ca.height = cb.width = cb.height = 1; r.pix = dif / (w * h); r.cv = cv;
+      r.estado = (r.saiu.length || r.entrou.length || r.pix > 0.0004) ? "mudou" : "igual"; pags.push(r); }
+    if (prog) prog(n, n); var mud = pags.filter(function (p) { return p.estado !== "igual"; }).length;
+    return {paginas: pags, total: n, mudaram: mud, iguais: n - mud, pa: A.doc.numPages, pb: B.doc.numPages}; }
+  function relatorio(res, na, nb) { var l = ["COMPARAÇÃO DE PDFS — Brightway", "Antes: " + na + " (" + res.pa + " pág.)", "Depois: " + nb + " (" + res.pb + " pág.)", res.mudaram ? res.mudaram + " de " + res.total + " páginas com diferença" : "Nenhuma diferença encontrada", ""];
+    res.paginas.forEach(function (p) { if (p.estado === "igual") return; l.push("— Página " + p.n + " —");
+      if (p.estado === "soA") l.push("Só existe no arquivo de ANTES."); else if (p.estado === "soB") l.push("Só existe no arquivo de DEPOIS.");
+      else { p.saiu.forEach(function (t) { l.push("  SAIU:   " + t); }); p.entrou.forEach(function (t) { l.push("  ENTROU: " + t); }); if (!p.saiu.length && !p.entrou.length) l.push("  O texto é igual; a imagem mudou (" + String((p.pix * 100).toFixed(1)).replace(".", ",") + "% da página)."); }
+      l.push(""); }); return l.join("\n"); }
+  function montarComparar(sec) { var fa = null, fb = null, res = null;
+    sec.innerHTML = arqHtml("kpA", "1 · PDF de ANTES (a versão antiga)") + '<p class="tf-nota" id="kpAInfo"></p>' + arqHtml("kpB", "2 · PDF de DEPOIS (a versão nova)") + '<p class="tf-nota" id="kpBInfo"></p>'
+      + '<div class="pm-barra" id="kpBar" hidden><i></i></div><p class="tf-nota" id="kpBarT"></p><div id="kpRes"></div>'
+      + '<div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="kpGo" type="button">COMPARAR</button><button class="bw-btn bw-btn--vidro" id="kpBaixar" type="button" hidden>⬇ BAIXAR O RELATÓRIO</button><button class="bw-btn bw-btn--vidro" id="kpSo" type="button" hidden>SÓ AS QUE MUDARAM</button></div>'
+      + '<div class="pm-pgs" id="kpPgs"></div>'
+      + '<p class="tf-nota">Serve para conferir o que mudou entre duas versões de um contrato ou orçamento. Compara <b>página 1 com página 1</b>, e assim por diante — se uma página inteira foi posta no meio, as seguintes aparecem como diferentes. Tudo neste aparelho.</p>';
+    var info = function (id, f) { $(id).textContent = f ? f.name + " · " + mb(f.size) : ""; }, limpa = function () { res = null; $("kpRes").innerHTML = ""; $("kpPgs").innerHTML = ""; $("kpBaixar").hidden = $("kpSo").hidden = true; };
+    $("kpA").onchange = function () { fa = this.files[0] || null; this.value = ""; info("kpAInfo", fa); limpa(); }; $("kpB").onchange = function () { fb = this.files[0] || null; this.value = ""; info("kpBInfo", fb); limpa(); };
+    function desenha(so) { var box = $("kpPgs"); box.innerHTML = ""; res.paginas.forEach(function (p) { if (so && p.estado === "igual") return; var d = document.createElement("div"); d.className = "pm-pg pm-cmp " + p.estado; d.setAttribute("data-cp", p.n);
+        var rot = {igual: "igual", mudou: "MUDOU", soA: "só no ANTES", soB: "só no DEPOIS"}[p.estado]; d.innerHTML = '<span class="pm-n">Página ' + p.n + " · " + rot + "</span>"; d.appendChild(p.cv);
+        if (p.saiu.length || p.entrou.length) { var t = document.createElement("div"); t.className = "pm-dif"; t.innerHTML = p.saiu.slice(0, 40).map(function (x) { return '<p class="s">− ' + esc(x) + "</p>"; }).join("") + p.entrou.slice(0, 40).map(function (x) { return '<p class="e">+ ' + esc(x) + "</p>"; }).join("") + (p.saiu.length + p.entrou.length > 80 ? '<p>… e mais (veja o relatório)</p>' : ""); d.appendChild(t); }
+        box.appendChild(d); }); }
+    $("kpGo").onclick = async function () { if (!fa || !fb) return F.aviso("Escolha os dois PDFs primeiro"); var bt = this; bt.disabled = true; limpa(); barra("kpBar", 2, "Abrindo…");
+      try { res = await comparar(fa, fb, function (i, n) { barra("kpBar", 3 + i / n * 95, i < n ? "Comparando a página " + (i + 1) + " de " + n + "…" : ""); });
+        $("kpRes").innerHTML = '<div class="pm-res' + (res.mudaram ? " ruim" : "") + '">' + (res.mudaram ? "<b>" + res.mudaram + " de " + res.total + (res.total > 1 ? " páginas" : " página") + " com diferença</b> · " + res.iguais + " iguais. Em vermelho, o que mudou; embaixo de cada página, o texto que saiu (−) e o que entrou (+)." : "<b>Nenhuma diferença</b> nas " + res.total + " páginas — texto e imagem iguais.") + "</div>";
+        desenha(false); $("kpBaixar").hidden = false; $("kpSo").hidden = !res.mudaram || !res.iguais; $("kpSo").textContent = "SÓ AS QUE MUDARAM"; F.aviso(res.mudaram ? "✓ " + res.mudaram + " com diferença" : "✓ Os dois PDFs são iguais", true);
+      } catch (e) { F.aviso("Erro: " + e.message); } barra("kpBar", null, ""); bt.disabled = false; };
+    $("kpSo").onclick = function () { var so = this.textContent.indexOf("SÓ") === 0; desenha(so); this.textContent = so ? "MOSTRAR TODAS" : "SÓ AS QUE MUDARAM"; };
+    $("kpBaixar").onclick = function () { if (res) F.baixar(new TextEncoder().encode(relatorio(res, fa.name, fb.name)), "comparacao-" + semExt(fb.name) + ".txt", "text/plain"); }; }
+
   var s1 = document.querySelector('[data-painel="comprimir"]'), s2 = document.querySelector('[data-painel="pesquisavel"]'), s3 = document.querySelector('[data-painel="tarja"]');
-  if (s1) montarComprimir(s1); if (s2) montarPesquisavel(s2); if (s3) montarTarja(s3);
+  var s4 = document.querySelector('[data-painel="comparar"]'); if (s4) montarComparar(s4); if (s1) montarComprimir(s1); if (s2) montarPesquisavel(s2); if (s3) montarTarja(s3);
   (function () { var ir = function (n) { return function () { var b = document.querySelector('#abas [data-aba="' + n + '"]'); if (b) b.click(); }; };
     var lista = [["juntar", "Juntar PDFs", ["juntar pdf", "juntar pdfs", "unir pdf"]], ["separar", "Separar páginas", ["separar paginas", "separar pdf", "tirar paginas"]], ["assinar", "Assinar o PDF", ["assinar", "assinar pdf", "assinar o pdf"]], ["fotos", "Fotos em PDF", ["fotos em pdf", "foto em pdf", "transformar fotos em pdf", "escanear documento"]],
-      ["marca", "Marca d'água", ["marca d agua", "por marca d agua", "marca dagua"]], ["comprimir", "Comprimir o PDF", ["comprimir", "comprimir pdf", "diminuir o pdf", "deixar o pdf leve", "reduzir o pdf"]], ["pesquisavel", "PDF pesquisável", ["pdf pesquisavel", "ler o pdf escaneado", "deixar pesquisavel", "ocr"]], ["tarja", "Tarjar dados", ["tarja", "tarjar", "cobrir dados", "esconder cpf", "censurar"]]]
+      ["marca", "Marca d'água", ["marca d agua", "por marca d agua", "marca dagua"]], ["comprimir", "Comprimir o PDF", ["comprimir", "comprimir pdf", "diminuir o pdf", "deixar o pdf leve", "reduzir o pdf"]], ["pesquisavel", "PDF pesquisável", ["pdf pesquisavel", "ler o pdf escaneado", "deixar pesquisavel", "ocr"]], ["comparar", "Comparar dois PDFs", ["comparar pdf", "comparar pdfs", "comparar dois pdfs", "o que mudou no pdf"]], ["tarja", "Tarjar dados", ["tarja", "tarjar", "cobrir dados", "esconder cpf", "censurar"]]]
       .map(function (x) { return {id: "pdf." + x[0], nome: x[1], frases: x[2], fn: ir(x[0])}; });
     window.__bwCmds = (window.__bwCmds || []).concat(lista); if (window.BWComandos) BWComandos.registrar(lista); })();
-  window.__pdfMais = {comprimir: comprimir, pesquisavel: pesquisavel, tarjar: tarjar, conferir: conferir, acharEm: acharEm, textoPg: textoPg};
+  window.__pdfMais = {comparar: comparar, difTexto: difTexto, relatorio: relatorio, comprimir: comprimir, pesquisavel: pesquisavel, tarjar: tarjar, conferir: conferir, acharEm: acharEm, textoPg: textoPg};
 })();

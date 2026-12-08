@@ -1108,3 +1108,9 @@ o pixel com `psd.composite(force=True)`.
 
 **Comandos (`BWComandos`, layout.js).** Ferramenta registra `{id, nome, frases, fn}` (via `window.__bwCmds` se o layout ainda não carregou); o assistente
 consulta `BWComandos.achar(frase)` ANTES da IA. Frase com mais de 9 palavras ou sem frase inteira de comando não casa (dinheiro/agenda seguem para a IA).
+
+### Comparar dois PDFs (08/12/2026)
+- `assets/pdf-mais.js` `comparar(fa, fb)`: página i × página i. Texto = palavras do pdf.js + LCS (Uint16Array (n+1)(m+1); acima de 9 M células cai para
+  "palavras que só existem de um lado"); imagem = as duas páginas a 720 px no MESMO canvas (o maior dos dois), diferença de cinza > 48 vira vermelho,
+  o resto fica esmaecido. "Mudou" = texto diferente OU > 0,04% dos pixels. Ids da aba com prefixo `kp` (os `c…` são da aba Certificado).
+- Teste: `docs/testes/teste_pdf_comparar.py` (dois PDFs feitos com pdf-lib: valor trocado, página igual, retângulo novo, página a mais; pixel conferido).

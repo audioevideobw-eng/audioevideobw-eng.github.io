@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Som inteligente no editor de vídeo",
+  "texto": "A música abaixa na fala, TIRAR PAUSAS, CORTAR PELO TEXTO, volume padrão das redes e ⭐ MEUS PADRÕES.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "PDF completo",
+  "texto": "Abas novas: Comprimir, PDF pesquisável, Tarja conferida e Comparar duas versões. Tudo no aparelho.",
+  "abrir": "pdf"
+ },
+ {
+  "titulo": "Cor avançada e PSD nas fotos",
+  "texto": "Curvas, níveis, cor por cor e LUT; arquivo do Photoshop abre em camadas. No Motion, exportar Lottie.",
+  "abrir": "fotos"
+ }
+]

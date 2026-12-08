@@ -1,24 +1,24 @@
 {
- "versao": "1.9.80",
- "data": "05/12/2026",
+ "versao": "1.9.81",
+ "data": "08/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "01e86cebdd03a5b3e6a8da98f9d6b236ead4aaf52c4f1d02042a6745422ae395",
- "bytes": 85692504,
+ "sha256": "3703ce83e7f885f70bd2b7af427f9c251ac317ef7586adb0ccc5cd0d855ad137",
+ "bytes": 85760413,
  "novidades": [
   {
-   "titulo": "Biblioteca de sons nova",
-   "texto": "No editor de vídeo, aba Áudio: risadas, plateia, lugares com gente, efeitos e 12 trilhas novas.",
+   "titulo": "Som inteligente no editor de vídeo",
+   "texto": "A música abaixa na fala, TIRAR PAUSAS, CORTAR PELO TEXTO, volume padrão das redes e ⭐ MEUS PADRÕES.",
    "abrir": "video"
   },
   {
-   "titulo": "Legenda automática",
-   "texto": "O editor ouve o vídeo e cria as legendas palavra por palavra, com 16 estilos e 27 fontes.",
-   "abrir": "video"
+   "titulo": "PDF completo",
+   "texto": "Abas novas: Comprimir, PDF pesquisável, Tarja conferida e Comparar duas versões. Tudo no aparelho.",
+   "abrir": "pdf"
   },
   {
-   "titulo": "Play e exportação mais estáveis",
-   "texto": "Emendas sem apagão, render pelas cópias leves e a janela de projetos: Novo, Projetos e Mídia.",
-   "abrir": "video"
+   "titulo": "Cor avançada e PSD nas fotos",
+   "texto": "Curvas, níveis, cor por cor e LUT; arquivo do Photoshop abre em camadas. No Motion, exportar Lottie.",
+   "abrir": "fotos"
   }
  ]
 }
