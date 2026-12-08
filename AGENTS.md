@@ -1683,6 +1683,20 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      os cantos viram TL·TR·BR·BL (ordenarCantos), a perspectiva endireita a página e giro/cortes/lugar zeram. Elemento com atributo hidden dentro de um
      contêiner cuja regra põe display:block precisa de regra própria [hidden]{display:none} (a lupa nunca sumia) (auto: teste_pdf_recorte.py).
 
+**Aprendidos em 08/12 (estudo ArtCraft aplicado: som e MEUS PADRÕES)**
+347. ABAIXAR NA FALA (c.duck = {pct, s, tr}): as regiões NÃO são gravadas — são calculadas pelo volume (RMS de 10 ms que a forma de onda já mede) dos
+     outros takes com som, com cache por chave (posição/corte/volume dos takes); mexeu nos takes, refaz sozinho. A MESMA função (duckG) vale no play e no
+     arquivo (curva de ganho no OfflineAudioContext). Teste mede o ARQUIVO por faixa de frequência — filtro frouxo deixava a "fala" de 1 kHz vazar na medida.
+348. VOLUME PADRÃO NO EXPORT: medir pela norma BS.1770 (filtros K + portas −70/−10) e conferir com o caso conhecido (seno 1 kHz estéreo 0,1 = −20 LUFS);
+     ganho limitado a +10 dB, som abaixo de −50 LUFS não é mexido; limitador por blocos de 10 ms usando o MENOR ganho entre o bloco e os vizinhos (pico ≤ −1 dBFS).
+     Nos testes automáticos a normalização fica desligada (navigator.webdriver) salvo window.__veNormTeste, para as medidas antigas valerem.
+349. MEUS PADRÕES (regra do dono, 08/12: "sempre que haja algo automático, ele respeita as configurações do usuário desta aba" + "ao iniciar um projeto,
+     pergunta se quer o padrão do usuário ou começar do zero"): padrões do APARELHO em ui_ve_padroes (PAD; fábrica = PAD0). Todo automático lê pad() —
+     nunca um número fixo: fonte/cor do texto novo, tempo da foto, volume da música ao entrar e na fala, alvo do NORMALIZAR, LUFS do export, cor/LUT do take
+     novo, formato de exportação, formato do projeto. Projeto começado DO ZERO tem P.padrao = 0 (pad() devolve a fábrica). Vinhetas e logo são mídias da
+     biblioteca (PAD.vinIni/vinFim/logo = {mid}); no projeto viram takes com c.pad e o padAjustar() (dentro do tudo()) mantém a vinheta do fim no fim e a
+     logo cobrindo só o conteúdo; ao pôr take novo a vinheta do fim sai da frente. Automático novo em qualquer ferramenta = entra na aba de padrões dela.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4167,7 +4181,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   teste_video_sons (+6), video, video_app, pdf_fotos, pdf_visor 0 falhas. video-editor v101, pdf-fotos v5, sw v394. PENTE FINO 345–346.
   Tutorial do PDF a refazer no fim (regra 279). App do PC/.exe: na próxima entrega.
 - 08/12/2026 08:40 · Claude (dono, com o ArtCraft Launcher aberto no PC: "quero só que aprenda as ferramentas e sistemas internos para melhorar nossas próprias ferramentas e app"): ESTUDO dos apps ArtCraft (FilmCraft, PhotoCraft, EffectCraft, SoundCraft, PdfCraft; licença MIT/Apache-2.0 — dá para portar fórmulas com crédito) em docs/ESTUDO-ARTCRAFT-2026-12-08.md: tempo em inteiros, som como relógio, fila de quadros com prioridade, pular quadros atrasados, teto de memória, abaixar a música na fala, normalizar −14 LUFS no export, cortar pelo texto/tirar pausas, PSD e camadas de ajuste, Lottie, OCR/comprimir/tarja no PDF, comandos únicos para o assistente. Nada alterado no site.
+- 08/12/2026 09:40 · Claude (dono: "faça tudo" do estudo ArtCraft + "o usuário escolhe o volume padrão sempre que haja fala… didático" + "aba de configurações de preset e padrões do usuário completa… ao iniciar um projeto pergunta se quer o padrão ou do zero" + "todo automático respeita essa aba"): EDITOR DE VÍDEO — (1) 🎚 ABAIXAR NA FALA na música (volume da música na fala em %, chips Só um fundo/Equilibrado/Música presente, o que conta como fala, descer e voltar, desenho da fala e do volume, ▶ OUVIR UM TRECHO, ⭐ USAR SEMPRE ASSIM, ⇉ NAS OUTRAS MÚSICAS); (2) vídeo exportado no VOLUME PADRÃO (−14 LUFS redes / −16 / −23, picos em −1 dB); (3) ⭐ MEUS PADRÕES (⋯ e painel SOM) com abas SOM · TEXTO · MARCA (vinheta de abertura e de fim, logo marca-d'água com lugar, transparência e tamanho) · COR (cor pronta, predefinição, LUT) · EXPORTAR (formato, pasta) · PROJETO (formato, tempo da foto) e ＋ USAR NESTE PROJETO; (4) ao começar projeto: COM O MEU PADRÃO ou DO ZERO. Testes novos teste_video_duck e teste_video_padroes (0 falhas × 1280/390) + vídeo, app, projetos, render, arrastar, som 0 falhas; vigia ✅. NÃO testado em celular real. Manual, tutorial e pacote do app: no fim da leva. video-editor v103, ve-app v24, sw v396. PENTE FINO 347–349.
 ## Pendências (dono)
+- [ ] (08/12) MEUS PADRÕES e ABAIXAR NA FALA: dono testar no PC e no celular (⋯ → ⭐ Meus padrões; pôr vinhetas e logo; música + depoimento → 🎚 ABAIXAR NA FALA) e dizer o que mais quer na aba.
 - [ ] (08/12) ESTUDO ARTCRAFT: dono dizer por onde começar a aplicar (sugestão: 1 abaixar a música na fala + normalizar o som no export; 2 tirar pausas pelo texto; 3 tempo em inteiros).
 - [ ] (06/12) Testar no celular e no PC: 🔊/＋ dos sons do editor de vídeo e o ✎ RECORTE LIVRE do PDF (foto torta de um documento); depois refazer o tutorial do PDF.
 - [ ] (05/12 23:50) SONS DO ELEVENLABS: dono ouvir no editor (aba Áudio) as risadas, a plateia, os lugares e as 12 trilhas; dizer quais refazer (e se alguma trilha veio cantada). Fade no fim FEITO; app 1.9.80 e .exe FEITOS (06/12).
