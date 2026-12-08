@@ -69,9 +69,9 @@
       if (ab) { h += '<label class="c-rot" style="display:block;margin:6px 0 2px">Onde vale</label><select data-k="lc:onde" style="width:100%;font-size:16px">' + ONDE.map(function (o) { return '<option value="' + o[0] + '"' + (l.onde === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>";
         if (l.onde === "cor") h += '<div class="c-linha" style="margin-top:6px"><button type="button" class="chip' + (EST.pega ? " on" : "") + '" data-k="lcPega">' + (EST.pega ? "✓ TOQUE NA COR DA FOTO" : "🎯 ESCOLHER A COR NA FOTO") + "</button>" + (l.cor ? '<i style="display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgb(' + l.cor.join(",") + ')"></i>' : '<span class="c-nota">nenhuma cor escolhida ainda</span>') + "</div>";
         if (l.onde !== "tudo") h += (l.onde === "cor" || l.onde === "ceu" || l.onde === "centro" || l.onde === "bordas" ? sl("lc:tol", l.onde === "cor" ? "Quanto de cores parecidas entra" : l.onde === "ceu" ? "Quanto de céu pega" : "Tamanho", 0, 100, l.tol, "%") : "") + sl("lc:suave", "Borda suave", 0, 100, l.suave, "%") + '<div class="c-linha"><button type="button" class="chip' + (l.inv ? " on" : "") + '" data-k="lcInv">⇄ INVERTER (o resto da foto)</button><button type="button" class="chip' + (l.ver ? " on" : "") + '" data-k="lcVer">👁 VER ONDE VALE</button></div>';
-        h += BAR.map(function (b) { return sl("lc:" + b[0], b[1], -100, 100, l[b[0]] || 0, ""); }).join("") + sl("lc:op", "Quanto da camada entra", 0, 100, l.op, "%"); }
+        h += '<div class="c-linha"><button type="button" class="chip' + (l.sobre ? " on" : "") + '" data-k="lcSobre">' + (l.sobre ? "✓ " : "") + 'POR CIMA DE TUDO (textos, adesivos, logo)</button></div>'; h += BAR.map(function (b) { return sl("lc:" + b[0], b[1], -100, 100, l[b[0]] || 0, ""); }).join("") + sl("lc:op", "Quanto da camada entra", 0, 100, l.op, "%"); }
       h += "</div>"; });
-    if (L.length) h += '<p class="c-nota" style="margin:4px 0 6px">As camadas são aplicadas na ordem da lista, por cima dos ajustes da foto. Valem na foto (não nos textos e adesivos).</p>';
+    if (L.length) h += '<p class="c-nota" style="margin:4px 0 6px">As camadas são aplicadas na ordem da lista, por cima dos ajustes da foto. Valem na foto; ligue POR CIMA DE TUDO na camada para ela pegar também os textos, adesivos e a logo.</p>';
     return h; }
   function alvo(f) { return (f.locais || []).filter(function (l) { return l.id === EST.alvo; })[0]; }
   function trocar(f, l, mud) { f.locais = (f.locais || []).map(function (q) { return q === l ? Object.assign({}, l, mud) : q; }); }
@@ -87,6 +87,7 @@
     lcSobe: function (v, f) { var L = (f.locais || []).slice(), i = L.findIndex(function (q) { return q.id === v; }); if (i > 0) { var t = L[i - 1]; L[i - 1] = L[i]; L[i] = t; f.locais = L; } return "painel"; },
     lcTira: function (v, f) { f.locais = (f.locais || []).filter(function (q) { return q.id !== v; }); return "painel"; },
     lcInv: function (v, f) { var l = alvo(f); if (l) trocar(f, l, {inv: l.inv ? 0 : 1}); return "painel"; },
+    lcSobre: function (v, f) { var l = alvo(f); if (l) trocar(f, l, {sobre: l.sobre ? 0 : 1}); return "painel"; },
     lcVer: function (v, f) { var l = alvo(f); if (l) trocar(f, l, {ver: l.ver ? 0 : 1}); return "painel"; },
     lcPega: function () { EST.pega = EST.pega ? 0 : 1; EST.liq = ""; return "painel"; }
   };

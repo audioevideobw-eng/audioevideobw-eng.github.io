@@ -23,6 +23,16 @@ with sync_playwright() as p:
     a = px(pg, "rgb(210,150,120)", grafo(["igual", {"g": [1, 1, 1], "o": [-0.1, 0, 0.1]}])); b0 = px(pg, "rgb(120,150,210)", grafo(["igual", {"g": [1, 1, 1], "o": [-0.1, 0, 0.1]}]))
     ok(a and b0 and abs(a[0] - 210) < abs(b0[0] - 120) - 6, f"IGUALAR protege o tom de pele (pele {a}; azul {b0})")
     a = px(pg, "rgb(40,200,60)", grafo(["faixas", {"verde": -100}])); b0 = px(pg, "rgb(200,60,40)", grafo(["faixas", {"verde": -100}])); ok(a and max(a) - min(a) <= 25 and abs(b0[0] - 200) <= 3, f"CORES POR FAIXA: verde quase sem cor, vermelho igual ({a}, {b0})")
+    # CURVAS POR MATIZ (desenhadas): saturação, matiz e luz só na cor do ponto
+    M6 = [[0, .5], [1/6, .5], [2/6, .5], [3/6, .5], [4/6, .5], [5/6, .5]]
+    def m6(i, y): q = [list(x) for x in M6]; q[i][1] = y; return q
+    a = px(pg, "rgb(40,200,60)", grafo(["cmat", {"h": M6, "s": m6(2, 0), "l": M6}])); b0 = px(pg, "rgb(200,60,40)", grafo(["cmat", {"h": M6, "s": m6(2, 0), "l": M6}]))
+    ok(a and max(a) - min(a) <= 14 and abs(b0[0] - 200) <= 3 and abs(b0[1] - 60) <= 3, f"CURVAS POR MATIZ · saturação: o verde perde a cor e o vermelho não muda ({a}, {b0})")
+    a = px(pg, "rgb(200,60,40)", grafo(["cmat", {"h": m6(0, 1), "s": M6, "l": M6}])); ok(a and a[1] > 60 + 25, f"matiz: o vermelho anda para o lado do amarelo ({a})")
+    a = px(pg, "rgb(40,60,200)", grafo(["cmat", {"h": M6, "s": M6, "l": m6(4, 0)}])); b0 = px(pg, "rgb(40,200,60)", grafo(["cmat", {"h": M6, "s": M6, "l": m6(4, 0)}])); ok(a and a[2] < 120 and abs(b0[1] - 200) <= 3, f"luz: só o azul escurece ({a}, {b0})")
+    a = px(pg, "rgb(120,125,122)", grafo(["cmat", {"h": m6(0, 1), "s": m6(2, 0), "l": m6(4, 0)}])); ok(a and abs(a[0] - 120) <= 3, f"cinza fica de fora ({a})")
+    ok(not pg.evaluate("BWCorNos.ativo(" + grafo(["cmat", {"h": M6, "s": M6, "l": M6}]) + ")"), "com a linha reta o nó é neutro")
+    r = pg.evaluate("(()=>{const c=BWCorNos.curvaMatiz([[.9,.9],[.1,.5]]);return [c[0],c[255],c[128]]})()"); ok(abs(r[0] - r[1]) < .02 and abs(r[2] - .5) < .2, f"a curva dá a volta sem degrau entre o fim e o começo ({[round(x, 3) for x in r]})")
     # REDUZIR RUÍDO (nó de 3 passes): imagem com ruído de brilho e de cor + uma borda
     RU = """(async (g) => { const W=320,H=180,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d'),id=x.createImageData(W,H),d=id.data; let s=7; const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},ga=()=>{let u=0;for(let i=0;i<6;i++)u+=rnd();return (u-3)*1.414};
       for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=(y*W+X)*4,b=X<W/2?90:170,n=ga()*9,k=ga()*8;d[i]=b+n+k;d[i+1]=b+n;d[i+2]=b+n-k;d[i+3]=255} x.putImageData(id,0,0);

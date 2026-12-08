@@ -18,6 +18,7 @@
   ];
 
   /* ───────── tipos de nó: [chave, rótulo, mínimo, máximo, padrão] ───────── */
+  function M6() { return [[0, 0.5], [1 / 6, 0.5], [2 / 6, 0.5], [3 / 6, 0.5], [4 / 6, 0.5], [5 / 6, 0.5]]; }
   var TIPOS = {
     log: {nome: "Entrada LOG", ic: "🎞", cor: "#8E7CFF", dica: "Converte o vídeo LOG (cinza, sem contraste) para Rec.709. Ponha como PRIMEIRO nó.",
       p: {perfil: "slog3", expo: 0, cor: 100, altas: 50}, campos: [["expo", "Exposição (antes da conversão)", -100, 100, 0], ["altas", "Guardar as altas luzes", 0, 100, 50], ["cor", "Cor da gama da câmera", 0, 200, 100]]},
@@ -46,6 +47,8 @@
       p: {g: [1, 1, 1], o: [0, 0, 0], pele: 1}, campos: [["pele", "Proteger o tom de pele (0 não · 1 sim)", 0, 1, 1]]},
     faixas: {nome: "Cores por faixa", ic: "🌈", cor: "#FFC46B", dica: "Mais ou menos cor em cada faixa do arco-íris, sem mexer nas outras (ex.: baixar só o verde do gramado, subir só o azul do céu).",
       p: {verm: 0, ama: 0, verde: 0, ciano: 0, azul: 0, mag: 0}, campos: [["verm", "Vermelhos", -100, 100, 0], ["ama", "Amarelos", -100, 100, 0], ["verde", "Verdes", -100, 100, 0], ["ciano", "Cianos", -100, 100, 0], ["azul", "Azuis", -100, 100, 0], ["mag", "Magentas", -100, 100, 0]]},
+    cmat: {nome: "Curvas por matiz", ic: "🎨", cor: "#FF9D5C", dica: "A linha percorre o arco-íris. Puxe um ponto para cima ou para baixo para mexer SÓ naquela cor: no modo MATIZ ela vira outra cor, em SATURAÇÃO ganha ou perde cor, em LUZ clareia ou escurece. Toque na linha cria ponto; dois toques apaga.",
+      p: {h: M6(), s: M6(), l: M6()}},
     lut: {nome: "LUT", ic: "▦", cor: "#F2B200", dica: "Tabela de cor pronta (.cube). Use as suas ou as LUTs oficiais da câmera.",
       p: {lut: "", nome: ""}}
   };
@@ -75,6 +78,7 @@
       case "ruido": return !(+p.lum) && !(+p.cor) && !(+p.tmp);
       case "hsl": return !p.ver && !p.temp && !p.tinta && !p.sat && !p.tom && !p.luz;
       case "vin": return !p.qt;
+      case "cmat": return planaM(p.h) && planaM(p.s) && planaM(p.l);
       case "faixas": return !p.verm && !p.ama && !p.verde && !p.ciano && !p.azul && !p.mag;
       case "igual": var gg = p.g || [1, 1, 1], oo = p.o || [0, 0, 0]; return Math.abs(gg[0] - 1) + Math.abs(gg[1] - 1) + Math.abs(gg[2] - 1) + Math.abs(oo[0]) + Math.abs(oo[1]) + Math.abs(oo[2]) < 0.004;
       case "lut": return !p.lut || !LUTS[p.lut];
@@ -98,6 +102,13 @@
       o[i] = lim((2 * u3 - 3 * u2 + 1) * pts[k][1] + (u3 - 2 * u2 + u) * h * m[k] + (-2 * u3 + 3 * u2) * pts[k + 1][1] + (u3 - u2) * h * m[k + 1], 0, 1); }
     return o;
   }
+  /* curva que dá a volta no arco-íris: pontos [[matiz 0–1, valor 0–1 (0,5 = não mexe)]] → 256 valores, suave e sem passar do ponto */
+  function planaM(pts) { return !pts || !pts.length || pts.every(function (q) { return Math.abs(q[1] - 0.5) < 0.004; }); }
+  function curvaMatiz(pts) { var o = new Float32Array(256), i; pts = (pts || []).slice().sort(function (a, b) { return a[0] - b[0]; }); var n = pts.length;
+    if (!n) { for (i = 0; i < 256; i++) o[i] = 0.5; return o; } if (n === 1) { for (i = 0; i < 256; i++) o[i] = pts[0][1]; return o; }
+    for (i = 0; i < 256; i++) { var x = i / 256, k = 0; while (k < n && pts[k][0] <= x) k++; var a = pts[(k - 1 + n) % n], b = pts[k % n], xa = a[0] - (k === 0 ? 1 : 0), xb = b[0] + (k === n ? 1 : 0), u = (x - xa) / Math.max(1e-6, xb - xa); u = u * u * (3 - 2 * u); o[i] = lim(a[1] + (b[1] - a[1]) * u, 0, 1); }
+    return o; }
+  function matizTex(p) { var h = curvaMatiz(p.h), s2 = curvaMatiz(p.s), l = curvaMatiz(p.l), o = new Uint8Array(1024); for (var i = 0; i < 256; i++) { o[i * 4] = Math.round(h[i] * 255); o[i * 4 + 1] = Math.round(s2[i] * 255); o[i * 4 + 2] = Math.round(l[i] * 255); o[i * 4 + 3] = 255; } return o; }
   function curvaTex(p) { var y = curva256(p.y), r = curva256(p.r), g = curva256(p.g), b = curva256(p.b), o = new Uint8Array(1024), em = function (c, v) { return c[Math.round(lim(v, 0, 1) * 255)]; };
     for (var i = 0; i < 256; i++) { var v = y[i]; o[i * 4] = Math.round(em(r, v) * 255); o[i * 4 + 1] = Math.round(em(g, v) * 255); o[i * 4 + 2] = Math.round(em(b, v) * 255); o[i * 4 + 3] = 255; } return o; }
 
@@ -151,6 +162,7 @@
     hsl: "uniform float hc,hw,sm,l0,l1,sf,vr,te,ti,sa,hu,lz;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;H/=6.;}float S=mx>.0001?d/mx:0.;float L=dot(q,LW);float e=.01+sf*.12;float dh=abs(mod(H-hc+.5,1.)-.5);float m=(1.-smoothstep(hw,hw+e+sf*.08,dh))*smoothstep(sm-e,sm+e,S)*smoothstep(l0-e,l0+e,L)*(1.-smoothstep(l1-e,l1+e,L));vec3 r=c.rgb;vec3 ax=vec3(.57735);float co=cos(hu),si=sin(hu);r=r*co+cross(ax,r)*si+ax*dot(ax,r)*(1.-co);r.r+=te*.15;r.b-=te*.15;r.g-=ti*.12;float Lr=dot(r,LW);r=mix(vec3(Lr),r,sa)*lz;r=mix(c.rgb,r,m);if(vr>.5)r=mix(vec3(L)*.22,c.rgb,m);FIM(r);}",
     vin: "uniform float qt,me,rd,df;uniform vec2 px;void main(){vec4 c=texture2D(t,v);vec2 p=(v-.5)*2.;float as=px.y/px.x;vec2 pe=vec2(p.x*mix(1.,as,rd*step(1.,as)),p.y*mix(1.,1./as,rd*(1.-step(1.,as))));float dd=mix(max(abs(p.x),abs(p.y)),length(pe),.35+.65*rd);float m=smoothstep(me,me+df,dd);vec3 r=qt<0.?c.rgb*(1.+qt*m):c.rgb+(1.-c.rgb)*qt*m;FIM(r);}",
     igual: "uniform vec3 g,o;uniform float pe;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float Y=dot(q,vec3(.299,.587,.114)),cb=dot(q,vec3(-.168736,-.331264,.5)),cr=dot(q,vec3(.5,-.418688,-.081312));float sk=smoothstep(.02,.06,cr)*(1.-smoothstep(.2,.28,cr))*smoothstep(-.2,-.14,cb)*(1.-smoothstep(-.03,.01,cb))*smoothstep(.15,.3,Y);vec3 r=c.rgb*g+mix(o,vec3(dot(o,LW)),.8*pe*sk);FIM(r);}",
+    cmat: "uniform sampler2D a;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;H/=6.;}vec3 m=texture2D(a,vec2(fract(H)*.996+.002,.5)).rgb-vec3(.50196);float w=smoothstep(.03,.14,d);float an=m.r*2.0944*w;vec3 r=c.rgb;vec3 ax=vec3(.57735);float co=cos(an),si=sin(an);r=r*co+cross(ax,r)*si+ax*dot(ax,r)*(1.-co);float Lr=dot(r,LW);r=mix(vec3(Lr),r,max(1.+m.g*2.*w,0.));r*=pow(2.,m.b*2.*w);FIM(r);}",
     faixas: "uniform vec3 fa,fb;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;}float i0=floor(H),fr=H-i0;float s0=i0<.5?fa.x:i0<1.5?fa.y:i0<2.5?fa.z:i0<3.5?fb.x:i0<4.5?fb.y:fb.z;float s1=i0<.5?fa.y:i0<1.5?fa.z:i0<2.5?fb.x:i0<3.5?fb.y:i0<4.5?fb.z:fa.x;float k2=1.+mix(s0,s1,fr)*smoothstep(.04,.18,d);float L=dot(c.rgb,LW);vec3 r=mix(vec3(L),c.rgb,max(k2,0.));FIM(r);}",
     wb: "uniform vec3 g;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*g;FIM(r);}",
     cont: "uniform float ex,ct,pv;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*ex;r=(r-pv)*ct+pv;FIM(r);}",
@@ -206,6 +218,8 @@
           v3("li", [li[0] + ml * 0.3, li[1] + ml * 0.3, li[2] + ml * 0.3]); v3("ga", [Math.pow(2, ga[0] + mg), Math.pow(2, ga[1] + mg), Math.pow(2, ga[2] + mg)]); v3("gn", [Math.pow(2, mn) * (1 + gn[0]), Math.pow(2, mn) * (1 + gn[1]), Math.pow(2, mn) * (1 + gn[2])]); v3("of", [of[0] + mo * 0.2, of[1] + mo * 0.2, of[2] + mo * 0.2]); break;
         case "logw": ["sombra:sh", "meio:mi", "alta:hi"].forEach(function (q) { q = q.split(":"); var c = rodaRGB(p[q[0]], 0.25), l = (p[q[0]] || [])[2] || 0; v3(q[1], [c[0] + l * 0.25, c[1] + l * 0.25, c[2] + l * 0.25]); }); f("lo", (p.baixo || 33) / 100); f("hp", (p.alto || 66) / 100); break;
         case "curv": var vc = JSON.stringify([p.y, p.r, p.g, p.b]), tc = TA["c" + n.id]; a = tc && tc.v === vc ? tc.t : aux("c" + n.id, vc, 256, 1, curvaTex(p));
+          G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break;
+        case "cmat": var vm = JSON.stringify([p.h, p.s, p.l]), tm = TA["m" + n.id]; a = tm && tm.v === vm ? tm.t : aux("m" + n.id, vm, 256, 1, matizTex(p));
           G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break;
         case "sat": f("sa", 1 + (+p.sat || 0) / 100); f("vi", (+p.vib || 0) / 100); f("hu", (+p.tom || 0) * Math.PI / 180); break;
         case "ruido": G.uniform2f(P.u("px"), 1 / w, 1 / h); if (n.passo === "T") { var eT = lim(w / (+p.w0 || 1280), 0.4, 2.5), sT = Math.max((+p.sy || 0) / 255 * eT * 1.9, 0.006); f("sl", 2 * sT * sT * 3); f("kt", lim((+p.tmp || 0) / 100, 0, 1) * 0.86); G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, n.hist); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break; }
@@ -415,7 +429,13 @@
     var lado = q("#cnLado");
     function faixa(n, f) { var v = n.p[f[0]]; if (v == null) v = f[4]; return '<div class="cn-f"><label>' + esc(f[1]) + '</label><input type="range" data-p="' + f[0] + '" min="' + f[2] + '" max="' + f[3] + '" step="1" value="' + v + '"><output>' + v + "</output></div>"; }
     function rodaHtml(n, r) { var a = n.p[r[0]] || [0, 0, 0]; return '<div class="cn-roda"><b>' + r[1] + '</b><div class="cn-disco" data-roda="' + r[0] + '"><i style="left:' + (50 + a[0] * 46) + "%;top:" + (50 + a[1] * 46) + '%"></i></div><input type="range" data-luz="' + r[0] + '" min="-100" max="100" value="' + Math.round((a[2] || 0) * 100) + '" aria-label="Luz de ' + r[1] + '"></div>'; }
-    function curvaSvg(n) { var p = n.p, cores = {y: "#fff", r: "#ff5c5c", g: "#5fe08a", b: "#6aa8ff"}, s = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 75H100M0 50H100M0 25H100M25 0V100M50 0V100M75 0V100" stroke="rgba(255,255,255,.1)" stroke-width=".5" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 100L100 0" stroke="rgba(255,255,255,.14)" stroke-width=".5" stroke-dasharray="2 2" fill="none" vector-effect="non-scaling-stroke"/>';
+    function ehM(n) { return n && n.tipo === "cmat"; }
+    function canalDe(n) { if (ehM(n)) { if ("hsl".indexOf(A.canal) < 0 || A.canal.length !== 1) A.canal = "s"; } else if ("yrgb".indexOf(A.canal) < 0 || A.canal.length !== 1) A.canal = "y"; return A.canal; }
+    function matizSvg(n) { var k = canalDe(n), pts = n.p[k] || [], c2 = curvaMatiz(pts), d = "", i, s = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><defs><linearGradient id="cnArco" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#ff3b3b"/><stop offset=".167" stop-color="#ffe14a"/><stop offset=".333" stop-color="#3fe05a"/><stop offset=".5" stop-color="#35e0e0"/><stop offset=".667" stop-color="#3b6bff"/><stop offset=".833" stop-color="#e04be0"/><stop offset="1" stop-color="#ff3b3b"/></linearGradient></defs><rect x="0" y="0" width="100" height="100" fill="url(#cnArco)" opacity=".28"/><path d="M0 50H100" stroke="rgba(255,255,255,.4)" stroke-width=".6" stroke-dasharray="2 2" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 25H100M0 75H100" stroke="rgba(255,255,255,.1)" stroke-width=".5" fill="none" vector-effect="non-scaling-stroke"/>';
+      for (i = 0; i < 256; i += 2) d += (i ? "L" : "M") + (i / 256 * 100).toFixed(2) + " " + (100 - c2[i] * 100).toFixed(2); d += "L100 " + (100 - c2[0] * 100).toFixed(2);
+      s += '<path d="' + d + '" stroke="#fff" stroke-width="2" fill="none" vector-effect="non-scaling-stroke"/>';
+      pts.forEach(function (pt, j) { s += '<circle cx="' + pt[0] * 100 + '" cy="' + (100 - pt[1] * 100) + '" r="2.6" fill="#fff" stroke="#000" stroke-width=".5" data-pt="' + j + '" vector-effect="non-scaling-stroke"/>'; }); return s + "</svg>"; }
+    function curvaSvg(n) { if (ehM(n)) return matizSvg(n); var p = n.p, cores = {y: "#fff", r: "#ff5c5c", g: "#5fe08a", b: "#6aa8ff"}, s = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 75H100M0 50H100M0 25H100M25 0V100M50 0V100M75 0V100" stroke="rgba(255,255,255,.1)" stroke-width=".5" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 100L100 0" stroke="rgba(255,255,255,.14)" stroke-width=".5" stroke-dasharray="2 2" fill="none" vector-effect="non-scaling-stroke"/>';
       ["r", "g", "b", "y"].forEach(function (k) { if (k !== A.canal && neutro({tipo: "curv", p: {y: k === "y" ? p.y : null, r: k === "r" ? p.r : null, g: k === "g" ? p.g : null, b: k === "b" ? p.b : null}})) return; var c2 = curva256(p[k]), d = ""; for (var i = 0; i < 256; i += 3) d += (i ? "L" : "M") + (i / 255 * 100).toFixed(2) + " " + (100 - c2[i] * 100).toFixed(2); d += "L100 " + (100 - c2[255] * 100).toFixed(2); s += '<path d="' + d + '" stroke="' + cores[k] + '" stroke-width="' + (k === A.canal ? 2 : 1) + '" opacity="' + (k === A.canal ? 1 : 0.45) + '" fill="none" vector-effect="non-scaling-stroke"/>'; });
       (p[A.canal] || []).forEach(function (pt, i) { s += '<circle cx="' + pt[0] * 100 + '" cy="' + (100 - pt[1] * 100) + '" r="2.6" fill="' + cores[A.canal] + '" stroke="#000" stroke-width=".6" data-pt="' + i + '"/>'; }); return s + "</svg>"; }
     function escHtml(cls) { return '<div class="' + cls + '"><p class="cn-h">Escopos</p><div class="cn-esc"><p>WAVEFORM (LUZ)</p><canvas id="cnEscW" width="256" height="110"></canvas><p>PARADE (R · G · B)</p><canvas id="cnEscP" width="258" height="110"></canvas><p>VECTORSCOPE (COR)</p><canvas id="cnEscV" width="256" height="170"></canvas></div><p class="cn-dica" style="margin-top:6px">Waveform: embaixo é preto, em cima é branco — se encostar no topo, estourou. Parade: os três iguais = branco equilibrado. Vectorscope: quanto mais longe do centro, mais cor; a linha clara é o tom de pele.</p></div>'; }
@@ -432,6 +452,7 @@
         if (n.tipo === "wb") h += '<div class="cn-chips"><button class="cn-b pri' + (A.gota ? " on" : "") + '" data-a="gota">🎯 CLICAR NO BRANCO</button><button class="cn-b" data-a="wbZerar">ZERAR</button></div>';
         if (t.rodas) h += '<div class="cn-rodas">' + t.rodas.map(function (r) { return rodaHtml(n, r); }).join("") + "</div>";
         if (n.tipo === "curv") h += '<div class="cn-chips">' + [["y", "LUZ"], ["r", "R"], ["g", "G"], ["b", "B"]].map(function (k) { return '<button class="cn-b' + (A.canal === k[0] ? " on" : "") + '" data-canal="' + k[0] + '">' + k[1] + "</button>"; }).join("") + '<button class="cn-b" data-a="curvaS">CURVA EM S</button><button class="cn-b" data-a="curvaZ">ZERAR</button></div><div class="cn-curva" id="cnCurva">' + curvaSvg(n) + "</div>";
+        if (n.tipo === "cmat") { canalDe(n); h += '<div class="cn-chips">' + [["h", "MATIZ"], ["s", "SATURAÇÃO"], ["l", "LUZ"]].map(function (k) { return '<button class="cn-b' + (A.canal === k[0] ? " on" : "") + '" data-canal="' + k[0] + '">' + k[1] + "</button>"; }).join("") + '<button class="cn-b" data-a="curvaZ">ZERAR</button></div><div class="cn-curva cn-matiz" id="cnCurva">' + curvaSvg(n) + '</div><p class="cn-dica">' + (A.canal === "h" ? "Para cima ou para baixo: a cor daquele ponto vira a vizinha (até 60°)." : A.canal === "s" ? "Para cima: mais cor naquela faixa. Para baixo: menos (até ficar cinza)." : "Para cima: aquela cor fica mais clara. Para baixo: mais escura.") + "</p>"; }
         if (n.tipo === "lut") { var Ls = LUTLISTA || []; h += '<div class="cn-f"><label>LUT deste nó</label><select class="cn-sel" data-p="lut" style="grid-column:1/3"><option value="">— escolha —</option>' + Ls.map(function (l) { return '<option value="' + l.id + '"' + (n.p.lut === l.id ? " selected" : "") + ">" + esc(l.nome) + "</option>"; }).join("") + (n.p.lut && !LUTS[n.p.lut] ? '<option value="' + esc(n.p.lut) + '" selected>' + esc(n.p.nome || "LUT") + " (não está neste aparelho)</option>" : "") + '</select></div><div class="cn-chips"><button class="cn-b" data-a="luts">▦ ABRIR MINHAS LUTS</button></div>'; }
         (t.campos || []).forEach(function (f) { h += faixa(n, f); });
         h += '<div class="cn-f"><label>Quanto deste nó entra (mistura)</label><input type="range" data-k="1" min="0" max="100" value="' + (n.k == null ? 100 : n.k) + '"><output>' + (n.k == null ? 100 : n.k) + '</output></div><div class="cn-chips"><button class="cn-b" data-a="noZerar">↺ ZERAR O NÓ</button><button class="cn-b" data-a="noDup">⧉ DUPLICAR</button></div>'; }
@@ -458,12 +479,13 @@
     var arr2 = null;
     lado.addEventListener("pointerdown", function (e) { var n = noSel(); if (!n) return; var d = e.target.closest("[data-roda]"), cu = e.target.closest("#cnCurva");
       if (d) { passo(); arr2 = {tipo: "roda", d: d, k: d.dataset.roda}; d.setPointerCapture(e.pointerId); moverRoda(e); e.preventDefault(); }
-      else if (cu) { var r = cu.getBoundingClientRect(), x = lim((e.clientX - r.left) / r.width, 0, 1), y = lim(1 - (e.clientY - r.top) / r.height, 0, 1), pts = n.p[A.canal], ix = -1, perto = 0.06;
+      else if (cu) { var r = cu.getBoundingClientRect(), x = lim((e.clientX - r.left) / r.width, 0, 1), y = lim(1 - (e.clientY - r.top) / r.height, 0, 1), pts = n.p[canalDe(n)], ix = -1, perto = 0.06;
         pts.forEach(function (p, i) { var dd = Math.hypot(p[0] - x, p[1] - y); if (dd < perto) { perto = dd; ix = i; } }); passo();
         if (ix < 0) { pts.push([x, y]); pts.sort(function (a, b) { return a[0] - b[0]; }); ix = pts.map(function (p) { return p[0]; }).indexOf(x); }
         arr2 = {tipo: "curva", cu: cu, ix: ix}; cu.setPointerCapture(e.pointerId); moverCurva(e); e.preventDefault(); } });
     function moverRoda(e) { var n = noSel(), r = arr2.d.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width - 0.5) / 0.46, y = ((e.clientY - r.top) / r.height - 0.5) / 0.46, m = Math.hypot(x, y); if (m > 1) { x /= m; y /= m; } var a = n.p[arr2.k] = n.p[arr2.k] || [0, 0, 0]; a[0] = +x.toFixed(3); a[1] = +y.toFixed(3); var i = arr2.d.querySelector("i"); i.style.left = (50 + x * 46) + "%"; i.style.top = (50 + y * 46) + "%"; mudou(true); }
     function moverCurva(e) { var n = noSel(), r = arr2.cu.getBoundingClientRect(), pts = n.p[A.canal], i = arr2.ix, x = lim((e.clientX - r.left) / r.width, 0, 1), y = lim(1 - (e.clientY - r.top) / r.height, 0, 1);
+      if (ehM(n)) { x = lim(x, i > 0 ? pts[i - 1][0] + 0.01 : 0, i < pts.length - 1 ? pts[i + 1][0] - 0.01 : 0.995); if (Math.abs(y - 0.5) < 0.025) y = 0.5; pts[i] = [+x.toFixed(4), +y.toFixed(4)]; arr2.cu.innerHTML = curvaSvg(n); mudou(true); return; }
       if (i === 0) x = 0; else if (i === pts.length - 1) x = 1; else x = lim(x, pts[i - 1][0] + 0.01, pts[i + 1][0] - 0.01); pts[i] = [+x.toFixed(4), +y.toFixed(4)]; arr2.cu.innerHTML = curvaSvg(n); mudou(true); }
     lado.addEventListener("pointermove", function (e) { if (!arr2) return; if (arr2.tipo === "roda") moverRoda(e); else moverCurva(e); });
     function soltar2() { if (!arr2) return; arr2 = null; desGrafo(); mudou(); }
@@ -510,7 +532,7 @@
         case "noZerar": if (n) { passo(); var lu = n.p.lut, ln = n.p.nome, pf = n.p.perfil; n.p = copia(TIPOS[n.tipo].p); if (n.tipo === "lut") { n.p.lut = lu; n.p.nome = ln; } if (n.tipo === "log") n.p.perfil = pf; n.k = 100; desLado(); desGrafo(); mudou(); } break;
         case "noDup": if (n) { passo(); var d2 = copia(n); d2.id = uid(); d2.x = Math.min(1640, n.x + 30); d2.y = Math.min(440, n.y + 70); G().nos.push(d2); var dep = null; G().lig.forEach(function (l) { if (l[0] === n.id) dep = l; }); if (dep) { var pr = dep[1]; dep[1] = d2.id; G().lig.push([d2.id, pr]); } A.sel = d2.id; desGrafo(); desLado(); mudou(); } break;
         case "curvaS": if (n) { passo(); n.p[A.canal] = copia(S); desLado(); mudou(); } break;
-        case "curvaZ": if (n) { passo(); n.p[A.canal] = [[0, 0], [1, 1]]; desLado(); mudou(); } break;
+        case "curvaZ": if (n) { passo(); n.p[A.canal] = ehM(n) ? M6() : [[0, 0], [1, 1]]; desLado(); mudou(); } break;
         case "salvarPre": if (!G().nos.length) { aviso("Crie pelo menos um nó antes de salvar", true); break; } var nm = (prompt("Nome do preset:", "Meu look") || "").trim(); if (!nm) break; var l2 = meus(); l2.unshift({nome: nm.slice(0, 40), g: copia(G())}); meusGravar(l2); desLado(); aviso("★ Preset salvo neste aparelho"); break;
         case "criarLut": if (!ativo(G())) { aviso("Monte a cor com os nós antes de criar a LUT", true); break; } var nl = (prompt("Nome da LUT:", "Meu look") || "").trim(); if (!nl) break; var gl = gerarLut(G(), 33); if (!gl) { aviso("Não consegui criar a LUT neste navegador", true); break; } lutGuardar(nl, gl.n, gl.dados).then(function (o) { desLado(); aviso("▦ LUT criada — ⬇ baixa o .cube"); }); break;
       }
@@ -534,6 +556,6 @@
     TIPOS: TIPOS, LOGS: LOGS, PRESETS: PRESETS, LUTS: LUTS, novo: novo, vazio: vazio, cadeia: cadeia, ativo: ativo, neutro: neutro,
     aplicar: function (f, fw, fh, g, op) { return M1.aplicar(f, fw, fh, g, op); }, suporta: function () { return M1.ok(); }, bits: function () { return M1.bits(); },
     lerCube: lerCube, escreverCube: escreverCube, gerarLut: gerarLut, lutGuardar: lutGuardar, lutApagar: lutApagar, lutsCarregar: lutsCarregar, luts: function () { return LUTLISTA || []; },
-    curva256: curva256, rodaRGB: rodaRGB, escopos: escopos, abrir: abrir, fechar: fechar, aberta: function () { return !!A; }, tela: function () { return A && A.api; }, linha: linha, porNo: porNo
+    curva256: curva256, curvaMatiz: curvaMatiz, rodaRGB: rodaRGB, escopos: escopos, abrir: abrir, fechar: fechar, aberta: function () { return !!A; }, tela: function () { return A && A.api; }, linha: linha, porNo: porNo
   };
 })();

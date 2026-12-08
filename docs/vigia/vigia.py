@@ -606,6 +606,13 @@ if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf
 for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js", "assets/fotos-local.js", "assets/bw-raw.js", "assets/bw-som-worklet.js"):
     _rt = _arq(_rn)
     if not _rt or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB", _rt): problemas.append(_rn + ": falta ou passou a usar rede/conta/armazenamento (ruído e manchas são só contas no aparelho)")
+# 08/12: REVELAR RAW — LibRaw-Wasm 1.6.0 em cópia LOCAL (assets/libraw), sem alteração; só é carregada quando a pessoa toca em REVELAR
+import hashlib as _hl
+for _ln, _lh in (("assets/libraw/index.js", "fba1f4545b794e85cf265468de59a8659648251c52ce03d20b23a7ff5fb237e5"), ("assets/libraw/worker.js", "f810cfcc8eb01a90b7dd0f28161f29185a8678c60909ba0ce16650f2692dcbc2"), ("assets/libraw/libraw.wasm", "8947f7e668e488461c3e9defe7007583aa8477b4886aa603b36b407f2f0846ff")):
+    try:
+        if _hl.sha256(open(os.path.join(RAIZ, _ln), "rb").read()).hexdigest() != _lh: problemas.append(_ln + ": arquivo diferente do pacote libraw-wasm 1.6.0 conferido (não editar; versão nova = conferir e trocar o selo aqui)")
+    except Exception: problemas.append(_ln + ": falta (REVELAR O RAW depende dele)")
+if "assets/libraw/index.js" not in (_arq("assets/bw-raw.js") or "") or "libraw" in todos.get("fotos.html", ""): problemas.append("bw-raw.js: a LibRaw tem de ser carregada só por import() no REVELAR, nunca por <script> na página")
 if "assets/bw-ruido.js" not in todos.get("fotos.html", "") or "assets/fotos-retoque.js" not in todos.get("fotos.html", "") or "assets/bw-ruido.js" not in todos.get("video.html", ""): problemas.append("fotos.html/video.html: sem assets/bw-ruido.js ou fotos-retoque.js")
 _pm = _arq("assets/pdf-mais.js")
 if not _pm or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage", _pm):

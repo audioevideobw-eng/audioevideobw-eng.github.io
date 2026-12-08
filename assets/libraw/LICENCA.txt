@@ -1,0 +1,9 @@
+LibRaw-Wasm 1.6.0 (npm: libraw-wasm) — arquivos sem alteração: index.js, worker.js, libraw.wasm
+https://github.com/ybouane/LibRaw-Wasm — licença ISC
+
+Contém:
+- LibRaw (c) LibRaw LLC — https://www.libraw.org — licença dupla: GNU LGPL 2.1 ou CDDL 1.0 (usada aqui sob a LGPL 2.1).
+  Código-fonte: https://github.com/LibRaw/LibRaw
+- Little CMS (c) Marti Maria — licença MIT — https://github.com/mm2/Little-CMS
+
+A Brightway só chama a biblioteca (assets/bw-raw.js); ela pode ser trocada por outra versão compilada do mesmo código-fonte.

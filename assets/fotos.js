@@ -159,7 +159,7 @@
       try {
         /* 16/11: o iPhone invalida o arquivo escolhido depois que o seletor é limpo → na hora de SALVAR dava "decod".
            Agora guardamos uma CÓPIA do arquivo na memória ao abrir (e o HEIC já convertido para JPEG). */
-        var orig = files[i], copia = new Blob([await orig.arrayBuffer()], { type: orig.type || "image/jpeg" }), psd = null;
+        var orig = files[i], copia = new Blob([await orig.arrayBuffer()], { type: orig.type || "image/jpeg" }), psd = null, rawOrig = null;
         if (/\.psd$/i.test(orig.name) || /photoshop/i.test(orig.type || "")) {   /* 08/12: arquivo do Photoshop — lido no aparelho (assets/bw-psd.js) */
           if (!window.BWPsd) throw new Error("psd");
           psd = BWPsd.ler(await copia.arrayBuffer()); var visiveis = psd.camadas.filter(function (l) { return l.vis; });
@@ -169,24 +169,42 @@
           orig = { name: orig.name.replace(/\.psd$/i, ".png"), type: "image/png", size: copia.size };
         }
         if (window.BWRaw && BWRaw.eRaw(orig.name, orig.type) && !/\.(jpe?g|png|webp)$/i.test(orig.name)) {   /* 08/12: RAW de câmera — abre a foto pronta que a câmera guarda dentro dele (assets/bw-raw.js) */
-          var rw = await BWRaw.jpeg(copia); copia = rw.blob; orig = { name: orig.name.replace(/\.[a-z0-9]+$/i, ".jpg"), type: "image/jpeg", size: copia.size };
+          rawOrig = copia; var rw = await BWRaw.jpeg(copia); copia = rw.blob; orig = { name: orig.name.replace(/\.[a-z0-9]+$/i, ".jpg"), type: "image/jpeg", size: copia.size };
           if (!RAW_AVISO) { RAW_AVISO = 1; toast(rw.pequena ? "RAW: só achei uma prévia pequena (" + rw.w + " × " + rw.h + ")" : "RAW aberto pela foto pronta da câmera (" + rw.w + " × " + rw.h + ")", rw.pequena); }
         }
         var im = await abrirImagem(copia, orig.name);
         if (/heic|heif/i.test((orig.type || "") + orig.name)) copia = await new Promise(function (ok) { var c0 = reduzir(im, 8000); c0.toBlob(function (bb) { c0.width = c0.height = 1; ok(bb); }, "image/jpeg", 0.95); });
-        var nova = fotoNova(orig, im); nova.file = copia; FOTOS.push(nova);
+        var nova = fotoNova(orig, im); nova.file = copia; if (rawOrig) { nova.raw = rawOrig; nova.rawJpg = copia; rawOrig = null; } FOTOS.push(nova);
         if (psd) { psd.em.forEach(function (l) { var idc = uid("im"); CAM_IMG[idc] = reduzir(l.canvas, 1600);
             nova.adesivos.push({ id: uid("ad"), img: idc, nome: l.nome.slice(0, 24), cx: (l.x + l.w / 2) / psd.w, cy: (l.y + l.h / 2) / psd.h, tam: Math.round(l.w / psd.w * 1000) / 10, rot: 0, op: l.op, sombra: false }); });
           psd.camadas.forEach(function (l) { l.canvas.width = l.canvas.height = 1; });
           toast(psd.em.length ? "PSD aberto em " + (psd.em.length + 1) + " camadas (ajustes e efeitos do Photoshop não entram)" : "PSD aberto como imagem"); }
       }
-      catch (e) { if (e && e.message === "raw-sem-previa") { toast("Este RAW não traz foto pronta dentro. Revele e salve em JPG.", true); continue; } toast(/\.psd$/i.test(files[i].name) && e && e.message && e.message !== "psd" ? ("PSD: " + e.message).slice(0, 85) : "Não deu para abrir " + files[i].name + "."); }
+      catch (e) { if (e && e.message === "raw-sem-previa") { try { toast("⏳ Revelando o RAW…"); var rv0 = await BWRaw.revelar(files[i], { meio: toqueGrosso() ? 1 : 0 }), bl0 = await new Promise(function (ok) { rv0.canvas.toBlob(ok, "image/jpeg", 0.95); }); rv0.canvas.width = rv0.canvas.height = 1; var im0 = await abrirImagem(bl0, "raw.jpg"), n0 = fotoNova({ name: files[i].name.replace(/\.[a-z0-9]+$/i, ".jpg"), type: "image/jpeg", size: bl0.size }, im0); n0.file = bl0; n0.raw = new Blob([await files[i].arrayBuffer()]); n0.rawRev = 1; n0.rawOp = { ev: 0, alta: 0, wb: "cam", ruido: 0, meio: toqueGrosso() ? 1 : 0 }; FOTOS.push(n0); toast("✓ RAW revelado (" + rv0.w + " × " + rv0.h + ")"); } catch (e2) { toast("Não deu para revelar este RAW neste aparelho.", true); } continue; } toast(/\.psd$/i.test(files[i].name) && e && e.message && e.message !== "psd" ? ("PSD: " + e.message).slice(0, 85) : "Não deu para abrir " + files[i].name + "."); }
       var c = $("carregando"); if (c) c.remove();
     }
     if (ATUAL < 0 && FOTOS.length) ATUAL = 0;
     desenharLista();
     if (abrir !== false && FOTOS.length) abrirEditor(); else if (!$("ed").hidden) { desenharTiras(); painel(); agendar(); }
   }
+  /* 08/12: REVELAR O RAW — lê o sensor e revela no aparelho (BWRaw.revelar → LibRaw local); a edição da foto é mantida. */
+  function toqueGrosso() { try { return matchMedia("(pointer:coarse)").matches; } catch (e) { return false; } }
+  function rawOp(f) { return f.rawOp || (f.rawOp = { ev: 0, alta: 2, wb: "cam", ruido: 0, meio: toqueGrosso() ? 1 : 0 }); }
+  var RAW_OCUP = 0;
+  function rawHtml(f) { if (!f || !f.raw || !window.BWRaw || !BWRaw.revelar) return ""; var o = rawOp(f), ch = function (k, lista, at) { return '<div class="c-linha">' + lista.map(function (q) { return '<button type="button" class="chip' + (q[0] === at ? " on" : "") + '" data-k="' + k + '" data-v="' + q[0] + '">' + q[1] + "</button>"; }).join("") + "</div>"; };
+    return '<div class="c-tit">RAW DA CÂMERA</div><p class="c-nota" style="margin:0 0 6px">' + (f.rawRev ? "✓ <b>Revelado do sensor</b> (" + f.w + " × " + f.h + "). Mude abaixo e revele de novo quando quiser." : "Aberto pela foto pronta que a câmera guarda no arquivo. <b>REVELAR</b> lê o sensor: mais faixa de luz para recuperar céu estourado e sombra fechada.") + "</p>" +
+      sl("rw:ev", "Exposição (pontos de luz)", -2, 2, o.ev, "", 0.25) + '<label class="c-rot" style="display:block;margin:6px 0 2px">Altas luzes</label>' + ch("rwAlta", [["0", "CORTAR"], ["2", "MISTURAR"], ["5", "RECUPERAR"]], String(o.alta)) +
+      '<label class="c-rot" style="display:block;margin:6px 0 2px">Branco</label>' + ch("rwWb", [["cam", "DA CÂMERA"], ["auto", "AUTOMÁTICO"]], o.wb) +
+      '<label class="c-rot" style="display:block;margin:6px 0 2px">Ruído do sensor</label>' + ch("rwRuido", [["0", "NÃO MEXER"], ["1", "LEVE"], ["2", "FORTE"]], String(o.ruido)) +
+      '<label class="c-rot" style="display:block;margin:6px 0 2px">Tamanho</label>' + ch("rwMeio", [["0", "INTEIRO"], ["1", "METADE (mais leve)"]], String(o.meio)) +
+      '<div class="c-linha" style="margin:8px 0 10px"><button type="button" class="chip ok" data-k="rwRevelar"' + (RAW_OCUP ? " disabled" : "") + ">" + (RAW_OCUP ? "⏳ REVELANDO…" : f.rawRev ? "🎞 REVELAR DE NOVO" : "🎞 REVELAR O RAW") + "</button>" + (f.rawRev && f.rawJpg ? '<button type="button" class="chip" data-k="rwVolta">↺ FOTO DA CÂMERA</button>' : "") + "</div>"; }
+  async function rawTrocar(f, blob, msg) { var im = await abrirImagem(blob, "raw.jpg"); f.file = blob; f.prev = reduzir(im, 1400); f.w = im.naturalWidth; f.h = im.naturalHeight; f.mini = null; f.mask = null; f.seg = null; atualizarTudo(msg); }
+  async function rawAcao(k, v) { var f = fotoAtual(); if (!f || !f.raw) return; var o = rawOp(f);
+    if (k === "rw:ev") { o.ev = +v; return; } if (k === "rwAlta") { o.alta = +v; painel(); return; } if (k === "rwWb") { o.wb = v; painel(); return; } if (k === "rwRuido") { o.ruido = +v; painel(); return; } if (k === "rwMeio") { o.meio = +v; painel(); return; }
+    if (k === "rwVolta") { if (f.rawJpg) { f.rawRev = 0; await rawTrocar(f, f.rawJpg, "↺ Voltou a foto pronta da câmera"); } return; }
+    if (k === "rwRevelar") { if (RAW_OCUP) return; RAW_OCUP = 1; painel(); toast("⏳ Revelando o RAW…");
+      try { var r = await BWRaw.revelar(f.raw, o), bl = await new Promise(function (ok) { r.canvas.toBlob(ok, "image/jpeg", 0.95); }); r.canvas.width = r.canvas.height = 1; if (!bl) throw new Error("x"); f.rawRev = 1; RAW_OCUP = 0; await rawTrocar(f, bl, "✓ RAW revelado (" + r.w + " × " + r.h + ")"); }
+      catch (e) { RAW_OCUP = 0; painel(); toast("Não deu para revelar este RAW neste aparelho.", true); } } }
   function miniUrl(f) { if (!f.mini) f.mini = reduzir(f.prev, 120).toDataURL("image/jpeg", 0.6); return f.mini; }
   function desenharLista() {
     $("lista").innerHTML = FOTOS.map(function (f) { return '<img alt="" src="' + miniUrl(f) + '">'; }).join("");
@@ -881,7 +899,7 @@
     desenharFonte(x, fonte, g, f);
     if (!sem) aplicarPixels(x, w, h, efetivo(f));
     if (!sem && f.aj && f.aj._cor && window.BWFotoCor) BWFotoCor.aplicar(x, w, h, f.aj._cor);   /* 08/12: curvas, níveis, cor por cor e LUT */
-    if (!sem && f.locais && f.locais.length && window.BWFotoLocal) BWFotoLocal.aplicar(x, w, h, ehPrev ? f.locais : BWFotoLocal.limparVer(f.locais));   /* 08/12: camadas de ajuste (uma cor, céu, degradê…) */
+    if (!sem && f.locais && f.locais.length && window.BWFotoLocal) BWFotoLocal.aplicar(x, w, h, (ehPrev ? f.locais : BWFotoLocal.limparVer(f.locais)).filter(function (l) { return !l.sobre; }));   /* 08/12: camadas de ajuste (uma cor, céu, degradê…) */
     if (!sem && iaAtiva(f)) retoqueIA(x, c, w, h, g, f);
     if (!sem && f.efs && f.efs.length && window.BWFotoFx) { var cFx = BWFotoFx.aplicar(c, f.efs); if (cFx !== c) { c.width = c.height = 1; c = cFx; } }   /* 24/11: EFEITOS na foto */
     if (sem || !f.mask || f.fundo.modo === "nenhum") return c;
@@ -943,6 +961,11 @@
       if (ocultoK(f, it.k)) return;
       if (it.tipo === "a") desenharAdesivo(ox, it.o, P, lay); else if (it.tipo === "t") desenharTexto(ox, it.o, P, i, lay); else desenharLogo(ox, P, lay);
     });
+    /* 08/12: camadas de ajuste marcadas "POR CIMA DE TUDO" valem também nos textos, adesivos, imagens e logo (só dentro da área da foto) */
+    if (!alvo.semAjustes && window.BWFotoLocal && f.locais && f.locais.some(function (l) { return l.sobre; })) {
+      var Ls = (fonte === f.prev ? f.locais : BWFotoLocal.limparVer(f.locais)).filter(function (l) { return l.sobre; }), pw2 = Math.max(1, Math.round(P.w)), ph2 = Math.max(1, Math.round(P.h)), tc = document.createElement("canvas"); tc.width = pw2; tc.height = ph2;
+      var tx2 = tc.getContext("2d", { willReadFrequently: true }); tx2.drawImage(o, Math.round(P.x), Math.round(P.y), pw2, ph2, 0, 0, pw2, ph2); BWFotoLocal.aplicar(tx2, pw2, ph2, Ls);
+      ox.save(); if (TM && TM.rasgado) caminhoRasgado(ox, P, 5); else rr(ox, P.x, P.y, P.w, P.h, raio); ox.clip(); ox.globalCompositeOperation = "copy"; ox.drawImage(tc, Math.round(P.x), Math.round(P.y)); ox.restore(); tc.width = tc.height = 1; }
     /* texto da borda */
     if (B.txt && (B.est === "polaroid" || B.est === "faixa" || B.est === "cinema" || (TM && z.b > Math.min(W, H) * 0.05))) {
       var faixa = z.b, fs = Math.max(10, Math.round(faixa * (B.est === "polaroid" ? 0.26 : 0.36)));
@@ -1371,6 +1394,7 @@
       h += sl("zoom", "Zoom", 100, 400, f.zoom, "%") + (window.BWGirar ? BWGirar.html("fotoBase", giroFoto(f), { titulo: "Girar e virar a foto" }) : "") + sl("incl", "Endireitar", -45, 45, f.incl || 0, "°", 0.5);
     } else if (ABA === "ajustes") {
       var ver = function (k) { return ESCOPO === "esta" ? (G.aj[k] || 0) + (f.aj[k] || 0) : (G.aj[k] || 0); };
+      h += rawHtml(f);
       h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button><button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button><button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>';
       var grupo = { exposicao: "LUZ", temperatura: "COR", desbotar: "EFEITOS" };
       h += AJ.map(function (a) { return (grupo[a[0]] ? '<div class="c-tit">' + grupo[a[0]] + "</div>" : "") + sl("aj:" + a[0], a[1], a[2], a[3], ver(a[0])); }).join("");
@@ -1722,6 +1746,7 @@
       var c = k.slice(3), f = fotoAtual();
       if (ESCOPO === "esta") f.aj[c] = +v - (G.aj[c] || 0); else G.aj[c] = +v;
       if (!f.aj[c]) delete f.aj[c];
+    } else if (k.indexOf("rw") === 0) { rawAcao(k, v); if (el.type === "range") { var o6 = el.nextElementSibling; if (o6) o6.textContent = (+v > 0 ? "+" : "") + v; } return;
     } else if (k.indexOf("cx") === 0 && window.BWFotoCor && BWFotoCor.ACOES[k]) { if (BWFotoCor.ACOES[k](v, fotoAtual(), { fotos: function () { return FOTOS; }, aviso: function (t, e) { toast(t, e); } }) === "painel") painel(); agendar(false); return;
     } else if (ACOES[k]) ACOES[k](v);
     else return;

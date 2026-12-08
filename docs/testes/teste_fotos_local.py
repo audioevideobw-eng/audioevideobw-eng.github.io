@@ -74,6 +74,13 @@ with sync_playwright() as p:
         a1 = pxy(pg, .25, .485); n = pg.evaluate("__fotos.FOTOS[0].liq.length")
         ok(n == 3 and a1[1] > a1[2] and not perto(a1, a0, 20), f"INCHAR empurra o chão para cima do horizonte ({a0}→{a1}, {n} toques)")
         pg.click('[data-k="lqLimpa"]'); a2 = pxy(pg, .25, .485); ok(perto(a2, a0, 10), "LIMPAR devolve a foto")
+        # camada POR CIMA DE TUDO: vale também numa forma posta por cima da foto
+        pg.evaluate("__fotos.FOTOS[0].locais=[]; __fotos.FOTOS[0].liq=[]; __fotos.acao('camForma','ret')"); pg.wait_for_timeout(400); pg.evaluate("__fotos.aba('ajustes')"); pg.wait_for_selector('[data-k="lcNova"]', timeout=5000)
+        fm0 = pxy(pg, .5, .5); pg.click('[data-k="lcNova"][data-v="tudo"]'); pg.wait_for_timeout(300); barra(pg, "lc:sat", -100); fm1 = pxy(pg, .5, .5)
+        ok(max(fm0) - min(fm0) > 60 and perto(fm1, fm0, 8), f"camada de ajuste comum NÃO mexe na forma por cima da foto ({fm0}→{fm1})")
+        pg.click('[data-k="lcSobre"]'); pg.wait_for_timeout(400); fm2 = pxy(pg, .5, .5)
+        ok(max(fm2) - min(fm2) < 20 and pg.evaluate("__fotos.FOTOS[0].locais[0].sobre") == 1, f"POR CIMA DE TUDO: a forma também perde a cor ({fm2})")
+        pg.click('[data-k="lcSobre"]'); pg.wait_for_timeout(400); ok(perto(pxy(pg, .5, .5), fm0, 8), "desligar devolve a cor da forma")
         ok(not erros, f"0 erros de JS {erros[:2]}"); ok(not FORA, f"nada saiu do aparelho {FORA[:2]}")
         ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "sem estouro na largura")
         ctx.close()

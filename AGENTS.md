@@ -1390,6 +1390,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (a narração gravada que não bate mais o texto cai sozinha na voz do aparelho) e entra numa lista "tutoriais a refazer" nas Pendências; os tutoriais
      são refeitos de uma vez quando o dono aprovar a ferramenta. Visor das páginas (PDF): a prévia usa a MESMA conta de lugar do arquivo (mLugares
      para miniatura e pdf-lib); BWHeic.converterSePreciso devolve null quando não precisa converter (guardar o original nesse caso).
+     REFORÇADA em 08/12 (dono: "deixe como regra os tutoriais quando eu testar e aprovar tudo"): nenhum tutorial (texto, captura de telas ou narração) é feito
+     ou refeito por iniciativa do Claude, nem "no fim da leva" — só depois de o dono TESTAR e dizer que APROVOU a ferramenta. Até lá, o que muda vai para o
+     manual do usuário e para a lista "tutoriais a refazer" das Pendências.
 
 280. Classe de estado genérica (.on) é repintada pela camada PADRÃO ÚNICO do modo: cartão escolhido dentro de uma ferramenta usa classe própria (.sel).
      Subtítulo dentro de cartão que já tem seta não usa a classe de título agrupada pelo BWDobras (.pr-tit) — vira seção nova com seta (usar .pr-cab-t).
@@ -1752,6 +1755,20 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      suave). Cache do liquefazer leva junto a chave das manchas/ruído (o canvas de origem é o mesmo objeto). RAW: abre a foto pronta (JPEG) de dentro do arquivo —
      dizer na tela e no manual que NÃO é revelação; teste com RAW de mentira (TIFF + miniatura + foto grande) e, quando houver, com RAW real do dono.
      Em teste Playwright (Python) `d.default_value` é PROPRIEDADE: chamar como função derruba o tratador e o diálogo trava o teste.
+
+**Aprendidos em 08/12 à noite (curvas por matiz, eco pelo espectro, revelar RAW)**
+367. CURVA QUE DÁ A VOLTA (matiz): os pontos são cíclicos (o fim liga no começo) e 0,5 = não mexe; nasce com 6 pontos no arco-íris (com 1 ponto só a
+     linha inteira sobe). O efeito é pesado pela quantidade de cor do pixel (cinza fica de fora). Painel que serve a dois tipos de nó com "canal" (curvas
+     y/r/g/b × matiz h/s/l) confere o canal ao desenhar (canalDe), senão o nó novo abre com o canal do outro e quebra.
+368. SOM POR JANELAS (FFT) no AudioWorklet: tabelas e funções dentro de uma função (IIFE), nunca `var` solto no arquivo — avaliado em outro escopo
+     ficou 25× mais lento; estado que decai recebe um piso minúsculo (denormal trava o fio de áudio); fila por blocos (copiar uma vez por salto, não por
+     amostra). O atraso é FIXO e medido no teste (1024 amostras) e só existe com o ajuste ligado. Prova = conta no Node + o ARQUIVO exportado.
+369. BIBLIOTECA PESADA E OPCIONAL (LibRaw, 1,5 MB): cópia LOCAL sem alteração numa pasta própria com LICENCA.txt, carregada por import() só quando a
+     pessoa toca no botão, selo SHA-256 de cada arquivo no vigia e crédito em docs/CREDITOS.md. A foto pronta continua abrindo na hora; revelar é escolha
+     (no celular já vem em METADE). Teste com arquivo FEITO NA HORA (docs/testes/_dng.py: DNG Bayer sem compressão) — com e sem a foto pronta dentro e um
+     arquivo que a biblioteca recusa. Variável `var` criada dentro de laço com await vale para a próxima volta: zerar no começo de cada volta.
+370. Ajuste que vale "por cima de tudo" é aplicado no canvas FINAL, só dentro da área da foto e com o mesmo recorte da borda (cantos, papel rasgado) —
+     fora dela é a moldura, que não se mexe.
 
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
@@ -4272,7 +4289,20 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   NÃO feito: curvas por matiz desenhadas (ficam as CORES POR FAIXA), revelar RAW, camada de ajuste por cima de textos/adesivos, tirar reverberação por espectro.
   NÃO testado: nada em celular real, RAW real, EMPURRAR por arraste, o worklet no iPhone. video-editor v109, ve-app v25, fotos v30, sw v404. PENTE FINO 364–366.
 - 08/12/2026 19:50 · Claude: APP BW 1.9.83 a partir do pacote PUBLICADO 1.9.82 (cópia sem internet com o controle de ajustes, presets e as fotos novas; tutorial; novidades; teste-app ✓) e BW-Setup.exe 1.9.83 gerado no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
+- 08/12/2026 20:20 · Claude (dono: "faça o resto sem fazer os tutoriais. deixe como regra os tutoriais quando eu testar e aprovar tudo"): os 4 itens que
+  tinham ficado de fora. (1) COR AVANÇADA do vídeo: nó novo 🎨 CURVAS POR MATIZ (linha desenhada sobre o arco-íris; MATIZ, SATURAÇÃO ou LUZ só da cor do
+  ponto). (2) ECO DA SALA agora tira o eco também de DENTRO da fala (subtração pelo espectro no AudioWorklet, igual no play e no arquivo; atrasa o som
+  desse take em 21 ms). (3) FOTOS: camada de ajuste com POR CIMA DE TUDO (vale em textos, adesivos e logo). (4) FOTOS: 🎞 REVELAR O RAW no aparelho
+  (LibRaw local: exposição, altas luzes, branco, ruído, inteiro/metade; ↺ FOTO DA CÂMERA volta; RAW sem foto pronta é revelado ao abrir). Regra 279
+  reforçada (tutorial só depois do dono testar e aprovar). Testes novos teste_fotos_raw e teste_video_eco; cor_nos, cor_nos2, som_worklet, fotos_local
+  ampliados; fala, controle_ajustes, som, fotos, retoque, fotos_cor, video, video_app, cor 0 falhas; vigia ✅. Manual 94 p. NÃO testado: RAW real de
+  câmera (só DNG feito na hora), memória do celular com RAW de 24–60 MP, eco em depoimento real, iPhone. bw-cor-nos v4, video-editor v110,
+  bw-som-worklet v2, fotos v31, fotos-local v2, bw-raw v2, sw v405. PENTE FINO 367–370.
 ## Pendências (dono)
+- [ ] (08/12 20:20) TESTAR: nó CURVAS POR MATIZ (baixar só o verde, virar o azul do céu); ECO DA SALA num depoimento de sala vazia (ouvir se a voz
+      ficou natural e se o atraso de 21 ms aparece na boca); REVELAR um RAW real (.ARW/.CR2) no PC e no celular; camada POR CIMA DE TUDO.
+- [ ] TUTORIAIS A REFAZER (só depois de o dono testar e aprovar — regra 279): editor de vídeo (som, controle de ajustes, cor avançada), editor de fotos
+      (ajustes, camadas de ajuste, RAW), PDF (recorte livre, comprimir, tarja, comparar).
 - [ ] (08/12 19:40) TESTAR: CONTROLE DE AJUSTES num take com cor + som tratados (ligar/desligar, dosar, grupo, ★ e arrastar o preset para outro take); ECO DA SALA e
       sibilância num depoimento real; fotos: ＋ CÉU, ＋ UMA COR, LIQUEFAZER e abrir um RAW da câmera (mandar um .ARW/.CR2 se não abrir).
 - [x] (08/12 23:50) BW-Setup.exe 1.9.82 gerado pelo Claude e publicado.

@@ -21,3 +21,8 @@ curvas/níveis/cor por cor, LUT 3D, leitor de PSD, exportar Lottie, comprimir/pe
 ## Bibliotecas de terceiros carregadas pelo site (sem alteração)
 pdf-lib (MIT), pdf.js (Apache-2.0), Tesseract.js (Apache-2.0), node-forge (BSD-3/GPL-2), SheetJS (Apache-2.0), heic-to/libheif (LGPL),
 MediaPipe (Apache-2.0), Transformers.js (Apache-2.0), Chart.js (MIT), pdfMake (MIT), ZXing-wasm (Apache-2.0), JSZip (MIT), supabase-js (MIT).
+
+**LibRaw** (revelação de RAW de câmera, 08/12/2026) — cópia local sem alteração em `assets/libraw/` do pacote npm **libraw-wasm 1.6.0**
+(ybouane/LibRaw-Wasm, licença ISC), que traz a **LibRaw** (LibRaw LLC; licença dupla LGPL 2.1 / CDDL 1.0 — usada aqui pela LGPL 2.1) e a
+**Little CMS** (MIT). Código-fonte: https://github.com/LibRaw/LibRaw e https://github.com/ybouane/LibRaw-Wasm. A biblioteca roda num Worker,
+no aparelho; nenhuma foto é enviada. Nomes de câmeras e formatos (CR2, NEF, ARW, DNG…) são marcas dos fabricantes, citadas só por compatibilidade.

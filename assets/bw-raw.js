@@ -30,5 +30,16 @@
         var c = document.createElement("canvas"), vira = o !== 3; c.width = vira ? im.naturalHeight : im.naturalWidth; c.height = vira ? im.naturalWidth : im.naturalHeight; var x2 = c.getContext("2d"); x2.translate(c.width / 2, c.height / 2); x2.rotate(o === 3 ? Math.PI : o === 6 ? Math.PI / 2 : -Math.PI / 2); x2.drawImage(im, -im.naturalWidth / 2, -im.naturalHeight / 2);
         blob = await new Promise(function (ok) { c.toBlob(function (q) { ok(q); }, "image/jpeg", 0.95); }); w = c.width; h = c.height; c.width = c.height = 1; } finally { URL.revokeObjectURL(url); } }
     return {blob: blob, w: w, h: h, pequena: Math.max(w, h) < 1600}; }
-  window.BWRaw = {eRaw: eRaw, achar: achar, jpeg: jpeg, EXT: EXT};
+  /* REVELAR (08/12): o sensor é lido e revelado NO APARELHO pela LibRaw (cópia local em assets/libraw, só carregada quando a pessoa pede).
+     op = {ev: −2…2, alta: 0 cortar | 2 misturar | 5 recuperar, wb: "cam" | "auto", ruido: 0–2, meio: 0|1}. Devolve um canvas no tamanho do sensor. */
+  var MOD = null;
+  async function revelar(arq, op) { op = op || {}; if (!MOD) MOD = import(new URL("assets/libraw/index.js?v=1.6.0", document.baseURI).href); var L = (await MOD).default, raw = new L();
+    try { var buf = arq instanceof ArrayBuffer ? arq.slice(0) : await arq.arrayBuffer(), ev = +op.ev || 0;
+      await raw.open(new Uint8Array(buf), {useCameraWb: op.wb !== "auto", useAutoWb: op.wb === "auto", highlight: +op.alta || 0, expCorrec: !!ev, expShift: Math.min(8, Math.max(0.25, Math.pow(2, ev))), expPreser: ev > 0 ? 0.6 : 0, fbddNoiserd: Math.min(2, +op.ruido || 0), halfSize: !!op.meio, outputBps: 8, outputColor: 1, userQual: 3});
+      var im = await raw.imageData(); if (!im || !im.width || !im.data) throw new Error("raw-vazio"); var w = im.width, h = im.height, n = w * h, k = im.colors || 3, d = im.data;
+      var c = document.createElement("canvas"); c.width = w; c.height = h; var x = c.getContext("2d"), FX = 1024;
+      for (var y0 = 0; y0 < h; y0 += FX) { var hh = Math.min(FX, h - y0), id = x.createImageData(w, hh), o = id.data, p = y0 * w * k; for (var i = 0, m = w * hh; i < m; i++, p += k) { o[i * 4] = d[p]; o[i * 4 + 1] = k > 1 ? d[p + 1] : d[p]; o[i * 4 + 2] = k > 2 ? d[p + 2] : d[p]; o[i * 4 + 3] = 255; } x.putImageData(id, 0, y0); }
+      return {canvas: c, w: w, h: h}; }
+    finally { try { raw.dispose(); } catch (e) {} } }
+  window.BWRaw = {eRaw: eRaw, achar: achar, jpeg: jpeg, revelar: revelar, EXT: EXT};
 })();
