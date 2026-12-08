@@ -35,15 +35,17 @@
       p: {sat: 0, vib: 0, tom: 0}, campos: [["sat", "Saturação", -100, 100, 0], ["vib", "Vibração", -100, 100, 0], ["tom", "Girar as cores (matiz)", -180, 180, 0]]},
     nit: {nome: "Nitidez", ic: "◈", cor: "#B8C4D6", dica: "Para a direita deixa mais nítido; para a esquerda suaviza.",
       p: {forca: 30, raio: 1}, campos: [["forca", "Força", -100, 100, 30], ["raio", "Raio (px)", 1, 6, 1]]},
-    ruido: {nome: "Reduzir ruído", ic: "✺", cor: "#8FD3FF", dica: "Tira o grão e as manchas de cor de imagem escura (ISO alto). Ponha como PRIMEIRO nó, antes da cor. Os dois níveis são medidos pelo botão do editor (REDUZIR RUÍDO DA IMAGEM); suba só se ainda sobrar grão. Esta versão limpa quadro a quadro (ainda não compara quadros vizinhos).",
-      p: {lum: 40, cor: 100, sy: 6, sc: 6, w0: 1280}, campos: [["lum", "Grão (brilho)", 0, 100, 40], ["cor", "Manchas de cor", 0, 100, 100], ["sy", "Nível do grão (medido)", 0, 40, 6], ["sc", "Nível da cor (medido)", 0, 40, 6]]},
+    ruido: {nome: "Reduzir ruído", ic: "✺", cor: "#8FD3FF", dica: "Tira o grão e as manchas de cor de imagem escura (ISO alto). Ponha como PRIMEIRO nó, antes da cor. Os dois níveis são medidos pelo botão do editor (REDUZIR RUÍDO DA IMAGEM); suba só se ainda sobrar grão. ENTRE OS QUADROS compara cada quadro com o anterior (o que está parado fica limpo; o que se mexe não é tocado) — vale tocando e no vídeo final, não com o vídeo parado.",
+      p: {lum: 40, cor: 100, tmp: 60, sy: 6, sc: 6, w0: 1280}, campos: [["lum", "Grão (brilho)", 0, 100, 40], ["cor", "Manchas de cor", 0, 100, 100], ["tmp", "Entre os quadros (tocando e no vídeo final)", 0, 100, 60], ["sy", "Nível do grão (medido)", 0, 40, 6], ["sc", "Nível da cor (medido)", 0, 40, 6]]},
     hsl: {nome: "Cor de um assunto", ic: "🎯", cor: "#FF9F6B", dica: "Escolhe UMA cor da imagem (pele, céu, gramado, camisa) e mexe só nela. Ponha VER A SELEÇÃO em 1 para enxergar o que foi pego (o resto fica escuro) e volte a 0 no fim.",
       p: {matiz: 25, faixa: 25, sMin: 12, lMin: 5, lMax: 95, suave: 30, ver: 0, temp: 0, tinta: 0, sat: 0, tom: 0, luz: 0}, campos: [["matiz", "Qual cor (0 vermelho · 60 amarelo · 120 verde · 240 azul)", 0, 360, 25], ["faixa", "Largura da cor", 5, 120, 25], ["sMin", "Só cor mais viva que", 0, 100, 12], ["lMin", "Só mais claro que", 0, 100, 5], ["lMax", "Só mais escuro que", 0, 100, 95], ["suave", "Suavizar a borda", 0, 100, 30], ["ver", "Ver a seleção (0 não · 1 sim)", 0, 1, 0],
         ["temp", "Temperatura", -100, 100, 0], ["tinta", "Matiz (verde ↔ magenta)", -100, 100, 0], ["sat", "Saturação", -100, 100, 0], ["tom", "Girar a cor", -180, 180, 0], ["luz", "Luz", -100, 100, 0]]},
     vin: {nome: "Vinheta", ic: "◉", cor: "#9AA7BD", dica: "Escurece (ou clareia) as bordas para puxar o olho ao centro.",
       p: {qt: -30, meio: 50, red: 50, dif: 50}, campos: [["qt", "Quantidade (− escurece · + clareia)", -100, 100, -30], ["meio", "Ponto médio", 0, 100, 50], ["red", "Arredondamento", 0, 100, 50], ["dif", "Difusão", 5, 100, 50]]},
     igual: {nome: "Igualar a outro take", ic: "⚖", cor: "#6BD6C9", dica: "Criado pelo botão ⚖ IGUALAR do editor: aproxima a luz e a cor deste take às do take de referência. A barra de mistura do nó dosa o efeito.",
-      p: {g: [1, 1, 1], o: [0, 0, 0]}},
+      p: {g: [1, 1, 1], o: [0, 0, 0], pele: 1}, campos: [["pele", "Proteger o tom de pele (0 não · 1 sim)", 0, 1, 1]]},
+    faixas: {nome: "Cores por faixa", ic: "🌈", cor: "#FFC46B", dica: "Mais ou menos cor em cada faixa do arco-íris, sem mexer nas outras (ex.: baixar só o verde do gramado, subir só o azul do céu).",
+      p: {verm: 0, ama: 0, verde: 0, ciano: 0, azul: 0, mag: 0}, campos: [["verm", "Vermelhos", -100, 100, 0], ["ama", "Amarelos", -100, 100, 0], ["verde", "Verdes", -100, 100, 0], ["ciano", "Cianos", -100, 100, 0], ["azul", "Azuis", -100, 100, 0], ["mag", "Magentas", -100, 100, 0]]},
     lut: {nome: "LUT", ic: "▦", cor: "#F2B200", dica: "Tabela de cor pronta (.cube). Use as suas ou as LUTs oficiais da câmera.",
       p: {lut: "", nome: ""}}
   };
@@ -70,9 +72,10 @@
       case "curv": return reta(p.y) && reta(p.r) && reta(p.g) && reta(p.b);
       case "sat": return !p.sat && !p.vib && !p.tom;
       case "nit": return !p.forca;
-      case "ruido": return !(+p.lum) && !(+p.cor);
+      case "ruido": return !(+p.lum) && !(+p.cor) && !(+p.tmp);
       case "hsl": return !p.ver && !p.temp && !p.tinta && !p.sat && !p.tom && !p.luz;
       case "vin": return !p.qt;
+      case "faixas": return !p.verm && !p.ama && !p.verde && !p.ciano && !p.azul && !p.mag;
       case "igual": var gg = p.g || [1, 1, 1], oo = p.o || [0, 0, 0]; return Math.abs(gg[0] - 1) + Math.abs(gg[1] - 1) + Math.abs(gg[2] - 1) + Math.abs(oo[0]) + Math.abs(oo[1]) + Math.abs(oo[2]) < 0.004;
       case "lut": return !p.lut || !LUTS[p.lut];
     }
@@ -144,9 +147,11 @@
       " return .18*exp2((x-.45)*8.)-.004;}\n" +
       "void main(){vec4 c=texture2D(t,v);vec3 l=max(dec(clamp(c.rgb,0.,1.)),0.)*ex;vec3 m=l*(1.+l/(wp*wp))/(1.+l);vec3 r=pow(max(m,0.),vec3(1./2.4));float L=dot(r,LW);r=mix(vec3(L),r,gs);FIM(r);}",
     ruido: "uniform vec2 px;uniform float st,sl,sc,sg;vec3 yc(vec3 r){return vec3(dot(r,vec3(.299,.587,.114)),dot(r,vec3(-.168736,-.331264,.5)),dot(r,vec3(.5,-.418688,-.081312)));}float kk(float a){a=abs(a);return a<.5?.375:(a<1.5?.25:.0625);}void main(){vec4 c=texture2D(t,v);vec3 o=yc(c.rgb);float sy=0.,wy=0.,wc=0.;vec2 sC=vec2(0.);for(int i=-2;i<=2;i++){for(int j=-2;j<=2;j++){float k2=kk(float(i))*kk(float(j));vec3 s=yc(texture2D(t,v+vec2(float(i),float(j))*st*px).rgb);float dy=s.x-o.x;vec2 dc=s.yz-o.yz;float a=k2*exp(-dy*dy/sl);sy+=s.x*a;wy+=a;float b=k2*exp(-dot(dc,dc)/sc)*exp(-dy*dy/sg);sC+=s.yz*b;wc+=b;}}float Y=sy/max(wy,1e-6);vec2 C=sC/max(wc,1e-6);vec3 r=vec3(Y+1.402*C.y,Y-.344136*C.x-.714136*C.y,Y+1.772*C.x);FIM(r);}",
+    ruidoT: "uniform sampler2D a;uniform vec2 px;uniform float sl,kt;vec3 md(sampler2D q,vec2 u){return (texture2D(q,u).rgb*2.+texture2D(q,u+vec2(px.x*1.5,0.)).rgb+texture2D(q,u-vec2(px.x*1.5,0.)).rgb+texture2D(q,u+vec2(0.,px.y*1.5)).rgb+texture2D(q,u-vec2(0.,px.y*1.5)).rgb)/6.;}void main(){vec4 c=texture2D(t,v);vec3 h=texture2D(a,v).rgb;vec3 d=md(t,v)-md(a,v);float w=kt*exp(-dot(d,d)/sl);vec3 r=mix(c.rgb,h,w);gl_FragColor=vec4(r,c.a);}",
     hsl: "uniform float hc,hw,sm,l0,l1,sf,vr,te,ti,sa,hu,lz;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;H/=6.;}float S=mx>.0001?d/mx:0.;float L=dot(q,LW);float e=.01+sf*.12;float dh=abs(mod(H-hc+.5,1.)-.5);float m=(1.-smoothstep(hw,hw+e+sf*.08,dh))*smoothstep(sm-e,sm+e,S)*smoothstep(l0-e,l0+e,L)*(1.-smoothstep(l1-e,l1+e,L));vec3 r=c.rgb;vec3 ax=vec3(.57735);float co=cos(hu),si=sin(hu);r=r*co+cross(ax,r)*si+ax*dot(ax,r)*(1.-co);r.r+=te*.15;r.b-=te*.15;r.g-=ti*.12;float Lr=dot(r,LW);r=mix(vec3(Lr),r,sa)*lz;r=mix(c.rgb,r,m);if(vr>.5)r=mix(vec3(L)*.22,c.rgb,m);FIM(r);}",
     vin: "uniform float qt,me,rd,df;uniform vec2 px;void main(){vec4 c=texture2D(t,v);vec2 p=(v-.5)*2.;float as=px.y/px.x;vec2 pe=vec2(p.x*mix(1.,as,rd*step(1.,as)),p.y*mix(1.,1./as,rd*(1.-step(1.,as))));float dd=mix(max(abs(p.x),abs(p.y)),length(pe),.35+.65*rd);float m=smoothstep(me,me+df,dd);vec3 r=qt<0.?c.rgb*(1.+qt*m):c.rgb+(1.-c.rgb)*qt*m;FIM(r);}",
-    igual: "uniform vec3 g,o;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*g+o;FIM(r);}",
+    igual: "uniform vec3 g,o;uniform float pe;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float Y=dot(q,vec3(.299,.587,.114)),cb=dot(q,vec3(-.168736,-.331264,.5)),cr=dot(q,vec3(.5,-.418688,-.081312));float sk=smoothstep(.02,.06,cr)*(1.-smoothstep(.2,.28,cr))*smoothstep(-.2,-.14,cb)*(1.-smoothstep(-.03,.01,cb))*smoothstep(.15,.3,Y);vec3 r=c.rgb*g+mix(o,vec3(dot(o,LW)),.8*pe*sk);FIM(r);}",
+    faixas: "uniform vec3 fa,fb;void main(){vec4 c=texture2D(t,v);vec3 q=clamp(c.rgb,0.,1.);float mx=max(q.r,max(q.g,q.b)),mn=min(q.r,min(q.g,q.b)),d=mx-mn;float H=0.;if(d>.0001){if(mx==q.r)H=mod((q.g-q.b)/d,6.);else if(mx==q.g)H=(q.b-q.r)/d+2.;else H=(q.r-q.g)/d+4.;}float i0=floor(H),fr=H-i0;float s0=i0<.5?fa.x:i0<1.5?fa.y:i0<2.5?fa.z:i0<3.5?fb.x:i0<4.5?fb.y:fb.z;float s1=i0<.5?fa.y:i0<1.5?fa.z:i0<2.5?fb.x:i0<3.5?fb.y:i0<4.5?fb.z:fa.x;float k2=1.+mix(s0,s1,fr)*smoothstep(.04,.18,d);float L=dot(c.rgb,LW);vec3 r=mix(vec3(L),c.rgb,max(k2,0.));FIM(r);}",
     wb: "uniform vec3 g;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*g;FIM(r);}",
     cont: "uniform float ex,ct,pv;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*ex;r=(r-pv)*ct+pv;FIM(r);}",
     prim: "uniform vec3 li,ga,gn,of;void main(){vec4 c=texture2D(t,v);vec3 r=c.rgb*gn+of;r=r+li*(1.-r);r=pow(max(r,0.),1./ga);FIM(r);}",
@@ -159,7 +164,7 @@
   function medida(fw, fh, mx) { var k = Math.min(1, mx / Math.max(fw, fh)); return [Math.max(2, Math.round(fw * k)), Math.max(2, Math.round(fh * k))]; }
 
   function Motor() {
-    var CV = null, GL = null, FALHOU = false, PR = {}, FB = [], W = 0, H = 0, TS = null, TA = {}, MEIO = false, GL2 = false;
+    var CV = null, GL = null, FALHOU = false, PR = {}, FB = [], W = 0, H = 0, TS = null, TA = {}, MEIO = false, GL2 = false, HIST = {}, USO = 0;
     function iniciar() {
       if (GL) return true; if (FALHOU) return false;
       try {
@@ -203,11 +208,13 @@
         case "curv": var vc = JSON.stringify([p.y, p.r, p.g, p.b]), tc = TA["c" + n.id]; a = tc && tc.v === vc ? tc.t : aux("c" + n.id, vc, 256, 1, curvaTex(p));
           G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break;
         case "sat": f("sa", 1 + (+p.sat || 0) / 100); f("vi", (+p.vib || 0) / 100); f("hu", (+p.tom || 0) * Math.PI / 180); break;
-        case "ruido": G.uniform2f(P.u("px"), 1 / w, 1 / h); var ps = n.passo || 1, es = lim(w / (+p.w0 || 1280), 0.4, 2.5), sL = (+p.sy || 0) / 255 * es * 2.6 * (+p.lum || 0) / 100 / Math.sqrt(ps), sC = (+p.sc || 0) / 255 * es * 3.4 * (+p.cor || 0) / 100, sG = Math.max((+p.sy || 0) / 255 * es * 7, 0.03);
+        case "ruido": G.uniform2f(P.u("px"), 1 / w, 1 / h); if (n.passo === "T") { var eT = lim(w / (+p.w0 || 1280), 0.4, 2.5), sT = Math.max((+p.sy || 0) / 255 * eT * 1.9, 0.006); f("sl", 2 * sT * sT * 3); f("kt", lim((+p.tmp || 0) / 100, 0, 1) * 0.86); G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, n.hist); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); break; }
+          var ps = n.passo || 1, es = lim(w / (+p.w0 || 1280), 0.4, 2.5), sL = (+p.sy || 0) / 255 * es * 2.6 * (+p.lum || 0) / 100 / Math.sqrt(ps), sC = (+p.sc || 0) / 255 * es * 3.4 * (+p.cor || 0) / 100, sG = Math.max((+p.sy || 0) / 255 * es * 7, 0.03);
           f("st", ps); f("sl", Math.max(2 * sL * sL, 1e-9)); f("sc", Math.max(2 * sC * sC, 1e-9)); f("sg", 2 * sG * sG); break;
         case "hsl": f("hc", ((+p.matiz || 0) % 360) / 360); f("hw", lim(+p.faixa || 25, 2, 180) / 360 / 2); f("sm", (+p.sMin || 0) / 100); f("l0", (+p.lMin || 0) / 100); f("l1", (p.lMax == null ? 95 : +p.lMax) / 100); f("sf", (+p.suave || 0) / 100); f("vr", +p.ver ? 1 : 0); f("te", (+p.temp || 0) / 100); f("ti", (+p.tinta || 0) / 100); f("sa", 1 + (+p.sat || 0) / 100); f("hu", (+p.tom || 0) * Math.PI / 180); f("lz", Math.pow(2, (+p.luz || 0) / 100)); break;
         case "vin": G.uniform2f(P.u("px"), 1 / w, 1 / h); f("qt", (+p.qt || 0) / 100); f("me", 0.25 + (p.meio == null ? 50 : +p.meio) / 100 * 0.9); f("rd", (p.red == null ? 50 : +p.red) / 100); f("df", 0.05 + (p.dif == null ? 50 : +p.dif) / 100 * 0.9); break;
-        case "igual": v3("g", p.g || [1, 1, 1]); v3("o", p.o || [0, 0, 0]); break;
+        case "igual": v3("g", p.g || [1, 1, 1]); v3("o", p.o || [0, 0, 0]); f("pe", p.pele == null || +p.pele ? 1 : 0); break;
+        case "faixas": v3("fa", [(+p.verm || 0) / 100, (+p.ama || 0) / 100, (+p.verde || 0) / 100]); v3("fb", [(+p.ciano || 0) / 100, (+p.azul || 0) / 100, (+p.mag || 0) / 100]); break;
         case "nit": G.uniform2f(P.u("px"), 1 / w, 1 / h); f("am", (+p.forca || 0) / (p.forca < 0 ? 100 : 40)); f("ra", lim(+p.raio || 1, 1, 6)); break;
         case "lut": var l = LUTS[p.lut]; a = aux("l" + l.id, l.v, l.n * l.n, l.n, l.dados); G.activeTexture(G.TEXTURE1); G.bindTexture(G.TEXTURE_2D, a); G.activeTexture(G.TEXTURE0); G.uniform1i(P.u("a"), 1); f("n", l.n); break;
       }
@@ -218,13 +225,23 @@
       op = op || {}; if (!fonte || !fw || !fh) return null;
       var lista = cadeia(g); if (op.ate) { var ix = lista.map(function (n) { return n.id; }).indexOf(op.ate); if (ix >= 0) lista = lista.slice(0, ix); }
       lista = lista.filter(function (n) { return !neutro(n) && !(op.semEspacial && n.tipo === "nit"); });
-      var exp = []; lista.forEach(function (n) { if (n.tipo !== "ruido") { exp.push(n); return; } [1, 2, 4].forEach(function (ps) { var q = Object.create(n); q.passo = ps; q.k = 100; exp.push(q); }); }); lista = exp;   /* ruído = 3 passes (fino, médio, largo) */
+      var exp = [], temT = null; lista.forEach(function (n) { if (n.tipo !== "ruido") { exp.push(n); return; }
+        if (+n.p.tmp > 0 && op.chave != null && op.tempo != null) { temT = Object.create(n); temT.passo = "T"; temT.k = 100; exp.push(temT); }   /* ENTRE OS QUADROS: mistura com o quadro anterior já limpo */
+        if (+n.p.lum > 0 || +n.p.cor > 0) [1, 2, 4].forEach(function (ps) { var q = Object.create(n); q.passo = ps; q.k = 100; exp.push(q); }); }); lista = exp;   /* ruído = 3 passes (fino, médio, largo) */
       if (!lista.length && !op.sempre) return null; if (!iniciar()) return null;
       try {
         var d = op.exato ? [fw, fh] : medida(fw, fh, op.max || 2560), w = d[0], h = d[1]; alvos(w, h); GL.disable(GL.BLEND);
         GL.bindTexture(GL.TEXTURE_2D, TS); GL.pixelStorei(GL.UNPACK_FLIP_Y_WEBGL, true); GL.pixelStorei(GL.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, GL.RGBA, GL.UNSIGNED_BYTE, fonte);
         var origem = TS; if (!lista.length) passe("copia", null, origem, null, w, h);
-        for (var i = 0; i < lista.length; i++) { var ult = i === lista.length - 1; passe(lista[i].tipo, lista[i], origem, ult ? null : FB[i % 2].f, w, h); origem = FB[i % 2].t; }
+        for (var i = 0; i < lista.length; i++) { var ult = i === lista.length - 1, no = lista[i];
+          if (no === temT) { var hk = String(op.chave), hi = HIST[hk], dt = hi ? op.tempo - hi.tempo : -1, vale = hi && hi.w === w && hi.h === h && dt > -0.0005 && dt <= 0.25;
+            if (!hi || hi.w !== w || hi.h !== h) { if (hi) { GL.deleteFramebuffer(hi.f); GL.deleteTexture(hi.t); } var ks = Object.keys(HIST); if (ks.length >= 4) { var vel0 = ks.sort(function (a, b) { return HIST[a].uso - HIST[b].uso; })[0]; GL.deleteFramebuffer(HIST[vel0].f); GL.deleteTexture(HIST[vel0].t); delete HIST[vel0]; }
+              hi = HIST[hk] = {t: tex(), f: GL.createFramebuffer(), w: w, h: h, tempo: -9}; GL.bindTexture(GL.TEXTURE_2D, hi.t); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, w, h, 0, GL.RGBA, GL.UNSIGNED_BYTE, null); GL.bindFramebuffer(GL.FRAMEBUFFER, hi.f); GL.framebufferTexture2D(GL.FRAMEBUFFER, GL.COLOR_ATTACHMENT0, GL.TEXTURE_2D, hi.t, 0); vale = false; }
+            hi.uso = ++USO;
+            if (vale) { no.hist = hi.t; if (ult) { passe("ruidoT", no, origem, FB[i % 2].f, w, h); if (dt > 0.0005) { passe("copia", null, FB[i % 2].t, hi.f, w, h); hi.tempo = op.tempo; } passe("copia", null, FB[i % 2].t, null, w, h); } else { passe("ruidoT", no, origem, FB[i % 2].f, w, h); if (dt > 0.0005) { passe("copia", null, FB[i % 2].t, hi.f, w, h); hi.tempo = op.tempo; } origem = FB[i % 2].t; } }
+            else { passe("copia", null, origem, hi.f, w, h); hi.tempo = op.tempo; if (ult) passe("copia", null, origem, null, w, h); else { passe("copia", null, origem, FB[i % 2].f, w, h); origem = FB[i % 2].t; } }
+            continue; }
+          passe(no.tipo, no, origem, ult ? null : FB[i % 2].f, w, h); origem = FB[i % 2].t; }
         return CV;
       } catch (e) { try { console.warn("[cor avançada]", e && e.message); } catch (x) {} GL = null; FALHOU = true; return null; }
     }

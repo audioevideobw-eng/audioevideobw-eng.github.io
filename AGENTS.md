@@ -1733,6 +1733,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      com (0, 0) o retoque "não acontecia". Campos novos da foto (man, ruido) entram no foto2() (desfazer) e nunca são mudados no lugar (objeto novo a cada mudança:
      a foto duplicada divide a referência). Ruído em foto grande = ladrilhos de 640 px com sobra (memória não cresce com a foto).
 
+363. FILTRO DE RUÍDO ENTRE QUADROS (vídeo): o nó "ruido" guarda UM quadro de histórico por take (op.chave = id do take, op.tempo = tempo da mídia) e só mistura
+     quando o quadro é o seguinte de verdade (0 < dt ≤ 0,25 s) — pulo da agulha, outro take ou prévia de miniatura recomeçam o histórico (senão vira fantasma).
+     Onde a imagem mudou (movimento) o histórico não entra. Reverberação = resposta sintetizada no aparelho (ruído que decai), a MESMA no play e no arquivo (regra 359).
+     IGUALAR protege o tom de pele (peso menor na faixa de matiz da pele). Busca da linha do tempo só escolhe e leva a agulha, nunca muda nada.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4236,6 +4241,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ajuste e seleção por cor/céu nas fotos, curvas por matiz, busca na linha do tempo, liquefazer, reverberação, RAW, de-esser dinâmico, pele protegida no igualar;
   medidor LUFS e nada disso testado em celular real nem com material real do dono; manual, tutoriais, pacote do app e .exe. video-editor v107, bw-cor-nos v+1,
   fotos v29, fotos-cor v2, bw-ruido v1, fotos-retoque v1, sw v402. PENTE FINO 359–362.
+- 08/12/2026 23:10 · Claude (dono: "pode fazer tudo primeiro"): 2ª leva antes do teste — REDUZIR RUÍDO DA IMAGEM ganhou o filtro ENTRE OS QUADROS (o que está parado fica
+  mais limpo; no play e no vídeo exportado), SOM ganhou REVERBERAÇÃO (sala pequena, sala, salão), IGUALAR protege o tom de pele, nó novo CORES POR FAIXA e 🔎 BUSCA
+  de take pelo nome na linha do tempo (PC). Manual 92 → 93 p. ("Limpar a fala, tirar o ruído da imagem e dar movimento"). cor_nos, cor_nos2, som, video_fala, video_app,
+  rolagem, fotos_retoque 0 falhas; vigia ✅. NÃO feito (dito ao dono): camadas de ajuste e seleção por cor/céu nas fotos, liquefazer, RAW, de-esser dinâmico, tirar
+  reverberação, curvas por matiz. Nada testado com material real nem em celular. video-editor v108, sw v403. PENTE FINO 363.
 ## Pendências (dono)
 - [ ] (08/12 22:10) TESTAR COM MATERIAL REAL: take escuro de evento → COR → REDUZIR RUÍDO DA IMAGEM (comparar com o Neat Video); depoimento com zumbido/"sss" → SOM;
       foto com ISO alto → AJUSTES → REDUZIR RUÍDO e ✚ REMOVER MANCHA; MOVIMENTO (zoom lento numa foto); ⚖ IGUALAR dois takes de câmeras diferentes. Dizer o que ajustar.

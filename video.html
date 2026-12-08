@@ -316,6 +316,7 @@ html.ve-render body>*:not(#veOcup):not(video):not(audio){visibility:hidden!impor
 .ve-copia.min .ve-copia-t{padding:5px 9px;border:0}.ve-copia.min .ve-copia-t b,.ve-copia.min .ve-copia-t span,.ve-copia.min .ve-copia-t .ve-bt{display:none}.ve-copia.min .ve-cp-pct{display:inline}
 .ve-item .selo.dc{left:auto;right:4px;top:4px;color:#FFB547;font-weight:800}
 .ve-dclista{display:grid;gap:6px;margin:10px 0}
+#veBusca{width:132px;min-width:0;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--m-linha,rgba(255,255,255,.16));background:transparent;color:var(--m-texto,#E6ECF7);font-size:12px}html.ve-app #veBusca{display:none}
 .ve-lufs{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--m-texto2,#9AA7BD);white-space:nowrap;flex:0 0 auto}.ve-lufs em{width:54px;height:6px;border-radius:4px;background:rgba(245,241,234,.12);overflow:hidden;display:block}.ve-lufs i{display:block;height:100%;width:0;background:#8FA3BF}.ve-lufs b{font-weight:600;min-width:74px}.ve-lufs.bom i{background:#2FD08A}.ve-lufs.alto i{background:#FF6B6B}.ve-lufs.alto b{color:#FF6B6B}html.ve-app .ve-lufs{display:none}
 .ve-barra{height:8px;border-radius:6px;background:rgba(245,241,234,.1);overflow:hidden;margin:6px 0}.ve-barra i{display:block;height:100%;background:#7C5CFF;transition:width .3s}
 .ve-dcfiltro{flex-wrap:wrap;gap:6px}.ve-dcfiltro .ve-bt{min-height:32px;padding:4px 10px;font-size:11px}
@@ -414,7 +415,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
       <span class="ve-grp"><button class="ve-bt ic" id="veCortar" type="button" title="DIVIDIR na agulha (Ctrl+K)" aria-label="Dividir na agulha">✂<b> DIVIDIR</b></button><button class="ve-bt ic" id="veApIni" type="button" title="Cortar o COMEÇO do take até a agulha e puxar o resto (Q)" aria-label="Cortar o começo até a agulha">⇤]</button><button class="ve-bt ic" id="veApFim" type="button" title="Cortar o FIM do take na agulha (W)" aria-label="Cortar o fim na agulha">[⇥</button></span>
       <span class="ve-grp"><button class="ve-bt ic" id="veMarcaE" type="button" title="Marcar a ENTRADA na agulha (I) — o EXPORTAR começa aqui" aria-label="Marcar a entrada do trecho">⟦<b> ENTRADA</b></button><button class="ve-bt ic" id="veMarcaS" type="button" title="Marcar a SAÍDA na agulha (O) — o EXPORTAR termina aqui" aria-label="Marcar a saída do trecho"><b>SAÍDA </b>⟧</button><button class="ve-bt ic" id="veMarcaX" type="button" hidden title="Limpar o trecho marcado (Ctrl+Shift+X): volta a exportar o vídeo inteiro" aria-label="Limpar o trecho marcado">✕</button></span>
       <span class="ve-grp"><button class="ve-bt ic" id="veDuplicar" type="button" title="DUPLICAR (Ctrl+Shift+D)" aria-label="Duplicar">⧉<b> DUPLICAR</b></button><button class="ve-bt ic perigo" id="veApagar" type="button" title="APAGAR (Delete)" aria-label="Apagar">🗑<b> APAGAR</b></button></span>
-      <span style="flex:1"></span><button class="ve-bt" id="veTlMin" type="button" aria-pressed="false" title="Esconde ou mostra as camadas da linha do tempo">▾ LINHA DO TEMPO</button><button class="ve-bt" id="veTodas" type="button" aria-pressed="false" title="Mostra também as camadas vazias">☰ CAMADAS</button><button class="ve-bt" id="veZoomMenos" type="button" aria-label="Afastar a linha do tempo">−</button><button class="ve-bt" id="veZoomMais" type="button" aria-label="Aproximar a linha do tempo">＋</button>
+      <span style="flex:1"></span><input id="veBusca" type="search" placeholder="🔍 buscar take" aria-label="Buscar take pelo nome ou pelo texto (Enter = próximo)" autocomplete="off"><button class="ve-bt" id="veTlMin" type="button" aria-pressed="false" title="Esconde ou mostra as camadas da linha do tempo">▾ LINHA DO TEMPO</button><button class="ve-bt" id="veTodas" type="button" aria-pressed="false" title="Mostra também as camadas vazias">☰ CAMADAS</button><button class="ve-bt" id="veZoomMenos" type="button" aria-label="Afastar a linha do tempo">−</button><button class="ve-bt" id="veZoomMais" type="button" aria-label="Aproximar a linha do tempo">＋</button>
     </div>
     <div class="ve-tl-corpo"><div class="ve-rot" id="veRot"></div><div class="ve-rolo" id="veRolo"><div class="ve-faixas" id="veFaixas"></div></div></div>
   </div>
@@ -435,7 +436,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-chroma.js?v=1"></script>
 <script src="assets/bw-cor.js?v=2"></script>
 <script src="assets/bw-ruido.js?v=1"></script>
-<script src="assets/bw-cor-nos.js?v=2"></script>
+<script src="assets/bw-cor-nos.js?v=3"></script>
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
@@ -453,7 +454,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=9"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=107"></script>
+<script src="assets/video-editor.js?v=108"></script>
 <script src="assets/ve-modelos.js?v=3"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

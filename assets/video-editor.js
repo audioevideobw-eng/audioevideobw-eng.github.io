@@ -582,13 +582,13 @@
   function colar() { if (!COPIA) { aviso("Nada copiado ainda (Ctrl+C num clipe).", true); return; } if (Array.isArray(COPIA)) { var b0 = Math.min.apply(null, COPIA.map(function (x) { return x.ini; })), nv = []; COPIA.forEach(function (x) { var k = JSON.parse(JSON.stringify(x)); k.id = uid(); k.ini = Math.round((T + x.ini - b0) * 20) / 20; P.clips.push(k); nv.push(k.id); }); GRUPO = nv; SEL = nv[0]; tudo(); aviso(nv.length + " takes colados na agulha."); return; }
     var d = JSON.parse(JSON.stringify(COPIA)); d.id = uid(); d.ini = Math.round(T * 20) / 20; P.clips.push(d); SEL = d.id; tudo(); aviso("Colado na agulha."); }
   /* COPIAR E COLAR AJUSTES (atributos) de um take em outro: cada grupo só entra onde faz sentido (som em quem tem som, imagem em quem tem imagem) */
-  var ATRIB = null, AT_VIS = ["kf", "mescla", "ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom"], AT_TEMPO = ["fin", "fout"];
+  var ATRIB = null, AT_VIS = ["kf", "mescla", "ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom", "rev"], AT_TEMPO = ["fin", "fout"];
   function temSom(c) { return c.tipo === "video" || c.tipo === "audio"; }
   function temImg(c) { return c.tipo === "video" || c.tipo === "imagem"; }
   /* ⟲ REMOVER ATRIBUTOS (24/11, dono: "no vídeo também, no menu do clique com o mouse"): o take volta ao original — sai cor, efeitos, chroma,
      pessoa e fundo, máscara, divisão de tela, transição, rastreio, posição/tamanho/opacidade, entradas suaves e tratamento de som.
      FICAM: o arquivo, o lugar na linha do tempo, os cortes, a velocidade, o texto escrito e o conteúdo do motion. Entra no desfazer. */
-  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "kf", "mescla", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
+  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "kf", "mescla", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "hum", "sib", "eq", "tsom", "rev", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
   function temAtrib(c) { return ATRIB_TIRAR.some(function (k) { return c[k] != null && c[k] !== "" && !(k === "esc" && c[k] === 100) && !(k === "op" && c[k] === 100) && !((k === "x" || k === "y") && !c[k]) && !(k === "vol" && c[k] === 100); }); }
   function removerAtrib(lst) { lst = (lst || []).filter(Boolean); if (!lst.length) return; lst.forEach(function (c) { ATRIB_TIRAR.forEach(function (k) { delete c[k]; });
       if (c.tipo === "texto") { c.tam = c.tam || 6; } if (c.tipo === "elemento" || c.tipo === "imagem" || c.tipo === "video") { c.esc = 100; c.op = 100; c.x = 0; c.y = 0; delete c.ex; delete c.ey; } if (c.tipo === "elemento" && String(c.el).indexOf("mo:") === 0) c.cor = "#FFC24A"; });
@@ -676,14 +676,19 @@
   var TSOM = {fala: {nome: "Fala", ic: "🗣", p: {voz: 1, eq: "equil", ruido: 1, sib: 1}}, musica: {nome: "Música", ic: "🎵", p: {voz: 0, eq: "", ruido: 0, sib: 0}}, efeito: {nome: "Efeito", ic: "💥", p: {voz: 0, eq: "", ruido: 0, sib: 0}}, amb: {nome: "Ambiente", ic: "🌳", p: {voz: 0, eq: "", ruido: 0, sib: 0}}};
   var SIB = [0, -5, -10];
   function somCfg(c) { var r = RUIDO[c.ruido || 0] || RUIDO[0], e = EQV[c.eq || ""] || EQV[""], h = +c.hum || 0;
-    return {hp: Math.max(r[0], e.hp || 0), lp: Math.min(r[1], e.lp || 20000), hum: h, sib: SIB[c.sib || 0] || 0, ls: e.ls, hs: e.hs, pk: (c.voz ? 4 : 0) + e.pk, thr: c.voz ? -24 : 0, ratio: c.voz ? 3 : 1}; }
-  function somLigado(c) { return !!(c.ruido || c.voz || c.hum || c.sib || c.eq); }
+    return {hp: Math.max(r[0], e.hp || 0), lp: Math.min(r[1], e.lp || 20000), hum: h, sib: SIB[c.sib || 0] || 0, rev: +c.rev || 0, ls: e.ls, hs: e.hs, pk: (c.voz ? 4 : 0) + e.pk, thr: c.voz ? -24 : 0, ratio: c.voz ? 3 : 1}; }
+  function somLigado(c) { return !!(c.ruido || c.voz || c.hum || c.sib || c.eq || c.rev); }
+  /* REVERBERAÇÃO (sala): resposta de sala feita por conta (ruído que some, igual a cada vez) — sem arquivo de terceiros */
+  var REVS = [null, {nome: "Sala pequena", s: 0.5, m: 0.16}, {nome: "Salão", s: 1.4, m: 0.24}, {nome: "Igreja", s: 3.2, m: 0.32}];
+  function revIR(ctx, seg) { var sr = ctx.sampleRate, n = Math.round(sr * seg), b = ctx.createBuffer(2, n, sr), a = 987654321; for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < n; i++) { a = (a * 1664525 + 1013904223) >>> 0; var t = i / n; d[i] = (a / 2147483648 - 1) * Math.pow(1 - t, 2.6) * (i < sr * 0.004 ? i / (sr * 0.004) : 1); } } return b; }
   function somExtras(ctx) { var n = [], bq = function (tipo, f, q) { var b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; b.gain.value = 0; n.push(b); return b; };
     var x = {h1: bq("peaking", 60, 30), h2: bq("peaking", 120, 30), h3: bq("peaking", 180, 30), ds: bq("peaking", 6500, 1.4), ls: bq("lowshelf", 140), hs: bq("highshelf", 8000)};
-    for (var i = 1; i < n.length; i++) n[i - 1].connect(n[i]); x.ent = n[0]; x.sai = n[n.length - 1]; return x; }
+    for (var i = 1; i < n.length; i++) n[i - 1].connect(n[i]); x.ent = n[0]; x.sai = ctx.createGain(); n[n.length - 1].connect(x.sai);
+    x.cv = ctx.createConvolver(); x.wet = ctx.createGain(); x.wet.gain.value = 0; x.rev = 0; x.ctx = ctx; n[n.length - 1].connect(x.cv); x.cv.connect(x.wet); x.wet.connect(x.sai); return x; }
   function somExtrasAplicar(x, k, t) { var p = function (a, v) { if (t == null) a.value = v; else a.setTargetAtTime(v, t, 0.02); }, f = k.hum || 60, gh = k.hum ? -34 : 0;
-    p(x.h1.frequency, f); p(x.h2.frequency, f * 2); p(x.h3.frequency, f * 3); p(x.h1.gain, gh); p(x.h2.gain, gh ? -26 : 0); p(x.h3.gain, gh ? -20 : 0); p(x.ds.gain, k.sib); p(x.ls.gain, k.ls); p(x.hs.gain, k.hs); }
-  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0) + "|" + (c.hum || 0) + "|" + (c.sib || 0) + "|" + (c.eq || ""); if (!o.hp || o.fx === chave) return; o.fx = chave; var k = somCfg(c), t = ACTX.currentTime;
+    p(x.h1.frequency, f); p(x.h2.frequency, f * 2); p(x.h3.frequency, f * 3); p(x.h1.gain, gh); p(x.h2.gain, gh ? -26 : 0); p(x.h3.gain, gh ? -20 : 0); p(x.ds.gain, k.sib); p(x.ls.gain, k.ls); p(x.hs.gain, k.hs);
+    var rv = REVS[k.rev || 0]; if (rv && x.rev !== k.rev) { try { x.cv.buffer = revIR(x.ctx, rv.s); } catch (e) {} x.rev = k.rev; } p(x.wet.gain, rv ? rv.m : 0); }
+  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0) + "|" + (c.hum || 0) + "|" + (c.sib || 0) + "|" + (c.eq || "") + "|" + (c.rev || 0); if (!o.hp || o.fx === chave) return; o.fx = chave; var k = somCfg(c), t = ACTX.currentTime;
     o.hp.frequency.setTargetAtTime(k.hp, t, 0.02); o.lp.frequency.setTargetAtTime(k.lp, t, 0.02); o.pk.gain.setTargetAtTime(k.pk, t, 0.02);
     o.cp.threshold.setTargetAtTime(k.thr, t, 0.02); o.cp.ratio.setTargetAtTime(k.ratio, t, 0.02); if (o.ex) somExtrasAplicar(o.ex, k, t); }
   var ONDA = {}, ONDA_MAX = 200 * 1048576;
@@ -945,7 +950,7 @@
     return {lufs: lu, ganho: gdb, limitou: limitou}; }
   /* EXTRAIR ÁUDIO: o som do vídeo vira um take próprio na camada TRILHA (mesmo trecho) e o vídeo fica mudo */
   function extrairAudio(c) { if (!c || c.tipo !== "video") return; var trilha = P.clips.some(function (x) { return x.trilha === "a1" && x.ini < c.ini + c.dur - 0.01 && x.ini + x.dur > c.ini + 0.01; }) ? "a2" : "a1";
-    var a = {id: uid(), trilha: trilha, tipo: "audio", mid: c.mid, ini: c.ini, dur: c.dur, corte: c.corte || 0, vel: vel(c), vol: c.vol == null ? 100 : c.vol, fin: c.fin || 0, fout: c.fout || 0, ruido: c.ruido || 0, voz: c.voz || 0, hum: c.hum || 0, sib: c.sib || 0, eq: c.eq || "", tsom: c.tsom || "", normG: c.normG};
+    var a = {id: uid(), trilha: trilha, tipo: "audio", mid: c.mid, ini: c.ini, dur: c.dur, corte: c.corte || 0, vel: vel(c), vol: c.vol == null ? 100 : c.vol, fin: c.fin || 0, fout: c.fout || 0, ruido: c.ruido || 0, voz: c.voz || 0, hum: c.hum || 0, sib: c.sib || 0, eq: c.eq || "", tsom: c.tsom || "", rev: c.rev || 0, normG: c.normG};
     c.vol = 0; P.clips.push(a); SEL = a.id; tudo(); aviso("🎵 Áudio extraído para a camada " + (trilha === "a1" ? "TRILHA" : "EFEITOS") + " — o vídeo ficou mudo."); }
   /* ---------- MODELOS (21/11): espaços para trocar pelo take do usuário ---------- */
   function melhorCorte(m, dur, k) { if (m.tipo !== "video") return 0; var md = m.dur || 0; if (md >= dur + 8) return Math.min(md - dur, 4 + (k || 0) * dur); return Math.max(0, (md - dur) / 2); }
@@ -1307,7 +1312,7 @@
   function desenharMidia(fonte, fw, fh, c, t, mod) {
     c = comRastro(comKf(c, t), t);
     if (!fw || !fh) return; mod = mod || {}; if (c.ck && !SEM_CK && window.BWChroma) { var semFundo = BWChroma.aplicar(fonte, fw, fh, c); if (semFundo) fonte = semFundo; }   /* chroma key: o fundo some antes de tudo */
-    if (c.nos && !SEM_CK && window.BWCorNos && BWCorNos.ativo(c.nos)) { var comNos = BWCorNos.aplicar(fonte, fw, fh, c.nos, {max: Math.max(1280, cv.width, cv.height)}); if (comNos) fonte = comNos; }   /* COR AVANÇADA (nós): antes da cor simples */
+    if (c.nos && !SEM_CK && window.BWCorNos && BWCorNos.ativo(c.nos)) { var comNos = BWCorNos.aplicar(fonte, fw, fh, c.nos, {max: Math.max(1280, cv.width, cv.height), chave: c.tipo === "video" ? c.id : null, tempo: c.tipo === "video" ? (c.corte || 0) + (t - c.ini) * vel(c) : null}); if (comNos) fonte = comNos; }   /* COR AVANÇADA (nós): antes da cor simples */
     if (c.grade && !SEM_CK && window.BWCor && BWCor.ativo(c.grade)) { var comCor = BWCor.aplicar(fonte, fw, fh, c.grade); if (comCor) fonte = comCor; }   /* cor do take (BWCor), depois do recorte */
     if (c.ia && window.BWMascara && BWMascara.tem(c.mid) && (mod.soPessoa || (c.ia.fundo || ""))) { var mk = BWMascara.mascara(c.mid, c.tipo === "video" ? (c.corte || 0) + (t - c.ini) * vel(c) : 0);
       if (mk) fonte = BWMascara.compor(fonte, fw, fh, mk, c.ia, !!mod.soPessoa); }   /* pessoa e fundo (IA, no aparelho) */
@@ -1945,6 +1950,7 @@
       '<p class="ve-sub">ZUMBIDO DA REDE ELÉTRICA (ronco fixo de tomada, cabo ou luz)</p><div class="ve-chips">' + [[0, "Desligado"], [60, "60 Hz (Brasil)"], [50, "50 Hz"]].map(function (o) { return '<button type="button" data-hum="' + o[0] + '"' + ((+c.hum || 0) === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">SIBILÂNCIA (o "sss" que machuca o ouvido)</p><div class="ve-chips">' + ["Desligado", "Suave", "Forte"].map(function (n, i) { return '<button type="button" data-sib="' + i + '"' + ((c.sib || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">EQUALIZADOR DE VOZ</p><div class="ve-chips">' + Object.keys(EQV).map(function (q) { return '<button type="button" data-eqv="' + q + '"' + ((c.eq || "") === q ? ' class="on"' : "") + '>' + EQV[q].nome + '</button>'; }).join("") + '</div>' +
+      '<p class="ve-sub">REVERBERAÇÃO (som de sala)</p><div class="ve-chips">' + REVS.map(function (r, i) { return '<button type="button" data-rev="' + i + '"' + ((+c.rev || 0) === i ? ' class="on"' : "") + '>' + (r ? r.nome : "Desligado") + '</button>'; }).join("") + '</div>' +
       '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="somTodos">⇉ USAR ESTA LIMPEZA NOS OUTROS TAKES DE FALA</button></div>' +
       '<p class="ve-nota" style="margin:6px 0 0">Entrada e saída suave do som ficam em TEMPO E CAMADA. Tudo é feito neste aparelho; o que você ouve é o que sai no vídeo.</p>');
     if (c.tipo === "video" || c.tipo === "audio") h += g("vel", "VELOCIDADE", '<div class="ve-chips">' + VELS.map(function (v) { return '<button type="button" data-vel="' + v + '"' + (vel(c) === v ? ' class="on"' : "") + '>' + String(v).replace(".", ",") + '×</button>'; }).join("") + '</div>' + (c.tipo === "video" ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="congelar">❄ CONGELAR QUADRO</button></div>' : ""), true);
@@ -2556,6 +2562,7 @@
     else if (b.hasAttribute("data-voz")) { c.voz = +b.dataset.voz; tudo(); }
     else if (b.hasAttribute("data-hum")) { c.hum = +b.dataset.hum; tudo(); aviso(c.hum ? "Zumbido de " + c.hum + " Hz tirado." : "Zumbido: desligado."); }
     else if (b.hasAttribute("data-sib")) { c.sib = +b.dataset.sib; tudo(); }
+    else if (b.hasAttribute("data-rev")) { c.rev = +b.dataset.rev; tudo(); }
     else if (b.hasAttribute("data-eqv")) { c.eq = b.dataset.eqv; tudo(); }
     else if (b.hasAttribute("data-tsom")) { var tq = b.dataset.tsom; if (c.tsom === tq) c.tsom = ""; else { c.tsom = tq; var pp = TSOM[tq].p; Object.keys(pp).forEach(function (q) { c[q] = pp[q]; }); aviso(TSOM[tq].ic + " " + TSOM[tq].nome + ": ajustes no ponto de partida."); } tudo(); }
     else if (b.dataset.acao === "mudo") { c.vol = c.vol === 0 ? 100 : 0; tudo(); }
@@ -2570,7 +2577,7 @@
     else if (b.dataset.acao === "texto") abrirTexto(c);
     else if (b.dataset.acao === "padroes") abrirPadroes();
     else if (b.dataset.acao === "duckPad") { PAD.pct = duckPct(c); PAD.s = c.duck.s || 5; PAD.tr = c.duck.tr || "normal"; padGravar(); aviso("⭐ Guardado como o seu padrão"); }
-    else if (b.dataset.acao === "somTodos") { var ns = 0; P.clips.forEach(function (x) { if (x.id === c.id || (x.tipo !== "video" && x.tipo !== "audio")) return; if (x.tsom ? x.tsom !== "fala" : x.tipo === "audio") return; ["ruido", "voz", "hum", "sib", "eq"].forEach(function (q) { x[q] = c[q] || (q === "eq" ? "" : 0); }); x.tsom = "fala"; ns++; }); tudo(); aviso(ns ? "⇉ Limpeza aplicada em mais " + ns + (ns > 1 ? " takes" : " take") : "Não há outro take de fala", !ns); }
+    else if (b.dataset.acao === "somTodos") { var ns = 0; P.clips.forEach(function (x) { if (x.id === c.id || (x.tipo !== "video" && x.tipo !== "audio")) return; if (x.tsom ? x.tsom !== "fala" : x.tipo === "audio") return; ["ruido", "voz", "hum", "sib", "eq", "rev"].forEach(function (q) { x[q] = c[q] || (q === "eq" ? "" : 0); }); x.tsom = "fala"; ns++; }); tudo(); aviso(ns ? "⇉ Limpeza aplicada em mais " + ns + (ns > 1 ? " takes" : " take") : "Não há outro take de fala", !ns); }
     else if (b.dataset.acao === "duckTodos") { var nd = 0; P.clips.forEach(function (x) { if (x.id !== c.id && x.tipo === "audio" && x.dur >= 15) { x.duck = {pct: duckPct(c), s: c.duck.s || 5, tr: c.duck.tr || "normal"}; nd++; } }); tudo(); aviso(nd ? "⇉ Aplicado em mais " + nd + (nd > 1 ? " músicas" : " música") : "Não há outra música na linha do tempo", !nd); }
     else if (b.dataset.acao === "duck") { if (c.duck) { delete c.duck; delete DUCKR[c.id]; aviso("Volume deste take volta a ficar fixo."); } else { c.duck = {pct: pad().pct, s: pad().s, tr: pad().tr}; aviso("🎚 Este take abaixa quando houver fala por cima"); } tudo(); }
     else if (b.dataset.acao === "corAuto") { corAuto(c); }
@@ -2607,18 +2614,24 @@
   /* predefinições de cor: preferência só deste aparelho (ui_ve_cor_predef) — servem para todos os projetos */
   function predefCor(lista) { try { if (lista) { localStorage.setItem("ui_ve_cor_predef", JSON.stringify(lista.slice(0, 24))); return lista; } var l = JSON.parse(localStorage.getItem("ui_ve_cor_predef") || "[]"); return Array.isArray(l) ? l.filter(function (x) { return x && x.nome && x.g; }) : []; } catch (er) { return lista || []; } }
   /* COR AVANÇADA (assets/bw-cor-nos.js): área própria em tela cheia; os nós ficam em c.nos e valem na prévia e na exportação */
+  /* 08/12 BUSCA na linha do tempo: acha o take pelo nome da mídia ou pelo texto; Enter vai ao próximo */
+  (function () { var el = $("veBusca"); if (!el) return; var ult = -1, nomeDe = function (c) { return ((c.nome || "") + " " + ((MID[c.mid] && MID[c.mid].nome) || "") + " " + (c.txt || "") + " " + (c.el || "")).toLowerCase(); };
+    var ir = function (prox) { var q = el.value.trim().toLowerCase(); if (!q) { ult = -1; return; } var a = P.clips.filter(function (c) { return nomeDe(c).indexOf(q) >= 0; }).sort(function (x, y) { return x.ini - y.ini; }); if (!a.length) { aviso("Nenhum take com “" + q.slice(0, 20) + "”", true); return; }
+      ult = prox ? (ult + 1) % a.length : 0; var c = a[ult]; SEL = c.id; irPara(c.ini + 0.01); tudo(); aviso("🔍 " + (ult + 1) + " de " + a.length); };
+    el.addEventListener("input", function () { clearTimeout(el.__t); el.__t = setTimeout(function () { ir(false); }, 350); });
+    el.addEventListener("keydown", function (e) { e.stopPropagation(); if (e.key === "Enter") { e.preventDefault(); clearTimeout(el.__t); ir(true); } else if (e.key === "Escape") { el.value = ""; el.blur(); } }); })();
   /* 08/12 IGUALAR DOIS TAKES: mede a prévia (média de R, G, B e a variação da luz) num quadro reduzido; o nó "igual" leva ganho + deslocamento.
      É uma aproximação de luz e cor geral — não separa pele; por isso tem a barra de mistura do nó. */
   /* 08/12 REDUZIR RUÍDO DA IMAGEM: mede o grão numa área lisa do quadro da agulha (BWRuido.perfil) e põe o nó "ruido" como PRIMEIRO da cor avançada.
      Limpa quadro a quadro (espacial); a comparação entre quadros vizinhos (temporal) ainda não existe. */
-  var RUIMG = [null, {lum: 30, cor: 80}, {lum: 50, cor: 100}, {lum: 80, cor: 100}];
+  var RUIMG = [null, {lum: 30, cor: 80, tmp: 45}, {lum: 50, cor: 100, tmp: 65}, {lum: 80, cor: 100, tmp: 85}];
   function ruImgNo(c) { return c.nos && c.nos.nos ? c.nos.nos.filter(function (n) { return n.tipo === "ruido"; })[0] : null; }
-  function ruImgNivel(c) { var n = ruImgNo(c); if (!n || n.off || (!n.p.lum && !n.p.cor)) return 0; return n.p.lum <= 35 ? 1 : n.p.lum <= 60 ? 2 : 3; }
+  function ruImgNivel(c) { var n = ruImgNo(c); if (!n || n.off || (!n.p.lum && !n.p.cor && !n.p.tmp)) return 0; return n.p.lum <= 35 ? 1 : n.p.lum <= 60 ? 2 : 3; }
   function ruImg(c, nv) { if (!window.BWCorNos || !BWCorNos.suporta() || !window.BWRuido) { aviso("Este aparelho não tem a redução de ruído de imagem.", true); return; }
-    if (!nv) { if (ruImgNo(c)) c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0}, true); tudo(); aviso("Redução de ruído da imagem: desligada."); return; }
-    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0}, true); desenhar(); var P = null; try { P = BWRuido.perfil(cx, cv.width, cv.height); } catch (e) {}
+    if (!nv) { if (ruImgNo(c)) c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0, tmp: 0}, true); tudo(); aviso("Redução de ruído da imagem: desligada."); return; }
+    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: 0, cor: 0, tmp: 0}, true); desenhar(); var P = null; try { P = BWRuido.perfil(cx, cv.width, cv.height); } catch (e) {}
     var sy = 6, sc = 6; if (P && P.s) { sy = lim(P.s[0][0] * 1.3, 1, 40); sc = lim(Math.sqrt(P.s[1][0] * P.s[1][0] + P.s[1][1] * P.s[1][1] + P.s[2][0] * P.s[2][0] + P.s[2][1] * P.s[2][1]) * 1.1, 1, 40); }
-    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: RUIMG[nv].lum, cor: RUIMG[nv].cor, sy: Math.round(sy * 10) / 10, sc: Math.round(sc * 10) / 10, w0: cv.width}, true); tudo();
+    c.nos = BWCorNos.porNo(c.nos, "ruido", {lum: RUIMG[nv].lum, cor: RUIMG[nv].cor, tmp: RUIMG[nv].tmp, sy: Math.round(sy * 10) / 10, sc: Math.round(sc * 10) / 10, w0: cv.width}, true); tudo();
     aviso("✺ Ruído medido e reduzido" + (P && P.q < 40 ? " (não achei área lisa: confira)" : "") + ". Ajuste fino em COR AVANÇADA."); }
   var IGREF = null;
   function igMedir() { try { var k = document.createElement("canvas"); k.width = 64; k.height = Math.max(8, Math.round(64 * cv.height / cv.width)); var x = k.getContext("2d"); x.drawImage(cv, 0, 0, k.width, k.height); var d = x.getImageData(0, 0, k.width, k.height).data, n = d.length / 4, m = [0, 0, 0], sl = 0, sl2 = 0;
