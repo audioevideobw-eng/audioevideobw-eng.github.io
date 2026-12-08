@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Curvas por matiz",
+  "texto": "Na cor avançada do editor de vídeo, desenhe a linha sobre o arco-íris para mexer em uma cor só.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Eco de dentro da fala",
+  "texto": "ECO DA SALA agora tira o eco também durante a fala, não só depois de cada palavra.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Revelar RAW",
+  "texto": "No editor de fotos, REVELAR O RAW lê o sensor no computador: exposição, altas luzes, branco e ruído.",
+  "abrir": "fotos"
+ }
+]

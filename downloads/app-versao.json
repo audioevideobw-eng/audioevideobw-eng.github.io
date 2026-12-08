@@ -1,23 +1,23 @@
 {
- "versao": "1.9.83",
+ "versao": "1.9.84",
  "data": "08/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "6124bdeeaf6b2f3d87e20065bf60de2d2c617ec7707eb3a602e44075da1b54af",
- "bytes": 85751870,
+ "sha256": "d99e236eb2a00cb938af5f23da052e5c91520928bd7afc90f0631165683477f8",
+ "bytes": 86280439,
  "novidades": [
   {
-   "titulo": "Controle de ajustes",
-   "texto": "No editor de vídeo, tudo o que foi mexido no take numa lista: liga, desliga, dosa e agrupa para comparar.",
+   "titulo": "Curvas por matiz",
+   "texto": "Na cor avançada do editor de vídeo, desenhe a linha sobre o arco-íris para mexer em uma cor só.",
    "abrir": "video"
   },
   {
-   "titulo": "Presets de ajustes",
-   "texto": "Guarde um ajuste ou um grupo com a estrela e arraste da aba Ajustes até outro take ou projeto.",
+   "titulo": "Eco de dentro da fala",
+   "texto": "ECO DA SALA agora tira o eco também durante a fala, não só depois de cada palavra.",
    "abrir": "video"
   },
   {
-   "titulo": "Fotos: céu, liquefazer e RAW",
-   "texto": "Camadas de ajuste só no céu ou numa cor, liquefazer e abrir RAW de câmera pela foto pronta do arquivo.",
+   "titulo": "Revelar RAW",
+   "texto": "No editor de fotos, REVELAR O RAW lê o sensor no computador: exposição, altas luzes, branco e ruído.",
    "abrir": "fotos"
   }
  ]
