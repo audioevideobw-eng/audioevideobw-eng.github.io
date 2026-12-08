@@ -124,7 +124,7 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 <div class="wrap">
   <div class="tf-card" style="margin-top:0">
     <h3>Ferramentas de PDF</h3>
-    <p class="tf-sub">Junte, separe, assine e marque PDFs, ou transforme fotos em PDF. Tudo acontece no seu aparelho: o arquivo não é enviado para nenhum servidor.</p>
+    <p class="tf-sub">Junte, separe, assine, marque, comprima, tarje e deixe PDFs pesquisáveis, ou transforme fotos em PDF. Tudo acontece no seu aparelho: o arquivo não é enviado para nenhum servidor.</p>
     <div class="tf-abas" id="abas">
       <button type="button" data-aba="juntar">Juntar</button>
       <button type="button" data-aba="separar">Separar páginas</button>
@@ -132,6 +132,9 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
       <button type="button" data-aba="certificado">🔏 Certificado</button>
       <button type="button" data-aba="fotos">Fotos e documentos → PDF</button>
       <button type="button" data-aba="marca">Marca d'água</button>
+      <button type="button" data-aba="comprimir">Comprimir</button>
+      <button type="button" data-aba="pesquisavel">PDF pesquisável</button>
+      <button type="button" data-aba="tarja">▮ Tarja</button>
     </div>
 
     <!-- JUNTAR -->
@@ -215,6 +218,11 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
       <div class="pf-paginas pv" id="mVer"></div>
       <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="mGo" type="button">APLICAR E BAIXAR</button></div>
     </section>
+
+    <!-- COMPRIMIR · PESQUISÁVEL · TARJA (assets/pdf-mais.js) -->
+    <section data-painel="comprimir" hidden></section>
+    <section data-painel="pesquisavel" hidden></section>
+    <section data-painel="tarja" hidden></section>
 
     <p class="tf-nota" id="aviso" role="status" hidden></p>
     <div class="tf-seguro"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Os arquivos ficam <b>só no seu aparelho</b> — nada é enviado ou guardado na nuvem. O resultado é baixado direto para você.</span></div>
@@ -569,5 +577,6 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 })();
 </script>
 <script src="assets/pdf-fotos.js?v=5"></script>
+<script src="assets/pdf-mais.js?v=1"></script>
 </body>
 </html>

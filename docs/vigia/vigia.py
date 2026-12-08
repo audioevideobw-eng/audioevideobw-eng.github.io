@@ -592,6 +592,13 @@ if not _pf or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|ante
 if _pf and "position=\"relative\"" not in _pf.replace("'", '"') and 'style.position = "relative"' not in _pf:
     problemas.append("assets/pdf-fotos.js: o <label> do seletor precisa de position:relative (o input cobriria outros botões)")
 if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-fotos.js")
+# 08/12: comprimir, PDF pesquisável e tarja — só no aparelho; a tarja refaz a página como imagem e CONFERE o resultado
+_pm = _arq("assets/pdf-mais.js")
+if not _pm or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage", _pm):
+    problemas.append("assets/pdf-mais.js: falta ou passou a enviar/guardar algo (comprimir, pesquisável e tarja são só no aparelho)")
+elif "conferir(" not in _pm or "embedJpg" not in _pm:
+    problemas.append("assets/pdf-mais.js: a tarja precisa refazer a página como imagem e conferir o arquivo pronto")
+if "assets/pdf-mais.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-mais.js")
 
 # 7.8x (30/11/2026) id de <style> criado por JS é único entre os arquivos: o bw-apps.js e o bw-assinar.js usavam "bwaCss" e a janela de assinar abria sem estilo
 _ids_css = {}
