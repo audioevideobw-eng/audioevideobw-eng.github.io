@@ -1,0 +1,17 @@
+[
+ {
+  "titulo": "Fala limpa no editor de vídeo",
+  "texto": "Zumbido, sibilância, equalizador de voz e reverberação num lugar só, com medidor de volume ao lado do tempo.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Imagem sem ruído",
+  "texto": "REDUZIR RUÍDO DA IMAGEM no vídeo (compara um quadro com o outro) e REDUZIR RUÍDO e REMOVER MANCHA nas fotos.",
+  "abrir": "video"
+ },
+ {
+  "titulo": "Movimento, cor e busca",
+  "texto": "Zoom lento e pontos de movimento no take, IGUALAR a cor de dois takes, cor de um assunto e busca na linha do tempo.",
+  "abrir": "video"
+ }
+]

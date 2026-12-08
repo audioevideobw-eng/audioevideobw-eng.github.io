@@ -1,24 +1,24 @@
 {
- "versao": "1.9.81",
+ "versao": "1.9.82",
  "data": "08/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "3703ce83e7f885f70bd2b7af427f9c251ac317ef7586adb0ccc5cd0d855ad137",
- "bytes": 85760413,
+ "sha256": "f885f2cf25b46e135008bd93d529df158feac43a9c9497703d803b19f4478181",
+ "bytes": 85732595,
  "novidades": [
   {
-   "titulo": "Som inteligente no editor de vídeo",
-   "texto": "A música abaixa na fala, TIRAR PAUSAS, CORTAR PELO TEXTO, volume padrão das redes e ⭐ MEUS PADRÕES.",
+   "titulo": "Fala limpa no editor de vídeo",
+   "texto": "Zumbido, sibilância, equalizador de voz e reverberação num lugar só, com medidor de volume ao lado do tempo.",
    "abrir": "video"
   },
   {
-   "titulo": "PDF completo",
-   "texto": "Abas novas: Comprimir, PDF pesquisável, Tarja conferida e Comparar duas versões. Tudo no aparelho.",
-   "abrir": "pdf"
+   "titulo": "Imagem sem ruído",
+   "texto": "REDUZIR RUÍDO DA IMAGEM no vídeo (compara um quadro com o outro) e REDUZIR RUÍDO e REMOVER MANCHA nas fotos.",
+   "abrir": "video"
   },
   {
-   "titulo": "Cor avançada e PSD nas fotos",
-   "texto": "Curvas, níveis, cor por cor e LUT; arquivo do Photoshop abre em camadas. No Motion, exportar Lottie.",
-   "abrir": "fotos"
+   "titulo": "Movimento, cor e busca",
+   "texto": "Zoom lento e pontos de movimento no take, IGUALAR a cor de dois takes, cor de um assunto e busca na linha do tempo.",
+   "abrir": "video"
   }
  ]
 }

@@ -4246,6 +4246,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   de take pelo nome na linha do tempo (PC). Manual 92 → 93 p. ("Limpar a fala, tirar o ruído da imagem e dar movimento"). cor_nos, cor_nos2, som, video_fala, video_app,
   rolagem, fotos_retoque 0 falhas; vigia ✅. NÃO feito (dito ao dono): camadas de ajuste e seleção por cor/céu nas fotos, liquefazer, RAW, de-esser dinâmico, tirar
   reverberação, curvas por matiz. Nada testado com material real nem em celular. video-editor v108, sw v403. PENTE FINO 363.
+- 08/12/2026 23:30 · Claude: APP BW 1.9.82 a partir do pacote PUBLICADO 1.9.81 — cópia sem internet com o site de hoje (fala limpa, ruído, movimento, busca), tutorial e novidades; teste-app ✓; pacote 85,7 MB.
 ## Pendências (dono)
 - [ ] (08/12 22:10) TESTAR COM MATERIAL REAL: take escuro de evento → COR → REDUZIR RUÍDO DA IMAGEM (comparar com o Neat Video); depoimento com zumbido/"sss" → SOM;
       foto com ISO alto → AJUSTES → REDUZIR RUÍDO e ✚ REMOVER MANCHA; MOVIMENTO (zoom lento numa foto); ⚖ IGUALAR dois takes de câmeras diferentes. Dizer o que ajustar.
