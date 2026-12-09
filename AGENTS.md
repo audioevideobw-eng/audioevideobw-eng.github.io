@@ -4300,6 +4300,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   bw-som-worklet v2, fotos v31, fotos-local v2, bw-raw v2, sw v405. PENTE FINO 367–370.
 - 08/12/2026 20:15 · Claude: APP BW 1.9.84 a partir do pacote PUBLICADO 1.9.83 (cópia sem internet com curvas por matiz, eco pelo espectro, revelar RAW e a LibRaw local; tutorial; novidades; teste-app ✓; pacote 86,3 MB — limite do GitHub 100 MB, de olho) e BW-Setup.exe 1.9.84 gerado no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 ## Pendências (dono)
+- [ ] (08/12 23:00) LISTA ÚNICA DOS TESTES DO DONO: docs/TESTES-DO-DONO.md (cor, som, controle de ajustes, fotos, PDF, motion, celular). Tutoriais só depois de tudo aprovado.
 - [ ] (08/12 20:20) TESTAR: nó CURVAS POR MATIZ (baixar só o verde, virar o azul do céu); ECO DA SALA num depoimento de sala vazia (ouvir se a voz
       ficou natural e se o atraso de 21 ms aparece na boca); REVELAR um RAW real (.ARW/.CR2) no PC e no celular; camada POR CIMA DE TUDO.
 - [ ] TUTORIAIS A REFAZER (só depois de o dono testar e aprovar — regra 279): editor de vídeo (som, controle de ajustes, cor avançada), editor de fotos
