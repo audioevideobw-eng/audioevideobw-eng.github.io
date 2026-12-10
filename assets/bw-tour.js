@@ -21,6 +21,9 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121002, data: "10/12/2026", itens: [
+      { t: "PRÓ-LABORE E LUCRO", d: "Simule quanto tirar como pró-labore e quanto sai como lucro: cada escolha mostra o INSS, o Imposto de Renda e a regra da lei. Depois salve a sua configuração.", link: ["prolabore.html", "ABRIR A SIMULAÇÃO"] }
+    ] },
     { v: 2026121001, data: "10/12/2026", itens: [
       { t: "ATALHOS NA PÁGINA PRINCIPAL", d: "6 lugares no quadro do robô (4 embaixo, 2 nos cantos de cima) para os apps e áreas que você mais usa. Toque no ＋ e escolha; segure para trocar ou tirar.", a: [".hat-fila"] },
       { t: "AGENDA COMO ATALHO", d: "As agendas da empresa e da casa agora são atalhos: escolha num dos lugares e veja os próximos 7 dias com um toque.", a: [".hat-fila"] },

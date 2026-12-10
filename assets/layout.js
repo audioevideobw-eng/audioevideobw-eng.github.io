@@ -92,7 +92,7 @@ window.BWAssistente = window.BWAssistente || {
      Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
   var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem", academia: "academia",
     /* 29/11 (dono): BW GESTÃO NEGÓCIO e BW GESTÃO CASA — cada um com o seu ambiente; a página dos lançamentos é dos dois (abre travada no ambiente) */
-    negocio: "negocio", indicadores: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"], "app-inicio": "*" };
+    negocio: "negocio", indicadores: "negocio", prolabore: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"], "app-inicio": "*" };
   var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* + a página de abertura de todo app (app-inicio) */   /* apps de gestão continuam com o assistente virtual */
   (function () {
     var m = /[?&]app=([\w-]+)/.exec(location.search), id = null, k = "bw_solo_" + PAGINA,
@@ -130,7 +130,7 @@ window.BWAssistente = window.BWAssistente || {
   ];
   var SUBPAGINAS = {
     /* 20/11 (dono): dois ecossistemas — MINHA EMPRESA (PJ) e MINHA CASA (PF); o 3º item, quando existe, é o endereço completo */
-    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
+    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["prolabore","Pró-labore e lucro"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
     casa: [["casa","Minha casa (PF)"],["lancamentos-pf","Lançamentos PF","lancamentos.html?a=pf"],["financeiro-painel-pf","Painel PF","financeiro-painel.html?a=pf"],["orcamento","Orçamento familiar"],["contas","Contas a pagar"],["reserva","Reserva de emergência"]],
     invest: [["investimentos-painel","Painel de Investimentos"],["cambio","Câmbio"],["evento","Evento no exterior"],["milhas","Mercado de milhas"],["meta","Meta de milhas"],["recs","★ Recomendações"],["noticias","Notícias"]],
     crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"]],
@@ -142,7 +142,7 @@ window.BWAssistente = window.BWAssistente || {
     if (p === "index") return "inicio";
     if (p === "central") return "central";
     if (p === "lancamentos") return "lanc";
-    if (["negocio","financeiro-painel","eventos","equipe","leitor","preco","fluxo","custos"].indexOf(p) > -1) return "negocio";
+    if (["negocio","financeiro-painel","eventos","equipe","leitor","preco","fluxo","custos","indicadores","prolabore"].indexOf(p) > -1) return "negocio";
     if (["orcamento","casa","contas","reserva"].indexOf(p) > -1) return "casa";
     if (["investimentos-painel","cambio","comparador","serie","calc","viagem","diario","alertas","evento","milhas","meta","invest","recs","noticias"].indexOf(p) > -1) return "invest";
     if (["crm","captacao","resultados"].indexOf(p) > -1) return "crm";
@@ -153,7 +153,7 @@ window.BWAssistente = window.BWAssistente || {
   }
   var CAT = categoriaDe(PAGINA);
   var TITULOS = { index:"Início", academia:"BW Academia IA", central:"BW Hub Pro", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
-    equipe:"Gestão de pessoas", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
+    equipe:"Gestão de pessoas", prolabore:"Pró-labore e lucro", indicadores:"Indicadores da empresa", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
     lancamentos:"Lançamentos", fluxo:"Fluxo de caixa", custos:"Cachês e custos", orcamento:"Orçamento familiar", casa:"Minha casa", contas:"Contas a pagar",
     reserva:"Reserva de emergência", milhas:"Mercado de milhas", meta:"Meta de milhas",
     comparador:"Comparador de moedas", alertas:"Alertas de preço", cambio:"Câmbio",
@@ -731,7 +731,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW HUB PRO (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=8"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=9"; document.head.appendChild(s);
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */
@@ -841,7 +841,7 @@ window.BWAssistente = window.BWAssistente || {
    (o número continua no DOM, só não aparece) e os gráficos das telas de dinheiro ficam desfocados. Desligado, não mexe em nada. */
 (function () {
   var CH = "ui_ocultar", RE = /(R\$|US\$|€)\s?-?\s?[\d.,]+/;
-  var FIN = /(lancamentos|financeiro-painel|indicadores|investimentos-painel|negocio|casa|orcamento|contas|reserva|fluxo|custos|equipe|eventos|invest|recs|resultados|crm|captacao|propostas)\.html/;
+  var FIN = /(lancamentos|financeiro-painel|indicadores|prolabore|investimentos-painel|negocio|casa|orcamento|contas|reserva|fluxo|custos|equipe|eventos|invest|recs|resultados|crm|captacao|propostas)\.html/;
   function on() { try { return localStorage.getItem(CH) === "1"; } catch (e) { return false; } }
   var obs = null;
   function marcar(raiz) {
@@ -908,6 +908,7 @@ window.BWAssistente = window.BWAssistente || {
     crm: ["crm.html", "CRM", '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
     resultados: ["resultados.html", "RESULTADOS CRM", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
     indicadores: ["indicadores.html", "INDICADORES", '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/>'],
+    prolabore: ["prolabore.html", "PRÓ-LABORE", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>'],
     leitor: ["leitor.html", "LER CONTA", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
     casa: ["casa.html", "MINHA CASA", '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'],
     contas: ["contas.html", "CONTAS A PAGAR", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
@@ -922,7 +923,8 @@ window.BWAssistente = window.BWAssistente || {
     captacao: ["crm", "propostas", "eventos", "resultados", "negocio"],
     crm: ["captacao", "resultados", "propostas", "eventos", "negocio"],
     resultados: ["crm", "captacao", "indicadores", "negocio"],
-    indicadores: ["painelpj", "lancpj", "eventos", "equipe", "negocio"],
+    indicadores: ["prolabore", "painelpj", "lancpj", "eventos", "equipe", "negocio"],
+    prolabore: ["indicadores", "painelpj", "lancpj", "negocio"],
     leitor: ["lancpj", "lancpf", "contas", "eventos"],
     lancpj: ["eventos", "equipe", "leitor", "painelpj", "indicadores", "negocio"],
     lancpf: ["contas", "orcamento", "reserva", "painelpf", "invest", "casa"],
@@ -931,7 +933,7 @@ window.BWAssistente = window.BWAssistente || {
     reserva: ["lancpf", "orcamento", "contas", "invest", "casa"]
   };
   /* app sozinho (?app=): só as páginas do próprio app */
-  var DO_APP = { negocio: ["negocio", "indicadores", "lancpj", "painelpj"], casa: ["casa", "contas", "orcamento", "reserva", "lancpf", "painelpf"] };
+  var DO_APP = { negocio: ["negocio", "indicadores", "prolabore", "lancpj", "painelpj"], casa: ["casa", "contas", "orcamento", "reserva", "lancpf", "painelpf"] };
   function pagina() {
     var p = (location.pathname.split("/").pop() || "").replace(".html", "");
     if (p === "lancamentos") { var a = /[?&]a=(pf|pj)/.exec(location.search), amb = a ? a[1] : document.documentElement.getAttribute("data-amb"); return amb === "pf" ? "lancpf" : "lancpj"; }
