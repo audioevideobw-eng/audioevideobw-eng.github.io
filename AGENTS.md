@@ -4331,6 +4331,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   EMPRESA e CASA da página principal saíram das laterais da tela e viraram ícones de app (quadrado azul/verde com o calendário + nome embaixo) DENTRO do
   quadro do robô, nos cantos de cima, um pouco para o centro; a folha dos 7 dias abre logo abaixo do ícone. teste_atalhos (ajustado) 0 falhas; vigia ✅.
   brightway.css v49, home-agendas v2, sw v407. Prévia aprovada pelo dono.
+- 10/12/2026 13:25 · Claude: BW-Setup.exe 1.9.85 gerado pelo dono e publicado (48 MB, versão conferida dentro do .exe).
 ## Pendências (dono)
 - [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos.
 - [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
