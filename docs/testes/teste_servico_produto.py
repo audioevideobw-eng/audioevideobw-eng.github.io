@@ -70,6 +70,42 @@ with sync_playwright() as p:
         pg.click("#plPuxar"); pg.wait_for_timeout(400)
         fs = pg.input_value('[data-pl="fs"]'); fv = pg.input_value('[data-pl="fv"]')
         ok(fs == str(round(R["s"] / R["m"])) and fv == str(round(R["p"] / R["m"])) and fv != "0", f"pró-labore puxou separado: serviços {fs} · vendas {fv}")
+        # recebimento FIXO: botões aparecem só na entrada, padrão serviço, produto marca os lançamentos gerados, o selo troca
+        pg.goto(BASE + "lancamentos.html?a=pj"); pg.wait_for_timeout(1500)
+        t = pg.locator('h3[data-seta="lc-fixos"]'); t.scroll_into_view_if_needed()
+        if not pg.locator("#fzNome").is_visible(): t.click()
+        ok(not pg.locator("#fzNatBox").is_visible(), "fixo de custo não mostra serviço/produto")
+        pg.fill("#fzNome", "Assinatura de kits"); pg.fill("#fzValor", "200"); pg.select_option("#fzTipo", "Entrada")
+        ok(pg.locator("#fzNatBox").is_visible() and pg.input_value("#fzNat") == "s", "recebimento fixo mostra os botões e já vem SERVIÇO")
+        pg.click('[data-fznat="p"]'); pg.click("#fzAdd"); pg.wait_for_timeout(500)
+        fx = pg.evaluate(LER, "neg_fixos")[0]; ger = [x for x in pg.evaluate(LER, "neg_fluxo") if str(x["id"]).startswith("fixo_")]
+        ok(fx.get("nat") == "p" and len(ger) == 6 and all(x.get("nat") == "p" for x in ger), "fixo de produto: 6 lançamentos gerados com nat=p")
+        ok(pg.locator(f'[data-natfixo="{fx["id"]}"][data-nat-selo="p"]').is_visible(), "selo PRODUTO ⇄ no fixo")
+        pg.click(f'[data-natfixo="{fx["id"]}"]'); pg.wait_for_timeout(400)
+        ger = [x for x in pg.evaluate(LER, "neg_fluxo") if str(x["id"]).startswith("fixo_")]
+        ok("nat" not in pg.evaluate(LER, "neg_fixos")[0] and len(ger) == 6 and not any("nat" in x for x in ger), "tocar no selo volta para SERVIÇO no fixo e nos lançamentos que vêm")
+        pg.click(f'[data-natfixo="{fx["id"]}"]'); pg.wait_for_timeout(400)
+        ok(all(x.get("nat") == "p" for x in pg.evaluate(LER, "neg_fluxo") if str(x["id"]).startswith("fixo_")), "… e de novo para PRODUTO")
+        est = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(est <= 0, f"lançamentos com fixo sem estouro ({est})")
+        # tela de EVENTOS: selo que troca + Marcar recebido respeita
+        pg.evaluate("()=>{var l=JSON.parse(localStorage.getItem('bw_neg_eventos_v1'));l.push({id:'e2',nome:'Venda de kits',data:'%s',status:'Confirmado',contratado:'2000',recebido:0,gastos:[]});localStorage.setItem('bw_neg_eventos_v1',JSON.stringify(l));var d=JSON.parse(localStorage.getItem('ui_dobras')||'{}');d.ev_e1=1;d.ev_e2=1;localStorage.setItem('ui_dobras',JSON.stringify(d))}" % HOJE)
+        pg.goto(BASE + "eventos.html"); pg.wait_for_timeout(1800)
+        for aba in pg.locator('#evLista h3.fechada, #evLista [data-seta].fechada').all():
+            try: aba.click(timeout=800)
+            except Exception: pass
+        pg.wait_for_timeout(300)
+        ok(pg.locator('[data-evnat="e2"][data-nat="s"]').count() == 1, "evento novo: selo SERVIÇO")
+        ok(pg.evaluate("()=>window.__evNat(JSON.parse(localStorage.getItem('bw_neg_eventos_v1')).filter(e=>e.id==='e1')[0])") == "m", "evento com parte produto conta como SERVIÇO + PRODUTO")
+        pg.locator('[data-evnat="e2"]').click(force=True); pg.wait_for_timeout(500)
+        e2 = [x for x in pg.evaluate(LER, "neg_eventos") if x["id"] == "e2"][0]
+        ok(e2.get("nat") == "p" and "recProd" not in e2 and pg.locator('[data-evnat="e2"][data-nat="p"]').count() == 1, "tocar no selo: evento vira PRODUTO (ainda sem recebido)")
+        pg.locator('[data-pago="e2"]').click(force=True); pg.wait_for_timeout(700)
+        e2 = [x for x in pg.evaluate(LER, "neg_eventos") if x["id"] == "e2"][0]
+        ok(float(e2["recebido"]) == 2000 and float(e2.get("recProd", 0)) == 2000, "Marcar recebido num evento de produto: 2.000 como produto")
+        pg.locator('[data-evnat="e2"]').click(force=True); pg.wait_for_timeout(500)
+        e2 = [x for x in pg.evaluate(LER, "neg_eventos") if x["id"] == "e2"][0]
+        ok("nat" not in e2 and "recProd" not in e2 and float(e2["recebido"]) == 2000, "tocar de novo volta para SERVIÇO sem mexer no valor")
+        est = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(est <= 0, f"eventos sem estouro ({est})")
         ok(not erros, "sem erro de JavaScript" + (": " + erros[0] if erros else "")); ctx.close()
     b.close()
 srv.shutdown()

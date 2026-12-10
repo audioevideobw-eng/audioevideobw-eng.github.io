@@ -147,7 +147,7 @@
     else if (dest === "invest") { l = ler("inv_lancamentos"); l.push({id: Date.now(), c0: d, classe: f.classe || "Outros", ativo: cap(f.desc) || f.classe || "Investimento", op: f.op || "Aplicação", qtd: 0, valor: v, obs: ""}); gravar("inv_lancamentos", l); }
     else if (dest === "ev_custo" || dest === "ev_receita") { l = ler("neg_eventos"); e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento.");
       if (dest === "ev_custo") { e.gastos = e.gastos || []; e.gastos.push({id: novoId("ct_"), desc: cap(f.desc) || "Custo", valor: v, data: d, origem: "lancamentos"}); }
-      else { e.recebido = Math.round(((num(e.recebido)) + v) * 100) / 100; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.min(num(f.prod), v) : 0; if (pr > 0) e.recProd = Math.round((num(e.recProd) + pr) * 100) / 100; }
+      else { e.recebido = Math.round(((num(e.recebido)) + v) * 100) / 100; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.min(num(f.prod), v) : 0; if (pr > 0) e.recProd = Math.round((num(e.recProd) + pr) * 100) / 100; if (!(num(e.recProd) >= num(e.recebido))) delete e.nat; }
       gravar("neg_eventos", l); espelharEventos(); }
     else if (dest === "cache") { l = ler("neg_equipe_pagamentos"); var p = dadosCache({id: Date.now(), origem: "lancamentos"}, f, d, v); l.push(p); gravar("neg_equipe_pagamentos", l); cacheNoEvento(p); espelharEventos(); }
     else throw new Error("Destino desconhecido.");
@@ -169,7 +169,7 @@
     else if (o.fonte === "cache") { var lp = ler("neg_equipe_pagamentos"), pp = lp.filter(function (y) { return String(y.id) === String(o.id); })[0]; if (!pp) return; dadosCache(pp, f, d, v); pp._ed = Date.now(); gravar("neg_equipe_pagamentos", lp); cacheNoEvento(pp); espelharEventos(); }
     else if (o.fonte === "inv") muda("inv_lancamentos", function (x) { x.c0 = d; x.valor = v; if (x.modo === "u" && Number(x.qtd) > 0) x.vu = Math.round(v / Number(x.qtd) * 100) / 100; x.ativo = cap(f.desc) || x.ativo; if (f.classe) x.classe = f.classe; if (f.op) x.op = f.op; });
     else { var l = ler("neg_eventos"), e = l.filter(function (x) { return String(x.id) === o.evId; })[0]; if (!e) return;
-      if (o.fonte === "evrec") { e.recebido = v; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.max(0, Math.min(num(f.prod), v)) : 0; if (pr > 0) e.recProd = Math.round(pr * 100) / 100; else delete e.recProd; } else { var g = (e.gastos || [])[o.gi]; if (g) { g.desc = cap(f.desc) || g.desc; g.valor = v; g.data = d; } }
+      if (o.fonte === "evrec") { e.recebido = v; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.max(0, Math.min(num(f.prod), v)) : 0; if (pr > 0) e.recProd = Math.round(pr * 100) / 100; else delete e.recProd; if (f.nat === "p") e.nat = "p"; else delete e.nat; } else { var g = (e.gastos || [])[o.gi]; if (g) { g.desc = cap(f.desc) || g.desc; g.valor = v; g.data = d; } }
       gravar("neg_eventos", l); espelharEventos(); }
   }
 
@@ -224,31 +224,39 @@
   }
   /* ---------- FIXOS DO NEGÓCIO (vieram da antiga página Fluxo de caixa; mesmo formato: neg_fixos c0 nome · c1 valor · c2 mensal/anual · c3 dia · c4 mês inicial · c5 Saída/Entrada) ---------- */
   function expandirFixos() {   /* cada fixo gera os próximos lançamentos (mensal = 6 meses, anual = 1) com id fixo_<id>_<data> */
-    var fixos = ler("neg_fixos"); if (!fixos.length) return 0; var fluxo = ler("neg_fluxo"), h = hoje(), n = 0;
+    var fixos = ler("neg_fixos"); if (!fixos.length) return 0; var fluxo = ler("neg_fluxo"), h = hoje(), n = 0, mud = 0;
     fixos.forEach(function (f) { if (!f || f.id == null) return; var dia = Math.min(Math.max(parseInt(f.c3 || "1", 10) || 1, 1), 28), ini = /^\d{4}-\d{2}$/.test(f.c4 || "") ? f.c4 : h.slice(0, 7), ai = +ini.slice(0, 4), mi = +ini.slice(5);
       /* 29/11: conta só as datas que ainda vêm — um fixo de dia 28 criado no dia 29 gerava 5 (o mês que já passou contava como um dos 6) */
       var quer = f.c2 === "anual" ? 1 : 6, tem = 0, passo = f.c2 === "anual" ? 12 : 1;
       for (var k = 0; k < 40 && tem < quer; k++) { var ano = ai, mes = mi + k * passo; while (mes > 12) { mes -= 12; ano++; }
         var data = ano + "-" + p2(mes) + "-" + p2(dia), id = "fixo_" + f.id + "_" + data; if (data < h) continue; tem++;
-        if (fluxo.some(function (o) { return o.id === id; })) continue;
-        fluxo.push({id: id, c0: data, c1: f.c5 === "Entrada" ? "Entrada" : "Saída", c2: f.c1, c3: f.c0 + " (fixo)"}); n++; } });
-    if (n) gravar("neg_fluxo", fluxo); return n;
+        var prod = f.c5 === "Entrada" && f.nat === "p", ja = fluxo.filter(function (o) { return o.id === id; })[0];
+        if (ja) { if (!!prod !== (ja.nat === "p")) { if (prod) ja.nat = "p"; else delete ja.nat; mud = 1; } continue; }   /* 10/12: trocar serviço ↔ produto no fixo acerta os lançamentos que ainda vêm */
+        var novo = {id: id, c0: data, c1: f.c5 === "Entrada" ? "Entrada" : "Saída", c2: f.c1, c3: f.c0 + " (fixo)"}; if (prod) novo.nat = "p"; fluxo.push(novo); n++; } });
+    if (n || mud) gravar("neg_fluxo", fluxo); return n;
   }
   function desenharFixos() {
     if (CASA) return;   /* os fixos são do negócio */
     var l = ler("neg_fixos").filter(function (f) { return f && f.id != null; }), box = $("lcFixosLista"); if (!box) return;
     box.innerHTML = l.length ? l.map(function (f) { var ent = f.c5 === "Entrada";
       return '<div class="lc-item" data-fixo="' + esc(f.id) + '" style="--c:#7C3AED"><div class="t"><b>' + esc(f.c0 || "Sem nome") + '</b><small>' + (f.c2 === "anual" ? "Uma vez por ano" : "Todo mês") + ", dia " + esc(f.c3 || "1") + " · desde " + esc(f.c4 || "") + ' — alimenta: Painel PJ, Agenda e avisos</small></div>' +
-        '<div class="v ' + (ent ? "e" : "s") + '">' + (ent ? "+ " : "− ") + brl(num(f.c1)) + '</div><div class="a"><span class="lc-tag" style="--c:#7C3AED">' + (ent ? "RECEBIMENTO FIXO" : "CUSTO FIXO") + '</span><span style="flex:1"></span><button type="button" class="lc-bt peq perigo" data-delfixo="' + esc(f.id) + '" aria-label="Excluir o fixo ' + esc(f.c0 || "") + '">✕ EXCLUIR</button></div></div>'; }).join("")
+        '<div class="v ' + (ent ? "e" : "s") + '">' + (ent ? "+ " : "− ") + brl(num(f.c1)) + '</div><div class="a"><span class="lc-tag" style="--c:#7C3AED">' + (ent ? "RECEBIMENTO FIXO" : "CUSTO FIXO") + '</span>' + (ent ? '<button type="button" class="lc-bt peq" data-natfixo="' + esc(f.id) + '" data-nat-selo="' + (f.nat === "p" ? "p" : "s") + '" title="Tocar troca entre serviço e produto" aria-label="' + (f.nat === "p" ? "Produto" : "Serviço") + ' — tocar para trocar">' + (f.nat === "p" ? "📦 PRODUTO" : "🛠 SERVIÇO") + ' ⇄</button>' : "") + '<span style="flex:1"></span><button type="button" class="lc-bt peq perigo" data-delfixo="' + esc(f.id) + '" aria-label="Excluir o fixo ' + esc(f.c0 || "") + '">✕ EXCLUIR</button></div></div>'; }).join("")
       : '<div class="lc-vazio">Nenhum fixo ainda. Aluguel, internet, contador, mensalidade de cliente… cadastre uma vez e ele entra sozinho todo mês.</div>';
   }
   function criarFixo() {
     var nome = cap($("fzNome").value), v = num($("fzValor").value), av = $("lcFixoAviso");
     if (!nome || !(v > 0)) { aviso(av, "Preencha o nome e o valor do fixo.", true); return; }
     var l = ler("neg_fixos"); l.push({id: Date.now(), c0: nome, c1: String(v), c2: $("fzRec").value, c3: String(Math.min(Math.max(parseInt($("fzDia").value, 10) || 1, 1), 28)), c4: /^\d{4}-\d{2}$/.test($("fzMes").value) ? $("fzMes").value : hoje().slice(0, 7), c5: $("fzTipo").value});
+    if ($("fzTipo").value === "Entrada" && $("fzNat") && $("fzNat").value === "p") l[l.length - 1].nat = "p";   /* 10/12: recebimento fixo de PRODUTO (padrão serviço) */
     gravar("neg_fixos", l); var n = expandirFixos(); $("fzNome").value = ""; $("fzValor").value = ""; desenhar();
     aviso(av, "✓ Fixo \u201c" + nome + "\u201d salvo — " + n + " lançamento(s) criado(s) para os próximos meses.");   /* depois do re-render (regra 2) */
   }
+  function trocarNatFixo(id) {   /* 10/12: serviço ↔ produto no recebimento fixo; vale para os lançamentos de hoje em diante (o que já passou fica como estava) */
+    var l = ler("neg_fixos"), f = l.filter(function (x) { return String(x.id) === String(id); })[0]; if (!f || f.c5 !== "Entrada") return;
+    if (f.nat === "p") delete f.nat; else f.nat = "p"; gravar("neg_fixos", l); expandirFixos(); desenhar();
+    aviso($("lcFixoAviso"), "✓ \u201c" + (f.c0 || "") + "\u201d agora conta como " + (f.nat === "p" ? "PRODUTO" : "SERVIÇO") + " daqui para a frente.");
+  }
+  function fixoNatVer() { var b = $("fzNatBox"); if (b) b.hidden = $("fzTipo").value !== "Entrada"; }
   function apagarFixo(id) {   /* apaga o fixo e os lançamentos FUTUROS que ele gerou; o que já passou fica no histórico (regra 3) */
     var f = ler("neg_fixos").filter(function (x) { return String(x.id) === String(id); })[0]; if (!f) return;
     if (!confirm("Excluir o fixo \u201c" + (f.c0 || "") + "\u201d? Os lançamentos futuros dele também saem; os que já passaram ficam.")) return;
@@ -369,7 +377,9 @@
   try { var pr = new URLSearchParams(location.search);   /* atalhos de outras telas: ?nicho=evento&tipo=e&periodo=tudo */
     if (NICHOS[pr.get("nicho")] && NICHOS_AMB[AMB][pr.get("nicho")]) NICHO = pr.get("nicho"); if (pr.get("tipo") === "e" || pr.get("tipo") === "s") $("lcTipo").value = pr.get("tipo"); if (pr.get("periodo") === "tudo") $("lcPeriodo").value = "tudo"; } catch (e) {}
   try { $("fzMes").value = hoje().slice(0, 7); $("fzAdd").onclick = criarFixo;
-    $("lcFixosLista").addEventListener("click", function (e) { var b = e.target.closest("[data-delfixo]"); if (b) apagarFixo(b.dataset.delfixo); }); } catch (e) {}
+    $("lcFixosLista").addEventListener("click", function (e) { var b = e.target.closest("[data-delfixo]"); if (b) { apagarFixo(b.dataset.delfixo); return; } b = e.target.closest("[data-natfixo]"); if (b) trocarNatFixo(b.dataset.natfixo); });
+    $("fzTipo").addEventListener("change", fixoNatVer); fixoNatVer();
+    $("fzNatBox").addEventListener("click", function (e) { var b = e.target.closest("[data-fznat]"); if (!b) return; $("fzNat").value = b.dataset.fznat; [].forEach.call($("fzNatBox").querySelectorAll("[data-fznat]"), function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); }); } catch (e) {}
   $("lcPdf").onclick = function () { var b = this; b.disabled = true; pdfMes().then(function (r) { var a = document.createElement("a"); a.href = URL.createObjectURL(r.blob); a.download = r.nome; document.body.appendChild(a); a.click(); a.remove(); aviso($("lcAviso"), "✓ PDF do mês gerado (" + r.linhas + " lançamentos)."); })
     .catch(function (e) { aviso($("lcAviso"), "Não deu para gerar o PDF: " + (e && e.message || e), true); }).then(function () { b.disabled = false; }); };
   $("lcFalar").onclick = function () { if (window.BWAgente) BWAgente.abrir(false); else aviso($("lcAviso"), "O assistente ainda está carregando. Tente de novo em instantes.", true); };

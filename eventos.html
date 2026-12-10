@@ -2613,7 +2613,11 @@ const STATUS = ["Orçamento", "Confirmado", "Em produção", "Realizado", "Entre
 const TIPOS = ["Casamento", "Corporativo", "Show", "Transmissão ao vivo", "Formatura", "Aniversário", "Outro"];
 
 const eventos = () => load(K_EV, 1, []);
-const salvarEventos = v => { save(K_EV, 1, v); try { sincronizarTudo(); } catch (e) { } };   /* 29/11: todo salvar refaz o espelho no fluxo (editar o recebido deixava o fluxo com o valor antigo) */
+/* 10/12: SERVIÇO × PRODUTO no recebimento do evento (padrão serviço). e.nat = "p" → o evento é venda de produto e o recebido inteiro conta como produto
+   (recProd, o mesmo campo que os LANÇAMENTOS gravam); sem a marca, recProd nunca passa do recebido. */
+window.__evNat = e => { const r = __bwNum(e.recebido) || 0, p = Math.min(__bwNum(e.recProd) || 0, r); return e.nat === "p" || (r > 0 && p >= r) ? "p" : p > 0 ? "m" : "s"; };
+const acertarNat = v => { (v || []).forEach(e => { if (!e) return; const r = __bwNum(e.recebido) || 0; if (e.nat === "p") { if (r > 0) e.recProd = r; else delete e.recProd; } else if (e.recProd != null) { const p = Math.min(__bwNum(e.recProd) || 0, r); if (p > 0) e.recProd = p; else delete e.recProd; } }); return v; };
+const salvarEventos = v => { save(K_EV, 1, acertarNat(v)); try { sincronizarTudo(); } catch (e) { } };   /* 29/11: todo salvar refaz o espelho no fluxo (editar o recebido deixava o fluxo com o valor antigo) */
 
 /* ---------- sincronização rápida (celular ↔ PC) ---------- */
 function initSync() {
@@ -2848,6 +2852,7 @@ function render() {
       <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
         <span><span class="tag ${cor(e.status)}">${esc(e.status)}</span>
         <span class="tag ${sit ? "up" : "dn"}">${sit ? "RECEBIDO ✓" : "NÃO RECEBIDO"}</span>
+        ${(n => `<button type="button" class="tag ev-nat" data-evnat="${e.id}" data-nat="${n}" title="O recebimento deste evento conta como serviço ou como venda de produto. Tocar troca." aria-label="${n === "p" ? "Produto" : n === "m" ? "Serviço e produto" : "Serviço"} — tocar para trocar" style="cursor:pointer;font-family:inherit;border:1px solid ${n === "s" ? "#38bdf8" : "#f59e0b"};color:${n === "s" ? "#0ea5e9" : "#d97706"};background:transparent">${n === "p" ? "📦 PRODUTO" : n === "m" ? "🛠 SERVIÇO + 📦 PRODUTO" : "🛠 SERVIÇO"} ⇄</button>`)(window.__evNat(e))}
         ${badge ? `<span class="tag ${dias < 0 ? "cinza" : dias <= 3 ? "mid" : "azul"}">${badge}</span>` : ""}</span>
       </div>
       <div style="margin-top:4px;color:var(--mut);font-size:12.5px">
@@ -2896,6 +2901,14 @@ function render() {
     salvarEventos(l2);
     save("neg_eventos_aba", 1, "agenda");       // a view segue o evento
     render();
+  });
+  box.querySelectorAll("[data-evnat]").forEach(b => b.onclick = () => {   /* 10/12: serviço ↔ produto (misto se acerta nos LANÇAMENTOS → ALTERAR) */
+    const l2 = eventos(), alvo = l2.find(x => String(x.id) === String(b.dataset.evnat)); if (!alvo) return;
+    const era = window.__evNat(alvo);
+    if (era === "m" && !confirm("Hoje este recebimento está dividido entre serviço e produto.\n\nOK = passa a contar TUDO como PRODUTO.\nPara mudar só a divisão, use LANÇAMENTOS → ALTERAR.")) return;
+    if (era === "p") { delete alvo.nat; delete alvo.recProd; } else alvo.nat = "p";
+    salvarEventos(l2); render();
+    if (window.BWAviso) BWAviso("✓ Recebimento conta como " + (era === "p" ? "SERVIÇO" : "PRODUTO"));
   });
   box.querySelectorAll("[data-pago]").forEach(b => b.onclick = () => {
     const l2 = eventos();
