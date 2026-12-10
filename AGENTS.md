@@ -4367,9 +4367,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   NÃO PUBLICADO ainda (commit local; sobe junto com o SQL). teste_conexoes (novo, 37 checagens × 1280/390, Supabase simulado com as regras do banco),
   layout, agenda, ambientes, atalhos, tour 0 falhas; vigia ✅ (7.8cx). Etapa 2 (cachê a receber/recebido) fica para depois do teste com o Anderson.
   layout.js v105, agenda.js v7, sw v416. PENTE FINO 376.
+- 10/12/2026 19:58 · Claude (dono: "vamos fazer"): CONEXÕES NO AR. SQL docs/sql/2026-12-10-conexoes.sql rodado no Supabase (texto conferido por SHA-256 no editor;
+  conferência: rls true/true, 4 + 4 regras) e site publicado. Teste no ar — visitante: ler, gravar e chamar as funções = 401 nas duas tabelas; logado: convite de TESTE
+  criado, "este convite é seu" (PROPRIO_CONVITE), forjar status = permission denied, cartão em conexão pendente = recusado pela RLS; teste apagado (0 linhas).
+  Novidade CONEXÕES no tour. bw-tour v5, sw v417. NÃO testado com duas contas reais (só no simulado): o convite do Anderson é o teste.
 ## Pendências (dono)
-- [ ] (10/12) CONEXÕES: dono dizer "sim" para rodar docs/sql/2026-12-10-conexoes.sql no Supabase; depois Claude publica, testa no ar com conta de TESTE
-      e o dono convida o Anderson. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente.
+- [ ] (10/12) CONEXÕES NO AR (SQL rodado 19:58): dono abrir Minha empresa → Conexões → ＋ CONVIDAR, mandar o link ao Anderson (ele precisa estar numa EQUIPE e o evento usar essa equipe) e dizer o que ajustar. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente. Entra no app do PC de hoje.
 - [ ] (10/12) SERVIÇO × PRODUTO: dono lançar um RECEBI como PRODUTO, tocar no selo ⇄ de um fixo e de um evento, e conferir o ⇩ PUXAR do Pró-labore. Entra no app do PC de hoje.
 - [ ] (10/12) PRÓ-LABORE E LUCRO: dono abrir Minha empresa → Indicadores → ◔ PRÓ-LABORE, pôr os números reais, salvar e mandar o resumo (⧉ COPIAR) para a contabilidade conferir; dizer o que ajustar. Entra no app do PC de hoje.
 - [ ] (10/12) TOUR DE PRIMEIRO ACESSO + NOVIDADES no ar: dono ver no celular e no PC e dizer o que ajustar nos textos/passos.

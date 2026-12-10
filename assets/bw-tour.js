@@ -21,6 +21,7 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121005, data: "10/12/2026", itens: [{ t: "CONEXÕES", d: "Ligue a sua conta à de quem trabalha com você: os eventos em que a pessoa está na equipe aparecem para ela (nome, datas e local) e ela confirma presença. Valores, cliente e custos nunca vão.", link: ["conexoes.html", "ABRIR AS CONEXÕES"] }] },
     { v: 2026121004, data: "10/12/2026", itens: [{ t: "SERVIÇO OU PRODUTO EM TUDO", d: "Agora também nos recebimentos FIXOS e na tela de EVENTOS: um selo SERVIÇO ⇄ PRODUTO que você toca para trocar. Continua vindo como serviço.", link: ["eventos.html", "ABRIR OS EVENTOS"] }] },
     { v: 2026121003, data: "10/12/2026", itens: [{ t: "SERVIÇO OU PRODUTO", d: "No RECEBI dos Lançamentos da empresa, diga se foi serviço ou venda de produto (já vem como serviço). O Pró-labore e lucro puxa os dois separados.", link: ["lancamentos.html?a=pj", "ABRIR OS LANÇAMENTOS"] }] },
     { v: 2026121002, data: "10/12/2026", itens: [
