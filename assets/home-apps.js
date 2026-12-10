@@ -4,8 +4,8 @@
 (function () {
   "use strict";
   if (window.__bwHomeApps) return; window.__bwHomeApps = 1;
-  var CHAVE = "ui_home_apps", N = 4, palco, fila, folha, alvo = -1;
-  function ler() { try { var v = JSON.parse(localStorage.getItem(CHAVE) || "[]"); if (!Array.isArray(v)) v = []; while (v.length < N) v.push(""); return v.slice(0, N); } catch (e) { return ["", "", "", ""]; } }
+  var CHAVE = "ui_home_apps", N = 6, palco, fila, topo, folha, alvo = -1;   /* 0–3 no pé do quadro; 4 e 5 nos cantos de cima (onde ficavam as agendas) */
+  function ler() { try { var v = JSON.parse(localStorage.getItem(CHAVE) || "[]"); if (!Array.isArray(v)) v = []; while (v.length < N) v.push(""); return v.slice(0, N); } catch (e) { return ["", "", "", "", "", ""]; } }
   function gravar(v) { try { localStorage.setItem(CHAVE, JSON.stringify(v)); } catch (e) { } }
   /* 10/12 (dono): além dos apps, cada ÁREA da plataforma pode virar atalho (agenda, novo lançamento, colaboradores, orçamentos…).
      Área nova = UMA linha aqui: id "a:…", nome, o que faz, grupo, página (ou ação) e o desenho. Empresa azul, casa verde (regra 116). */
@@ -56,7 +56,7 @@
   function curto(a) { return String(a.nome || "").replace(/^BW\s+(?!HUB)/, ""); }
   function tile(a) { return '<span class="hat-ico" style="background:linear-gradient(145deg,' + a.cor + ',' + a.cor2 + ')">' + a.svg + '</span>'; }
   function desenhar() {
-    var v = ler(); fila.textContent = "";
+    var v = ler(); fila.textContent = ""; topo.textContent = "";
     for (var i = 0; i < N; i++) (function (i) {
       var a = app(v[i]), el;
       if (a) {
@@ -79,7 +79,8 @@
       }
       el.setAttribute("data-hat", String(i));
       el.addEventListener("pointerdown", function (e) { e.stopPropagation(); });   /* não vira "passar para o lado" do palco */
-      fila.appendChild(el);
+      if (i >= 4) el.classList.add(i === 4 ? "hat-ce" : "hat-cd");
+      (i < 4 ? fila : topo).appendChild(el);
     })(i);
   }
   function fechar() { if (folha) folha.classList.remove("on"); alvo = -1; }
@@ -116,7 +117,8 @@
   function montar() {
     palco = document.getElementById("hubPalco"); if (!palco || !window.BWApps) return;
     fila = document.createElement("div"); fila.className = "hat-fila"; fila.setAttribute("aria-label", "Meus apps de acesso rápido");
-    palco.appendChild(fila); palco.classList.add("hat-tem"); desenhar();
+    palco.appendChild(fila);
+    topo = document.createElement("div"); topo.className = "hat-topo"; palco.appendChild(topo); palco.classList.add("hat-tem"); desenhar();
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && alvo >= 0) fechar(); });
     addEventListener("storage", function (e) { if (e.key === CHAVE || (window.BWApps && e.key === window.BWApps.CHAVE)) desenhar(); });
     addEventListener("bw-dados", desenhar); setTimeout(desenhar, 1700);   /* contagem da agenda depois da sincronia */

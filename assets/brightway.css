@@ -792,7 +792,7 @@ html[data-amb] .ag-titulo .ico{color:var(--amb)}
 @keyframes hubPisca{0%,92%,100%{transform:scaleY(0)}95%,97%{transform:scaleY(1)}}
 @keyframes hubOi{0%{transform:rotate(0) translateY(0)}30%{transform:rotate(-9deg) translateY(-14px)}60%{transform:rotate(7deg) translateY(-4px)}100%{transform:rotate(0) translateY(0)}}
 @keyframes hubFlutua{0%,100%{transform:translate(-50%,-50%)}50%{transform:translate(-50%,calc(-50% - 10px))}}
-.hub-tela{position:absolute;left:50%;top:50%;width:clamp(138px,31vw,250px);aspect-ratio:5/4;padding:clamp(10px,2.3vw,20px) clamp(10px,2.1vw,18px) clamp(8px,1.7vw,14px);box-sizing:border-box;border-radius:18px;text-decoration:none;
+.hub-tela{position:absolute;left:50%;top:50%;width:clamp(116px,26vw,208px);aspect-ratio:5/4;padding:clamp(10px,2.3vw,20px) clamp(10px,2.1vw,18px) clamp(8px,1.7vw,14px);box-sizing:border-box;border-radius:18px;text-decoration:none;
   display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:clamp(5px,1.2vw,10px);color:var(--t);will-change:transform,opacity;cursor:pointer;-webkit-tap-highlight-color:transparent;
   border:1.5px solid rgba(var(--t-rgb),.85);background:linear-gradient(160deg,rgba(var(--t-rgb),.34),rgba(var(--t-rgb),.12) 60%,rgba(8,16,36,.55));
   box-shadow:0 0 26px rgba(var(--t-rgb),.45),inset 0 0 22px rgba(var(--t-rgb),.22),inset 0 1px 0 rgba(255,255,255,.28)}
@@ -1125,3 +1125,7 @@ html.bw-oculto.bw-fin canvas{filter:blur(9px)}
 .bwt-bt.pular{border-color:transparent;color:var(--m-texto3,#8ea0bf)}
 .bwt-bt.pri{background:var(--m-dest,#E8B54A);border-color:transparent;color:var(--m-tinta,#1a1205)}
 html.bwt-aberto{overscroll-behavior:none}
+
+/* 10/12 (dono): os cantos de cima do quadro (onde ficavam as agendas) também são lugares de atalho */
+.hat-topo{position:absolute;left:0;right:0;top:14px;z-index:6;height:0;pointer-events:none}
+.hat-topo .hat-app{position:absolute;top:0}.hat-topo .hat-ce{left:clamp(40px,10%,122px)}.hat-topo .hat-cd{right:clamp(40px,10%,122px)}

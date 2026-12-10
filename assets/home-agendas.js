@@ -43,7 +43,8 @@
     folha.style.bottom = "";
     if (ancora) {   /* 10/12 (dono): a agenda virou atalho nos lugares do pé do quadro → a folha abre logo ACIMA do atalho tocado */
       var r = ancora.getBoundingClientRect(), w = Math.min(330, innerWidth * .86); folha.classList.add("hag-dentro");
-      folha.style.top = "auto"; folha.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 10)) + "px";
+      if (r.top < innerHeight * .45) { folha.style.top = Math.round(r.bottom + 10) + "px"; folha.style.bottom = "auto"; }   /* atalho nos cantos de cima: abre abaixo */
+      else { folha.style.top = "auto"; folha.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 10)) + "px"; }
       folha.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)) + "px"; folha.style.right = "auto";
     }
     requestAnimationFrame(function () { folha.classList.add("on"); });

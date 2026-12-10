@@ -12,7 +12,7 @@
     { t: "BEM-VINDO À BRIGHTWAY", d: "Em 1 minuto eu mostro como andar pelo app e deixar tudo do seu jeito. Você pode pular quando quiser e rever depois em Configurações." },
     { a: [".hub-tela.na-frente", "#hubPalco"], t: "AS 4 TELAS", d: "Cada tela é um ecossistema: Meu negócio, Gestão de casa, Marketing e Ferramentas. Toque numa tela para entrar." },
     { a: ["#hubProx"], t: "TROCAR DE TELA", d: "Use as setas ‹ › ou passe o dedo para o lado para trazer outra tela para a frente. Veja: acabei de girar para você.", ao: function () { clicar("#hubProx"); } },
-    { a: [".hat-fila"], t: "SEUS ATALHOS", d: "Estes 4 lugares são seus: apps e áreas que você mais usa ficam aqui, a um toque." },
+    { a: [".hat-fila"], t: "SEUS ATALHOS", d: "Estes lugares (4 aqui embaixo e 2 nos cantos de cima) são seus: apps e áreas que você mais usa ficam aqui, a um toque." },
     { a: [".hat-folha.on .hat-cx"], t: "ESCOLHER É ASSIM", d: "Abri a lista para você ver: toque num ＋, escolha um app ou uma área (agenda, novo lançamento, orçamentos…) e ele vira botão. Para trocar ou tirar, segure o dedo no atalho.", ao: function () { if (!clicar(".hat-app.hat-vazio")) { var x = document.querySelector(".hat-app"); if (x) x.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })); }; }, sai: function () { clicar(".hat-folha.on .hat-x"); } },
     { a: ["#bwPede"], t: "PEÇA AO ASSISTENTE", d: "Escreva ou fale: \"gastei 80 no mercado\", \"lembrar de ligar amanhã às 10\", \"como está meu dia\". Ele prepara e você confirma." },
     { a: [".bw-cfg-topo", ".bw-abas a:last-child", "#bwMenuBtn"], t: "MUDAR A APARÊNCIA", d: "Em Configurações → APARÊNCIA você troca o modo do app (claro, escuro, vidro, datas especiais) ou cria um com as cores da sua marca.", cel: "No celular: MAIS → Configurações → APARÊNCIA. Lá você troca o modo do app ou cria um com as cores da sua marca.", link: ["config.html#cfgAparencia", "ABRIR APARÊNCIA"] },
@@ -22,7 +22,7 @@
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
     { v: 2026121001, data: "10/12/2026", itens: [
-      { t: "ATALHOS NA PÁGINA PRINCIPAL", d: "4 lugares no pé do quadro do robô para os apps e áreas que você mais usa. Toque no ＋ e escolha; segure para trocar ou tirar.", a: [".hat-fila"] },
+      { t: "ATALHOS NA PÁGINA PRINCIPAL", d: "6 lugares no quadro do robô (4 embaixo, 2 nos cantos de cima) para os apps e áreas que você mais usa. Toque no ＋ e escolha; segure para trocar ou tirar.", a: [".hat-fila"] },
       { t: "AGENDA COMO ATALHO", d: "As agendas da empresa e da casa agora são atalhos: escolha num dos lugares e veja os próximos 7 dias com um toque.", a: [".hat-fila"] },
       { t: "ACESSO RÁPIDO ENTRE PÁGINAS", d: "Em Eventos, Gestão de pessoas, Orçamentos e Lançamentos há uma faixa no alto que leva às páginas do mesmo assunto.", link: ["eventos.html", "VER EM EVENTOS"] }
     ] }
