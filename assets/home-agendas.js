@@ -23,16 +23,9 @@
     if (d === h) return "HOJE"; if (d === ymd(am)) return "AMANHÃ";
     var x = new Date(d + "T12:00:00"); return ["DOM", "SEG", "TER", "QUA", "QUI", "SEX", "SÁB"][x.getDay()] + " " + d.slice(8, 10) + "/" + d.slice(5, 7);
   }
-  var abas = {}, folha = null, aberta = null;
-  function contar() {
-    LADOS.forEach(function (L) {
-      var l = itens(L.amb), b = abas[L.amb] && abas[L.amb].querySelector(".hag-n"); if (!b) return;
-      var hoje = ymd(new Date()), n = l ? l.filter(function (i) { return i.data === hoje; }).length : 0;
-      b.textContent = n ? String(n) : ""; b.hidden = !n; abas[L.amb].title = L.nome + (n ? " — " + n + " para hoje" : "");
-    });
-  }
-  function fechar() { if (!folha) return; folha.classList.remove("on"); aberta = null; Object.keys(abas).forEach(function (k) { abas[k].setAttribute("aria-expanded", "false"); }); }
-  function abrir(L) {
+  var folha = null, aberta = null;
+  function fechar() { if (!folha) return; folha.classList.remove("on"); aberta = null; }
+  function abrir(L, ancora) {
     if (aberta === L.amb) { fechar(); return; }
     if (!folha) { folha = document.createElement("aside"); folha.className = "hag-folha"; folha.setAttribute("aria-label", "Agenda"); document.body.appendChild(folha); }
     var l = itens(L.amb), html;
@@ -47,42 +40,23 @@
       '<small class="hag-sub">Próximos 7 dias</small>' + html + '<a class="hag-abrir" href="' + L.href + '">ABRIR A AGENDA ›</a>';
     folha.querySelector(".hag-x").onclick = fechar;
     folha.style.top = ""; folha.style.left = ""; folha.style.right = "";
-    var palco = abas[L.amb].parentNode; if (palco && palco.id === "hubPalco") {   /* 10/12 (dono): aba no canto do quadro → a folha abre logo abaixo dela */
-      var r = abas[L.amb].getBoundingClientRect(); folha.classList.add("hag-dentro");
-      folha.style.top = Math.round(r.bottom + 8) + "px";
-      if (L.lado === "esq") folha.style.left = Math.max(8, Math.round(r.left)) + "px"; else folha.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+    folha.style.bottom = "";
+    if (ancora) {   /* 10/12 (dono): a agenda virou atalho nos lugares do pé do quadro → a folha abre logo ACIMA do atalho tocado */
+      var r = ancora.getBoundingClientRect(), w = Math.min(330, innerWidth * .86); folha.classList.add("hag-dentro");
+      folha.style.top = "auto"; folha.style.bottom = Math.max(8, Math.round(innerHeight - r.top + 10)) + "px";
+      folha.style.left = Math.round(Math.min(Math.max(8, r.left + r.width / 2 - w / 2), innerWidth - w - 8)) + "px"; folha.style.right = "auto";
     }
     requestAnimationFrame(function () { folha.classList.add("on"); });
-    aberta = L.amb; Object.keys(abas).forEach(function (k) { abas[k].setAttribute("aria-expanded", String(k === L.amb)); });
+    aberta = L.amb;
   }
-  /* as abas ficam na borda do CONTEÚDO (não por cima do menu lateral do computador) */
-  function posicionar() {
-    if (document.getElementById("hubPalco")) return;   /* dentro do quadro: o CSS cuida */
-    var c = document.querySelector(".bw-pagina") || document.querySelector(".wrap"); if (!c) return;
-    var r = c.getBoundingClientRect();
-    if (abas.pj) abas.pj.style.left = Math.max(0, r.left) + "px";
-    if (abas.pf) abas.pf.style.right = Math.max(0, innerWidth - r.right) + "px";
-  }
+  function hoje(amb) { var l = itens(amb), h = ymd(new Date()); return l ? l.filter(function (i) { return i.data === h; }).length : 0; }
   function montar() {
-    LADOS.forEach(function (L) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "hag-aba hag-" + L.lado; b.setAttribute("data-amb-cor", L.amb);
-      b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", L.nome);
-      b.innerHTML = ICO + '<span class="hag-t">AGENDA <b>' + L.curto + '</b></span><i class="hag-n" hidden></i>';
-      b.onclick = function (e) { e.stopPropagation(); abrir(L); };
-      /* 10/12 (dono, print): dentro do quadro do robô, nos cantos de cima */
-      var palco = document.getElementById("hubPalco");
-      if (palco) { b.classList.add("hag-dentro"); b.addEventListener("pointerdown", function (e) { e.stopPropagation(); }); palco.appendChild(b); }
-      else document.body.appendChild(b);
-      abas[L.amb] = b;
-    });
     document.addEventListener("click", function (e) { if (aberta && folha && !folha.contains(e.target)) fechar(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aberta) fechar(); });
-    addEventListener("resize", function () { posicionar(); fechar(); });
-    addEventListener("scroll", function () { if (aberta && folha && folha.classList.contains("hag-dentro")) fechar(); }, { passive: true });
-    try { new ResizeObserver(posicionar).observe(document.body); } catch (e) { }
-    posicionar(); setTimeout(posicionar, 300); contar(); setTimeout(contar, 1600);
-    addEventListener("bw-dados", contar);
-    addEventListener("storage", function (e) { if (e.key && e.key.indexOf("bw_") === 0) contar(); });
+    addEventListener("resize", fechar);
+    addEventListener("scroll", function () { if (aberta) fechar(); }, { passive: true });
   }
+  /* 10/12 (dono): saíram os ícones fixos; as agendas são atalhos que a pessoa põe nos lugares do pé do quadro (assets/home-apps.js) */
+  window.BWHomeAgenda = { abrir: function (amb, ancora) { var L = LADOS.filter(function (x) { return x.amb === amb; })[0]; if (L) abrir(L, ancora); }, hoje: hoje, fechar: fechar };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
 })();
