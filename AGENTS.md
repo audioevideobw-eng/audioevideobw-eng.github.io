@@ -1393,6 +1393,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      REFORÇADA em 08/12 (dono: "deixe como regra os tutoriais quando eu testar e aprovar tudo"): nenhum tutorial (texto, captura de telas ou narração) é feito
      ou refeito por iniciativa do Claude, nem "no fim da leva" — só depois de o dono TESTAR e dizer que APROVOU a ferramenta. Até lá, o que muda vai para o
      manual do usuário e para a lista "tutoriais a refazer" das Pendências.
+     MANUAIS TAMBÉM (dono, 10/12: "deixe os manuais de fora. Vamos fazer os manuais quando eu validar todo o app no futuro"): o MANUAL DO USUÁRIO
+     (docs/manual, Brightway-Guia-do-usuario.pdf) e o tutorial em PDF do app BW não são mexidos a cada entrega — só quando o dono validar o app inteiro.
+     Isso SUSPENDE a etapa 4 do FECHAMENTO e o item "manual" da etapa 5f até lá; o que muda vai para a lista "manual a refazer" das Pendências.
 
 280. Classe de estado genérica (.on) é repintada pela camada PADRÃO ÚNICO do modo: cartão escolhido dentro de uma ferramenta usa classe própria (.sel).
      Subtítulo dentro de cartão que já tem seta não usa a classe de título agrupada pelo BWDobras (.pr-tit) — vira seção nova com seta (usar .pr-cab-t).
@@ -4321,8 +4324,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (colisão com o BWDobras) — corrigido. teste_atalhos (novo, 0 falhas × 1280/390), concluir, ambientes, layout, evento_dias, agenda, rolagem 0 falhas
   (teste_cadastros: as 4 falhas de anexo de PDF já existiam antes, conferido sem a mudança); vigia ✅. layout.js v103, brightway.css v48, modos.js v18,
   ambiente.js v3, home-agendas.js v1, sw v406. PENTE FINO 371–373. NÃO feito: manual, pacote do app do PC e .exe (próxima entrega).
+- 10/12/2026 12:40 · Claude (dono: "pode fazer, mas deixe os manuais de fora"): APP BW 1.9.85 a partir do pacote PUBLICADO 1.9.84 — cópia sem internet com o site de hoje
+  (acesso rápido, agendas na página principal, setas nos indicadores e nos eventos, observações legíveis), novidades; teste-app ✓; pacote 86,3 MB. Manual e tutorial do
+  app NÃO mexidos (regra nova: só depois de o dono validar o app inteiro).
 ## Pendências (dono)
-- [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos. Claude: manual + app do PC/.exe com essas mudanças.
+- [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos.
+- [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
 - [ ] (08/12 23:00) LISTA ÚNICA DOS TESTES DO DONO: docs/TESTES-DO-DONO.md (cor, som, controle de ajustes, fotos, PDF, motion, celular). Tutoriais só depois de tudo aprovado.
 - [ ] (08/12 20:20) TESTAR: nó CURVAS POR MATIZ (baixar só o verde, virar o azul do céu); ECO DA SALA num depoimento de sala vazia (ouvir se a voz
       ficou natural e se o atraso de 21 ms aparece na boca); REVELAR um RAW real (.ARW/.CR2) no PC e no celular; camada POR CIMA DE TUDO.

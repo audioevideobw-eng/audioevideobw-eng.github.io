@@ -1,24 +1,26 @@
 {
- "versao": "1.9.84",
- "data": "08/12/2026",
+ "versao": "1.9.85",
+ "data": "10/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "d99e236eb2a00cb938af5f23da052e5c91520928bd7afc90f0631165683477f8",
- "bytes": 86280439,
+ "sha256": "49727448cbbe05e5d5397d8769b2f260cbdfa9dc682e1aec254a788081e78a7b",
+ "bytes": 86289117,
  "novidades": [
   {
-   "titulo": "Curvas por matiz",
-   "texto": "Na cor avançada do editor de vídeo, desenhe a linha sobre o arco-íris para mexer em uma cor só.",
-   "abrir": "video"
+   "titulo": "Acesso rápido entre páginas",
+   "texto": "Eventos, Gestão de pessoas, Orçamentos, CRM e Lançamentos ganharam atalhos para as páginas do mesmo assunto, também logo depois de cadastrar.",
+   "abrir": "empresa"
   },
   {
-   "titulo": "Eco de dentro da fala",
-   "texto": "ECO DA SALA agora tira o eco também durante a fala, não só depois de cada palavra.",
-   "abrir": "video"
+   "titulo": "Agendas na página principal",
+   "texto": "Abas AGENDA EMPRESA (esquerda) e AGENDA CASA (direita) mostram os próximos 7 dias sem sair do Início."
   },
   {
-   "titulo": "Revelar RAW",
-   "texto": "No editor de fotos, REVELAR O RAW lê o sensor no computador: exposição, altas luzes, branco e ruído.",
-   "abrir": "fotos"
+   "titulo": "Setas nos indicadores e nos eventos",
+   "texto": "Em Minha empresa e Minha casa os indicadores do mês fecham para a agenda ficar em evidência; cada evento abre pela seta."
+  },
+  {
+   "titulo": "Observações legíveis",
+   "texto": "Os campos de observações e relatório dos eventos seguem as cores do modo escolhido."
   }
  ]
 }

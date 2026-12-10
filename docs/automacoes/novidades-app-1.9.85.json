@@ -1,0 +1,6 @@
+[
+ {"titulo": "Acesso rápido entre páginas", "texto": "Eventos, Gestão de pessoas, Orçamentos, CRM e Lançamentos ganharam atalhos para as páginas do mesmo assunto, também logo depois de cadastrar.", "abrir": "empresa"},
+ {"titulo": "Agendas na página principal", "texto": "Abas AGENDA EMPRESA (esquerda) e AGENDA CASA (direita) mostram os próximos 7 dias sem sair do Início."},
+ {"titulo": "Setas nos indicadores e nos eventos", "texto": "Em Minha empresa e Minha casa os indicadores do mês fecham para a agenda ficar em evidência; cada evento abre pela seta."},
+ {"titulo": "Observações legíveis", "texto": "Os campos de observações e relatório dos eventos seguem as cores do modo escolhido."}
+]
