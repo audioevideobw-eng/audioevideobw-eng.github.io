@@ -1812,6 +1812,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
    e) (PERMISSÃO DO DONO, 30/11: o Claude gera o instalador SOZINHO, sem pedir) copiar o pacote para `Vídeos\bw-reels-studio` no PC do dono, rodar `5 - GERAR INSTALADOR EXE.bat` lá (computer use) e trazer `instalador\BW-Setup.exe`
       para `downloads/BW-Setup.exe` (conferir a versão dentro do .exe e acertar o tamanho em baixar.html);
    f) manual do usuário (etapa 4) e tutorial novos publicados junto. PC do dono desligado = publicar o resto e deixar o .exe em Pendências.
+   **APP DO PC SÓ NO FIM DO DIA (regra do dono, 10/12/2026: "o app pc fica sempre para o final do dia")** — a etapa 5 (pacote do app BW, cópia sem internet,
+   novidades e BW-Setup.exe) NÃO é feita a cada entrega: as mudanças do dia vão para o site na hora e entram numa lista "para o app do PC de hoje" nas
+   Pendências; o pacote e o .exe saem UMA vez, no fim do dia (quando o dono encerrar ou pedir), com tudo junto.
 6. **PUBLICAR** — vigia ✅, diário, commit/push na main, conferir no site no ar e mandar ao dono o resumo do que mudou.
 
 ## Diário de mudanças
@@ -4333,7 +4336,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   brightway.css v49, home-agendas v2, sw v407. Prévia aprovada pelo dono.
 - 10/12/2026 13:25 · Claude: BW-Setup.exe 1.9.85 gerado pelo dono e publicado (48 MB, versão conferida dentro do .exe).
 - 10/12/2026 13:50 · Claude (dono, print do iPhone: "na área amarela as duas setas; na área branca um sistema de ícones em que a pessoa escolhe qual app fica como botão… não é como padrão… vazio, só a área meio sem opacidade"; prévia aprovada): página principal — setas ‹ › desceram para a altura da tela da frente; 4 LUGARES DE APP no pé do quadro do robô (assets/home-apps.js): começam vazios, tocar abre a lista de apps instalados, o escolhido vira botão; lápis / segurar / botão direito troca ou deixa vazio; app não repete; escolha do APARELHO (ui_home_apps). teste_atalhos (+10 × 1280/390), ambientes, layout, pede 0 falhas; vigia ✅. brightway.css v50, home-apps.js v1, sw v408. Manual/tutorial não mexidos (regra 279). Pacote do app do PC: próxima entrega.
+- 10/12/2026 13:50 · Claude (dono: "vamos criar uma regra. o app pc fica sempre para o final do dia"): regra nova no FECHAMENTO — pacote do app do PC e .exe só uma vez, no fim do dia.
 ## Pendências (dono)
+- [ ] PARA O APP DO PC DE HOJE (10/12, fim do dia): setas novas e 4 lugares de app na página principal (home-apps.js).
 - [ ] (10/12) Testar no celular e no PC os 4 LUGARES DE APP da página principal (escolher, abrir, trocar pelo lápis) e as setas na posição nova.
 - [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos.
 - [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
