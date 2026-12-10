@@ -4371,7 +4371,20 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   conferência: rls true/true, 4 + 4 regras) e site publicado. Teste no ar — visitante: ler, gravar e chamar as funções = 401 nas duas tabelas; logado: convite de TESTE
   criado, "este convite é seu" (PROPRIO_CONVITE), forjar status = permission denied, cartão em conexão pendente = recusado pela RLS; teste apagado (0 linhas).
   Novidade CONEXÕES no tour. bw-tour v5, sw v417. NÃO testado com duas contas reais (só no simulado): o convite do Anderson é o teste.
+- 10/12/2026 20:50 · Claude (dono: "faça tudo primeiro e depois envio para ele" + "já disponibilizar tudo o que ele já fez na empresa, até os eventos passados e o que eu já lancei"):
+  CONEXÕES, etapa 2. (1) HISTÓRICO INTEIRO: a pessoa da equipe recebe todos os eventos em que está na equipe OU tem cachê lançado, inclusive os passados
+  (saiu o corte de 30 dias; até 250 eventos, os mais recentes). (2) CACHÊS: cartão novo (cartaoCache: evento, data, pago e o valor DELA) — MEUS CACHÊS com
+  A RECEBER / JÁ RECEBIDO para quem recebe; chave "Mostrar o valor do cachê" por conexão (desligada = só pago / a receber); o cachê é achado pelo colaborador
+  ligado (id ou, em lançamento antigo sem id, pelo nome). (3) TIPOS PARCEIRO (eventos que o dono marca um a um — neg_eventos[].parceiros) e CLIENTE (os eventos
+  daquele cliente, sem presença nem cachê) no ＋ CONVIDAR. SQL docs/sql/2026-12-10-conexoes-tipos.sql (2 linhas: libera os tipos) ESCRITO, NÃO RODADO —
+  aguarda o "sim"; até lá convidar Parceiro/Cliente avisa "sendo ativado" e a EQUIPE (histórico + cachês) já funciona, porque o banco já aceitava o cartão
+  de cachê. teste_conexoes (ampliado: histórico, cachês, valor desligado, cliente, parceiro) 0 falhas × 1280/390; agenda, layout, tour 0 falhas; vigia ✅
+  (7.8cx confere o cartaoCache). NÃO testado com duas contas reais. layout.js v106, bw-conexoes v2, conexoes.js v2, bw-tour v6, sw v418.
+  PENTE FINO 377: comparar cartão guardado em jsonb com o montado no aparelho SEM depender da ordem das chaves (o banco reordena) — mesmo(a, b) com as
+  chaves ordenadas; senão todo cartão é regravado a cada rodada. Lista longa numa aba (histórico, cachês) mostra os primeiros + VER TODOS, e o TOTAL é
+  somado da lista inteira, nunca do pedaço mostrado.
 ## Pendências (dono)
+- [ ] (10/12 20:50) CONEXÕES etapa 2: dono dizer "sim" para o SQL dos tipos (docs/sql/2026-12-10-conexoes-tipos.sql, 2 linhas) — só Parceiro e Cliente dependem dele. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
 - [ ] (10/12) CONEXÕES NO AR (SQL rodado 19:58): dono abrir Minha empresa → Conexões → ＋ CONVIDAR, mandar o link ao Anderson (ele precisa estar numa EQUIPE e o evento usar essa equipe) e dizer o que ajustar. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente. Entra no app do PC de hoje.
 - [ ] (10/12) SERVIÇO × PRODUTO: dono lançar um RECEBI como PRODUTO, tocar no selo ⇄ de um fixo e de um evento, e conferir o ⇩ PUXAR do Pró-labore. Entra no app do PC de hoje.
 - [ ] (10/12) PRÓ-LABORE E LUCRO: dono abrir Minha empresa → Indicadores → ◔ PRÓ-LABORE, pôr os números reais, salvar e mandar o resumo (⧉ COPIAR) para a contabilidade conferir; dizer o que ajustar. Entra no app do PC de hoje.

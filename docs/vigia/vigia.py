@@ -682,7 +682,14 @@ if _cx:
         _campos = set(re.findall(r"e\.(\w+)", _m.group(1)))
         _fora = _campos - {"nome", "data", "dataFim", "local", "montagem", "desmontagem", "hora", "status"}
         if _fora: problemas.append("7.8cx conexões: cartaoDe() leva campo que não pode sair da conta: " + ", ".join(sorted(_fora)))
-    if re.search(r"contratado|recebido|gastos|\be\.cliente|neg_fluxo|neg_equipe_pagamentos|user_data", _cx): problemas.append("7.8cx conexões: bw-conexoes.js cita dado financeiro ou de cliente")
+    # etapa 2 (10/12): o cachê vai só pelo cartaoCache() — evento, data, pago e (se a conexão deixar) o valor DELE; nunca observação nem outros campos
+    _mc = re.search(r"function cartaoCache\(p, mostra, nomeEv\) \{(.*?)\n  \}", _cx, re.S)
+    if not _mc: problemas.append("7.8cx conexões: não achei cartaoCache() em assets/bw-conexoes.js")
+    else:
+        _fc = set(re.findall(r"\bp\.(\w+)", _mc.group(1))) - {"evento", "eventoId", "data", "pago", "valor"}
+        if _fc: problemas.append("7.8cx conexões: cartaoCache() leva campo que não pode sair da conta: " + ", ".join(sorted(_fc)))
+        if "mostra ?" not in _mc.group(1): problemas.append("7.8cx conexões: o valor do cachê precisa respeitar o 'mostrar valor' da conexão")
+    if re.search(r"contratado|recebido|gastos|neg_fluxo|user_data|\.obs\b", _cx): problemas.append("7.8cx conexões: bw-conexoes.js cita dado financeiro que não pode sair da conta")
     _pg = open(os.path.join(RAIZ, "assets", "conexoes.js"), encoding="utf-8").read()
     for _l in _pg.split("\n"):
         for _v in re.findall(r"['\"] *\+ *((?:d|x|i|CONVITE)\.(?:nome_dono|nome_convidado|email_dono|email_convidado|local|hora|empresa|nome))\b", _l):

@@ -3,7 +3,14 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || "", CONVITE = null, FORM = false, FEITO = null;
+  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || "", CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {};
+  var TIPOS = { equipe: ["EQUIPE", "VOCÊ É DA EQUIPE", "ESCALADO"], parceiro: ["PARCEIRO", "VOCÊS SÃO PARCEIROS", "PARCERIA"], cliente: ["CLIENTE", "VOCÊ É CLIENTE", "SEU EVENTO"] };
+  function tp(x) { return TIPOS[x] ? x : "equipe"; }
+  function gravar(k, v) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {} try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function rs(v) { return "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function nomesClientes() { var m = {}; ler("neg_clientes").forEach(function (c) { if (c && c.nome) m[String(c.nome).trim()] = 1; }); ler("neg_eventos").forEach(function (e) { if (e && e.cliente) m[String(e.cliente).trim()] = 1; }); return Object.keys(m).filter(Boolean).sort(function (a, b) { return a.localeCompare(b); }); }
+  var VEJO = { equipe: ["Os eventos em que te escalaram, inclusive os que já passaram: nome, datas, local, montagem e horário", "O seu cachê em cada trabalho: a receber e recebido"],
+    parceiro: ["Os eventos que a empresa escolher dividir com você: nome, datas, local, montagem e horário"], cliente: ["Os seus eventos com a empresa: nome, datas, local, horário e a situação"] };
   if (!/^[a-z0-9]{24,48}$/.test(TOKEN)) TOKEN = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function aviso(t, erro) { try { if (window.BWAviso) { if (erro) BWAviso.erro(t); else BWAviso(t); } } catch (e) {} }
@@ -28,30 +35,40 @@
       else if (CONVITE.erro) h += '<div class="cx-cx"><h3>CONVITE</h3><p>' + esc(BWConexoes.msg(CONVITE.erro)) + '</p><div class="cx-acoes"><button class="bw-btn" type="button" data-cx="fecharConvite">FECHAR</button></div></div>';
       else if (CONVITE.meu) h += '<div class="cx-cx"><h3>ESTE CONVITE É SEU</h3><p>Mande o link para a outra pessoa abrir na conta dela.</p><div class="cx-acoes"><button class="bw-btn" type="button" data-cx="fecharConvite">FECHAR</button></div></div>';
       else if (CONVITE.status !== "pendente" || CONVITE.vencido) h += '<div class="cx-cx"><h3>CONVITE</h3><p>' + esc(BWConexoes.msg("CONVITE_USADO")) + '</p><div class="cx-acoes"><button class="bw-btn" type="button" data-cx="fecharConvite">FECHAR</button></div></div>';
-      else h += '<div class="cx-cx" style="border-color:var(--m-dest,#FFB547)"><h3>VOCÊ RECEBEU UM CONVITE</h3>' +
-        '<p><b>' + esc(CONVITE.nome_dono) + '</b>' + (CONVITE.email_dono ? ' (' + esc(CONVITE.email_dono) + ')' : '') + ' quer conectar você como <b>EQUIPE</b>.</p>' +
-        '<div class="cx-duas"><div class="cx-sim"><p><b>O que você passa a ver</b></p><ul class="cx-lista"><li>Os eventos em que te escalarem: nome, datas, local, montagem e horário</li><li>Depois: o seu cachê, a receber e recebido</li></ul></div>' +
-        '<div class="cx-nao"><p><b>O que ninguém vê de você</b></p><ul class="cx-lista"><li>Nada da sua conta: lançamentos, clientes, agenda e eventos continuam só seus</li><li>Quem convidou vê o seu e-mail e se você confirmou presença</li></ul></div></div>' +
-        '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="aceitar" data-bw-salvar>✓ ACEITAR A CONEXÃO</button><button class="bw-btn" type="button" data-cx="fecharConvite">AGORA NÃO</button></div></div>';
+      else { var ct = tp(CONVITE.tipo);
+        h += '<div class="cx-cx" style="border-color:var(--m-dest,#FFB547)"><h3>VOCÊ RECEBEU UM CONVITE</h3>' +
+        '<p><b>' + esc(CONVITE.nome_dono) + '</b>' + (CONVITE.email_dono ? ' (' + esc(CONVITE.email_dono) + ')' : '') + ' quer conectar você como <b>' + TIPOS[ct][0] + '</b>.</p>' +
+        '<div class="cx-duas"><div class="cx-sim"><p><b>O que você passa a ver</b></p><ul class="cx-lista">' + VEJO[ct].map(function (l) { return "<li>" + l + "</li>"; }).join("") + '</ul></div>' +
+        '<div class="cx-nao"><p><b>O que ninguém vê de você</b></p><ul class="cx-lista"><li>Nada da sua conta: lançamentos, clientes, agenda e eventos continuam só seus</li><li>Quem convidou vê o seu e-mail' + (ct === "cliente" ? "" : " e se você confirmou presença") + '</li></ul></div></div>' +
+        '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="aceitar" data-bw-salvar>✓ ACEITAR A CONEXÃO</button><button class="bw-btn" type="button" data-cx="fecharConvite">AGORA NÃO</button></div></div>'; }
     }
     if (FORM) {
-      var colabs = ler("neg_equipe_colaboradores").filter(function (c) { return c && c.nome; });
-      h += '<div class="cx-cx" id="cxForm"><h3>CONVIDAR PARA A EQUIPE</h3>' +
-        '<div class="cx-duas"><label class="cx-campo"><span>Quem é (da sua Gestão de pessoas)</span><select id="cxColab">' +
-        colabs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nome) + '</option>'; }).join("") + '<option value="">Outra pessoa (digitar o nome)</option></select></label>' +
-        '<label class="cx-campo" id="cxNomeCx"' + (colabs.length ? ' hidden' : '') + '><span>Nome da pessoa</span><input id="cxNome" maxlength="80" autocomplete="off"></label>' +
-        '<label class="cx-campo"><span>Como você aparece para ela</span><input id="cxMeu" maxlength="80" autocomplete="off" value="' + esc(nomeMeu()) + '" placeholder="Nome da sua empresa"></label></div>' +
-        '<p>Ela só vai ver os eventos em que estiver escalada (pela <b>equipe</b> do evento). Sem colaborador escolhido, a conexão fica pronta e você liga depois.</p>' +
+      var colabs = ler("neg_equipe_colaboradores").filter(function (c) { return c && c.nome; }), clis = nomesClientes();
+      var quem = FTIPO === "equipe" ? '<label class="cx-campo"><span>Quem é (da sua Gestão de pessoas)</span><select id="cxColab">' +
+          colabs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nome) + '</option>'; }).join("") + '<option value="">Outra pessoa (digitar o nome)</option></select></label>' +
+          '<label class="cx-campo" id="cxNomeCx"' + (colabs.length ? ' hidden' : '') + '><span>Nome da pessoa</span><input id="cxNome" maxlength="80" autocomplete="off"></label>'
+        : FTIPO === "cliente" ? '<label class="cx-campo"><span>Qual cliente (como está nos seus eventos)</span><select id="cxColab">' +
+          clis.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("") + '<option value="">Outro (digitar o nome)</option></select></label>' +
+          '<label class="cx-campo" id="cxNomeCx"' + (clis.length ? ' hidden' : '') + '><span>Nome do cliente</span><input id="cxNome" maxlength="60" autocomplete="off"></label>'
+        : '<label class="cx-campo"><span>Nome da empresa ou pessoa parceira</span><input id="cxNome" maxlength="80" autocomplete="off"></label>';
+      var expl = FTIPO === "equipe" ? "A pessoa vê os eventos em que está escalada (pela <b>equipe</b> do evento ou por cachê lançado), inclusive os que já passaram, e o <b>próprio cachê</b>: a receber e recebido."
+        : FTIPO === "cliente" ? "O cliente vê só os <b>eventos dele</b> com você: nome, datas, local, horário e situação. Nenhum valor."
+        : "O parceiro vê só os eventos que você <b>marcar um a um</b> depois, em MINHAS CONEXÕES. Nenhum valor.";
+      h += '<div class="cx-cx" id="cxForm"><h3>CONVIDAR</h3><div class="cx-chips">' + ["equipe", "parceiro", "cliente"].map(function (k) { return '<button class="bw-btn' + (FTIPO === k ? " sel" : "") + '" type="button" data-ftipo="' + k + '">' + TIPOS[k][0] + "</button>"; }).join("") + "</div>" +
+        '<div class="cx-duas">' + quem +
+        '<label class="cx-campo"><span>Como você aparece do outro lado</span><input id="cxMeu" maxlength="80" autocomplete="off" value="' + esc(nomeMeu()) + '" placeholder="Nome da sua empresa"></label></div>' +
+        (FTIPO === "equipe" ? '<label class="cx-ck" style="margin-bottom:10px"><input type="checkbox" id="cxValor" checked> Mostrar o valor do cachê (desligado, a pessoa vê só PAGO ou A RECEBER)</label>' : "") +
+        "<p>" + expl + "</p>" +
         '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="gerar">GERAR O CONVITE</button><button class="bw-btn" type="button" data-cx="fecharForm">CANCELAR</button></div></div>';
     }
     if (FEITO) {
       h += '<div class="cx-cx" style="border-color:#22C55E"><h3>CONVITE PRONTO' + (FEITO.nome ? ' · ' + esc(FEITO.nome.toUpperCase()) : '') + '</h3><p>Mande este link para a pessoa. Ela abre, entra na conta dela e aceita. Vale por 30 dias e só pode ser usado uma vez.</p>' +
         '<div class="cx-link" id="cxLink">' + esc(FEITO.link) + '</div>' +
         '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="copiar" data-l="' + esc(FEITO.link) + '">⧉ COPIAR</button>' + (navigator.share ? '<button class="bw-btn" type="button" data-cx="enviar" data-l="' + esc(FEITO.link) + '">↗ COMPARTILHAR</button>' : '') +
-        '<a class="bw-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("Convite para a minha equipe na Brightway: " + FEITO.link) + '">WHATSAPP</a><button class="bw-btn" type="button" data-cx="fecharFeito">FECHAR</button></div></div>';
+        '<a class="bw-btn" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent("Convite para conectar com a minha conta na Brightway: " + FEITO.link) + '">WHATSAPP</a><button class="bw-btn" type="button" data-cx="fecharFeito">FECHAR</button></div></div>';
     }
     cx.innerHTML = h;
-    var s = $("cxColab"); if (s) s.onchange = function () { $("cxNomeCx").hidden = !!s.value; };
+    var s = $("cxColab"); if (s) s.onchange = function () { var n = $("cxNomeCx"); if (n) n.hidden = !!s.value; };
   }
 
   /* ---------- abas ---------- */
@@ -69,11 +86,12 @@
     if (d.montagem && d.montagem !== d.data) linhas.push("Montagem: " + sem(d.montagem) + ", " + br(d.montagem));
     if (d.desmontagem && d.desmontagem !== d.data) linhas.push("Desmontagem: " + sem(d.desmontagem) + ", " + br(d.desmontagem));
     var passou = fimDe(d) < hoje();
-    var resp = i.resposta === "sim" ? '<span class="cx-selo up">✓ VOCÊ CONFIRMOU</span>' : i.resposta === "nao" ? '<span class="cx-selo dn">VOCÊ NÃO PODE</span>' : (passou ? "" : '<span class="cx-selo mid">AGUARDA A SUA RESPOSTA</span>');
+    var cli = i.tipoCx === "cliente";
+    var resp = cli ? (d.status ? '<span class="cx-selo cz">' + esc(String(d.status).toUpperCase()) + "</span>" : "") : i.resposta === "sim" ? '<span class="cx-selo up">✓ VOCÊ CONFIRMOU</span>' : i.resposta === "nao" ? '<span class="cx-selo dn">VOCÊ NÃO PODE</span>' : (passou ? "" : '<span class="cx-selo mid">AGUARDA A SUA RESPOSTA</span>');
     return '<div class="cx-item" style="--c:' + esc(i.cor) + '" data-bw-card="' + esc(i.id) + '"><div class="cx-dia"><b>' + esc(dia) + "</b><span>" + mes + "</span></div><div style=\"min-width:0\">" +
-      '<span class="cx-selo">' + esc(i.empresa) + "</span>" + resp + (conflito ? '<span class="cx-selo dn">⚠ ' + esc(conflito) + "</span>" : "") +
+      '<span class="cx-selo">' + esc(i.empresa) + '</span><span class="cx-selo cz">' + TIPOS[tp(i.tipoCx)][2] + "</span>" + resp + (conflito ? '<span class="cx-selo dn">⚠ ' + esc(conflito) + "</span>" : "") +
       "<h4>" + esc(d.nome || "Trabalho") + "</h4><small>" + linhas.join("<br>") + "</small>" +
-      (passou ? "" : '<div class="cx-acoes">' + (i.resposta !== "sim" ? '<button class="bw-btn pri" type="button" data-resp="sim" data-id="' + esc(i.id) + '" data-bw-status="ok" data-bw-msg="Presença confirmada" data-bw-id="' + esc(i.id) + '">✓ CONFIRMO PRESENÇA</button>' : "") +
+      (passou || cli ? "" : '<div class="cx-acoes">' + (i.resposta !== "sim" ? '<button class="bw-btn pri" type="button" data-resp="sim" data-id="' + esc(i.id) + '" data-bw-status="ok" data-bw-msg="Presença confirmada" data-bw-id="' + esc(i.id) + '">✓ CONFIRMO PRESENÇA</button>' : "") +
         (i.resposta !== "nao" ? '<button class="bw-btn" type="button" data-resp="nao" data-id="' + esc(i.id) + '">✕ NÃO POSSO</button>' : "") + "</div>") + "</div></div>";
   }
   function conflitoDe(i, todos) {
@@ -83,51 +101,80 @@
     var meu = ler("neg_eventos").filter(function (e) { return e && e.data && !/cancel/i.test(e.status || "") && cruza(d, e); })[0];
     return meu ? "mesmo dia de um evento seu" : "";
   }
+  function cachesHtml(lista, meu, chave, n) {   /* lista de cachês: do lado de quem recebe (meu) e do lado de quem paga */
+    var comValor = lista.filter(function (s) { return (s.dados || {}).valor != null; }), ab = 0, pg = 0;
+    comValor.forEach(function (s) { if (s.dados.pago) pg += +s.dados.valor || 0; else ab += +s.dados.valor || 0; });
+    var nAb = lista.filter(function (s) { return !(s.dados || {}).pago; }).length, h = "";
+    h += '<div class="cx-nums"><div><small>' + (meu ? "A RECEBER" : "A PAGAR") + "</small><b style=\"color:#F59E0B\">" + (comValor.length ? rs(ab) : nAb + (nAb === 1 ? " cachê" : " cachês")) + "</b></div><div><small>" + (meu ? "JÁ RECEBIDO" : "JÁ PAGO") + '</small><b style="color:#22C55E">' + (comValor.length ? rs(pg) : (lista.length - nAb) + (lista.length - nAb === 1 ? " cachê" : " cachês")) + "</b></div></div>";
+    return h + corta(lista, chave, n).map(function (s) { var d = s.dados || {};
+      return '<div class="cx-item" style="--c:' + (d.pago ? "#22C55E" : "#F59E0B") + '"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] + " " + esc(d.data.slice(2, 4)) : "") + '</span></div><div style="min-width:0">' +
+        (s.empresa ? '<span class="cx-selo">' + esc(s.empresa) + "</span>" : "") + '<span class="cx-selo ' + (d.pago ? "up" : "mid") + '">' + (d.pago ? (meu ? "✓ RECEBIDO" : "✓ PAGO") : (meu ? "A RECEBER" : "A PAGAR")) + "</span>" +
+        "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + "</small></div></div>"; }).join("") + maisBt(lista, chave, n);
+  }
+  function corta(lista, chave, n) { return MAIS[chave] || lista.length <= n ? lista : lista.slice(0, n); }
+  function maisBt(lista, chave, n) { return lista.length > n && !MAIS[chave] ? '<div class="cx-acoes"><button class="bw-btn" type="button" data-mais="' + chave + '">VER TODOS (' + lista.length + ")</button></div>" : ""; }
   function comigo() {
-    var c = BWConexoes.cache(), itens = c.itens.filter(function (i) { return i.tipo === "evento"; }), ativas = L.comigo.filter(function (x) { return x.status === "ativa"; });
+    var c = BWConexoes.cache(), ativas = L.comigo.filter(function (x) { return x.status === "ativa"; });
     if (!ativas.length) return vazio("Ninguém conectou você ainda.<br>Quando uma empresa te convidar e você aceitar, os trabalhos em que te escalarem aparecem aqui.");
     if (FILTRO && !ativas.some(function (x) { return x.id === FILTRO; })) FILTRO = "";
-    var h = '<div class="cx-chips"><button class="bw-btn' + (!FILTRO ? " sel" : "") + '" type="button" data-f="">TODAS (' + itens.length + ")</button>" +
-      ativas.map(function (x, k) { var n = itens.filter(function (i) { return i.conexao === x.id; }).length; return '<button class="bw-btn' + (FILTRO === x.id ? " sel" : "") + '" style="--c:' + BWConexoes.CORES[k % 8] + '" type="button" data-f="' + esc(x.id) + '">' + esc(x.nome_dono) + " (" + n + ")</button>"; }).join("") + "</div>";
-    var lista = itens.filter(function (i) { return !FILTRO || i.conexao === FILTRO; }).sort(function (a, b) { return String(a.dados.data).localeCompare(String(b.dados.data)); });
-    var prox = lista.filter(function (i) { return fimDe(i.dados) >= hoje(); }), antes = lista.filter(function (i) { return fimDe(i.dados) < hoje(); }).reverse().slice(0, 8);
-    h += '<div class="cx-cx"><h3>PRÓXIMOS TRABALHOS</h3>' + (prox.length ? prox.map(function (i) { return itemHtml(i, conflitoDe(i, itens)); }).join("") : '<div class="cx-vazio">Nenhum trabalho marcado por enquanto.</div>') +
+    var todosEv = c.itens.filter(function (i) { return i.tipo === "evento"; });
+    var h = '<div class="cx-chips"><button class="bw-btn' + (!FILTRO ? " sel" : "") + '" type="button" data-f="">TODAS (' + todosEv.length + ")</button>" +
+      ativas.map(function (x, k) { var n = todosEv.filter(function (i) { return i.conexao === x.id; }).length; return '<button class="bw-btn' + (FILTRO === x.id ? " sel" : "") + '" style="--c:' + BWConexoes.CORES[k % 8] + '" type="button" data-f="' + esc(x.id) + '">' + esc(x.nome_dono) + " (" + n + ")</button>"; }).join("") + "</div>";
+    var lista = todosEv.filter(function (i) { return !FILTRO || i.conexao === FILTRO; }).sort(function (a, b) { return String(a.dados.data).localeCompare(String(b.dados.data)); });
+    var prox = lista.filter(function (i) { return fimDe(i.dados) >= hoje(); }), antes = lista.filter(function (i) { return fimDe(i.dados) < hoje(); }).reverse();
+    h += '<div class="cx-cx"><h3>PRÓXIMOS TRABALHOS</h3>' + (prox.length ? prox.map(function (i) { return itemHtml(i, conflitoDe(i, todosEv)); }).join("") : '<div class="cx-vazio">Nenhum trabalho marcado por enquanto.</div>') +
       '<label class="cx-ck" style="margin-top:12px"><input type="checkbox" id="cxNaAgenda"' + (lerUi("ui_conexoes_agenda", 1) !== 0 ? " checked" : "") + '> Mostrar estes trabalhos na minha agenda (camada à parte; não mexe nos meus eventos nem nas minhas contas)</label></div>';
-    if (antes.length) h += '<div class="cx-cx"><h3>JÁ PASSARAM</h3>' + antes.map(function (i) { return itemHtml(i, ""); }).join("") + "</div>";
+    var cs = c.itens.filter(function (i) { return i.tipo === "cache" && (!FILTRO || i.conexao === FILTRO); }).sort(function (a, b) { return (a.dados.pago ? 1 : 0) - (b.dados.pago ? 1 : 0) || String(b.dados.data || "").localeCompare(String(a.dados.data || "")); });
+    if (cs.length) h += '<div class="cx-cx" id="cxCaches"><h3>MEUS CACHÊS</h3>' + cachesHtml(cs, true, "cc", 10) +
+      "<p style=\"margin:10px 0 0\">Quem lança e marca como pago é a empresa. Aqui você só acompanha.</p></div>";
+    if (antes.length) h += '<div class="cx-cx" id="cxHist"><h3>JÁ FEITOS (' + antes.length + ")</h3>" + corta(antes, "hist", 8).map(function (i) { return itemHtml(i, ""); }).join("") + maisBt(antes, "hist", 8) + "</div>";
     return h;
   }
   function minhas() {
-    var colabs = ler("neg_equipe_colaboradores").filter(function (c) { return c && c.nome; }), h = "";
+    var colabs = ler("neg_equipe_colaboradores").filter(function (c) { return c && c.nome; }), clis = nomesClientes(), h = "";
     if (L.minhas.length) h += '<div class="cx-cx"><h3>QUEM EU CONECTEI</h3>' + L.minhas.map(function (x) {
-      var at = x.status === "ativa";
-      return '<div class="cx-item" style="--c:' + (at ? "#22C55E" : "#F59E0B") + ';grid-template-columns:minmax(0,1fr)"><div style="min-width:0"><span class="cx-selo ' + (at ? "up" : "mid") + '">' + (at ? "CONECTADO" : "CONVITE ENVIADO") + '</span><span class="cx-selo cz">EQUIPE</span>' +
-        "<h4>" + esc(x.nome_convidado || "Sem nome") + "</h4><small>" + (at ? "Aceito por " + esc(x.email_convidado || "conta BW") + " em " + br(String(x.aceito_em || "").slice(0, 10)) : "Aguardando a pessoa abrir o link e aceitar") + "</small>" +
-        '<label class="cx-campo" style="margin:10px 0 0;max-width:340px"><span>Colaborador ligado (é por ele que o app sabe os eventos)</span><select data-colab="' + esc(x.id) + '"><option value="">Nenhum — não compartilha eventos</option>' +
-        colabs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (String(c.id) === String(x.colab_id) ? " selected" : "") + ">" + esc(c.nome) + "</option>"; }).join("") + "</select></label>" +
-        '<div class="cx-acoes">' + (at ? "" : '<button class="bw-btn" type="button" data-cx="copiar" data-l="' + esc(BWConexoes.link(x.token)) + '">⧉ COPIAR O LINK</button>') +
+      var at = x.status === "ativa", k = tp(x.tipo), liga = "";
+      if (k === "equipe") liga = '<label class="cx-campo" style="margin:10px 0 0;max-width:340px"><span>Colaborador ligado (é por ele que o app sabe os eventos e os cachês)</span><select data-colab="' + esc(x.id) + '"><option value="">Nenhum — não compartilha nada</option>' +
+          colabs.map(function (c) { return '<option value="' + esc(c.id) + '"' + (String(c.id) === String(x.colab_id) ? " selected" : "") + ">" + esc(c.nome) + "</option>"; }).join("") + "</select></label>" +
+          '<label class="cx-ck" style="margin-top:10px"><input type="checkbox" data-valor="' + esc(x.id) + '"' + (x.mostra_valor !== false ? " checked" : "") + "> Mostrar o valor do cachê (desligado, a pessoa vê só PAGO ou A RECEBER)</label>";
+      else if (k === "cliente") { var tem = clis.indexOf(x.colab_id) > -1;
+        liga = '<label class="cx-campo" style="margin:10px 0 0;max-width:340px"><span>Cliente ligado (como está nos seus eventos)</span><select data-colab="' + esc(x.id) + '"><option value="">Nenhum — não compartilha nada</option>' +
+          (x.colab_id && !tem ? '<option selected value="' + esc(x.colab_id) + '">' + esc(x.colab_id) + "</option>" : "") +
+          clis.map(function (c) { return '<option value="' + esc(c) + '"' + (c === x.colab_id ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>"; }
+      else { var evs = ler("neg_eventos").filter(function (e) { return e && e.id && e.data && !/cancel/i.test(e.status || ""); }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
+        var marc = evs.filter(function (e) { return (e.parceiros || []).map(String).indexOf(String(x.id)) > -1; }).length;
+        liga = "<small>" + marc + (marc === 1 ? " evento dividido" : " eventos divididos") + " com este parceiro</small>" +
+          (EVS === x.id ? '<div class="cx-evs">' + (evs.length ? evs.slice(0, 80).map(function (e) { return '<label class="cx-ck"><input type="checkbox" data-parc="' + esc(x.id) + '" data-ev="' + esc(e.id) + '"' + ((e.parceiros || []).map(String).indexOf(String(x.id)) > -1 ? " checked" : "") + "> " + br(e.data) + "/" + esc(String(e.data).slice(2, 4)) + " · " + esc(e.nome || "Evento") + "</label>"; }).join("") : "Você ainda não tem eventos.") + "</div>" : ""); }
+      return '<div class="cx-item" style="--c:' + (at ? "#22C55E" : "#F59E0B") + ';grid-template-columns:minmax(0,1fr)"><div style="min-width:0"><span class="cx-selo ' + (at ? "up" : "mid") + '">' + (at ? "CONECTADO" : "CONVITE ENVIADO") + '</span><span class="cx-selo cz">' + TIPOS[k][0] + "</span>" +
+        "<h4>" + esc(x.nome_convidado || "Sem nome") + "</h4><small>" + (at ? "Aceito por " + esc(x.email_convidado || "conta BW") + " em " + br(String(x.aceito_em || "").slice(0, 10)) : "Aguardando a pessoa abrir o link e aceitar") + "</small>" + liga +
+        '<div class="cx-acoes">' + (k === "parceiro" ? '<button class="bw-btn" type="button" data-cx="evs" data-id="' + esc(x.id) + '">' + (EVS === x.id ? "✓ PRONTO" : "ESCOLHER OS EVENTOS") + "</button>" : "") +
+        (at ? "" : '<button class="bw-btn" type="button" data-cx="copiar" data-l="' + esc(BWConexoes.link(x.token)) + '">⧉ COPIAR O LINK</button>') +
         '<button class="bw-btn perigo" type="button" data-cx="desconectar" data-id="' + esc(x.id) + '" data-n="' + esc(x.nome_convidado) + '">' + (at ? "DESCONECTAR" : "CANCELAR O CONVITE") + "</button></div></div></div>";
     }).join("") + "</div>";
     if (L.comigo.length) h += '<div class="cx-cx"><h3>QUEM ME CONECTOU</h3>' + L.comigo.map(function (x) {
-      return '<div class="cx-item" style="--c:#4C8DFF;grid-template-columns:minmax(0,1fr)"><div style="min-width:0"><span class="cx-selo up">CONECTADO</span><span class="cx-selo cz">VOCÊ É DA EQUIPE</span><h4>' + esc(x.nome_dono) + "</h4><small>" + esc(x.email_dono || "") + " · desde " + br(String(x.aceito_em || "").slice(0, 10)) + "</small>" +
+      return '<div class="cx-item" style="--c:#4C8DFF;grid-template-columns:minmax(0,1fr)"><div style="min-width:0"><span class="cx-selo up">CONECTADO</span><span class="cx-selo cz">' + TIPOS[tp(x.tipo)][1] + "</span><h4>" + esc(x.nome_dono) + "</h4><small>" + esc(x.email_dono || "") + " · desde " + br(String(x.aceito_em || "").slice(0, 10)) + "</small>" +
         '<div class="cx-acoes"><button class="bw-btn perigo" type="button" data-cx="desconectar" data-id="' + esc(x.id) + '" data-n="' + esc(x.nome_dono) + '">SAIR DESTA CONEXÃO</button></div></div></div>'; }).join("") + "</div>";
-    if (!h) h = vazio("Você ainda não tem conexões.<br>Toque em <b>＋ CONVIDAR</b> para ligar alguém da sua equipe à conta dele.");
+    if (!h) h = vazio("Você ainda não tem conexões.<br>Toque em <b>＋ CONVIDAR</b> para ligar a sua conta à de alguém da equipe, de um parceiro ou de um cliente.");
     return h;
   }
   function envio() {
     var ativas = L.minhas.filter(function (x) { return x.status === "ativa"; });
-    var h = '<div class="cx-cx"><div class="cx-duas"><div class="cx-sim"><p><b>O que vai para a pessoa</b></p><ul class="cx-lista"><li>Nome do evento, datas, local, montagem, desmontagem, horário e situação</li><li>Só dos eventos em que ela está na equipe</li></ul></div>' +
+    var h = '<div class="cx-cx"><div class="cx-duas"><div class="cx-sim"><p><b>O que vai</b></p><ul class="cx-lista"><li>Nome do evento, datas, local, montagem, desmontagem, horário e situação</li><li><b>Equipe:</b> os eventos em que a pessoa está na equipe ou tem cachê lançado (inclusive os passados) e o próprio cachê</li><li><b>Parceiro:</b> só os eventos que você marcar · <b>Cliente:</b> só os eventos dele</li></ul></div>' +
       '<div class="cx-nao"><p><b>O que nunca vai</b></p><ul class="cx-lista"><li>Valor do contrato e o que o cliente pagou</li><li>Nome e dados do cliente, custos, lucro, cachê dos outros</li><li>Lançamentos, orçamentos, CRM, documentos e fotos</li></ul></div></div></div>';
     if (!ativas.length) return h + vazio("Nada compartilhado: você ainda não tem conexão aceita.");
     var todos = (L.cartoes || []).filter(function (s) { return s.dono === L.eu; });
     return h + ativas.map(function (x) {
-      var cs = todos.filter(function (s) { return s.conexao === x.id; }).sort(function (a, b) { return String((a.dados || {}).data).localeCompare(String((b.dados || {}).data)); });
-      return '<div class="cx-cx"><h3>' + esc((x.nome_convidado || "Sem nome").toUpperCase()) + " VÊ " + cs.length + (cs.length === 1 ? " EVENTO" : " EVENTOS") + "</h3>" +
-        (x.colab_id ? "" : "<p>Sem colaborador ligado: escolha em MINHAS CONEXÕES para começar a compartilhar.</p>") +
-        (cs.length ? cs.map(function (s) { var d = s.dados || {};
-          return '<div class="cx-item" style="--c:#4C8DFF"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] : "") + '</span></div><div style="min-width:0">' +
-            (s.resposta === "sim" ? '<span class="cx-selo up">✓ CONFIRMOU PRESENÇA</span>' : s.resposta === "nao" ? '<span class="cx-selo dn">NÃO PODE</span>' : '<span class="cx-selo cz">AINDA NÃO RESPONDEU</span>') +
-            "<h4>" + esc(d.nome || "Evento") + "</h4><small>" + quando(d) + (d.hora ? " · " + esc(d.hora) : "") + (d.local ? "<br>📍 " + esc(d.local) : "") + (d.montagem && d.montagem !== d.data ? "<br>Montagem: " + br(d.montagem) : "") + "</small></div></div>"; }).join("")
-          : (x.colab_id ? '<div class="cx-vazio">Nenhum evento com esta pessoa na equipe (de 30 dias atrás em diante).<br>Em EVENTOS, escolha a equipe em que ela está.</div>' : "")) + "</div>";
+      var k = tp(x.tipo), meus = todos.filter(function (s) { return s.conexao === x.id; });
+      var cs = meus.filter(function (s) { return s.tipo === "evento"; }).sort(function (a, b) { return String((b.dados || {}).data).localeCompare(String((a.dados || {}).data)); });
+      var ca = meus.filter(function (s) { return s.tipo === "cache"; }).sort(function (a, b) { return String((b.dados || {}).data || "").localeCompare(String((a.dados || {}).data || "")); });
+      var falta = k === "parceiro" ? "" : x.colab_id ? "" : "<p>Sem " + (k === "cliente" ? "cliente" : "colaborador") + " ligado: escolha em MINHAS CONEXÕES para começar a compartilhar.</p>";
+      return '<div class="cx-cx"><h3>' + esc((x.nome_convidado || "Sem nome").toUpperCase()) + " · " + TIPOS[k][0] + " · VÊ " + cs.length + (cs.length === 1 ? " EVENTO" : " EVENTOS") + (k === "equipe" ? " E " + ca.length + (ca.length === 1 ? " CACHÊ" : " CACHÊS") : "") + "</h3>" + falta +
+        (cs.length ? corta(cs, "ev" + x.id, 6).map(function (s) { var d = s.dados || {};
+          return '<div class="cx-item" style="--c:#4C8DFF"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] + " " + esc(d.data.slice(2, 4)) : "") + '</span></div><div style="min-width:0">' +
+            (k === "cliente" || fimDe(d) < hoje() ? "" : s.resposta === "sim" ? '<span class="cx-selo up">✓ CONFIRMOU PRESENÇA</span>' : s.resposta === "nao" ? '<span class="cx-selo dn">NÃO PODE</span>' : '<span class="cx-selo cz">AINDA NÃO RESPONDEU</span>') +
+            "<h4>" + esc(d.nome || "Evento") + "</h4><small>" + quando(d) + (d.hora ? " · " + esc(d.hora) : "") + (d.local ? "<br>📍 " + esc(d.local) : "") + (d.montagem && d.montagem !== d.data ? "<br>Montagem: " + br(d.montagem) : "") + "</small></div></div>"; }).join("") + maisBt(cs, "ev" + x.id, 6)
+          : (falta ? "" : '<div class="cx-vazio">' + (k === "parceiro" ? "Nenhum evento marcado. Em MINHAS CONEXÕES, toque em ESCOLHER OS EVENTOS." : k === "cliente" ? "Nenhum evento com este cliente." : "Nenhum evento com esta pessoa na equipe.<br>Em EVENTOS, escolha a equipe em que ela está.") + "</div>")) +
+        (ca.length ? '<p style="margin:12px 0 8px"><b>CACHÊS QUE A PESSOA VÊ</b>' + (x.mostra_valor !== false ? "" : " (sem o valor)") + "</p>" + cachesHtml(ca, false, "ca" + x.id, 5) : "") + "</div>";
     }).join("");
   }
   function desenhar() {
@@ -151,7 +198,9 @@
   function limparEndereco() { TOKEN = ""; CONVITE = null; try { history.replaceState(null, "", "conexoes.html"); } catch (e) {} }
 
   document.addEventListener("click", async function (ev) {
-    var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp]"); if (!b) return;
+    var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo]"); if (!b) return;
+    if (b.dataset.mais) { MAIS[b.dataset.mais] = 1; desenhar(); return; }
+    if (b.dataset.ftipo) { FTIPO = b.dataset.ftipo; desenharConvite(); return; }
     if (b.dataset.aba) { ABA = b.dataset.aba; desenhar(); return; }
     if ("f" in b.dataset) { FILTRO = b.dataset.f; desenhar(); return; }
     if (b.dataset.resp) { b.disabled = true;
@@ -161,26 +210,34 @@
     else if (a === "fecharForm") { FORM = false; desenhar(); }
     else if (a === "fecharFeito") { FEITO = null; desenhar(); }
     else if (a === "copiar") { try { await navigator.clipboard.writeText(b.dataset.l); aviso("✓ Link copiado"); } catch (e) { aviso("Segure o link para copiar", 1); } }
-    else if (a === "enviar") { try { await navigator.share({ text: "Convite para a minha equipe na Brightway", url: b.dataset.l }); } catch (e) {} }
+    else if (a === "enviar") { try { await navigator.share({ text: "Convite para conectar com a minha conta na Brightway", url: b.dataset.l }); } catch (e) {} }
     else if (a === "aceitar") { b.disabled = true;
       try { await BWConexoes.aceitar(TOKEN); limparEndereco(); ABA = "comigo"; aviso("✓ Conexão aceita"); await carregar(); } catch (e) { aviso(BWConexoes.msg(e.message), 1); CONVITE = { erro: e.message }; desenharConvite(); } }
+    else if (a === "evs") { EVS = EVS === b.dataset.id ? "" : b.dataset.id; desenhar(); }
     else if (a === "gerar") {
-      var s = $("cxColab"), col = s && s.value ? ler("neg_equipe_colaboradores").filter(function (c) { return String(c.id) === s.value; })[0] : null;
-      var nome = col ? col.nome : ($("cxNome").value || "").trim();
-      if (!nome) { aviso("Escreva o nome da pessoa", 1); return; }
-      if (!$("cxMeu").value.trim()) { aviso("Escreva como você aparece para ela", 1); return; }
+      var s = $("cxColab"), campo = $("cxNome"), col = null, nome = "", lig = "";
+      if (FTIPO === "equipe") { col = s && s.value ? ler("neg_equipe_colaboradores").filter(function (c) { return String(c.id) === s.value; })[0] : null; nome = col ? col.nome : (campo.value || "").trim(); lig = col ? col.id : ""; }
+      else if (FTIPO === "cliente") { nome = s && s.value ? s.value : (campo.value || "").trim(); lig = nome.slice(0, 60); }
+      else nome = (campo.value || "").trim();
+      if (!nome) { aviso("Escreva o nome", 1); return; }
+      if (!$("cxMeu").value.trim()) { aviso("Escreva como você aparece", 1); return; }
       b.disabled = true;
-      try { var r = await BWConexoes.convidar({ nome: nome, colabId: col ? col.id : "", nomeDono: $("cxMeu").value }); FORM = false; FEITO = { link: r.link, nome: nome }; ABA = "minhas"; await carregar(); }
+      try { var r = await BWConexoes.convidar({ tipo: FTIPO, nome: nome, colabId: lig, nomeDono: $("cxMeu").value, mostraValor: !$("cxValor") || $("cxValor").checked }); FORM = false; FEITO = { link: r.link, nome: nome }; ABA = "minhas"; await carregar(); }
       catch (e) { aviso(BWConexoes.msg(e.message), 1); b.disabled = false; }
     }
     else if (a === "desconectar") {
-      if (!confirm("Desconectar de " + (b.dataset.n || "esta pessoa") + "?\n\nOs eventos compartilhados por esta conexão somem para os dois lados. Nada das contas é apagado.")) return;
+      if (!confirm("Desconectar de " + (b.dataset.n || "esta pessoa") + "?\n\nOs eventos e cachês compartilhados por esta conexão somem para os dois lados. Nada das contas é apagado.")) return;
       try { await BWConexoes.desconectar(b.dataset.id); aviso("Conexão desfeita"); await carregar(); } catch (e) { aviso(BWConexoes.msg(e.message), 1); }
     }
   });
   document.addEventListener("change", async function (ev) {
     var t = ev.target;
     if (t.id === "cxNaAgenda") { try { localStorage.setItem("ui_conexoes_agenda", t.checked ? "1" : "0"); } catch (e) {} aviso(t.checked ? "Na sua agenda" : "Fora da sua agenda"); return; }
+    if (t.dataset && t.dataset.valor) { try { await BWConexoes.mudar(t.dataset.valor, { mostraValor: t.checked }); aviso(t.checked ? "✓ Mostra o valor" : "✓ Sem o valor"); await carregar(); } catch (e) { aviso(BWConexoes.msg(e.message), 1); } return; }
+    if (t.dataset && t.dataset.parc) {
+      var l = ler("neg_eventos"), e = l.filter(function (y) { return y && String(y.id) === t.dataset.ev; })[0]; if (!e) return;
+      var ps = (e.parceiros || []).map(String).filter(function (q) { return q !== t.dataset.parc; }); if (t.checked) ps.push(t.dataset.parc); e.parceiros = ps; e._ed = Date.now();
+      gravar("neg_eventos", l); aviso(t.checked ? "✓ Dividido com o parceiro" : "Tirado do parceiro"); L = await BWConexoes.rodada(true) || L; abas(); return; }
     if (t.dataset && t.dataset.colab) { try { await BWConexoes.mudar(t.dataset.colab, { colabId: t.value }); aviso("✓ Salvo"); await carregar(); } catch (e) { aviso(BWConexoes.msg(e.message), 1); } }
   });
   $("cxConvidar").onclick = function () { if (L && L.erro) { aviso(BWConexoes.msg(L.erro), 1); return; } FORM = true; FEITO = null; desenhar(); var f = $("cxForm"); if (f) f.scrollIntoView({ block: "nearest", behavior: "smooth" }); };

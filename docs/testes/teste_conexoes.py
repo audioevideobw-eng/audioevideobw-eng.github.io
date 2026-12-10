@@ -71,7 +71,13 @@ DADOS_A = {"neg_equipe_colaboradores": [{"id": "c1", "nome": "Anderson Teste"}, 
            "neg_eventos": [{"id": "e1", "nome": "Convenção Alfa", "cliente": "Cliente Secreto SA", "data": D(5), "dataFim": D(6), "local": "Expominas", "montagem": D(4), "equipeId": "q1", "contratado": "98765", "recebido": "4321", "status": "Confirmado", "gastos": [{"id": "g1", "desc": "Custo oculto", "valor": 777}]},
                            {"id": "e2", "nome": "Evento da outra equipe", "data": D(8), "equipeId": "q2", "contratado": "5555"},
                            {"id": "e3", "nome": "Evento cancelado", "data": D(9), "equipeId": "q1", "status": "Cancelado"},
-                           {"id": "e4", "nome": XSS, "data": D(12), "local": "<b>Local</b>", "equipeId": "q1", "contratado": "100"}]}
+                           {"id": "e4", "nome": XSS, "data": D(12), "local": "<b>Local</b>", "equipeId": "q1", "contratado": "100"},
+                           {"id": "e5", "nome": "Feira antiga", "data": D(-200), "local": "Serraria", "equipeId": "q1", "contratado": "31313"},
+                           {"id": "e6", "nome": "Show do ano passado", "cliente": "Cliente Secreto SA", "data": D(-90), "equipeId": "q2", "contratado": "42424"}],
+           "neg_clientes": [{"id": "k1", "nome": "Cliente Secreto SA"}],
+           "neg_equipe_pagamentos": [{"id": "p1", "colabId": "c1", "colab": "Anderson Teste", "eventoId": "e1", "evento": "Convenção Alfa", "valor": "1.500,00", "data": D(5), "pago": False, "obs": "obs interna"},
+                                     {"id": "p2", "colab": "anderson teste", "eventoId": "e6", "evento": "Show do ano passado", "valor": 800, "data": D(-90), "pago": True},
+                                     {"id": "p3", "colabId": "c2", "colab": "Bruna Teste", "eventoId": "e2", "valor": "999", "data": D(8), "pago": False}]}
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
     for larg in (1280, 390):
@@ -118,20 +124,25 @@ with sync_playwright() as p:
 
         # A publica (sozinho, ao abrir)
         entrar("ua", DADOS_A); abrir(espera=3000)
-        d = db(); refs = sorted(s["ref"] for s in d["cp"])
-        ok(refs == ["e1", "e4"], f"só os eventos da equipe do colaborador viram cartão (sem a outra equipe, sem cancelado): {refs}")
+        d = db(); refs = sorted(s["ref"] for s in d["cp"] if s["tipo"] == "evento")
+        ok(refs == ["e1", "e4", "e5", "e6"], f"eventos da equipe dele + o que tem cachê dele, INCLUSIVE os passados (sem a outra equipe, sem cancelado): {refs}")
+        cs = {s["ref"]: s["dados"] for s in d["cp"] if s["tipo"] == "cache"}
+        ok(sorted(cs) == ["p1", "p2"] and cs["p1"]["valor"] == 1500 and cs["p1"]["pago"] is False and cs["p2"]["valor"] == 800 and cs["p2"]["pago"] is True and cs["p2"]["evento"] == "Show do ano passado", f"os cachês DELE viram cartão (pelo id ou pelo nome), nunca o da colega: {cs}")
+        ok(not any(x in json.dumps(d["cp"], ensure_ascii=False) for x in ("999", "obs interna", "31313", "42424", "Bruna")), "cachê dos outros, observação e contratos antigos não vão")
         bruto = json.dumps(d["cp"], ensure_ascii=False)
         ok(not any(x in bruto for x in ("98765", "4321", "Cliente Secreto", "Custo oculto", "777", "contratado", "recebido", "gastos", "cliente")), "o cartão NÃO leva valor, recebido, cliente nem custos")
         c1 = [s for s in d["cp"] if s["ref"] == "e1"][0]["dados"]
         ok(c1["nome"] == "Convenção Alfa" and c1["data"] == D(5) and c1["dataFim"] == D(6) and c1["local"] == "Expominas" and c1["montagem"] == D(4), "o cartão leva nome, datas, local e montagem")
         pg.click("[data-aba=envio]"); pg.wait_for_timeout(200); t = corpo()
-        ok("vê 2 eventos" in t and "convenção alfa" in t and "ainda não respondeu" in t and "nunca vai" in t, "O QUE EU COMPARTILHO mostra exatamente o que a pessoa vê")
+        ok("vê 4 eventos e 2 cachês" in t and "a pagar" in t and "convenção alfa" in t and "ainda não respondeu" in t and "nunca vai" in t, "O QUE EU COMPARTILHO mostra exatamente o que a pessoa vê")
         ok("conectado" in (pg.click("[data-aba=minhas]") or pg.inner_text("#cxCorpo").lower()) and "ub@exemplo.com" in pg.inner_text("#cxCorpo"), "A vê que o convite foi aceito e por qual e-mail")
 
         # B vê, sem XSS, confirma
         entrar("ub"); abrir(espera=3000); t = pg.inner_text("#cxCorpo")
         ok("Convenção Alfa" in t and "Produtora Exemplo" in t and "Expominas" in t, "B vê o trabalho com o nome da empresa, datas e local")
         ok("98765" not in pg.content() and "Cliente Secreto" not in pg.content(), "nada de valor nem de cliente na tela de B")
+        ok("MEUS CACHÊS" in t and "1.500,00" in t.replace("\xa0", " ") and "800,00" in t and "A RECEBER" in t and "RECEBIDO" in t and "999" not in t, "B vê os cachês dele: a receber e recebido, com o valor")
+        ok("JÁ FEITOS (2)" in t and "Feira antiga" in t and "Show do ano passado" in t, "B vê também os trabalhos que já passaram")
         ok(pg.evaluate("()=>window.__xss") is None and pg.locator("#cxCorpo img").count() == 0 and "<img" in t, "nome malicioso do evento aparece como texto e não executa")
         ok(pg.evaluate("()=>BWConexoes.novos()") == 0 and pg.locator("[data-f]").count() == 2, "filtro TODAS + a empresa; abrir marca como visto")
         pg.locator("[data-resp=sim]").first.click(force=True); pg.wait_for_timeout(1800)
@@ -148,25 +159,48 @@ with sync_playwright() as p:
         ok(depois == foto_b, "NENHUMA chave de dados de B mudou (eventos, lançamentos, agenda própria)")
         # B não consegue mexer no cartão nem trocar a própria resposta por fora
         r = pg.evaluate("""async()=>{ var c = BWSync.cliente(); var s = (await c.from('bw_compartilhados').select('*')).data[0];
+          var n0 = (await c.from('bw_compartilhados').select('*')).data.length;
           await c.from('bw_compartilhados').update({dados: {nome: 'hack'}}).eq('id', s.id); await c.from('bw_compartilhados').delete().eq('id', s.id);
-          var i = await c.from('bw_compartilhados').insert({conexao: s.conexao, tipo: 'evento', ref: 'zz', dados: {}}); return {n: (await c.from('bw_compartilhados').select('*')).data.length, ins: !!i.error}; }""")
-        d = db(); ok(r["n"] == 2 and r["ins"] and "hack" not in json.dumps(d["cp"]), "B não altera, não apaga e não cria cartão (só quem escalou)")
+          var i = await c.from('bw_compartilhados').insert({conexao: s.conexao, tipo: 'evento', ref: 'zz', dados: {}}); return {n: (await c.from('bw_compartilhados').select('*')).data.length, n0: n0, ins: !!i.error}; }""")
+        d = db(); ok(r["n"] == r["n0"] == 6 and r["ins"] and "hack" not in json.dumps(d["cp"]), "B não altera, não apaga e não cria cartão (só quem escalou)")
         entrar("uc"); abrir(espera=2500)
         ok(pg.evaluate("async()=>{var c=BWSync.cliente();return (await c.from('bw_compartilhados').select('*')).data.length+(await c.from('bw_conexoes').select('*')).data.length}") == 0, "uma terceira conta não enxerga nada")
 
         # A vê a resposta; muda a data → presença zera; tira da equipe → cartão some
         entrar("ua", DADOS_A); abrir(espera=3000); pg.click("[data-aba=envio]"); pg.wait_for_timeout(200)
         ok("confirmou presença" in corpo(), "A vê que B confirmou presença")
-        novo = json.loads(json.dumps(DADOS_A)); novo["neg_eventos"][0]["data"] = D(15); novo["neg_eventos"][0]["dataFim"] = D(16); novo["neg_eventos"][3]["equipeId"] = "q2"
+        novo = json.loads(json.dumps(DADOS_A)); novo["neg_eventos"][0]["data"] = D(15); novo["neg_eventos"][0]["dataFim"] = D(16); novo["neg_eventos"][3]["equipeId"] = "q2"; novo["neg_equipe_pagamentos"][0]["pago"] = True
         entrar("ua", novo); abrir(espera=3000); d = db()
-        ok(sorted(s["ref"] for s in d["cp"]) == ["e1"], "tirar a pessoa da equipe do evento apaga o cartão")
-        ok(d["cp"][0]["dados"]["data"] == D(15) and d["cp"][0]["resposta"] == "", "mudar a data atualiza o cartão e pede a presença de novo")
+        ok(sorted(s["ref"] for s in d["cp"] if s["tipo"] == "evento") == ["e1", "e5", "e6"], "tirar a pessoa da equipe do evento apaga o cartão")
+        e1 = [s for s in d["cp"] if s["ref"] == "e1"][0]
+        ok(e1["dados"]["data"] == D(15) and e1["resposta"] == "", "mudar a data atualiza o cartão e pede a presença de novo")
+        ok([s for s in d["cp"] if s["ref"] == "p1"][0]["dados"]["pago"] is True, "marcar o cachê como PAGO atualiza o cartão")
+        pg.click("[data-aba=minhas]"); pg.wait_for_timeout(200); pg.locator("[data-valor]").first.click(force=True); pg.wait_for_timeout(2500); d = db()
+        ok(all(s["dados"]["valor"] is None for s in d["cp"] if s["tipo"] == "cache") and len([s for s in d["cp"] if s["tipo"] == "cache"]) == 2, "desligar MOSTRAR O VALOR tira o número dos cartões (fica só pago / a receber)")
+
+        # CLIENTE e PARCEIRO
+        pg.click("#cxConvidar"); pg.wait_for_timeout(200); pg.click("[data-ftipo=cliente]"); pg.wait_for_timeout(150); pg.select_option("#cxColab", "Cliente Secreto SA"); pg.click("[data-cx=gerar]"); pg.wait_for_timeout(1500)
+        tokc = [c for c in db()["cx"] if c["tipo"] == "cliente"][0]["token"]
+        pg.click("[data-cx=fecharFeito]"); pg.click("#cxConvidar"); pg.wait_for_timeout(200); pg.click("[data-ftipo=parceiro]"); pg.wait_for_timeout(150); pg.fill("#cxNome", "Parceira Teste"); pg.click("[data-cx=gerar]"); pg.wait_for_timeout(1500)
+        tokp = [c for c in db()["cx"] if c["tipo"] == "parceiro"][0]["token"]
+        entrar("uc"); abrir("conexoes.html?c=" + tokc); ok("CLIENTE" in pg.inner_text("#cxConvite") and "presença" not in pg.inner_text("#cxConvite"), "convite de CLIENTE explica o que o cliente vê"); pg.click("[data-cx=aceitar]"); pg.wait_for_timeout(1500)
+        entrar("ud"); abrir("conexoes.html?c=" + tokp); ok("PARCEIRO" in pg.inner_text("#cxConvite"), "convite de PARCEIRO"); pg.click("[data-cx=aceitar]"); pg.wait_for_timeout(1500)
+        entrar("ua", novo); abrir(espera=3000); pg.click("[data-aba=minhas]"); pg.wait_for_timeout(200); d = db()
+        idc = [c for c in d["cx"] if c["tipo"] == "cliente"][0]["id"]; idp = [c for c in d["cx"] if c["tipo"] == "parceiro"][0]["id"]
+        ok(sorted(s["ref"] for s in d["cp"] if s["conexao"] == idc) == ["e1", "e6"] and not [s for s in d["cp"] if s["conexao"] == idp], "CLIENTE recebe só os eventos dele (sem cachês); PARCEIRO começa sem nada")
+        pg.click("[data-cx=evs]"); pg.wait_for_timeout(200); pg.locator("[data-parc][data-ev=e2]").click(force=True); pg.wait_for_timeout(2500); d = db()
+        ok([s["ref"] for s in d["cp"] if s["conexao"] == idp] == ["e2"] and "5555" not in json.dumps(d["cp"]), "PARCEIRO recebe o evento marcado, sem valor")
+        entrar("uc"); abrir(espera=3000); t = pg.inner_text("#cxCorpo")
+        ok("Convenção Alfa" in t and "SEU EVENTO" in t and pg.locator("[data-resp]").count() == 0 and "MEUS CACHÊS" not in t and "Evento da outra" not in t, "o cliente vê só os eventos dele, sem botão de presença e sem cachê")
+        entrar("ud"); abrir(espera=3000); t = pg.inner_text("#cxCorpo")
+        ok("Evento da outra equipe" in t and "PARCERIA" in t and "Convenção" not in t, "o parceiro vê só o evento dividido")
+        entrar("ua", novo); abrir(espera=3000)
         estouro = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(estouro <= 0, f"sem estouro na largura ({estouro})")
 
         # B desconecta
         entrar("ub"); abrir(espera=3000); ok(D(15)[8:] in pg.inner_text("#cxCorpo") and "aguarda a sua resposta" in corpo(), "B vê a data nova e o pedido de resposta")
         pg.click("[data-aba=minhas]"); pg.wait_for_timeout(200); pg.click("[data-cx=desconectar]"); pg.wait_for_timeout(2000)
-        d = db(); ok(d["cx"] == [] and d["cp"] == [] and pg.evaluate("()=>BWConexoes.cache().itens.length") == 0, "B sai da conexão: conexão e cartões somem dos dois lados e do aparelho")
+        d = db(); ok(not [c for c in d["cx"] if c["tipo"] == "equipe"] and not [s for s in d["cp"] if s["tipo"] == "cache"] and pg.evaluate("()=>BWConexoes.cache().itens.length") == 0, "B sai da conexão: conexão e cartões somem dos dois lados e do aparelho")
         ok(not erros, "sem erro de JavaScript" + (": " + erros[0][:140] if erros else ""))
         ctx.close()
     b.close()
