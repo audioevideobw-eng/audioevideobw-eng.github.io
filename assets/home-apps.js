@@ -60,10 +60,9 @@
     for (var i = 0; i < N; i++) (function (i) {
       var a = app(v[i]), el;
       if (a) {
-        el = document.createElement("a"); el.className = "hat-app"; el.href = a.href || "#"; el.title = a.nome + " — " + a.sub;
-        el.innerHTML = tile(a) + '<span class="hat-n"></span><button type="button" class="hat-ed" aria-label="Trocar este atalho">✎</button>';
+        el = document.createElement("a"); el.className = "hat-app"; el.href = a.href || "#"; el.title = a.nome + " — " + a.sub + " (segure para trocar ou tirar)";
+        el.innerHTML = tile(a) + '<span class="hat-n"></span>';   /* dono 10/12: sem lápis — SEGURAR (ou botão direito) troca ou tira */
         el.querySelector(".hat-n").textContent = curto(a);
-        el.querySelector(".hat-ed").addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); escolher(i); });
         el.addEventListener("contextmenu", function (e) { e.preventDefault(); escolher(i); });
         var t = 0, seg = false;
         el.addEventListener("pointerdown", function () { seg = false; clearTimeout(t); t = setTimeout(function () { seg = true; escolher(i); }, 550); });
@@ -93,8 +92,8 @@
     }
     alvo = i; var v = ler(), usados = {}; v.forEach(function (id, k) { if (id && k !== i) usados[id] = 1; });
     var cx = document.createElement("div"); cx.className = "hat-cx";
-    cx.innerHTML = '<div class="hat-cab"><b>ESCOLHA O ATALHO</b><small>Um app ou uma área. Fica como botão na página principal (lugar ' + (i + 1) + ' de ' + N + ').</small><button type="button" class="hat-x" aria-label="Fechar">✕</button></div><div class="hat-rola"></div>' +
-      (v[i] ? '<button type="button" class="hat-tirar">✕ DEIXAR ESTE LUGAR VAZIO</button>' : "");
+    cx.innerHTML = '<div class="hat-cab"><b>' + (v[i] ? 'TROCAR OU TIRAR' : 'ESCOLHA O ATALHO') + '</b><small>Um app ou uma área. Fica como botão na página principal (lugar ' + (i + 1) + ' de ' + N + ').</small><button type="button" class="hat-x" aria-label="Fechar">✕</button></div>' +
+      (v[i] ? '<button type="button" class="hat-tirar">🗑 TIRAR ESTE ATALHO</button><div class="hat-sec">OU TROCAR POR OUTRO</div>' : "") + '<div class="hat-rola"></div>';
     var rola = cx.querySelector(".hat-rola");
     function secao(tit, ids) {
       var its = ids.map(app).filter(function (a) { return a && !usados[a.id]; }); if (!its.length) return;

@@ -1107,5 +1107,21 @@ html.bw-oculto.bw-fin canvas{filter:blur(9px)}
 .hat-op{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:6px 2px;border:1.5px solid transparent;border-radius:14px;background:none;cursor:pointer}
 .hat-op .hat-n{color:var(--m-texto,#E6ECF7);text-shadow:none;max-width:100%}
 .hat-op:hover,.hat-op.sel{border-color:var(--m-dest,#E8B54A);background:var(--m-cartao2,rgba(255,255,255,.04))}
-.hat-tirar{margin-top:12px;min-height:42px;border-radius:12px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:transparent;color:var(--m-texto2,#b8c4d8);font:800 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer}
+.hat-tirar{margin:0 0 4px;min-height:42px;border-radius:12px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:transparent;color:var(--m-texto2,#b8c4d8);font:800 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer}
 @media (max-width:600px){.hat-app{width:58px}.hat-ico{width:44px;height:44px;border-radius:13px}.hat-fila{gap:clamp(10px,6%,30px)}}
+
+/* 10/12 (dono): TOUR de primeiro acesso e NOVIDADES (assets/bw-tour.js) — acende o lugar e explica num balão */
+.bwt-cam{position:fixed;inset:0;z-index:9700;display:none}
+.bwt-cam.on{display:block}
+.bwt-furo{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(3,7,18,.72),0 0 0 2px var(--m-dest,#E8B54A),0 0 26px 2px rgba(232,181,74,.55);pointer-events:none;transition:left .25s,top .25s,width .25s,height .25s}
+.bwt-bal{position:fixed;width:min(340px,calc(100vw - 16px));box-sizing:border-box;padding:16px 16px 12px;border-radius:18px;background:var(--m-cartao,#111a2e);border:1px solid var(--m-linha,rgba(255,255,255,.16));color:var(--m-texto,#E6ECF7);box-shadow:0 20px 50px -12px rgba(0,0,0,.8)}
+.bwt-bal.meio{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+.bwt-t{display:block;font:800 13px Inter,sans-serif;letter-spacing:.12em;color:var(--m-texto,#E6ECF7)}
+.bwt-bal p{margin:8px 0 10px;font:500 14px/1.5 Inter,sans-serif;color:var(--m-texto2,#b8c4d8)}
+.bwt-link{display:inline-block;margin-bottom:10px;font:800 11.5px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto,#E6ECF7)!important;text-decoration:underline!important}
+.bwt-pe{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bwt-n{margin-right:auto;font:700 11px Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
+.bwt-bt{min-height:38px;padding:0 13px;border-radius:11px;border:1px solid var(--m-linha,rgba(255,255,255,.2));background:transparent;color:var(--m-texto,#E6ECF7);font:800 11px Inter,sans-serif;letter-spacing:.08em;cursor:pointer}
+.bwt-bt.pular{border-color:transparent;color:var(--m-texto3,#8ea0bf)}
+.bwt-bt.pri{background:var(--m-dest,#E8B54A);border-color:transparent;color:var(--m-tinta,#1a1205)}
+html.bwt-aberto{overscroll-behavior:none}
