@@ -21,6 +21,7 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121003, data: "10/12/2026", itens: [{ t: "SERVIÇO OU PRODUTO", d: "No RECEBI dos Lançamentos da empresa, diga se foi serviço ou venda de produto (já vem como serviço). O Pró-labore e lucro puxa os dois separados.", link: ["lancamentos.html?a=pj", "ABRIR OS LANÇAMENTOS"] }] },
     { v: 2026121002, data: "10/12/2026", itens: [
       { t: "PRÓ-LABORE E LUCRO", d: "Simule quanto tirar como pró-labore e quanto sai como lucro: cada escolha mostra o INSS, o Imposto de Renda e a regra da lei. Depois salve a sua configuração.", link: ["prolabore.html", "ABRIR A SIMULAÇÃO"] }
     ] },

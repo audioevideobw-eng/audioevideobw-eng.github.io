@@ -54,16 +54,17 @@
       return {total: g, cache: cache};
     }
     function bloco(a, b) {
-      var r = {rec: 0, naoPago: 0, fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, cvAvulso: 0, evs: [], porServ: {}, porCli: {}};
+      var r = {fatProd: 0, rec: 0, naoPago: 0, fat: 0, fatEv: 0, outras: 0, cv: 0, cache: 0, gerais: 0, mkt: 0, saber: 0, n: 0, receber: 0, cvAvulso: 0, evs: [], porServ: {}, porCli: {}};
       eventos.forEach(function (e) { if (!dentro(e.dataFim || e.data, a, b)) return;
         var rec = num(e.recebido), cont = num(e.contratado), fat = cont > 0 ? cont : rec, c = custoEvento(e), serv = servicoDoEvento(e, props), cli = String(e.cliente || "").trim() || "Sem cliente";
-        r.n++; r.fatEv += fat; r.cv += c.total; r.rec += rec; pags.forEach(function (p) { if (!p.pago && String(p.eventoId) === String(e.id)) r.naoPago += num(p.valor); }); r.cache += c.cache; if (cont > rec) r.receber += cont - rec;
+        r.n++; r.fatEv += fat; if (rec > 0 && num(e.recProd) > 0) r.fatProd += fat * Math.min(num(e.recProd), rec) / rec;   /* parte do evento que é venda de produto */
+        r.cv += c.total; r.rec += rec; pags.forEach(function (p) { if (!p.pago && String(p.eventoId) === String(e.id)) r.naoPago += num(p.valor); }); r.cache += c.cache; if (cont > rec) r.receber += cont - rec;
         var it = {id: e.id, nome: e.nome || "Evento", data: e.dataFim || e.data, serv: serv, cli: cli, fat: fat, cv: c.total, mc: fat - c.total, aReceber: Math.max(0, cont - rec)};
         r.evs.push(it);
         [[r.porServ, serv], [r.porCli, cli]].forEach(function (g) { var x = g[0][g[1]] = g[0][g[1]] || {nome: g[1], n: 0, fat: 0, cv: 0}; x.n++; x.fat += fat; x.cv += c.total; }); });
       (D.neg_fluxo || []).forEach(function (o) { if (!o || !dentro(o.c0, a, b) || o.fonte === "pendente") return; var id = String(o.id || ""), ent = /^entrada/i.test(o.c1 || ""), v = num(o.c2);
         if (/^(receita_|ev_|gasto_|cache_)/.test(id)) return;   /* espelhos dos eventos: já contados acima */
-        if (ent) r.outras += v; else if (id.indexOf("fixo_") !== 0 && RE_VAR.test((o.cat || "") + " " + (o.c3 || "")) && !RE_MKT.test(o.c3 || "") && !RE_SABER.test(o.c3 || "")) { r.cv += v; r.cvAvulso += v; }
+        if (ent) { r.outras += v; if (o.nat === "p") r.fatProd += v; } else if (id.indexOf("fixo_") !== 0 && RE_VAR.test((o.cat || "") + " " + (o.c3 || "")) && !RE_MKT.test(o.c3 || "") && !RE_SABER.test(o.c3 || "")) { r.cv += v; r.cvAvulso += v; }
         else if (id.indexOf("fixo_") !== 0) { r.gerais += v; var dg = destinoGasto(o); if (dg !== "outros") r[dg] += v; } });
       orfaos.forEach(function (p) { if (!dentro(p.data, a, b)) return; var v = num(p.valor); r.cv += v; r.cache += v; r.cvAvulso += v; });
       r.fat = r.fatEv + r.outras; return r;
@@ -107,7 +108,7 @@
       : x.mcp < 0 ? {t: "PREJUÍZO", c: "dn", txt: "O que você gasta para atender passa do que ele paga: reveja o preço para ele."}
       : x.mcp < mcp * 0.7 ? {t: "MARGEM BAIXA", c: "mid", txt: "Paga menos do que custa em média: no próximo orçamento, ajuste o valor."}
       : {t: "SAUDÁVEL", c: "up", txt: "Margem dentro da média da empresa."}; });
-    var R = {caixa: A.rec + A.outras - (A.cv - A.naoPago) - cf, naoPago: A.naoPago, cvAvulso: A.cvAvulso, semValor: A.evs.filter(function (x) { return !x.fat; }).map(function (x) { return x.nome; }), per: J, fat: A.fat, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
+    var R = {caixa: A.rec + A.outras - (A.cv - A.naoPago) - cf, naoPago: A.naoPago, cvAvulso: A.cvAvulso, semValor: A.evs.filter(function (x) { return !x.fat; }).map(function (x) { return x.nome; }), per: J, fat: A.fat, fatProd: A.fatProd, fatServ: A.fat - A.fatProd, fatEv: A.fatEv, outras: A.outras, cv: A.cv, cache: A.cache, mc: mc, mcp: mcp, cf: cf, cfMes: cfMes, fixoMes: fixoMes, gerais: A.gerais,
       lucro: lucro, ml: A.fat ? lucro / A.fat : 0, fatMes: fatMes, pe: pe, peEv: mcEv > 0 ? Math.ceil(cfMes / mcEv) : Infinity, evMes: A.n / J.meses,
       seg: isFinite(pe) && fatMes ? (fatMes - pe) / fatMes : -Infinity, ticket: ticket, mcEv: mcEv, n: A.n, receber: A.receber, cacheP: A.fat ? A.cache / A.fat : 0,
       conv: decididos.length ? aprov / decididos.length : null, propostas: decididos.length, aprovadas: aprov,
@@ -281,7 +282,7 @@
       '<div class="in-topo in-topo2"><section class="in-cx"><h3>DO FATURAMENTO AO LUCRO</h3>' + gCascata(R) + '</section><section class="in-cx"><h3>PARA ONDE FOI CADA REAL VENDIDO</h3>' + gRosca(R) + '</section></div>' +
       '<section class="in-cx"><h3>NO QUE APOSTAR E O QUE MELHORAR</h3><div class="in-dicas">' + R.dicas.map(function (d) { return '<div class="in-dica ' + d.c + '"><i>' + d.ic + '</i><div><b>' + esc(d.t) + '</b><p>' + esc(d.txt) + '</p></div></div>'; }).join("") + '</div></section>' +
       '<section class="in-cx"><h3>RESULTADO — ' + esc(R.per.nome.toUpperCase()) + '</h3><div class="in-kpis in-k5">' +
-        kpi("#22c55e", "FATURAMENTO", brl0(R.fat), R.n + " eventos" + (R.outras ? " + " + brl0(R.outras) + " de outras entradas" : ""), "Tudo o que a empresa vendeu (valor contratado dos eventos + outras entradas).") +
+        kpi("#22c55e", "FATURAMENTO", brl0(R.fat), R.n + " eventos" + (R.outras ? " + " + brl0(R.outras) + " de outras entradas" : "") + (R.fatProd > 0 ? " · " + brl0(R.fatProd) + " em produtos" : ""), "Tudo o que a empresa vendeu (valor contratado dos eventos + outras entradas).") +
         kpi("#f97316", "CUSTO VARIÁVEL", brl0(R.cv), pc(R.fat ? R.cv / R.fat : 0) + " do faturamento" + (R.cvAvulso ? " · " + brl0(R.cvAvulso) + " fora dos eventos" : ""), "Gasto que só existe porque o evento aconteceu: cachês, deslocamento, alimentação, aluguel de equipamento.") +
         kpi("#38bdf8", "MARGEM DE CONTRIBUIÇÃO", brl0(R.mc), pc(R.mcp) + " de cada real vendido", "Faturamento − custo variável. É o que sobra de cada venda para pagar os custos fixos e dar lucro.") +
         kpi("#a78bfa", "CUSTO FIXO", brl0(R.cf), brl0(R.cfMes) + " por mês", "Existe mesmo sem evento: aluguel, internet, contador, pró-labore, sistemas (FIXOS DO NEGÓCIO + despesas gerais lançadas).") +

@@ -121,10 +121,10 @@
       if (/^(gasto_|receita_)/.test(id)) return;   /* vêm do evento, logo abaixo (ev_ antigo aparece como linha comum, para poder excluir) */
       if (id.indexOf("cache_") === 0) return;   /* vem da lista de cachês, logo abaixo */
       if (id.indexOf("fixo_") === 0) { add({fonte: "auto", id: id, dest: "", nicho: "negocio", data: x.c0, desc: x.c3, valor: num(x.c2), sinal: ent ? "e" : "s", auto: ent ? "Recebimento fixo do negócio" : "Custo fixo do negócio", link: "#lcFixos", alimenta: ["Painel PJ"]}); return; }
-      add({fonte: "fluxo", id: x.id, dest: ent ? "neg_entrada" : "neg_saida", data: x.c0, desc: x.c3, valor: num(x.c2), sinal: ent ? "e" : "s"}); });
+      add({fonte: "fluxo", id: x.id, dest: ent ? "neg_entrada" : "neg_saida", data: x.c0, desc: x.c3, valor: num(x.c2), sinal: ent ? "e" : "s", nat: ent ? (x.nat === "p" ? "p" : "s") : ""}); });
     ler("neg_eventos").forEach(function (e) { if (!e || e.id == null) return;
       (e.gastos || []).forEach(function (g, i) { if (String(g.id || "").indexOf("pag_") === 0) return; add({fonte: "evgasto", id: e.id + "|" + (g.id || "#" + i), dest: "ev_custo", evId: String(e.id), evNome: e.nome, gi: i, data: g.data || e.data, desc: g.desc, valor: num(g.valor), sinal: "s"}); });
-      var rec = num(e.recebido); if (rec > 0) add({fonte: "evrec", id: e.id, dest: "ev_receita", evId: String(e.id), evNome: e.nome, cliente: e.cliente || "", data: e.data, desc: "Pagamento do evento " + (e.nome || ""), valor: rec, sinal: "e"}); });
+      var rec = num(e.recebido), prod = Math.max(0, Math.min(num(e.recProd), rec)); if (rec > 0) add({fonte: "evrec", id: e.id, dest: "ev_receita", evId: String(e.id), evNome: e.nome, cliente: e.cliente || "", data: e.data, desc: "Pagamento do evento " + (e.nome || ""), valor: rec, sinal: "e", nat: prod <= 0 ? "s" : prod >= rec ? "p" : "m", prod: prod}); });
     var nomesEv = {}; ler("neg_eventos").forEach(function (e) { if (e && e.id != null) nomesEv[String(e.id)] = e.nome; });
     ler("neg_equipe_pagamentos").forEach(function (p) { if (!p || p.id == null) return; add({fonte: "cache", id: p.id, dest: "cache", evId: String(p.eventoId || ""), evNome: nomesEv[String(p.eventoId)] || p.evento || "", colab: p.colab || "", obs: p.obs || "", data: p.data || "", desc: "Cachê — " + (p.colab || "equipe"), valor: num(p.valor), sinal: "s", aberto: !p.pago, pago: !!p.pago}); });
     ler("inv_lancamentos").forEach(function (x) { if (!x || x.id == null || String(x.id).indexOf("ex") === 0) return; add({fonte: "inv", id: x.id, dest: "invest", data: x.c0, desc: x.ativo, cat: x.classe, op: x.op, valor: num(x.valor), sinal: "n"}); });
@@ -141,13 +141,13 @@
     if (!DEST[dest] || DEST[dest].amb !== AMB) throw new Error("Este lançamento é de " + AMB_NOME[AMB === "pj" ? "pf" : "pj"] + ". Troque de aba para lançar lá.");   /* trava: nada cruza de um ambiente para o outro */
     var d = f.data || hoje(), v = num(f.valor), l, e;
     if (dest === "casa_gasto" || dest === "casa_receita") { l = ler("casa_orcamento"); l.push({id: novoId("lc_"), c0: cap(f.desc), c1: f.cat || "Outros", c2: dest === "casa_receita" ? "Receita" : "Despesa", c3: String(v), c4: d.slice(0, 7), data: d, origem: "lancamentos"}); gravar("casa_orcamento", l); }
-    else if (dest === "neg_saida" || dest === "neg_entrada") { l = ler("neg_fluxo"); l.push({id: novoId("lc_"), c0: d, c1: dest === "neg_entrada" ? "Entrada" : "Saída", c2: String(v), c3: cap(f.desc), origem: "lancamentos"}); gravar("neg_fluxo", l); }
+    else if (dest === "neg_saida" || dest === "neg_entrada") { l = ler("neg_fluxo"); l.push({id: novoId("lc_"), c0: d, c1: dest === "neg_entrada" ? "Entrada" : "Saída", c2: String(v), c3: cap(f.desc), origem: "lancamentos"}); if (dest === "neg_entrada" && f.nat === "p") l[l.length - 1].nat = "p"; gravar("neg_fluxo", l); }
     else if (dest === "casa_conta") { l = ler("casa_contas"); l.push({id: novoId("lc_"), c0: cap(f.desc), c1: String(v), c2: d, c3: f.pago ? "Sim" : "Não", origem: "lancamentos"}); gravar("casa_contas", l); }
     else if (dest === "reserva") { l = ler("casa_reserva"); l.push({id: novoId("lc_"), c0: d.slice(0, 7), c1: String(v)}); gravar("casa_reserva", l); }
     else if (dest === "invest") { l = ler("inv_lancamentos"); l.push({id: Date.now(), c0: d, classe: f.classe || "Outros", ativo: cap(f.desc) || f.classe || "Investimento", op: f.op || "Aplicação", qtd: 0, valor: v, obs: ""}); gravar("inv_lancamentos", l); }
     else if (dest === "ev_custo" || dest === "ev_receita") { l = ler("neg_eventos"); e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento.");
       if (dest === "ev_custo") { e.gastos = e.gastos || []; e.gastos.push({id: novoId("ct_"), desc: cap(f.desc) || "Custo", valor: v, data: d, origem: "lancamentos"}); }
-      else e.recebido = Math.round(((num(e.recebido)) + v) * 100) / 100;
+      else { e.recebido = Math.round(((num(e.recebido)) + v) * 100) / 100; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.min(num(f.prod), v) : 0; if (pr > 0) e.recProd = Math.round((num(e.recProd) + pr) * 100) / 100; }
       gravar("neg_eventos", l); espelharEventos(); }
     else if (dest === "cache") { l = ler("neg_equipe_pagamentos"); var p = dadosCache({id: Date.now(), origem: "lancamentos"}, f, d, v); l.push(p); gravar("neg_equipe_pagamentos", l); cacheNoEvento(p); espelharEventos(); }
     else throw new Error("Destino desconhecido.");
@@ -157,7 +157,7 @@
     if (o.fonte === "orc") tirar("casa_orcamento"); else if (o.fonte === "conta") tirar("casa_contas"); else if (o.fonte === "reserva") tirar("casa_reserva"); else if (o.fonte === "fluxo") tirar("neg_fluxo"); else if (o.fonte === "inv") tirar("inv_lancamentos");
     else if (o.fonte === "cache") { tirar("neg_equipe_pagamentos"); cacheNoEvento({id: o.id}, true); espelharEventos(); }
     else if (o.fonte === "evgasto" || o.fonte === "evrec") { var l = ler("neg_eventos"), e = l.filter(function (x) { return String(x.id) === o.evId; })[0]; if (!e) return;
-      if (o.fonte === "evrec") e.recebido = 0; else e.gastos = (e.gastos || []).filter(function (g, i) { return i !== o.gi; });
+      if (o.fonte === "evrec") { e.recebido = 0; delete e.recProd; } else e.gastos = (e.gastos || []).filter(function (g, i) { return i !== o.gi; });
       gravar("neg_eventos", l); espelharEventos(); }
   }
   function alterarNoLugar(o, f) {
@@ -165,11 +165,11 @@
     if (o.fonte === "orc") muda("casa_orcamento", function (x) { x.c0 = cap(f.desc); x.c1 = f.cat || x.c1; x.c3 = String(v); x.data = d; x.c4 = d.slice(0, 7); });
     else if (o.fonte === "conta") muda("casa_contas", function (x) { x.c0 = cap(f.desc); x.c1 = String(v); x.c2 = d; });
     else if (o.fonte === "reserva") muda("casa_reserva", function (x) { x.c0 = d.slice(0, 7); x.c1 = String(v); });
-    else if (o.fonte === "fluxo") muda("neg_fluxo", function (x) { x.c0 = d; x.c2 = String(v); x.c3 = cap(f.desc); });
+    else if (o.fonte === "fluxo") muda("neg_fluxo", function (x) { x.c0 = d; x.c2 = String(v); x.c3 = cap(f.desc); if (o.sinal === "e") { if (f.nat === "p") x.nat = "p"; else delete x.nat; } });
     else if (o.fonte === "cache") { var lp = ler("neg_equipe_pagamentos"), pp = lp.filter(function (y) { return String(y.id) === String(o.id); })[0]; if (!pp) return; dadosCache(pp, f, d, v); pp._ed = Date.now(); gravar("neg_equipe_pagamentos", lp); cacheNoEvento(pp); espelharEventos(); }
     else if (o.fonte === "inv") muda("inv_lancamentos", function (x) { x.c0 = d; x.valor = v; if (x.modo === "u" && Number(x.qtd) > 0) x.vu = Math.round(v / Number(x.qtd) * 100) / 100; x.ativo = cap(f.desc) || x.ativo; if (f.classe) x.classe = f.classe; if (f.op) x.op = f.op; });
     else { var l = ler("neg_eventos"), e = l.filter(function (x) { return String(x.id) === o.evId; })[0]; if (!e) return;
-      if (o.fonte === "evrec") e.recebido = v; else { var g = (e.gastos || [])[o.gi]; if (g) { g.desc = cap(f.desc) || g.desc; g.valor = v; g.data = d; } }
+      if (o.fonte === "evrec") { e.recebido = v; var pr = f.nat === "p" ? v : f.nat === "m" ? Math.max(0, Math.min(num(f.prod), v)) : 0; if (pr > 0) e.recProd = Math.round(pr * 100) / 100; else delete e.recProd; } else { var g = (e.gastos || [])[o.gi]; if (g) { g.desc = cap(f.desc) || g.desc; g.valor = v; g.data = d; } }
       gravar("neg_eventos", l); espelharEventos(); }
   }
 
@@ -216,7 +216,7 @@
       if (ord !== "maior" && o.data !== dia) { dia = o.data; h += '<div class="lc-dia">' + dataBR(o.data) + '</div>'; }
       h += '<div class="lc-item" data-uid="' + esc(o.uid) + '" data-bw-card="' + esc(o.uid) + '" style="--c:' + cor + '"><div class="t"><b>' + esc(o.desc || "Sem nome") + '</b><small>' + (ord === "maior" ? dataBR(o.data) + " · " : "") + esc(onde(o)) + ' — alimenta: ' + esc((o.alimenta || []).join(", ")) + '</small></div>' +
         '<div class="v ' + o.sinal + '">' + (o.sinal === "e" ? "+ " : o.sinal === "s" ? "− " : "") + brl(o.valor) + '</div><div class="a"><span class="lc-tag" style="--c:' + cor + '">' + (NICHOS[o.nicho] || ["?"])[0] + '</span>' +
-        (o.auto ? '<span class="lc-tag cz">AUTOMÁTICO</span>' : "") + (o.fonte === "cache" ? '<span class="lc-tag" style="--c:' + (o.pago ? "#22c55e" : "#ef4444") + '">' + (o.pago ? "PAGO" : "NÃO PAGO") + '</span>' : o.aberto ? '<span class="lc-tag" style="--c:#FFB547">EM ABERTO</span>' : o.futuro ? '<span class="lc-tag" style="--c:#FFB547">DATA FUTURA</span>' : o.fonte === "conta" ? '<span class="lc-tag" style="--c:#22c55e">PAGA</span>' : "") + '<span style="flex:1"></span>' +
+        (o.nat ? '<span class="lc-tag" data-nat-selo="' + o.nat + '" style="--c:' + (o.nat === "s" ? "#38bdf8" : "#f59e0b") + '">' + (o.nat === "p" ? "PRODUTO" : o.nat === "m" ? "SERVIÇO + PRODUTO" : "SERVIÇO") + '</span>' : "") + (o.auto ? '<span class="lc-tag cz">AUTOMÁTICO</span>' : "") + (o.fonte === "cache" ? '<span class="lc-tag" style="--c:' + (o.pago ? "#22c55e" : "#ef4444") + '">' + (o.pago ? "PAGO" : "NÃO PAGO") + '</span>' : o.aberto ? '<span class="lc-tag" style="--c:#FFB547">EM ABERTO</span>' : o.futuro ? '<span class="lc-tag" style="--c:#FFB547">DATA FUTURA</span>' : o.fonte === "conta" ? '<span class="lc-tag" style="--c:#22c55e">PAGA</span>' : "") + '<span style="flex:1"></span>' +
         (o.fonte === "conta" ? '<button type="button" class="lc-bt peq" data-pg="' + esc(o.uid) + '" data-bw-status="' + (o.pago ? "volta" : "ok") + '" data-bw-msg="' + (o.pago ? "Conta voltou para em aberto" : "Conta paga!") + '" data-bw-id="' + esc(o.uid) + '">' + (o.pago ? "↺ NÃO PAGA" : "✓ MARCAR PAGA") + '</button>' : "") +
         (o.fonte === "cache" ? '<button type="button" class="lc-bt peq" data-cg="' + esc(o.uid) + '" style="' + (o.pago ? "background:#16a34a;border-color:#16a34a;color:#fff" : "color:#ff8a8a;border-color:#ef4444") + '" data-bw-status="' + (o.pago ? "volta" : "ok") + '" data-bw-msg="' + (o.pago ? "Cachê voltou para NÃO PAGO" : "Cachê pago!") + '" data-bw-id="' + esc(o.uid) + '" aria-label="' + (o.pago ? "Marcar como não pago: " : "Marcar como pago: ") + esc(o.desc) + '">' + (o.pago ? "PAGO ✓" : "NÃO PAGO") + '</button>' : "") +
         (o.auto ? '<a class="lc-bt peq" href="' + o.link + '">' + (o.link.charAt(0) === "#" ? "VER O FIXO ↓" : "ABRIR ONDE NASCEU ↗") + '</a>' : '<button type="button" class="lc-bt peq" data-ed="' + esc(o.uid) + '" aria-label="Alterar ' + esc(o.desc || "lançamento") + '">✎ ALTERAR</button><button type="button" class="lc-bt peq perigo" data-del="' + esc(o.uid) + '" aria-label="Excluir ' + esc(o.desc || "lançamento") + '">✕</button>') + '</div></div>'; });
@@ -296,9 +296,15 @@
     if (d.evento) h += '<label class="cheio">Qual evento<select id="fxEv">' + (evs.length ? '<option value="">Escolha o evento…</option>' + evs.map(function (e) { return '<option value="' + esc(e.id) + '"' + (String(e.id) === String(v.evId) ? " selected" : "") + '>' + esc((e.data ? dataBR(e.data) + " · " : "") + (e.nome || "Evento")) + '</option>'; }).join("") : '<option value="">Você ainda não tem eventos cadastrados</option>') + '</select></label>';
     if (dest === "cache") h += '<label>Situação<select id="fxPago"><option value="nao"' + (v.pago ? "" : " selected") + '>NÃO PAGO (a pagar)</option><option value="sim"' + (v.pago ? " selected" : "") + '>PAGO ✓</option></select></label><label>Observação<input id="fxObs" maxlength="80" autocomplete="off" placeholder="opcional" value="' + esc(v.obs || "") + '"></label>';
     if (dest === "invest") h += '<label>Tipo<select id="fxClasse">' + CLASSES.map(function (c) { return '<option' + (c === v.classe ? " selected" : "") + '>' + c + '</option>'; }).join("") + '</select></label><label>Operação<select id="fxOp">' + ["Aplicação", "Resgate", "Rendimento", "Saldo atual"].map(function (c) { return '<option' + (c === v.op ? " selected" : "") + '>' + c + '</option>'; }).join("") + '</select></label>';
+    if (dest === "neg_entrada" || dest === "ev_receita") {   /* 10/12: SERVIÇO × PRODUTO (padrão serviço) — o Simples cobra percentuais diferentes de serviço e de venda */
+      var misto = dest === "ev_receita" && F && F.modo === "editar", nat = v.nat === "p" ? "p" : v.nat === "m" && misto ? "m" : "s";
+      var ops = [["s", "🛠", "SERVIÇO", "trabalho prestado"], ["p", "📦", "PRODUTO", "venda de mercadoria"]].concat(misto ? [["m", "➕", "OS DOIS", "parte serviço, parte produto"]] : []);
+      h += '<div class="cheio lc-nat"><span class="lc-nat-t">Este recebimento é de</span><div class="lc-ops" role="group" aria-label="Serviço ou produto">' + ops.map(function (q) { return '<button type="button" class="lc-op' + (nat === q[0] ? " on" : "") + '" data-nat="' + q[0] + '" aria-pressed="' + (nat === q[0]) + '"><i>' + q[1] + '</i>' + q[2] + '<small>' + q[3] + '</small></button>'; }).join("") + '</div><input type="hidden" id="fxNat" value="' + nat + '">' +
+        '<label id="fxProdBox"' + (nat === "m" ? "" : " hidden") + '>Quanto deste valor é venda de produto (R$)<input id="fxProd" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(v.prod ? String(v.prod).replace(".", ",") : "") + '"></label>' +
+        '<p class="lc-nota">Já vem como SERVIÇO. Marque PRODUTO quando for venda de mercadoria: o imposto do Simples é diferente e o PRÓ-LABORE E LUCRO usa essa separação.</p></div>'; }
     return h + '</div><div class="lc-resumo" id="fxResumo">Vai para <b>' + d.rot + '</b> e alimenta: ' + d.alimenta.join(", ") + '.</div>';
   }
-  function lerCampos() { var g = function (id) { var e = $(id); return e ? e.value.trim() : ""; }; return {valor: g("fxValor"), data: g("fxData"), desc: g("fxDesc"), cat: g("fxCat"), evId: g("fxEv"), classe: g("fxClasse"), op: g("fxOp"), obs: g("fxObs"), pago: g("fxPago")}; }
+  function lerCampos() { var g = function (id) { var e = $(id); return e ? e.value.trim() : ""; }; return {valor: g("fxValor"), data: g("fxData"), desc: g("fxDesc"), cat: g("fxCat"), evId: g("fxEv"), classe: g("fxClasse"), op: g("fxOp"), obs: g("fxObs"), pago: g("fxPago"), nat: g("fxNat"), prod: g("fxProd")}; }
   function desenharNovo() {
     var h = '<div class="lc-passo"><h4><em>1</em>O QUE É?</h4><div class="lc-ops">' + QUE_USO.map(function (q) { return '<button type="button" class="lc-op' + (F.que === q[0] ? " on" : "") + '" data-que="' + q[0] + '" style="--c:' + q[4] + '" aria-pressed="' + (F.que === q[0]) + '"><i>' + q[1] + '</i>' + q[2] + '<small>' + q[3] + '</small></button>'; }).join("") + '</div></div>';
     var ops = F.que ? ONDE_USO[F.que] : null;
@@ -312,13 +318,13 @@
       '<div class="lc-passo"><h4><em>✎</em>VALOR E DADOS</h4>' + campos(F.dest, F.guardado) + '</div><div class="lc-linha"><button type="button" class="lc-bt pri" id="fxSalvar">✓ SALVAR</button><button type="button" class="lc-bt perigo" id="fxExcluir">✕ EXCLUIR</button></div>';
     $("lcFxTit").textContent = "ALTERAR LANÇAMENTO"; $("lcFxCorpo").innerHTML = h;
   }
-  function validar(dest, f) { if (!(num(f.valor) > 0)) return "Digite o valor."; if (DEST[dest].evento && !f.evId) return "Escolha o evento."; if (dest === "cache" && !f.desc) return "Diga quem recebe o cachê."; if (!f.desc && dest !== "reserva" && dest !== "ev_receita") f.desc = f.cat || DEST[dest].rot.split("› ").pop(); return ""; }
+  function validar(dest, f) { if (!(num(f.valor) > 0)) return "Digite o valor."; if (f.nat === "m" && !(num(f.prod) > 0 && num(f.prod) < num(f.valor))) return "Diga quanto é produto (menos que o total)."; if (DEST[dest].evento && !f.evId) return "Escolha o evento."; if (dest === "cache" && !f.desc) return "Diga quem recebe o cachê."; if (!f.desc && dest !== "reserva" && dest !== "ev_receita") f.desc = f.cat || DEST[dest].rot.split("› ").pop(); return ""; }
   function lancar(outro) {
     var f = lerCampos(), m = validar(F.dest, f); if (m) { aviso($("lcFxAviso"), m, true); return; }
     try { criar(F.dest, f); } catch (e) { aviso($("lcFxAviso"), e.message || "Não consegui lançar.", true); return; }
     var txt = "✓ Lançado: " + brl(num(f.valor)) + " em " + DEST[F.dest].rot + ".";
     if ((f.data || "").slice(0, 7) && f.data.slice(0, 7) !== MES) MES = f.data.slice(0, 7);
-    if (outro) { F.guardado = {data: f.data, evId: f.evId, cat: f.cat, pago: f.pago === "sim"}; desenhar(); desenharNovo(); aviso($("lcFxAviso"), txt + " Pode lançar o próximo."); var c = $("fxValor"); if (c) c.focus(); }
+    if (outro) { F.guardado = {data: f.data, evId: f.evId, cat: f.cat, pago: f.pago === "sim", nat: f.nat}; desenhar(); desenharNovo(); aviso($("lcFxAviso"), txt + " Pode lançar o próximo."); var c = $("fxValor"); if (c) c.focus(); }
     else { fecharFolha(); desenhar(); aviso($("lcAviso"), txt); }
   }
   function salvar() {
@@ -343,10 +349,11 @@
     if (b.dataset.cg) { var cc = achar(b.dataset.cg); if (cc) pagarCache(cc.id); setTimeout(desenhar, 0); return; }
     if (b.dataset.del) { excluir(achar(b.dataset.del)); return; }
     if (b.dataset.pg) { var c = achar(b.dataset.pg); if (!c) return; var l = ler("casa_contas"), x = l.filter(function (y) { return String(y.id) === String(c.id); })[0]; if (x) { x.c3 = c.pago ? "Não" : "Sim"; gravar("casa_contas", l); } setTimeout(desenhar, 0); return; }
-    var o = achar(b.dataset.ed); if (!o) return; F = {modo: "editar", o: o, dest: o.dest, guardado: {valor: o.valor, data: /^\d{4}-\d{2}-\d{2}/.test(o.data || "") ? o.data.slice(0, 10) : hoje(), desc: o.fonte === "evrec" || o.fonte === "reserva" ? "" : o.fonte === "cache" ? o.colab : o.desc, obs: o.obs, pago: o.pago, cat: o.cat, evId: o.evId, classe: o.cat, op: o.op}}; desenharEditar(); abrirFolha();
+    var o = achar(b.dataset.ed); if (!o) return; F = {modo: "editar", o: o, dest: o.dest, guardado: {valor: o.valor, data: /^\d{4}-\d{2}-\d{2}/.test(o.data || "") ? o.data.slice(0, 10) : hoje(), desc: o.fonte === "evrec" || o.fonte === "reserva" ? "" : o.fonte === "cache" ? o.colab : o.desc, obs: o.obs, pago: o.pago, cat: o.cat, evId: o.evId, classe: o.cat, op: o.op, nat: o.nat, prod: o.prod}}; desenharEditar(); abrirFolha();
   });
   $("lcFxCorpo").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-que],[data-dest],#fxLancar,#fxLancarOutro,#fxSalvar,#fxExcluir"); if (!b || !F) return;
+    var b = e.target.closest("[data-nat],[data-que],[data-dest],#fxLancar,#fxLancarOutro,#fxSalvar,#fxExcluir"); if (!b || !F) return;
+    if (b.dataset.nat) { $("fxNat").value = b.dataset.nat; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); var pb = $("fxProdBox"); if (pb) { pb.hidden = b.dataset.nat !== "m"; if (!pb.hidden) $("fxProd").focus(); } return; }
     if (b.dataset.que) { var g = F.dest ? lerCampos() : F.guardado; F.que = b.dataset.que; F.dest = ONDE_USO[F.que].length === 1 ? ONDE_USO[F.que][0][0] : null; F.guardado = g; desenharNovo(); aviso($("lcFxAviso"), ""); return; }
     if (b.dataset.dest) { F.guardado = F.dest ? lerCampos() : F.guardado; F.dest = b.dataset.dest; desenharNovo(); aviso($("lcFxAviso"), ""); var c = $("fxValor"); if (c && !c.value) c.focus(); return; }
     if (b.id === "fxLancar") lancar(false); else if (b.id === "fxLancarOutro") lancar(true); else if (b.id === "fxSalvar") { lerDest = F.dest; salvar(); } else excluir(F.o);

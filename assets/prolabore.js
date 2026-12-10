@@ -184,8 +184,8 @@
     var D = {}; ["neg_eventos", "neg_equipe_pagamentos", "neg_fluxo", "neg_fixos", "neg_propostas"].forEach(function (k) { D[k] = ler(k); });
     if (!D.neg_eventos.length && !D.neg_fluxo.length) return aviso("Ainda não há lançamentos da empresa", 1);
     var R = BWIndicadores.calcular(D, "3m"), m = (R.per && R.per.meses) || 3;
-    E.fs = String(Math.round(R.fatMes || 0)); E.fv = E.fv || "0"; E.custos = String(Math.round((R.cv || 0) / m + (R.cfMes || 0)));
-    rascunho(); desenhar(); aviso("Média dos últimos 3 meses carregada");
+    E.fs = String(Math.round((R.fatServ != null ? R.fatServ : R.fat || 0) / m)); E.fv = String(Math.round((R.fatProd || 0) / m));   /* 10/12: já vem separado pelo selo SERVIÇO × PRODUTO dos lançamentos */ E.custos = String(Math.round((R.cv || 0) / m + (R.cfMes || 0)));
+    rascunho(); desenhar(); aviso(num(E.fv) > 0 ? "Média de 3 meses: serviços e produtos separados" : "Média dos últimos 3 meses carregada");
   }
   function salvar() {
     var R = calc(E, valorDe(E.op, E.livre));
