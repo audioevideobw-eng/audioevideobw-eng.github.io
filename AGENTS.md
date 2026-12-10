@@ -4332,7 +4332,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   quadro do robô, nos cantos de cima, um pouco para o centro; a folha dos 7 dias abre logo abaixo do ícone. teste_atalhos (ajustado) 0 falhas; vigia ✅.
   brightway.css v49, home-agendas v2, sw v407. Prévia aprovada pelo dono.
 - 10/12/2026 13:25 · Claude: BW-Setup.exe 1.9.85 gerado pelo dono e publicado (48 MB, versão conferida dentro do .exe).
+- 10/12/2026 13:50 · Claude (dono, print do iPhone: "na área amarela as duas setas; na área branca um sistema de ícones em que a pessoa escolhe qual app fica como botão… não é como padrão… vazio, só a área meio sem opacidade"; prévia aprovada): página principal — setas ‹ › desceram para a altura da tela da frente; 4 LUGARES DE APP no pé do quadro do robô (assets/home-apps.js): começam vazios, tocar abre a lista de apps instalados, o escolhido vira botão; lápis / segurar / botão direito troca ou deixa vazio; app não repete; escolha do APARELHO (ui_home_apps). teste_atalhos (+10 × 1280/390), ambientes, layout, pede 0 falhas; vigia ✅. brightway.css v50, home-apps.js v1, sw v408. Manual/tutorial não mexidos (regra 279). Pacote do app do PC: próxima entrega.
 ## Pendências (dono)
+- [ ] (10/12) Testar no celular e no PC os 4 LUGARES DE APP da página principal (escolher, abrir, trocar pelo lápis) e as setas na posição nova.
 - [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos.
 - [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
 - [ ] (08/12 23:00) LISTA ÚNICA DOS TESTES DO DONO: docs/TESTES-DO-DONO.md (cor, som, controle de ajustes, fotos, PDF, motion, celular). Tutoriais só depois de tudo aprovado.

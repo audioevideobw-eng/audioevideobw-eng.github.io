@@ -1080,3 +1080,29 @@ html.bw-oculto.bw-fin canvas{filter:blur(9px)}
 .ev-cab.fechada{margin:0}
 .ev-cab:not(.fechada){margin-bottom:6px}
 .ev-card:has(.ev-cab.fechada){padding-top:12px;padding-bottom:12px}
+
+/* 10/12 (dono, print): setas de navegação mais para baixo, ao lado da tela da frente, e 4 LUGARES DE APP no pé do quadro (assets/home-apps.js) */
+.hub-palco.hat-tem .hub-seta{top:64%}
+.hat-fila{position:absolute;left:0;right:0;bottom:clamp(8px,2.2%,16px);z-index:7;display:flex;justify-content:center;gap:clamp(14px,5.5%,54px);padding:0 10px;pointer-events:none}
+.hat-app{position:relative;pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;min-width:0;padding:0;border:0;background:none;cursor:pointer;text-decoration:none!important;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-touch-callout:none;user-select:none}
+.hat-ico{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;box-shadow:0 8px 20px -6px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s;color:#fff;font:700 22px/1 Inter,sans-serif}
+.hat-ico svg{width:26px;height:26px}
+.hat-app:hover .hat-ico{transform:translateY(-2px)}.hat-app:active .hat-ico{transform:scale(.94)}
+.hat-n{max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:800 8.5px Inter,sans-serif;letter-spacing:.1em;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.hat-vazio .hat-ico{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:none;color:rgba(255,255,255,.38);font-weight:400;font-size:18px}
+.hat-vazio:hover .hat-ico{background:rgba(255,255,255,.14);color:rgba(255,255,255,.8)}
+.hat-ed{position:absolute;top:-7px;right:1px;width:20px;height:20px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(8,14,32,.85);color:#fff;font:700 10px/1 Inter,sans-serif;cursor:pointer}
+.hat-folha{position:fixed;inset:0;z-index:9500;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .18s}
+.hat-folha.on{opacity:1;pointer-events:auto}
+.hat-cx{width:min(560px,100%);max-height:min(78vh,640px);display:flex;flex-direction:column;padding:16px 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:var(--m-cartao,#111a2e);border:1px solid var(--m-linha,rgba(255,255,255,.14));color:var(--m-texto,#E6ECF7);box-shadow:0 -18px 50px -18px rgba(0,0,0,.8)}
+@media (min-width:700px){.hat-folha{align-items:center}.hat-cx{border-radius:22px}}
+.hat-cab{position:relative;padding-right:40px;margin-bottom:12px}
+.hat-cab b{display:block;font:800 13px Inter,sans-serif;letter-spacing:.12em}
+.hat-cab small{display:block;margin-top:3px;font:500 12.5px Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
+.hat-x{position:absolute;top:-4px;right:0;width:34px;height:34px;border-radius:50%;border:1px solid var(--m-linha,rgba(255,255,255,.15));background:transparent;color:var(--m-texto2,#b8c4d8);cursor:pointer}
+.hat-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:14px 6px;overflow:auto;min-height:0;padding:4px 2px}
+.hat-op{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:6px 2px;border:1.5px solid transparent;border-radius:14px;background:none;cursor:pointer}
+.hat-op .hat-n{color:var(--m-texto,#E6ECF7);text-shadow:none;max-width:100%}
+.hat-op:hover,.hat-op.sel{border-color:var(--m-dest,#E8B54A);background:var(--m-cartao2,rgba(255,255,255,.04))}
+.hat-tirar{margin-top:12px;min-height:42px;border-radius:12px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:transparent;color:var(--m-texto2,#b8c4d8);font:800 11px Inter,sans-serif;letter-spacing:.1em;cursor:pointer}
+@media (max-width:600px){.hat-app{width:58px}.hat-ico{width:44px;height:44px;border-radius:13px}.hat-fila{gap:clamp(10px,6%,30px)}}
