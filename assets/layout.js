@@ -130,7 +130,7 @@ window.BWAssistente = window.BWAssistente || {
   ];
   var SUBPAGINAS = {
     /* 20/11 (dono): dois ecossistemas — MINHA EMPRESA (PJ) e MINHA CASA (PF); o 3º item, quando existe, é o endereço completo */
-    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["prolabore","Pró-labore e lucro"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
+    negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["prolabore","Pró-labore e lucro"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["conexoes","Conexões"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
     casa: [["casa","Minha casa (PF)"],["lancamentos-pf","Lançamentos PF","lancamentos.html?a=pf"],["financeiro-painel-pf","Painel PF","financeiro-painel.html?a=pf"],["orcamento","Orçamento familiar"],["contas","Contas a pagar"],["reserva","Reserva de emergência"]],
     invest: [["investimentos-painel","Painel de Investimentos"],["cambio","Câmbio"],["evento","Evento no exterior"],["milhas","Mercado de milhas"],["meta","Meta de milhas"],["recs","★ Recomendações"],["noticias","Notícias"]],
     crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"]],
@@ -142,7 +142,7 @@ window.BWAssistente = window.BWAssistente || {
     if (p === "index") return "inicio";
     if (p === "central") return "central";
     if (p === "lancamentos") return "lanc";
-    if (["negocio","financeiro-painel","eventos","equipe","leitor","preco","fluxo","custos","indicadores","prolabore"].indexOf(p) > -1) return "negocio";
+    if (["negocio","financeiro-painel","eventos","equipe","leitor","preco","fluxo","custos","indicadores","prolabore","conexoes"].indexOf(p) > -1) return "negocio";
     if (["orcamento","casa","contas","reserva"].indexOf(p) > -1) return "casa";
     if (["investimentos-painel","cambio","comparador","serie","calc","viagem","diario","alertas","evento","milhas","meta","invest","recs","noticias"].indexOf(p) > -1) return "invest";
     if (["crm","captacao","resultados"].indexOf(p) > -1) return "crm";
@@ -153,7 +153,7 @@ window.BWAssistente = window.BWAssistente || {
   }
   var CAT = categoriaDe(PAGINA);
   var TITULOS = { index:"Início", academia:"BW Academia IA", central:"BW Hub Pro", seguranca:"Segurança e seus dados", ferramentas:"Ferramentas", negocio:"Minha empresa", eventos:"Eventos", evento:"Evento no exterior",
-    equipe:"Gestão de pessoas", prolabore:"Pró-labore e lucro", indicadores:"Indicadores da empresa", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
+    equipe:"Gestão de pessoas", conexoes:"Conexões", prolabore:"Pró-labore e lucro", indicadores:"Indicadores da empresa", "financeiro-painel":"Painel Financeiro", financeiro:"Financeiro de eventos", preco:"Calculadora de preço",
     lancamentos:"Lançamentos", fluxo:"Fluxo de caixa", custos:"Cachês e custos", orcamento:"Orçamento familiar", casa:"Minha casa", contas:"Contas a pagar",
     reserva:"Reserva de emergência", milhas:"Mercado de milhas", meta:"Meta de milhas",
     comparador:"Comparador de moedas", alertas:"Alertas de preço", cambio:"Câmbio",
@@ -472,7 +472,8 @@ window.BWAssistente = window.BWAssistente || {
   function atualizarSino() {
     var s = document.getElementById("bwSino"), b = document.getElementById("bwSinoN"); if (!s || !b) return;
     var a = coletar(), urg = a.contas.filter(function (c) { return c.n <= 1; }).length + a.eventos.filter(function (e) { return e.min <= 1; }).length + a.clientes.filter(function (c) { return c.n < 0; }).length;
-    var tot = a.contas.length + a.eventos.length + a.clientes.length;
+    var cxN = window.BWConexoes ? BWConexoes.novos() : 0;
+    var tot = a.contas.length + a.eventos.length + a.clientes.length + cxN;
     b.hidden = !tot; b.textContent = tot > 9 ? "9+" : String(tot);
     s.classList.toggle("tem", !!tot); s.classList.toggle("urgente", !!urg);
     s.title = tot ? tot + " aviso(s): contas a vencer e eventos próximos" : "Avisos — nada para os próximos dias";
@@ -553,7 +554,8 @@ window.BWAssistente = window.BWAssistente || {
     var atras = a.contas.filter(function (c) { return c.n < 0; }).length + a.clientes.filter(function (c) { return c.n < 0; }).length;
     var hoje = a.contas.filter(function (c) { return c.n === 0; }).length + a.eventos.filter(function (x) { return x.n === 0; }).length + a.clientes.filter(function (c) { return c.n >= 0; }).length;
     var hj = new Date(), dHoje = hj.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); dHoje = dHoje.charAt(0).toUpperCase() + dHoje.slice(1);
-    var total = a.contas.length + a.eventos.length + a.clientes.length;
+    var cxN = window.BWConexoes ? BWConexoes.novos() : 0;
+    var total = a.contas.length + a.eventos.length + a.clientes.length + cxN;
     d.innerHTML = '<div class="bw-fb-caixa bw-av" role="dialog" aria-modal="true" aria-labelledby="bwAvT"><button type="button" class="bw-fb-x" aria-label="Fechar">×</button>' +
       '<div class="bw-av-cab"><span class="bw-av-sino">' + IC.auto + '</span><div><h3 id="bwAvT">AVISOS</h3><small>' + esc(dHoje) + "</small></div></div>" +
       '<div class="bw-av-resumo">' +
@@ -577,6 +579,7 @@ window.BWAssistente = window.BWAssistente || {
       (a.clientes.length ? secao("cliente", "RETORNOS DE CLIENTES", a.clientes.length) + a.clientes.map(function (c) {
         return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : "urg") + '" href="captacao.html?lead=' + encodeURIComponent(c.id) + '"><span class="bw-av-tile cliente">' + IC.cliente + '</span><span class="bw-av-txt"><b>' + esc(c.nome) + "</b><small>" + esc(c.oque) + "</small></span><span class=\"bw-av-dir\">" + selo(c.n < 0 ? c.n : 0) + "</span></a>";
       }).join("") : "") +
+      (cxN ? secao("evento", "CONEXÕES", cxN) + '<a class="bw-av-item urg" href="conexoes.html#comigo"><span class="bw-av-tile evento">' + IC.evento + '</span><span class="bw-av-txt"><b>' + cxN + (cxN === 1 ? " trabalho novo" : " trabalhos novos") + ' para você</b><small>Te escalaram: veja as datas e confirme presença</small></span></a>' : "") +
       secao("auto", "AVISOS AUTOMÁTICOS (GRÁTIS)") +
       '<div class="bw-av-auto">' +
       (notifOk ? '<label class="bw-av-notif"><input type="checkbox" id="bwAvNotif"' + (ligado ? " checked" : "") + '><span class="bw-av-chave"></span><span>Avisar no aparelho <small>1 vez por dia, ao abrir o app</small></span></label>' : "") +
@@ -632,6 +635,7 @@ window.BWAssistente = window.BWAssistente || {
   function iniciar() { atualizarSino(); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(iniciar, 300); }); else setTimeout(iniciar, 300);
   window.addEventListener("bw-sync-recebido", atualizarSino);
+  window.addEventListener("bw-conexoes", atualizarSino);
   window.addEventListener("storage", function (e) { if (e.key && /casa_contas|neg_eventos|neg_fluxo|mkt_leads|agenda_feitos/.test(e.key)) atualizarSino(); });
   window.bwAtualizarAvisos = atualizarSino;
 })();
@@ -732,6 +736,15 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
   var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=9"; document.head.appendChild(s);
+})();
+
+/* ===== CONEXÕES (10/12): publica os cartões dos eventos e guarda no aparelho o que chegou (agenda, sino) ===== */
+(function () {
+  function ir() {   /* só depois da página inteira lida: o bw-sync.js costuma vir DEPOIS do layout.js */
+    if (window.BWConexoes || document.querySelector('script[src*="bw-conexoes.js"]') || !document.querySelector('script[src*="bw-sync.js"]')) return;
+    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=1"; document.head.appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ir); else ir();
 })();
 
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */
@@ -909,6 +922,7 @@ window.BWAssistente = window.BWAssistente || {
     resultados: ["resultados.html", "RESULTADOS CRM", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
     indicadores: ["indicadores.html", "INDICADORES", '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/>'],
     prolabore: ["prolabore.html", "PRÓ-LABORE", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>'],
+    conexoes: ["conexoes.html", "CONEXÕES", '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M8.6 10.6l6.8-3.2M8.6 13.4l6.8 3.2"/>'],
     leitor: ["leitor.html", "LER CONTA", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
     casa: ["casa.html", "MINHA CASA", '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'],
     contas: ["contas.html", "CONTAS A PAGAR", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
@@ -917,8 +931,9 @@ window.BWAssistente = window.BWAssistente || {
     invest: ["investimentos-painel.html", "INVESTIMENTOS", '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>']
   };
   var VIZ = {
-    eventos: ["equipe", "propostas", "lancpj", "captacao", "painelpj", "indicadores", "negocio"],
-    equipe: ["eventos", "lancpj", "propostas", "indicadores", "painelpj", "negocio"],
+    eventos: ["equipe", "conexoes", "propostas", "lancpj", "captacao", "painelpj", "indicadores", "negocio"],
+    conexoes: ["equipe", "eventos", "negocio"],
+    equipe: ["eventos", "conexoes", "lancpj", "propostas", "indicadores", "painelpj", "negocio"],
     propostas: ["eventos", "captacao", "equipe", "lancpj", "negocio"],
     captacao: ["crm", "propostas", "eventos", "resultados", "negocio"],
     crm: ["captacao", "resultados", "propostas", "eventos", "negocio"],

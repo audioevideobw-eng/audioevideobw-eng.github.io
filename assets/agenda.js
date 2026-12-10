@@ -127,11 +127,13 @@ function itensEntre(ini, fim, amb) {
     out.push({ tipo: "tarefa", cat: "trabalho", data: d, titulo: "Retornar — " + (l.nome || l.empresa || "contato"), sub: l.prox.oque || "Cliente (CRM)", onde: "captacao.html?lead=" + encodeURIComponent(l.id), ico: "trabalho",
       chave: "crm|" + l.id, feito: !!l.prox.feito });
   });
+  /* 10/12: CONEXÕES — trabalhos em que outra empresa me escalou (camada à parte, lida do aparelho; não é evento meu) */
+  if (PJ && window.BWConexoes) BWConexoes.agendaItens(ini, fim).forEach(i => out.push(Object.assign(i, { feito: !!FEITOS[i.chave] })));
   const filtro = lerUi("ui_agenda_filtro", { tarefa: 1, pagamento: 1, evento: 1 });
   const ordem = { evento: 0, pagamento: 1, tarefa: 2 };
   return out.filter(i => filtro[i.tipo]).sort((a, b) => a.data.localeCompare(b.data) || (ordem[a.tipo] - ordem[b.tipo]) || (a.hora || "99").localeCompare(b.hora || "99"));
 }
-const corItem = i => i.tipo === "tarefa" ? corCat(i.cat) : i.tipo === "pagamento" ? (!i.feito && i.data < HOJE() ? "#FF6B6B" : TIPOS.pagamento[1]) : TIPOS.evento[1];
+const corItem = i => i.tipo === "tarefa" ? corCat(i.cat) : i.tipo === "pagamento" ? (!i.feito && i.data < HOJE() ? "#FF6B6B" : TIPOS.pagamento[1]) : (i.cor || TIPOS.evento[1]);
 const icoItem = i => i.tipo === "tarefa" ? i.cat : i.tipo === "pagamento" ? "pagamento" : (i.ico || "evento");
 
 function init() {
@@ -499,6 +501,7 @@ function ligarItens(raiz, depois) {
 window.addEventListener("storage", e => { if (e.key && /agenda_tarefas|agenda_feitos|casa_contas|casa_orcamento|neg_fluxo|neg_eventos|mkt_leads/.test(e.key)) render(); });
 /* 16/11: o AGENTE grava nesta mesma aba → redesenha na hora; e ele lê a agenda pelo mesmo cálculo (respostas iguais à tela) */
 window.addEventListener("bw-dados", e => { if (e.detail && /agenda_tarefas|agenda_feitos|casa_contas|casa_orcamento|neg_fluxo|neg_eventos|mkt_leads/.test(e.detail.chave || "")) render(); });
+window.addEventListener("bw-conexoes", () => render());
 window.BWAgendaItens = (ini, fim, amb) => itensEntre(ini, fim, amb == null ? "" : amb);   /* quem lê de fora (Assistente) vê tudo, a não ser que peça um ambiente */
 
 

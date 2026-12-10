@@ -672,6 +672,22 @@ if '"acad_progresso"' not in _bs: problemas.append("assets/bw-sync.js: acad_prog
 if 'id: "academia"' not in (_ba or ""): problemas.append("assets/bw-apps.js: app BW ACADEMIA IA fora do catálogo")
 if 'href: "academia.html"' not in (_arq("assets/layout.js") or ""): problemas.append("assets/layout.js: Academia IA fora do menu")
 
+# 7.8cx CONEXÕES (10/12/2026): o cartão que vai para outra conta é montado SÓ por cartaoDe() em assets/bw-conexoes.js, campo a campo —
+# nunca pode citar valor, cliente nem custos; a página escreve o que vem de outra conta só por esc().
+_cx = open(os.path.join(RAIZ, "assets", "bw-conexoes.js"), encoding="utf-8").read() if os.path.exists(os.path.join(RAIZ, "assets", "bw-conexoes.js")) else ""
+if _cx:
+    _m = re.search(r"function cartaoDe\(e\) \{(.*?)\n  \}", _cx, re.S)
+    if not _m: problemas.append("7.8cx conexões: não achei cartaoDe() em assets/bw-conexoes.js")
+    else:
+        _campos = set(re.findall(r"e\.(\w+)", _m.group(1)))
+        _fora = _campos - {"nome", "data", "dataFim", "local", "montagem", "desmontagem", "hora", "status"}
+        if _fora: problemas.append("7.8cx conexões: cartaoDe() leva campo que não pode sair da conta: " + ", ".join(sorted(_fora)))
+    if re.search(r"contratado|recebido|gastos|\be\.cliente|neg_fluxo|neg_equipe_pagamentos|user_data", _cx): problemas.append("7.8cx conexões: bw-conexoes.js cita dado financeiro ou de cliente")
+    _pg = open(os.path.join(RAIZ, "assets", "conexoes.js"), encoding="utf-8").read()
+    for _l in _pg.split("\n"):
+        for _v in re.findall(r"['\"] *\+ *((?:d|x|i|CONVITE)\.(?:nome_dono|nome_convidado|email_dono|email_convidado|local|hora|empresa|nome))\b", _l):
+            problemas.append("7.8cx conexões: " + _v + " entra na tela sem esc() em assets/conexoes.js")
+
 # 7.8z BACKUP NO APARELHO (01/12/2026): assets/bw-backup-local.js nunca usa rede nem a conta; nunca leva a sessão do login,
 #   as chaves de IA (ui_minhas_ias) nem o certificado (bw_cert); login.html carrega o módulo e mostra a caixa.
 _bl = _arq("assets/bw-backup-local.js")

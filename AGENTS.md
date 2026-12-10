@@ -1785,6 +1785,16 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      folha com os próximos 7 dias por BWAgendaItens(ini, fim, amb) — só leitura. Cartões de evento começam FECHADOS (ev_<id> em ui_dobras; o recém-criado
      abre); teste que clica em botão do cartão abre a seta antes (auto: docs/testes/teste_atalhos.py).
 
+376. CONEXÕES ENTRE CONTAS (10/12, ideia do dono): uma conta NUNCA lê user_data de outra. O que atravessa é uma CÓPIA ENXUTA em tabela própria
+     (bw_conexoes = convite/ligação, bw_compartilhados = cartões), montada num lugar só (cartaoDe() em assets/bw-conexoes.js, campo a campo — vigia 7.8cx
+     recusa valor, cliente e custos). Convite por link de uso único + ACEITE na conta de quem recebe (mostra nome e e-mail de quem convidou); qualquer lado
+     desfaz e os cartões saem por cascata. No banco: RLS + permissão POR COLUNA (dono, convidado, situação e resposta só mudam por função definer que confere
+     auth.uid()) — por isso nada de upsert (o ON CONFLICT exigiria UPDATE nas colunas travadas): ler, comparar e mandar só a diferença. Quem recebe guarda
+     no APARELHO (ui_conexoes_cache, com o dono da sessão) e a agenda mostra como CAMADA À PARTE (externo, desligável; só na agenda da empresa);
+     nada vira evento/lançamento dele. Tudo o que vem de outra conta entra na tela por esc(). Script que o layout.js carrega e depende do bw-sync.js
+     espera o DOMContentLoaded (o bw-sync vem DEPOIS do layout na página). Texto colado por replace() em arquivo: conferir quantas vezes o alvo aparece
+     (regra 109 de novo: o trecho da agenda entrou em duas funções e a segunda quebrou com "PJ is not defined").
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4347,7 +4357,19 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   PENTE FINO 375 (REGRA DO DONO, 10/12): toda função nova é pensada para VÁRIOS USUÁRIOS com realidades diferentes de negócio (serviço, comércio, os dois; com e sem eventos; um dono ou sócios) — o caso do dono vira o PADRÃO, nunca a única opção: escolha em botões, editável depois, e dado antigo sem a marca cai no padrão sem quebrar.
 - 10/12/2026 17:20 · Claude (dono: "faça o melhor para o usuário"): SERVIÇO × PRODUTO também nos recebimentos FIXOS (botões SERVIÇO | PRODUTO no formulário quando é "Recebimento", padrão serviço; selo 🛠 SERVIÇO ⇄ / 📦 PRODUTO ⇄ em cada fixo — tocar troca e acerta os lançamentos que ainda vêm; neg_fixos[].nat = "p" → linhas fixo_ com nat) e na tela de EVENTOS (selo ⇄ em cada cartão; neg_eventos[].nat = "p" = evento de venda: o MARCAR RECEBIDO e o EDITAR já contam o recebido como produto — salvarEventos acerta recProd; misto continua pelo ALTERAR dos Lançamentos). Nenhuma chave nova; sem marca = serviço. teste_servico_produto (+13 × 1280/390), lancamentos, evento_dias 0 falhas. NÃO testado na conta do dono. lancamentos.js v13, bw-tour v4, sw v415.
 - 10/12/2026 17:40 · Claude (dono: "vamos gerar o instalador pc e eu vou testar"): APP BW 1.9.86 a partir do pacote PUBLICADO 1.9.85 — destino prolabore e prolabore.html na cópia sem internet (refeita com o site de hoje: pró-labore, serviço × produto, atalhos e tour da página principal), novidades; teste-app ✓; pacote publicado (86,3 MB). BW-Setup.exe 1.9.86 gerado pelo Claude no PC e publicado (48,5 MB, versão conferida dentro do .exe). Manual e tutorial do app não mexidos (regra de 10/12).
+- 10/12/2026 19:40 · Claude (dono: "um local onde podemos conectar usuários do nosso ecossistema… cadastro um evento, coloco o Anderson como colaborador,
+  aparece para ele o nome do evento e a data… só avisos de pagamentos, datas e eventos, não os sensíveis" → "FAÇA"): CONEXÕES, etapa 1 (tipo EQUIPE).
+  Página nova conexoes.html (+ assets/conexoes.js e assets/bw-conexoes.js): ＋ CONVIDAR (link de uso único, 30 dias), aceitar na conta de quem recebe,
+  COMPARTILHADO COMIGO (todas as empresas ou uma, confirmar presença, aviso de mesmo dia), MINHAS CONEXÕES (ligar ao colaborador, desconectar) e
+  O QUE EU COMPARTILHO (o cartão exato + quem confirmou). O cartão leva só nome, datas, local, montagem, desmontagem, horário e situação dos eventos
+  em que a pessoa está na EQUIPE. Agenda da empresa de quem recebe ganha a camada (desligável); sino avisa trabalho novo; menu Minha empresa e acesso
+  rápido de Eventos/Gestão de pessoas. SQL docs/sql/2026-12-10-conexoes.sql ESCRITO, NÃO RODADO (aguarda o "sim"); sem ele a página diz "sendo ativadas".
+  NÃO PUBLICADO ainda (commit local; sobe junto com o SQL). teste_conexoes (novo, 37 checagens × 1280/390, Supabase simulado com as regras do banco),
+  layout, agenda, ambientes, atalhos, tour 0 falhas; vigia ✅ (7.8cx). Etapa 2 (cachê a receber/recebido) fica para depois do teste com o Anderson.
+  layout.js v105, agenda.js v7, sw v416. PENTE FINO 376.
 ## Pendências (dono)
+- [ ] (10/12) CONEXÕES: dono dizer "sim" para rodar docs/sql/2026-12-10-conexoes.sql no Supabase; depois Claude publica, testa no ar com conta de TESTE
+      e o dono convida o Anderson. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente.
 - [ ] (10/12) SERVIÇO × PRODUTO: dono lançar um RECEBI como PRODUTO, tocar no selo ⇄ de um fixo e de um evento, e conferir o ⇩ PUXAR do Pró-labore. Entra no app do PC de hoje.
 - [ ] (10/12) PRÓ-LABORE E LUCRO: dono abrir Minha empresa → Indicadores → ◔ PRÓ-LABORE, pôr os números reais, salvar e mandar o resumo (⧉ COPIAR) para a contabilidade conferir; dizer o que ajustar. Entra no app do PC de hoje.
 - [ ] (10/12) TOUR DE PRIMEIRO ACESSO + NOVIDADES no ar: dono ver no celular e no PC e dizer o que ajustar nos textos/passos.
