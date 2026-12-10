@@ -677,12 +677,12 @@ body a.menu-card:focus-visible, body a.bw-tool-card:focus-visible{outline:2px so
 
 /* 18/11 (Claude, pedido do dono): SETAS de abrir/fechar seções em qualquer página — título com data-seta="chave" esconde os irmãos seguintes
    dentro do mesmo bloco (layout.js BWDobras guarda a escolha em ui_dobras). Evita rolar a tela nos painéis de ferramenta. */
-[data-seta]{cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-[data-seta]::after{content:"▾";flex:none;color:#FFB547;font-size:14px;line-height:1}
-[data-seta].fechada::after{content:"▸"}
-[data-seta].fechada{margin-bottom:0!important}
-[data-seta].fechada ~ *{display:none!important}
-[data-seta]:focus-visible{outline:2px solid #FFB547;outline-offset:3px;border-radius:6px}
+[data-seta]:not(.colap-seta){cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+[data-seta]:not(.colap-seta)::after{content:"▾";flex:none;color:#FFB547;font-size:14px;line-height:1}
+[data-seta]:not(.colap-seta).fechada::after{content:"▸"}
+[data-seta]:not(.colap-seta).fechada{margin-bottom:0!important}
+[data-seta]:not(.colap-seta).fechada ~ *{display:none!important}
+[data-seta]:not(.colap-seta):focus-visible{outline:2px solid #FFB547;outline-offset:3px;border-radius:6px}
 
 /* ===== AMBIENTES (20/11/2026 — dono: "PJ e PF não se misturam; cada área com a sua cor para não errar") =====
    MINHA EMPRESA (PJ) = azul · MINHA CASA (PF) = verde. A página diz o ambiente em <html data-amb="pj|pf">. */
@@ -1005,3 +1005,62 @@ html.bw-oculto .bw-din{position:relative;display:inline-block;-webkit-text-fill-
 html.bw-oculto .bw-din::after{content:attr(data-moeda) " •••••";position:absolute;left:0;top:0;-webkit-text-fill-color:currentColor;white-space:nowrap}
 html.bw-oculto .bw-din-svg{filter:blur(5px)}
 html.bw-oculto.bw-fin canvas{filter:blur(9px)}
+
+/* 10/12 ACESSO RÁPIDO entre páginas do mesmo nicho (layout.js BWRel). Rola para o lado no celular; cores do modo. */
+#bwRel{min-width:0;max-width:100%;overflow:hidden}
+.bw-rel{display:flex;align-items:center;gap:10px;margin:0 0 14px;min-width:0;max-width:100%;overflow:hidden}
+.bw-rel-t{flex:none;font:800 9.5px Inter,sans-serif;letter-spacing:.14em;color:var(--m-texto3,#8ea0bf)}
+.bw-rel-l{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;min-width:0;padding:2px}
+.bw-rel-l::-webkit-scrollbar{display:none}
+.bw-rel-a{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 13px;border-radius:999px;text-decoration:none!important;
+  font:800 10.5px Inter,sans-serif;letter-spacing:.06em;white-space:nowrap;color:var(--m-texto,#E6ECF7)!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border:1px solid var(--m-linha,rgba(255,255,255,.14));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px -10px rgba(0,0,0,.7);transition:border-color .15s,box-shadow .15s,transform .15s}
+.bw-rel-a svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--m-dest,#FFB547);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bw-rel-a:hover,.bw-rel-a:focus-visible{border-color:var(--m-dest,#FFB547);box-shadow:0 0 0 3px rgba(255,181,71,.14),0 8px 18px -10px var(--m-dest,#FFB547);transform:translateY(-1px)}
+.note .bw-rel,.bw-msg .bw-rel{margin:10px 0 0}
+@media (max-width:600px){.bw-rel{flex-direction:column;align-items:stretch;gap:6px}.bw-rel-l{margin:0 -4px}}
+/* 10/12 (dono): seta que esconde os INDICADORES do mês em Minha empresa / Minha casa — a agenda fica em evidência; fechada mostra só o resultado */
+.amb-ind{margin:0 0 14px}
+.amb-ind-t{margin:0 0 10px;padding:4px 2px;font:800 10.5px Inter,sans-serif;letter-spacing:.14em;color:var(--amb-2)}
+.amb-ind-t>span:first-child{margin-right:auto}
+.amb-ind-res{display:none;font:700 11px Inter,sans-serif;letter-spacing:.02em;color:var(--m-texto2,#b8c4d8);text-transform:none}
+.amb-ind-t.fechada .amb-ind-res{display:inline}
+.amb-ind .amb-kpis{margin-bottom:0}
+/* 10/12 (dono): abas laterais da página principal — AGENDA EMPRESA (esquerda, azul) e AGENDA CASA (direita, verde), presas na rolagem; mesmo vidro e luz do hub */
+.hag-aba{position:fixed;top:68vh;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;width:38px;padding:12px 0;cursor:pointer;
+  color:var(--c2);font:800 10px Inter,sans-serif;letter-spacing:.14em;touch-action:manipulation;
+  background:linear-gradient(180deg,rgba(var(--c-rgb),.22),rgba(var(--c-rgb),.07));border:1.5px solid rgba(var(--c-rgb),.55);
+  box-shadow:0 0 18px -4px rgba(var(--c-rgb),.55),inset 0 1px 0 rgba(255,255,255,.12);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:box-shadow .2s,width .2s}
+.hag-aba.hag-esq{border-left:0;border-radius:0 16px 16px 0}
+.hag-aba.hag-dir{border-right:0;border-radius:16px 0 0 16px}
+.hag-aba svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.hag-t{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.hag-t b{color:var(--m-texto,#fff)}
+.hag-n{position:absolute;top:-8px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c);color:var(--ct);font:800 10.5px/18px Inter,sans-serif;font-style:normal;letter-spacing:0;text-align:center;box-shadow:0 0 10px rgba(var(--c-rgb),.8)}
+.hag-esq .hag-n{right:-6px}.hag-dir .hag-n{left:-6px}
+.hag-aba:hover,.hag-aba[aria-expanded="true"]{box-shadow:0 0 26px -2px rgba(var(--c-rgb),.9),inset 0 1px 0 rgba(255,255,255,.18)}
+.hag-folha{position:fixed;top:50%;z-index:61;width:min(330px,86vw);max-height:min(560px,74vh);display:flex;flex-direction:column;padding:14px 14px 12px;border-radius:20px;
+  background:var(--m-cartao,#0f1728);color:var(--m-texto,#E6ECF7);border:1.5px solid rgba(var(--c-rgb),.55);box-shadow:0 24px 60px -20px rgba(0,0,0,.8),0 0 30px -10px rgba(var(--c-rgb),.7);
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .22s}
+.hag-folha.hag-esq{left:46px;transform:translate(-12px,-50%)}.hag-folha.hag-dir{right:46px;transform:translate(12px,-50%)}
+.hag-folha.on{opacity:1;pointer-events:auto;transform:translate(0,-50%)}
+.hag-cab{display:flex;align-items:center;gap:8px;font:800 12px Inter,sans-serif;letter-spacing:.12em;color:var(--c2)}
+.hag-cab svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9}
+.hag-x{margin-left:auto;width:30px;height:30px;border-radius:50%;border:1px solid var(--m-linha,rgba(255,255,255,.15));background:transparent;color:var(--m-texto2,#b8c4d8);cursor:pointer}
+.hag-sub{margin:2px 0 8px 26px;color:var(--m-texto3,#8ea0bf);font:600 11px Inter,sans-serif}
+.hag-lista{list-style:none;margin:0;padding:0;overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:0}
+.hag-lista a{display:block;padding:9px 11px;border-radius:12px;border:1px solid var(--m-linha,rgba(255,255,255,.1));background:var(--m-cartao2,rgba(255,255,255,.03));color:inherit;text-decoration:none}
+.hag-lista a:hover{border-color:rgba(var(--c-rgb),.6)}
+.hag-q{display:block;font:800 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--c2)}
+.hag-lista b{display:block;margin-top:2px;font:700 13.5px Inter,sans-serif;color:var(--m-texto,#E6ECF7);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hag-lista small{display:block;color:var(--m-texto3,#8ea0bf);font-size:11.5px}
+.hag-vazio,.hag-mais{margin:8px 2px;color:var(--m-texto2,#b8c4d8);font-size:13px}
+.hag-abrir{margin-top:10px;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;background:rgba(var(--c-rgb),.16);border:1px solid rgba(var(--c-rgb),.6);color:var(--c2)!important;font:800 11.5px Inter,sans-serif;letter-spacing:.1em;text-decoration:none!important}
+@media (max-width:600px){.hag-aba{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));width:32px;padding:10px 0;font-size:9px}.hag-folha.hag-esq{left:38px}.hag-folha.hag-dir{right:38px}}
+@media (prefers-reduced-motion:reduce){.hag-aba,.hag-folha{transition:none}}
+/* 10/12 (dono): cartões de evento com seta — fechado mostra só o nome */
+.ev-cab{min-height:30px;font-size:15.5px}
+.ev-cab.fechada{margin:0}
+.ev-cab:not(.fechada){margin-bottom:6px}
+.ev-card:has(.ev-cab.fechada){padding-top:12px;padding-bottom:12px}

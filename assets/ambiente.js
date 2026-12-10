@@ -39,11 +39,15 @@
       k("#ef4444", "SAÍDAS DO MÊS", brl(n.sai), "já pagas") + k(res >= 0 ? "#38bdf8" : "#fb923c", "RESULTADO", brl(res), "entradas − saídas") +
       k("#FFB547", "A PAGAR", brl(n.pagar), "em aberto ou com data futura") +
       (AMB === "pj" ? k("#a78bfa", "PRÓXIMOS EVENTOS", String(n.extra), "de hoje em diante") : k("#34d399", "RESERVA GUARDADA", brl(n.extra), "total já guardado"));
+    /* 10/12: com a seta fechada, o título mostra só o resultado do mês (a agenda fica em evidência) */
+    var rs = $("ambResumo"); if (rs) rs.textContent = "resultado " + brl(res);
   }
   window.BWAmbiente = {amb: AMB, numeros: numeros, desenhar: desenhar};
   window.addEventListener("bw-dados", desenhar);
   window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf("bw_") === 0) desenhar(); });
-  desenhar(); setTimeout(desenhar, 1500);   /* a sincronia ao abrir pode trazer dados da conta */
+  desenhar(); setTimeout(desenhar, 1500);
+  /* 10/12: vindo das abas AGENDA da página principal (#bwAgenda), rola até a agenda depois que ela se desenha */
+  if (location.hash === "#bwAgenda") setTimeout(function () { var ag = $("bwAgenda"); if (ag) ag.scrollIntoView({behavior: "smooth", block: "start"}); }, 450);   /* a sincronia ao abrir pode trazer dados da conta */
   var vb = $("btnVoltar"); if (vb) vb.onclick = function () { location.href = "./"; };
   (async function () { var el = $("userBox"); if (!el) return; var u = null; try { var c = window.BWSync && BWSync.cliente && BWSync.cliente(), s = c ? await c.auth.getSession() : null; u = s && s.data && s.data.session && s.data.session.user; } catch (e) { }
     el.innerHTML = u ? '<a href="login.html" class="bw-logado" title="Conta: ' + esc(u.email) + '"><i></i>LOGADO</a>' : '<a href="login.html" class="bw-btn bw-btn--vidro" style="min-height:34px;padding:0 14px;font-size:12px">LOGIN</a>'; })();

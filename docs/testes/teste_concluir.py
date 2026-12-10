@@ -63,6 +63,7 @@ with sync_playwright() as p:
         pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e))); pg.on("dialog", lambda d: d.accept())
         pg.goto(BASE + "eventos.html"); pg.wait_for_timeout(1200)
         card = '[data-bw-card="500"]'
+        pg.click(card + " .ev-cab"); pg.wait_for_timeout(150)   # 10/12: o cartão do evento começa fechado (só o nome)
         ok(pg.locator(card).count() == 1, "cartão do evento marcado (data-bw-card)")
         ok(cor(pg, card + " .tag") == AZUL, "Confirmado = azul")
         ok("NÃO RECEBIDO" in pg.inner_text(card) and cor(pg, card + " .tag.dn") == VERM, "NÃO RECEBIDO avermelhado")

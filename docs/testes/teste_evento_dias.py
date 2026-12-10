@@ -73,6 +73,7 @@ with sync_playwright() as p:
         pg.click(".ag-aba-box.ab-ag .ag-item.feito:has-text('FEIRA TRES DIAS') [data-ok]") if pg.locator(".ag-aba-box.ab-ag .ag-item.feito:has-text('FEIRA TRES DIAS') [data-ok]").count() else None
         # EVENTOS: cartão, novo e alterar
         pg.goto(BASE + "eventos.html"); pg.wait_for_timeout(1500)
+        pg.evaluate("()=>window.BWDobras&&BWDobras.todas(document.querySelector('#evLista'),true)"); pg.wait_for_timeout(150)   # 10/12: cartões começam fechados
         cartao = pg.inner_text('[data-bw-card="700"]')
         ok(f"{BR(-1)} a {BR(1)} (3 dias)" in cartao and "EM ANDAMENTO · DIA 2 DE 3" in cartao.upper(), "EVENTOS: o cartão mostra o período e EM ANDAMENTO · dia 2 de 3")
         ok(BR(2) in pg.inner_text('[data-bw-card="701"]') and "dias)" not in pg.inner_text('[data-bw-card="701"]'), "evento de um dia continua igual")

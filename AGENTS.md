@@ -1770,6 +1770,18 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 370. Ajuste que vale "por cima de tudo" é aplicado no canvas FINAL, só dentro da área da foto e com o mesmo recorte da borda (cantos, papel rasgado) —
      fora dela é a moldura, que não se mexe.
 
+**Aprendidos em 10/12 (acesso rápido, abas de agenda e setas)**
+371. ATRIBUTO COMUM QUE COLIDE: `data-seta` era usado DESDE 14/11 pela setinha das listas colapsáveis (span.colap-seta) e o BWDobras (18/11) pegou o mesmo
+     nome — toda lista colapsável mostrava duas setas (▼ e um ▾ pequeno, print do dono 10/12) e o clique na seta também marcava ui_dobras. O BWDobras e o CSS
+     agora ignoram `.colap-seta` ([data-seta]:not(.colap-seta)). Regra 96 de novo: antes de criar atributo comum, procurar o nome no site inteiro.
+372. ACESSO RÁPIDO (layout.js BWRel, dono 10/12): faixa de atalhos no alto das páginas de gestão, só para páginas do MESMO nicho (PJ e PF não se misturam:
+     lançamentos/painel levam ?a=); depois de salvar (equipe, evento) a página põe BWRel.html("PRÓXIMO PASSO") junto do "✓". Página nova de gestão = uma linha
+     em VIZ. Faixa injetada dentro de grade precisa de min-width:0 + overflow:hidden (no celular estourou 447–655 px). Campo com fundo escrito (#0b1220) e
+     letra do modo some no modo claro: fundo/linha/letra sempre pelas --m-* (Observações dos eventos).
+373. Abas AGENDA EMPRESA / AGENDA CASA (assets/home-agendas.js, só a página principal): presas na tela, na borda do CONTEÚDO (fora do menu lateral do PC),
+     folha com os próximos 7 dias por BWAgendaItens(ini, fim, amb) — só leitura. Cartões de evento começam FECHADOS (ev_<id> em ui_dobras; o recém-criado
+     abre); teste que clica em botão do cartão abre a seta antes (auto: docs/testes/teste_atalhos.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4299,7 +4311,18 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   câmera (só DNG feito na hora), memória do celular com RAW de 24–60 MP, eco em depoimento real, iPhone. bw-cor-nos v4, video-editor v110,
   bw-som-worklet v2, fotos v31, fotos-local v2, bw-raw v2, sw v405. PENTE FINO 367–370.
 - 08/12/2026 20:15 · Claude: APP BW 1.9.84 a partir do pacote PUBLICADO 1.9.83 (cópia sem internet com curvas por matiz, eco pelo espectro, revelar RAW e a LibRaw local; tutorial; novidades; teste-app ✓; pacote 86,3 MB — limite do GitHub 100 MB, de olho) e BW-Setup.exe 1.9.84 gerado no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
+- 10/12/2026 12:10 · Claude (dono, com print: "Observações dos eventos preta com letra preta"; "botão entre Gestão de pessoas e Eventos e vice-versa…
+  acesso rápido a páginas do mesmo nicho, também depois de cadastrar equipe/evento"; "acesso rápido à agenda de negócios e casa na página principal, laterais
+  esquerda e direita no scroll"; "seta nos indicadores de Meu negócio e Casa para a agenda ficar em evidência"; "seta nos eventos, só o nome à mostra"):
+  (1) Observações/Relatório do evento pelas cores do modo; (2) ACESSO RÁPIDO no alto de eventos, equipe, orçamentos, CRM, indicadores, lançamentos PJ/PF,
+  contas, orçamento familiar, reserva e leitor + PRÓXIMO PASSO depois de cadastrar evento/equipe; (3) abas AGENDA EMPRESA (esq.) e AGENDA CASA (dir.) na
+  página principal com a folha dos próximos 7 dias e ABRIR A AGENDA (negocio/casa.html#bwAgenda); (4) seta INDICADORES DO MÊS em Minha empresa/casa
+  (fechada mostra só o resultado); (5) cada evento começa fechado, só o nome; (6) achado: setinha das listas colapsáveis aparecia DUPLICADA em ~30 páginas
+  (colisão com o BWDobras) — corrigido. teste_atalhos (novo, 0 falhas × 1280/390), concluir, ambientes, layout, evento_dias, agenda, rolagem 0 falhas
+  (teste_cadastros: as 4 falhas de anexo de PDF já existiam antes, conferido sem a mudança); vigia ✅. layout.js v103, brightway.css v48, modos.js v18,
+  ambiente.js v3, home-agendas.js v1, sw v406. PENTE FINO 371–373. NÃO feito: manual, pacote do app do PC e .exe (próxima entrega).
 ## Pendências (dono)
+- [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos. Claude: manual + app do PC/.exe com essas mudanças.
 - [ ] (08/12 23:00) LISTA ÚNICA DOS TESTES DO DONO: docs/TESTES-DO-DONO.md (cor, som, controle de ajustes, fotos, PDF, motion, celular). Tutoriais só depois de tudo aprovado.
 - [ ] (08/12 20:20) TESTAR: nó CURVAS POR MATIZ (baixar só o verde, virar o azul do céu); ECO DA SALA num depoimento de sala vazia (ouvir se a voz
       ficou natural e se o atraso de 21 ms aparece na boca); REVELAR um RAW real (.ARW/.CR2) no PC e no celular; camada POR CIMA DE TUDO.

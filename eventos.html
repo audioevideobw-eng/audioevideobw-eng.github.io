@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=46">
+<link rel="stylesheet" href="assets/brightway.css?v=48">
 <style>
 :root{
   /* Identidade Brightway — paleta oficial */
@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=17"></script>
+<script src="assets/modos.js?v=18"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -305,7 +305,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=101"></script>
+<script src="assets/layout.js?v=103"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261201d"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1952,7 +1952,7 @@ function renderEquipes() {
         `<label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--txt,#F5F1EA);margin:0"><input type="checkbox" class="eqMembro" style="width:18px;height:18px;min-height:0;flex:none;margin:0" value="${c.id}"> ${esc(c.nome)} <small style="color:var(--mut)">${esc(c.funcao || "")}</small></label>`).join("")
         || '<small style="color:var(--mut)">Cadastre colaboradores primeiro.</small>'}</div>
     </div>
-    <div class="note" id="eqMsg">${esc(EQ_AVISO)}</div>
+    <div class="note" id="eqMsg">${esc(EQ_AVISO)}${/^✓ Equipe/.test(EQ_AVISO) && window.BWRel ? BWRel.html("PRÓXIMO PASSO") : ""}</div>
   </div>`;
   EQ_AVISO = "";
   ligarColapsaveis(box);
@@ -2841,9 +2841,11 @@ function render() {
          <button class="btn gh" data-pago="${e.id}">${sit ? "Marcar não pago" : "Marcar recebido"}</button>`
       : `<button class="btn gh" data-fin="${e.id}"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>Finalizado</button>
          <button class="btn gh" data-pago="${e.id}">${sit ? "Marcar não pago" : "Marcar recebido"}</button>`;
-    return `<div class="card" data-bw-card="${esc(e.id)}" style="margin-top:10px;background:var(--navy3)">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <b>${esc(e.nome)}</b>
+    /* 10/12 (dono): cada evento começa FECHADO — só o nome à mostra; a seta revela situação, dados e botões (escolha guardada em ui_dobras) */
+    return `<div class="card ev-card" data-bw-card="${esc(e.id)}" style="margin-top:10px;background:var(--navy3)">
+      <div class="ev-cab" data-seta="ev_${esc(e.id)}" data-seta-padrao="fechada"><b>${esc(e.nome)}</b></div>
+      <div class="ev-corpo">
+      <div style="display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap">
         <span><span class="tag ${cor(e.status)}">${esc(e.status)}</span>
         <span class="tag ${sit ? "up" : "dn"}">${sit ? "RECEBIDO ✓" : "NÃO RECEBIDO"}</span>
         ${badge ? `<span class="tag ${dias < 0 ? "cinza" : dias <= 3 ? "mid" : "azul"}">${badge}</span>` : ""}</span>
@@ -2857,6 +2859,7 @@ function render() {
         <button class="btn gh" onclick="window.__evEditar('${e.id}')"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-3px;margin-right:4px" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>EDITAR</button>
         ${acoes}
         <a href="#" onclick="window.__evDel('${e.id}');return false" style="color:var(--dn);align-self:center">excluir</a>
+      </div>
       </div>
     </div>`;
   };
@@ -2947,7 +2950,7 @@ function wireFormulario() {
       <div><label>Contratado (R$)</label><input id="evFContratado" type="number" step="0.01" min="0" placeholder="0,00"></div>
       <div><label>Recebido (R$)</label><input id="evFRecebido" type="number" step="0.01" min="0" placeholder="0,00"></div>
     </div>
-    <div><label>Observações</label><textarea id="evFObs" style="width:100%;min-height:50px;background:#0b1220;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px" placeholder="Detalhes do evento…"></textarea></div>
+    <div><label>Observações</label><textarea id="evFObs" style="width:100%;min-height:50px;background:var(--m-cartao2,#0b1220);border:1px solid var(--m-linha,var(--line));border-radius:10px;color:var(--m-texto,var(--txt));padding:10px;font:inherit" placeholder="Detalhes do evento…"></textarea></div>
     <button class="btn" id="evFAdd" style="margin-top:12px">Cadastrar evento</button>
     <div class="note" id="evFMsg"></div>
   </div>`;
@@ -2967,8 +2970,10 @@ function wireFormulario() {
     const eq = equipesLista.find(q => String(q.id) === String(e.equipeId));
     e.equipeNome = eq ? eq.nome : "";
     const lista = eventos(); lista.push(e); salvarEventos(lista);
-    $("#evFMsg").textContent = `Evento ${e.nome} cadastrado.`;
+    try { const d = JSON.parse(localStorage.getItem("ui_dobras") || "{}") || {}; d["ev_" + e.id] = 1; localStorage.setItem("ui_dobras", JSON.stringify(d)); } catch (x) { }   /* o recém-criado já aparece aberto */
     render(); wireFormulario();
+    /* 10/12 (dono): depois de cadastrar, atalhos para as áreas do mesmo nicho (equipe, orçamento, lançamentos…) */
+    const m = $("#evFMsg"); if (m) { m.textContent = `✓ Evento ${e.nome} cadastrado.`; if (window.BWRel) m.insertAdjacentHTML("beforeend", BWRel.html("PRÓXIMO PASSO")); }
   };
 }
 
@@ -3046,7 +3051,7 @@ function abrirDossie(id) {
     </div>
     <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
       <h3>Relatório</h3>
-      <textarea id="dRelatorio" style="width:100%;min-height:70px;background:#0b1220;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px" placeholder="O que foi feito, ocorrências, feedback do cliente…">${esc(e.relatorio || "")}</textarea>
+      <textarea id="dRelatorio" style="width:100%;min-height:70px;background:var(--m-cartao2,#0b1220);border:1px solid var(--m-linha,var(--line));border-radius:10px;color:var(--m-texto,var(--txt));padding:10px;font:inherit" placeholder="O que foi feito, ocorrências, feedback do cliente…">${esc(e.relatorio || "")}</textarea>
       <button class="btn gh" id="dSalvarRel" style="margin-top:8px">💾 Salvar relatório</button>
     </div>
     <div class="note" id="dMsg"></div>
@@ -4104,7 +4109,7 @@ window.__evEditar = id => {
       <div><label>Contratado (R$)</label><input id="edContratado" type="number" step="0.01" value="${e.contratado || ""}"></div>
       <div><label>Recebido (R$)</label><input id="edRecebido" type="number" step="0.01" value="${e.recebido || ""}"></div>
     </div>
-    <div><label>Observações</label><textarea id="edObs" style="width:100%;min-height:50px;background:#0b1220;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px">${esc(e.obs || "")}</textarea></div>
+    <div><label>Observações</label><textarea id="edObs" style="width:100%;min-height:50px;background:var(--m-cartao2,#0b1220);border:1px solid var(--m-linha,var(--line));border-radius:10px;color:var(--m-texto,var(--txt));padding:10px;font:inherit">${esc(e.obs || "")}</textarea></div>
     <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
       <button class="btn" id="edSalvar">Salvar alterações</button>
       <button class="btn gh" id="edCancelar">Cancelar</button>

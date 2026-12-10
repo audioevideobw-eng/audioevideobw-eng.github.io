@@ -1,0 +1,109 @@
+#!/usr/bin/env python3
+"""10/12 (dono): (1) Observações dos eventos legíveis no modo claro (preto e branco, padrão); (2) ACESSO RÁPIDO entre páginas do mesmo nicho
+(eventos ↔ gestão de pessoas…, e depois de cadastrar equipe/evento); (3) abas AGENDA EMPRESA / AGENDA CASA nas laterais da página principal;
+(4) seta que esconde os INDICADORES em Minha empresa / Minha casa. 1280 e 390 px. Uso: python3 docs/testes/teste_atalhos.py"""
+import http.server, json, os, socketserver, threading, datetime
+from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); PORTA = 8931
+Q = "from(){const q={select(){return q},eq(){return q},order(){return q},neq(){return q},gte(){return q},lte(){return q},range(){return q},in(){return q},maybeSingle(){return Promise.resolve({data:null,error:null})},then(r){return Promise.resolve({data:[],error:null}).then(r)}};return q},rpc:async()=>({data:null,error:null}),channel(){const c={on(){return c},subscribe(){return c}};return c},storage:{from(){return {list:async()=>({data:[]})}}}"
+STUB = "window.supabase={createClient:function(){return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}}," + Q + "}}};"
+class H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+os.chdir(RAIZ); socketserver.TCPServer.allow_reuse_address = True
+srv = socketserver.TCPServer(("127.0.0.1", PORTA), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{PORTA}/"
+def rota(r):
+    u = r.request.url
+    if "supabase-js" in u: return r.fulfill(body=STUB, content_type="application/javascript")
+    if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
+    if "fonts.g" in u: return r.fulfill(body="", content_type="text/css")
+    return r.abort()
+falhas = []
+def ok(c, m):
+    print(("  ✓ " if c else "  ✗ ") + m)
+    if not c: falhas.append(m)
+HOJE = datetime.date.today().isoformat()
+SEMENTE = {"agenda_tarefas": [{"id": "t1", "titulo": "Reunião EMPRESA", "data": HOJE, "cat": "trabalho", "feitos": []},
+                              {"id": "t2", "titulo": "Dentista CASA", "data": HOJE, "cat": "saude", "feitos": []}],
+           "neg_equipe_colaboradores": [{"id": "c1", "nome": "Ana Teste"}]}
+INIT = "try{localStorage.setItem('bw_aceite_ok','1')}catch(e){};" + "".join(f"localStorage.setItem('bw_{k}_v1',{json.dumps(json.dumps(v))});" for k, v in SEMENTE.items())
+def lum(c):
+    import re; v = [int(x) for x in re.findall(r"\d+", c)[:3]]
+    f = lambda x: (x / 255 / 12.92) if x / 255 <= .03928 else ((x / 255 + .055) / 1.055) ** 2.4
+    return .2126 * f(v[0]) + .7152 * f(v[1]) + .0722 * f(v[2])
+def contraste(a, b):
+    la, lb = lum(a), lum(b); return (max(la, lb) + .05) / (min(la, lb) + .05)
+with sync_playwright() as p:
+    nav = p.chromium.launch()
+    for L in (1280, 390):
+        print(f"\n— {L} px")
+        ctx = nav.new_context(viewport={"width": L, "height": 860}, service_workers="block"); ctx.route("**/*", rota); ctx.add_init_script(INIT)
+        pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
+        # 1) eventos: observações legíveis + acesso rápido
+        pg.goto(BASE + "eventos.html"); pg.wait_for_timeout(1400)
+        cor = pg.evaluate("()=>{const t=document.querySelector('#evFObs');if(!t)return null;const s=getComputedStyle(t);return [s.color,s.backgroundColor]}")
+        ok(cor is not None, "campo Observações do evento existe")
+        if cor: ok(contraste(cor[0], cor[1]) >= 4.5, f"Observações legível (contraste {contraste(cor[0], cor[1]):.1f}: {cor})")
+        rel = pg.evaluate("()=>[...document.querySelectorAll('#bwRel .bw-rel-a')].map(a=>a.getAttribute('href'))")
+        ok("equipe.html" in rel, f"EVENTOS tem atalho para GESTÃO DE PESSOAS ({rel})")
+        ok(pg.locator("#bwRel").is_visible(), "faixa ACESSO RÁPIDO visível em eventos")
+        # cadastrar um evento → atalhos de próximo passo
+        pg.fill("#evFNome", "Evento TESTE atalho"); pg.fill("#evFData", HOJE); pg.click("#evFAdd"); pg.wait_for_timeout(500)
+        ok(pg.locator("#evFMsg .bw-rel-a[href='equipe.html']").count() == 1, "depois de cadastrar o evento aparece PRÓXIMO PASSO → GESTÃO DE PESSOAS")
+        # cartão do evento: o recém-criado abre; recarregado com a seta fechada mostra só o nome
+        c = pg.locator(".ev-card").first
+        ok(c.locator(".ev-corpo").is_visible(), "evento recém-cadastrado aparece aberto")
+        c.locator(".ev-cab").click(); pg.wait_for_timeout(150)
+        ok(not c.locator(".ev-corpo").is_visible() and "Evento TESTE atalho" in c.inner_text(), "seta fecha o evento: só o nome à mostra")
+        pg.reload(); pg.wait_for_timeout(1300); c = pg.locator(".ev-card").first
+        ok(not c.locator(".ev-corpo").is_visible(), "continua fechado ao voltar")
+        c.locator(".ev-cab").click(); pg.wait_for_timeout(150); ok(c.locator("[data-pago]").is_visible(), "seta revela situação e botões")
+        dup = pg.evaluate("()=>{const s=document.querySelector('.colap-seta');return s?getComputedStyle(s,'::after').content:'none'}")
+        ok(dup in ("none", "normal", '""'), f"setinha da lista sem a seta duplicada ({dup})")
+        sw = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(sw <= 1, f"eventos sem estouro lateral ({sw})")
+        # 2) equipe: atalho para eventos; criar equipe → próximo passo
+        pg.goto(BASE + "equipe.html"); pg.wait_for_timeout(1400)
+        rel = pg.evaluate("()=>[...document.querySelectorAll('#bwRel .bw-rel-a')].map(a=>a.getAttribute('href'))")
+        ok(rel[:1] == ["eventos.html"], f"GESTÃO DE PESSOAS tem EVENTOS como 1º atalho ({rel})")
+        sw = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(sw <= 1, f"equipe sem estouro lateral ({sw})")
+        tem = pg.evaluate("()=>/Equipe/.test(document.body.innerText) && !!document.querySelector('#eqMsg')")
+        ok(tem, "lista de equipes desenhada (eqMsg)")
+        n = pg.evaluate("()=>{ if(typeof avisoEq!=='function') return -1; avisoEq('✓ Equipe criada: X (1 membro(s)).'); return document.querySelectorAll('#eqMsg .bw-rel-a[href=\"eventos.html\"]').length }")
+        ok(n == 1 or n == -1, f"depois de criar equipe aparece PRÓXIMO PASSO → EVENTOS ({n})")
+        # 3) lançamentos PF: atalhos da casa, nada da empresa
+        pg.goto(BASE + "lancamentos.html?a=pf"); pg.wait_for_timeout(1200)
+        rel = pg.evaluate("()=>[...document.querySelectorAll('#bwRel .bw-rel-a')].map(a=>a.getAttribute('href'))")
+        ok("contas.html" in rel and not any("eventos" in r or "a=pj" in r for r in rel), f"LANÇAMENTOS PF só com atalhos da casa ({rel})")
+        # 4) Minha empresa: seta dos indicadores
+        pg.goto(BASE + "negocio.html"); pg.wait_for_timeout(1300)
+        ok(pg.locator("#ambKpis").is_visible(), "indicadores visíveis ao abrir")
+        pg.click(".amb-ind-t"); pg.wait_for_timeout(200)
+        ok(not pg.locator("#ambKpis").is_visible(), "seta fecha os indicadores")
+        ok(pg.locator("#ambResumo").is_visible() and "R$" in pg.inner_text("#ambResumo"), "fechado mostra só o resultado do mês")
+        ok(pg.locator("#bwAgenda").is_visible(), "agenda continua à vista")
+        pg.reload(); pg.wait_for_timeout(1200); ok(not pg.locator("#ambKpis").is_visible(), "a escolha fica guardada")
+        pg.click(".amb-ind-t"); pg.wait_for_timeout(150)
+        pg.goto(BASE + "casa.html"); pg.wait_for_timeout(1200); ok(pg.locator(".amb-ind-t[data-seta='amb_ind_pf']").count() == 1, "Minha casa tem a mesma seta")
+        # 5) página principal: abas laterais das agendas
+        pg.goto(BASE + "index.html"); pg.wait_for_timeout(1600)
+        ok(pg.locator(".hag-aba.hag-esq").is_visible() and pg.locator(".hag-aba.hag-dir").is_visible(), "abas AGENDA EMPRESA (esq) e AGENDA CASA (dir) visíveis")
+        b1 = pg.locator(".hag-aba.hag-esq").bounding_box(); b2 = pg.locator(".hag-aba.hag-dir").bounding_box()
+        ok(b1["x"] < L / 2 and b2["x"] > L / 2, f"lado certo ({b1['x']:.0f} / {b2['x']:.0f})")
+        menu = pg.evaluate("()=>{const m=document.querySelector('.bw-menu');if(!m)return 0;const r=m.getBoundingClientRect();return getComputedStyle(m).display==='none'?0:r.right}")
+        if L == 1280: ok(b1["x"] >= menu - 1, f"aba da esquerda fora do menu lateral (x {b1['x']:.0f} ≥ {menu:.0f})")
+        pg.mouse.wheel(0, 900); pg.wait_for_timeout(200)
+        b1b = pg.locator(".hag-aba.hag-esq").bounding_box(); ok(abs(b1b["y"] - b1["y"]) < 2, "aba fica presa na rolagem")
+        nn = pg.evaluate("()=>[...document.querySelectorAll('.hag-n')].map(e=>e.textContent)"); ok(nn == ["2", "1"], f"contagem de hoje por ambiente (reunião + evento criado no teste · dentista) ({nn})")
+        pg.click(".hag-aba.hag-esq"); pg.wait_for_timeout(400)
+        t = pg.inner_text(".hag-folha"); ok("Reunião EMPRESA" in t and "Dentista CASA" not in t, "folha da empresa só com a agenda da empresa")
+        ok(pg.locator(".hag-abrir").get_attribute("href") == "negocio.html#bwAgenda", "ABRIR A AGENDA leva à agenda da empresa")
+        pg.click(".hag-aba.hag-dir"); pg.wait_for_timeout(400)
+        t = pg.inner_text(".hag-folha"); ok("Dentista CASA" in t and "Reunião EMPRESA" not in t, "folha da casa só com a agenda da casa")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(300); ok(not pg.locator(".hag-folha.on").count(), "Esc fecha a folha")
+        sw = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(sw <= 1, f"início sem estouro lateral ({sw})")
+        pg.screenshot(path=f"/tmp/atalho-index-{L}.png")
+        ok(not erros, f"sem erro de JavaScript ({erros[:2]})")
+        ctx.close()
+    nav.close()
+print("\n" + ("✅ 0 falhas" if not falhas else f"❌ {len(falhas)} falha(s)"))

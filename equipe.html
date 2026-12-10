@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=46">
+<link rel="stylesheet" href="assets/brightway.css?v=48">
 <style>
 :root{
   /* Identidade Brightway — paleta oficial */
@@ -225,7 +225,7 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 </style>
-<script src="assets/modos.js?v=17"></script>
+<script src="assets/modos.js?v=18"></script>
 </head>
 <body>
 <header><div class="hd">
@@ -301,7 +301,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=101"></script>
+<script src="assets/layout.js?v=103"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261201d"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1945,7 +1945,7 @@ function renderEquipes() {
         `<label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;text-transform:none;letter-spacing:0;font-size:13px;color:var(--txt,#F5F1EA);margin:0"><input type="checkbox" class="eqMembro" style="width:18px;height:18px;min-height:0;flex:none;margin:0" value="${c.id}"> ${esc(c.nome)} <small style="color:var(--mut)">${esc(c.funcao || "")}</small></label>`).join("")
         || '<small style="color:var(--mut)">Cadastre colaboradores primeiro.</small>'}</div>
     </div>
-    <div class="note" id="eqMsg">${esc(EQ_AVISO)}</div>
+    <div class="note" id="eqMsg">${esc(EQ_AVISO)}${/^✓ Equipe/.test(EQ_AVISO) && window.BWRel ? BWRel.html("PRÓXIMO PASSO") : ""}</div>
   </div>`;
   EQ_AVISO = "";
   ligarColapsaveis(box);

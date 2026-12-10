@@ -57,7 +57,7 @@ html[data-conteudo="claro"] .amb-sec>h3{color:var(--m-texto2)}
 html[data-conteudo="claro"] .amb-aba:not(.on){color:var(--m-texto2);background:rgba(var(--c-rgb),.06)}html[data-conteudo="claro"] .amb-aba small{color:var(--m-texto3)}
 html[data-conteudo="claro"] .amb-aba.on{color:#fff}html[data-conteudo="claro"] .amb-aba.on small,html[data-conteudo="claro"] .amb-aba.on svg{color:#fff}
 html[data-conteudo="claro"] .amb-principal{color:#fff}
-html[data-conteudo="claro"] [data-seta]::after{color:var(--m-texto3)}
+html[data-conteudo="claro"] [data-seta]:not(.colap-seta)::after{color:var(--m-texto3)}
 /* agenda */
 html[data-conteudo="claro"] .ag{background:var(--m-cartao);border-color:var(--m-linha);box-shadow:0 16px 36px -28px rgba(20,26,44,.5)}
 html[data-conteudo="claro"] .ag::before{display:none}

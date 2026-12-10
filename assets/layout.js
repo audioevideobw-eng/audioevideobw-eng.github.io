@@ -743,11 +743,11 @@ window.BWAssistente = window.BWAssistente || {
 /* 18/11: SETAS de abrir/fechar seções (data-seta). Fechada por padrão com data-seta-padrao="fechada"; a escolha fica em ui_dobras. */
 (function () {
   function ler() { try { return JSON.parse(localStorage.getItem("ui_dobras") || "{}") || {}; } catch (e) { return {}; } }
-  function aplicar(raiz) { var est = ler(); (raiz || document).querySelectorAll("[data-seta]").forEach(function (t) { var k = t.getAttribute("data-seta"), f = est[k] === 0 || (est[k] !== 1 && t.getAttribute("data-seta-padrao") === "fechada");
+  function aplicar(raiz) { var est = ler(); (raiz || document).querySelectorAll("[data-seta]:not(.colap-seta)").forEach(function (t) { var k = t.getAttribute("data-seta"), f = est[k] === 0 || (est[k] !== 1 && t.getAttribute("data-seta-padrao") === "fechada");
     if (t.getAttribute("data-seta-forcar") === "aberta") f = false; t.classList.toggle("fechada", f); t.setAttribute("role", "button"); t.setAttribute("tabindex", "0"); t.setAttribute("aria-expanded", String(!f)); }); }
   function alternar(t) { var f = !t.classList.contains("fechada"), est = ler(); est[t.getAttribute("data-seta")] = f ? 0 : 1; try { localStorage.setItem("ui_dobras", JSON.stringify(est)); } catch (e) {} t.classList.toggle("fechada", f); t.setAttribute("aria-expanded", String(!f)); }
-  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-seta]"); if (t && !e.target.closest("button,a,input,select,textarea")) alternar(t); });
-  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-seta]")) { e.preventDefault(); alternar(e.target); } });
+  document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-seta]:not(.colap-seta)"); if (t && !e.target.closest("button,a,input,select,textarea")) alternar(t); });
+  document.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("[data-seta]:not(.colap-seta)")) { e.preventDefault(); alternar(e.target); } });
   var t0 = 0; try { new MutationObserver(function () { clearTimeout(t0); t0 = setTimeout(function () { aplicar(document); }, 30); }).observe(document.documentElement, {childList: true, subtree: true}); } catch (e) {}
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { aplicar(document); }); else aplicar(document);
   /* 22/11 (dono: "setas de omissão em QUALQUER ferramenta — os ícones e config ficam extensos demais"): agrupar(raiz, ".titulo", "pre_", ["slug"…])
@@ -759,7 +759,7 @@ window.BWAssistente = window.BWAssistente || {
         while (n) { var prox = n.nextSibling; w.appendChild(n); n = prox; if (n && n.nodeType === 1 && n.matches(sel)) break; } }
       var k = slug(t.firstChild && t.firstChild.nodeType === 3 ? t.firstChild.textContent : t.textContent); t.setAttribute("data-seta", (pre || "s_") + k); if (fechadas.indexOf(k) >= 0) t.setAttribute("data-seta-padrao", "fechada"); });
     aplicar(raiz); }
-  function todas(raiz, abrir) { var est = ler(); (raiz || document).querySelectorAll("[data-seta]").forEach(function (t) { est[t.getAttribute("data-seta")] = abrir ? 1 : 0; }); try { localStorage.setItem("ui_dobras", JSON.stringify(est)); } catch (e) {} aplicar(raiz); }
+  function todas(raiz, abrir) { var est = ler(); (raiz || document).querySelectorAll("[data-seta]:not(.colap-seta)").forEach(function (t) { est[t.getAttribute("data-seta")] = abrir ? 1 : 0; }); try { localStorage.setItem("ui_dobras", JSON.stringify(est)); } catch (e) {} aplicar(raiz); }
   window.BWDobras = {aplicar: aplicar, agrupar: agrupar, todas: todas, slug: slug};
 })();
 
@@ -888,4 +888,72 @@ window.BWAssistente = window.BWAssistente || {
   window.addEventListener("storage", function (e) { if (e.key === CH) aplicar(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", aplicar); else aplicar();
   setTimeout(aplicar, 400);
+})();
+
+/* ===== 10/12 (dono: "botões de acesso rápido a páginas do mesmo nicho… quando acabo de cadastrar uma equipe ou evento, um botão para as áreas do mesmo nicho")
+   ACESSO RÁPIDO: uma faixa de atalhos no alto das páginas de gestão, só para as páginas do MESMO nicho, na ordem do que mais se usa a partir dali.
+   Empresa (PJ) e casa (PF) não se misturam (regra 116): o link de lançamentos/painel leva o ?a= do ambiente. Página nova = uma linha em VIZ.
+   Depois de salvar (equipe, evento) a página chama BWRel.html() e mostra os mesmos atalhos ao lado do "✓ salvo". ===== */
+(function () {
+  var P = {
+    negocio: ["negocio.html", "MINHA EMPRESA", '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'],
+    eventos: ["eventos.html", "EVENTOS", '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+    equipe: ["equipe.html", "GESTÃO DE PESSOAS", '<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 14.6c3 .2 5.5 2 5.5 5.4"/>'],
+    lancpj: ["lancamentos.html?a=pj", "LANÇAMENTOS PJ", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
+    lancpf: ["lancamentos.html?a=pf", "LANÇAMENTOS PF", '<path d="M4 8h13l-3-3M20 16H7l3 3"/>'],
+    painelpj: ["financeiro-painel.html?a=pj", "PAINEL PJ", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
+    painelpf: ["financeiro-painel.html?a=pf", "PAINEL PF", '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>'],
+    propostas: ["propostas.html", "ORÇAMENTOS", '<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/>'],
+    captacao: ["captacao.html", "FUNIL CRM", '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
+    crm: ["crm.html", "CRM", '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
+    resultados: ["resultados.html", "RESULTADOS CRM", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+    indicadores: ["indicadores.html", "INDICADORES", '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/>'],
+    leitor: ["leitor.html", "LER CONTA", '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>'],
+    casa: ["casa.html", "MINHA CASA", '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'],
+    contas: ["contas.html", "CONTAS A PAGAR", '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'],
+    orcamento: ["orcamento.html", "ORÇAMENTO FAMILIAR", '<path d="M12 3v18M17 7.5c-1-1.5-3-2-5-2-2.5 0-4.5 1.2-4.5 3.2 0 4.5 10 2.5 10 7 0 2-2.2 3.3-5 3.3-2.4 0-4.4-.8-5.5-2.5"/>'],
+    reserva: ["reserva.html", "RESERVA", '<path d="M5 11a7 7 0 0 1 14 0v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z"/><path d="M9 17v3M15 17v3M12 4V2"/>'],
+    invest: ["investimentos-painel.html", "INVESTIMENTOS", '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>']
+  };
+  var VIZ = {
+    eventos: ["equipe", "propostas", "lancpj", "captacao", "painelpj", "indicadores", "negocio"],
+    equipe: ["eventos", "lancpj", "propostas", "indicadores", "painelpj", "negocio"],
+    propostas: ["eventos", "captacao", "equipe", "lancpj", "negocio"],
+    captacao: ["crm", "propostas", "eventos", "resultados", "negocio"],
+    crm: ["captacao", "resultados", "propostas", "eventos", "negocio"],
+    resultados: ["crm", "captacao", "indicadores", "negocio"],
+    indicadores: ["painelpj", "lancpj", "eventos", "equipe", "negocio"],
+    leitor: ["lancpj", "lancpf", "contas", "eventos"],
+    lancpj: ["eventos", "equipe", "leitor", "painelpj", "indicadores", "negocio"],
+    lancpf: ["contas", "orcamento", "reserva", "painelpf", "invest", "casa"],
+    contas: ["lancpf", "orcamento", "reserva", "leitor", "painelpf", "casa"],
+    orcamento: ["lancpf", "contas", "reserva", "painelpf", "casa"],
+    reserva: ["lancpf", "orcamento", "contas", "invest", "casa"]
+  };
+  /* app sozinho (?app=): só as páginas do próprio app */
+  var DO_APP = { negocio: ["negocio", "indicadores", "lancpj", "painelpj"], casa: ["casa", "contas", "orcamento", "reserva", "lancpf", "painelpf"] };
+  function pagina() {
+    var p = (location.pathname.split("/").pop() || "").replace(".html", "");
+    if (p === "lancamentos") { var a = /[?&]a=(pf|pj)/.exec(location.search), amb = a ? a[1] : document.documentElement.getAttribute("data-amb"); return amb === "pf" ? "lancpf" : "lancpj"; }
+    return p;
+  }
+  function lista() {
+    var l = VIZ[pagina()]; if (!l) return [];
+    var solo = window.__BWSOLO && window.__BWSOLO.id;
+    if (solo) { var ok = DO_APP[solo]; if (!ok) return []; l = l.filter(function (k) { return ok.indexOf(k) >= 0; }); }
+    return l.filter(function (k) { return P[k]; });
+  }
+  function html(rotulo) {
+    var l = lista(); if (!l.length) return "";
+    return '<nav class="bw-rel" aria-label="Acesso rápido"><span class="bw-rel-t">' + (rotulo || "ACESSO RÁPIDO") + '</span><div class="bw-rel-l">' +
+      l.map(function (k) { var p = P[k]; return '<a class="bw-rel-a" href="' + p[0] + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + p[2] + '</svg><span>' + p[1] + '</span></a>'; }).join("") + '</div></nav>';
+  }
+  function por() {
+    if (document.getElementById("bwRel") || document.documentElement.classList.contains("bw-foco")) return;
+    var w = document.querySelector(".bw-pagina .wrap") || document.querySelector(".wrap"); if (!w) return;
+    var h = html(); if (!h) return;
+    var d = document.createElement("div"); d.id = "bwRel"; d.innerHTML = h; w.insertBefore(d, w.firstChild);
+  }
+  window.BWRel = { html: html, lista: lista };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(por, 0); }); else setTimeout(por, 0);
 })();
