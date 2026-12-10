@@ -1058,6 +1058,22 @@ html.bw-oculto.bw-fin canvas{filter:blur(9px)}
 .hag-vazio,.hag-mais{margin:8px 2px;color:var(--m-texto2,#b8c4d8);font-size:13px}
 .hag-abrir{margin-top:10px;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:12px;background:rgba(var(--c-rgb),.16);border:1px solid rgba(var(--c-rgb),.6);color:var(--c2)!important;font:800 11.5px Inter,sans-serif;letter-spacing:.1em;text-decoration:none!important}
 @media (max-width:600px){.hag-aba{top:auto;bottom:calc(96px + env(safe-area-inset-bottom));width:32px;padding:10px 0;font-size:9px}.hag-folha.hag-esq{left:38px}.hag-folha.hag-dir{right:38px}}
+/* 10/12 (dono, print): DENTRO do quadro do robô, nos cantos de cima, como ÍCONE DE APP (quadrado arredondado + nome embaixo) */
+.hag-aba.hag-dentro{position:absolute;top:14px;bottom:auto;z-index:6;width:auto;height:auto;padding:0;gap:5px;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff;font:800 8.5px Inter,sans-serif;letter-spacing:.1em}
+.hag-aba.hag-dentro.hag-esq{left:clamp(48px,11%,130px);right:auto;border-radius:0}.hag-aba.hag-dentro.hag-dir{right:clamp(48px,11%,130px);left:auto;border-radius:0}
+.hag-dentro::before{content:"";display:none}
+.hag-dentro svg{width:46px;height:46px;padding:11px;box-sizing:border-box;border-radius:14px;stroke:#fff;stroke-width:2;
+  background:linear-gradient(145deg,rgba(var(--c-rgb),1),rgba(var(--c-rgb),.62));box-shadow:0 8px 20px -6px rgba(var(--c-rgb),.85),inset 0 1px 0 rgba(255,255,255,.35);transition:transform .15s,box-shadow .2s}
+.hag-aba.hag-dentro:hover,.hag-aba.hag-dentro[aria-expanded="true"]{box-shadow:none}
+.hag-aba.hag-dentro:hover svg,.hag-aba.hag-dentro[aria-expanded="true"] svg{transform:translateY(-2px);box-shadow:0 10px 26px -4px rgba(var(--c-rgb),1),inset 0 1px 0 rgba(255,255,255,.35)}
+.hag-aba.hag-dentro:active svg{transform:scale(.94)}
+.hag-dentro .hag-t{writing-mode:horizontal-tb;transform:none;display:flex;flex-direction:column;align-items:center;line-height:1.25;color:rgba(255,255,255,.85);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.hag-dentro .hag-t b{color:#fff}
+.hag-dentro .hag-n{top:-6px}.hag-esq.hag-dentro .hag-n{right:-6px;left:auto}.hag-dir.hag-dentro .hag-n{left:-6px;right:auto}
+.hag-folha.hag-dentro{transform:translateY(-8px)}.hag-folha.hag-dentro.on{transform:none}
+@media (max-width:600px){.hag-aba.hag-dentro{top:12px;bottom:auto;width:auto;padding:0;font-size:7.5px}.hag-aba.hag-dentro.hag-esq{left:clamp(48px,13%,90px)}.hag-aba.hag-dentro.hag-dir{right:clamp(48px,13%,90px)}
+  .hag-dentro svg{width:42px;height:42px;padding:10px;border-radius:13px}
+  .hag-folha.hag-dentro.hag-esq,.hag-folha.hag-dentro.hag-dir{max-height:min(460px,60vh)}}
 @media (prefers-reduced-motion:reduce){.hag-aba,.hag-folha{transition:none}}
 /* 10/12 (dono): cartões de evento com seta — fechado mostra só o nome */
 .ev-cab{min-height:30px;font-size:15.5px}

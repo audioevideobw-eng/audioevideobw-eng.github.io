@@ -46,11 +46,18 @@
     folha.innerHTML = '<div class="hag-cab">' + ICO + '<span>' + L.nome + '</span><button type="button" class="hag-x" aria-label="Fechar">✕</button></div>' +
       '<small class="hag-sub">Próximos 7 dias</small>' + html + '<a class="hag-abrir" href="' + L.href + '">ABRIR A AGENDA ›</a>';
     folha.querySelector(".hag-x").onclick = fechar;
+    folha.style.top = ""; folha.style.left = ""; folha.style.right = "";
+    var palco = abas[L.amb].parentNode; if (palco && palco.id === "hubPalco") {   /* 10/12 (dono): aba no canto do quadro → a folha abre logo abaixo dela */
+      var r = abas[L.amb].getBoundingClientRect(); folha.classList.add("hag-dentro");
+      folha.style.top = Math.round(r.bottom + 8) + "px";
+      if (L.lado === "esq") folha.style.left = Math.max(8, Math.round(r.left)) + "px"; else folha.style.right = Math.max(8, Math.round(innerWidth - r.right)) + "px";
+    }
     requestAnimationFrame(function () { folha.classList.add("on"); });
     aberta = L.amb; Object.keys(abas).forEach(function (k) { abas[k].setAttribute("aria-expanded", String(k === L.amb)); });
   }
   /* as abas ficam na borda do CONTEÚDO (não por cima do menu lateral do computador) */
   function posicionar() {
+    if (document.getElementById("hubPalco")) return;   /* dentro do quadro: o CSS cuida */
     var c = document.querySelector(".bw-pagina") || document.querySelector(".wrap"); if (!c) return;
     var r = c.getBoundingClientRect();
     if (abas.pj) abas.pj.style.left = Math.max(0, r.left) + "px";
@@ -62,11 +69,16 @@
       b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-label", L.nome);
       b.innerHTML = ICO + '<span class="hag-t">AGENDA <b>' + L.curto + '</b></span><i class="hag-n" hidden></i>';
       b.onclick = function (e) { e.stopPropagation(); abrir(L); };
-      document.body.appendChild(b); abas[L.amb] = b;
+      /* 10/12 (dono, print): dentro do quadro do robô, nos cantos de cima */
+      var palco = document.getElementById("hubPalco");
+      if (palco) { b.classList.add("hag-dentro"); b.addEventListener("pointerdown", function (e) { e.stopPropagation(); }); palco.appendChild(b); }
+      else document.body.appendChild(b);
+      abas[L.amb] = b;
     });
     document.addEventListener("click", function (e) { if (aberta && folha && !folha.contains(e.target)) fechar(); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && aberta) fechar(); });
-    addEventListener("resize", posicionar);
+    addEventListener("resize", function () { posicionar(); fechar(); });
+    addEventListener("scroll", function () { if (aberta && folha && folha.classList.contains("hag-dentro")) fechar(); }, { passive: true });
     try { new ResizeObserver(posicionar).observe(document.body); } catch (e) { }
     posicionar(); setTimeout(posicionar, 300); contar(); setTimeout(contar, 1600);
     addEventListener("bw-dados", contar);

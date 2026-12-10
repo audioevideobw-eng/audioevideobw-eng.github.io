@@ -4327,6 +4327,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 10/12/2026 12:40 · Claude (dono: "pode fazer, mas deixe os manuais de fora"): APP BW 1.9.85 a partir do pacote PUBLICADO 1.9.84 — cópia sem internet com o site de hoje
   (acesso rápido, agendas na página principal, setas nos indicadores e nos eventos, observações legíveis), novidades; teste-app ✓; pacote 86,3 MB. Manual e tutorial do
   app NÃO mexidos (regra nova: só depois de o dono validar o app inteiro).
+- 10/12/2026 12:40 · Claude (dono, print: "a localização não ficou boa… dentro do quadro… um botão como ícone de app… um pouco mais para o centro"): as agendas
+  EMPRESA e CASA da página principal saíram das laterais da tela e viraram ícones de app (quadrado azul/verde com o calendário + nome embaixo) DENTRO do
+  quadro do robô, nos cantos de cima, um pouco para o centro; a folha dos 7 dias abre logo abaixo do ícone. teste_atalhos (ajustado) 0 falhas; vigia ✅.
+  brightway.css v49, home-agendas v2, sw v407. Prévia aprovada pelo dono.
 ## Pendências (dono)
 - [ ] (10/12) Testar no celular e no PC: ACESSO RÁPIDO (eventos ↔ gestão de pessoas), abas AGENDA na página principal, seta dos indicadores e dos eventos.
 - [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
