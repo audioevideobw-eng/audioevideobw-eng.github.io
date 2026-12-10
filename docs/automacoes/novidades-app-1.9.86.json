@@ -1,0 +1,5 @@
+[
+ {"titulo": "Pró-labore e lucro", "texto": "Simule o pró-labore com INSS, Imposto de Renda e a base legal de cada escolha, e salve a sua configuração para mandar à contabilidade.", "abrir": "prolabore"},
+ {"titulo": "Serviço ou produto", "texto": "Recebimentos, recebimentos fixos e eventos já vêm como SERVIÇO e trocam para PRODUTO com um toque; os indicadores separam os dois.", "abrir": "lancamentos"},
+ {"titulo": "Atalhos e tour na página principal", "texto": "Escolha os apps e áreas que ficam à mão no Início; quem entra pela primeira vez ganha um tour rápido."}
+]
