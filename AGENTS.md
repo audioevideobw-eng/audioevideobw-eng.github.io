@@ -4409,18 +4409,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (sem senha) → o botão saiu do CRIAR CONTA e do destaque; no ENTRAR ficou um link discreto "Minha conta foi criada com o Google" e, logada, essa conta vê CRIAR SENHA
   (user_metadata.senha_criada). O provedor Google segue ligado no Supabase até essas 12 criarem senha. vigia ✅, teste_aceite e teste_android 0 falhas. sw v426.
   Regra 380: antes de tirar um jeito de entrar, CONTAR no banco quem só entra por ele (auth.users → providers + senha vazia) e dar a ponte (entrar uma vez → criar senha).
-- 11/12/2026 12:25 · Claude (dono: "login e senha próprios, acesso imediato; estou tendo problemas na autorização de usuários" → "faça como sugeriu"): (1) Supabase →
-  Sign In / Providers: "Confirm email" DESLIGADO (conferido recarregando) — a conta criada já entra, sem e-mail de confirmação (o limite de 2 e-mails/hora travava os
-  cadastros). (2) login.html: criar conta entra direto; saiu o botão do Google do CRIAR CONTA; no ENTRAR o Google virou um link discreto "Minha conta foi criada com o
-  Google" — conferido no banco (só contagem): 12 das 22 contas entram SÓ pelo Google e não têm senha; tirar de vez trancaria essas pessoas. Conta só-Google logada vê
-  "crie uma senha" em login.html (updateUser + marca senha_criada). Provedor Google continua ligado no Supabase até essas contas criarem senha. vigia ✅, aceite e android 0 falhas.
-  Regra 380: antes de tirar um jeito de entrar, contar no banco quem só entra por ele e dar o caminho de troca ANTES de remover.
+- 11/12/2026 12:30 · Claude (dono: "crie o tutorial de quem quiser virar PRO" + "voucher promocional: pessoas que considero, Black Friday, estreia, teste de 7 dias"): página pro.html
+  COMO VIRAR PRO (FREE × PRO, 5 passos pelo voucher em Configurações → MEU PLANO, compra "disponível em breve", dúvidas) com link no cartão MEU PLANO; VOUCHERS DO PRO (ADM)
+  ganharam CAMPANHA (presente, teste grátis, estreia, Black Friday, promoção, brinde de curso), 15 dias e "Outro" (dias livres). Conta sem confirmar liberada; limite da Claude
+  Console US$ 200. O SQL docs/sql/2026-12-11-vouchers.sql AINDA NÃO FOI RODADO (conferido no banco) — aguarda o "sim". Vigia ✅. Atenção: outra sessão está mexendo no mesmo
+  repositório ao mesmo tempo (login e vouchers saíram dela) — sempre git pull antes de editar.
 ## Pendências (dono)
-- [ ] (11/12) LOGIN: 12 contas só-Google precisam criar senha (login.html mostra o campo ao entrar); quando todas tiverem, desligar o provedor Google no Supabase e tirar o link. 1 conta de e-mail antiga segue sem confirmação (liberar por SQL com o "sim" do dono). Dono testar: criar uma conta de teste e ver se entra direto.
-- [ ] (11/12) PAGAMENTO: Mercado Pago (mensalidade do app + assistente PRO) e Hotmart (cursos; pacote mensal/anual que já libera o PRO pelo período). Falta o dono criar as contas e definir preços/pacotes; Claude faz os webhooks (Edge Function → bw_planos com validade).
-- [ ] (11/12) LOGIN: 12 contas ainda entram só pelo Google — avisar esses usuários para entrar pelo link "Minha conta foi criada com o Google" e CRIAR SENHA; quando zerar, desligar o provedor Google no Supabase e tirar o link. 1 conta de e-mail antiga segue sem confirmar (liberar por SQL com o "sim" do dono).
+- [ ] (11/12) VOUCHERS: rodar docs/sql/2026-12-11-vouchers.sql no Supabase (aguarda o "sim"); depois o dono gera um voucher de teste em Configuração ADM e ativa em MEU PLANO.
+- [ ] (11/12) LOGIN: 12 contas ainda entram só pelo Google — avisar esses usuários para entrar pelo link "Minha conta foi criada com o Google" e CRIAR SENHA; quando zerar, desligar o provedor Google no Supabase e tirar o link. (A conta de e-mail sem confirmar foi liberada por SQL em 11/12 12:22, com o "pode liberar" do dono.)
 - [ ] (11/12) PAGAMENTO → PRO AUTOMÁTICO (decisão do dono: Mercado Pago = mensalidade do app/assistente PRO; Hotmart = cursos PRO em pacotes mensal/anual que já levam o acesso à plataforma): falta o dono criar as contas de vendedor, definir preços/pacotes; Claude faz os 2 webhooks (Edge Functions) que gravam em bw_planos com a data de validade.
-- [ ] (11/12) BW SMART · PRO no ar (SQL e função publicados 12:35): dono testar a caixa do assistente logado (deve aparecer BW SMART · PRO · Claude Sonnet). Decidir o limite mensal da Claude Console (sugestão US$ 200).
+- [ ] (11/12) BW SMART · PRO no ar (SQL e função publicados 12:35): dono testar a caixa do assistente logado (deve aparecer BW SMART · PRO · Claude Sonnet). Limite mensal da Claude Console baixado para US$ 200 (11/12, pedido do dono).
 - [x] (10/12 21:10, dono: "sim") SQL dos tipos rodado — Parceiro e Cliente liberados.
 - [ ] (10/12) CONEXÕES: mandar o convite ao Anderson. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
 - [ ] (10/12) CONEXÕES NO AR (SQL rodado 19:58): dono abrir Minha empresa → Conexões → ＋ CONVIDAR, mandar o link ao Anderson (ele precisa estar numa EQUIPE e o evento usar essa equipe) e dizer o que ajustar. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente. Entra no app do PC de hoje.

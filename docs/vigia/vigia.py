@@ -755,7 +755,7 @@ if "bw-escudo--topo" not in ler("assets/layout.js") or "bw-escudo--menu" not in 
     problemas.append("layout.js: o ESCUDO de segurança ao lado do LOGADO (topo e menu) sumiu")
 
 # 7.9 páginas com o visual novo (menu lateral) — exceto as de propósito
-SEM_MENU = {"controle.html", "bwapp.html", "login.html", "cadastro.html", "pedido.html", "contador.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
+SEM_MENU = {"pro.html", "controle.html", "bwapp.html", "login.html", "cadastro.html", "pedido.html", "contador.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
 for p, t in todos.items():
     if p not in SEM_MENU and "assets/layout.js" not in t:
         problemas.append(f"{p}: sem o visual novo (não carrega assets/layout.js)")
