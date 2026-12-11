@@ -16,7 +16,7 @@
     '<div class="bp-caixa"><textarea id="bpTexto" rows="1" maxlength="1500" aria-label="Pedido ao assistente" placeholder="Peça ' + (window.BWAssistente && BWAssistente.proprio() ? "ao " + String(BWAssistente.nome()).replace(/[<>"&]/g, "") : "ao assistente") + ': gastei 80 no mercado, lembrar de ligar amanhã às 10, como está meu dia…"></textarea>' +
     '<div class="bp-linha"><button type="button" class="bp-bt" id="bpMais" title="Anexar: conta, foto, print">' + ic("mais") + '</button>' +
     '<button type="button" class="bp-bt" id="bpRaio" title="Atalhos: gerar, lançar, perguntar">' + ic("raio") + '</button><span class="bp-esp"></span>' +
-    '<button type="button" class="bp-modelo" id="bpModelo" title="Qual IA responde"><i></i><span id="bpModeloNome">BW Smart</span>' + ic("seta") + '</button>' +
+    '<button type="button" class="bp-modelo" id="bpModelo" title="Qual IA responde"><i></i><span id="bpModeloNome">BW Smart</span><em class="bp-plano" id="bpPlano" hidden></em>' + ic("seta") + '</button>' +
     '<button type="button" class="bp-bt" id="bpVarinha" title="Melhorar o pedido (varinha)">' + ic("varinha") + '</button>' +
     '<button type="button" class="bp-bt" id="bpMic" title="Falar com o assistente">' + ic("mic") + '</button>' +
     '<button type="button" class="bp-enviar" id="bpEnviar" title="Enviar (Enter)" aria-label="Enviar">' + ic("enviar") + '</button></div></div>' +
@@ -30,7 +30,10 @@
   function nomeModelo(m) { m = String(m || ""); var c = { "claude-haiku-5-5": "Claude Haiku", "claude-sonnet-5-5": "Claude Sonnet", "claude-opus-5-5": "Claude Opus" }; return c[m] || m.replace(/^openai\//, ""); }
   var DESC = { smart: "Escolhe sozinho: rápido para papo e lançamentos, inteligente para textos, orçamentos e análises.", rapido: "Responde mais depressa (Claude Haiku; reserva Groq).", inteligente: "Pensa mais antes de responder (Claude Sonnet no PRO, Haiku no FREE; reserva Groq)." };
   var DESCPRO = "O Claude Sonnet pensa com mais calma antes de responder: textos longos, orçamentos, análises e pedidos com várias etapas. No PRO também são 300 pedidos por dia (no FREE, 30).";
-  window.addEventListener("bw-plano", function (e) { if (e.detail === "free" && window.BWIA && BWIA.nivel() === "inteligente") BWIA.escolher("smart"); });
+  /* 11/12 (pedido do dono): PRO ou FREE no botão que escolhe o modelo */
+  function pintarPlano(pl) { var t = document.getElementById("bpPlano"); if (!t || !pl) return; t.hidden = false; t.textContent = pl === "pro" ? "PRO" : "FREE"; t.className = "bp-plano " + (pl === "pro" ? "bp-plano-pro" : "bp-plano-free"); t.title = pl === "pro" ? "Sua conta é BW SMART · PRO" : "Plano grátis — o PRO libera o Inteligente e 300 pedidos por dia"; }
+  window.addEventListener("bw-plano", function (e) { pintarPlano(e.detail); if (e.detail === "free" && window.BWIA && BWIA.nivel() === "inteligente") BWIA.escolher("smart"); });
+  setTimeout(function () { if (window.__bwPlano) pintarPlano(window.__bwPlano); }, 0);
   function nivel() { if (window.BWIA) return BWIA.nivel(); try { var n = JSON.parse(localStorage.getItem("ui_agente_nivel") || '"smart"'); return DESC[n] ? n : "smart"; } catch (e) { return "smart"; } }
   var NOMES = { smart: "BW Smart", rapido: "Rápido", inteligente: "Inteligente" }, quem = "";
   function pintarModelo() { var n = nivel(); $("bpModeloNome").textContent = NOMES[n]; $("bpModelo").dataset.nivel = n; if (!via.dataset.fixo) via.textContent = DESC[n]; }
@@ -75,7 +78,7 @@
     var n = nivel(), N = window.BWIA ? BWIA.niveis : { smart: "BW Smart", rapido: "Rápido", inteligente: "Inteligente" };
     /* 11/12 (pedido do dono): no FREE o INTELIGENTE aparece apagado, com a explicação e "assine o PRO"; tocar leva aos planos (pro.html) */
     var livre = window.__bwPlano === "free";
-    abrirMenu("modelo", this, '<h6>IA DE TEXTO</h6>' + Object.keys(N).map(function (k) { if (livre && k === "inteligente") return '<button type="button" class="bp-item bp-trava" data-pro="1" title="Assine o PRO para usar"><b>' + N[k] + ' <em class="bp-pro">PRO</em></b><small>' + DESCPRO + '</small><small class="bp-assine">🔒 Assine o PRO para liberar · toque para ver os planos</small></button>'; return '<button type="button" class="bp-item' + (k === n ? " bp-sel" : "") + '" role="menuitemradio" aria-checked="' + (k === n) + '" data-nivel="' + k + '"><b>' + N[k] + (k === "smart" ? ' <em>recomendado</em>' : "") + (k === n ? " ✓" : "") + "</b><small>" + DESC[k] + "</small></button>"; }).join("") +
+    abrirMenu("modelo", this, '<h6>IA DE TEXTO' + (window.__bwPlano ? ' · PLANO ' + (window.__bwPlano === "pro" ? "PRO" : "FREE") : "") + '</h6>' + Object.keys(N).map(function (k) { if (livre && k === "inteligente") return '<button type="button" class="bp-item bp-trava" data-pro="1" title="Assine o PRO para usar"><b>' + N[k] + ' <em class="bp-pro">PRO</em></b><small>' + DESCPRO + '</small><small class="bp-assine">🔒 Assine o PRO para liberar · toque para ver os planos</small></button>'; return '<button type="button" class="bp-item' + (k === n ? " bp-sel" : "") + '" role="menuitemradio" aria-checked="' + (k === n) + '" data-nivel="' + k + '"><b>' + N[k] + (k === "smart" ? ' <em>recomendado</em>' : "") + (k === n ? " ✓" : "") + "</b><small>" + DESC[k] + "</small></button>"; }).join("") +
       '<p class="bp-nota">IA Brightway: o Claude responde (no PRO, o Sonnet pensa nos pedidos maiores); se ele estiver ocupado ou o limite do dia acabar, a reserva (Groq) responde sozinha.' + (window.BW_APP ? " No app do PC, as IAs com a sua chave ficam em MINHAS IAS." : "") + "</p>");
   };
   menu.addEventListener("click", function (e) {
