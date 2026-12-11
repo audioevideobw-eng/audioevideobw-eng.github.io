@@ -27,12 +27,13 @@
   function crescer() { tx.style.height = "auto"; tx.style.height = Math.min(tx.scrollHeight, 168) + "px"; }
   tx.addEventListener("input", function () { crescer(); if (antes !== null && !tx.value) antes = null; });
   /* --- modelo --- */
-  var DESC = { smart: "Escolhe sozinho: rápido para papo e lançamentos, inteligente para textos, orçamentos e análises.", rapido: "Responde mais depressa (gpt-oss-20b, reserva Llama 3.1 8B).", inteligente: "Pensa mais antes de responder (gpt-oss-120b, reserva Llama 3.3 70B)." };
+  function nomeModelo(m) { m = String(m || ""); var c = { "claude-haiku-5-5": "Claude Haiku", "claude-sonnet-5-5": "Claude Sonnet", "claude-opus-5-5": "Claude Opus" }; return c[m] || m.replace(/^openai\//, ""); }
+  var DESC = { smart: "Escolhe sozinho: rápido para papo e lançamentos, inteligente para textos, orçamentos e análises.", rapido: "Responde mais depressa (Claude Haiku; reserva Groq).", inteligente: "Pensa mais antes de responder (Claude Sonnet no PRO, Haiku no FREE; reserva Groq)." };
   function nivel() { if (window.BWIA) return BWIA.nivel(); try { var n = JSON.parse(localStorage.getItem("ui_agente_nivel") || '"smart"'); return DESC[n] ? n : "smart"; } catch (e) { return "smart"; } }
   var NOMES = { smart: "BW Smart", rapido: "Rápido", inteligente: "Inteligente" }, quem = "";
   function pintarModelo() { var n = nivel(); $("bpModeloNome").textContent = NOMES[n]; $("bpModelo").dataset.nivel = n; if (!via.dataset.fixo) via.textContent = DESC[n]; }
   window.addEventListener("bw-ia-nivel", pintarModelo);
-  window.addEventListener("bw-ia-modelo", function (e) { var d = e.detail || {}; via.dataset.fixo = "1"; via.innerHTML = quem = "Respondido por <b>" + esc(d.modelo.replace(/^openai\//, "")) + "</b>" + (d.nivel ? " · " + (d.nivel === "rapido" ? "Rápido" : "Inteligente") : "") + (d.reserva ? ' · <span class="bp-res">reserva (a principal estava ocupada)</span>' : "") + (nivel() === "smart" ? " · escolhido pelo BW Smart" : ""); });
+  window.addEventListener("bw-ia-modelo", function (e) { var d = e.detail || {}; via.dataset.fixo = "1"; via.innerHTML = quem = (d.plano === "pro" ? '<span class="bp-pro">BW SMART · PRO</span> ' : "") + "Respondido por <b>" + esc(nomeModelo(d.modelo)) + "</b>" + (d.nivel ? " · " + (d.nivel === "rapido" ? "Rápido" : "Inteligente") : "") + (d.reserva ? ' · <span class="bp-res">reserva (a principal estava ocupada)</span>' : "") + (nivel() === "smart" ? " · escolhido pelo BW Smart" : ""); });
   /* --- menus --- */
   var aberto = "";
   function fechar() { menu.hidden = true; aberto = ""; caixa.querySelectorAll(".bp-on").forEach(function (b) { b.classList.remove("bp-on"); }); }
@@ -71,7 +72,7 @@
   $("bpModelo").onclick = function () {
     var n = nivel(), N = window.BWIA ? BWIA.niveis : { smart: "BW Smart", rapido: "Rápido", inteligente: "Inteligente" };
     abrirMenu("modelo", this, '<h6>IA DE TEXTO</h6>' + Object.keys(N).map(function (k) { return '<button type="button" class="bp-item' + (k === n ? " bp-sel" : "") + '" role="menuitemradio" aria-checked="' + (k === n) + '" data-nivel="' + k + '"><b>' + N[k] + (k === "smart" ? ' <em>recomendado</em>' : "") + (k === n ? " ✓" : "") + "</b><small>" + DESC[k] + "</small></button>"; }).join("") +
-      '<p class="bp-nota">Grátis, pela IA Brightway (Groq). Se a principal estiver ocupada, a reserva responde sozinha.' + (window.BW_APP ? " No app do PC, as IAs com a sua chave ficam em MINHAS IAS." : "") + "</p>");
+      '<p class="bp-nota">IA Brightway: o Claude responde (no PRO, o Sonnet pensa nos pedidos maiores); se ele estiver ocupado ou o limite do dia acabar, a reserva (Groq) responde sozinha.' + (window.BW_APP ? " No app do PC, as IAs com a sua chave ficam em MINHAS IAS." : "") + "</p>");
   };
   menu.addEventListener("click", function (e) {
     var b = e.target.closest("[data-nivel],[data-por],[data-ja]"); if (!b) return;

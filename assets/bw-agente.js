@@ -60,7 +60,7 @@
     return (t.length > 140 || /orçament|orcament|roteiro|analis|planej|estrat|relat|compar|explic|por ?que|como (eu )?fa[çz]|resum|proposta|campanha|legenda/i.test(t) || (t.match(/,| e /g) || []).length > 3) ? "inteligente" : "rapido";
   }
   var ULTIMO = { modelo: "", nivel: "", reserva: false };
-  function anotar(j) { if (j && j.modelo) { ULTIMO = { modelo: j.modelo, nivel: j.nivel || "", reserva: !!j.reserva }; try { window.dispatchEvent(new CustomEvent("bw-ia-modelo", { detail: ULTIMO })); } catch (e) { } } }
+  function anotar(j) { if (j && j.modelo) { ULTIMO = { modelo: j.modelo, nivel: j.nivel || "", reserva: !!j.reserva, plano: j.plano || "", motor: j.motor || "" }; try { window.dispatchEvent(new CustomEvent("bw-ia-modelo", { detail: ULTIMO })); } catch (e) { } } }
   window.BWIA = { niveis: NIVEIS, nivel: nivelEscolhido, escolher: function (n) { if (NIVEIS[n]) { uiSet("nivel", n); try { window.dispatchEvent(new CustomEvent("bw-ia-nivel", { detail: n })); } catch (e) { } } }, para: nivelPara, ultimo: function () { return ULTIMO; } };
 
   /* ================= categorias ================= */

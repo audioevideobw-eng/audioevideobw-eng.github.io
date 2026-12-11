@@ -6,6 +6,9 @@
 // 22/11/2026: níveis RÁPIDO/INTELIGENTE (BW Smart) com cadeia de reserva — ver CADEIAS.
 // 19/11/2026 (PROMPT IA, com o "sim" do dono): {imagem:"data:image/jpeg;base64,…", sistema, pedido} → modelo com VISÃO da Groq lê a imagem
 // (cópia pequena feita no site, só depois de a pessoa confirmar) e devolve {texto}. A imagem não é gravada. Conta no mesmo limite diário.
+// 11/12/2026 (BW SMART · PRO, com o "sim" do dono): texto passa a ser respondido pelo CLAUDE (Secret ANTHROPIC_API_KEY, créditos da conta do dono).
+// O plano vem da tabela bw_planos (só o ADM muda). FREE = Haiku até 30/dia; PRO = Haiku no rápido e Sonnet no inteligente, até 300/dia.
+// Passou do limite, passou do TETO do mês ou o Claude falhou → Groq, como antes. Áudio e imagem continuam na Groq.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const LIMITE_DIA = 60;          // textos por dia (conta junto com os pedaços de áudio)
@@ -19,6 +22,13 @@ const CADEIAS: Record<string, string[]> = {
 };
 // modelos com visão, na ordem de tentativa (a Groq troca os nomes de tempos em tempos — conferir em console.groq.com/docs/vision)
 const MODELOS_VISAO = ["qwen/qwen3.8-27b", "meta-models/muse-spark-open"];
+// Claude: modelos e preços (US$ por milhão de tokens, conferidos em platform.claude.com/docs/en/about-claude/pricing em 11/12/2026)
+const CLAUDE = {
+  haiku: { id: "claude-haiku-5-5", ent: 0.10, sai: 0.50 },
+  sonnet: { id: "claude-sonnet-5-5", ent: 2, sai: 10 },
+};
+const LIMITE_FREE = 30, LIMITE_PRO = 300;
+const TETO_MES = 180_000_000;   // micro-dólares: para de usar o Claude em US$ 180 no mês (créditos são US$ 200)
 const CORS = {
   "Access-Control-Allow-Origin": "https://audioevideobw-eng.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
@@ -71,8 +81,8 @@ Deno.serve(async (req) => {
 
   let corpo: { ping?: boolean; sistema?: string; pedido?: string; max?: number; imagem?: string; nivel?: string } = {};
   try { corpo = await req.json(); } catch { return resp({ erro: "corpo" }, 400); }
-  if (corpo.ping) return resp({ pronto: !!chave, niveis: Object.keys(CADEIAS) });
-  if (!chave) return resp({ erro: "sem_chave" }, 503);
+  if (corpo.ping) return resp({ pronto: !!chave, niveis: Object.keys(CADEIAS), claude: !!Deno.env.get("ANTHROPIC_API_KEY") });
+  if (!chave && !Deno.env.get("ANTHROPIC_API_KEY")) return resp({ erro: "sem_chave" }, 503);
 
   const pedido = String(corpo.pedido || "").slice(0, 14000);
   const sistema = String(corpo.sistema || "").slice(0, 2000);
@@ -80,13 +90,18 @@ Deno.serve(async (req) => {
   if (!pedido.trim()) return resp({ erro: "vazio" }, 400);
 
   const adm = createClient(url, service);
-  const { data: ok, error: e1 } = await adm.rpc("bw_ia_contar", { p_dono: u.user.id, p_limite: LIMITE_DIA });
-  if (e1) return resp({ erro: "contador" }, 500);
-  if (!ok) return resp({ erro: "limite" }, 429);
+  // limite diário da Groq (60): conta só quando a Groq vai responder (imagem, ou texto sem o Claude)
+  const contarGroq = async () => {
+    const { data: ok, error: e1 } = await adm.rpc("bw_ia_contar", { p_dono: u.user.id, p_limite: LIMITE_DIA });
+    if (e1) return resp({ erro: "contador" }, 500);
+    if (!ok) return resp({ erro: "limite" }, 429);
+    return null;
+  };
 
   // VISÃO: imagem em data URL (JPEG/PNG/WEBP, até ~1,5 MB de texto base64)
   const imagem = String(corpo.imagem || "");
   if (imagem) {
+    const bloqueio = await contarGroq(); if (bloqueio) return bloqueio;
     if (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(imagem) || imagem.length > 2_000_000) return resp({ erro: "imagem" }, 400);
     const falhas: string[] = [];
     for (const modelo of MODELOS_VISAO) {
@@ -110,6 +125,36 @@ Deno.serve(async (req) => {
   }
 
   const nivel = corpo.nivel === "rapido" ? "rapido" : "inteligente";
+
+  // BW SMART · PRO: Claude primeiro (se houver chave, crédito e limite do dia), Groq de reserva
+  const chaveClaude = Deno.env.get("ANTHROPIC_API_KEY");
+  let plano = "free", motivoClaude = "";
+  if (chaveClaude) {
+    const hoje = new Date(Date.now() - 3 * 3600_000).toISOString().slice(0, 10);   // dia em Brasília
+    const { data: pl } = await adm.from("bw_planos").select("plano, ate").eq("dono", u.user.id).maybeSingle();
+    if (pl?.plano === "pro" && (!pl.ate || pl.ate >= hoje)) plano = "pro";
+    const m = plano === "pro" && nivel === "inteligente" ? CLAUDE.sonnet : CLAUDE.haiku;
+    const { data: podeC } = await adm.rpc("bw_ia_claude_contar", { p_dono: u.user.id, p_limite: plano === "pro" ? LIMITE_PRO : LIMITE_FREE, p_teto: TETO_MES });
+    if (podeC) {
+      try {
+        const r = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "x-api-key": chaveClaude, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+          body: JSON.stringify({ model: m.id, max_tokens: max, temperature: 0.5, system: sistema || undefined, messages: [{ role: "user", content: pedido }] }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok) {
+          const texto = (j?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
+          const custo = Math.round((j?.usage?.input_tokens || 0) * m.ent + (j?.usage?.output_tokens || 0) * m.sai);
+          await adm.rpc("bw_ia_claude_gasto", { p_dono: u.user.id, p_custo: custo });
+          if (texto.trim()) return resp({ texto, modelo: m.id, nivel, plano, motor: "claude", reserva: false });
+          motivoClaude = "resposta vazia";
+        } else motivoClaude = String(j?.error?.message || r.status).slice(0, 140);
+      } catch (e) { motivoClaude = String(e).slice(0, 140); }
+    } else motivoClaude = "limite do dia";
+  }
+
+  const bloqueioT = await contarGroq(); if (bloqueioT) return bloqueioT;
   const cadeia = CADEIAS[nivel], falhasT: string[] = [];
   for (const modelo of cadeia) {
     const oss = modelo.startsWith("openai/gpt-oss");
@@ -128,7 +173,7 @@ Deno.serve(async (req) => {
     if (r.status === 401) return resp({ erro: "groq", detalhe: String(j?.error?.message || "Invalid API Key").slice(0, 200) }, 502);   // chave inválida vale para todos
     if (!r.ok) { falhasT.push(modelo + ": " + String(j?.error?.message || r.status).slice(0, 140)); continue; }
     const texto = j?.choices?.[0]?.message?.content || "";
-    if (texto.trim()) return resp({ texto, modelo, nivel, reserva: modelo !== cadeia[0] });
+    if (texto.trim()) return resp({ texto, modelo, nivel, plano, motor: "groq", reserva: !!chaveClaude || modelo !== cadeia[0], motivo: motivoClaude || undefined });
     falhasT.push(modelo + ": resposta vazia (" + String(j?.choices?.[0]?.finish_reason || "?") + ")");
   }
   return resp({ erro: "ocupada", detalhe: falhasT.join(" | ").slice(0, 500) }, 503);

@@ -7,7 +7,7 @@
 <style id="bwAntiMoldura">html{display:none!important}</style><script>(function(){var ok=self===top;if(!ok){try{ok=top.location.origin===location.origin}catch(e){ok=false}}if(ok){var s=document.getElementById("bwAntiMoldura");if(s)s.parentNode.removeChild(s)}else{try{top.location.href=location.href}catch(e){}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Configuração — Brightway</title>
-<link rel="stylesheet" href="assets/brightway.css?v=54">
+<link rel="stylesheet" href="assets/brightway.css?v=55">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#06080D">
 <link rel="icon" type="image/png" href="icons/favicon-64.png">
@@ -242,6 +242,21 @@ footer b{color:var(--gold)}
     <div class="sub">O que chega pelo botão ENVIAR FEEDBACK do app. Marque como lido ou resolvido.</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="fbFiltros"></div>
     <div id="fbLista" style="overflow-x:auto"><div class="note">Carregando…</div></div>
+  </div>
+
+  <div class="card so-admin" id="plCard" style="margin-top:16px">
+    <h3>BW SMART · PLANOS (PRO)</h3>
+    <div class="sub">Quem tem o PRO usa o Claude Sonnet nos pedidos maiores e até 300 pedidos por dia; o FREE usa o Claude Haiku até 30 por dia.
+      Passou disso, a reserva (Groq) responde. Os créditos são os US$ 200 do mês; a IA para de usar o Claude em US$ 180.</div>
+    <div class="note" id="plResumo" style="margin:10px 0">Carregando…</div>
+    <div style="display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px">
+      <input id="plEmail" type="email" placeholder="e-mail da conta" style="min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--m-linha,rgba(245,241,234,.16));background:transparent;color:inherit;font-size:16px">
+      <select id="plPlano" style="min-width:0;padding:8px;border-radius:9px;font-size:14px"><option value="pro">PRO</option><option value="free">FREE</option></select>
+      <input id="plAte" type="date" title="Vale até (vazio = sem prazo)" style="min-width:0;padding:8px;border-radius:9px;font-size:14px">
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="plSalvar">SALVAR PLANO</button></div>
+    <div class="note" id="plMsg" style="margin-top:8px"></div>
+    <div id="plLista" style="overflow-x:auto;margin-top:10px"></div>
   </div>
 
   <div class="card so-admin" id="mlCard" style="margin-top:16px">
@@ -1205,6 +1220,34 @@ return {  };
 })();
 </script>
 <script>
+/* BW SMART · PLANOS (11/12, Claude): o ADM dá/tira o PRO (função bw_plano_definir; o plano vale no servidor, a bw-ia lê de bw_planos) */
+(function () {
+  var lista = document.getElementById("plLista"); if (!lista) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]; }); };
+  var msg = document.getElementById("plMsg"), resumo = document.getElementById("plResumo");
+  async function carregar() {
+    try {
+      var c = window.BWSync && BWSync.cliente(); if (!c) return;
+      var r = await c.rpc("bw_planos_lista");
+      if (r.error) { resumo.textContent = /bw_planos_lista|schema cache|does not exist/.test(r.error.message) ? "Os planos ainda estão sendo ativados." : "Não deu para ler: " + r.error.message; return; }
+      var d = r.data || {}, us = (Number(d.custo_mes) || 0) / 1e6;
+      resumo.textContent = "Este mês: " + (d.pedidos_mes || 0) + " pedidos ao Claude · custo estimado US$ " + us.toFixed(2) + " de US$ 200.";
+      var p = d.planos || [];
+      lista.innerHTML = p.length ? '<table><thead><tr><th>Conta</th><th>Plano</th><th>Até</th><th>Pedidos no mês</th></tr></thead><tbody>' + p.map(function (x) {
+        return "<tr><td>" + esc(x.email) + "</td><td><b>" + esc(String(x.plano).toUpperCase()) + "</b></td><td>" + esc(x.ate ? x.ate.split("-").reverse().join("/") : "sem prazo") + "</td><td>" + esc(x.mes) + "</td></tr>";
+      }).join("") + "</tbody></table>" : '<div class="note">Nenhuma conta com plano definido.</div>';
+    } catch (e) { resumo.textContent = "Erro ao carregar."; }
+  }
+  document.getElementById("plSalvar").onclick = async function () {
+    var email = document.getElementById("plEmail").value.trim(); if (!email) { msg.textContent = "Escreva o e-mail da conta."; return; }
+    var c = BWSync.cliente(), r = await c.rpc("bw_plano_definir", { p_email: email, p_plano: document.getElementById("plPlano").value, p_ate: document.getElementById("plAte").value || null, p_obs: null });
+    if (r.error) { msg.textContent = /CONTA_NAO_ACHADA/.test(r.error.message) ? "Não achei uma conta com esse e-mail." : "Não deu para salvar: " + r.error.message; return; }
+    msg.textContent = "✓ Plano salvo."; document.getElementById("plEmail").value = ""; carregar();
+  };
+  setTimeout(carregar, 700);
+})();
+</script>
+<script>
 /* COTAÇÕES DE MILHAS (16/11, Claude): o ADM lança em public.bw_milhas_ref; .github/workflows/milhas.yml publica milhas.json a cada hora. */
 (function () {
   var box = document.getElementById("mlProgs"); if (!box) return;
@@ -1252,6 +1295,6 @@ return {  };
   setTimeout(function () { if (document.documentElement.classList.contains("bw-admin")) carregar(); else setTimeout(carregar, 2500); }, 900);
 })();
 </script>
-<script src="assets/layout.js?v=108"></script>
+<script src="assets/layout.js?v=109"></script>
 </body>
 </html>

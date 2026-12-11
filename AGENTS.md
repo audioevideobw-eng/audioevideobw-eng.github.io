@@ -4391,7 +4391,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ("meus apps"), academia, tutoriais, configurações, marketing, Minha empresa e Minha casa ("abre o editor de vídeo"). Itens novos entram ANTES dos
   genéricos ("foto colagem" não pode cair em "fotos"; "painel do negócio" não pode cair em "Minha empresa"). teste_agente_leitor 0 falhas; vigia ✅.
   bw-agente v29, layout.js v108, sw v424. BW SMART PRO (Claude na bw-ia, plano FREE/PRO): em preparação, aguarda a chave e o "sim".
+- 11/12/2026 12:20 · Claude (dono: "vamos fazer valer" — BW SMART · PRO com os US$ 200/mês de créditos da Claude API do plano Ultra): conta da Claude API criada
+  (Individual, créditos vinculados, chave "Brightway" válida até 18/12/2027 criada e colada pelo dono no Supabase como ANTHROPIC_API_KEY, digest a18aaf72…).
+  ETAPA 1 PRONTA, NÃO ATIVADA: SQL docs/sql/2026-12-11-bw-smart-pro.sql (bw_planos: só o ADM muda; bw_ia_claude_uso com custo em micro-dólares e TETO de
+  US$ 180/mês; dono já PRO) e função bw-ia com o Claude (FREE Haiku 30/dia, PRO Haiku no rápido e Sonnet no inteligente 300/dia; passou do limite/teto ou
+  falhou → Groq; o limite de 60 da Groq só conta quando ela responde; áudio e imagem seguem na Groq). Site: selo BW SMART · PRO e nome do modelo Claude na caixa
+  do assistente; cartão BW SMART · PLANOS (PRO) em Configuração (ADM). Aguarda o "sim" para rodar o SQL e publicar a função. bw-agente v30, bw-pede v5,
+  brightway.css v55, layout.js v109, sw v425.
 ## Pendências (dono)
+- [ ] (11/12) BW SMART · PRO: dar o "sim" para rodar docs/sql/2026-12-11-bw-smart-pro.sql e publicar a bw-ia nova; depois testar a caixa do assistente logado (deve aparecer BW SMART · PRO · Claude Sonnet). Decidir o limite mensal da Claude Console (sugestão US$ 200).
 - [x] (10/12 21:10, dono: "sim") SQL dos tipos rodado — Parceiro e Cliente liberados.
 - [ ] (10/12) CONEXÕES: mandar o convite ao Anderson. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
 - [ ] (10/12) CONEXÕES NO AR (SQL rodado 19:58): dono abrir Minha empresa → Conexões → ＋ CONVIDAR, mandar o link ao Anderson (ele precisa estar numa EQUIPE e o evento usar essa equipe) e dizer o que ajustar. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente. Entra no app do PC de hoje.
