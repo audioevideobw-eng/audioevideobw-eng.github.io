@@ -4118,6 +4118,10 @@ window.__evEditar = id => {
       <div><label>Contrato/OS nº</label><input id="edContrato" type="text" value="${esc(e.contrato || "")}"></div>
     </div>
     <div class="frow3">
+      <div><label>Data da nota fiscal</label><input id="edDataNota" type="date" value="${e.dataNota || ""}" title="Regime de competência: o imposto conta no mês em que a nota foi emitida. Vazio = a data do evento."></div>
+      <div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;text-transform:none"><input id="edIssRet" type="checkbox" ${e.issRetido ? "checked" : ""} style="width:auto"> O cliente reteve o ISS nesta nota</label></div>
+    </div>
+    <div class="frow3">
       <div><label>Orçado (R$)</label><input id="edOrcado" type="number" step="0.01" value="${e.orcado || ""}"></div>
       <div><label>Contratado (R$)</label><input id="edContratado" type="number" step="0.01" value="${e.contratado || ""}"></div>
       <div><label>Recebido (R$)</label><input id="edRecebido" type="number" step="0.01" value="${e.recebido || ""}"></div>
@@ -4136,6 +4140,8 @@ window.__evEditar = id => {
     alvo.nome = $("#edNome").value.trim() || alvo.nome;
     alvo.data = $("#edData").value;
     alvo.dataFim = window.__evFim(alvo.data, $("#edFim").value);
+    alvo.dataNota = $("#edDataNota").value || "";   /* 11/12: competência — mês da nota (Configuração fiscal) */
+    alvo.issRetido = !!$("#edIssRet").checked;
     alvo.tipo = $("#edTipo").value;
     const cliSel = $("#edCliente").value;
     alvo.cliente = cliSel || $("#edClienteLivre").value.trim();

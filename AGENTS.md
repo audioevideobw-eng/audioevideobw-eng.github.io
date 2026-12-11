@@ -4717,3 +4717,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Achado: o evento do painel Sicoob está com data 02/12 e sem data de nota, então a tela COMPETÊNCIA × CAIXA o põe em DEZ; pela
   competência ele é de NOV (NF-e de 24/11) — falta preencher a data da nota no evento (não mexido sem o ok do dono). A guia estimada
   aplica 6% também à venda (anexo I = 4%): segundo anexo ainda não existe na configuração.
+- 11/12/2026 13:45 · Claude (dono: "sim" às duas coisas): EVENTOS → ✎ Editar ganhou DATA DA NOTA FISCAL (dataNota; competência usa ela) e
+  "O cliente reteve o ISS nesta nota" (issRetido). Configuração fiscal ganhou VENDA DE PRODUTOS (anexoVenda, padrão I): a guia estimada separa
+  serviço (anexo do serviço) e venda de produto (evento nat "p" ou a parte recProd, como nos Indicadores). Função bw_fiscal_link_enviar refeita
+  com anexoVenda na lista branca. teste_fiscal (+4) 0 falhas. fiscal.js v2, fiscal-pagina v2, sw v421.

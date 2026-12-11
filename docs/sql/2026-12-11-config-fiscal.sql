@@ -82,7 +82,7 @@ language plpgsql security definer set search_path = public as $$
 declare
   l public.bw_fiscal_links;
   limpo jsonb;
-  campos text[] := array['razao','cnpj','municipio','regime','anexo','fatorR','cnaes','aliqModo','aliqFixa','rbt12','folha12',
+  campos text[] := array['razao','cnpj','municipio','regime','anexo','anexoVenda','fatorR','cnaes','aliqModo','aliqFixa','rbt12','folha12',
     'issRetidoDeduz','issParcela','apuracao','prolabore','inss','prolaboreDia','restoDistribuicao',
     'escritorio','responsavel','email','telefone','honorarios','honorariosDia','obs'];
 begin

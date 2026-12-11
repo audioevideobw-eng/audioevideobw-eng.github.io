@@ -29,6 +29,7 @@
     {k: "anexo", g: "imposto", r: "Anexo do Simples", t: "sel", o: [["III", "Anexo III (serviços)"], ["V", "Anexo V (serviços)"], ["IV", "Anexo IV (serviços)"], ["I", "Anexo I (comércio)"], ["II", "Anexo II (indústria)"]], so: "simples"},
     {k: "fatorR", g: "imposto", r: "A atividade depende do Fator R (folha ÷ faturamento muda o anexo entre III e V)", t: "ck", so: "simples"},
     {k: "cnaes", g: "imposto", r: "CNAEs (um por linha: código — descrição)", t: "area", max: 2000, ph: "7420-0/04 — Filmagem de festas e eventos"},
+    {k: "anexoVenda", g: "imposto", r: "Venda de produtos (quando a empresa também vende mercadoria)", t: "sel", o: [["I", "Anexo I (comércio)"], ["II", "Anexo II (indústria)"], ["nao", "Não vendo produtos"]], so: "simples"},
     {k: "aliqModo", g: "imposto", r: "Alíquota da guia", t: "sel", o: [["auto", "Calcular pela tabela (receita dos últimos 12 meses)"], ["fixa", "Usar a alíquota efetiva informada pela contabilidade"]], so: "simples"},
     {k: "aliqFixa", g: "imposto", r: "Alíquota efetiva (%)", t: "num", ph: "6", so: "fixa"},
     {k: "rbt12", g: "imposto", r: "Receita bruta dos últimos 12 meses (R$)", t: "num", so: "auto"},
@@ -49,7 +50,7 @@
     {k: "obs", g: "contabilidade", r: "Observações da contabilidade", t: "area", max: 2000}
   ];
   var GRUPOS = [["empresa", "EMPRESA"], ["imposto", "REGIME E IMPOSTO"], ["prolabore", "PRÓ-LABORE E LUCRO"], ["regras", "REGRAS DOS CÁLCULOS"], ["contabilidade", "CONTABILIDADE"]];
-  var PADRAO = {regime: "simples", anexo: "III", fatorR: false, aliqModo: "auto", inss: "11", prolaboreDia: "5", restoDistribuicao: true, apuracao: "competencia", issRetidoDeduz: true};
+  var PADRAO = {regime: "simples", anexo: "III", fatorR: false, aliqModo: "auto", anexoVenda: "I", inss: "11", prolaboreDia: "5", restoDistribuicao: true, apuracao: "competencia", issRetidoDeduz: true};
 
   /* limpa um objeto vindo de fora (formulário do contador, resposta do servidor): só os campos da lista, cada um no seu tipo */
   function limpar(o) {
@@ -94,8 +95,21 @@
   }
   /* guia do Simples do mês: receita × alíquota − (receita com ISS retido × alíquota × parte do ISS), quando a regra está ligada.
      Ex. BW (anexo III, 1ª faixa, 6%): nota de R$ 2.500 com ISS retido → 2.500 × 6% × 33,5% = R$ 50,25 a menos na guia. */
-  function das(c, receita, receitaIssRetido) {
+  /* 11/12 (dono: "separar serviço 6% e venda 4%"): a VENDA de produto vai pela tabela do anexo da venda (I = comércio), na mesma faixa
+     da receita de 12 meses; a alíquota informada pela contabilidade (aliqFixa) vale só para o serviço. */
+  function aliquotaVenda(c) {
     c = comPadrao(c);
+    if (c.regime !== "simples" || c.anexoVenda === "nao") return null;
+    var a = SIMPLES[c.anexoVenda] ? c.anexoVenda : "I", F = faixa(a, c.rbt12);
+    return {ef: F.efetiva, anexo: a, faixa: F.faixa, fonte: "tabela do anexo " + a + ", " + F.faixa + "ª faixa"};
+  }
+  function das(c, receita, receitaIssRetido, receitaProduto) {
+    c = comPadrao(c);
+    var AV = aliquotaVenda(c), tot = Math.max(0, num(receita)), prod = AV ? Math.min(tot, Math.max(0, num(receitaProduto))) : 0;
+    var S = dasServ(c, tot - prod, receitaIssRetido), gp = AV ? r2(prod * AV.ef) : 0;
+    return {bruto: r2(S.bruto + gp), deducaoIss: S.deducaoIss, guia: r2(S.guia + gp), aliq: S.aliq, servico: r2(tot - prod), produto: r2(prod), guiaServico: S.guia, guiaProduto: gp, aliqVenda: AV};
+  }
+  function dasServ(c, receita, receitaIssRetido) {
     var A = aliquota(c), rec = Math.max(0, num(receita)), ret = Math.min(rec, Math.max(0, num(receitaIssRetido)));
     var bruto = rec * A.ef, ded = c.issRetidoDeduz ? ret * A.ef * A.iss : 0;
     return {bruto: r2(bruto), deducaoIss: r2(ded), guia: r2(bruto - ded), aliq: A};
@@ -121,22 +135,25 @@
      faturado = notas do mês (data da nota quando existe; senão a data do evento), recebido no caixa = entradas do fluxo no mês,
      a receber = faturado − recebido das notas do mês (e o total em aberto de todos os meses). */
   function mes(evs, fluxo, pags, ym, hoje) {
-    var N = num, fat = 0, recDasNotas = 0, lista = [], aberto = 0, retido = 0;
+    var N = num, prod = 0, caixaProd = 0, fat = 0, recDasNotas = 0, lista = [], aberto = 0, retido = 0;
     (evs || []).forEach(function (e) {
       if (!e) return;
-      var cont = N(e.contratado), rec = N(e.recebido), valor = cont > 0 ? cont : rec, d = String((e.nfe && e.nfe.data) || e.data || "");
+      var cont = N(e.contratado), rec = N(e.recebido), valor = cont > 0 ? cont : rec, d = String(e.dataNota || (e.nfe && e.nfe.data) || e.data || "");
       if (valor > 0 && rec < valor && d && d <= (hoje || "9999")) aberto += valor - rec;
       if (d.slice(0, 7) !== ym || !(valor > 0)) return;
       fat += valor; recDasNotas += Math.min(rec, valor);
+      /* parte que é VENDA de produto: evento de venda (nat "p") inteiro; misto = a mesma proporção do recebido (como nos Indicadores) */
+      var pr = e.nat === "p" && !(rec > 0) ? valor : (rec > 0 && N(e.recProd) > 0 ? valor * Math.min(N(e.recProd), rec) / rec : 0);
+      prod += pr;
       if (e.issRetido || (e.nfe && e.nfe.issRetido)) retido += valor;
-      lista.push({nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec)});
+      lista.push({nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec), produto: r2(pr)});
     });
     var fl = window.__bwFluxoPJ ? __bwFluxoPJ(fluxo || [], evs || [], pags || [], hoje) : (fluxo || []), caixa = 0;
-    fl.forEach(function (o) { if (o && /^entrada/i.test(String(o.c1 || "")) && String(o.c0 || "").slice(0, 7) === ym && o.fonte !== "pendente") caixa += N(o.c2); });
+    fl.forEach(function (o) { if (o && /^entrada/i.test(String(o.c1 || "")) && String(o.c0 || "").slice(0, 7) === ym && o.fonte !== "pendente") { caixa += N(o.c2); if (o.nat === "p") caixaProd += N(o.c2); } });
     lista.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
-    return {ym: ym, faturado: r2(fat), recebidoDasNotas: r2(recDasNotas), aReceber: r2(fat - recDasNotas), caixa: r2(caixa), abertoTotal: r2(aberto), issRetido: r2(retido), notas: lista};
+    return {ym: ym, faturado: r2(fat), recebidoDasNotas: r2(recDasNotas), aReceber: r2(fat - recDasNotas), produto: r2(prod), caixaProduto: r2(caixaProd), caixa: r2(caixa), abertoTotal: r2(aberto), issRetido: r2(retido), notas: lista};
   }
 
   window.BWFiscal = {CH: CH, CAMPOS: CAMPOS, GRUPOS: GRUPOS, PADRAO: PADRAO, SIMPLES: SIMPLES, limpar: limpar, comPadrao: comPadrao,
-    anexoEfetivo: anexoEfetivo, faixa: faixa, aliquota: aliquota, das: das, prolabore: prolabore, cfg: cfg, salvar: salvar, mes: mes};
+    anexoEfetivo: anexoEfetivo, faixa: faixa, aliquota: aliquota, aliquotaVenda: aliquotaVenda, das: das, prolabore: prolabore, cfg: cfg, salvar: salvar, mes: mes};
 })();

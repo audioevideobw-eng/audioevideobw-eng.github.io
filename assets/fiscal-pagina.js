@@ -70,18 +70,18 @@
   function nomeMes(ym) { var n = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]; return n[+ym.slice(5) - 1] + " " + ym.slice(0, 4); }
   function competencia() {
     var M = F.mes(ler("neg_eventos"), ler("neg_fluxo"), ler("neg_equipe_pagamentos"), MES, hoje());
-    var base = E.apuracao === "caixa" ? M.caixa : M.faturado, D = F.das(E, base, M.issRetido);
+    var cx = E.apuracao === "caixa", base = cx ? M.caixa : M.faturado, D = F.das(E, base, M.issRetido, cx ? M.caixaProduto : M.produto);
     return '<section class="fs-cx"><h3 data-seta="fs_comp">COMPETÊNCIA × CAIXA</h3><div>' +
       '<div class="fs-acoes" style="margin:0 0 12px"><select id="fsMes" aria-label="Mês">' + meses().map(function (m) { return '<option value="' + m + '"' + (m === MES ? " selected" : "") + '>' + nomeMes(m) + '</option>'; }).join("") + '</select></div>' +
       '<div class="fs-hero">' +
         '<div style="--c:#4C8DFF"><small>NOTAS DO MÊS (COMPETÊNCIA)</small><b>' + brl(M.faturado) + '</b><span>' + M.notas.length + ' nota(s) / evento(s) do mês</span></div>' +
         '<div style="--c:#22c55e"><small>ENTROU NO CAIXA NO MÊS</small><b>' + brl(M.caixa) + '</b><span>entradas da conta PJ no mês</span></div>' +
         '<div style="--c:#f97316"><small>A RECEBER DAS NOTAS DO MÊS</small><b>' + brl(M.aReceber) + '</b><span>em aberto de todos os meses: ' + brl(M.abertoTotal) + '</span></div></div>' +
-      (E.regime === "simples" ? '<p class="fs-form">Guia do Simples estimada do mês (' + (E.apuracao === "caixa" ? "pelo caixa" : "pelas notas emitidas") + '): <b>' + brl(D.guia) + '</b>' + (D.deducaoIss ? ' · já sem ' + brl(D.deducaoIss) + ' de ISS retido' : "") + '</p>' : "") +
+      (E.regime === "simples" ? '<p class="fs-form">Guia do Simples estimada do mês (' + (E.apuracao === "caixa" ? "pelo caixa" : "pelas notas emitidas") + '): <b>' + brl(D.guia) + '</b>' + (D.deducaoIss ? ' · já sem ' + brl(D.deducaoIss) + ' de ISS retido' : "") + '</p>' + (D.produto > 0 ? '<p class="fs-nota">Serviço ' + brl(D.servico) + ' × ' + pct(D.aliq.ef) + ' = ' + brl(D.guiaServico) + ' · venda de produto ' + brl(D.produto) + ' × ' + pct(D.aliqVenda.ef) + ' (anexo ' + esc(D.aliqVenda.anexo) + ') = ' + brl(D.guiaProduto) + '</p>' : "") : "") +
       (M.notas.length ? '<div class="fs-tab"><table><thead><tr><th>DATA</th><th>EVENTO / NOTA</th><th>VALOR</th><th>RECEBIDO</th><th>FALTA</th></tr></thead><tbody>' +
-        M.notas.map(function (n) { return '<tr><td>' + esc(n.data.split("-").reverse().join("/")) + '</td><td>' + esc(n.nome) + (n.cliente ? ' <small>· ' + esc(n.cliente) + '</small>' : "") + '</td><td>' + brl(n.valor) + '</td><td>' + brl(n.recebido) + '</td><td' + (n.falta > 0 ? ' class="fs-falta"' : "") + '>' + (n.falta > 0 ? brl(n.falta) : "✓") + '</td></tr>'; }).join("") + '</tbody></table></div>'
+        M.notas.map(function (n) { return '<tr><td>' + esc(n.data.split("-").reverse().join("/")) + '</td><td>' + esc(n.nome) + (n.cliente ? ' <small>· ' + esc(n.cliente) + '</small>' : "") + (n.produto > 0 ? ' <small>· 📦 produto ' + brl(n.produto) + '</small>' : "") + '</td><td>' + brl(n.valor) + '</td><td>' + brl(n.recebido) + '</td><td' + (n.falta > 0 ? ' class="fs-falta"' : "") + '>' + (n.falta > 0 ? brl(n.falta) : "✓") + '</td></tr>'; }).join("") + '</tbody></table></div>'
         : '<p class="fs-nota">Nenhum evento com valor neste mês.</p>') +
-      '<p class="fs-nota">Mês da nota = data da nota quando ela está no evento; senão, a data do evento. O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
+      '<p class="fs-nota">Mês da nota = a DATA DA NOTA FISCAL preenchida no evento (✎ Editar em Eventos); sem ela, a data do evento. Venda de produto (📦) vai pela tabela do anexo da venda. O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
   }
 
   /* ---------- link do contador ---------- */
