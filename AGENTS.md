@@ -1804,6 +1804,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (BwCofre.java, SharedPreferences com commit(), só chaves "sb-", só com a janela no próprio site) pelo storage do createClient único (bw-sync.js
      cofreSessao: lê o cofre primeiro, grava nos dois, signOut apaga dos dois). Dado que não pode se perder num app que mata o processo não confia só no localStorage do WebView.
 
+387. NOTA FISCAL MANDA NA GUIA (11/12, retorno da contadora: DAS nov/2026 R$ 3.516,51 só com as 3 NF-e; o app estimava R$ 4.980,50 contando R$ 24.400
+     recebidos sem nota): a contabilidade só declara o que tem nota. Evento e recebimento sem evento levam `semNota: true` (sem marca = com nota,
+     dado antigo não muda) — fora da guia estimada, dentro do caixa e dos indicadores. Marca em 3 lugares: caixinha "Emiti nota fiscal" no RECEBI
+     (padrão marcada), "Sem nota fiscal" no ✎ Editar do evento, e 🧾 COM NOTA ⇄ em cada linha da COMPETÊNCIA × CAIXA. CONFERIR COM A GUIA REAL
+     (registro "das" em neg_fiscal, por mês) mostra a diferença e o que conferir. Teste recria o mês com os números reais e precisa bater ≤ R$ 1
+     (docs/testes/teste_fiscal_nota.py). Quem escala alguém por CONEXÕES: a pessoa procura em EVENTOS — a página mostra um aviso levando a Conexões.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4464,7 +4471,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (Lançamentos ✓ PAGO e também os botões PAGO de Eventos/Gestão de pessoas → neg_equipe_pagamentos[].dataPag, data local; lançado já pago pelo ＋ NOVO = a data digitada, nunca no futuro; desmarcou = some).
   O cartão da conexão leva pagoEm; quem recebe vê "pago em DD/MM", o LANÇAR usa esse dia e MEUS RECEBIMENTOS conta o recebido pelo dia do pagamento (a receber continua pelo dia do trabalho). Cachê pago antes desta regra não tem o dia → usa o do trabalho.
   vigia 7.8cx aceita dataPag no cartaoCache. teste_conexoes (+2) e teste_lancamentos 0 falhas. lancamentos.js v15, bw-conexoes v8, bw-conexoes-lancar v4, conexoes.js v8, layout v116, sw v439.- 11/12/2026 19:20 · Claude (dono: "tenho que logar toda hora" no app Android — "só quando atualiza"): cofre da sessão no app (BwCofre.java + BWCofreNativo) e storage do login apontando para ele no app (bw-sync.js); fora do app nada muda. Teste com cofre simulado (lê do cofre, grava e apaga nos dois, copia a sessão antiga para o cofre na 1ª abertura); teste_android e teste_aceite 0 falhas; vigia ✅. bw-sync ?v=20261211c, sw v440. Java compilado pelo GitHub Actions. A 1ª atualização para esta versão ainda pode pedir login uma vez. PENTE FINO 386.
+- 11/12/2026 19:45 · Claude (dono mandou o DAS de nov/2026: R$ 3.516,51; "ela considerou o que está em nota fiscal… tinha três NF-e, o restante foi informal"): decomposta a guia (anexo I 4% em R$ 80.000 + anexo III 6% em R$ 6.950 − ISS retido em R$ 5.000) — o app contava R$ 24.400 sem nota. SEM NOTA FISCAL em RECEBI, evento e na tabela da Configuração fiscal + CONFERIR COM A GUIA REAL. Anderson aceitou a conexão (ativa, 13 cartões) e abriu EVENTOS procurando os trabalhos → aviso em Eventos levando a Conexões. teste_fiscal_nota (novo), fiscal, lancamentos, servico_produto, evento_dias, prolabore, conexoes 0 falhas; vigia ✅. fiscal.js v4, fiscal-pagina v4, lancamentos v16, sw v441. PENTE FINO 387. Pró-labore ⇩ PUXAR ainda conta o informal na receita (a ver).
 ## Pendências (dono)
+- [ ] (11/12) NOTA FISCAL: dono abrir Configuração fiscal → COMPETÊNCIA × CAIXA → NOV 2026, marcar SEM NOTA nos recebimentos informais e digitar 3.516,51 em CONFERIR (deve dar ✓).
 - [ ] (11/12) APP ANDROID: instalar o .apk novo (pode pedir login 1 vez) e, na próxima atualização, conferir que continua logado.
 - [ ] (11/12) FIXOS RENOVADOS SOZINHOS: dono (ou a gestão da casa) abrir Contas a pagar e conferir que os fixos têm os 6 próximos meses; conferir teste_conferencia_pj (6 falhas antigas).
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o

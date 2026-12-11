@@ -135,33 +135,46 @@
      faturado = notas do mês (data da nota quando existe; senão a data do evento), recebido no caixa = entradas do fluxo no mês,
      a receber = faturado − recebido das notas do mês (e o total em aberto de todos os meses). */
   function mes(evs, fluxo, pags, ym, hoje) {
-    var N = num, prod = 0, caixaProd = 0, fat = 0, recDasNotas = 0, lista = [], aberto = 0, retido = 0;
+    var N = num, semNota = 0, prod = 0, caixaProd = 0, fat = 0, recDasNotas = 0, lista = [], aberto = 0, retido = 0;
     (evs || []).forEach(function (e) {
       if (!e) return;
       var cont = N(e.contratado), rec = N(e.recebido), valor = cont > 0 ? cont : rec, d = String(e.dataNota || (e.nfe && e.nfe.data) || e.data || "");
       if (valor > 0 && rec < valor && d && d <= (hoje || "9999")) aberto += valor - rec;
       if (d.slice(0, 7) !== ym || !(valor > 0)) return;
+      /* 11/12: SEM NOTA FISCAL (informal) — a contabilidade só declara o que tem nota: fica fora da guia, mas aparece na lista */
+      if (e.semNota) { semNota += valor; lista.push({id: String(e.id), fonte: "ev", semNota: true, nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec), produto: 0}); return; }
       fat += valor; recDasNotas += Math.min(rec, valor);
       /* parte que é VENDA de produto: evento de venda (nat "p") inteiro; misto = a mesma proporção do recebido (como nos Indicadores) */
       var pr = e.nat === "p" && !(rec > 0) ? valor : (rec > 0 && N(e.recProd) > 0 ? valor * Math.min(N(e.recProd), rec) / rec : 0);
       prod += pr;
       if (e.issRetido || (e.nfe && e.nfe.issRetido)) retido += valor;
-      lista.push({nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec), produto: r2(pr)});
+      lista.push({id: String(e.id), fonte: "ev", nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec), produto: r2(pr)});
     });
     /* 11/12: receita lançada direto nos Lançamentos (sem evento: mensalidade, recebimento fixo, venda avulsa) também é nota do mês,
        na data do lançamento; as cópias de evento (receita_/ev_) ficam de fora — o evento já conta acima. */
     (fluxo || []).forEach(function (o) {
       if (!o || !/^entrada/i.test(String(o.c1 || "")) || o.fonte === "pendente" || /^(receita_|ev_)/.test(String(o.id || ""))) return;
       var d = String(o.c0 || ""), v = N(o.c2); if (d.slice(0, 7) !== ym || !(v > 0)) return;
+      if (o.semNota) { semNota += v; lista.push({id: String(o.id), fonte: "fl", semNota: true, nome: o.c3 || "Recebimento", cliente: "lançamento", data: d, valor: v, recebido: v, falta: 0, produto: 0}); return; }
       fat += v; recDasNotas += v; if (o.nat === "p") prod += v;
-      lista.push({nome: o.c3 || "Recebimento", cliente: "lançamento", data: d, valor: v, recebido: v, falta: 0, produto: o.nat === "p" ? v : 0});
+      lista.push({id: String(o.id), fonte: "fl", nome: o.c3 || "Recebimento", cliente: "lançamento", data: d, valor: v, recebido: v, falta: 0, produto: o.nat === "p" ? v : 0});
     });
     var fl = window.__bwFluxoPJ ? __bwFluxoPJ(fluxo || [], evs || [], pags || [], hoje) : (fluxo || []), caixa = 0;
     fl.forEach(function (o) { if (o && /^entrada/i.test(String(o.c1 || "")) && String(o.c0 || "").slice(0, 7) === ym && o.fonte !== "pendente") { caixa += N(o.c2); if (o.nat === "p") caixaProd += N(o.c2); } });
     lista.sort(function (a, b) { return a.data < b.data ? -1 : 1; });
-    return {ym: ym, faturado: r2(fat), recebidoDasNotas: r2(recDasNotas), aReceber: r2(fat - recDasNotas), produto: r2(prod), caixaProduto: r2(caixaProd), caixa: r2(caixa), abertoTotal: r2(aberto), issRetido: r2(retido), notas: lista};
+    return {ym: ym, faturado: r2(fat), recebidoDasNotas: r2(recDasNotas), aReceber: r2(fat - recDasNotas), produto: r2(prod), caixaProduto: r2(caixaProd), caixa: r2(caixa), abertoTotal: r2(aberto), issRetido: r2(retido), semNota: r2(semNota), notas: lista};
   }
 
-  window.BWFiscal = {CH: CH, CAMPOS: CAMPOS, GRUPOS: GRUPOS, PADRAO: PADRAO, SIMPLES: SIMPLES, limpar: limpar, comPadrao: comPadrao,
+  /* 11/12: VALOR REAL DA GUIA (DAS) que a contabilidade mandou, por mês — registro "das" na mesma lista (o salvar() da configuração mantém) */
+  function dasReal(ym, v) {
+    var l = lerLista(), r = l.filter(function (x) { return x && x.id === "das"; })[0], m = r && r.valor && typeof r.valor === "object" ? r.valor : {};
+    if (arguments.length < 2) return m[ym] > 0 ? m[ym] : 0;
+    v = num(v); if (v > 0) m[ym] = r2(v); else delete m[ym];
+    l = l.filter(function (x) { return x && x.id !== "das"; }); l.push({id: "das", valor: m});
+    try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(CH, 1, l); } catch (e) { }
+    try { localStorage.setItem("bw_" + CH + "_v1", JSON.stringify(l)); return true; } catch (e) { return false; }
+  }
+
+  window.BWFiscal = {dasReal: dasReal, CH: CH, CAMPOS: CAMPOS, GRUPOS: GRUPOS, PADRAO: PADRAO, SIMPLES: SIMPLES, limpar: limpar, comPadrao: comPadrao,
     anexoEfetivo: anexoEfetivo, faixa: faixa, aliquota: aliquota, aliquotaVenda: aliquotaVenda, das: das, prolabore: prolabore, cfg: cfg, salvar: salvar, mes: mes};
 })();

@@ -12,6 +12,15 @@
   var pct = function (f) { return (Math.round(f * 10000) / 100).toLocaleString("pt-BR", {maximumFractionDigits: 2}) + "%"; };
   function aviso(t, erro) { try { if (window.BWAviso) { if (erro) BWAviso.erro(t); else BWAviso(t); } } catch (e) { } }
   function ler(k) { try { var v = JSON.parse(localStorage.getItem("bw_" + k + "_v1") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function gravar(k, l) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, l); } catch (e) { } try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(l)); return true; } catch (e) { return false; } }
+  /* 11/12: tocar em 🧾 COM NOTA / SEM NOTA marca o evento (neg_eventos) ou o recebimento (neg_fluxo) — sem marca = com nota, como sempre */
+  function trocarNota(alvo) {
+    var p = String(alvo).split(":"), k = p[0] === "ev" ? "neg_eventos" : "neg_fluxo", id = p.slice(1).join(":"), l = ler(k), o = l.filter(function (x) { return x && String(x.id) === id; })[0];
+    if (!o) return aviso("Não achei este lançamento", 1);
+    if (o.semNota) delete o.semNota; else o.semNota = true;
+    if (!gravar(k, l)) return aviso("Não deu para salvar neste aparelho", 1);
+    var y = window.scrollY; desenhar(); window.scrollTo(0, y); aviso(o.semNota ? "Marcado SEM NOTA: fora da guia" : "Marcado COM NOTA: entra na guia");
+  }
   function hoje() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }   /* data LOCAL (regra 29) */
 
   var ABA = /[?&]aba=link/.test(location.search) ? "link" : "cfg", E = null, MES = hoje().slice(0, 7);
@@ -68,6 +77,16 @@
   /* ---------- competência × caixa ---------- */
   function meses() { var l = [], d = new Date(); d.setDate(1); for (var i = 0; i < 12; i++) { l.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); d.setMonth(d.getMonth() - 1); } return l; }
   function nomeMes(ym) { var n = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]; return n[+ym.slice(5) - 1] + " " + ym.slice(0, 4); }
+  /* 11/12: CONFERIR COM A GUIA REAL — o dono digita o DAS que a contabilidade mandou; o app mostra a diferença e o que conferir */
+  function conferirGuia(est) {
+    var real = F.dasReal(MES), h = '<div class="fs-guia"><label class="fs-campo"><span>Valor da guia (DAS) que a contabilidade mandou para este mês</span><input id="fsDasReal" inputmode="decimal" maxlength="14" placeholder="0,00" value="' + (real ? esc(real.toLocaleString("pt-BR", {minimumFractionDigits: 2})) : "") + '"></label><button type="button" class="bw-btn" id="fsDasOk">CONFERIR</button></div>';
+    if (!real) return h;
+    var dif = Math.round((est - real) * 100) / 100;
+    return h + (Math.abs(dif) < 1 ? '<p class="fs-form fs-bate">✓ A estimativa bate com a guia real (' + brl(real) + ').</p>'
+      : '<p class="fs-form fs-difere">A estimativa (' + brl(est) + ') ficou ' + brl(Math.abs(dif)) + (dif > 0 ? " ACIMA" : " ABAIXO") + ' da guia real (' + brl(real) + ').</p><p class="fs-nota">' + (dif > 0
+        ? "O mais comum: recebimento que não teve nota fiscal — marque SEM NOTA na lista abaixo. Confira também a DATA DA NOTA dos eventos (nota de outro mês) e se a venda de produto (📦) está marcada."
+        : "O mais comum: nota emitida neste mês que não está aqui — preencha a DATA DA NOTA no evento ou lance o recebimento. Confira também a alíquota (receita dos últimos 12 meses).") + '</p>');
+  }
   function competencia() {
     var M = F.mes(ler("neg_eventos"), ler("neg_fluxo"), ler("neg_equipe_pagamentos"), MES, hoje());
     var cx = E.apuracao === "caixa", base = cx ? M.caixa : M.faturado, D = F.das(E, base, M.issRetido, cx ? M.caixaProduto : M.produto);
@@ -78,10 +97,12 @@
         '<div style="--c:#22c55e"><small>ENTROU NO CAIXA NO MÊS</small><b>' + brl(M.caixa) + '</b><span>entradas da conta PJ no mês</span></div>' +
         '<div style="--c:#f97316"><small>A RECEBER DAS NOTAS DO MÊS</small><b>' + brl(M.aReceber) + '</b><span>em aberto de todos os meses: ' + brl(M.abertoTotal) + '</span></div></div>' +
       (E.regime === "simples" ? '<p class="fs-form">Guia do Simples estimada do mês (' + (E.apuracao === "caixa" ? "pelo caixa" : "pelas notas emitidas") + '): <b>' + brl(D.guia) + '</b>' + (D.deducaoIss ? ' · já sem ' + brl(D.deducaoIss) + ' de ISS retido' : "") + '</p>' + (D.produto > 0 ? '<p class="fs-nota">Serviço ' + brl(D.servico) + ' × ' + pct(D.aliq.ef) + ' = ' + brl(D.guiaServico) + ' · venda de produto ' + brl(D.produto) + ' × ' + pct(D.aliqVenda.ef) + ' (anexo ' + esc(D.aliqVenda.anexo) + ') = ' + brl(D.guiaProduto) + '</p>' : "") : "") +
-      (M.notas.length ? '<div class="fs-tab"><table><thead><tr><th>DATA</th><th>EVENTO / NOTA</th><th>VALOR</th><th>RECEBIDO</th><th>FALTA</th></tr></thead><tbody>' +
-        M.notas.map(function (n) { return '<tr><td>' + esc(n.data.split("-").reverse().join("/")) + '</td><td>' + esc(n.nome) + (n.cliente ? ' <small>· ' + esc(n.cliente) + '</small>' : "") + (n.produto > 0 ? ' <small>· 📦 produto ' + brl(n.produto) + '</small>' : "") + '</td><td>' + brl(n.valor) + '</td><td>' + brl(n.recebido) + '</td><td' + (n.falta > 0 ? ' class="fs-falta"' : "") + '>' + (n.falta > 0 ? brl(n.falta) : "✓") + '</td></tr>'; }).join("") + '</tbody></table></div>'
+      (M.semNota > 0 ? '<p class="fs-nota">🧾 Sem nota fiscal neste mês: <b>' + brl(M.semNota) + '</b> — fica fora da guia estimada (a contabilidade só declara o que tem nota). Continua no caixa e nos indicadores.</p>' : "") +
+      (E.regime === "simples" ? conferirGuia(D.guia) : "") +
+      (M.notas.length ? '<div class="fs-tab"><table><thead><tr><th>DATA</th><th>EVENTO / RECEBIMENTO</th><th>NOTA FISCAL</th><th>VALOR</th><th>RECEBIDO</th><th>FALTA</th></tr></thead><tbody>' +
+        M.notas.map(function (n) { return '<tr' + (n.semNota ? ' class="fs-semnota"' : "") + '><td>' + esc(n.data.split("-").reverse().join("/")) + '</td><td>' + esc(n.nome) + (n.cliente ? ' <small>· ' + esc(n.cliente) + '</small>' : "") + (n.produto > 0 ? ' <small>· 📦 produto ' + brl(n.produto) + '</small>' : "") + '</td><td><button type="button" class="bw-btn fs-nf' + (n.semNota ? " sem" : "") + '" data-fsnota="' + esc(n.fonte + ":" + n.id) + '" title="Tocar troca entre com nota e sem nota" aria-label="' + (n.semNota ? "Sem nota fiscal" : "Com nota fiscal") + ' — tocar para trocar">' + (n.semNota ? "SEM NOTA ⇄" : "🧾 COM NOTA ⇄") + '</button></td><td>' + brl(n.valor) + '</td><td>' + brl(n.recebido) + '</td><td' + (n.falta > 0 ? ' class="fs-falta"' : "") + '>' + (n.falta > 0 ? brl(n.falta) : "✓") + '</td></tr>'; }).join("") + '</tbody></table></div>'
         : '<p class="fs-nota">Nenhum evento com valor neste mês.</p>') +
-      '<p class="fs-nota">Mês da nota = a DATA DA NOTA FISCAL preenchida no evento (✎ Editar em Eventos); sem ela, a data do evento. Recebimento lançado sem evento (mensalidade, fixo) entra na data do lançamento. Venda de produto (📦) vai pela tabela do anexo da venda. O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
+      '<p class="fs-nota">Mês da nota = a DATA DA NOTA FISCAL preenchida no evento (✎ Editar em Eventos); sem ela, a data do evento. Recebimento lançado sem evento (mensalidade, fixo) entra na data do lançamento. Venda de produto (📦) vai pela tabela do anexo da venda. Recebimento sem nota fiscal: toque em 🧾 COM NOTA para marcar SEM NOTA (sai da guia). O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
   }
 
   /* ---------- link do contador ---------- */
@@ -209,6 +230,8 @@
     if (b.id === "fsSalvar") return salvar();
     if (b.id === "fsSM") { E.prolabore = salMin().toLocaleString("pt-BR", {minimumFractionDigits: 2}); var y = window.scrollY; desenhar(); window.scrollTo(0, y); return; }
     if (b.id === "fsGerar") return gerar();
+    var nf = b.getAttribute("data-fsnota"); if (nf) return trocarNota(nf);
+    if (b.id === "fsDasOk") { var c = $("fsDasReal"); if (!F.dasReal(MES, c ? c.value : "")) return aviso("Não deu para salvar neste aparelho", 1); var y2 = window.scrollY; desenhar(); window.scrollTo(0, y2); return aviso(F.dasReal(MES) ? "✓ Guia guardada" : "Guia apagada"); }
     var t;
     if ((t = b.getAttribute("data-fscopiar"))) { try { navigator.clipboard.writeText(t).then(function () { aviso("Link copiado"); }, function () { aviso("Não deu para copiar", 1); }); } catch (x) { aviso("Não deu para copiar", 1); } return; }
     if ((t = b.getAttribute("data-fsrev"))) return revogar(t);

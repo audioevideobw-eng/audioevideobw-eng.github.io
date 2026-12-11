@@ -2927,11 +2927,22 @@ function render() {
   });
 }
 
+/* 11/12: quem foi escalado por OUTRA empresa (Conexões) procurava os trabalhos aqui e só achava "Novo evento" (Anderson):
+   aviso no topo levando a Conexões → Compartilhado comigo. Lê só o cache do aparelho (ui_conexoes_cache, já sincronizado). */
+window.__evCxAviso = function () {
+  try {
+    const c = window.BWConexoes && BWConexoes.cache ? BWConexoes.cache() : { itens: [] };
+    const ev = (c.itens || []).filter(i => i.tipo === "evento"), emp = [...new Set(ev.map(i => i.empresa).filter(Boolean))];
+    if (!ev.length) return "";
+    return `<div class="card cx-ev-aviso" style="border-left:4px solid var(--m-dest,#4C8DFF)"><b>📥 ${ev.length} trabalho${ev.length > 1 ? "s" : ""} de ${emp.length === 1 ? esc(emp[0]) : "outras empresas"}</b><p class="note" style="margin:6px 0 10px">Os eventos em que você foi escalado ficam em MINHAS CONEXÕES (e na sua agenda). Esta página é para cadastrar os SEUS eventos.</p><a class="btn" href="conexoes.html#comigo">VER OS MEUS TRABALHOS</a></div>`;
+  } catch (e) { return ""; }
+};
+setTimeout(() => { const b = document.querySelector(".cx-ev-aviso"), h = window.__evCxAviso(); if (!b && h) { const box = $("#evNovoBox"); if (box) box.insertAdjacentHTML("afterbegin", h); } }, 4500);
 /* ---------- formulário de cadastro enriquecido ---------- */
 function wireFormulario() {
   const box = $("#evNovoBox"); if (!box) return;
   const equipesLista = load("neg_equipe_equipes", 1, []);
-  box.innerHTML = `<div class="card">
+  box.innerHTML = window.__evCxAviso() + `<div class="card">
     <h3>Novo evento</h3>
     <div class="frow3" style="margin-top:10px">
       <div><label>Nome do evento</label><input id="evFNome" type="text" placeholder="Ex.: Casamento Silva"></div>
@@ -4120,6 +4131,7 @@ window.__evEditar = id => {
     <div class="frow3">
       <div><label>Data da nota fiscal</label><input id="edDataNota" type="date" value="${e.dataNota || ""}" title="Regime de competência: o imposto conta no mês em que a nota foi emitida. Vazio = a data do evento."></div>
       <div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;text-transform:none"><input id="edIssRet" type="checkbox" ${e.issRetido ? "checked" : ""} style="width:auto"> O cliente reteve o ISS nesta nota</label></div>
+      <div style="display:flex;align-items:flex-end"><label style="display:flex;gap:8px;align-items:center;text-transform:none" title="Sem nota fiscal: fica fora da guia de imposto estimada (Configuração fiscal), mas continua no caixa e nos indicadores"><input id="edSemNota" type="checkbox" ${e.semNota ? "checked" : ""} style="width:auto"> Sem nota fiscal (não emiti nota)</label></div>
     </div>
     <div class="frow3">
       <div><label>Orçado (R$)</label><input id="edOrcado" type="number" step="0.01" value="${e.orcado || ""}"></div>
@@ -4142,6 +4154,7 @@ window.__evEditar = id => {
     alvo.dataFim = window.__evFim(alvo.data, $("#edFim").value);
     alvo.dataNota = $("#edDataNota").value || "";   /* 11/12: competência — mês da nota (Configuração fiscal) */
     alvo.issRetido = !!$("#edIssRet").checked;
+    if ($("#edSemNota").checked) alvo.semNota = true; else delete alvo.semNota;   /* 11/12: fora da guia estimada (a contabilidade só declara o que tem nota) */
     alvo.tipo = $("#edTipo").value;
     const cliSel = $("#edCliente").value;
     alvo.cliente = cliSel || $("#edClienteLivre").value.trim();
