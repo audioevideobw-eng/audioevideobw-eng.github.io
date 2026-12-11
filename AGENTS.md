@@ -4710,4 +4710,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   LINK DO CONTADOR: contador.html?t=TOKEN, público, fetch cru (regra 38) em bw_fiscal_link_ler/enviar (docs/sql/2026-12-11-config-fiscal.sql:
   RLS por auth.uid(), anon sem acesso direto, lista branca no servidor, 30 dias, 10 envios, revogável); a resposta fica PENDENTE e só vale com
   ✓ APROVAR E APLICAR do dono. PRÓ-LABORE começa pela configuração fiscal. layout v107, modos v19, bw-sync 20261211, bw-apps v10, sw +1.
-  Teste novo docs/testes/teste_fiscal.py 0 falhas; vigia ✓. SQL AINDA NÃO RODADO no Supabase (aguarda o dono).
+  Teste novo docs/testes/teste_fiscal.py 0 falhas; vigia ✓.
+- 11/12/2026 13:30 · Claude (dono: "Sim, ativar e preencher a BW"): SQL docs/sql/2026-12-11-config-fiscal.sql rodado (SHA-256 conferido no editor;
+  conferência rls true/true, 4 + 2 regras); PR #3 publicado. Teste no ar como visitante: ler/gravar as 2 tabelas = 401, link falso = null,
+  enviar = LINK_INVALIDO, decidir = SEM_LOGIN. Configuração da BW salva pela própria tela e conferida em user_data (neg_fiscal).
+  Achado: o evento do painel Sicoob está com data 02/12 e sem data de nota, então a tela COMPETÊNCIA × CAIXA o põe em DEZ; pela
+  competência ele é de NOV (NF-e de 24/11) — falta preencher a data da nota no evento (não mexido sem o ok do dono). A guia estimada
+  aplica 6% também à venda (anexo I = 4%): segundo anexo ainda não existe na configuração.
