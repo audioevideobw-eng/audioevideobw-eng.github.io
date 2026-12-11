@@ -111,7 +111,11 @@
     return h + corta(lista, chave, n).map(function (s) { var d = s.dados || {};
       return '<div class="cx-item" style="--c:' + (d.pago ? "#22C55E" : "#F59E0B") + '"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] + " " + esc(d.data.slice(2, 4)) : "") + '</span></div><div style="min-width:0">' +
         (s.empresa ? '<span class="cx-selo">' + esc(s.empresa) + "</span>" : "") + '<span class="cx-selo ' + (d.pago ? "up" : "mid") + '">' + (d.pago ? (meu ? "✓ RECEBIDO" : "✓ PAGO") : (meu ? "A RECEBER" : "A PAGAR")) + "</span>" +
-        "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + "</small></div></div>"; }).join("") + maisBt(lista, chave, n);
+        "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + "</small>" +
+        (meu && d.pago && s.id ? (BWConexoes.jaLancado(s.id) ? '<small style="display:block;color:#22C55E">✓ Lançado nas suas contas</small>'
+          : '<div class="cx-acoes" style="margin-top:6px">' + (d.valor == null ? '<input data-cxval="' + esc(s.id) + '" inputmode="decimal" placeholder="Valor (R$)" style="max-width:130px;font-size:16px">' : "") +
+            '<button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pj">LANÇAR NA EMPRESA</button><button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pf">LANÇAR NA CASA</button></div>') : "") +
+        "</div></div>"; }).join("") + maisBt(lista, chave, n);
   }
   function corta(lista, chave, n) { return MAIS[chave] || lista.length <= n ? lista : lista.slice(0, n); }
   function maisBt(lista, chave, n) { return lista.length > n && !MAIS[chave] ? '<div class="cx-acoes"><button class="bw-btn" type="button" data-mais="' + chave + '">VER TODOS (' + lista.length + ")</button></div>" : ""; }
@@ -199,7 +203,13 @@
   }
   function limparEndereco() { TOKEN = ""; CONVITE = null; try { localStorage.removeItem("ui_conexao_convite"); } catch (e) {} try { history.replaceState(null, "", "conexoes.html"); } catch (e) {} }
 
+  /* 11/12: o sino autorizou trabalho ou lançou cachê → redesenha sem ir ao servidor */
+  window.addEventListener("bw-conexoes", function (ev) { if (!ev.detail && L && !L.erro) desenhar(); });
   document.addEventListener("click", async function (ev) {
+    var lc = ev.target.closest("#cxCorpo [data-cxlanc]");
+    if (lc) { var inp = document.querySelector('#cxCorpo [data-cxval="' + lc.dataset.cxlanc + '"]');
+      try { var r = BWConexoes.lancarCache(lc.dataset.cxlanc, lc.dataset.onde, inp ? inp.value : null); aviso(r === "ja" ? "Já estava lançado" : "✓ Lançado em " + (lc.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); desenhar(); }
+      catch (e) { if (e.message === "SEM_VALOR") { aviso("Digite o valor recebido", 1); if (inp) inp.focus(); } else aviso("Não deu para lançar", 1); } return; }
     var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo]"); if (!b) return;
     if (b.dataset.mais) { MAIS[b.dataset.mais] = 1; desenhar(); return; }
     if (b.dataset.ftipo) { FTIPO = b.dataset.ftipo; desenharConvite(); return; }

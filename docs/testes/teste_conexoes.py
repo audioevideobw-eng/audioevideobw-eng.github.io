@@ -144,7 +144,11 @@ with sync_playwright() as p:
         ok("MEUS CACHÊS" in t and "1.500,00" in t.replace("\xa0", " ") and "800,00" in t and "A RECEBER" in t and "RECEBIDO" in t and "999" not in t, "B vê os cachês dele: a receber e recebido, com o valor")
         ok("JÁ FEITOS (2)" in t and "Feira antiga" in t and "Show do ano passado" in t, "B vê também os trabalhos que já passaram")
         ok(pg.evaluate("()=>window.__xss") is None and pg.locator("#cxCorpo img").count() == 0 and "<img" in t, "nome malicioso do evento aparece como texto e não executa")
-        ok(pg.evaluate("()=>BWConexoes.novos()") == 0 and pg.locator("[data-f]").count() == 2, "filtro TODAS + a empresa; abrir marca como visto")
+        ok(pg.evaluate("()=>BWConexoes.aConfirmar().length") >= 1 and pg.locator("[data-f]").count() == 2, "filtro TODAS + a empresa; trabalho novo espera a autorização")
+        ok(any(i.get("pend") and i["titulo"].startswith("A confirmar") for i in pg.evaluate("([a,b])=>BWConexoes.agendaItens(a,b)", [D(0), D(20)])), "antes de autorizar, a agenda mostra A CONFIRMAR (apagado)")
+        pg.click("#bwSino"); pg.wait_for_timeout(400)
+        ok(pg.locator("#bwAvCx [data-cxsim]").count() >= 1 and "PÔR NA MINHA AGENDA" in pg.inner_text("#bwAvCx"), "o sino pede autorização: ✓ PÔR NA MINHA AGENDA / RECUSAR")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         pg.locator("[data-resp=sim]").first.click(force=True); pg.wait_for_timeout(1800)
         d = db(); ok([s for s in d["cp"] if s["ref"] == "e1"][0]["resposta"] == "sim" and "você confirmou" in corpo(), "B confirma presença e a resposta fica gravada")
         ag = pg.evaluate("([a,b])=>BWConexoes.agendaItens(a,b)", [D(0), D(20)])
@@ -163,6 +167,7 @@ with sync_playwright() as p:
           await c.from('bw_compartilhados').update({dados: {nome: 'hack'}}).eq('id', s.id); await c.from('bw_compartilhados').delete().eq('id', s.id);
           var i = await c.from('bw_compartilhados').insert({conexao: s.conexao, tipo: 'evento', ref: 'zz', dados: {}}); return {n: (await c.from('bw_compartilhados').select('*')).data.length, n0: n0, ins: !!i.error}; }""")
         d = db(); ok(r["n"] == r["n0"] == 6 and r["ins"] and "hack" not in json.dumps(d["cp"]), "B não altera, não apaga e não cria cartão (só quem escalou)")
+        cache_b = pg.evaluate("()=>localStorage.getItem('ui_conexoes_cache')")
         entrar("uc"); abrir(espera=2500)
         ok(pg.evaluate("async()=>{var c=BWSync.cliente();return (await c.from('bw_compartilhados').select('*')).data.length+(await c.from('bw_conexoes').select('*')).data.length}") == 0, "uma terceira conta não enxerga nada")
 
@@ -197,8 +202,23 @@ with sync_playwright() as p:
         entrar("ua", novo); abrir(espera=3000)
         estouro = pg.evaluate("()=>document.documentElement.scrollWidth-document.documentElement.clientWidth"); ok(estouro <= 0, f"sem estouro na largura ({estouro})")
 
+        # CACHÊ PAGO → aviso no sino → B lança em Minha casa (valor escondido = ele digita); nunca duas vezes
+        entrar("ub"); pg.evaluate("(c)=>localStorage.setItem('ui_conexoes_cache', c)", cache_b); abrir(espera=3000)
+        ok(pg.evaluate("()=>BWConexoes.pagosNovos().length") == 1, "o cachê que virou PAGO aparece como novidade (o já pago antes não)")
+        pg.click("#bwSino"); pg.wait_for_timeout(400); tx = pg.inner_text("#bwAvCx")
+        ok("Cachê pago" in tx and "LANÇAR NA MINHA CASA" in tx and pg.locator("#bwAvCx [data-cxval]").count() == 1, "sino: Cachê pago com LANÇAR NA EMPRESA / NA CASA e o campo do valor (valor escondido)")
+        pg.locator("#bwAvCx [data-cxlanc][data-onde=pf]").click(force=True); pg.wait_for_timeout(300)
+        ok(pg.evaluate("()=>BWConexoes.pagosNovos().length") == 1 and not pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_casa_orcamento_v1')||'[]').length"), "sem o valor não lança nada")
+        pg.locator("#bwAvCx [data-cxval]").fill("1.500,00"); pg.locator("#bwAvCx [data-cxlanc][data-onde=pf]").click(force=True); pg.wait_for_timeout(500)
+        orc = pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_casa_orcamento_v1')||'[]')")
+        ok(len(orc) == 1 and orc[0]["id"].startswith("cx_") and orc[0]["c2"] == "Receita" and orc[0]["c3"] == "1500" and "Convenção Alfa" in orc[0]["c0"], f"lançado como RECEITA na casa, R$ 1.500 ({orc})")
+        ok(pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]').length") == 0, "não entrou na empresa (PJ e PF não se misturam)")
+        ok(pg.evaluate("()=>{var i=BWConexoes.cache().itens.filter(x=>x.tipo==='cache'&&x.dados.pago&&x.dados.evento==='Convenção Alfa')[0];return BWConexoes.lancarCache(i.id,'pj','10')}") == "ja" and pg.evaluate("()=>BWConexoes.pagosNovos().length") == 0, "o mesmo cachê nunca entra duas vezes")
+        pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
+        ok("Lançado nas suas contas" in pg.inner_text("#cxCorpo"), "MEUS CACHÊS mostra ✓ Lançado")
+
         # B desconecta
-        entrar("ub"); abrir(espera=3000); ok(D(15)[8:] in pg.inner_text("#cxCorpo") and "aguarda a sua resposta" in corpo(), "B vê a data nova e o pedido de resposta")
+        abrir(espera=3000); ok(D(15)[8:] in pg.inner_text("#cxCorpo") and "aguarda a sua resposta" in corpo(), "B vê a data nova e o pedido de resposta")
         pg.click("[data-aba=minhas]"); pg.wait_for_timeout(200); pg.click("[data-cx=desconectar]"); pg.wait_for_timeout(2000)
         d = db(); ok(not [c for c in d["cx"] if c["tipo"] == "equipe"] and not [s for s in d["cp"] if s["tipo"] == "cache"] and pg.evaluate("()=>BWConexoes.cache().itens.length") == 0, "B sai da conexão: conexão e cartões somem dos dois lados e do aparelho")
         ok(not erros, "sem erro de JavaScript" + (": " + erros[0][:140] if erros else ""))

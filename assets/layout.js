@@ -591,7 +591,7 @@ window.BWAssistente = window.BWAssistente || {
       (a.clientes.length ? secao("cliente", "RETORNOS DE CLIENTES", a.clientes.length) + a.clientes.map(function (c) {
         return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : "urg") + '" href="captacao.html?lead=' + encodeURIComponent(c.id) + '"><span class="bw-av-tile cliente">' + IC.cliente + '</span><span class="bw-av-txt"><b>' + esc(c.nome) + "</b><small>" + esc(c.oque) + "</small></span><span class=\"bw-av-dir\">" + selo(c.n < 0 ? c.n : 0) + "</span></a>";
       }).join("") : "") +
-      (cxN ? secao("evento", "CONEXÕES", cxN) + '<a class="bw-av-item urg" href="conexoes.html#comigo"><span class="bw-av-tile evento">' + IC.evento + '</span><span class="bw-av-txt"><b>' + cxN + (cxN === 1 ? " trabalho novo" : " trabalhos novos") + ' para você</b><small>Te escalaram: veja as datas e confirme presença</small></span></a>' : "") +
+      (cxN ? secao("evento", "CONEXÕES", cxN) + '<div id="bwAvCx">' + BWConexoes.sinoHtml(esc) + "</div>" : "") +
       secao("auto", "AVISOS AUTOMÁTICOS (GRÁTIS)") +
       '<div class="bw-av-auto">' +
       (notifOk ? '<label class="bw-av-notif"><input type="checkbox" id="bwAvNotif"' + (ligado ? " checked" : "") + '><span class="bw-av-chave"></span><span>Avisar no aparelho <small>1 vez por dia, ao abrir o app</small></span></label>' : "") +
@@ -605,6 +605,8 @@ window.BWAssistente = window.BWAssistente || {
     document.addEventListener("keydown", tecla);
     d.addEventListener("click", function (ev) { if (ev.target === d) fechar(); });
     d.querySelector(".bw-fb-x").onclick = fechar;
+    (function ligaCx() { var bx = d.querySelector("#bwAvCx"); if (!bx || !window.BWConexoes) return;
+      BWConexoes.sinoLigar(bx, function () { if (!BWConexoes.novos()) { var t = bx.previousElementSibling; if (t) t.remove(); bx.remove(); } else { bx.innerHTML = BWConexoes.sinoHtml(esc); ligaCx(); } atualizarSino(); }); })();
     [].forEach.call(d.querySelectorAll("[data-lembrar]"), function (b) {
       b.onclick = function () { var al = document.getElementById("bwAvEq_" + b.dataset.lembrar); if (al && al.innerHTML) { al.innerHTML = ""; return; } lembrarEquipe(b.dataset.lembrar, al); };
     });
@@ -754,7 +756,7 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   function ir() {   /* só depois da página inteira lida: o bw-sync.js costuma vir DEPOIS do layout.js */
     if (window.BWConexoes || document.querySelector('script[src*="bw-conexoes.js"]') || !document.querySelector('script[src*="bw-sync.js"]')) return;
-    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=2"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=4"; document.head.appendChild(s);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ir); else ir();
 })();

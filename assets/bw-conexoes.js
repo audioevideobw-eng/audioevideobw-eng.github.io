@@ -119,12 +119,80 @@
         itens.push({ id: s.id, conexao: cx.id, tipoCx: cx.tipo || "equipe", empresa: cx.nome_dono, cor: CORES[i % CORES.length], tipo: s.tipo, dados: s.dados || {}, resposta: s.resposta || "", atualizado: s.atualizado });
       });
     });
-    var ant = lerUi(CACHE, null), vistos = (ant && ant.dono === eu && ant.vistos) || {};
-    var cache = { dono: eu, t: Date.now(), itens: itens, vistos: vistos, pend: 0 };
+    var ant = lerUi(CACHE, null), meu = ant && ant.dono === eu, vistos = (meu && ant.vistos) || {};
+    /* 11/12: cachê que vira PAGO depois que a conexão existe → aviso no sino (a 1ª leitura só guarda o estado, sem avisar o histórico) */
+    var pagoAnt = (meu && ant.pago) || null, avPago = (meu && ant.avPago) || {}, avDesp = (meu && ant.avDesp) || {}, pago = {};
+    itens.forEach(function (i) { if (i.tipo !== "cache") return; var p = !!i.dados.pago; pago[i.id] = p;
+      if (pagoAnt && pagoAnt[i.id] !== true && p && !jaLancado(i.id)) avPago[i.id] = 1;
+      if (!p) delete avPago[i.id];
+      if (pagoAnt && pagoAnt[i.id] === true && !p && jaLancado(i.id)) avDesp[i.id] = 1;
+      if (p) delete avDesp[i.id]; });
+    Object.keys(avPago).concat(Object.keys(avDesp)).forEach(function (k) { if (!(k in pago)) { delete avPago[k]; delete avDesp[k]; } });
+    var cache = { dono: eu, t: Date.now(), itens: itens, vistos: vistos, pend: 0, pago: pago, avPago: avPago, avDesp: avDesp };
     gravaUi(CACHE, cache); return cache;
   }
   function cache() { var c = lerUi(CACHE, null); return c && c.itens ? c : { itens: [], vistos: {} }; }
-  function novos() { var c = cache(); return c.itens.filter(function (i) { return i.tipo === "evento" && !c.vistos[i.id] && (i.dados.dataFim || i.dados.data || "") >= hoje(); }).length; }
+  /* 11/12: trabalho novo espera a autorização da pessoa (✓ PÔR NA MINHA AGENDA / RECUSAR) — conta até ela responder */
+  function aConfirmar() { var c = cache(); return c.itens.filter(function (i) { return i.tipo === "evento" && i.tipoCx !== "cliente" && !i.resposta && (i.dados.dataFim || i.dados.data || "") >= hoje(); })
+    .sort(function (a, b) { return String(a.dados.data || "").localeCompare(String(b.dados.data || "")); }); }
+  function pagosNovos() { var c = cache(), av = c.avPago || {}; return c.itens.filter(function (i) { return i.tipo === "cache" && av[i.id] && i.dados.pago && !jaLancado(i.id); }); }
+  function despagos() { var c = cache(), av = c.avDesp || {}; return c.itens.filter(function (i) { return i.tipo === "cache" && av[i.id] && !i.dados.pago && jaLancado(i.id); }); }
+  function novos() { return aConfirmar().length + pagosNovos().length + despagos().length; }
+  /* LANÇAR O CACHÊ RECEBIDO nas contas de quem recebeu — só com o toque dele; empresa (PJ, neg_fluxo) ou casa (PF, casa_orcamento); id cx_<cartão> = nunca entra duas vezes */
+  function jaLancado(id) { var k = "cx_" + id; return ler("neg_fluxo").some(function (x) { return x && x.id === k; }) || ler("casa_orcamento").some(function (x) { return x && x.id === k; }); }
+  function gravarLista(k, v) {
+    try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {}
+    try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); } catch (e) { return false; }
+    try { window.dispatchEvent(new CustomEvent("bw-dados", { detail: { chave: k } })); } catch (e) {}
+    return true;
+  }
+  function ondeLancar(conexao) { var p = lerUi("ui_conexoes_lancar", {}); return (p && p[conexao]) || ""; }
+  function lancarCache(id, onde, valorDigitado) {
+    var c = cache(), i = c.itens.filter(function (x) { return x.id === id && x.tipo === "cache"; })[0];
+    if (!i) throw new Error("NAO_ACHEI"); if (onde !== "pj" && onde !== "pf") throw new Error("ONDE");
+    if (jaLancado(id)) return "ja";
+    var v = i.dados.valor != null ? +i.dados.valor : num(valorDigitado); if (!(v > 0)) throw new Error("SEM_VALOR");
+    var d = hoje(), desc = "Cachê — " + (i.dados.evento || "trabalho") + " (" + (i.empresa || "conexão") + ")";
+    if (onde === "pj") { var f = ler("neg_fluxo"); f.push({ id: "cx_" + id, c0: d, c1: "Entrada", c2: String(Math.round(v * 100) / 100), c3: desc, origem: "conexoes" }); gravarLista("neg_fluxo", f); }
+    else { var o = ler("casa_orcamento"); o.push({ id: "cx_" + id, c0: desc, c1: "Trabalho", c2: "Receita", c3: String(Math.round(v * 100) / 100), c4: d.slice(0, 7), data: d, origem: "conexoes" }); gravarLista("casa_orcamento", o); }
+    var p = lerUi("ui_conexoes_lancar", {}) || {}; p[i.conexao] = onde; gravaUi("ui_conexoes_lancar", p);
+    if (c.avPago) { delete c.avPago[id]; gravaUi(CACHE, c); }
+    try { window.dispatchEvent(new Event("bw-conexoes")); } catch (e) {}
+    return "ok";
+  }
+  function dispensar(id) { var c = cache(); if (c.avPago) delete c.avPago[id]; if (c.avDesp) delete c.avDesp[id]; gravaUi(CACHE, c); try { window.dispatchEvent(new Event("bw-conexoes")); } catch (e) {} }
+  async function autorizar(id, sim) { await responder(id, sim ? "sim" : "nao"); var c = cache(); c.itens.forEach(function (x) { if (x.id === id) x.resposta = sim ? "sim" : "nao"; }); gravaUi(CACHE, c);
+    try { window.dispatchEvent(new Event("bw-conexoes")); window.dispatchEvent(new Event("bw-dados")); } catch (e) {} }
+  /* bloco do SINO (layout.js): trabalhos a autorizar, cachês pagos para lançar, cachê que voltou a "a receber" */
+  function sinoHtml(esc) {
+    var a = aConfirmar(), pg = pagosNovos(), dp = despagos(), h = "", MESC = ["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+    function dt(d) { return d && d.length >= 10 ? d.slice(8, 10) + " " + MESC[+d.slice(5, 7) - 1] : "sem data"; }
+    function rs(v) { return "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    a.forEach(function (i) { var d = i.dados;
+      h += '<div class="bw-av-ev urg"><div class="bw-av-evtop"><span class="bw-av-tile evento">📅</span><a href="conexoes.html#comigo"><b>' + esc(d.nome || "Trabalho") + "</b><small>" + esc(i.empresa || "") + " te escalou · " + esc(dt(d.data)) + (d.dataFim && d.dataFim > d.data ? " a " + esc(dt(d.dataFim)) : "") + (d.local ? " · " + esc(d.local) : "") + "</small></a></div>" +
+        '<div class="bw-av-acoes"><button type="button" class="bw-av-bt" data-cxsim="' + esc(i.id) + '">✓ PÔR NA MINHA AGENDA</button><button type="button" class="bw-av-bt" data-cxnao="' + esc(i.id) + '">RECUSAR</button></div></div>'; });
+    pg.forEach(function (i) { var d = i.dados, on = ondeLancar(i.conexao);
+      h += '<div class="bw-av-ev"><div class="bw-av-evtop"><span class="bw-av-tile conta">💰</span><a href="conexoes.html#comigo"><b>Cachê pago' + (d.valor != null ? " · " + esc(rs(d.valor)) : "") + "</b><small>" + esc(d.evento || "Trabalho") + " · " + esc(i.empresa || "") + "</small></a></div>" +
+        '<div class="bw-av-acoes" data-cxbox="' + esc(i.id) + '">' + (d.valor == null ? '<input class="bw-av-val" inputmode="decimal" placeholder="Valor recebido (R$)" data-cxval="' + esc(i.id) + '" style="max-width:170px;font-size:16px">' : "") +
+        (on ? '<button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="' + on + '">LANÇAR COMO RECEBIDO · ' + (on === "pj" ? "MINHA EMPRESA" : "MINHA CASA") + '</button><button type="button" class="bw-av-bt" data-cxtroca="' + esc(i.id) + '">TROCAR LUGAR</button>'
+          : '<button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="pj">LANÇAR NA MINHA EMPRESA</button><button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="pf">LANÇAR NA MINHA CASA</button>') +
+        '<button type="button" class="bw-av-bt" data-cxdisp="' + esc(i.id) + '">AGORA NÃO</button></div></div>'; });
+    dp.forEach(function (i) { var d = i.dados;
+      h += '<div class="bw-av-ev urg"><div class="bw-av-evtop"><span class="bw-av-tile conta">⚠</span><a href="lancamentos.html"><b>Cachê voltou para A RECEBER</b><small>' + esc(d.evento || "Trabalho") + " · " + esc(i.empresa || "") + " desmarcou o pagamento. Confira o lançamento que você fez.</small></a></div>" +
+        '<div class="bw-av-acoes"><button type="button" class="bw-av-bt" data-cxdisp="' + esc(i.id) + '">OK, VOU CONFERIR</button></div></div>'; });
+    return h;
+  }
+  function sinoLigar(box, refazer) {
+    function q(sel) { return [].slice.call(box.querySelectorAll(sel)); }
+    function diz(b, t) { var al = b.closest(".bw-av-ev"); if (al) al.querySelector(".bw-av-acoes").innerHTML = '<span class="bw-av-sub">' + t + "</span>"; }
+    q("[data-cxsim],[data-cxnao]").forEach(function (b) { b.onclick = async function () { var sim = !!b.dataset.cxsim; b.disabled = true;
+      try { await autorizar(b.dataset.cxsim || b.dataset.cxnao, sim); diz(b, sim ? "✓ Na sua agenda e presença confirmada" : "Avisamos que você não pode"); setTimeout(refazer, 1200); } catch (e) { b.disabled = false; diz(b, msg(e.message)); } }; });
+    q("[data-cxlanc]").forEach(function (b) { b.onclick = function () { var id = b.dataset.cxlanc, inp = box.querySelector('[data-cxval="' + id + '"]');
+      try { var r = lancarCache(id, b.dataset.onde, inp ? inp.value : null); diz(b, r === "ja" ? "Este cachê já estava lançado" : "✓ Lançado como recebido em " + (b.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); setTimeout(refazer, 1400); }
+      catch (e) { if (e.message === "SEM_VALOR") { if (inp) { inp.focus(); inp.style.borderColor = "#EF4444"; } } else diz(b, "Não deu para lançar. Tente de novo."); } }; });
+    q("[data-cxtroca]").forEach(function (b) { b.onclick = function () { var id = b.dataset.cxtroca, p = lerUi("ui_conexoes_lancar", {}) || {}, i = cache().itens.filter(function (x) { return x.id === id; })[0]; if (i) { delete p[i.conexao]; gravaUi("ui_conexoes_lancar", p); } refazer(); }; });
+    q("[data-cxdisp]").forEach(function (b) { b.onclick = function () { dispensar(b.dataset.cxdisp); refazer(); }; });
+  }
   function marcarVistos() { var c = cache(); if (!c.dono) return; c.itens.forEach(function (i) { c.vistos[i.id] = 1; }); Object.keys(c.vistos).forEach(function (k) { if (!c.itens.some(function (i) { return i.id === k; })) delete c.vistos[k]; }); gravaUi(CACHE, c); }
   function ROTULO(i) { return i.tipoCx === "cliente" ? " · seu evento" : i.tipoCx === "parceiro" ? " · parceria" : " · escalado"; }
   /* para a AGENDA: um item por dia do trabalho (camada à parte; desligável) */
@@ -133,11 +201,11 @@
     var out = [];
     cache().itens.forEach(function (i) {
       if (i.tipo !== "evento" || !i.dados.data || i.resposta === "nao") return;
-      var d = i.dados, a = new Date(d.data + "T12:00:00"), f = new Date((d.dataFim || d.data) + "T12:00:00"), total = Math.round((f - a) / 864e5) + 1;
+      var pend = i.tipoCx !== "cliente" && !i.resposta ? 1 : 0, d = i.dados, a = new Date(d.data + "T12:00:00"), f = new Date((d.dataFim || d.data) + "T12:00:00"), total = Math.round((f - a) / 864e5) + 1;
       for (var k = 1; k <= total && k <= 31; k++, a.setDate(a.getDate() + 1)) { var s = hoje(a);
-        if (s >= ini && s <= fim) out.push({ tipo: "evento", data: s, hora: d.hora || "", titulo: d.nome || "Trabalho", externo: 1, cor: i.cor,
-          sub: i.empresa + ROTULO(i) + (total > 1 ? " · dia " + k + " de " + total : "") + (d.local ? " · " + d.local : ""), ico: "evento", onde: "conexoes.html#comigo", chave: "cx|" + i.id }); }
-      if (d.montagem && d.montagem !== d.data && d.montagem >= ini && d.montagem <= fim) out.push({ tipo: "evento", data: d.montagem, titulo: "Montagem — " + (d.nome || "Trabalho"), externo: 1, cor: i.cor,
+        if (s >= ini && s <= fim) out.push({ tipo: "evento", data: s, hora: d.hora || "", titulo: (pend ? "A confirmar — " : "") + (d.nome || "Trabalho"), externo: 1, cor: pend ? i.cor + "77" : i.cor, pend: pend,
+          sub: (pend ? "A CONFIRMAR · " : "") + i.empresa + ROTULO(i) + (total > 1 ? " · dia " + k + " de " + total : "") + (d.local ? " · " + d.local : ""), ico: "evento", onde: "conexoes.html#comigo", chave: "cx|" + i.id }); }
+      if (d.montagem && d.montagem !== d.data && d.montagem >= ini && d.montagem <= fim) out.push({ tipo: "evento", data: d.montagem, titulo: (pend ? "A confirmar — " : "") + "Montagem — " + (d.nome || "Trabalho"), externo: 1, cor: pend ? i.cor + "77" : i.cor, pend: pend,
         sub: i.empresa + ROTULO(i) + (d.local ? " · " + d.local : ""), ico: "montagem", onde: "conexoes.html#comigo", chave: "cx|" + i.id + "|m" });
     });
     return out;
@@ -171,5 +239,5 @@
   setInterval(function () { if (document.hidden) return; var a = assinatura(); if (a !== ult) { ult = a; var est = lerUi(ESTADO, {}); if (est.tem) rodada(true); } }, 6000);
 
   window.BWConexoes = { listar: listar, convidar: convidar, link: link, ver: ver, aceitar: aceitar, desconectar: desconectar, mudar: mudar, responder: responder, cartoes: cartoes,
-    publicar: publicar, rodada: rodada, cache: cache, novos: novos, marcarVistos: marcarVistos, agendaItens: agendaItens, msg: msg, cartaoDe: cartaoDe, cartaoCache: cartaoCache, querDe: querDe, eventosDoColab: eventosDoColab, CORES: CORES, _hoje: hoje };
+    publicar: publicar, rodada: rodada, cache: cache, novos: novos, marcarVistos: marcarVistos, aConfirmar: aConfirmar, pagosNovos: pagosNovos, despagos: despagos, jaLancado: jaLancado, lancarCache: lancarCache, dispensar: dispensar, autorizar: autorizar, ondeLancar: ondeLancar, sinoHtml: sinoHtml, sinoLigar: sinoLigar, agendaItens: agendaItens, msg: msg, cartaoDe: cartaoDe, cartaoCache: cartaoCache, querDe: querDe, eventosDoColab: eventosDoColab, CORES: CORES, _hoje: hoje };
 })();
