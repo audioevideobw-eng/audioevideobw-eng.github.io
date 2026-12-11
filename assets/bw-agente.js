@@ -219,7 +219,12 @@
     orcamentos: ["propostas.html", "Gerador de orçamento"], painel: ["financeiro-painel.html", "Painel financeiro"], equipe: ["equipe.html", "Gestão de pessoas"],
     crm: ["crm.html", "CRM"], funil: ["captacao.html", "Funil"], fotos: ["fotos.html", "Editor de fotos"], criador: ["criador.html", "Criador IA"],
     leitor: ["leitor.html", "Leitor de contas"], investimentos: ["investimentos-painel.html", "Investimentos"], pdf: ["pdf.html", "PDF"],
-    transcricao: ["transcricao.html", "Transcrição"], assistente: ["assistente.html", "Assistente de texto"], ferramentas: ["ferramentas.html", "Ferramentas"] };
+    transcricao: ["transcricao.html", "Transcrição"], assistente: ["assistente.html", "Assistente de texto"], ferramentas: ["ferramentas.html", "Ferramentas"],
+    video: ["video.html", "Editor de vídeo"], motion: ["motion.html", "Estúdio de motion"], telas: ["telas.html", "Telas em movimento"], tresd: ["3d.html", "Estúdio 3D"],
+    album: ["album3d.html", "Álbum 3D"], colagem: ["colagem.html", "Foto colagem"], presskit: ["presskit.html", "Press kit"], personagens: ["personagens.html", "Personagens"],
+    reels: ["reels.html", "BW Reels Pro"], promptia: ["promptia.html", "Prompt IA"], indicadores: ["indicadores.html", "Indicadores da empresa"], prolabore: ["prolabore.html", "Pró-labore e lucro"],
+    conexoes: ["conexoes.html", "Conexões"], hub: ["central.html", "BW Hub Pro"], academia: ["academia.html", "Academia IA"], tutoriais: ["tutoriais.html", "Tutoriais"],
+    config: ["config.html", "Configurações"], marketing: ["marketing.html", "Marketing"], empresa: ["negocio.html", "Minha empresa"], casa: ["casa.html", "Minha casa"] };
 
   var PIADAS = ["Sabe por que o microfone foi ao médico? Porque estava com muita microfonia!",
     "O que a câmera disse para a foto tremida? Calma, respira, que eu te dou um foco!",
@@ -301,9 +306,11 @@
     /* abrir página */
     if ((m = t.match(/(?:abr(?:e|ir|a)|mostr(?:a|ar|e)|ir para|vai para|entra(?:r)? (?:no|na|em)) (?:o |a |os |as |no |na |minha |meu )?(.+?) ?$/)) && !valor) {
       var alvo = sa(m[1]), chave = null;
-      [["contas", "conta"], ["orcamento", "orcamento da casa|gastos da casa"], ["fluxo", "fluxo|caixa"], ["eventos", "evento"], ["orcamentos", "gerador|proposta|orcamentos"], ["painel", "painel|financeiro"],
+      [["video", "editor de video|video"], ["motion", "motion"], ["telas", "telas"], ["tresd", "3d|tres d|estudio 3"], ["album", "album"], ["colagem", "colagem|carrossel"],
+        ["presskit", "press ?kit"], ["personagens", "personage"], ["reels", "reels?"], ["promptia", "prompt"], ["indicadores", "indicador"], ["prolabore", "pro.?labore"],
+        ["conexoes", "conex"], ["hub", "hub|central|meus apps"], ["academia", "academia|curso"], ["tutoriais", "tutoria"], ["config", "configura|aparencia"], ["marketing", "marketing"], ["contas", "conta"], ["orcamento", "orcamento da casa|gastos da casa"], ["fluxo", "fluxo|caixa"], ["eventos", "evento"], ["orcamentos", "gerador|proposta|orcamentos"], ["painel", "painel|financeiro"],
         ["equipe", "equipe|pessoas"], ["funil", "funil"], ["crm", "crm|cliente"], ["fotos", "foto"], ["criador", "criador|convite|post"], ["leitor", "leitor|comprovante"], ["investimentos", "investimento"],
-        ["agenda", "agenda"], ["inicio", "inicio|home"], ["reserva", "reserva"], ["custos", "custo|cache"], ["pdf", "pdf"], ["transcricao", "transcri"], ["ferramentas", "ferramenta"]]
+        ["agenda", "agenda"], ["inicio", "inicio|home"], ["reserva", "reserva"], ["custos", "custo|cache"], ["pdf", "pdf"], ["transcricao", "transcri"], ["ferramentas", "ferramenta"], ["empresa", "minha empresa|^empresa|^negocio"], ["casa", "minha casa|^casa"]]
         .some(function (p) { if (new RegExp(p[1]).test(alvo)) { chave = p[0]; return true; } return false; });
       if (chave) return [{ tipo: "abrir", pagina: chave }];
     }
