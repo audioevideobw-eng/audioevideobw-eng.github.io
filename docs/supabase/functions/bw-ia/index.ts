@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
         const r = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "x-api-key": chaveClaude, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: m.id, max_tokens: max, temperature: 0.5, system: sistema || undefined, messages: [{ role: "user", content: pedido }] }),
+          body: JSON.stringify({ model: m.id, max_tokens: max, system: sistema || undefined, messages: [{ role: "user", content: pedido }] }),
         });
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
