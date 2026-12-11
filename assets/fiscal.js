@@ -148,6 +148,14 @@
       if (e.issRetido || (e.nfe && e.nfe.issRetido)) retido += valor;
       lista.push({nome: e.nome || "Evento", cliente: e.cliente || "", data: d, valor: valor, recebido: rec, falta: Math.max(0, valor - rec), produto: r2(pr)});
     });
+    /* 11/12: receita lançada direto nos Lançamentos (sem evento: mensalidade, recebimento fixo, venda avulsa) também é nota do mês,
+       na data do lançamento; as cópias de evento (receita_/ev_) ficam de fora — o evento já conta acima. */
+    (fluxo || []).forEach(function (o) {
+      if (!o || !/^entrada/i.test(String(o.c1 || "")) || o.fonte === "pendente" || /^(receita_|ev_)/.test(String(o.id || ""))) return;
+      var d = String(o.c0 || ""), v = N(o.c2); if (d.slice(0, 7) !== ym || !(v > 0)) return;
+      fat += v; recDasNotas += v; if (o.nat === "p") prod += v;
+      lista.push({nome: o.c3 || "Recebimento", cliente: "lançamento", data: d, valor: v, recebido: v, falta: 0, produto: o.nat === "p" ? v : 0});
+    });
     var fl = window.__bwFluxoPJ ? __bwFluxoPJ(fluxo || [], evs || [], pags || [], hoje) : (fluxo || []), caixa = 0;
     fl.forEach(function (o) { if (o && /^entrada/i.test(String(o.c1 || "")) && String(o.c0 || "").slice(0, 7) === ym && o.fonte !== "pendente") { caixa += N(o.c2); if (o.nat === "p") caixaProd += N(o.c2); } });
     lista.sort(function (a, b) { return a.data < b.data ? -1 : 1; });

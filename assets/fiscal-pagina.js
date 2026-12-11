@@ -81,7 +81,7 @@
       (M.notas.length ? '<div class="fs-tab"><table><thead><tr><th>DATA</th><th>EVENTO / NOTA</th><th>VALOR</th><th>RECEBIDO</th><th>FALTA</th></tr></thead><tbody>' +
         M.notas.map(function (n) { return '<tr><td>' + esc(n.data.split("-").reverse().join("/")) + '</td><td>' + esc(n.nome) + (n.cliente ? ' <small>· ' + esc(n.cliente) + '</small>' : "") + (n.produto > 0 ? ' <small>· 📦 produto ' + brl(n.produto) + '</small>' : "") + '</td><td>' + brl(n.valor) + '</td><td>' + brl(n.recebido) + '</td><td' + (n.falta > 0 ? ' class="fs-falta"' : "") + '>' + (n.falta > 0 ? brl(n.falta) : "✓") + '</td></tr>'; }).join("") + '</tbody></table></div>'
         : '<p class="fs-nota">Nenhum evento com valor neste mês.</p>') +
-      '<p class="fs-nota">Mês da nota = a DATA DA NOTA FISCAL preenchida no evento (✎ Editar em Eventos); sem ela, a data do evento. Venda de produto (📦) vai pela tabela do anexo da venda. O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
+      '<p class="fs-nota">Mês da nota = a DATA DA NOTA FISCAL preenchida no evento (✎ Editar em Eventos); sem ela, a data do evento. Recebimento lançado sem evento (mensalidade, fixo) entra na data do lançamento. Venda de produto (📦) vai pela tabela do anexo da venda. O caixa usa as entradas da conta PJ (as mesmas do Painel PJ).</p></div></section>';
   }
 
   /* ---------- link do contador ---------- */

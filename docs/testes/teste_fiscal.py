@@ -60,6 +60,8 @@ with sync_playwright() as p:
             D = F("das", BW, 85000, 0, 80000); ok(perto(D["guiaServico"], 300) and perto(D["guiaProduto"], 3200) and perto(D["guia"], 3500), "serviço 5.000 × 6% + venda 80.000 × 4% (anexo I) = 3.500")
             D = F("das", dict(BW, anexoVenda="nao"), 85000, 0, 80000); ok(perto(D["guia"], 5100), "sem venda configurada: tudo como serviço (6%)")
             M2 = pg.evaluate("""()=>BWFiscal.mes([{nome:'Painel',data:'2026-12-02',dataNota:'2026-11-24',contratado:'80000',recebido:'40000',nat:'p',recProd:40000},{nome:'Inst',data:'2026-11-16',contratado:'5000',recebido:'0'}],[],[],'2026-11','2026-12-11')""")
+            M3 = pg.evaluate("""()=>BWFiscal.mes([{nome:'Ev',data:'2026-11-05',contratado:'1950',recebido:'1950'}],[{id:'receita_1',c0:'2026-11-05',c1:'Entrada',c2:'1950'},{id:7,c0:'2026-11-04',c1:'Entrada',c2:'1200',c3:'Mensalidade'},{id:'fixo_9_2026-11-10',c0:'2026-11-10',c1:'Entrada',c2:'500'},{id:8,c0:'2026-11-12',c1:'Saída',c2:'300'}],[],'2026-11','2026-12-11')""")
+            ok(perto(M3["faturado"], 3650), "receita lançada sem evento entra nas notas do mês; a cópia do evento não conta duas vezes")
             ok(perto(M2["faturado"], 85000) and perto(M2["produto"], 80000), "data da nota manda no mês (competência) e a venda é separada")
             P = F("prolabore", {"prolabore": "1.621,00", "inss": "11"}); ok(perto(P["inss"], 178.31) and perto(P["liquido"], 1442.69), "pró-labore 1.621: INSS 11% = 178,31, líquido 1.442,69")
             L = F("limpar", {"anexo": "X", "regime": "simples", "hack": "1", "razao": "a" * 500, "fatorR": "true"})
