@@ -17,6 +17,29 @@
 <meta name="apple-mobile-web-app-title" content="Brightway">
 <link rel="stylesheet" href="assets/brightway.css?v=56">
 <style>
+/* 11/12 (pedido do dono): SELO PRO ao lado do nome, com luz que gira na borda e brilho que passa; FREE = apagado, leva aos planos */
+.cfg-nome-l{display:flex!important;align-items:center;gap:10px;flex-wrap:wrap}
+@property --cfgAng{syntax:"<angle>";inherits:false;initial-value:0deg}
+.cfg-pro{position:relative;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 13px 0 10px;border-radius:999px;text-decoration:none;isolation:isolate;overflow:hidden;
+  font:900 12px Inter,sans-serif;letter-spacing:.18em;color:#FFE7A3;background:#0E1730;
+  box-shadow:0 0 0 1px rgba(255,255,255,.08),0 4px 18px rgba(232,181,74,.35),0 0 26px rgba(120,160,255,.18)}
+.cfg-pro[hidden]{display:none!important}
+.cfg-pro::before{content:"";position:absolute;inset:-2px;z-index:-2;border-radius:inherit;
+  background:conic-gradient(from var(--cfgAng),#E8B54A,#FFF1B8,#7FB2FF,#C69CFF,#FF9FC8,#E8B54A);animation:cfgGira 4s linear infinite}
+.cfg-pro::after{content:"";position:absolute;inset:1.5px;z-index:-1;border-radius:inherit;background:linear-gradient(180deg,#16244A,#0B1222)}
+.cfg-pro .cfg-pro-luz{position:absolute;top:0;bottom:0;left:-60%;width:45%;z-index:1;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:cfgBrilho 3.2s ease-in-out infinite}
+.cfg-pro svg{position:relative;z-index:2;filter:drop-shadow(0 0 6px rgba(255,214,120,.8))}
+.cfg-pro span{position:relative;z-index:2;background:linear-gradient(90deg,#FFE9A8,#FFFFFF,#E8B54A);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.cfg-pro:hover{box-shadow:0 0 0 1px rgba(255,255,255,.12),0 6px 24px rgba(232,181,74,.55),0 0 34px rgba(150,170,255,.35)}
+.cfg-foto.cfg-foto-pro{box-shadow:0 0 0 3px #0B1222,0 0 0 5px #E8B54A,0 0 22px rgba(232,181,74,.55)}
+.cfg-pro.cfg-pro-free{opacity:.5;filter:grayscale(.6);box-shadow:none}
+.cfg-pro.cfg-pro-free::before,.cfg-pro.cfg-pro-free .cfg-pro-luz{animation:none}
+.cfg-pro.cfg-pro-free .cfg-pro-luz{display:none}
+.cfg-pro.cfg-pro-free:hover{opacity:.85}
+@keyframes cfgGira{to{--cfgAng:360deg}}
+@keyframes cfgBrilho{0%,55%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){.cfg-pro::before,.cfg-pro .cfg-pro-luz{animation:none}}
 .wrap{max-width:1180px;margin:0 auto;padding:0 16px 120px}
 .cfg-cx{min-width:0;margin-bottom:16px;padding:18px;border-radius:20px;background:var(--bw-card-bg);border:1px solid var(--bw-card-borda)}
 .cfg-cx>h2{margin:0 0 4px;font:800 13px Inter,sans-serif;letter-spacing:.14em;color:var(--bw-marfim)}
@@ -81,7 +104,7 @@
 <div class="wrap">
   <section class="cfg-cx" id="cfgEu">
     <h2>MEUS DADOS</h2><p>Quem está usando a plataforma neste aparelho.</p>
-    <div class="cfg-eu"><div class="cfg-foto" id="cfgFoto">B</div><div class="txt"><b id="cfgNome">Visitante</b><small id="cfgEmail">Entre na sua conta para ver os seus dados.</small></div></div>
+    <div class="cfg-eu"><div class="cfg-foto" id="cfgFoto">B</div><div class="txt"><b class="cfg-nome-l"><span id="cfgNome">Visitante</span><a class="cfg-pro" id="cfgPro" hidden href="config.html#cfgPlano"><i class="cfg-pro-luz" aria-hidden="true"></i><svg viewBox="0 0 48 40" width="18" height="15" aria-hidden="true"><defs><linearGradient id="cfgProG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF4C8"/><stop offset=".45" stop-color="#E8B54A"/><stop offset="1" stop-color="#FFE08A"/></linearGradient></defs><path d="M12 3h24l10 11-22 24L2 14z" fill="url(#cfgProG)"/><path d="M2 14h44M12 3l6 11 6-11 6 11 6-11M18 14l6 24 6-24" fill="none" stroke="#7A5A16" stroke-width="1.6" stroke-linejoin="round" opacity=".5"/></svg><span>PRO</span></a></b><small id="cfgEmail">Entre na sua conta para ver os seus dados.</small></div></div>
     <div class="cfg-form"><label>Como te chamo? (o assistente usa este nome)<input type="text" id="cfgChamo" maxlength="30" autocomplete="off" placeholder="seu nome"></label></div>
     <div class="cfg-linha">
       <a class="cfg-bt pri" id="cfgConta" href="login.html">ENTRAR NA CONTA</a>
@@ -144,7 +167,7 @@
 <script src="assets/layout.js?v=110"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261211b"></script>
-<script src="assets/config.js?v=2"></script>
+<script src="assets/config.js?v=4"></script>
 <script src="assets/minhas-ias.js?v=2"></script>
 <script src="assets/bw-plano.js?v=1"></script>
 </body>

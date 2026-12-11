@@ -73,3 +73,19 @@
   window.__cfg = {lerCores: lerCores, desenhar: desenhar};
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
 })();
+
+/* 11/12: SELO PRO ao lado do nome (Meus dados). O plano vem do servidor (layout.js → window.__bwPlano / evento bw-plano). */
+(function () {
+  function pintar(pl) {
+    var a = document.getElementById("cfgPro"), f = document.getElementById("cfgFoto"); if (!a || !pl) return;
+    var pro = pl === "pro";
+    a.hidden = false; a.classList.toggle("cfg-pro-free", !pro);
+    a.href = pro ? "config.html#cfgPlano" : "pro.html";
+    a.title = pro ? "Sua conta é BW SMART · PRO" : "Assine o PRO: IA mais forte e 300 pedidos por dia";
+    a.setAttribute("aria-label", pro ? "Plano PRO" : "Assine o PRO");
+    var sp = a.querySelector("span"); if (sp) sp.textContent = pro ? "PRO" : "ASSINE O PRO";
+    if (f) f.classList.toggle("cfg-foto-pro", pro);
+  }
+  window.addEventListener("bw-plano", function (e) { pintar(e.detail); });
+  if (window.__bwPlano) pintar(window.__bwPlano);
+})();
