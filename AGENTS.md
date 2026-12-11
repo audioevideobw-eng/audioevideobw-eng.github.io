@@ -35,6 +35,10 @@ O dono é a BW Audiovisual. Este arquivo é o combinado entre as duas. Leia **an
   para o dono, que passa ao Claude; o Claude revisa, testa e publica.
 - Imagens do MAESTRO: entregar como arquivo PNG/JPG/WEBP de verdade (não base64), com o nome sugerido.
 - As regras de "O que NÃO pode ser desfeito" continuam valendo para qualquer código sugerido.
+- (11/12/2026, dono: "a partir de agora só você faz isso") UMA SESSÃO SÓ: quem altera e publica é a sessão do Claude responsável pela PLATAFORMA.
+  As outras sessões e IAs do time (marketing/vídeos, Muse, MAESTRO) só CRIAM material a partir de imagens reais do app, fora deste repositório:
+  não editam arquivos daqui, não fazem commit/push, não rodam SQL nem mexem em painéis. Precisou de mudança no site = pedido de uma linha ao dono.
+  Arquivo que aparecer aqui sem ter sido escrito pela sessão da plataforma é conferido antes de ir ao ar (ou retirado).
 
 ## PENTE FINO (obrigatório — regra do dono, 14/11/2026)
 Toda criação, alteração ou teste de rotina passa por TODOS os itens abaixo. Cada um é um bug que já aconteceu.
@@ -4415,6 +4419,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Console US$ 200. O SQL docs/sql/2026-12-11-vouchers.sql AINDA NÃO FOI RODADO (conferido no banco) — aguarda o "sim". Vigia ✅. Atenção: outra sessão está mexendo no mesmo
   repositório ao mesmo tempo (login e vouchers saíram dela) — sempre git pull antes de editar.
 - 11/12/2026 12:45 · Claude (dono: "sim"): VOUCHERS NO AR. SQL docs/sql/2026-12-11-vouchers.sql rodado no Supabase (SHA-256 conferido no editor; conferência rls true/true, 0 regras, formato ok). Teste no ar — visitante: tabela e as 3 funções = 401; logado ADM: voucher de TESTE criado (formato certo), apareceu na lista, ler a tabela direto = permission denied, ativar na conta do dono = JA_SEM_PRAZO (não gasta o código), cancelado (0 de teste sobrando). NÃO testado: ativar de verdade numa conta FREE (precisa de uma segunda conta).
+- 11/12/2026 12:50 · Claude (dono: "elas não estão autorizadas a mexer em nada nem publicar… a partir de agora só você faz isso"): regra UMA SESSÃO SÓ na Divisão de tarefas; comando passado ao dono para as outras sessões; repositório conferido (nada para retirar: commits desde 09/12 só da plataforma e da automação).
 ## Pendências (dono)
 - [ ] (11/12) VOUCHERS no ar (SQL rodado 12:45): dono gerar um voucher em Configuração (ADM) → VOUCHERS DO PRO e pedir a alguém com conta FREE para ativar em Configurações → MEU PLANO (é o teste que falta).
 - [ ] (11/12) LOGIN: 12 contas ainda entram só pelo Google — avisar esses usuários para entrar pelo link "Minha conta foi criada com o Google" e CRIAR SENHA; quando zerar, desligar o provedor Google no Supabase e tirar o link. (A conta de e-mail sem confirmar foi liberada por SQL em 11/12 12:22, com o "pode liberar" do dono.)
