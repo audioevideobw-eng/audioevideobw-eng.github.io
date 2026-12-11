@@ -139,7 +139,7 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
      o modo claro vale em TODAS as páginas da plataforma. Ficam de fora só as telas de EDIÇÃO (a mídia é o assunto: área de trabalho escura,
      como todo editor profissional — botões e destaques seguem o modo) e as páginas PÚBLICAS de visitante (a marca Brightway). */
   var FORA_CLARO = {video: 1, motion: 1, telas: 1, "3d": 1, album3d: 1, colagem: 1, criador: 1, reels: 1, fotos: 1, presskit: 1, kit: 1, personagens: 1, promptia: 1,
-    login: 1, cadastro: 1, pedido: 1, politica: 1, privacidade: 1, termos: 1, baixar: 1, downloads: 1, bwapp: 1, controle: 1};
+    login: 1, cadastro: 1, pedido: 1, contador: 1, politica: 1, privacidade: 1, termos: 1, baixar: 1, downloads: 1, bwapp: 1, controle: 1};
   var CLARO_OK = {};
   (function () { var pg = (location.pathname.split("/").pop() || "index.html").replace(".html", "") || "index"; if (!FORA_CLARO[pg]) CLARO_OK[pg] = 1;
     try { if (localStorage.getItem("ui_claro_teste")) CLARO_OK[pg] = 1; } catch (e) { } })();   /* ui_claro_teste: só para a auditoria de contraste */

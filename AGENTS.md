@@ -4703,3 +4703,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Brightway. PENTE FINO 229.
 - [x] (25/11 08:10, dono: "vamos retirar") Google Analytics TIRADO do site da BW Produções (código, ID, CSP, privacidade e README).
 - [x] (25/11 08:22) BW-Setup.exe 1.9.46 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
+- 11/12/2026 · Claude (dono: "cadastro correto e configurações fiscais para todos os usuários + link de ajustes para a contabilidade preencher"):
+  CONFIGURAÇÃO FISCAL (fiscal.html + assets/fiscal.js núcleo + assets/fiscal-pagina.js): regime, anexo, Fator R, CNAEs, alíquota (tabela do Simples
+  pela receita de 12 meses ou a efetiva da contabilidade), pró-labore + INSS, apuração COMPETÊNCIA × CAIXA, ISS retido saindo da guia (parte do ISS
+  por faixa), contabilidade e honorários; chave neg_fiscal (CHAVES). Visão COMPETÊNCIA × CAIXA do mês (notas do mês, o que caiu, a receber).
+  LINK DO CONTADOR: contador.html?t=TOKEN, público, fetch cru (regra 38) em bw_fiscal_link_ler/enviar (docs/sql/2026-12-11-config-fiscal.sql:
+  RLS por auth.uid(), anon sem acesso direto, lista branca no servidor, 30 dias, 10 envios, revogável); a resposta fica PENDENTE e só vale com
+  ✓ APROVAR E APLICAR do dono. PRÓ-LABORE começa pela configuração fiscal. layout v107, modos v19, bw-sync 20261211, bw-apps v10, sw +1.
+  Teste novo docs/testes/teste_fiscal.py 0 falhas; vigia ✓. SQL AINDA NÃO RODADO no Supabase (aguarda o dono).
