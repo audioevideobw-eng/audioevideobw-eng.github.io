@@ -102,7 +102,10 @@ async function perguntar(chave: string, modelo: string, b64: string, texto: stri
   return t ? { ok: true, texto: t } : { ok: false, motivo: "resposta sem texto" };
 }
 
+const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
 Deno.serve(async (req) => {
+  // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
+  { const o = req.headers.get("origin") || ""; (CORS as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (CORS as Record<string, string>)["Vary"] = "Origin"; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return resp({ erro: "metodo" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!, anon = Deno.env.get("SUPABASE_ANON_KEY")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

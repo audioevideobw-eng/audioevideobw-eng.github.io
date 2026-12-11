@@ -37,7 +37,10 @@ const CORS = {
 const resp = (obj: unknown, status = 200) =>
   new Response(JSON.stringify(obj), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
+const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
 Deno.serve(async (req) => {
+  // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
+  { const o = req.headers.get("origin") || ""; (CORS as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (CORS as Record<string, string>)["Vary"] = "Origin"; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return resp({ erro: "metodo" }, 405);
 

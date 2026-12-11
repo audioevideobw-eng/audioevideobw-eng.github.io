@@ -51,7 +51,10 @@ function moldura(titulo: string, corpo: string): string {
 const cartao = (cor: string, a: string, b: string, c = "") =>
   `<div style="border:1px solid ${cor};border-radius:12px;padding:12px 14px;margin:0 0 8px"><b style="font-size:15px">${a}</b><div style="font-size:13px;color:#b9bec7;margin-top:3px">${b}</div>${c}</div>`;
 
+const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
 Deno.serve(async (req) => {
+  // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
+  { const o = req.headers.get("origin") || ""; (cors as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (cors as Record<string, string>)["Vary"] = "Origin"; }
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
   let corpo: Linha = {};

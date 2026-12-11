@@ -5,7 +5,12 @@
   "server": {
     "url": "https://audioevideobw-eng.github.io/index.html",
     "errorPath": "erro.html",
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "allowNavigation": [
+      "audioevideobw-eng.github.io",
+      "bwhubpro.com.br",
+      "www.bwhubpro.com.br"
+    ]
   },
   "android": {
     "appendUserAgent": "BW-Android/1.0",

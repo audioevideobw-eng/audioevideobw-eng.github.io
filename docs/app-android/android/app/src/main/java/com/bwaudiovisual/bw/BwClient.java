@@ -25,6 +25,8 @@ import org.json.JSONObject;
    Páginas recebem o mesmo código do Capacitor que o app injeta online (para os downloads virarem arquivo). Supabase, POST e IA não passam aqui. */
 public class BwClient extends BridgeWebViewClient {
     static final String SITE = "audioevideobw-eng.github.io";
+    /* 11/12/2026: domínio próprio — o app aceita os dois endereços durante a troca. */
+    static final String SITE_NOVO = "bwhubpro.com.br";
     private final Bridge bridge;
     private final Context ctx;
     private final Map<String, String> cdn = new HashMap<>();
@@ -108,7 +110,7 @@ public class BwClient extends BridgeWebViewClient {
     private WebResourceResponse daCopia(Uri u) {
         try {
             String host = u.getHost() == null ? "" : u.getHost();
-            if (host.equals(SITE)) {
+            if (host.equals(SITE) || host.equals(SITE_NOVO) || host.equals("www." + SITE_NOVO)) {
                 String p = u.getPath() == null ? "" : u.getPath();
                 if (p.startsWith("/")) p = p.substring(1);
                 if (p.isEmpty() || p.endsWith("/")) p = p + "index.html";
