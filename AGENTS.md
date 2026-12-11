@@ -4403,7 +4403,15 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   ("deprecated for this model") e a reserva Groq respondeu sozinha com o motivo → campo tirado e republicado. Teste no ar logado: rápido = claude-haiku-5-5,
   inteligente = claude-sonnet-5-5, plano pro, custo anotado (625 micro-dólares em 2 pedidos). Regra 379: parâmetro de API de modelo novo se confere no 1º
   pedido real — a resposta da função leva o `motivo` da queda para a reserva, senão o erro fica escondido atrás de uma resposta que "funciona".
+- 11/12/2026 12:40 · Claude (dono: "sistema com nosso login e senha, tirar o Google… criação e login com acesso imediato; estou tendo problemas na autorização de usuários" → "faça como sugeriu"):
+  (1) Supabase → Authentication → "Confirm email" DESLIGADO (conferido recarregando): quem cria a conta com e-mail e senha já entra, sem esperar e-mail (o Supabase só mandava 2 por hora).
+  login.html: cadastro entra direto ("Criar minha conta e entrar"), saiu o texto "aguarde a liberação do administrador". (2) GOOGLE: das 22 contas, 12 entram SÓ pelo Google
+  (sem senha) → o botão saiu do CRIAR CONTA e do destaque; no ENTRAR ficou um link discreto "Minha conta foi criada com o Google" e, logada, essa conta vê CRIAR SENHA
+  (user_metadata.senha_criada). O provedor Google segue ligado no Supabase até essas 12 criarem senha. vigia ✅, teste_aceite e teste_android 0 falhas. sw v426.
+  Regra 380: antes de tirar um jeito de entrar, CONTAR no banco quem só entra por ele (auth.users → providers + senha vazia) e dar a ponte (entrar uma vez → criar senha).
 ## Pendências (dono)
+- [ ] (11/12) LOGIN: 12 contas ainda entram só pelo Google — avisar esses usuários para entrar pelo link "Minha conta foi criada com o Google" e CRIAR SENHA; quando zerar, desligar o provedor Google no Supabase e tirar o link. 1 conta de e-mail antiga segue sem confirmar (liberar por SQL com o "sim" do dono).
+- [ ] (11/12) PAGAMENTO → PRO AUTOMÁTICO (decisão do dono: Mercado Pago = mensalidade do app/assistente PRO; Hotmart = cursos PRO em pacotes mensal/anual que já levam o acesso à plataforma): falta o dono criar as contas de vendedor, definir preços/pacotes; Claude faz os 2 webhooks (Edge Functions) que gravam em bw_planos com a data de validade.
 - [ ] (11/12) BW SMART · PRO no ar (SQL e função publicados 12:35): dono testar a caixa do assistente logado (deve aparecer BW SMART · PRO · Claude Sonnet). Decidir o limite mensal da Claude Console (sugestão US$ 200).
 - [x] (10/12 21:10, dono: "sim") SQL dos tipos rodado — Parceiro e Cliente liberados.
 - [ ] (10/12) CONEXÕES: mandar o convite ao Anderson. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
