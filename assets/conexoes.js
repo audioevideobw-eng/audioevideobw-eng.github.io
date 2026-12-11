@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || (function () { try { var g = JSON.parse(localStorage.getItem("ui_conexao_convite") || "null"); return g && g.t && Date.now() - g.em < 2592e6 ? g.t : ""; } catch (e) { return ""; } })(), CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {};
+  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || (function () { try { var g = JSON.parse(localStorage.getItem("ui_conexao_convite") || "null"); return g && g.t && Date.now() - g.em < 2592e6 ? g.t : ""; } catch (e) { return ""; } })(), CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {}, ANO = "";
   var TIPOS = { equipe: ["EQUIPE", "VOCÊ É DA EQUIPE", "ESCALADO"], parceiro: ["PARCEIRO", "VOCÊS SÃO PARCEIROS", "PARCERIA"], cliente: ["CLIENTE", "VOCÊ É CLIENTE", "SEU EVENTO"] };
   function tp(x) { return TIPOS[x] ? x : "equipe"; }
   function gravar(k, v) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {} try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -119,6 +119,30 @@
   }
   function corta(lista, chave, n) { return MAIS[chave] || lista.length <= n ? lista : lista.slice(0, n); }
   function maisBt(lista, chave, n) { return lista.length > n && !MAIS[chave] ? '<div class="cx-acoes"><button class="bw-btn" type="button" data-mais="' + chave + '">VER TODOS (' + lista.length + ")</button></div>" : ""; }
+  /* MEUS RECEBIMENTOS: quanto recebeu por mês e por ano, e de quem (pela data do trabalho) */
+  function recebHtml(cs) {
+    var vl = function (s) { var d = s.dados || {}; if (d.valor != null) return +d.valor || 0; return d.pago && s.id && window.BWConexoesLancar ? BWConexoesLancar.valor(s.id) : null; };
+    var anos = {}; cs.forEach(function (s) { var a = String((s.dados || {}).data || "").slice(0, 4); if (/^\d{4}$/.test(a)) anos[a] = 1; });
+    var lst = Object.keys(anos).sort().reverse(); if (!lst.length) return "";
+    if (!ANO || !anos[ANO]) ANO = anos[String(new Date().getFullYear())] ? String(new Date().getFullYear()) : lst[0];
+    var doAno = cs.filter(function (s) { return String((s.dados || {}).data || "").slice(0, 4) === ANO; });
+    var meses = {}, emp = {}, tot = { r: 0, a: 0, n: 0, sv: 0 };
+    doAno.forEach(function (s) { var d = s.dados || {}, v = vl(s), m = +String(d.data).slice(5, 7), e = s.empresa || "Empresa";
+      var M = meses[m] = meses[m] || { r: 0, a: 0, n: 0 }, E = emp[e] = emp[e] || { r: 0, a: 0, n: 0 };
+      M.n++; E.n++; tot.n++;
+      if (v == null) { tot.sv++; return; }
+      if (d.pago) { M.r += v; E.r += v; tot.r += v; } else { M.a += v; E.a += v; tot.a += v; } });
+    var h = '<div class="cx-cx" id="cxReceb"><h3>MEUS RECEBIMENTOS</h3><div class="cx-chips">' + lst.map(function (a) { return '<button class="bw-btn' + (a === ANO ? " sel" : "") + '" type="button" data-ano="' + a + '">' + a + "</button>"; }).join("") + "</div>";
+    h += '<div class="cx-nums"><div><small>RECEBIDO EM ' + ANO + '</small><b style="color:#22C55E">' + rs(tot.r) + '</b></div><div><small>A RECEBER DE ' + ANO + '</small><b style="color:#F59E0B">' + rs(tot.a) + "</b></div></div>";
+    h += '<div class="cx-tab"><div class="cx-tl cx-th"><span>MÊS</span><span>RECEBIDO</span><span>A RECEBER</span><span>TRAB.</span></div>' +
+      Object.keys(meses).map(Number).sort(function (a, b) { return a - b; }).map(function (m) { var M = meses[m];
+        return '<div class="cx-tl"><span>' + MES[m - 1] + '</span><span style="color:#22C55E">' + rs(M.r) + '</span><span style="color:#F59E0B">' + (M.a ? rs(M.a) : "–") + "</span><span>" + M.n + "</span></div>"; }).join("") + "</div>";
+    h += '<h3 style="margin-top:14px">DE QUEM EM ' + ANO + '</h3><div class="cx-tab"><div class="cx-tl cx-th"><span>EMPRESA</span><span>RECEBIDO</span><span>A RECEBER</span><span>TRAB.</span></div>' +
+      Object.keys(emp).sort(function (a, b) { return emp[b].r - emp[a].r; }).map(function (e) { var E = emp[e];
+        return '<div class="cx-tl"><span>' + esc(e) + '</span><span style="color:#22C55E">' + rs(E.r) + '</span><span style="color:#F59E0B">' + (E.a ? rs(E.a) : "–") + "</span><span>" + E.n + "</span></div>"; }).join("") + "</div>";
+    if (tot.sv) h += '<p style="margin:10px 0 0">' + tot.sv + (tot.sv === 1 ? " cachê está" : " cachês estão") + " sem valor (a empresa não mostra o valor). Quando você lança o cachê pago nas suas contas, o valor que digitou entra aqui.</p>";
+    return h + "<p style=\"margin:8px 0 0\">Contado pela data de cada trabalho.</p></div>";
+  }
   function comigo() {
     var c = BWConexoes.cache(), ativas = L.comigo.filter(function (x) { return x.status === "ativa"; });
     if (!ativas.length) return vazio("Ninguém conectou você ainda.<br>Quando uma empresa te convidar e você aceitar, os trabalhos em que te escalarem aparecem aqui.");
@@ -131,6 +155,7 @@
     h += '<div class="cx-cx"><h3>PRÓXIMOS TRABALHOS</h3>' + (prox.length ? prox.map(function (i) { return itemHtml(i, conflitoDe(i, todosEv)); }).join("") : '<div class="cx-vazio">Nenhum trabalho marcado por enquanto.</div>') +
       '<label class="cx-ck" style="margin-top:12px"><input type="checkbox" id="cxNaAgenda"' + (lerUi("ui_conexoes_agenda", 1) !== 0 ? " checked" : "") + '> Mostrar estes trabalhos na minha agenda (camada à parte; não mexe nos meus eventos nem nas minhas contas)</label></div>';
     var cs = c.itens.filter(function (i) { return i.tipo === "cache" && (!FILTRO || i.conexao === FILTRO); }).sort(function (a, b) { return (a.dados.pago ? 1 : 0) - (b.dados.pago ? 1 : 0) || String(b.dados.data || "").localeCompare(String(a.dados.data || "")); });
+    if (cs.length) h += recebHtml(c.itens.filter(function (i) { return i.tipo === "cache"; }));
     if (cs.length) h += '<div class="cx-cx" id="cxCaches"><h3>MEUS CACHÊS</h3>' + cachesHtml(cs, true, "cc", 10) +
       "<p style=\"margin:10px 0 0\">Quem lança e marca como pago é a empresa. Aqui você só acompanha.</p></div>";
     if (antes.length) h += '<div class="cx-cx" id="cxHist"><h3>JÁ FEITOS (' + antes.length + ")</h3>" + corta(antes, "hist", 8).map(function (i) { return itemHtml(i, ""); }).join("") + maisBt(antes, "hist", 8) + "</div>";
@@ -210,8 +235,9 @@
     if (lc) { var inp = document.querySelector('#cxCorpo [data-cxval="' + lc.dataset.cxlanc + '"]');
       try { var r = BWConexoes.lancarCache(lc.dataset.cxlanc, lc.dataset.onde, inp ? inp.value : null); aviso(r === "ja" ? "Já estava lançado" : "✓ Lançado em " + (lc.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); desenhar(); }
       catch (e) { if (e.message === "SEM_VALOR") { aviso("Digite o valor recebido", 1); if (inp) inp.focus(); } else aviso("Não deu para lançar", 1); } return; }
-    var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo]"); if (!b) return;
+    var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo],[data-ano]"); if (!b) return;
     if (b.dataset.mais) { MAIS[b.dataset.mais] = 1; desenhar(); return; }
+    if (b.dataset.ano) { ANO = b.dataset.ano; desenhar(); return; }
     if (b.dataset.ftipo) { FTIPO = b.dataset.ftipo; desenharConvite(); return; }
     if (b.dataset.aba) { ABA = b.dataset.aba; desenhar(); return; }
     if ("f" in b.dataset) { FILTRO = b.dataset.f; desenhar(); return; }

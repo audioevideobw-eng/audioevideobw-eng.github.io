@@ -53,6 +53,11 @@
 .cx-vazio{padding:22px 14px;text-align:center;font:500 13px/1.5 Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
 .cx-ck{display:flex;gap:9px;align-items:center;font:600 12.5px Inter,sans-serif;color:var(--m-texto2,#C9D4E8);text-transform:none;letter-spacing:0}
 .cx-ck input{width:18px;height:18px;flex:none}
+.cx-tab{border:1px solid var(--m-linha,rgba(140,160,200,.16));border-radius:14px;overflow:hidden}
+.cx-tl{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:6px;padding:8px 12px;font:600 13px Inter,sans-serif;border-top:1px solid var(--m-linha,rgba(140,160,200,.12))}
+.cx-tl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cx-tl span:last-child{text-align:right}
+.cx-th{border-top:0;font:800 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto3,#8ea0bf);background:var(--m-cartao2,rgba(255,255,255,.04))}
 .cx-nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 10px}
 .cx-nums div{min-width:0;padding:10px 12px;border-radius:14px;background:var(--m-cartao2,rgba(255,255,255,.04));border:1px solid var(--m-linha,rgba(140,160,200,.16))}
 .cx-nums small{display:block;font:800 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto3,#8ea0bf)}
@@ -71,11 +76,11 @@
   <div class="cx-abas" id="cxAbas" role="group" aria-label="Partes das conexões"></div>
   <div id="cxCorpo"><div class="cx-cx cx-vazio">Carregando…</div></div>
 </div>
-<script src="assets/layout.js?v=113"></script>
+<script src="assets/layout.js?v=114"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261211b"></script>
 <script src="assets/bw-conexoes.js?v=5"></script>
-<script src="assets/bw-conexoes-lancar.js?v=1"></script>
-<script src="assets/conexoes.js?v=5"></script>
+<script src="assets/bw-conexoes-lancar.js?v=2"></script>
+<script src="assets/conexoes.js?v=6"></script>
 </body>
 </html>

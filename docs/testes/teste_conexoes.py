@@ -216,6 +216,9 @@ with sync_playwright() as p:
         ok(pg.evaluate("()=>{var i=BWConexoes.cache().itens.filter(x=>x.tipo==='cache'&&x.dados.pago&&x.dados.evento==='Convenção Alfa')[0];return BWConexoes.lancarCache(i.id,'pj','10')}") == "ja" and pg.evaluate("()=>BWConexoes.pagosNovos().length") == 0, "o mesmo cachê nunca entra duas vezes")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
         ok("Lançado nas suas contas" in pg.inner_text("#cxCorpo"), "MEUS CACHÊS mostra ✓ Lançado")
+        abrir(espera=2500); rc = pg.inner_text("#cxReceb") if pg.locator("#cxReceb").count() else ""
+        ok("MEUS RECEBIMENTOS" in rc.upper() and "1.500,00" in rc and "DE QUEM" in rc.upper(), "MEUS RECEBIMENTOS: o valor lançado entra no total do ano, por mês e por empresa")
+        tl = pg.evaluate("()=>[...document.querySelectorAll('#cxReceb .cx-tl')].map(e=>e.scrollWidth-e.clientWidth).reduce((a,b)=>Math.max(a,b),0)"); ok(tl <= 1, f"tabelas de recebimentos sem estouro ({tl})")
 
         # B desconecta
         abrir(espera=3000); ok(D(15)[8:] in pg.inner_text("#cxCorpo") and "aguarda a sua resposta" in corpo(), "B vê a data nova e o pedido de resposta")

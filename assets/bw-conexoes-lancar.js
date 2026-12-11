@@ -20,5 +20,9 @@
     else { var o = ler("casa_orcamento"); o.push({ id: "cx_" + i.id, c0: desc, c1: "Trabalho", c2: "Receita", c3: val, c4: d.slice(0, 7), data: d, origem: "conexoes" }); gravar("casa_orcamento", o); }
     return "ok";
   }
-  window.BWConexoesLancar = { ja: ja, lancar: lancar };
+  /* valor que a pessoa lançou (para quando a empresa não mostra o valor do cachê) */
+  function valor(id) { var k = "cx_" + id, n = function (x) { return window.__bwNum ? __bwNum(x) : parseFloat(x) || 0; };
+    var f = ler("neg_fluxo").filter(function (x) { return x && x.id === k; })[0]; if (f) return n(f.c2);
+    var o = ler("casa_orcamento").filter(function (x) { return x && x.id === k; })[0]; return o ? n(o.c3) : null; }
+  window.BWConexoesLancar = { ja: ja, lancar: lancar, valor: valor };
 })();
