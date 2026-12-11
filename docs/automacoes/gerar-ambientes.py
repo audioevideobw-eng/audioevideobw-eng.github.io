@@ -38,7 +38,9 @@ def secao(chave, titulo, cartoes, fechada=True):
 
 
 EXTRA_PJ = ('\n    <a class="amb-principal" href="indicadores.html" title="Ponto de equilíbrio, lucro, margens, serviços e clientes — no que apostar e o que melhorar.">'
-            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nome">INDICADORES DA EMPRESA</span></a>')
+            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nome">INDICADORES DA EMPRESA</span></a>'
+            '\n    <a class="amb-principal" href="fiscal.html" title="Regime, anexo, alíquota, pró-labore, competência × caixa e o link para a contabilidade preencher.">'
+            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="nome">CONFIGURAÇÃO FISCAL</span></a>')
 AMBIENTES = {
     "pj": dict(arquivo="negocio.html", titulo="Minha empresa — Brightway", h1="MINHA <b>EMPRESA</b>", selo="PJ · PESSOA JURÍDICA", outro="pf", outro_href="casa.html",
                outro_nome="IR PARA MINHA CASA", outro_ico=I_CASA, lanc="LANÇAMENTOS PJ",
