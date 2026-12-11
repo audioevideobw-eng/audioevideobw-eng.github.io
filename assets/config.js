@@ -84,6 +84,7 @@
     a.title = pro ? "Sua conta é BW SMART · PRO" : "Assine o PRO: IA mais forte e 300 pedidos por dia";
     a.setAttribute("aria-label", pro ? "Plano PRO" : "Assine o PRO");
     var sp = a.querySelector("span"); if (sp) sp.textContent = pro ? "PRO" : "ASSINE O PRO";
+    var fr = document.getElementById("cfgFree"); if (fr) fr.hidden = pro;
     if (f) f.classList.toggle("cfg-foto-pro", pro);
   }
   window.addEventListener("bw-plano", function (e) { pintar(e.detail); });
