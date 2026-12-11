@@ -1,23 +1,27 @@
 {
- "versao": "1.9.86",
- "data": "10/12/2026",
+ "versao": "1.9.87",
+ "data": "11/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "de2b76ff2eb1cffb446369e46361daa481b380203bfd99cc73cf6fbdb20a45bb",
- "bytes": 86308457,
+ "sha256": "455dfd3164cc8bd4d00c6ccefc8d5ab9d4f3e587b262e6183992bb6a952eb9ce",
+ "bytes": 86360629,
  "novidades": [
   {
-   "titulo": "Pró-labore e lucro",
-   "texto": "Simule o pró-labore com INSS, Imposto de Renda e a base legal de cada escolha, e salve a sua configuração para mandar à contabilidade.",
-   "abrir": "prolabore"
+   "titulo": "Endereço novo a caminho: bwhubpro.com.br",
+   "texto": "A Brightway vai ganhar endereço próprio. Esta versão já funciona com o endereço novo e com o antigo, então você não precisa fazer nada."
   },
   {
-   "titulo": "Serviço ou produto",
-   "texto": "Recebimentos, recebimentos fixos e eventos já vêm como SERVIÇO e trocam para PRODUTO com um toque; os indicadores separam os dois.",
-   "abrir": "lancamentos"
+   "titulo": "Entrar ficou mais simples",
+   "texto": "Conta nova com e-mail e senha já entra na hora, sem esperar e-mail de confirmação.",
+   "abrir": "login"
   },
   {
-   "titulo": "Atalhos e tour na página principal",
-   "texto": "Escolha os apps e áreas que ficam à mão no Início; quem entra pela primeira vez ganha um tour rápido."
+   "titulo": "BW Smart PRO e vouchers",
+   "texto": "O assistente PRO usa modelos mais fortes; em Configurações, MEU PLANO, dá para ativar um voucher.",
+   "abrir": "config"
+  },
+  {
+   "titulo": "Configuração fiscal",
+   "texto": "Regime, anexo, pró-labore e a visão competência × caixa do mês, com link para a contabilidade preencher."
   }
  ]
 }
