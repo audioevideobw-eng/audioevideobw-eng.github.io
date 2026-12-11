@@ -4427,6 +4427,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   repositório NÃO foi criado: a virada (fase 2) só depois de o app do PC (motor/app.mjs SITE único → aceitar os dois) e o Android novo estarem nos aparelhos.
   Regra 381: trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do
   Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
+- 11/12/2026 14:20 · Claude (dono: "vamos lá"): APP BW 1.9.87 a partir do pacote PUBLICADO 1.9.86 — o app do PC aceita os DOIS endereços (SITES em motor/app.mjs; ponte, uso sem internet e Electron), páginas fiscal/conexoes/pro na cópia sem internet (refeita com o site de hoje), novidades; teste-app ✓; pacote 86,4 MB. BW-Setup.exe 1.9.87 gerado pelo Claude no PC e publicado (48,6 MB, versão conferida dentro do .exe). Fase 1 do domínio completa; falta os apps instalados se atualizarem antes da virada.
 ## Pendências (dono)
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o
       arquivo CNAME + ligar HTTPS no GitHub Pages (Settings → Pages; precisa do dono logado), trocar Site URL do Supabase, origem do Google OAuth, server.url do Android, SITE das funções
