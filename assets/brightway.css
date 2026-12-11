@@ -677,7 +677,7 @@ body a.menu-card:focus-visible, body a.bw-tool-card:focus-visible{outline:2px so
 
 /* 18/11 (Claude, pedido do dono): SETAS de abrir/fechar seções em qualquer página — título com data-seta="chave" esconde os irmãos seguintes
    dentro do mesmo bloco (layout.js BWDobras guarda a escolha em ui_dobras). Evita rolar a tela nos painéis de ferramenta. */
-[data-seta]:not(.colap-seta){cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+[data-seta]:where(:not(.colap-seta)){cursor:pointer;display:flex!important;align-items:center;justify-content:space-between;gap:8px;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 [data-seta]:not(.colap-seta)::after{content:"▾";flex:none;color:#FFB547;font-size:14px;line-height:1}
 [data-seta]:not(.colap-seta).fechada::after{content:"▸"}
 [data-seta]:not(.colap-seta).fechada{margin-bottom:0!important}
@@ -964,10 +964,11 @@ body a.menu-card:focus-visible, body a.bw-tool-card:focus-visible{outline:0}
 body a.menu-card:focus-visible .ico, body a.bw-tool-card:focus-visible .ico{outline:2px solid #FFB547;outline-offset:3px}
 .ferr-lista:has(> a.menu-card), .bw-grid:has(> a.menu-card), .bw-grid:has(> a.bw-tool-card), .ferr-lista:has(> a.bw-tool-card){
   grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:18px 8px!important}
-@media (max-width:480px){.ferr-lista:has(> a.menu-card), .bw-grid:has(> a.menu-card), .bw-grid:has(> a.bw-tool-card){grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px 4px!important}
+@media (max-width:480px){.ferr-lista:has(> a.menu-card), .bw-grid:has(> a.menu-card), .bw-grid:has(> a.bw-tool-card){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 6px!important}
   body a.menu-card .ico, body a.bw-tool-card .ico, body a.menu-card .ico.bwa-ico-app, body a.bw-tool-card .ico.bwa-ico-app{width:56px!important;height:56px!important;border-radius:16px!important}
   body a.menu-card .ico svg, body a.bw-tool-card .ico svg, body a.menu-card .ico svg.bwa-ico, body a.bw-tool-card .ico svg.bwa-ico{width:28px!important;height:28px!important}
-  body a.menu-card .nome, body a.bw-tool-card .nome{font-size:9.5px!important;letter-spacing:.01em!important}}
+  body a.menu-card .nome, body a.bw-tool-card .nome{font-size:9.5px!important;letter-spacing:.01em!important;max-width:100%;overflow-wrap:anywhere}
+  body a.menu-card, body a.bw-tool-card{min-width:0}}
 @media (prefers-reduced-motion:reduce){body a.menu-card .ico, body a.bw-tool-card .ico{transition:none}}
 body a[data-bwa-oculto]{display:none!important}  /* app desinstalado continua escondido (a regra de ícone acima usa display:flex!important) */
 
