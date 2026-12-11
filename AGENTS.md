@@ -4383,8 +4383,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   PENTE FINO 377: comparar cartão guardado em jsonb com o montado no aparelho SEM depender da ordem das chaves (o banco reordena) — mesmo(a, b) com as
   chaves ordenadas; senão todo cartão é regravado a cada rodada. Lista longa numa aba (histórico, cachês) mostra os primeiros + VER TODOS, e o TOTAL é
   somado da lista inteira, nunca do pedaço mostrado.
+- 10/12/2026 21:10 · Claude (dono: "sim"): SQL docs/sql/2026-12-10-conexoes-tipos.sql rodado no Supabase (texto conferido por SHA-256 no editor; conferência: tipos true, rls true/true, 4 + 4 regras). Teste no ar, logado: convites de TESTE dos tipos cliente e parceiro aceitos (pendente) e apagados; tipo inválido recusado pelo banco; 0 linhas de teste sobrando. NÃO testado com duas contas reais.
 ## Pendências (dono)
-- [ ] (10/12 20:50) CONEXÕES etapa 2: dono dizer "sim" para o SQL dos tipos (docs/sql/2026-12-10-conexoes-tipos.sql, 2 linhas) — só Parceiro e Cliente dependem dele. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
+- [x] (10/12 21:10, dono: "sim") SQL dos tipos rodado — Parceiro e Cliente liberados.
+- [ ] (10/12) CONEXÕES: mandar o convite ao Anderson. Para o Anderson: Conexões → ＋ CONVIDAR → EQUIPE → Anderson → mandar o link; conferir em O QUE EU COMPARTILHO os eventos e cachês que ele vai ver ANTES de mandar.
 - [ ] (10/12) CONEXÕES NO AR (SQL rodado 19:58): dono abrir Minha empresa → Conexões → ＋ CONVIDAR, mandar o link ao Anderson (ele precisa estar numa EQUIPE e o evento usar essa equipe) e dizer o que ajustar. Etapa 2 = cachês (a receber / recebido, com a chave "mostrar valor"). Depois: tipos Parceiro e Cliente. Entra no app do PC de hoje.
 - [ ] (10/12) SERVIÇO × PRODUTO: dono lançar um RECEBI como PRODUTO, tocar no selo ⇄ de um fixo e de um evento, e conferir o ⇩ PUXAR do Pró-labore. Entra no app do PC de hoje.
 - [ ] (10/12) PRÓ-LABORE E LUCRO: dono abrir Minha empresa → Indicadores → ◔ PRÓ-LABORE, pôr os números reais, salvar e mandar o resumo (⧉ COPIAR) para a contabilidade conferir; dizer o que ajustar. Entra no app do PC de hoje.
