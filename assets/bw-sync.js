@@ -43,6 +43,36 @@
     "neg_prolabore",
     "neg_fiscal"];   /* 11/12: CONFIGURAÇÃO FISCAL — regime, anexo, pró-labore, regras e contabilidade (assets/fiscal.js) */   /* 10/12: PRÓ-LABORE E LUCRO — a configuração escolhida (assets/prolabore.js) */   /* 01/12: BW ACADEMIA IA — aulas concluídas (assets/academia.js) */   /* 29/11: BW CENTRAL — quais apps estão instalados no BW APP (assets/bw-apps.js) */   /* 25/11: PRESS KIT — só os textos; fotos e logo ficam no IndexedDB do aparelho */
 
+  /* Cofre da sessão no app Android (window.BWCofreNativo). Lê primeiro o cofre (o localStorage do WebView grava com atraso e
+     perdia a última chave quando o app era atualizado); escreve nos dois. Fora do app: null (fica o localStorage de sempre). */
+  var _cofre = undefined;
+  function cofreSessao() {
+    if (_cofre !== undefined) return _cofre;
+    var n = window.BWCofreNativo;
+    if (!n || typeof n.ler !== "function") { _cofre = null; return null; }
+    _cofre = {
+      getItem: function (k) {
+        var v = "";
+        try { v = n.ler(k) || ""; } catch (e) { v = ""; }
+        if (v) { try { if (localStorage.getItem(k) !== v) localStorage.setItem(k, v); } catch (e) { } return v; }
+        try {
+          var l = localStorage.getItem(k);
+          if (l != null) { try { n.gravar(k, l); } catch (e) { } }
+          return l;
+        } catch (e) { return null; }
+      },
+      setItem: function (k, v) {
+        try { localStorage.setItem(k, v); } catch (e) { }
+        try { n.gravar(k, String(v)); } catch (e) { }
+      },
+      removeItem: function (k) {
+        try { localStorage.removeItem(k); } catch (e) { }
+        try { n.apagar(k); } catch (e) { }
+      }
+    };
+    return _cofre;
+  }
+
   /* ---------- 1. cliente Supabase único ---------- */
   function unificarCliente() {
     var s = window.supabase;
@@ -55,6 +85,8 @@
          trocado por sessão só neste navegador; nenhum token fica exposto na barra de endereço. */
       opts = Object.assign({}, opts || {});
       opts.auth = Object.assign({ flowType: "pkce" }, opts.auth || {});
+      /* 11/12: app Android — a sessão também vai para o cofre do app (BwCofre.java, grava na hora), senão atualizar o app pedia login de novo. */
+      if (!opts.auth.storage) { var cf = cofreSessao(); if (cf) opts.auth.storage = cf; }
       var id = String(url || "").replace(/\/+$/, "") + "|" + key;
       if (!cache[id]) cache[id] = blindar(original.call(s, url, key, opts));
       return cache[id];

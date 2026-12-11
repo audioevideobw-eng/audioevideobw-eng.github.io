@@ -43,6 +43,8 @@ public class MainActivity extends BridgeActivity {
         try { copia = new BwCopia(this); wv.addJavascriptInterface(copia, "BWCopiaNativa"); } catch (Throwable e) { copia = null; }
         /* 04/12/2026: vídeo pronto direto na galeria (BwGaleria.java → Movies/Brightway). */
         try { wv.addJavascriptInterface(new BwGaleria(this), "BWGaleriaNativa"); } catch (Throwable e) { }
+        /* 11/12/2026: cofre da sessão do login (BwCofre.java) — atualizar o app não pede login de novo. */
+        try { wv.addJavascriptInterface(new BwCofre(this, wv), "BWCofreNativo"); } catch (Throwable e) { }
         wv.post(() -> { wv.stopLoading(); wv.loadUrl(getBridge().getAppUrl()); });
     }
 
