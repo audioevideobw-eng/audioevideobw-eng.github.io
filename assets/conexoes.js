@@ -3,7 +3,7 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || "", CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {};
+  var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || (function () { try { var g = JSON.parse(localStorage.getItem("ui_conexao_convite") || "null"); return g && g.t && Date.now() - g.em < 2592e6 ? g.t : ""; } catch (e) { return ""; } })(), CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {};
   var TIPOS = { equipe: ["EQUIPE", "VOCÊ É DA EQUIPE", "ESCALADO"], parceiro: ["PARCEIRO", "VOCÊS SÃO PARCEIROS", "PARCERIA"], cliente: ["CLIENTE", "VOCÊ É CLIENTE", "SEU EVENTO"] };
   function tp(x) { return TIPOS[x] ? x : "equipe"; }
   function gravar(k, v) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {} try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); return true; } catch (e) { return false; } }
@@ -26,8 +26,10 @@
   function cruza(a, b) { return a.data && b.data && a.data <= fimDe(b) && b.data <= fimDe(a); }
 
   /* ---------- convite recebido (link ?c=TOKEN) ---------- */
+  try { if (TOKEN) localStorage.setItem("ui_conexao_convite", JSON.stringify({ t: TOKEN, em: Date.now() })); } catch (e) {}
   function desenharConvite() {
-    var cx = $("cxConvite"); if (!TOKEN && !FORM && !FEITO) { cx.innerHTML = ""; return; }
+    var cx = $("cxConvite"), bc = $("cxConvidar"); if (bc) bc.hidden = !!TOKEN;
+    if (!TOKEN && !FORM && !FEITO) { cx.innerHTML = ""; return; }
     var h = "";
     if (TOKEN) {
       if (!CONVITE) h += '<div class="cx-cx"><h3>CONVITE</h3><p>Conferindo o convite…</p></div>';
@@ -40,9 +42,9 @@
         '<p><b>' + esc(CONVITE.nome_dono) + '</b>' + (CONVITE.email_dono ? ' (' + esc(CONVITE.email_dono) + ')' : '') + ' quer conectar você como <b>' + TIPOS[ct][0] + '</b>.</p>' +
         '<div class="cx-duas"><div class="cx-sim"><p><b>O que você passa a ver</b></p><ul class="cx-lista">' + VEJO[ct].map(function (l) { return "<li>" + l + "</li>"; }).join("") + '</ul></div>' +
         '<div class="cx-nao"><p><b>O que ninguém vê de você</b></p><ul class="cx-lista"><li>Nada da sua conta: lançamentos, clientes, agenda e eventos continuam só seus</li><li>Quem convidou vê o seu e-mail' + (ct === "cliente" ? "" : " e se você confirmou presença") + '</li></ul></div></div>' +
-        '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="aceitar" data-bw-salvar>✓ ACEITAR A CONEXÃO</button><button class="bw-btn" type="button" data-cx="fecharConvite">AGORA NÃO</button></div></div>'; }
+        '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="aceitar" data-bw-salvar>✓ CONFIRMAR</button><button class="bw-btn" type="button" data-cx="fecharConvite">AGORA NÃO</button></div></div>'; }
     }
-    if (FORM) {
+    if (FORM && !TOKEN) {
       var colabs = ler("neg_equipe_colaboradores").filter(function (c) { return c && c.nome; }), clis = nomesClientes();
       var quem = FTIPO === "equipe" ? '<label class="cx-campo"><span>Quem é (da sua Gestão de pessoas)</span><select id="cxColab">' +
           colabs.map(function (c) { return '<option value="' + esc(c.id) + '">' + esc(c.nome) + '</option>'; }).join("") + '<option value="">Outra pessoa (digitar o nome)</option></select></label>' +
@@ -195,7 +197,7 @@
     if (L && L.erro === "SEM_LOGIN") CONVITE = { erro: "SEM_LOGIN" };
     desenharConvite();
   }
-  function limparEndereco() { TOKEN = ""; CONVITE = null; try { history.replaceState(null, "", "conexoes.html"); } catch (e) {} }
+  function limparEndereco() { TOKEN = ""; CONVITE = null; try { localStorage.removeItem("ui_conexao_convite"); } catch (e) {} try { history.replaceState(null, "", "conexoes.html"); } catch (e) {} }
 
   document.addEventListener("click", async function (ev) {
     var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo]"); if (!b) return;
