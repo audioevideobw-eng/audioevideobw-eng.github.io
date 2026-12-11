@@ -85,7 +85,7 @@ MOLDE = '''<!DOCTYPE html>
 <style>
 .wrap{{max-width:1320px;margin:0 auto;padding:0 16px 120px}}
 </style>
-<script src="assets/modos.js?v=19"></script>
+<script src="assets/modos.js?v=20"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button" title="Voltar ao Início">‹</button><div id="userBox"></div></div></header>
@@ -110,7 +110,7 @@ MOLDE = '''<!DOCTYPE html>
 </div>
 <script src="assets/layout.js?v={v_layout}"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="assets/bw-sync.js?v=20261211"></script>
+<script src="assets/bw-sync.js?v=20261211b"></script>
 <script src="assets/agenda.js?v={v_agenda}"></script>
 <script src="assets/ambiente.js?v={v_amb}"></script>
 <script>document.addEventListener("click",function(e){{var h=e.target.closest&&e.target.closest(".amb-sec>h3");if(!h||!h.classList.contains("fechada"))return;

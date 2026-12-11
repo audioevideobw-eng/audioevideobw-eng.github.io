@@ -4428,7 +4428,19 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Regra 381: trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do
   Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 - 11/12/2026 14:20 · Claude (dono: "vamos lá"): APP BW 1.9.87 a partir do pacote PUBLICADO 1.9.86 — o app do PC aceita os DOIS endereços (SITES em motor/app.mjs; ponte, uso sem internet e Electron), páginas fiscal/conexoes/pro na cópia sem internet (refeita com o site de hoje), novidades; teste-app ✓; pacote 86,4 MB. BW-Setup.exe 1.9.87 gerado pelo Claude no PC e publicado (48,6 MB, versão conferida dentro do .exe). Fase 1 do domínio completa; falta os apps instalados se atualizarem antes da virada.
+- 11/12/2026 15:20 · Claude (pedido da sessão GESTÃO CASA, dono: "SIM"): FIXOS QUE SE RENOVAM SOZINHOS. Os fixos da casa nasciam só para 6 meses a partir do mês inicial e
+  paravam (a gestão da casa renovava à mão), e o fixo ANUAL da casa nunca se repetia. Agora UMA regra (bw-sync.js `__bwFixosRenovar`, roda sozinha em toda página logada 3 s depois
+  de abrir e é a mesma que Contas, Orçamento, Reserva, Ferramentas, Preço e Lançamentos chamam): sempre existem os 6 PRÓXIMOS vencimentos (anual = o próximo), contados de hoje,
+  com o id de sempre fixo_<id>_<data>; só cria o que falta, nada é apagado nem alterado. Vale para casa_fixos → casa_contas e neg_fixos → neg_fluxo (fixo da empresa com mais de
+  ~3 anos também parava: o laço contava mês a mês desde o início). Testes novos docs/testes/teste_fixos_renovar.mjs (conta à mão) e teste_fixos_pagina.py (4 páginas × 1280/390),
+  lancamentos, ambientes, agenda, numeros, servico_produto 0 falhas; vigia ✅. teste_conferencia_pj está com 6 falhas ANTIGAS (iguais sem a mudança; a conferir — parece depender da
+  data). Time: funções de todos registradas no projeto (claude/brightway-time-funcoes.md e brightway-briefing-marketing.md); Claude Duet entra como COORDENADOR (não altera nada).
+  bw-sync ?v=20261211b, modos.js v20, lancamentos.js v14, bw-tour v7, sw v427. Entra no app do PC de hoje.
+  PENTE FINO 382: lançamento RECORRENTE é renovado por janela que anda com a data de hoje ("os N próximos"), nunca "N a partir do mês inicial"; a regra mora num arquivo só, carregado
+  em toda página logada, e as telas delegam a ela. Função que grava dado da conta NÃO vai no modos.js (o vigia 7.8d recusa): vai no bw-sync.js. Laço que anda mês a mês desde o início
+  precisa pular direto para o mês de hoje (fixo antigo estourava o limite do laço e parava calado).
 ## Pendências (dono)
+- [ ] (11/12) FIXOS RENOVADOS SOZINHOS: dono (ou a gestão da casa) abrir Contas a pagar e conferir que os fixos têm os 6 próximos meses; conferir teste_conferencia_pj (6 falhas antigas).
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o
       arquivo CNAME + ligar HTTPS no GitHub Pages (Settings → Pages; precisa do dono logado), trocar Site URL do Supabase, origem do Google OAuth, server.url do Android, SITE das funções
       (links de e-mail), security.txt, textos do site e manifestos; avisar os usuários (entrar de novo; o que é só do aparelho não acompanha → Backup no aparelho). Dono: ativar o token de

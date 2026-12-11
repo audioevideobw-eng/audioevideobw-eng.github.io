@@ -224,6 +224,7 @@
   }
   /* ---------- FIXOS DO NEGÓCIO (vieram da antiga página Fluxo de caixa; mesmo formato: neg_fixos c0 nome · c1 valor · c2 mensal/anual · c3 dia · c4 mês inicial · c5 Saída/Entrada) ---------- */
   function expandirFixos() {   /* cada fixo gera os próximos lançamentos (mensal = 6 meses, anual = 1) com id fixo_<id>_<data> */
+    if (typeof window.__bwFixosRenovar === "function") return window.__bwFixosRenovar().pj;   /* 11/12: regra única (bw-sync.js) */
     var fixos = ler("neg_fixos"); if (!fixos.length) return 0; var fluxo = ler("neg_fluxo"), h = hoje(), n = 0, mud = 0;
     fixos.forEach(function (f) { if (!f || f.id == null) return; var dia = Math.min(Math.max(parseInt(f.c3 || "1", 10) || 1, 1), 28), ini = /^\d{4}-\d{2}$/.test(f.c4 || "") ? f.c4 : h.slice(0, 7), ai = +ini.slice(0, 4), mi = +ini.slice(5);
       /* 29/11: conta só as datas que ainda vêm — um fixo de dia 28 criado no dia 29 gerava 5 (o mês que já passou contava como um dos 6) */

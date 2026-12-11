@@ -21,6 +21,7 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121101, data: "11/12/2026", itens: [{ t: "FIXOS QUE SE RENOVAM SOZINHOS", d: "Conta fixa da casa e custo ou recebimento fixo da empresa agora têm sempre os 6 próximos meses lançados, sem você precisar renovar. O fixo anual volta todo ano.", link: ["contas.html", "ABRIR AS CONTAS"] }] },
     { v: 2026121006, data: "10/12/2026", itens: [{ t: "CONEXÕES: CACHÊS, HISTÓRICO, PARCEIRO E CLIENTE", d: "Quem é da sua equipe agora vê também os trabalhos que já fez e o próprio cachê (a receber e recebido). E dá para conectar parceiros (eventos que você marcar) e clientes (os eventos deles).", link: ["conexoes.html", "ABRIR AS CONEXÕES"] }] },
     { v: 2026121005, data: "10/12/2026", itens: [{ t: "CONEXÕES", d: "Ligue a sua conta à de quem trabalha com você: os eventos em que a pessoa está na equipe aparecem para ela (nome, datas e local) e ela confirma presença. Valores, cliente e custos nunca vão.", link: ["conexoes.html", "ABRIR AS CONEXÕES"] }] },
     { v: 2026121004, data: "10/12/2026", itens: [{ t: "SERVIÇO OU PRODUTO EM TUDO", d: "Agora também nos recebimentos FIXOS e na tela de EVENTOS: um selo SERVIÇO ⇄ PRODUTO que você toca para trocar. Continua vindo como serviço.", link: ["eventos.html", "ABRIR OS EVENTOS"] }] },

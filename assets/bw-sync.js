@@ -717,3 +717,37 @@
     _estado: function () { return { estado: estado, sujas: sujas(), meta: meta() }; }
   };
 })();
+
+/* 11/12: FIXOS QUE SE RENOVAM SOZINHOS (pedido da gestão da casa: os fixos só nasciam 6 meses a partir do mês inicial e depois paravam;
+   o "anual" da casa nunca se repetia). UMA regra para a casa (casa_fixos → casa_contas) e para a empresa (neg_fixos → neg_fluxo): sempre
+   existem os 6 PRÓXIMOS vencimentos (anual = o próximo), contados de HOJE (data local), com o id de sempre fixo_<id>_<data>. Nada é apagado
+   nem alterado: só cria o que falta. Roda sozinha em toda página logada e as telas (Contas, Orçamento, Reserva, Lançamentos) chamam a mesma. */
+window.__bwFixosRenovar = function (hojeTeste) {
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  var d = new Date(), h = hojeTeste || (d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate())), r = {casa: 0, pj: 0};
+  function ler(k) { try { var v = JSON.parse(localStorage.getItem("bw_" + k + "_v1") || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+  function gravar(k, v) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) { }
+    try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); } catch (e) { return; }
+    try { window.dispatchEvent(new CustomEvent("bw-dados", {detail: {chave: k}})); } catch (e) { } }
+  function datas(f) {   /* os próximos vencimentos (≥ hoje) deste fixo */
+    var dia = Math.min(Math.max(parseInt(f.c3 || "1", 10) || 1, 1), 28), ini = /^\d{4}-\d{2}$/.test(f.c4 || "") ? f.c4 : h.slice(0, 7);
+    var ano = +ini.slice(0, 4), mes = +ini.slice(5), anual = f.c2 === "anual", quer = anual ? 1 : 6, l = [];
+    if (!anual && ini < h.slice(0, 7)) { ano = +h.slice(0, 4); mes = +h.slice(5, 7); }   /* fixo antigo: começa do mês de hoje (não conta mês a mês desde o início) */
+    for (var k = 0; k < 60 && l.length < quer; k++) { var dt = ano + "-" + p2(mes) + "-" + p2(dia); if (dt >= h) l.push(dt);
+      if (anual) ano++; else { mes++; if (mes > 12) { mes = 1; ano++; } } }
+    return l; }
+  try { var fc = ler("casa_fixos");
+    if (fc.length) { var contas = ler("casa_contas"), tem = {}; contas.forEach(function (c) { if (c && c.id != null) tem[c.id] = 1; });
+      fc.forEach(function (f) { if (!f || f.id == null) return; datas(f).forEach(function (dt) { var id = "fixo_" + f.id + "_" + dt; if (tem[id]) return; tem[id] = 1;
+        contas.push({id: id, c0: (f.c0 || "") + " (fixo)", c1: f.c1, c2: dt, c3: "Não", c5: f.c5 || ""}); r.casa++; }); });
+      if (r.casa) gravar("casa_contas", contas); } } catch (e) { }
+  try { var fn = ler("neg_fixos");
+    if (fn.length) { var fluxo = ler("neg_fluxo"), mud = 0, por = {}; fluxo.forEach(function (o) { if (o && o.id != null) por[o.id] = o; });
+      fn.forEach(function (f) { if (!f || f.id == null) return; var prod = f.c5 === "Entrada" && f.nat === "p";
+        datas(f).forEach(function (dt) { var id = "fixo_" + f.id + "_" + dt, ja = por[id];
+          if (ja) { if (!!prod !== (ja.nat === "p")) { if (prod) ja.nat = "p"; else delete ja.nat; mud = 1; } return; }   /* serviço ↔ produto acerta os que ainda vêm (10/12) */
+          var novo = {id: id, c0: dt, c1: f.c5 === "Entrada" ? "Entrada" : "Saída", c2: f.c1, c3: (f.c0 || "") + " (fixo)"}; if (prod) novo.nat = "p"; fluxo.push(novo); por[id] = novo; r.pj++; }); });
+      if (r.pj || mud) gravar("neg_fluxo", fluxo); } } catch (e) { }
+  return r;
+};
+try { document.addEventListener("DOMContentLoaded", function () { setTimeout(function () { try { if (window.BWSync) window.__bwFixosRenovar(); } catch (e) { } }, 3000); }); } catch (e) { }
