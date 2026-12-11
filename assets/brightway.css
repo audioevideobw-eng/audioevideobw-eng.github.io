@@ -1131,3 +1131,20 @@ html.bwt-aberto{overscroll-behavior:none}
 /* 10/12 (dono): os cantos de cima do quadro (onde ficavam as agendas) também são lugares de atalho */
 .hat-topo{position:absolute;left:0;right:0;top:14px;z-index:6;height:0;pointer-events:none}
 .hat-topo .hat-app{position:absolute;top:0}.hat-topo .hat-ce{left:clamp(40px,10%,122px)}.hat-topo .hat-cd{right:clamp(40px,10%,122px)}
+
+/* 11/12: SELO PRO (layout.js) — vidro sem fundo colorido, diamante dourado + PRO; só aparece para conta PRO */
+.bw-pro-selo{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px 0 8px;border-radius:999px;text-decoration:none;flex:none;
+  border:1px solid rgba(232,181,74,.55);background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 2px 6px rgba(0,0,0,.25);font-size:11px;font-weight:800;letter-spacing:.12em;
+  color:var(--m-dest,#E8B54A);transition:transform .15s,box-shadow .15s}
+.bw-pro-selo[hidden]{display:none!important}
+.bw-pro-selo .bw-pro-svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.4)) drop-shadow(0 0 5px rgba(232,181,74,.45))}
+.bw-pro-selo:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 12px rgba(232,181,74,.45)}
+.bw-pro-selo:focus-visible{outline:2px solid var(--m-dest,#E8B54A);outline-offset:2px}
+.bw-pro-selo--menu{height:28px}
+@media (max-width:480px){.bw-pro-selo--topo span{display:none}.bw-pro-selo--topo{padding:0 7px}}
+.bw-pro-selo--free{opacity:.45;border-style:dashed;filter:grayscale(.35)}
+.bw-pro-selo--free:hover{opacity:.85}
+.bp-item.bp-trava{opacity:.5;cursor:pointer}
+.bp-item.bp-trava:hover{opacity:.85}
+.bp-item .bp-assine{display:block;margin-top:4px;font-weight:700;color:var(--m-dest,#E8B54A)}

@@ -189,6 +189,14 @@ window.BWAssistente = window.BWAssistente || {
       '<path d="M78 128L109 159L165 101" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   var ESCUDO_LINK = function (id, cls) { return '<a class="bw-escudo ' + cls + '" href="seguranca.html" title="Segurança e seus dados: onde ficam, o que pode ser compartilhado e os testes" aria-label="Segurança e seus dados">' + bwEscudo(id) + '</a>'; };
+  /* 11/12 (pedido do dono): SELO PRO ao lado do escudo (topo e menu), só para conta PRO → Configurações › Meu plano. Lê o plano pela
+     função bw_plano_meu do banco (nada guardado no aparelho); conta FREE ou visitante não vê nada. */
+  function bwProSvg(id) {
+    return '<svg class="bw-pro-svg" viewBox="0 0 48 40" width="20" height="17" aria-hidden="true"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="#FBE7A1"/><stop offset=".5" stop-color="#D9AE4E"/><stop offset="1" stop-color="#F3D27C"/></linearGradient></defs>' +
+      '<path d="M12 3h24l10 11-22 24L2 14z" fill="url(#' + id + ')"/><path d="M2 14h44M12 3l6 11 6-11 6 11 6-11M18 14l6 24 6-24" fill="none" stroke="#7A5A16" stroke-width="1.6" stroke-linejoin="round" opacity=".55"/></svg>';
+  }
+  var PRO_LINK = function (id, cls) { return '<a class="bw-pro-selo ' + cls + '" href="config.html#cfgPlano" hidden title="Sua conta é BW SMART · PRO" aria-label="Plano PRO">' + bwProSvg(id) + '<span>PRO</span></a>'; };
   var menu = '<aside class="bw-menu" id="bwMenu">' +
     '<div class="logo"><a href="./" aria-label="Brightway, início"><div role="img" aria-label="BRIGHTWAY" style="font-family:Michroma,sans-serif;font-size:17px;line-height:1;letter-spacing:.16em;color:#F5F1EA;white-space:nowrap;margin-right:-.16em">BRIGHTW<svg viewBox="0 0 80 72" aria-hidden="true" style="width:.8em;height:.72em;vertical-align:baseline;overflow:visible;margin-right:.16em"><defs><linearGradient id="rdM" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFB547" stop-opacity=".04"/><stop offset="1" stop-color="#FFB547" stop-opacity=".55"/></linearGradient></defs><path d="M4 72 L37 8 L43 8 L76 72 Z" fill="url(#rdM)"/><path d="M4.5 70 L37.5 8 M75.5 70 L42.5 8" stroke="#FFB547" stroke-width="8" stroke-linecap="square" fill="none"/><path d="M40 68 L40 24" stroke="#FFF4DC" stroke-width="3" stroke-dasharray="8 6"/><path d="M40 -16 L42.8 -.8 L58 2 L42.8 4.8 L40 20 L37.2 4.8 L22 2 L37.2 -.8 Z" fill="#FFF8EA"/></svg>Y</div></a></div>' +
     itens +
@@ -211,7 +219,7 @@ window.BWAssistente = window.BWAssistente || {
       '<a href="#" class="so-web" onclick="window.bwInstalarApp();return false">Instalar no celular</a>' +
     '</div>' +
     '<div class="bw-menu-conta"><div data-slot="userBox" style="font-size:11px;color:var(--txt2)"></div>' +
-      ESCUDO_LINK("bwEscM", "bw-escudo--menu") +
+      ESCUDO_LINK("bwEscM", "bw-escudo--menu") + PRO_LINK("bwProM", "bw-pro-selo--menu") +
       '<button type="button" class="bw-atualizar" onclick="window.bwAtualizar(this)" title="Atualizar a página (sincroniza e recarrega)" aria-label="Atualizar"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><span>ATUALIZAR</span></button></div>' +
     '</aside>';
 
@@ -350,6 +358,8 @@ window.BWAssistente = window.BWAssistente || {
     acoes.insertBefore(at, sl ? sl.nextSibling : acoes.firstChild);
     var esc0 = document.createElement("span"); esc0.innerHTML = ESCUDO_LINK("bwEscT", "bw-escudo--topo");
     acoes.insertBefore(esc0.firstChild, sl ? sl.nextSibling : acoes.firstChild);
+    var pro0 = document.createElement("span"); pro0.innerHTML = PRO_LINK("bwProT", "bw-pro-selo--topo");
+    var escT = acoes.querySelector(".bw-escudo--topo"); acoes.insertBefore(pro0.firstChild, escT ? escT.nextSibling : acoes.firstChild);
   }
   var vb = document.getElementById("btnVoltar");
   if (vb) vb.onclick = function(){ history.back(); };
@@ -975,4 +985,27 @@ window.BWAssistente = window.BWAssistente || {
   }
   window.BWRel = { html: html, lista: lista };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(por, 0); }); else setTimeout(por, 0);
+})();
+
+/* 11/12: mostra o SELO PRO quando a conta logada é PRO (bw_plano_meu). Tenta por alguns segundos até o bw-sync existir. */
+(function () {
+  var n = 0;
+  async function ver() {
+    var c = null, s = null;
+    try { c = window.BWSync && BWSync.cliente && BWSync.cliente(); s = c ? (await c.auth.getSession()).data.session : null; } catch (e) { }
+    if (!c) { if (++n < 20) setTimeout(ver, 500); return; }
+    if (!s) return;
+    try { var r = await c.rpc("bw_plano_meu"); if (r.error || !r.data) return;
+      var pro = r.data.plano === "pro";
+      window.__bwPlano = pro ? "pro" : "free";
+      try { window.dispatchEvent(new CustomEvent("bw-plano", { detail: window.__bwPlano })); } catch (e) { }
+      /* FREE (pedido do dono, 11/12): o selo aparece apagado com "Assine o PRO" e leva aos planos (pro.html) */
+      document.querySelectorAll(".bw-pro-selo").forEach(function (a) {
+        a.hidden = false; a.classList.toggle("bw-pro-selo--free", !pro);
+        if (pro) { a.href = "config.html#cfgPlano"; a.title = r.data.ate ? "BW SMART · PRO até " + String(r.data.ate).slice(8, 10) + "/" + String(r.data.ate).slice(5, 7) + "/" + String(r.data.ate).slice(0, 4) : "Sua conta é BW SMART · PRO"; a.setAttribute("aria-label", "Plano PRO"); }
+        else { a.href = "pro.html"; a.title = "Assine o PRO: IA mais forte e 300 pedidos por dia"; a.setAttribute("aria-label", "Assine o PRO"); }
+      });
+    } catch (e) { }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(ver, 300); }); else setTimeout(ver, 300);
 })();
