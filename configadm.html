@@ -259,6 +259,58 @@ footer b{color:var(--gold)}
     <div id="plLista" style="overflow-x:auto;margin-top:10px"></div>
   </div>
 
+  <div class="card so-admin" id="vcCard" style="margin-top:16px">
+    <h3>VOUCHERS DO PRO</h3>
+    <div class="sub">Cada voucher é um código de uso único que vale um período de PRO (como um cartão-presente). A pessoa ativa em
+      Configurações → MEU PLANO. Os dias somam no prazo que a conta já tem.</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px">
+      <select id="vcDias" title="Período" style="min-width:0;padding:8px;border-radius:9px;font-size:14px"><option value="30">1 mês (30 dias)</option><option value="90">3 meses (90 dias)</option><option value="180">6 meses (180 dias)</option><option value="365">1 ano (365 dias)</option><option value="7">Teste (7 dias)</option></select>
+      <input id="vcQtd" type="number" min="1" max="200" value="1" title="Quantos" style="min-width:0;padding:8px 10px;border-radius:9px;border:1px solid var(--m-linha,rgba(245,241,234,.16));background:transparent;color:inherit;font-size:16px">
+      <input id="vcValeAte" type="date" title="Ativar até (vazio = não vence)" style="min-width:0;padding:8px;border-radius:9px;font-size:14px">
+    </div>
+    <input id="vcObs" type="text" maxlength="120" placeholder="Para quem / de onde (ex.: brinde curso, cliente X)" style="width:100%;box-sizing:border-box;margin-top:8px;padding:8px 10px;border-radius:9px;border:1px solid var(--m-linha,rgba(245,241,234,.16));background:transparent;color:inherit;font-size:16px">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="btn" id="vcCriar">GERAR VOUCHERS</button><button type="button" class="btn gh" id="vcCopiar" hidden>⧉ COPIAR OS NOVOS</button></div>
+    <div class="note" id="vcMsg" style="margin-top:8px"></div>
+    <pre id="vcNovos" hidden style="margin:8px 0 0;padding:10px;border-radius:10px;border:1px dashed var(--m-linha,rgba(245,241,234,.2));font:700 14px ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;user-select:all"></pre>
+    <div id="vcLista" style="overflow-x:auto;margin-top:10px"></div>
+  </div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); };
+  function dataBR(d) { var p = String(d || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; }
+  function sb() { return window.BWSync && BWSync.cliente && BWSync.cliente(); }
+  async function lista() {
+    var c = sb(); if (!c) return;
+    try { var r = await c.rpc("bw_vouchers_lista"); if (r.error) throw r.error;
+      var L = r.data || [], livres = L.filter(function (v) { return !v.usado_em; }).length;
+      $("vcLista").innerHTML = L.length ? '<div class="note" style="margin-bottom:6px">' + livres + ' livre(s) · ' + (L.length - livres) + ' usado(s)</div><table style="width:100%;font-size:12.5px;border-collapse:collapse"><tr style="text-align:left"><th>Código</th><th>Dias</th><th>Situação</th><th>Obs.</th><th></th></tr>' + L.map(function (v) {
+        return '<tr style="border-top:1px solid var(--m-linha,rgba(245,241,234,.12))"><td style="padding:6px 8px 6px 0;font-family:ui-monospace,Menlo,Consolas,monospace;white-space:nowrap">' + esc(v.codigo) + '</td><td>' + esc(v.dias) + '</td><td>' +
+          (v.usado_em ? 'usado por ' + esc(v.usado_por || "conta apagada") + ' em ' + dataBR(v.usado_em) : 'livre' + (v.vale_ate ? ' · ativar até ' + dataBR(v.vale_ate) : '')) + '</td><td>' + esc(v.obs || v.origem || "") + '</td><td>' +
+          (v.usado_em ? '' : '<button type="button" class="btn gh" data-vc-x="' + esc(v.codigo) + '" style="padding:4px 8px;font-size:11px">✕</button>') + '</td></tr>'; }).join("") + '</table>' : '<div class="note">Nenhum voucher criado ainda.</div>';
+    } catch (e) { $("vcLista").innerHTML = '<div class="note">Os vouchers ainda não foram ativados no banco.</div>'; }
+  }
+  $("vcCriar").onclick = async function () {
+    var c = sb(), q = parseInt($("vcQtd").value, 10) || 1, d = parseInt($("vcDias").value, 10);
+    if (!c) return; this.disabled = true; $("vcMsg").textContent = "";
+    try { var r = await c.rpc("bw_voucher_criar", { p_qtd: q, p_dias: d, p_origem: "manual", p_obs: $("vcObs").value.trim() || null, p_vale_ate: $("vcValeAte").value || null });
+      if (r.error) throw r.error;
+      var cs = (r.data && r.data.codigos) || [];
+      $("vcNovos").textContent = cs.join("\n"); $("vcNovos").hidden = !cs.length; $("vcCopiar").hidden = !cs.length;
+      $("vcMsg").textContent = "✓ " + cs.length + " voucher(s) de " + d + " dias. Mande o código para a pessoa."; lista();
+    } catch (e) { $("vcMsg").textContent = "Não deu para gerar: " + ((e && e.message) || e); }
+    finally { this.disabled = false; }
+  };
+  $("vcCopiar").onclick = async function () { try { await navigator.clipboard.writeText($("vcNovos").textContent); $("vcMsg").textContent = "✓ Copiado."; } catch (e) { $("vcMsg").textContent = "Selecione os códigos acima e copie."; } };
+  $("vcLista").addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-vc-x]"); if (!b) return; var cod = b.getAttribute("data-vc-x");
+    if (!confirm("Cancelar o voucher " + cod + "? Ele deixa de valer.")) return;
+    try { var r = await sb().rpc("bw_voucher_cancelar", { p_codigo: cod }); if (r.error) throw r.error; lista(); } catch (er) { $("vcMsg").textContent = "Não deu para cancelar."; }
+  });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(lista, 1200); }); else setTimeout(lista, 1200);
+})();
+</script>
+
   <div class="card so-admin" id="mlCard" style="margin-top:16px">
     <h3>COTAÇÕES DE MILHAS</h3>
     <div class="sub">Quanto cada comprador paga por 1.000 milhas e quantas milhas custa cada rota. Ao salvar, o site é atualizado em até 1 hora

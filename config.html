@@ -30,6 +30,16 @@
 .cfg-form input[type=text],.cfg-form select{min-width:0;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--bw-card-borda);background:rgba(127,127,127,.08);color:var(--bw-marfim);font:600 16px Inter,sans-serif}
 .cfg-form input[type=color]{width:100%;min-height:46px;padding:4px;border-radius:12px;border:1px solid var(--bw-card-borda);background:rgba(127,127,127,.08);cursor:pointer}
 .cfg-linha{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.plv-cartao{min-width:0;margin-top:12px;padding:18px;border-radius:18px;border:1px solid var(--bw-card-borda);background:linear-gradient(135deg,rgba(127,127,127,.16),rgba(127,127,127,.04));box-shadow:0 10px 26px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+.plv-topo{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.plv-selo{padding:5px 11px;border-radius:999px;border:1px solid var(--bw-card-borda);font:800 11px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto,#E6ECF7)}
+.plv-selo.pro{background:var(--m-dest,#E8B54A);color:var(--m-tinta,#1a1205);border-color:transparent}
+.plv-marca{font:800 11px Inter,sans-serif;letter-spacing:.22em;color:var(--m-texto3,#8b93a3)}
+.plv-txt{margin-top:12px;font:500 14px/1.5 Inter,sans-serif;color:var(--m-texto2,#b9c0cc)}
+.plv-form{margin-top:16px;padding-top:14px;border-top:1px dashed var(--bw-card-borda)}
+.plv-form label{display:block;font:800 11px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto3,#8b93a3);text-transform:none}
+.plv-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.plv-linha input{min-width:0;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--bw-card-borda);background:rgba(127,127,127,.08);color:var(--m-texto,#E6ECF7);font:700 16px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
 .cfg-bt{min-height:46px;padding:0 16px;border-radius:13px;border:1px solid var(--bw-card-borda);background:rgba(127,127,127,.1);color:var(--bw-marfim);font:800 12px Inter,sans-serif;letter-spacing:.07em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;touch-action:manipulation}
 .cfg-bt.pri{background:var(--bw-ambar);border-color:var(--bw-ambar);color:var(--bw-noite)}
 .cfg-grupo{margin:18px 0 10px;font:800 11px Inter,sans-serif;letter-spacing:.16em;color:var(--bw-texto-3)}
@@ -85,6 +95,19 @@
     </div>
   </section>
 
+  <section class="cfg-cx" id="cfgPlano">
+    <h2>MEU PLANO · BW SMART</h2><p>O plano da sua conta e onde você ativa um voucher (o código que chega por e-mail quando você compra um período PRO).</p>
+    <div class="plv-cartao">
+      <div class="plv-topo"><span class="plv-selo" id="plvSelo">…</span><span class="plv-marca">BRIGHTWAY</span></div>
+      <div class="plv-txt" id="plvTxt">Carregando…</div>
+      <div class="plv-form" id="plvForm" hidden>
+        <label for="plvCodigo">TENHO UM VOUCHER</label>
+        <div class="plv-linha"><input type="text" id="plvCodigo" maxlength="17" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="BW-XXXX-XXXX-XXXX"><button type="button" class="cfg-bt pri" id="plvAtivar">ATIVAR</button></div>
+        <div id="plvMsg" class="bw-msg" hidden></div>
+      </div>
+    </div>
+  </section>
+
   <section class="cfg-cx" id="cfgMinhasIas">
     <h2>MINHAS IAS · CONECTAR A MINHA CONTA (OPCIONAL)</h2><p>As IAs de imagem e de decupagem já funcionam com a conta da plataforma, com um limite por dia que basta para a maioria. Se você precisar de mais, conecte a sua própria conta (grátis) e escolha qual usar.</p>
     <div class="cfg-mia">
@@ -122,5 +145,6 @@
 <script src="assets/bw-sync.js?v=20261211"></script>
 <script src="assets/config.js?v=2"></script>
 <script src="assets/minhas-ias.js?v=2"></script>
+<script src="assets/bw-plano.js?v=1"></script>
 </body>
 </html>
