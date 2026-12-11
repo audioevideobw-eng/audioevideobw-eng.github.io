@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-amb="pj">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://zdtnetplvdonogmdvarx.supabase.co wss://zdtnetplvdonogmdvarx.supabase.co https://cdn.jsdelivr.net https://cdn.sheetjs.com https://open.er-api.com https://olinda.bcb.gov.br https://raw.githubusercontent.com https://storage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://tessdata.projectnaptha.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; frame-src 'self' blob: data: https://docs.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style id="bwAntiMoldura">html{display:none!important}</style><script>(function(){var ok=self===top;if(!ok){try{ok=top.location.origin===location.origin}catch(e){ok=false}}if(ok){var s=document.getElementById("bwAntiMoldura");if(s)s.parentNode.removeChild(s)}else{try{top.location.href=location.href}catch(e){}}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuração fiscal — Brightway</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#06080D">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Brightway">
+<link rel="stylesheet" href="assets/brightway.css?v=54">
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px 120px}
+.fs-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+.fs-topo h1{margin:0 auto 0 0;font:800 22px Montserrat,Inter,sans-serif;letter-spacing:.03em;color:var(--m-texto,#F5F1EA)}
+.fs-topo h1 b{color:var(--amb)}
+.fs-topo .bw-btn{min-height:38px;padding:0 12px;font-size:11px}
+.fs-abas{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--m-cartao,rgba(255,255,255,.04));border:1px solid var(--m-linha,rgba(140,160,200,.2));margin-bottom:14px;max-width:100%;flex-wrap:wrap}
+.fs-abas .bw-btn{min-height:36px;padding:6px 16px;border-radius:999px;border:0!important;background:transparent!important;box-shadow:none!important;font-size:11px}
+.fs-abas .bw-btn.on{background:var(--m-dest,#FFB547)!important;color:var(--m-tinta,#0B0D14)!important}
+.fs-cx{min-width:0;border-radius:22px;padding:18px;margin-bottom:12px;background:var(--m-cartao,#111a2c);border:1px solid var(--m-linha,rgba(140,160,200,.18));color:var(--m-texto,#E6ECF7);box-shadow:0 14px 34px -26px rgba(10,14,24,.55)}
+.fs-cx h3{margin:0 0 14px;font:800 11px Inter,sans-serif;letter-spacing:.14em;color:var(--m-texto2,#C9D4E8)}
+.fs-res{border-top:4px solid var(--amb,#4C8DFF)}
+.fs-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fs-campo{display:block;min-width:0;text-transform:none}
+.fs-campo.larga{grid-column:1/-1}
+.fs-campo span{display:block;font:700 11px Inter,sans-serif;color:var(--m-texto2,#C9D4E8);margin-bottom:5px;text-transform:none;letter-spacing:0}
+.fs-campo input,.fs-campo select,.fs-campo textarea,#fsMes,.fs-novo input{width:100%;min-width:0;box-sizing:border-box;min-height:44px;border-radius:12px;padding:0 12px;font:600 16px Inter,sans-serif;background:var(--m-cartao2,rgba(255,255,255,.05));border:1px solid var(--m-linha,rgba(140,160,200,.3));color:var(--m-texto,#F5F1EA)}
+.fs-campo textarea{padding:10px 12px;resize:vertical;font-weight:500}
+#fsMes{width:auto}
+.fs-ck{display:flex;gap:9px;align-items:flex-start;margin-top:10px;font:500 13px/1.4 Inter,sans-serif;color:var(--m-texto2,#C9D4E8);text-transform:none;letter-spacing:0}
+.fs-ck input{flex:none;width:18px;height:18px;margin-top:1px}
+.fs-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.fs-acoes .bw-btn{min-height:42px;padding:0 14px;font-size:11px;white-space:normal;text-align:center}
+.fs-hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fs-hero>div{--c:var(--amb,#4C8DFF);min-width:0;border-radius:16px;padding:14px;background:color-mix(in srgb,var(--c) 8%,transparent);border:1px solid color-mix(in srgb,var(--c) 30%,transparent)}
+.fs-hero small{display:block;font:800 10px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto3,#8ea0bf)}
+.fs-hero b{display:block;margin-top:6px;font:800 22px Montserrat,Inter,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fs-hero span{display:block;margin-top:3px;font:600 11.5px Inter,sans-serif;color:var(--m-texto2,#C9D4E8)}
+.fs-ul{margin:14px 0 0;padding-left:18px;font:500 13px/1.5 Inter,sans-serif;color:var(--m-texto2,#C9D4E8)}.fs-ul li{margin:6px 0}.fs-ul b{color:var(--m-texto,#F5F1EA)}
+.fs-nota{margin:12px 0 0;font:500 12px/1.5 Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}.fs-nota b{color:var(--m-texto,#F5F1EA)}
+.fs-form{margin:14px 0 0;padding:11px 14px;border-radius:12px;background:color-mix(in srgb,var(--m-dest,#FFB547) 9%,transparent);font:600 12.5px/1.45 Inter,sans-serif;color:var(--m-texto,#E6ECF7)}
+.fs-al{margin:0 0 10px;padding:10px 12px;border-radius:12px;border-left:4px solid;font:600 12.5px/1.45 Inter,sans-serif;color:var(--m-texto,#E6ECF7)}
+.fs-al.dn{border-color:#ef4444;background:color-mix(in srgb,#ef4444 10%,transparent)}.fs-al.mid{border-color:#F59E0B;background:color-mix(in srgb,#F59E0B 10%,transparent)}.fs-al.ok{border-color:#22c55e;background:color-mix(in srgb,#22c55e 10%,transparent)}
+.fs-tab{overflow-x:auto;margin-top:12px}.fs-tab table{width:100%;min-width:520px;border-collapse:collapse;font:500 12.5px Inter,sans-serif}
+.fs-tab th{text-align:left;font:800 9.5px Inter,sans-serif;letter-spacing:.1em;color:var(--m-texto3,#8ea0bf);padding:7px 8px;border-bottom:1px solid var(--m-linha,rgba(140,160,200,.2))}
+.fs-tab td{padding:9px 8px;border-bottom:1px solid var(--m-linha,rgba(140,160,200,.12));font-variant-numeric:tabular-nums}
+.fs-tab td small{color:var(--m-texto3,#8ea0bf)}
+.fs-falta{color:#f97316;font-weight:800}
+.fs-novo{margin-top:14px;padding:12px;border-radius:14px;border:1px dashed var(--m-linha,rgba(140,160,200,.35))}
+.fs-resp{padding:12px 0;border-top:1px solid var(--m-linha,rgba(140,160,200,.15))}.fs-resp p{margin:0;font:500 13px Inter,sans-serif}
+.fs-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed var(--m-linha,rgba(140,160,200,.18));font:500 12.5px Inter,sans-serif;color:var(--m-texto2,#C9D4E8)}
+.fs-link .fs-acoes{margin-top:0}
+@media (max-width:860px){.fs-hero{grid-template-columns:minmax(0,1fr)}.fs-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.fs-grade{grid-template-columns:minmax(0,1fr)}.fs-topo h1{width:100%;font-size:19px}}
+</style>
+<script src="assets/modos.js?v=19"></script>
+</head>
+<body>
+<header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>
+<div class="wrap">
+  <div class="fs-topo"><h1>CONFIGURAÇÃO <b>FISCAL</b></h1></div>
+  <div class="fs-abas" id="fsAbas" role="group" aria-label="Configuração ou link do contador"></div>
+  <div id="fsCorpo"></div>
+</div>
+<script src="assets/layout.js?v=107"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/bw-sync.js?v=20261211"></script>
+<script src="assets/fiscal.js?v=1"></script>
+<script src="assets/prolabore.js?v=3"></script>
+<script src="assets/fiscal-pagina.js?v=1"></script>
+</body>
+</html>

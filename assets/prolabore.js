@@ -79,9 +79,21 @@
   /* ---------- estado da simulação (só do aparelho até SALVAR) ---------- */
   var PADRAO = {fs: "", fv: "", as: "6", av: "4", custos: "", dep: "0", anexo4: false, fatorR: false, op: "min", livre: "", dia: "5"};
   var E, ABA = "sim";
+  /* 11/12: a CONFIGURAÇÃO FISCAL (assets/fiscal.js, neg_fiscal) dá o ponto de partida: alíquota da guia, anexo, Fator R, pró-labore e dia */
+  function padraoFiscal() {
+    var P = {}; for (var k in PADRAO) P[k] = PADRAO[k];
+    var F = window.BWFiscal, c = F && F.cfg && F.cfg(); if (!c) return P;
+    c = F.comPadrao(c); var A = F.aliquota(c);
+    if (A.anexo) { P.as = String(r2(A.ef * 100)).replace(".", ","); P.anexo4 = A.anexo === "IV"; }
+    P.fatorR = !!c.fatorR;
+    var v = num(c.prolabore);
+    if (v > 0) { if (Math.abs(v - TAB.sm) < 0.01) P.op = "min"; else if (Math.abs(v - TAB.sm * 2) < 0.01) P.op = "meio"; else if (Math.abs(v - TAB.teto) < 0.01) P.op = "teto"; else { P.op = "livre"; P.livre = String(v).replace(".", ","); } }
+    if (c.prolaboreDia) P.dia = String(c.prolaboreDia);
+    return P;
+  }
   function carregar() {
-    var s = cfgSalva(), r = null; try { r = JSON.parse(localStorage.getItem("ui_prolabore_rasc") || "null"); } catch (e) { }
-    E = {}; for (var k in PADRAO) E[k] = (r && r[k] != null) ? r[k] : (s && s[k] != null) ? s[k] : PADRAO[k];
+    var s = cfgSalva(), r = null, P = padraoFiscal(); try { r = JSON.parse(localStorage.getItem("ui_prolabore_rasc") || "null"); } catch (e) { }
+    E = {}; for (var k in P) E[k] = (r && r[k] != null) ? r[k] : (s && s[k] != null) ? s[k] : P[k];
   }
   function rascunho() { try { localStorage.setItem("ui_prolabore_rasc", JSON.stringify(E)); } catch (e) { } }
 
@@ -130,7 +142,8 @@
       '</ul><p class="pl-nota">Valores de ' + TAB.ano + ': salário mínimo ' + brl(TAB.sm) + ', teto do INSS ' + brl(TAB.teto) + '. Conferidos em ' + TAB.conferido + '. Isto é uma estimativa para você decidir e conversar com a sua contabilidade — o valor exato de cada guia é calculado por ela todo mês.</p></div></section>';
   }
   function simulacao() {
-    return '<section class="pl-cx"><h3>1 · OS NÚMEROS DA EMPRESA (POR MÊS)</h3><div class="pl-grade">' +
+    var fis = window.BWFiscal && BWFiscal.cfg && BWFiscal.cfg();
+    return '<section class="pl-cx"><h3>1 · OS NÚMEROS DA EMPRESA (POR MÊS)</h3>' + (fis ? '<p class="pl-nota" style="margin:0 0 12px">Alíquota, anexo e Fator R começam pela sua <a href="fiscal.html" style="color:var(--m-dest,#FFB547);font-weight:800">CONFIGURAÇÃO FISCAL ›</a></p>' : "") + '<div class="pl-grade">' +
         campo("fs", "Faturamento de SERVIÇOS (R$)") + campo("fv", "Faturamento de VENDAS (R$)") + campo("as", "Simples sobre serviços (%)", "estimativa combinada com a contabilidade", "p") + campo("av", "Simples sobre vendas (%)", "", "p") +
         campo("custos", "Custos fixos e variáveis (R$)", "equipe, deslocamento, aluguel, contador…") + campo("dep", "Dependentes no IR", "", "p") + '</div>' +
       '<div class="pl-acoes"><button type="button" class="bw-btn" id="plPuxar">⇩ PUXAR DOS MEUS LANÇAMENTOS (MÉDIA DE 3 MESES)</button></div>' +
