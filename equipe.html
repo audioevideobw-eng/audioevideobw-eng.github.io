@@ -301,7 +301,7 @@ footer b{color:var(--gold)}
     Não é recomendação de investimento.
   </footer>
 </div>
-<script src="assets/layout.js?v=115"></script>
+<script src="assets/layout.js?v=116"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261211b"></script>
 <script src="https://cdn.jsdelivr.net/npm/pdfmake@0.2.20/build/pdfmake.min.js" integrity="sha384-G23ofMOEI98f9UnroUBjDi6Ll55Y5E6bOX4VAMJo0nIbuQRIxzn0g4athUOb58zs" crossorigin="anonymous"></script>
@@ -1383,7 +1383,7 @@ function renderPagamentos(eq) {
       const lista2 = pagamentos();
       const p = lista2.find(x => String(x.id) === String(b.dataset.pg));
       if (!p) return;
-      p.pago = !p.pago;
+      p.pago = !p.pago; if (p.pago) p.dataPag = (function(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");})(); else delete p.dataPag;
       p._ed = Date.now();
       p.data = p.data || new Date().toISOString().slice(0, 10);
       save(K_PAG, 1, lista2);

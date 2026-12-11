@@ -756,8 +756,8 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   function ir() {   /* só depois da página inteira lida: o bw-sync.js costuma vir DEPOIS do layout.js */
     if (window.BWConexoes || document.querySelector('script[src*="bw-conexoes.js"]') || !document.querySelector('script[src*="bw-sync.js"]')) return;
-    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=7"; document.head.appendChild(s);
-    if (!document.querySelector('script[src*="bw-conexoes-lancar.js"]')) { var l = document.createElement("script"); l.src = "assets/bw-conexoes-lancar.js?v=3"; document.head.appendChild(l); }
+    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=8"; document.head.appendChild(s);
+    if (!document.querySelector('script[src*="bw-conexoes-lancar.js"]')) { var l = document.createElement("script"); l.src = "assets/bw-conexoes-lancar.js?v=4"; document.head.appendChild(l); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ir); else ir();
 })();

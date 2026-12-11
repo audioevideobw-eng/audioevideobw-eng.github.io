@@ -682,11 +682,11 @@ if _cx:
         _campos = set(re.findall(r"e\.(\w+)", _m.group(1)))
         _fora = _campos - {"nome", "data", "dataFim", "local", "montagem", "desmontagem", "hora", "status"}
         if _fora: problemas.append("7.8cx conexões: cartaoDe() leva campo que não pode sair da conta: " + ", ".join(sorted(_fora)))
-    # etapa 2 (10/12): o cachê vai só pelo cartaoCache() — evento, data, pago e (se a conexão deixar) o valor DELE; nunca observação nem outros campos
+    # etapa 2 (10/12): o cachê vai só pelo cartaoCache() — evento, data, pago, dia do pagamento (dataPag, regra do dono 11/12) e (se a conexão deixar) o valor DELE; nunca observação nem outros campos
     _mc = re.search(r"function cartaoCache\(p, mostra, nomeEv\) \{(.*?)\n  \}", _cx, re.S)
     if not _mc: problemas.append("7.8cx conexões: não achei cartaoCache() em assets/bw-conexoes.js")
     else:
-        _fc = set(re.findall(r"\bp\.(\w+)", _mc.group(1))) - {"evento", "eventoId", "data", "pago", "valor"}
+        _fc = set(re.findall(r"\bp\.(\w+)", _mc.group(1))) - {"evento", "eventoId", "data", "pago", "dataPag", "valor"}
         if _fc: problemas.append("7.8cx conexões: cartaoCache() leva campo que não pode sair da conta: " + ", ".join(sorted(_fc)))
         if "mostra ?" not in _mc.group(1): problemas.append("7.8cx conexões: o valor do cachê precisa respeitar o 'mostrar valor' da conexão")
     if re.search(r"contratado|recebido|gastos|neg_fluxo|user_data|\.obs\b", _cx): problemas.append("7.8cx conexões: bw-conexoes.js cita dado financeiro que não pode sair da conta")

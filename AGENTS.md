@@ -4455,6 +4455,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   MOVER entre empresa e casa; TIRAR só apaga o que foi feito pelo botão (o feito à mão só desliga); MEUS RECEBIMENTOS mantém o histórico mesmo depois de a conexão acabar (lê os lançamentos ligados) e "não recebi" conta como a receber.
   Sem SQL novo (a resposta do cartão já existia). teste_conexoes (+10) 0 falhas × 1280/390; agenda 0; vigia ✅. bw-conexoes v7, bw-conexoes-lancar v3, conexoes.js v7, layout v115, sw v438.
   PENTE FINO 385: dado que existe nos DOIS lados (empresa paga, pessoa lança) nunca é sincronizado por cima: cada lado é dono do seu registro e a ligação é só um aviso + uma ação de um toque (atualizar, manter, tirar, ligar); o lado de quem paga só recebe a CONFIRMAÇÃO (recebi / não recebi), nunca o controle pessoal de quem recebe.
+- 11/12/2026 18:40 · Claude (dono: "dia exato deixe como regra o dia que eu lançar na planilha de lançamentos da empresa com o comprovante"): DIA DO PAGAMENTO do cachê = o dia em que a empresa marca PAGO
+  (Lançamentos ✓ PAGO e também os botões PAGO de Eventos/Gestão de pessoas → neg_equipe_pagamentos[].dataPag, data local; lançado já pago pelo ＋ NOVO = a data digitada, nunca no futuro; desmarcou = some).
+  O cartão da conexão leva pagoEm; quem recebe vê "pago em DD/MM", o LANÇAR usa esse dia e MEUS RECEBIMENTOS conta o recebido pelo dia do pagamento (a receber continua pelo dia do trabalho). Cachê pago antes desta regra não tem o dia → usa o do trabalho.
+  vigia 7.8cx aceita dataPag no cartaoCache. teste_conexoes (+2) e teste_lancamentos 0 falhas. lancamentos.js v15, bw-conexoes v8, bw-conexoes-lancar v4, conexoes.js v8, layout v116, sw v439.
 ## Pendências (dono)
 - [ ] (11/12) FIXOS RENOVADOS SOZINHOS: dono (ou a gestão da casa) abrir Contas a pagar e conferir que os fixos têm os 6 próximos meses; conferir teste_conferencia_pj (6 falhas antigas).
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o

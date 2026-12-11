@@ -23,7 +23,7 @@
     return null;
   }
   function ja(id) { return !!achar(id); }
-  function quando(i, hoje) { var d = String((i.dados && i.dados.data) || "").slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) && d <= hoje ? d : hoje; }
+  function quando(i, hoje) { var d = String((i.dados && (i.dados.pagoEm || i.dados.data)) || "").slice(0, 10); return /^\d{4}-\d\d-\d\d$/.test(d) && d <= hoje ? d : hoje; }
   function marca(x, i, val) { x.cxRef = String(i.id); x.cxVal = val; x.cxEmp = String(i.empresa || "").slice(0, 60); x.cxEv = String((i.dados && i.dados.evento) || "").slice(0, 90); x.cxData = String((i.dados && i.dados.data) || "").slice(0, 10); return x; }
   function lancar(i, onde, v, hoje) {
     if (onde !== "pj" && onde !== "pf") throw new Error("ONDE");

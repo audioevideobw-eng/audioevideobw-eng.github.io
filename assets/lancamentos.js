@@ -104,11 +104,11 @@
     if (!ev) throw new Error("Escolha o evento.");
     var eq = c ? ler("neg_equipe_equipes").filter(function (q) { return (q.membros || []).some(function (m) { return String(m) === String(c.id); }); })[0] : null;
     p.colab = c ? c.nome : nome; p.colabId = c ? c.id : (p.colabId && p.colab === nome ? p.colabId : ""); if (eq || p.equipeId == null) p.equipeId = eq ? eq.id : "";
-    p.eventoId = String(ev.id); p.evento = ev.nome || ""; p.valor = v; p.data = d; p.obs = f.obs || ""; p.pago = f.pago === "sim" || f.pago === true; return p;
+    p.eventoId = String(ev.id); p.evento = ev.nome || ""; p.valor = v; p.data = d; p.obs = f.obs || ""; p.pago = f.pago === "sim" || f.pago === true; if (p.pago) p.dataPag = d && d <= hoje() ? d : hoje(); else delete p.dataPag; return p;
   }
   function pagarCache(id) {   /* PAGO ↔ NÃO PAGO */
     var l = ler("neg_equipe_pagamentos"), p = l.filter(function (x) { return String(x.id) === String(id); })[0]; if (!p) return;
-    p.pago = !p.pago; p._ed = Date.now(); p.data = p.data || hoje(); gravar("neg_equipe_pagamentos", l); cacheNoEvento(p); espelharEventos();
+    p.pago = !p.pago; if (p.pago) p.dataPag = hoje(); else delete p.dataPag; p._ed = Date.now(); p.data = p.data || hoje(); gravar("neg_equipe_pagamentos", l); cacheNoEvento(p); espelharEventos();
   }
 
   /* ---------- lista única ---------- */

@@ -174,12 +174,13 @@ with sync_playwright() as p:
         # A vê a resposta; muda a data → presença zera; tira da equipe → cartão some
         entrar("ua", DADOS_A); abrir(espera=3000); pg.click("[data-aba=envio]"); pg.wait_for_timeout(200)
         ok("confirmou presença" in corpo(), "A vê que B confirmou presença")
-        novo = json.loads(json.dumps(DADOS_A)); novo["neg_eventos"][0]["data"] = D(15); novo["neg_eventos"][0]["dataFim"] = D(16); novo["neg_eventos"][3]["equipeId"] = "q2"; novo["neg_equipe_pagamentos"][0]["pago"] = True
+        novo = json.loads(json.dumps(DADOS_A)); novo["neg_eventos"][0]["data"] = D(15); novo["neg_eventos"][0]["dataFim"] = D(16); novo["neg_eventos"][3]["equipeId"] = "q2"; novo["neg_equipe_pagamentos"][0]["pago"] = True; novo["neg_equipe_pagamentos"][0]["dataPag"] = D(-1)
         entrar("ua", novo); abrir(espera=3000); d = db()
         ok(sorted(s["ref"] for s in d["cp"] if s["tipo"] == "evento") == ["e1", "e5", "e6"], "tirar a pessoa da equipe do evento apaga o cartão")
         e1 = [s for s in d["cp"] if s["ref"] == "e1"][0]
         ok(e1["dados"]["data"] == D(15) and e1["resposta"] == "", "mudar a data atualiza o cartão e pede a presença de novo")
         ok([s for s in d["cp"] if s["ref"] == "p1"][0]["dados"]["pago"] is True, "marcar o cachê como PAGO atualiza o cartão")
+        ok([s for s in d["cp"] if s["ref"] == "p1"][0]["dados"].get("pagoEm") == D(-1), "o cartão leva o DIA DO PAGAMENTO lançado pela empresa")
         pg.click("[data-aba=minhas]"); pg.wait_for_timeout(200); pg.locator("[data-valor]").first.click(force=True); pg.wait_for_timeout(2500); d = db()
         ok(all(s["dados"]["valor"] is None for s in d["cp"] if s["tipo"] == "cache") and len([s for s in d["cp"] if s["tipo"] == "cache"]) == 2, "desligar MOSTRAR O VALOR tira o número dos cartões (fica só pago / a receber)")
 
@@ -219,7 +220,7 @@ with sync_playwright() as p:
         abrir(espera=2500); rc = pg.inner_text("#cxReceb") if pg.locator("#cxReceb").count() else ""
         ok("MEUS RECEBIMENTOS" in rc.upper() and "1.500,00" in rc and "DE QUEM" in rc.upper(), "MEUS RECEBIMENTOS: o valor lançado entra no total do ano, por mês e por empresa")
         tl = pg.evaluate("()=>[...document.querySelectorAll('#cxReceb .cx-tl')].map(e=>e.scrollWidth-e.clientWidth).reduce((a,b)=>Math.max(a,b),0)"); ok(tl <= 1, f"tabelas de recebimentos sem estouro ({tl})")
-        ok(orc[0].get("data") == D(0), f"trabalho que ainda vai acontecer: lança com a data de hoje ({orc[0].get('data')})")
+        ok(orc[0].get("data") == D(-1), f"lança no DIA DO PAGAMENTO que a empresa lançou ({orc[0].get('data')})")
         pg.wait_for_timeout(600); d = db(); cid = [x for x in d["cp"] if x["tipo"] == "cache" and x["dados"].get("evento") == "Convenção Alfa"][0]
         ok(cid.get("resposta") == "sim", "lançar avisa a empresa que ele recebeu (sem contar onde nem quanto lançou)")
         r = pg.evaluate("(id)=>{BWConexoes.moverLanc(id,'pj');return [JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]').length, JSON.parse(localStorage.getItem('bw_casa_orcamento_v1')||'[]').length, BWConexoesLancar.info(id).onde]}", cid["id"])

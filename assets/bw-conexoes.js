@@ -36,7 +36,7 @@
   function num(v) { try { if (window.__bwNum) return +window.__bwNum(v) || 0; } catch (e) {} var n = parseFloat(v); return isFinite(n) ? n : 0; }
   /* o cartão do CACHÊ: só o da própria pessoa — evento, data, pago ou não e, se a conexão deixar, o valor */
   function cartaoCache(p, mostra, nomeEv) {
-    return { evento: txt(nomeEv || p.evento, 90), evRef: txt(p.eventoId, 60), data: txt(p.data, 10), pago: !!p.pago, valor: mostra ? Math.round(num(p.valor) * 100) / 100 : null };
+    return { evento: txt(nomeEv || p.evento, 90), evRef: txt(p.eventoId, 60), data: txt(p.data, 10), pago: !!p.pago, pagoEm: p.pago && /^\d{4}-\d\d-\d\d$/.test(p.dataPag || "") ? p.dataPag : "", valor: mostra ? Math.round(num(p.valor) * 100) / 100 : null };
   }
   function cachesDoColab(colabId) {
     var col = ler("neg_equipe_colaboradores").filter(function (c) { return c && String(c.id) === String(colabId); })[0], nome = norm(col && col.nome);

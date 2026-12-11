@@ -112,7 +112,7 @@
       return '<div class="cx-item" style="--c:' + (d.pago ? "#22C55E" : "#F59E0B") + '"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] + " " + esc(d.data.slice(2, 4)) : "") + '</span></div><div style="min-width:0">' +
         (s.empresa ? '<span class="cx-selo">' + esc(s.empresa) + "</span>" : "") + '<span class="cx-selo ' + (d.pago ? "up" : "mid") + '">' + (d.pago ? (meu ? "✓ PAGO PELA EMPRESA" : "✓ PAGO") : (meu ? "A RECEBER" : "A PAGAR")) + "</span>" +
         (d.pago && s.resposta === "sim" ? '<span class="cx-selo up">' + (meu ? "VOCÊ CONFIRMOU" : "✓ CONFIRMOU O RECEBIMENTO") + "</span>" : d.pago && s.resposta === "nao" ? '<span class="cx-selo dn">' + (meu ? "VOCÊ AVISOU QUE NÃO RECEBEU" : "⚠ DIZ QUE NÃO RECEBEU") + "</span>" : "") +
-        "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + "</small>" +
+        "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + (d.pago && d.pagoEm ? " · pago em " + br(d.pagoEm) + "/" + esc(d.pagoEm.slice(2, 4)) : "") + "</small>" +
         (meu && d.pago && s.id ? (BWConexoes.jaLancado(s.id) ? lancadoHtml(s)
           : '<div class="cx-acoes" style="margin-top:6px">' + (d.valor == null ? '<input data-cxval="' + esc(s.id) + '" inputmode="decimal" placeholder="Valor (R$)" style="max-width:130px;font-size:16px">' : "") +
             '<button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pj">LANÇAR NA EMPRESA</button><button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pf">LANÇAR NA CASA</button>' + (s.resposta !== "nao" ? '<button class="bw-btn" type="button" data-cxrec="nao" data-id="' + esc(s.id) + '">NÃO RECEBI</button>' : '<button class="bw-btn" type="button" data-cxrec="sim" data-id="' + esc(s.id) + '">✓ RECEBI</button>') + "</div>") : "") +
@@ -126,18 +126,19 @@
       (s.resposta === "nao" ? '<button class="bw-btn" type="button" data-cxrec="sim" data-id="' + esc(s.id) + '">✓ RECEBI</button>' : '<button class="bw-btn" type="button" data-cxrec="nao" data-id="' + esc(s.id) + '">NÃO RECEBI</button>') + "</div>"; }
   function corta(lista, chave, n) { return MAIS[chave] || lista.length <= n ? lista : lista.slice(0, n); }
   function maisBt(lista, chave, n) { return lista.length > n && !MAIS[chave] ? '<div class="cx-acoes"><button class="bw-btn" type="button" data-mais="' + chave + '">VER TODOS (' + lista.length + ")</button></div>" : ""; }
-  /* MEUS RECEBIMENTOS: quanto recebeu por mês e por ano, e de quem (pela data do trabalho) */
+  /* MEUS RECEBIMENTOS: quanto recebeu por mês e por ano, e de quem (recebido = dia do pagamento lançado pela empresa; a receber = dia do trabalho) */
+  function diaR(s) { var d = s.dados || {}; return String((d.pago && d.pagoEm) || d.data || ""); }
   function recebHtml(cs) {
     var ids = {}; cs.forEach(function (s) { ids[s.id] = 1; });
     if (window.BWConexoesLancar && BWConexoesLancar.lista) cs = cs.concat(BWConexoesLancar.lista().filter(function (x) { return !ids[x.ref]; })
       .map(function (x) { return { id: "", empresa: (x.empresa || "Conexão encerrada"), dados: { data: x.data, pago: true, valor: x.valor, evento: x.evento } }; }));
     var vl = function (s) { var d = s.dados || {}; if (d.valor != null) return +d.valor || 0; return d.pago && s.id && window.BWConexoesLancar ? BWConexoesLancar.valor(s.id) : null; };
-    var anos = {}; cs.forEach(function (s) { var a = String((s.dados || {}).data || "").slice(0, 4); if (/^\d{4}$/.test(a)) anos[a] = 1; });
+    var anos = {}; cs.forEach(function (s) { var a = diaR(s).slice(0, 4); if (/^\d{4}$/.test(a)) anos[a] = 1; });
     var lst = Object.keys(anos).sort().reverse(); if (!lst.length) return "";
     if (!ANO || !anos[ANO]) ANO = anos[String(new Date().getFullYear())] ? String(new Date().getFullYear()) : lst[0];
-    var doAno = cs.filter(function (s) { return String((s.dados || {}).data || "").slice(0, 4) === ANO; });
+    var doAno = cs.filter(function (s) { return diaR(s).slice(0, 4) === ANO; });
     var meses = {}, emp = {}, tot = { r: 0, a: 0, n: 0, sv: 0 };
-    doAno.forEach(function (s) { var d = s.dados || {}, v = vl(s), m = +String(d.data).slice(5, 7), e = s.empresa || "Empresa";
+    doAno.forEach(function (s) { var d = s.dados || {}, v = vl(s), m = +diaR(s).slice(5, 7), e = s.empresa || "Empresa";
       var M = meses[m] = meses[m] || { r: 0, a: 0, n: 0 }, E = emp[e] = emp[e] || { r: 0, a: 0, n: 0 };
       M.n++; E.n++; tot.n++;
       if (v == null) { tot.sv++; return; }
