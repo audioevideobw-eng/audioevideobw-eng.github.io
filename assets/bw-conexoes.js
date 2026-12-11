@@ -138,27 +138,18 @@
   function pagosNovos() { var c = cache(), av = c.avPago || {}; return c.itens.filter(function (i) { return i.tipo === "cache" && av[i.id] && i.dados.pago && !jaLancado(i.id); }); }
   function despagos() { var c = cache(), av = c.avDesp || {}; return c.itens.filter(function (i) { return i.tipo === "cache" && av[i.id] && !i.dados.pago && jaLancado(i.id); }); }
   function novos() { return aConfirmar().length + pagosNovos().length + despagos().length; }
-  /* LANÇAR O CACHÊ RECEBIDO nas contas de quem recebeu — só com o toque dele; empresa (PJ, neg_fluxo) ou casa (PF, casa_orcamento); id cx_<cartão> = nunca entra duas vezes */
-  function jaLancado(id) { var k = "cx_" + id; return ler("neg_fluxo").some(function (x) { return x && x.id === k; }) || ler("casa_orcamento").some(function (x) { return x && x.id === k; }); }
-  function gravarLista(k, v) {
-    try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {}
-    try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); } catch (e) { return false; }
-    try { window.dispatchEvent(new CustomEvent("bw-dados", { detail: { chave: k } })); } catch (e) {}
-    return true;
-  }
+  /* LANÇAR O CACHÊ nas contas de quem trabalhou — só com o toque dele (o lançamento em si fica em bw-conexoes-lancar.js) */
+  /* o lançamento nas contas de quem recebe mora em assets/bw-conexoes-lancar.js (só no aparelho; este arquivo não toca em dado financeiro) */
+  function jaLancado(id) { return !!(window.BWConexoesLancar && BWConexoesLancar.ja(id)); }
   function ondeLancar(conexao) { var p = lerUi("ui_conexoes_lancar", {}); return (p && p[conexao]) || ""; }
   function lancarCache(id, onde, valorDigitado) {
     var c = cache(), i = c.itens.filter(function (x) { return x.id === id && x.tipo === "cache"; })[0];
-    if (!i) throw new Error("NAO_ACHEI"); if (onde !== "pj" && onde !== "pf") throw new Error("ONDE");
-    if (jaLancado(id)) return "ja";
-    var v = i.dados.valor != null ? +i.dados.valor : num(valorDigitado); if (!(v > 0)) throw new Error("SEM_VALOR");
-    var d = hoje(), desc = "Cachê — " + (i.dados.evento || "trabalho") + " (" + (i.empresa || "conexão") + ")";
-    if (onde === "pj") { var f = ler("neg_fluxo"); f.push({ id: "cx_" + id, c0: d, c1: "Entrada", c2: String(Math.round(v * 100) / 100), c3: desc, origem: "conexoes" }); gravarLista("neg_fluxo", f); }
-    else { var o = ler("casa_orcamento"); o.push({ id: "cx_" + id, c0: desc, c1: "Trabalho", c2: "Receita", c3: String(Math.round(v * 100) / 100), c4: d.slice(0, 7), data: d, origem: "conexoes" }); gravarLista("casa_orcamento", o); }
-    var p = lerUi("ui_conexoes_lancar", {}) || {}; p[i.conexao] = onde; gravaUi("ui_conexoes_lancar", p);
+    if (!i) throw new Error("NAO_ACHEI"); if (!window.BWConexoesLancar) throw new Error("SEM_MODULO");
+    var r = BWConexoesLancar.lancar(i, onde, i.dados.valor != null ? +i.dados.valor : num(valorDigitado), hoje());
+    if (r === "ok") { var p = lerUi("ui_conexoes_lancar", {}) || {}; p[i.conexao] = onde; gravaUi("ui_conexoes_lancar", p); }
     if (c.avPago) { delete c.avPago[id]; gravaUi(CACHE, c); }
     try { window.dispatchEvent(new Event("bw-conexoes")); } catch (e) {}
-    return "ok";
+    return r;
   }
   function dispensar(id) { var c = cache(); if (c.avPago) delete c.avPago[id]; if (c.avDesp) delete c.avDesp[id]; gravaUi(CACHE, c); try { window.dispatchEvent(new Event("bw-conexoes")); } catch (e) {} }
   async function autorizar(id, sim) { await responder(id, sim ? "sim" : "nao"); var c = cache(); c.itens.forEach(function (x) { if (x.id === id) x.resposta = sim ? "sim" : "nao"; }); gravaUi(CACHE, c);
@@ -173,7 +164,7 @@
         '<div class="bw-av-acoes"><button type="button" class="bw-av-bt" data-cxsim="' + esc(i.id) + '">✓ PÔR NA MINHA AGENDA</button><button type="button" class="bw-av-bt" data-cxnao="' + esc(i.id) + '">RECUSAR</button></div></div>'; });
     pg.forEach(function (i) { var d = i.dados, on = ondeLancar(i.conexao);
       h += '<div class="bw-av-ev"><div class="bw-av-evtop"><span class="bw-av-tile conta">💰</span><a href="conexoes.html#comigo"><b>Cachê pago' + (d.valor != null ? " · " + esc(rs(d.valor)) : "") + "</b><small>" + esc(d.evento || "Trabalho") + " · " + esc(i.empresa || "") + "</small></a></div>" +
-        '<div class="bw-av-acoes" data-cxbox="' + esc(i.id) + '">' + (d.valor == null ? '<input class="bw-av-val" inputmode="decimal" placeholder="Valor recebido (R$)" data-cxval="' + esc(i.id) + '" style="max-width:170px;font-size:16px">' : "") +
+        '<div class="bw-av-acoes" data-cxbox="' + esc(i.id) + '">' + (d.valor == null ? '<input class="bw-av-val" inputmode="decimal" placeholder="Valor do cachê (R$)" data-cxval="' + esc(i.id) + '" style="max-width:170px;font-size:16px">' : "") +
         (on ? '<button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="' + on + '">LANÇAR COMO RECEBIDO · ' + (on === "pj" ? "MINHA EMPRESA" : "MINHA CASA") + '</button><button type="button" class="bw-av-bt" data-cxtroca="' + esc(i.id) + '">TROCAR LUGAR</button>'
           : '<button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="pj">LANÇAR NA MINHA EMPRESA</button><button type="button" class="bw-av-bt" data-cxlanc="' + esc(i.id) + '" data-onde="pf">LANÇAR NA MINHA CASA</button>') +
         '<button type="button" class="bw-av-bt" data-cxdisp="' + esc(i.id) + '">AGORA NÃO</button></div></div>'; });
@@ -188,7 +179,7 @@
     q("[data-cxsim],[data-cxnao]").forEach(function (b) { b.onclick = async function () { var sim = !!b.dataset.cxsim; b.disabled = true;
       try { await autorizar(b.dataset.cxsim || b.dataset.cxnao, sim); diz(b, sim ? "✓ Na sua agenda e presença confirmada" : "Avisamos que você não pode"); setTimeout(refazer, 1200); } catch (e) { b.disabled = false; diz(b, msg(e.message)); } }; });
     q("[data-cxlanc]").forEach(function (b) { b.onclick = function () { var id = b.dataset.cxlanc, inp = box.querySelector('[data-cxval="' + id + '"]');
-      try { var r = lancarCache(id, b.dataset.onde, inp ? inp.value : null); diz(b, r === "ja" ? "Este cachê já estava lançado" : "✓ Lançado como recebido em " + (b.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); setTimeout(refazer, 1400); }
+      try { var r = lancarCache(id, b.dataset.onde, inp ? inp.value : null); diz(b, r === "ja" ? "Este cachê já estava lançado" : "✓ Lançado em " + (b.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); setTimeout(refazer, 1400); }
       catch (e) { if (e.message === "SEM_VALOR") { if (inp) { inp.focus(); inp.style.borderColor = "#EF4444"; } } else diz(b, "Não deu para lançar. Tente de novo."); } }; });
     q("[data-cxtroca]").forEach(function (b) { b.onclick = function () { var id = b.dataset.cxtroca, p = lerUi("ui_conexoes_lancar", {}) || {}, i = cache().itens.filter(function (x) { return x.id === id; })[0]; if (i) { delete p[i.conexao]; gravaUi("ui_conexoes_lancar", p); } refazer(); }; });
     q("[data-cxdisp]").forEach(function (b) { b.onclick = function () { dispensar(b.dataset.cxdisp); refazer(); }; });

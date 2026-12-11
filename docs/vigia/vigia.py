@@ -690,6 +690,10 @@ if _cx:
         if _fc: problemas.append("7.8cx conexões: cartaoCache() leva campo que não pode sair da conta: " + ", ".join(sorted(_fc)))
         if "mostra ?" not in _mc.group(1): problemas.append("7.8cx conexões: o valor do cachê precisa respeitar o 'mostrar valor' da conexão")
     if re.search(r"contratado|recebido|gastos|neg_fluxo|user_data|\.obs\b", _cx): problemas.append("7.8cx conexões: bw-conexoes.js cita dado financeiro que não pode sair da conta")
+    # 11/12: lançar o cachê recebido nas contas de quem recebe mora em assets/bw-conexoes-lancar.js — só no aparelho, nunca rede/conta direta
+    _cl = _arq("assets/bw-conexoes-lancar.js") or ""
+    if not _cl or re.search(r"fetch\(|XMLHttpRequest|sendBeacon|\.rpc\(|\.from\(|supabase", _cl): problemas.append("7.8cx conexões: assets/bw-conexoes-lancar.js falta ou fala com a internet (lançar é só no aparelho)")
+    if _cl and '"cx_"' not in _cl: problemas.append("7.8cx conexões: o lançamento do cachê precisa do id cx_<cartão> (nunca duas vezes)")
     _pg = open(os.path.join(RAIZ, "assets", "conexoes.js"), encoding="utf-8").read()
     for _l in _pg.split("\n"):
         for _v in re.findall(r"['\"] *\+ *((?:d|x|i|CONVITE)\.(?:nome_dono|nome_convidado|email_dono|email_convidado|local|hora|empresa|nome))\b", _l):
