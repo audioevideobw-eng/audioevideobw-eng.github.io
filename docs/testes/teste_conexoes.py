@@ -215,10 +215,32 @@ with sync_playwright() as p:
         ok(pg.evaluate("()=>JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]').length") == 0, "não entrou na empresa (PJ e PF não se misturam)")
         ok(pg.evaluate("()=>{var i=BWConexoes.cache().itens.filter(x=>x.tipo==='cache'&&x.dados.pago&&x.dados.evento==='Convenção Alfa')[0];return BWConexoes.lancarCache(i.id,'pj','10')}") == "ja" and pg.evaluate("()=>BWConexoes.pagosNovos().length") == 0, "o mesmo cachê nunca entra duas vezes")
         pg.keyboard.press("Escape"); pg.wait_for_timeout(200)
-        ok("Lançado nas suas contas" in pg.inner_text("#cxCorpo"), "MEUS CACHÊS mostra ✓ Lançado")
+        ok("Lançado em Minha casa" in pg.inner_text("#cxCorpo"), "MEUS CACHÊS mostra onde foi lançado")
         abrir(espera=2500); rc = pg.inner_text("#cxReceb") if pg.locator("#cxReceb").count() else ""
         ok("MEUS RECEBIMENTOS" in rc.upper() and "1.500,00" in rc and "DE QUEM" in rc.upper(), "MEUS RECEBIMENTOS: o valor lançado entra no total do ano, por mês e por empresa")
         tl = pg.evaluate("()=>[...document.querySelectorAll('#cxReceb .cx-tl')].map(e=>e.scrollWidth-e.clientWidth).reduce((a,b)=>Math.max(a,b),0)"); ok(tl <= 1, f"tabelas de recebimentos sem estouro ({tl})")
+        ok(orc[0].get("data") == D(0), f"trabalho que ainda vai acontecer: lança com a data de hoje ({orc[0].get('data')})")
+        pg.wait_for_timeout(600); d = db(); cid = [x for x in d["cp"] if x["tipo"] == "cache" and x["dados"].get("evento") == "Convenção Alfa"][0]
+        ok(cid.get("resposta") == "sim", "lançar avisa a empresa que ele recebeu (sem contar onde nem quanto lançou)")
+        r = pg.evaluate("(id)=>{BWConexoes.moverLanc(id,'pj');return [JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]').length, JSON.parse(localStorage.getItem('bw_casa_orcamento_v1')||'[]').length, BWConexoesLancar.info(id).onde]}", cid["id"])
+        ok(r == [1, 0, "pj"], f"MOVER PARA A EMPRESA: sai da casa e entra na empresa ({r})")
+        r = pg.evaluate("""(id)=>{var c=JSON.parse(localStorage.getItem('ui_conexoes_cache'));c.itens.forEach(x=>{if(x.id===id)x.dados.valor=1600});localStorage.setItem('ui_conexoes_cache',JSON.stringify(c));
+          var n=BWConexoes.valorMudou().length; BWConexoes.atualizarLanc(id); return [n, BWConexoesLancar.valor(id), BWConexoes.valorMudou().length]}""", cid["id"])
+        ok(r == [1, 1600, 0], f"empresa mudou o valor → aviso e ATUALIZAR MEU LANÇAMENTO ({r})")
+        r = pg.evaluate("""(id)=>{var a=BWConexoes.desfazerLanc(id); var f=JSON.parse(localStorage.getItem('bw_neg_fluxo_v1')||'[]');
+          f.push({id:'m1',c0:BWConexoes._hoje(),c1:'Entrada',c2:'1.600,00',c3:'Cachê da convenção'}); localStorage.setItem('bw_neg_fluxo_v1',JSON.stringify(f));
+          var b=BWConexoes.lancarCache(id,'pj',null); var c=BWConexoes.ligarCache(id); var f2=JSON.parse(localStorage.getItem('bw_neg_fluxo_v1'));
+          var d=BWConexoes.desfazerLanc(id); var f3=JSON.parse(localStorage.getItem('bw_neg_fluxo_v1'));
+          return [a, b, c, f2.length, f2[0].cxRef===id, d, f3.length, !f3[0].cxRef]}""", cid["id"])
+        ok(r == ["removido", "parecido", "ok", 1, True, "desligado", 1, True], f"lançamento feito À MÃO: o app pergunta, liga sem duplicar e desligar não apaga o dele ({r})")
+        pg.evaluate("(id)=>BWConexoes.confirmar(id,false)", cid["id"]); pg.wait_for_timeout(500); d = db()
+        ok([x for x in d["cp"] if x["id"] == cid["id"]][0].get("resposta") == "nao", "NÃO RECEBI chega para a empresa")
+        entrar("ua", novo); abrir(espera=3000)
+        ok(pg.evaluate("()=>BWConexoes.disputas().length") == 1, "a empresa recebe o aviso de que ele não recebeu")
+        pg.click("#bwSino"); pg.wait_for_timeout(400); ok("diz que não recebeu" in pg.inner_text("#bwAvCx"), "sino da empresa: fulano diz que não recebeu")
+        pg.keyboard.press("Escape"); pg.click("[data-aba=envio]") if pg.locator("[data-aba=envio]").count() else None; pg.wait_for_timeout(300)
+        ok("DIZ QUE NÃO RECEBEU" in pg.inner_text("#cxCorpo").upper(), "O QUE EU COMPARTILHO mostra o aviso no cachê")
+        entrar("ub")
 
         # B desconecta
         abrir(espera=3000); ok(D(15)[8:] in pg.inner_text("#cxCorpo") and "aguarda a sua resposta" in corpo(), "B vê a data nova e o pedido de resposta")

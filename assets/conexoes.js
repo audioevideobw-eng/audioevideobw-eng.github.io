@@ -75,8 +75,8 @@
 
   /* ---------- abas ---------- */
   function abas() {
-    var n = BWConexoes.novos(), pend = L ? L.minhas.filter(function (x) { return x.status === "pendente"; }).length : 0;
-    var A = [["comigo", "COMPARTILHADO COMIGO", n], ["minhas", "MINHAS CONEXÕES", 0], ["envio", "O QUE EU COMPARTILHO", 0]];
+    var nd = BWConexoes.disputas ? BWConexoes.disputas().length : 0, n = BWConexoes.novos() - nd, pend = L ? L.minhas.filter(function (x) { return x.status === "pendente"; }).length : 0;
+    var A = [["comigo", "COMPARTILHADO COMIGO", n], ["minhas", "MINHAS CONEXÕES", 0], ["envio", "O QUE EU COMPARTILHO", nd]];
     $("cxAbas").innerHTML = A.map(function (a) { return '<button class="bw-btn' + (ABA === a[0] ? " sel" : "") + '" type="button" data-aba="' + a[0] + '">' + a[1] + (a[2] ? "<i>" + a[2] + "</i>" : "") + "</button>"; }).join("");
   }
   function vazio(t) { return '<div class="cx-cx cx-vazio">' + t + "</div>"; }
@@ -110,17 +110,27 @@
     h += '<div class="cx-nums"><div><small>' + (meu ? "A RECEBER" : "A PAGAR") + "</small><b style=\"color:#F59E0B\">" + (comValor.length ? rs(ab) : nAb + (nAb === 1 ? " cachê" : " cachês")) + "</b></div><div><small>" + (meu ? "JÁ RECEBIDO" : "JÁ PAGO") + '</small><b style="color:#22C55E">' + (comValor.length ? rs(pg) : (lista.length - nAb) + (lista.length - nAb === 1 ? " cachê" : " cachês")) + "</b></div></div>";
     return h + corta(lista, chave, n).map(function (s) { var d = s.dados || {};
       return '<div class="cx-item" style="--c:' + (d.pago ? "#22C55E" : "#F59E0B") + '"><div class="cx-dia"><b>' + esc(d.data ? d.data.slice(8, 10) : "–") + "</b><span>" + (d.data ? MES[+d.data.slice(5, 7) - 1] + " " + esc(d.data.slice(2, 4)) : "") + '</span></div><div style="min-width:0">' +
-        (s.empresa ? '<span class="cx-selo">' + esc(s.empresa) + "</span>" : "") + '<span class="cx-selo ' + (d.pago ? "up" : "mid") + '">' + (d.pago ? (meu ? "✓ RECEBIDO" : "✓ PAGO") : (meu ? "A RECEBER" : "A PAGAR")) + "</span>" +
+        (s.empresa ? '<span class="cx-selo">' + esc(s.empresa) + "</span>" : "") + '<span class="cx-selo ' + (d.pago ? "up" : "mid") + '">' + (d.pago ? (meu ? "✓ PAGO PELA EMPRESA" : "✓ PAGO") : (meu ? "A RECEBER" : "A PAGAR")) + "</span>" +
+        (d.pago && s.resposta === "sim" ? '<span class="cx-selo up">' + (meu ? "VOCÊ CONFIRMOU" : "✓ CONFIRMOU O RECEBIMENTO") + "</span>" : d.pago && s.resposta === "nao" ? '<span class="cx-selo dn">' + (meu ? "VOCÊ AVISOU QUE NÃO RECEBEU" : "⚠ DIZ QUE NÃO RECEBEU") + "</span>" : "") +
         "<h4>" + esc(d.evento || "Evento") + "</h4><small>Cachê" + (d.valor != null ? " · <b>" + rs(d.valor) + "</b>" : "") + "</small>" +
-        (meu && d.pago && s.id ? (BWConexoes.jaLancado(s.id) ? '<small style="display:block;color:#22C55E">✓ Lançado nas suas contas</small>'
+        (meu && d.pago && s.id ? (BWConexoes.jaLancado(s.id) ? lancadoHtml(s)
           : '<div class="cx-acoes" style="margin-top:6px">' + (d.valor == null ? '<input data-cxval="' + esc(s.id) + '" inputmode="decimal" placeholder="Valor (R$)" style="max-width:130px;font-size:16px">' : "") +
-            '<button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pj">LANÇAR NA EMPRESA</button><button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pf">LANÇAR NA CASA</button></div>') : "") +
+            '<button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pj">LANÇAR NA EMPRESA</button><button class="bw-btn" type="button" data-cxlanc="' + esc(s.id) + '" data-onde="pf">LANÇAR NA CASA</button>' + (s.resposta !== "nao" ? '<button class="bw-btn" type="button" data-cxrec="nao" data-id="' + esc(s.id) + '">NÃO RECEBI</button>' : '<button class="bw-btn" type="button" data-cxrec="sim" data-id="' + esc(s.id) + '">✓ RECEBI</button>') + "</div>") : "") +
         "</div></div>"; }).join("") + maisBt(lista, chave, n);
   }
+  /* cachê já lançado: onde, quanto, mover entre empresa e casa, tirar (só o que foi feito pelo botão sai; o feito à mão só desliga) */
+  function lancadoHtml(s) { var f = window.BWConexoesLancar ? BWConexoesLancar.info(s.id) : null; if (!f) return "";
+    return '<small style="display:block;color:#22C55E">✓ Lançado em ' + (f.onde === "pj" ? "Minha empresa" : "Minha casa") + " · " + rs(f.valor) + (f.data && f.data.length >= 10 ? " · " + br(f.data) : "") + "</small>" +
+      '<div class="cx-acoes" style="margin-top:6px">' + (f.botao ? '<button class="bw-btn" type="button" data-cxmov="' + esc(s.id) + '" data-onde="' + (f.onde === "pj" ? "pf" : "pj") + '">MOVER PARA ' + (f.onde === "pj" ? "A CASA" : "A EMPRESA") + "</button>" : "") +
+      '<button class="bw-btn" type="button" data-cxdesf="' + esc(s.id) + '">' + (f.botao ? "TIRAR LANÇAMENTO" : "DESLIGAR") + "</button>" +
+      (s.resposta === "nao" ? '<button class="bw-btn" type="button" data-cxrec="sim" data-id="' + esc(s.id) + '">✓ RECEBI</button>' : '<button class="bw-btn" type="button" data-cxrec="nao" data-id="' + esc(s.id) + '">NÃO RECEBI</button>') + "</div>"; }
   function corta(lista, chave, n) { return MAIS[chave] || lista.length <= n ? lista : lista.slice(0, n); }
   function maisBt(lista, chave, n) { return lista.length > n && !MAIS[chave] ? '<div class="cx-acoes"><button class="bw-btn" type="button" data-mais="' + chave + '">VER TODOS (' + lista.length + ")</button></div>" : ""; }
   /* MEUS RECEBIMENTOS: quanto recebeu por mês e por ano, e de quem (pela data do trabalho) */
   function recebHtml(cs) {
+    var ids = {}; cs.forEach(function (s) { ids[s.id] = 1; });
+    if (window.BWConexoesLancar && BWConexoesLancar.lista) cs = cs.concat(BWConexoesLancar.lista().filter(function (x) { return !ids[x.ref]; })
+      .map(function (x) { return { id: "", empresa: (x.empresa || "Conexão encerrada"), dados: { data: x.data, pago: true, valor: x.valor, evento: x.evento } }; }));
     var vl = function (s) { var d = s.dados || {}; if (d.valor != null) return +d.valor || 0; return d.pago && s.id && window.BWConexoesLancar ? BWConexoesLancar.valor(s.id) : null; };
     var anos = {}; cs.forEach(function (s) { var a = String((s.dados || {}).data || "").slice(0, 4); if (/^\d{4}$/.test(a)) anos[a] = 1; });
     var lst = Object.keys(anos).sort().reverse(); if (!lst.length) return "";
@@ -131,7 +141,7 @@
       var M = meses[m] = meses[m] || { r: 0, a: 0, n: 0 }, E = emp[e] = emp[e] || { r: 0, a: 0, n: 0 };
       M.n++; E.n++; tot.n++;
       if (v == null) { tot.sv++; return; }
-      if (d.pago) { M.r += v; E.r += v; tot.r += v; } else { M.a += v; E.a += v; tot.a += v; } });
+      if (d.pago && s.resposta !== "nao") { M.r += v; E.r += v; tot.r += v; } else { M.a += v; E.a += v; tot.a += v; } });
     var h = '<div class="cx-cx" id="cxReceb"><h3>MEUS RECEBIMENTOS</h3><div class="cx-chips">' + lst.map(function (a) { return '<button class="bw-btn' + (a === ANO ? " sel" : "") + '" type="button" data-ano="' + a + '">' + a + "</button>"; }).join("") + "</div>";
     h += '<div class="cx-nums"><div><small>RECEBIDO EM ' + ANO + '</small><b style="color:#22C55E">' + rs(tot.r) + '</b></div><div><small>A RECEBER DE ' + ANO + '</small><b style="color:#F59E0B">' + rs(tot.a) + "</b></div></div>";
     h += '<div class="cx-tab"><div class="cx-tl cx-th"><span>MÊS</span><span>RECEBIDO</span><span>A RECEBER</span><span>TRAB.</span></div>' +
@@ -157,7 +167,7 @@
     var cs = c.itens.filter(function (i) { return i.tipo === "cache" && (!FILTRO || i.conexao === FILTRO); }).sort(function (a, b) { return (a.dados.pago ? 1 : 0) - (b.dados.pago ? 1 : 0) || String(b.dados.data || "").localeCompare(String(a.dados.data || "")); });
     if (cs.length) h += recebHtml(c.itens.filter(function (i) { return i.tipo === "cache"; }));
     if (cs.length) h += '<div class="cx-cx" id="cxCaches"><h3>MEUS CACHÊS</h3>' + cachesHtml(cs, true, "cc", 10) +
-      "<p style=\"margin:10px 0 0\">Quem lança e marca como pago é a empresa. Aqui você só acompanha.</p></div>";
+      "<p style=\"margin:10px 0 0\">A empresa marca o que pagou. Você lança nas suas contas quando quiser, e pode avisar se ainda não recebeu.</p></div>";
     if (antes.length) h += '<div class="cx-cx" id="cxHist"><h3>JÁ FEITOS (' + antes.length + ")</h3>" + corta(antes, "hist", 8).map(function (i) { return itemHtml(i, ""); }).join("") + maisBt(antes, "hist", 8) + "</div>";
     return h;
   }
@@ -233,8 +243,17 @@
   document.addEventListener("click", async function (ev) {
     var lc = ev.target.closest("#cxCorpo [data-cxlanc]");
     if (lc) { var inp = document.querySelector('#cxCorpo [data-cxval="' + lc.dataset.cxlanc + '"]');
-      try { var r = BWConexoes.lancarCache(lc.dataset.cxlanc, lc.dataset.onde, inp ? inp.value : null); aviso(r === "ja" ? "Já estava lançado" : "✓ Lançado em " + (lc.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); desenhar(); }
+      try { var r = BWConexoes.lancarCache(lc.dataset.cxlanc, lc.dataset.onde, inp ? inp.value : null);
+        if (r === "parecido") { var pa = BWConexoes.parecidoDe(lc.dataset.cxlanc);
+          if (confirm('Você já lançou "' + pa.desc + '" · ' + rs(pa.valor) + (pa.data ? " em " + br(pa.data.slice(0, 10)) : "") + '.\n\nÉ este cachê? OK = ligar a este lançamento (não duplica). Cancelar = lançar outro.')) { BWConexoes.ligarCache(lc.dataset.cxlanc); aviso("✓ Ligado ao lançamento que você já tinha"); desenhar(); return; }
+          r = BWConexoes.lancarCache(lc.dataset.cxlanc, lc.dataset.onde, inp ? inp.value : null, true); }
+        aviso(r === "ja" ? "Já estava lançado" : "✓ Lançado em " + (lc.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); desenhar(); }
       catch (e) { if (e.message === "SEM_VALOR") { aviso("Digite o valor recebido", 1); if (inp) inp.focus(); } else aviso("Não deu para lançar", 1); } return; }
+    var mv = ev.target.closest("#cxCorpo [data-cxmov]"); if (mv) { BWConexoes.moverLanc(mv.dataset.cxmov, mv.dataset.onde); aviso("✓ Movido para " + (mv.dataset.onde === "pj" ? "Minha empresa" : "Minha casa")); desenhar(); return; }
+    var df = ev.target.closest("#cxCorpo [data-cxdesf]"); if (df) { if (!confirm("Tirar este cachê das suas contas?")) return; var rr = BWConexoes.desfazerLanc(df.dataset.cxdesf); aviso(rr === "desligado" ? "✓ Desligado (o seu lançamento continua)" : "✓ Lançamento tirado"); desenhar(); return; }
+    var rc = ev.target.closest("#cxCorpo [data-cxrec]"); if (rc) { var sim = rc.dataset.cxrec === "sim";
+      if (!sim && !confirm("Avisar a empresa que você ainda não recebeu este cachê?")) return;
+      BWConexoes.confirmar(rc.dataset.id, sim).then(function () { aviso(sim ? "✓ A empresa vê que você recebeu" : "Avisamos a empresa"); desenhar(); }); return; }
     var b = ev.target.closest("[data-aba],[data-f],[data-cx],[data-resp],[data-mais],[data-ftipo],[data-ano]"); if (!b) return;
     if (b.dataset.mais) { MAIS[b.dataset.mais] = 1; desenhar(); return; }
     if (b.dataset.ano) { ANO = b.dataset.ano; desenhar(); return; }
