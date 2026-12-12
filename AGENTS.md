@@ -1825,6 +1825,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      cortado (aspas, chaves, colchetes) e descarta o campo pela metade; a lista de páginas vai por ÚLTIMO no texto; a função ganha folga de saída
      (max + 2000) e sistema até 6000. Ao mudar um texto de sistema, medir o tamanho que CHEGA na função (fetch interceptado), não o do arquivo.
 
+391. ASSISTENTE COM AUTONOMIA (11/12, dono: "esperto e com muita autonomia — disse que não conseguiria tirar algo agendado… abrir e executar tarefas no
+     máximo possível"): tipo "mexer" (apagar | concluir | alterar o que JÁ EXISTE: tarefas, contas, gastos da casa, lançamentos do negócio, eventos). A IA só diz
+     QUAL (palavras + dia); o item é achado no APARELHO (candidatos(): pontua palavras, dia, tipo, perto de hoje; linha automática fixo_/cache_/… nunca entra),
+     o cartão mostra o achado e os parecidos para trocar, e nada muda sem ✓ FAZER — apagar espera o ✓ mesmo com "lançar sem perguntar"; evento não é apagado
+     pelo assistente (leva cachês, documentos e espelhos). "abrir … e fazer …" guarda o pedido (sessionStorage bw_cmd_pend, 90 s) e roda o BWComandos ao chegar.
+     O texto da IA diz que ele CONSEGUE e nunca deve negar; o papo também. Ação nova do assistente = tipo em TIPOS_OK + SISTEMA + normalizar + cartão +
+     executar + regex de pendente + teste (docs/testes/teste_agente_mexer.py). Regex local de "concluir" com número = lançamento ("paguei 120 de uber").
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4496,8 +4504,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   teste_toque_tremido (0 falhas); motion_app, video_app, borda, toque_duplo, regua, motion_ferramentas, rolagem, layout, video_arrastar, roleta,
   agente_leitor, pede 0 falhas (teste_motion: as 2 antigas; tutoriais: narração faltando, conhecido). WebKit (Safari) não instala aqui (rede):
   conferido com Chromium simulando iPhone. bw-ferramentas v14, mo-app v6, ve-app v26, motion v16, bw-agente v31, layout v117, sw v442. PENTE FINO 388–390.
+- 11/12/2026 23:55 · Claude (dono: "sim" para a bw-ia + "assistente esperto e com muita autonomia… abrir e executar tarefas no máximo possível; crie as regras e ambiente"):
+  bw-ia publicada pelo painel (SHA 6d400735 → 6e6ed5b9, conferido recarregando); no ar o pedido com evento volta inteiro (end_turn, 218 tokens). ASSISTENTE ganhou
+  o tipo MEXER: "apaga a reunião de quinta", "já paguei a luz", "conclui a convenção", "passa o dentista para sexta às 10" — acha o item no aparelho, mostra o
+  cartão ✕ APAGAR / ✓ CONCLUIR / ✎ MUDAR com o item e os parecidos, faz no ✓; também sem IA. "abre o editor de vídeo e exporta" roda o comando ao abrir. Teste novo
+  teste_agente_mexer (0 falhas, sem IA 1280 e IA simulada 390); agente_leitor, pede, agente_arrastar, layout 0 falhas; vigia ✅. bw-agente v32, layout v118, sw v443. PENTE FINO 391.
 ## Pendências (dono)
-- [ ] (11/12) bw-ia: publicar a função com a folga de saída (max + 2000) e sistema até 6000 (aguarda o "sim"). Dono: no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
+- [ ] (11/12) Dono: testar o assistente mexendo no que já existe ("apaga…", "já paguei…", "passa … para …") e no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
 - [ ] (11/12) NOTA FISCAL: dono abrir Configuração fiscal → COMPETÊNCIA × CAIXA → NOV 2026, marcar SEM NOTA nos recebimentos informais e digitar 3.516,51 em CONFERIR (deve dar ✓).
 - [ ] (11/12) APP ANDROID: instalar o .apk novo (pode pedir login 1 vez) e, na próxima atualização, conferir que continua logado.
 - [ ] (11/12) FIXOS RENOVADOS SOZINHOS: dono (ou a gestão da casa) abrir Contas a pagar e conferir que os fixos têm os 6 próximos meses; conferir teste_conferencia_pj (6 falhas antigas).

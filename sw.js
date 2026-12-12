@@ -4,7 +4,7 @@
    - fontes de dados (milhas.json): network-first, cai no cache sem rede
    - APIs externas (BCB, er-api): NUNCA cacheadas — passam direto
    Versão no nome do cache: subir CACHE a cada publicação de conteúdo. */
-const CACHE = "bw-mesa-v442";
+const CACHE = "bw-mesa-v443";
 /* 11/12/2026 (dono: "o app parece pesado e lento ao abrir"): a lista tinha 42 arquivos (2,9 MB) que o aparelho baixava de novo A CADA
    publicação do site, junto com a abertura do app. Agora só o mínimo entra na instalação; cada página visitada continua sendo
    guardada na hora (rede primeiro, abaixo) e abre sem internet depois. */

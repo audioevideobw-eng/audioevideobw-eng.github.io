@@ -267,6 +267,11 @@
     var t = " " + extenso(sa(texto)).replace(/[!?;]/g, " ").replace(/\s+/g, " ") + " ", m, valor = 0;
     t = t.replace(/^ (ok |ei |oi |ola |e ai |fala )?(tio claudio|claudio|tio|agente|robo|assistente|brightway)[ ,]*/, " "); var nAss = nomeNorm(); if (nAss) t = t.replace(new RegExp("^ (ok |ei |oi |ola |e ai |fala )?" + nAss + "[ ,]*"), " ");
     var tt = t.trim();
+    /* 11/12: mexer no que já existe também sem IA — "apaga a reunião de quinta", "já paguei a conta de luz", "conclui o orçamento" */
+    var mx = tt.match(/^(apaga|apague|apagar|tira|tire|tirar|remove|remova|remover|cancela|cancele|cancelar|exclui|exclua|excluir|deleta|desmarca|desmarque) (.+)$/) || null, ac = "apagar";
+    if (!mx) { var mc = tt.match(/^(ja )?(paguei|conclui|concluir|terminei|fiz|marca como feit[oa]|marca como pag[oa]|da baixa n[ao]) (.+)$/);   /* com número é lançamento ("paguei 120 de uber"), não concluir */
+      if (mc && !/\d/.test(mc[3])) { ac = "concluir"; mx = [mc[0], mc[2], mc[3]]; } }
+    if (mx && !/\d+ ?(reais|real)/.test(mx[2])) { var dm = dataDe(" " + mx[2] + " "); return [{ tipo: "mexer", acao: ac, alvo: mx[2].replace(/\b(de |na |no |da |do )?(hoje|amanha|segunda|terca|quarta|quinta|sexta|sabado|domingo)( feira)?\b/g, " ").replace(/\s+/g, " ").trim(), data: dm || "" }]; }
     /* conversa (sem IA): despedida, agradecimento, saudação/resumo, piada, quem é você */
     if (/^(tchau|ate mais|ate logo|falou|so isso|e so isso|pode parar|chega|encerrar|desliga|para|pare)( (tio )?(claudio|obrigad[oa]|valeu|por hoje|de ouvir))*$/.test(tt) || /^(tchau|ate mais|ate logo|so isso)( |$)/.test(tt) || /^(obrigad[oa]|valeu)( .*)? (so isso|tchau)/.test(tt)) return [{ tipo: "fim" }];
     if (/^(obrigad[oa]|valeu|brigad[oa])/.test(tt) && tt.split(" ").length <= 4) return [{ tipo: "responder", texto: "Por nada! Tamo junto, é só me chamar." }];
@@ -276,6 +281,13 @@
     if (/^(oi|ola|e ai|opa|fala)( tudo bem| beleza)?$/.test(tt) || /^tudo (bem|bom|certo)/.test(tt)) return [{ tipo: "responder", texto: "Opa, tudo bão por aqui! Em que posso ajudar? Pode pedir um lançamento, uma tarefa ou perguntar como está o seu dia." }];
     var mn = String(texto).match(/(?:me chama(?:r)? de|pode me chamar de|meu nome [eé]) ([A-Za-zÀ-ÿ]{2,20})/i);
     if (mn) { uiSet("nome", cap(mn[1])); return [{ tipo: "responder", texto: "Combinado, " + cap(mn[1]) + "! Vou te chamar assim." }]; }
+    /* 11/12: "passa o dentista para sexta às 10" = mudar um item que JÁ EXISTE (com o nome do item antes do "para"); "muda para as 15h" segue sendo ajustar o último pedido */
+    var mm2 = tt.match(/^(muda|mude|mudar|troca|troque|passa|passe|remarca|remarque|adia|adie|transfere|altera|altere|joga) (o |a |os |as )?(.+?) (para|pra|pro) (.+)$/);
+    if (mm2 && !/^(as |a |\d)/.test(mm2[3]) && candidatos({ alvo: mm2[3], acao: "alterar" }).length) {
+      var t2 = " " + mm2[5] + " ", nv = {}, mh2 = t2.match(/(?:as|a) (\d{1,2})(?:h| horas|:)?(\d{2})?(?=\s)/) || t2.match(/ (\d{1,2})h(\d{2})?(?=\s)/), dj2 = dataDe(t2), mv2 = t2.match(/(?:r\$ ?)?([\d.]+(?:,\d{1,2})?) reais/);
+      if (mh2 && +mh2[1] < 24) nv.hora = dois(+mh2[1]) + ":" + dois(+(mh2[2] || 0)); if (dj2) nv.data = dj2; if (mv2) nv.valor = num(mv2[1]);
+      return [{ tipo: "mexer", acao: "alterar", alvo: mm2[3], novo: nv }];
+    }
     /* corrigir o último pedido: "muda para as 15h", "na verdade foi 50" */
     if (/^(muda|mude|mudar|troca|troque|trocar|altera|altere|alterar|passa|corrige|na verdade|melhor|nao,? )/.test(tt)) {
       var aj = { tipo: "ajustar" }, mh = t.match(/(?:as|a|para|pra) (\d{1,2})(?:h| horas|:)?(\d{2})?(?=\s)/) || t.match(/ (\d{1,2})h(\d{2})?(?=\s)/), dj = dataDe(t), mv = t.match(/(?:foi|era|e|valor|para|pra) (?:r\$ ?)?([\d.]+(?:,\d{1,2})?)(?: reais)?(?=\s)/);
@@ -370,14 +382,16 @@
     '- custo_evento: evento (nome EXATO da lista), descricao, valor, data\n' +
     '- consulta: fonte (agenda|casa|negocio|contas), periodo (hoje|amanha|semana|proxima_semana|mes|mes_passado|ano), data (AAAA-MM-DD se for UM dia, ex. "quinta"), filtro — perguntas sobre os DADOS dele\n' +
     '- resumo_dia: dia (hoje|amanha) — SÓ quando pede o resumo do dia/agenda: "como está meu dia", "bom dia", "o que tem pra hoje"\n' +
-    '- ajustar: só os campos a mudar (hora, data, valor, titulo, descricao) — corrigir o último pedido: "muda para as 15h", "na verdade foi 50"\n' +
+    '- ajustar: só os campos a mudar (hora, data, valor, titulo, descricao) — corrigir o ÚLTIMO pedido desta conversa: "muda para as 15h", "na verdade foi 50"\n' +
+    '- mexer: acao (apagar|concluir|alterar), alvo (palavras que identificam o item, ex. "reunião com a Golden", "conta de luz", "dentista"), data (dia em que o item está, se a pessoa disse), novo {data, hora, titulo, valor} (só em alterar) — mexer em algo que JÁ EXISTE na agenda, nas contas, nos lançamentos ou nos eventos: "tira/apaga/cancela a reunião de quinta", "já paguei a luz", "concluí o orçamento da Golden", "passa o dentista para sexta às 10"\n' +
     '- responder: texto — conversa, desabafo, piada, curiosidade, pergunta geral (1 a 3 frases faladas, sem emoji nem markdown)\n' +
     '- fim: despedida curta em "resposta" ("tchau", "só isso", "pode parar")\n- nada: peça em "resposta" o que falta\n' +
     'Regras: valor número com ponto; datas AAAA-MM-DD pelos PRÓXIMOS DIAS dados ("de manhã" 09:00, "à tarde" 14:00, "à noite" 19:00); gasto sem empresa/cliente/evento = gasto_casa; ' +
     '"recebi" de cliente = entrada_negocio; vários pedidos = várias ações; nunca invente valor nem dados dele; use a CONVERSA ANTERIOR para entender "e depois?", "muda isso". ' +
     'Nunca diga que algo foi lançado (quem lança é o app). Evento que não está na lista de EVENTOS: use gasto_negocio com o nome na descricao.\n' +
+    'AUTONOMIA: você CONSEGUE lançar, apagar, concluir e mudar itens que já existem (tipo mexer) e abrir qualquer ferramenta já fazendo algo lá (abrir com "fazer"). NUNCA diga que não consegue fazer algo dessa lista — devolva a ação; o app mostra o item certo e a pessoa confirma.\n' +
     /* 11/12: a lista de páginas cresceu e empurrava as REGRAS para depois do limite de texto da função (2000 letras): elas eram cortadas. A lista vai por último. */
-    '- abrir: pagina (' + Object.keys(PAGINAS).join(", ") + ')';
+    '- abrir: pagina, fazer (opcional: o que fazer ao chegar lá, ex. "exportar", "dividir aqui", "comprimir pdf") — pagina é uma destas: ' + Object.keys(PAGINAS).join(", ");
   /* 17/11: quando a IA Brightway cai (chave, limite do dia, sem internet) o assistente diz o MOTIVO, em vez de "não entendi" */
   var IA_ERRO = "";
   function motivoIA() {
@@ -402,7 +416,7 @@
       return o;
     } catch (e) { IA_ERRO = "rede"; return null; }
   }
-  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
+  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "mexer", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
   function achatar(a) {   /* 16/11: a IA às vezes devolve {"tarefa":{...}} ou {"acao":"tarefa"} — sem isso TODA ação virava "não entendi" */
     if (!a || typeof a !== "object") return null;
     if (a.tipo && TIPOS_OK.indexOf(a.tipo) >= 0) return a;
@@ -417,7 +431,7 @@
     var hist = (ESTADO.hist || []).slice(-4).map(function (h) { return "Pessoa: " + h.q + "\nAssistente: " + h.r; }).join("\n");
     try {
       var r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": PUB },
-        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se não souber, diga que não sabe. Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
+        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se a pessoa pedir para lançar, apagar, concluir, mudar ou abrir algo, NUNCA diga que não consegue: diga que é só pedir assim, ex. \"apaga a reunião de quinta\". Se não souber, diga que não sabe. Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
       var j = await r.json().catch(function () { return {}; }); marcarErro(r, j); anotar(j); return r.ok && j.texto ? String(j.texto).replace(/[*#_`]/g, "").trim().slice(0, 600) : "";
     } catch (e) { return ""; }
   }
@@ -441,6 +455,7 @@
     if (a.tipo === "gasto_casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria((a.descricao || "") + " " + (a.categoria || ""));
     if (a.tipo === "custo_evento") { var ev = Lanca.acharEvento(a.evento); a.eventoId = ev ? ev.id : ""; a.evento = ev ? ev.nome : (a.evento || ""); }
     if (a.hora && !/^\d{2}:\d{2}$/.test(a.hora)) a.hora = "";
+    if (a.tipo === "mexer") prepararMexer(a);
     return a;
   }
   async function entender(texto) {
@@ -454,6 +469,7 @@
     /* data dita com dia da semana/amanhã/"dia 20": o cálculo do aparelho vale (a IA errou "sexta" → domingo) */
     var tl = " " + extenso(sa(texto)) + " ", dl = dataDe(tl), datadas = r.acoes.filter(function (a) { return /tarefa|gasto|receita|entrada|conta_pagar|custo_evento/.test(a.tipo); });
     r.acoes.forEach(function (a) { if (a.tipo === "resumo_dia" && dl && dl !== hoje()) a.dataEsp = dl; if (a.tipo === "consulta" && a.fonte === "agenda") { var d1 = (dl && !/semana|mes|ano/.test(tl)) ? dl : (/^\d{4}-\d{2}-\d{2}$/.test(a.data || "") ? a.data : ""); if (d1) a._ini = d1; } });
+    r.acoes.forEach(function (a) { if (a.tipo === "mexer" && a.acao === "alterar" && dl && /\b(para|pra|pro)\b/.test(tl) && !(a.novo && a.novo.data)) { a.novo = a.novo || {}; a.novo.data = dl; } });
     if (dl && datadas.length === 1 && !/\d{1,2}\/\d{1,2}/.test(tl)) { var a1 = datadas[0]; if (a1.tipo === "conta_pagar") a1.vencimento = dl; else a1.data = dl; }
     if (r.acoes.some(function (a) { return !/^(nada|responder|fim)$/.test(a.tipo); })) r.resposta = "";   /* nunca "lembrete criado" antes de lançar */
     if (!r.acoes.length) r.acoes = [{ tipo: "nada" }];
@@ -462,9 +478,94 @@
     r.via = via; return r;
   }
 
+  /* ================= GERIR o que já existe (11/12/2026, dono: "quero o assistente esperto e com muita autonomia — ele disse que não
+     conseguiria tirar algo que estava agendado"): tipo "mexer" = apagar, concluir ou alterar um item que JÁ EXISTE. A IA só diz QUAL
+     (palavras + dia); o item é achado AQUI no aparelho (nada da agenda vai para a IA), o cartão mostra o item achado e os parecidos para
+     trocar, e nada muda sem ✓ (apagar pede o ✓ mesmo com "lançar sem perguntar"). Eventos: alterar data e concluir; apagar evento leva à
+     página (mexe em cachês, documentos e espelhos). ================= */
+  var STOP = { de: 1, da: 1, do: 1, das: 1, dos: 1, a: 1, o: 1, as: 1, os: 1, e: 1, com: 1, no: 1, na: 1, para: 1, pra: 1, pro: 1, um: 1, uma: 1, meu: 1, minha: 1, que: 1, hoje: 1, amanha: 1, dia: 1, ja: 1 };
+  function palavras(t) { return sa(t).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(function (w) { return w.length > 1 && !STOP[w]; }); }
+  function addDias(d, n) { var x = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10) + n); return ymd(x); }
+  var AUTO_ID = /^(fixo_|cache_|gasto_|receita_|ev_|pag_|cx_)/;
+  function candidatos(a) {
+    var out = [], h = hoje(), ini = addDias(h, -120), fim = addDias(h, 400);
+    ler("agenda_tarefas").forEach(function (t) { if (!t || !t.titulo) return;
+      var d = t.data || h; if (t.rep && a.data && a.data >= (t.data || "")) d = a.data;   /* tarefa que se repete: o dia pedido */
+      out.push({ k: "tf|" + t.id + "|" + d, fonte: "tf", id: t.id, titulo: t.titulo, data: d, hora: t.hora || "", rep: t.rep || "", tipo: "tarefa", feito: (t.feitos || []).indexOf(d) >= 0 }); });
+    ler("casa_contas").forEach(function (c) { if (c && c.c0) out.push({ k: "cc|" + c.id, fonte: "cc", id: c.id, titulo: c.c0, data: c.c2 || "", valor: num(c.c1), tipo: "conta", feito: String(c.c3 || "").toLowerCase() === "sim" }); });
+    ler("casa_orcamento").forEach(function (c) { if (c && c.c0) out.push({ k: "co|" + c.id, fonte: "co", id: c.id, titulo: c.c0, data: c.data || (c.c4 ? c.c4 + "-01" : ""), valor: num(c.c3), tipo: c.c2 === "Receita" ? "receita da casa" : "gasto da casa" }); });
+    ler("neg_fluxo").forEach(function (c) { if (c && c.c3 && !AUTO_ID.test(String(c.id))) out.push({ k: "fl|" + c.id, fonte: "fl", id: c.id, titulo: c.c3, data: c.c0 || "", valor: num(c.c2), tipo: c.c1 === "Entrada" ? "entrada do negócio" : "gasto do negócio" }); });
+    var fe = {}; ler("agenda_feitos").forEach(function (x) { if (x && x.id) fe[x.id] = 1; });
+    ler("neg_eventos").forEach(function (e) { if (e && e.nome) out.push({ k: "ev|" + e.id, fonte: "ev", id: e.id, titulo: e.nome, data: e.data || "", tipo: "evento", feito: !!fe["ev|" + e.id + "|dia"], dataFim: e.dataFim || "" }); });
+    var pw = palavras(a.alvo || a.titulo || a.descricao || ""), alvoS = sa(a.alvo || "").trim(), tipoDica = sa(a.alvo || "");
+    out.forEach(function (c) { var ts = sa(c.titulo), cw = palavras(c.titulo), p = 0;
+      pw.forEach(function (w) { if (cw.indexOf(w) >= 0) p += 12; else if (w.length > 3 && ts.indexOf(w.slice(0, -1)) >= 0) p += 7; });
+      if (alvoS && alvoS.length > 3 && (ts.indexOf(alvoS) >= 0 || alvoS.indexOf(ts) >= 0)) p += 20;
+      if (a.data && c.data === a.data) p += 18; else if (a.data && c.dataFim && a.data >= c.data && a.data <= c.dataFim) p += 14;
+      if (/conta|boleto|fatura|pagar/.test(tipoDica) && c.fonte === "cc") p += 6;
+      if (/reuniao|tarefa|lembrete|compromisso|ligar|dentista|medico/.test(tipoDica) && c.fonte === "tf") p += 6;
+      if (/evento|show|montagem/.test(tipoDica) && c.fonte === "ev") p += 6;
+      if (a.acao === "concluir" && c.feito) p -= 8;
+      if (c.data && (c.data < ini || c.data > fim)) p -= 6;
+      if (c.data) p += Math.max(0, 4 - Math.abs((new Date(c.data) - new Date(h)) / 864e5) / 15);   /* perto de hoje desempata */
+      c.p = p; });
+    return out.filter(function (c) { return c.p >= 10; }).sort(function (x, y) { return y.p - x.p; }).slice(0, 6);
+  }
+  function descItem(c) { return (c.tipo === "tarefa" ? "📅 " : c.tipo === "conta" ? "🧾 " : c.tipo === "evento" ? "🎬 " : "💵 ") + c.titulo + (c.data ? " · " + br(c.data).slice(0, 5) : "") + (c.hora ? " " + c.hora : "") + (c.valor ? " · " + moeda(c.valor) : "") + (c.rep ? " (repete)" : "") + (c.feito ? " · ✓ já feito" : ""); }
+  function prepararMexer(a) {
+    a.acao = /apag|exclu|tira|remov|cancel|delet/.test(sa(a.acao || "")) ? "apagar" : /conclu|feit|pag|termin|ok/.test(sa(a.acao || "")) ? "concluir" : "alterar";
+    a.novo = a.novo && typeof a.novo === "object" ? a.novo : {};
+    ["data", "hora", "titulo", "valor"].forEach(function (k) { if (a[k + "Nova"] != null && a.novo[k] == null) a.novo[k] = a[k + "Nova"]; });
+    if (a.novo.data && !/^\d{4}-\d{2}-\d{2}$/.test(a.novo.data)) delete a.novo.data;
+    if (a.novo.hora && !/^\d{2}:\d{2}$/.test(a.novo.hora)) delete a.novo.hora;
+    if (a.novo.valor != null) a.novo.valor = num(a.novo.valor);
+    if (a.data && !/^\d{4}-\d{2}-\d{2}$/.test(a.data)) a.data = "";
+    a.cands = candidatos(a); a.alvoK = a.cands[0] ? a.cands[0].k : "";
+  }
+  function mexer(a) {
+    var c = (a.cands || []).filter(function (x) { return x.k === a.alvoK; })[0]; if (!c) throw new Error("escolha qual item");
+    var nv = a.novo || {}, mapa = { tf: "agenda_tarefas", cc: "casa_contas", co: "casa_orcamento", fl: "neg_fluxo", ev: "neg_eventos" }, chave = mapa[c.fonte];
+    var l = ler(chave), it = l.filter(function (x) { return x && String(x.id) === String(c.id); })[0]; if (!it) throw new Error("não achei mais esse item");
+    var LINK = { tf: "index.html", cc: "contas.html", co: "orcamento.html", fl: "lancamentos.html?a=pj", ev: "eventos.html?ev=" + encodeURIComponent(c.id) };
+    var r = { id: c.id, onde: c.titulo, link: LINK[c.fonte] };
+    if (a.acao === "apagar") {
+      if (c.fonte === "ev") throw new Error("evento se apaga pela página Eventos (leva junto cachês e documentos) — toque em abrir");
+      gravar(chave, l.filter(function (x) { return x !== it; })); r.onde = "apagado: " + c.titulo; return r;
+    }
+    if (a.acao === "concluir") {
+      if (c.fonte === "tf") { it.feitos = it.feitos || []; if (it.feitos.indexOf(c.data) < 0) it.feitos.push(c.data); gravar(chave, l); r.onde = "concluído: " + c.titulo; return r; }
+      if (c.fonte === "cc") { it.c3 = "Sim"; gravar(chave, l); r.onde = "conta paga: " + c.titulo; return r; }
+      if (c.fonte === "ev") { var f = ler("agenda_feitos"), id = "ev|" + c.id + "|dia"; if (!f.some(function (x) { return x && x.id === id; })) f.push({ id: id, em: new Date().toISOString() }); gravar("agenda_feitos", f); r.onde = "evento concluído: " + c.titulo; return r; }
+      throw new Error("esse lançamento já está feito — quer apagar ou mudar?");
+    }
+    /* alterar */
+    var mud = 0;
+    if (c.fonte === "tf") { if (nv.data) { it.data = nv.data; mud++; } if (nv.hora) { it.hora = nv.hora; mud++; } if (nv.titulo) { it.titulo = cap(nv.titulo); mud++; } }
+    else if (c.fonte === "cc") { if (nv.data) { it.c2 = nv.data; mud++; } if (nv.valor > 0) { it.c1 = String(nv.valor); mud++; } if (nv.titulo) { it.c0 = cap(nv.titulo); mud++; } }
+    else if (c.fonte === "co") { if (nv.data) { it.data = nv.data; it.c4 = nv.data.slice(0, 7); mud++; } if (nv.valor > 0) { it.c3 = String(nv.valor); mud++; } if (nv.titulo) { it.c0 = cap(nv.titulo); mud++; } }
+    else if (c.fonte === "fl") { if (nv.data) { it.c0 = nv.data; mud++; } if (nv.valor > 0) { it.c2 = String(nv.valor); mud++; } if (nv.titulo) { it.c3 = cap(nv.titulo); mud++; } }
+    else if (c.fonte === "ev") { if (nv.data && it.data) { var dif = Math.round((new Date(nv.data) - new Date(it.data)) / 864e5); ["dataFim", "montagem", "desmontagem"].forEach(function (k) { if (it[k] && /^\d{4}-\d{2}-\d{2}$/.test(it[k])) it[k] = addDias(it[k], dif); }); it.data = nv.data; mud++; } if (nv.titulo) { it.nome = nv.titulo; mud++; } }
+    if (!mud) throw new Error("diga o que mudar (dia, hora, nome ou valor)");
+    gravar(chave, l); r.onde = "mudado: " + (nv.titulo || c.titulo); return r;
+  }
+  /* abrir uma ferramenta JÁ fazendo algo lá: o pedido fica guardado e o comando roda quando a página abrir (BWComandos) */
+  function guardarFazer(t) { try { sessionStorage.setItem("bw_cmd_pend", JSON.stringify({ t: String(t).slice(0, 120), em: Date.now() })); } catch (e) { } }
+  function rodarPendente() {
+    var p = null; try { p = JSON.parse(sessionStorage.getItem("bw_cmd_pend") || "null"); sessionStorage.removeItem("bw_cmd_pend"); } catch (e) { }
+    if (!p || !p.t || Date.now() - p.em > 90000) return;
+    var tent = 0; (function vai() {
+      var cmd = window.BWComandos && BWComandos.achar(p.t);
+      if (!cmd && tent++ < 12) return setTimeout(vai, 500);
+      montar(); abrir(false);
+      if (!cmd) { var m0 = "Abri a página, mas não achei como fazer \u201c" + p.t + "\u201d aqui. Diga \u201ccomandos\u201d para ver o que eu faço nesta tela."; ESTADO.acoes = [{ tipo: "responder", feito: true, texto: m0 }]; desenharAcoes(""); falar(m0); return; }
+      var rc = BWComandos.executar(cmd.id), fc = rc.erro ? "Não deu: " + rc.erro : (rc.msg || "Feito: " + rc.nome + ".");
+      ESTADO.acoes = [{ tipo: "responder", feito: true, texto: fc }]; desenharAcoes(""); status(rc.erro ? "Não deu." : "Feito."); falar(fc);
+    })();
+  }
+
   /* ================= executar ================= */
-  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI" };
-  function precisaValor(a) { return /gasto|receita|entrada|conta_pagar|custo_evento/.test(a.tipo); }
+  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI", mexer: "MUDAR" };
+  function precisaValor(a) { return a.tipo !== "mexer" && /gasto|receita|entrada|conta_pagar|custo_evento/.test(a.tipo); }
   function executar(a) {
     if (precisaValor(a) && !(num(a.valor) > 0)) throw new Error("falta o valor");
     switch (a.tipo) {
@@ -475,6 +576,7 @@
       case "conta_pagar": return Lanca.contaPagar({ descricao: a.descricao, valor: a.valor, vencimento: a.vencimento || a.data });
       case "tarefa": return Lanca.tarefa({ titulo: a.titulo || a.descricao, data: a.data, hora: a.hora, categoria: a.categoria });
       case "custo_evento": if (!a.eventoId) throw new Error("escolha o evento"); return Lanca.custoEvento({ eventoId: a.eventoId, descricao: a.descricao, valor: a.valor, data: a.data });
+      case "mexer": return mexer(a);
     }
     return null;
   }
@@ -814,7 +916,7 @@
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
     var r = await entender(txt);
     ESTADO.acoes = r.acoes; ESTADO.via = r.via;
-    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId); });
+    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
     desenharAcoes(r.resposta);
     status("Entendido (" + esc(r.via) + ").");
     var soInfo = r.acoes.filter(function (a) { return /consulta|abrir|nada|responder|resumo_dia|fim|ajustar/.test(a.tipo); });
@@ -830,12 +932,15 @@
     if (soInfo.some(function (a) { return a.tipo === "ajustar"; }) && ESTADO.anteriores) ESTADO.acoes = ESTADO.anteriores.concat(r.acoes.filter(function (a) { return a.tipo !== "nada"; }));
     desenharAcoes(r.resposta);
     var ab = r.acoes.filter(function (a) { return a.tipo === "abrir" && PAGINAS[a.pagina]; })[0];
-    if (ab && r.acoes.length === 1) { falar("Abrindo " + PAGINAS[ab.pagina][1]); lembrar(txt, "Abri " + PAGINAS[ab.pagina][1]); setTimeout(function () { location.href = PAGINAS[ab.pagina][0]; }, 900); return; }
-    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); });
-    if (pend && !auto) status("Entendido (" + esc(r.via) + "). Confira e toque em ✓ LANÇAR" + (ESTADO.porVoz && SR ? " — ou diga “sim”." : "."));
+    if (ab && r.acoes.length === 1) { var aqui = location.pathname.split("/").pop() || "index.html", dest = PAGINAS[ab.pagina][0].split("?")[0];
+      if (ab.fazer && aqui === dest) { guardarFazer(ab.fazer); rodarPendente(); lembrar(txt, "Fiz " + ab.fazer); return; }
+      if (ab.fazer) guardarFazer(ab.fazer);
+      falar("Abrindo " + PAGINAS[ab.pagina][1] + (ab.fazer ? " para " + ab.fazer : "")); lembrar(txt, "Abri " + PAGINAS[ab.pagina][1]); setTimeout(function () { location.href = PAGINAS[ab.pagina][0]; }, 900); return; }
+    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo); });
+    if (pend && !auto) status("Entendido (" + esc(r.via) + "). Confira e toque em ✓ " + (ESTADO.acoes.some(function (a) { return a.tipo === "mexer"; }) ? "FAZER" : "LANÇAR") + (ESTADO.porVoz && SR ? " — ou diga “sim”." : "."));
     if (pend) { var rs = resumo(ESTADO.acoes.filter(function (a) { return !a.feito; })); histR.push(rs); falas.push(rs); }
     lembrar(txt, histR.join(" "));
-    var lanc = ESTADO.acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); }); if (lanc.length) ESTADO.anteriores = lanc;
+    var lanc = ESTADO.acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); }); if (lanc.length) ESTADO.anteriores = lanc;   /* "mexer" não entra: o "muda para…" seguinte é sobre um item novo */
     if (encerra) { status("Até mais! Toque no robô quando precisar."); falar(falas.join(" ")); return; }
     if (auto && pend) { lancarTodas(ESTADO.porVoz ? continuar : null); return; }
     falar(falas.join(" "), !ESTADO.porVoz ? null : pend ? confirmarPorVoz : continuar);
@@ -862,8 +967,9 @@
     mapa[1](it); gravar(mapa[0], l); desenharAcoes(); return true;
   }
   function resumo(acoes) {
-    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); });
+    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo); });
     return acoes.map(function (a) {
+      if (a.tipo === "mexer") { var c0 = (a.cands || [])[0]; if (!c0) return "Não achei esse item. Fala de outro jeito ou com o dia."; return (a.acao === "apagar" ? "Apagar " : a.acao === "concluir" ? "Concluir " : "Mudar ") + c0.titulo + (c0.data ? ", de " + br(c0.data).slice(0, 5) : "") + ". Confirma?"; }
       if (a.tipo === "tarefa") return "Tarefa: " + (a.titulo || "") + (a.data ? ", " + br(a.data) : "") + (a.hora ? " às " + a.hora : "");
       return (NOMES[a.tipo] || "").toLowerCase() + ": " + (a.descricao || "") + (a.valor ? ", " + moeda(a.valor) : "");
     }).join(". ") + (acoes.length ? ". Confirma?" : "");
@@ -883,6 +989,18 @@
       if (a.tipo === "consulta") return '<div class="bwg-ac feito"><h4>📊 RESPOSTA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "abrir") return '<div class="bwg-ac feito"><h4>↗ ABRIR</h4><div class="bwg-resp">' + (PAGINAS[a.pagina] ? '<a href="' + PAGINAS[a.pagina][0] + '" style="color:#E8C26A">' + esc(PAGINAS[a.pagina][1]) + "</a>" : "Página não encontrada.") + "</div></div>";
       if (a.tipo === "nada") return '<div class="bwg-ac"><h4>🤔 NÃO ENTENDI</h4><div class="bwg-resp">' + esc(resposta || 'Fale, por exemplo: "lance 30 reais de lanche" ou "conta de luz de 250 que vence dia 20".') + "</div></div>";
+      if (a.tipo === "mexer") {
+        var tt = a.acao === "apagar" ? "✕ APAGAR" : a.acao === "concluir" ? "✓ CONCLUIR" : "✎ MUDAR";
+        if (a.feito) return '<div class="bwg-ac feito"><h4>' + tt + ' · FEITO</h4><div class="bwg-resp">' + esc(a.onde || "") + ' · <a href="' + esc(a.link || "#") + '" style="color:#E8C26A">abrir</a></div></div>';
+        pend++;
+        var hm = '<div class="bwg-ac" data-ac="' + i + '"><h4>' + tt + "</h4>" + campo(i, "acao", "O que fazer", "", a.acao, [["apagar", "Apagar"], ["concluir", "Concluir / marcar pago"], ["alterar", "Mudar"]]);
+        if (!(a.cands || []).length) return hm + '<div class="bwg-resp">Não achei “' + esc(a.alvo || "") + '” na agenda, nas contas nem nos lançamentos. Fale de outro jeito, com o dia (ex.: “a reunião de quinta”).</div><div class="bwg-acs"><button type="button" class="bwg-b" data-g="tirar" data-i="' + i + '">✕</button></div></div>';
+        hm += campo(i, "alvoK", "Qual", "", a.alvoK, a.cands.map(function (c) { return [c.k, descItem(c)]; }));
+        if (a.acao === "alterar") { var nv = a.novo || {}; hm += campo(i, "novo.data", "Novo dia", "date", nv.data || "") + campo(i, "novo.hora", "Nova hora", "time", nv.hora || "") + campo(i, "novo.titulo", "Novo nome", "text", nv.titulo || "") + campo(i, "novo.valor", "Novo valor (R$)", "number", nv.valor || ""); }
+        var cs = (a.cands || []).filter(function (c) { return c.k === a.alvoK; })[0];
+        if (a.acao === "apagar" && cs && cs.rep) hm += '<div class="bwg-resp">Essa tarefa se repete: apagar tira todas as repetições. Para tirar só um dia, escolha “Concluir”.</div>';
+        return hm + '<div class="bwg-acs"><button type="button" class="bwg-b ok" data-g="lancar" data-i="' + i + '">✓ FAZER</button><button type="button" class="bwg-b" data-g="tirar" data-i="' + i + '">✕</button></div></div>';
+      }
       if (a.feito) return '<div class="bwg-ac feito"><h4>✓ ' + esc(NOMES[a.tipo]) + " LANÇADO</h4><div class=\"bwg-resp\">" + esc(a.titulo || a.descricao || "") + (a.valor ? " · " + moeda(a.valor) : "") + ' · <a href="' + esc(a.link || "#") + '" style="color:#E8C26A">' + esc(a.onde || "abrir") + "</a></div></div>";
       pend++;
       var h = '<div class="bwg-ac" data-ac="' + i + '"><h4>' + esc(NOMES[a.tipo]) + "</h4>" + campo(i, "tipo", "É um(a)", "", a.tipo, TIPOS_TROCA);
@@ -917,7 +1035,7 @@
     if (g === "enviar") { var inp = painel.querySelector("#bwgTxt"); if (inp.value.trim()) { processar(inp.value.trim()); inp.value = ""; } return; }
     if (g === "ex") return processar(b.textContent);
     if (g === "tirar") { ESTADO.acoes.splice(i, 1); desenharAcoes(); return; }
-    if (g === "lancar") { if (lancar(i)) { desenharAcoes(); comemorar(); var a = ESTADO.acoes[i]; status("✓ Lançado em " + esc(a.onde || "") + "."); falar("Pronto, lançado."); } return; }
+    if (g === "lancar") { if (lancar(i)) { desenharAcoes(); comemorar(); var a = ESTADO.acoes[i]; status(a.tipo === "mexer" ? "✓ Feito: " + esc(a.onde || "") + "." : "✓ Lançado em " + esc(a.onde || "") + "."); falar(a.tipo === "mexer" ? "Pronto, feito." : "Pronto, lançado."); } return; }
     if (g === "todas") return lancarTodas();
   }
   function mudanca(e) {
@@ -925,11 +1043,14 @@
     if (el.dataset.u) { uiSet(el.dataset.u, el.type === "checkbox" ? el.checked : el.dataset.u === "velocidade" ? +el.value : el.value); if (/vozNome|tom|velocidade/.test(el.dataset.u)) falar("Opa! Aqui é " + (window.BWAssistente ? BWAssistente.quem() : "o seu assistente virtual") + "."); return; }
     if (el.dataset.k == null) return;
     var a = ESTADO.acoes[+el.dataset.i]; if (!a) return;
-    var v = el.value; if (el.dataset.k === "valor") v = num(v);
+    var v = el.value; if (/valor$/.test(el.dataset.k)) v = num(v);
+    if (el.dataset.k.indexOf("novo.") === 0) { a.novo = a.novo || {}; a.novo[el.dataset.k.slice(5)] = v; return; }
     a[el.dataset.k] = v;
+    if (a.tipo === "mexer" && /acao|alvoK/.test(el.dataset.k)) { if (el.dataset.k === "acao") a.cands = candidatos(a).length ? candidatos(a) : a.cands; desenharAcoes(); return; }
     if (el.dataset.k === "tipo") { if (v === "tarefa" && !a.titulo) a.titulo = a.descricao; if (v === "conta_pagar" && !a.vencimento) a.vencimento = a.data || hoje(); if (v === "gasto_casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria(a.descricao); if (!a.data) a.data = hoje(); desenharAcoes(); }
   }
 
   window.BWAgente = { melhorar: melhorar, abrir: function (escutar) { montar(); abrir(!!escutar); }, processar: function (t) { montar(); abrir(false); return processar(t); }, entenderLocal: entenderLocal, entender: entender, voz: function () { var v = melhorVoz(); return v ? { nome: v.name, homem: ehHomem(v), tom: tomDe(v), obj: v, velocidade: +ui("velocidade", 1.05) || 1.05 } : null; }, consultar: consultar, executar: executar, estado: ESTADO };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
+  setTimeout(rodarPendente, 1200);
 })();
