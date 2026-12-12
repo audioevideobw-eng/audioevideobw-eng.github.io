@@ -183,6 +183,10 @@
   function consultar(q) {
     var per = periodo(q.periodo), ini = per[0], fim = per[1], f = sa(q.filtro || "").trim(), bate = function (txt) { return !f || sa(txt).indexOf(f) >= 0; };
     if (q._ini) { ini = fim = q._ini; var am0 = new Date(); am0.setDate(am0.getDate() + 1); per[2] = q._ini === hoje() ? "hoje" : q._ini === ymd(am0) ? "amanhã" : (deYmd(q._ini).getDay() % 6 ? "na " : "no ") + SEMANA[deYmd(q._ini).getDay()] + ", dia " + br(q._ini).slice(0, 5); }
+    if (/^(lucro|cache|clientes|indicadores)$/.test(q.fonte || "")) return consultaPro(q, ini, fim, per[2]);
+    if (q.fonte === "eventos") { var evs = ler("neg_eventos").filter(function (e) { return e && e.nome && String(e.dataFim || e.data || "") >= hoje() && !/cancel/i.test(e.status || ""); }).sort(function (x, y) { return String(x.data).localeCompare(String(y.data)); });
+      if (!evs.length) return "Nenhum evento marcado daqui para frente.";
+      return "Próximos eventos: " + evs.slice(0, 6).map(function (e) { return br(e.data).slice(0, 5) + " " + e.nome + (e.local ? " (" + e.local + ")" : ""); }).join("; ") + "."; }
     if (q.fonte === "agenda") {
       var its = itensAgenda(ini, fim).filter(function (i) { return !i.feito && bate(i.titulo); })
         .sort(function (a, b) { return (a.data + (a.hora || "99")).localeCompare(b.data + (b.hora || "99")); });
@@ -267,6 +271,13 @@
     var t = " " + extenso(sa(texto)).replace(/[!?;]/g, " ").replace(/\s+/g, " ") + " ", m, valor = 0;
     t = t.replace(/^ (ok |ei |oi |ola |e ai |fala )?(tio claudio|claudio|tio|agente|robo|assistente|brightway)[ ,]*/, " "); var nAss = nomeNorm(); if (nAss) t = t.replace(new RegExp("^ (ok |ei |oi |ola |e ai |fala )?" + nAss + "[ ,]*"), " ");
     var tt = t.trim();
+    /* 11/12 (PRO × FREE): desfazer e perguntas do PRO também sem IA */
+    if (/^(desfaz|desfazer|desfaca|volta (o que (voce )?fez|isso|atras)|cancela o que (voce )?fez)( .*)?$/.test(tt)) return [{ tipo: "desfazer" }];
+    if (/quanto (eu )?(lucrei|ganhei de lucro)|qual (foi |e )?(o )?(meu )?lucro|meu lucro/.test(tt)) return [{ tipo: "consulta", fonte: "lucro", periodo: /ano/.test(tt) ? "ano" : /passado/.test(tt) ? "mes_passado" : "mes" }];
+    if (/caches? (a pagar|pendentes?|em aberto)|quanto devo (de cache|pra equipe|para a equipe)/.test(tt)) return [{ tipo: "consulta", fonte: "cache" }];
+    if (/ponto de equilibrio|margem de contribuicao/.test(tt)) return [{ tipo: "consulta", fonte: "indicadores", periodo: "mes" }];
+    if (/(maiores|melhores?) clientes?|quem (mais )?me paga mais/.test(tt)) return [{ tipo: "consulta", fonte: "clientes", periodo: /ano/.test(tt) ? "ano" : "ano" }];
+    if (/proximos eventos|meus eventos|quais eventos (eu )?tenho/.test(tt)) return [{ tipo: "consulta", fonte: "eventos" }];
     /* 11/12: mexer no que já existe também sem IA — "apaga a reunião de quinta", "já paguei a conta de luz", "conclui o orçamento" */
     var mx = tt.match(/^(apaga|apague|apagar|tira|tire|tirar|remove|remova|remover|cancela|cancele|cancelar|exclui|exclua|excluir|deleta|desmarca|desmarque) (.+)$/) || null, ac = "apagar";
     if (!mx) { var mc = tt.match(/^(ja )?(paguei|conclui|concluir|terminei|fiz|marca como feit[oa]|marca como pag[oa]|da baixa n[ao]) (.+)$/);   /* com número é lançamento ("paguei 120 de uber"), não concluir */
@@ -380,14 +391,18 @@
     '- conta_pagar: descricao (Energia, Água…), valor, vencimento\n' +
     '- tarefa: titulo, data, hora ("HH:MM" ou ""), categoria (tarefa, trabalho, pessoal, casa, saude, reuniao) — lembretes, compromissos, "tenho que", "preciso"\n' +
     '- custo_evento: evento (nome EXATO da lista), descricao, valor, data\n' +
-    '- consulta: fonte (agenda|casa|negocio|contas), periodo (hoje|amanha|semana|proxima_semana|mes|mes_passado|ano), data (AAAA-MM-DD se for UM dia, ex. "quinta"), filtro — perguntas sobre os DADOS dele\n' +
+    '- consulta: fonte (agenda|casa|negocio|contas|lucro|cache|clientes|eventos|indicadores), periodo (hoje|amanha|semana|proxima_semana|mes|mes_passado|ano), data (AAAA-MM-DD se for UM dia, ex. "quinta"), filtro — perguntas sobre os DADOS dele\n' +
     '- resumo_dia: dia (hoje|amanha) — SÓ quando pede o resumo do dia/agenda: "como está meu dia", "bom dia", "o que tem pra hoje"\n' +
     '- ajustar: só os campos a mudar (hora, data, valor, titulo, descricao) — corrigir o ÚLTIMO pedido desta conversa: "muda para as 15h", "na verdade foi 50"\n' +
+    '- evento: nome, data, dataFim (último dia, se for de vários dias), montagem, local, cliente, valor (contratado), equipe (nome da equipe), status (Orçamento|Confirmado) — criar um EVENTO de trabalho: "cria o evento da Arte Eventos dia 20 no Minascentro"\n' +
+    '- cache: colab (nome da pessoa), evento (nome EXATO da lista), valor, pago (true|false) — cachê da equipe: "lança 300 de cachê pro Anderson no evento Sicoob"\n' +
+    '- contato: nome, empresa, tel, servico, dataEvento, obs — novo cliente/contato no funil de vendas (CRM): "anota a Juliana da Cooperativa, quer transmissão em março"\n' +
+    '- desfazer: — desfazer o que o assistente acabou de fazer: "desfaz", "volta o que você fez"\n' +
     '- mexer: acao (apagar|concluir|alterar), alvo (palavras que identificam o item, ex. "reunião com a Golden", "conta de luz", "dentista"), data (dia em que o item está, se a pessoa disse), novo {data, hora, titulo, valor} (só em alterar) — mexer em algo que JÁ EXISTE na agenda, nas contas, nos lançamentos ou nos eventos: "tira/apaga/cancela a reunião de quinta", "já paguei a luz", "concluí o orçamento da Golden", "passa o dentista para sexta às 10"\n' +
     '- responder: texto — conversa, desabafo, piada, curiosidade, pergunta geral (1 a 3 frases faladas, sem emoji nem markdown)\n' +
     '- fim: despedida curta em "resposta" ("tchau", "só isso", "pode parar")\n- nada: peça em "resposta" o que falta\n' +
     'Regras: valor número com ponto; datas AAAA-MM-DD pelos PRÓXIMOS DIAS dados ("de manhã" 09:00, "à tarde" 14:00, "à noite" 19:00); gasto sem empresa/cliente/evento = gasto_casa; ' +
-    '"recebi" de cliente = entrada_negocio; vários pedidos = várias ações; nunca invente valor nem dados dele; use a CONVERSA ANTERIOR para entender "e depois?", "muda isso". ' +
+    '"recebi" de cliente = entrada_negocio; "paguei o cachê do X" = mexer concluir com alvo "cachê X"; "quanto lucrei", "ponto de equilíbrio" = consulta (lucro|indicadores); vários pedidos = várias ações; nunca invente valor nem dados dele; use a CONVERSA ANTERIOR para entender "e depois?", "muda isso". ' +
     'Nunca diga que algo foi lançado (quem lança é o app). Evento que não está na lista de EVENTOS: use gasto_negocio com o nome na descricao.\n' +
     'AUTONOMIA: você CONSEGUE lançar, apagar, concluir e mudar itens que já existem (tipo mexer) e abrir qualquer ferramenta já fazendo algo lá (abrir com "fazer"). NUNCA diga que não consegue fazer algo dessa lista — devolva a ação; o app mostra o item certo e a pessoa confirma.\n' +
     /* 11/12: a lista de páginas cresceu e empurrava as REGRAS para depois do limite de texto da função (2000 letras): elas eram cortadas. A lista vai por último. */
@@ -416,7 +431,7 @@
       return o;
     } catch (e) { IA_ERRO = "rede"; return null; }
   }
-  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "mexer", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
+  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "mexer", "evento", "cache", "contato", "desfazer", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
   function achatar(a) {   /* 16/11: a IA às vezes devolve {"tarefa":{...}} ou {"acao":"tarefa"} — sem isso TODA ação virava "não entendi" */
     if (!a || typeof a !== "object") return null;
     if (a.tipo && TIPOS_OK.indexOf(a.tipo) >= 0) return a;
@@ -456,6 +471,13 @@
     if (a.tipo === "custo_evento") { var ev = Lanca.acharEvento(a.evento); a.eventoId = ev ? ev.id : ""; a.evento = ev ? ev.nome : (a.evento || ""); }
     if (a.hora && !/^\d{2}:\d{2}$/.test(a.hora)) a.hora = "";
     if (a.tipo === "mexer") prepararMexer(a);
+    if (a.tipo === "evento") { a.nome = cap(a.nome || a.titulo || a.descricao || ""); ["data", "dataFim", "montagem"].forEach(function (k) { if (a[k] && !/^\d{4}-\d{2}-\d{2}$/.test(a[k])) a[k] = ""; }); if (!a.data) a.data = hoje(); a.status = /orc/.test(sa(a.status)) ? "Orçamento" : "Confirmado";
+      var eqs = ler("neg_equipe_equipes"), eqA = a.equipe ? eqs.filter(function (q) { return q && sa(q.nome).indexOf(sa(a.equipe)) >= 0; })[0] : null; a.equipeId = eqA ? String(eqA.id) : ""; }
+    if (a.tipo === "cache") { var evC = Lanca.acharEvento(a.evento); a.eventoId = evC ? String(evC.id) : ""; a.evento = evC ? evC.nome : (a.evento || ""); a.colab = cap(a.colab || a.nome || a.descricao || ""); a.pago = a.pago === true || a.pago === "true" || /^s/.test(sa(a.pago)); if (!a.data) a.data = hoje(); }
+    if (a.tipo === "contato") { a.nome = cap(a.nome || ""); if (a.dataEvento && !/^\d{4}-\d{2}(-\d{2})?$/.test(a.dataEvento)) a.dataEvento = ""; }
+    if (PRO_TIPOS.test(a.tipo) && !ehPro()) return { tipo: "pro", pedido: a.tipo, alvo: a.alvo || a.nome || a.colab || "" };   /* FREE: o cartão oferece o PRO */
+    if (a.tipo === "abrir" && a.fazer && !ehPro()) { a.semFazer = a.fazer; delete a.fazer; }
+    if (a.tipo === "consulta" && /lucro|indicadores|clientes|cache/.test(a.fonte || "") && !ehPro()) return { tipo: "pro", pedido: "consulta_" + a.fonte };
     return a;
   }
   async function entender(texto) {
@@ -478,6 +500,80 @@
     r.via = via; return r;
   }
 
+  /* ================= PLANOS (11/12/2026, dono: "o modo PRO faz tudo que está planejando e o FREE é limitado — isso agrega valor aos assinantes PRO"):
+     FREE = lançar gasto/receita/entrada/conta/tarefa/custo de evento, perguntas da agenda, contas e gastos, abrir páginas, desfazer.
+     PRO = além disso: mexer no que já existe, criar evento, cachê, contato no CRM, abrir JÁ fazendo algo, perguntas de lucro/indicadores/clientes/cachês.
+     O plano vem do servidor (bw_plano_meu → window.__bwPlano, layout.js); a IA conhece TODOS os tipos e o corte é feito aqui. ================= */
+  var PRO_TIPOS = /^(mexer|evento|cache|contato)$/;
+  function ehPro() { return window.__bwPlano === "pro"; }
+  var NOME_PRO = { mexer: "apagar, concluir e mudar o que já existe", evento: "criar evento completo", cache: "lançar e pagar cachês da equipe", contato: "anotar contatos no funil de vendas",
+    consulta_lucro: "perguntas sobre lucro", consulta_indicadores: "ponto de equilíbrio e indicadores", consulta_clientes: "ranking de clientes", consulta_cache: "cachês a pagar" };
+
+  /* DESFAZER: antes de cada ação o assistente guarda como as listas estavam; "desfaz" volta (os itens devolvidos ganham carimbo novo para vencer na sincronia) */
+  var CH_DESF = ["agenda_tarefas", "agenda_feitos", "casa_contas", "casa_orcamento", "neg_fluxo", "neg_eventos", "neg_equipe_pagamentos", "mkt_leads"], DESF = [];
+  function fotoListas() { var o = {}; CH_DESF.forEach(function (k) { o[k] = localStorage.getItem("bw_" + k + "_v1") || "[]"; }); return o; }
+  function guardarDesfazer(antes, rot) { var mud = {}; CH_DESF.forEach(function (k) { if ((localStorage.getItem("bw_" + k + "_v1") || "[]") !== antes[k]) mud[k] = antes[k]; }); if (Object.keys(mud).length) { DESF.push({ antes: mud, rot: rot }); if (DESF.length > 15) DESF.shift(); } }
+  function desfazer() {
+    var u = DESF.pop(); if (!u) return "Não tenho nada para desfazer agora.";
+    Object.keys(u.antes).forEach(function (k) { var velha = []; try { velha = JSON.parse(u.antes[k]) || []; } catch (e) { } var agora = ler(k), ids = {}; agora.forEach(function (x) { if (x) ids[String(x.id)] = JSON.stringify(x); });
+      velha.forEach(function (x) { if (x && ids[String(x.id)] !== JSON.stringify(x)) x._ed = Date.now(); }); gravar(k, velha); });
+    return "Pronto, desfiz: " + u.rot + ".";
+  }
+
+  /* criar evento, cachê e contato no MESMO formato das páginas (EVENTOS, LANÇAMENTOS, CRM) */
+  function criarEvento(a) {
+    if (!a.nome) throw new Error("falta o nome do evento");
+    var eq = ler("neg_equipe_equipes").filter(function (q) { return String(q.id) === String(a.equipeId); })[0];
+    var e = { id: Date.now(), nome: a.nome, data: a.data || hoje(), dataFim: a.dataFim && a.dataFim > (a.data || "") ? a.dataFim : "", tipo: "Outro", local: a.local || "", cliente: a.cliente || "", equipeId: eq ? eq.id : "", equipeNome: eq ? eq.nome : "",
+      status: a.status || "Confirmado", tel: "", email: "", montagem: a.montagem || "", desmontagem: "", contrato: "", orcado: "", contratado: num(a.valor) > 0 ? String(num(a.valor)) : "", recebido: "", obs: "", origem: "agente" };
+    var l = ler("neg_eventos"); l.push(e); gravar("neg_eventos", l);
+    return { id: e.id, onde: "Eventos: " + e.nome, link: "eventos.html?ev=" + encodeURIComponent(e.id) };
+  }
+  function cacheNoEv(p) {   /* cachê pago vira gasto do evento (pag_<id>), como na página LANÇAMENTOS */
+    var l = ler("neg_eventos"), gid = "pag_" + p.id, mudou = false;
+    l.forEach(function (e) { var g = (e.gastos || []).filter(function (x) { return x.id === gid; })[0], aqui = p.pago && String(e.id) === String(p.eventoId);
+      if (aqui) { var nv = { id: gid, desc: "Cachê — " + p.colab, valor: num(p.valor), data: p.data || hoje(), comprovante: null, caminho: null }; if (g) Object.assign(g, nv); else { e.gastos = e.gastos || []; e.gastos.push(nv); } mudou = true; }
+      else if (g) { e.gastos.splice(e.gastos.indexOf(g), 1); mudou = true; } });
+    if (mudou) gravar("neg_eventos", l);
+  }
+  function criarCache(a) {
+    if (!a.eventoId) throw new Error("escolha o evento"); if (!(num(a.valor) > 0)) throw new Error("falta o valor"); if (!a.colab) throw new Error("falta quem recebe");
+    var ev = ler("neg_eventos").filter(function (e) { return String(e.id) === String(a.eventoId); })[0];
+    var col = ler("neg_equipe_colaboradores").filter(function (c) { return c && sa(c.nome) === sa(a.colab); })[0] || ler("neg_equipe_colaboradores").filter(function (c) { return c && sa(c.nome).indexOf(sa(a.colab)) === 0; })[0];
+    var eq = col ? ler("neg_equipe_equipes").filter(function (q) { return (q.membros || []).some(function (m) { return String(m) === String(col.id); }); })[0] : null;
+    var p = { id: Date.now(), equipeId: eq ? eq.id : "", colabId: col ? col.id : "", colab: col ? col.nome : a.colab, eventoId: String(ev.id), evento: ev.nome || "", valor: num(a.valor), data: a.data || hoje(), obs: "", pago: !!a.pago, origem: "agente" };
+    if (p.pago) p.dataPag = hoje();
+    var l = ler("neg_equipe_pagamentos"); l.push(p); gravar("neg_equipe_pagamentos", l); if (p.pago) cacheNoEv(p);
+    return { id: p.id, onde: "Cachê de " + p.colab + (p.pago ? " (pago)" : " (a pagar)"), link: "lancamentos.html?nicho=evento&periodo=tudo" };
+  }
+  function criarContato(a) {
+    if (!a.nome) throw new Error("falta o nome do contato");
+    var d = hoje(), ld = { id: "ld_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), nome: a.nome, empresa: a.empresa || "", tel: a.tel || "", email: "", servico: a.servico || "", dataEvento: a.dataEvento || "", local: "", convidados: "",
+      origem: "Assistente", campanha: "", etapa: "novo", criadoEm: d, etapas: { novo: d }, obs: a.obs || "", hist: [{ em: new Date().toISOString(), tipo: "sistema", txt: "Anotado pelo assistente" }] };
+    var l = ler("mkt_leads"); l.push(ld); gravar("mkt_leads", l);
+    return { id: ld.id, onde: "Funil de vendas: " + ld.nome, link: "captacao.html" };
+  }
+  /* perguntas PRO: calculadas no aparelho, nada vai para a IA */
+  function fluxoPJ() { var F = ler("neg_fluxo"); try { if (window.__bwFluxoPJ) F = window.__bwFluxoPJ(F, ler("neg_eventos"), ler("neg_equipe_pagamentos"), hoje()); } catch (e) { } return F; }
+  function consultaPro(q, ini, fim, rotulo) {
+    if (q.fonte === "lucro") { var ent = 0, sai = 0; fluxoPJ().forEach(function (x) { var d = String(x.c0 || ""); if (!d || d < ini || d > fim || d > hoje() || x.fonte === "pendente") return; if (sa(x.c1).indexOf("entrada") === 0) ent += num(x.c2); else sai += num(x.c2); });
+      return "Na empresa " + rotulo + ": entrou " + moeda(ent) + ", saiu " + moeda(sai) + " e o resultado foi " + moeda(ent - sai) + (ent ? ", margem de " + Math.round((ent - sai) / ent * 100) + "%." : "."); }
+    if (q.fonte === "cache") { var ab = ler("neg_equipe_pagamentos").filter(function (p) { return p && !p.pago; }), tot = ab.reduce(function (s0, p) { return s0 + num(p.valor); }, 0);
+      if (!ab.length) return "Nenhum cachê a pagar. Tudo em dia com a equipe!";
+      var por = {}; ab.forEach(function (p) { por[p.colab] = (por[p.colab] || 0) + num(p.valor); });
+      return "Você tem " + ab.length + " cachê" + (ab.length > 1 ? "s" : "") + " a pagar, somando " + moeda(tot) + ": " + Object.keys(por).slice(0, 6).map(function (k) { return k + " " + moeda(por[k]); }).join("; ") + "."; }
+    if (q.fonte === "clientes") { var cl = {}; ler("neg_eventos").forEach(function (e) { var d = String(e.data || ""); if (!e || d < ini || d > fim) return; var v = num(e.recebido) || num(e.contratado), k = e.cliente || e.nome; if (v) cl[k] = (cl[k] || 0) + v; });
+      var L = Object.keys(cl).sort(function (x, y) { return cl[y] - cl[x]; }); if (!L.length) return "Não achei eventos com valor " + rotulo + ".";
+      return "Seus maiores clientes " + rotulo + ": " + L.slice(0, 5).map(function (k, i) { return (i + 1) + ". " + k + " (" + moeda(cl[k]) + ")"; }).join("; ") + "."; }
+    if (q.fonte === "indicadores") {
+      if (!window.BWIndicadores) { carregarIndicadores(); return "Estou abrindo os indicadores. Pergunte de novo em um segundo."; }
+      var D = {}; ["neg_eventos", "neg_equipe_pagamentos", "neg_fluxo", "neg_fixos", "neg_propostas"].forEach(function (k) { D[k] = ler(k); });
+      var R = BWIndicadores.calcular(D, /ano/.test(q.periodo || "") ? "12m" : /mes/.test(q.periodo || "") || !q.periodo ? "mes" : "6m", hoje());
+      return "Faturamento " + moeda(R.fat) + ", lucro " + moeda(R.lucro) + " (" + Math.round((R.ml || 0) * 100) + "%). Ponto de equilíbrio: " + (isFinite(R.pe) ? moeda(R.pe) + " por mês" + (isFinite(R.peEv) ? ", uns " + R.peEv + " eventos" : "") : "ainda sem dados de custo fixo") + ". " + (R.maiorCli ? "Maior cliente: " + R.maiorCli + "." : ""); }
+    return "";
+  }
+  function carregarIndicadores() { if (window.BWIndicadores || document.querySelector('script[src*="indicadores.js"]')) return; var sc = document.createElement("script"); sc.src = "assets/indicadores.js?v=7"; document.head.appendChild(sc); }
+
   /* ================= GERIR o que já existe (11/12/2026, dono: "quero o assistente esperto e com muita autonomia — ele disse que não
      conseguiria tirar algo que estava agendado"): tipo "mexer" = apagar, concluir ou alterar um item que JÁ EXISTE. A IA só diz QUAL
      (palavras + dia); o item é achado AQUI no aparelho (nada da agenda vai para a IA), o cartão mostra o item achado e os parecidos para
@@ -495,6 +591,7 @@
     ler("casa_contas").forEach(function (c) { if (c && c.c0) out.push({ k: "cc|" + c.id, fonte: "cc", id: c.id, titulo: c.c0, data: c.c2 || "", valor: num(c.c1), tipo: "conta", feito: String(c.c3 || "").toLowerCase() === "sim" }); });
     ler("casa_orcamento").forEach(function (c) { if (c && c.c0) out.push({ k: "co|" + c.id, fonte: "co", id: c.id, titulo: c.c0, data: c.data || (c.c4 ? c.c4 + "-01" : ""), valor: num(c.c3), tipo: c.c2 === "Receita" ? "receita da casa" : "gasto da casa" }); });
     ler("neg_fluxo").forEach(function (c) { if (c && c.c3 && !AUTO_ID.test(String(c.id))) out.push({ k: "fl|" + c.id, fonte: "fl", id: c.id, titulo: c.c3, data: c.c0 || "", valor: num(c.c2), tipo: c.c1 === "Entrada" ? "entrada do negócio" : "gasto do negócio" }); });
+    ler("neg_equipe_pagamentos").forEach(function (p) { if (p && p.colab) out.push({ k: "cp|" + p.id, fonte: "cp", id: p.id, titulo: "Cachê " + p.colab + (p.evento ? " (" + p.evento + ")" : ""), data: p.data || "", valor: num(p.valor), tipo: "cachê", feito: !!p.pago }); });
     var fe = {}; ler("agenda_feitos").forEach(function (x) { if (x && x.id) fe[x.id] = 1; });
     ler("neg_eventos").forEach(function (e) { if (e && e.nome) out.push({ k: "ev|" + e.id, fonte: "ev", id: e.id, titulo: e.nome, data: e.data || "", tipo: "evento", feito: !!fe["ev|" + e.id + "|dia"], dataFim: e.dataFim || "" }); });
     var pw = palavras(a.alvo || a.titulo || a.descricao || ""), alvoS = sa(a.alvo || "").trim(), tipoDica = sa(a.alvo || "");
@@ -505,13 +602,14 @@
       if (/conta|boleto|fatura|pagar/.test(tipoDica) && c.fonte === "cc") p += 6;
       if (/reuniao|tarefa|lembrete|compromisso|ligar|dentista|medico/.test(tipoDica) && c.fonte === "tf") p += 6;
       if (/evento|show|montagem/.test(tipoDica) && c.fonte === "ev") p += 6;
+      if (/cache/.test(tipoDica) && c.fonte === "cp") p += 10; else if (/cache/.test(tipoDica)) p -= 6;
       if (a.acao === "concluir" && c.feito) p -= 8;
       if (c.data && (c.data < ini || c.data > fim)) p -= 6;
       if (c.data) p += Math.max(0, 4 - Math.abs((new Date(c.data) - new Date(h)) / 864e5) / 15);   /* perto de hoje desempata */
       c.p = p; });
     return out.filter(function (c) { return c.p >= 10; }).sort(function (x, y) { return y.p - x.p; }).slice(0, 6);
   }
-  function descItem(c) { return (c.tipo === "tarefa" ? "📅 " : c.tipo === "conta" ? "🧾 " : c.tipo === "evento" ? "🎬 " : "💵 ") + c.titulo + (c.data ? " · " + br(c.data).slice(0, 5) : "") + (c.hora ? " " + c.hora : "") + (c.valor ? " · " + moeda(c.valor) : "") + (c.rep ? " (repete)" : "") + (c.feito ? " · ✓ já feito" : ""); }
+  function descItem(c) { return (c.tipo === "tarefa" ? "📅 " : c.tipo === "conta" ? "🧾 " : c.tipo === "evento" ? "🎬 " : c.tipo === "cachê" ? "👥 " : "💵 ") + c.titulo + (c.data ? " · " + br(c.data).slice(0, 5) : "") + (c.hora ? " " + c.hora : "") + (c.valor ? " · " + moeda(c.valor) : "") + (c.rep ? " (repete)" : "") + (c.feito ? " · ✓ já feito" : ""); }
   function prepararMexer(a) {
     a.acao = /apag|exclu|tira|remov|cancel|delet/.test(sa(a.acao || "")) ? "apagar" : /conclu|feit|pag|termin|ok/.test(sa(a.acao || "")) ? "concluir" : "alterar";
     a.novo = a.novo && typeof a.novo === "object" ? a.novo : {};
@@ -524,17 +622,18 @@
   }
   function mexer(a) {
     var c = (a.cands || []).filter(function (x) { return x.k === a.alvoK; })[0]; if (!c) throw new Error("escolha qual item");
-    var nv = a.novo || {}, mapa = { tf: "agenda_tarefas", cc: "casa_contas", co: "casa_orcamento", fl: "neg_fluxo", ev: "neg_eventos" }, chave = mapa[c.fonte];
+    var nv = a.novo || {}, mapa = { tf: "agenda_tarefas", cc: "casa_contas", co: "casa_orcamento", fl: "neg_fluxo", ev: "neg_eventos", cp: "neg_equipe_pagamentos" }, chave = mapa[c.fonte];
     var l = ler(chave), it = l.filter(function (x) { return x && String(x.id) === String(c.id); })[0]; if (!it) throw new Error("não achei mais esse item");
-    var LINK = { tf: "index.html", cc: "contas.html", co: "orcamento.html", fl: "lancamentos.html?a=pj", ev: "eventos.html?ev=" + encodeURIComponent(c.id) };
+    var LINK = { tf: "index.html", cc: "contas.html", co: "orcamento.html", fl: "lancamentos.html?a=pj", ev: "eventos.html?ev=" + encodeURIComponent(c.id), cp: "lancamentos.html?nicho=evento&periodo=tudo" };
     var r = { id: c.id, onde: c.titulo, link: LINK[c.fonte] };
     if (a.acao === "apagar") {
       if (c.fonte === "ev") throw new Error("evento se apaga pela página Eventos (leva junto cachês e documentos) — toque em abrir");
-      gravar(chave, l.filter(function (x) { return x !== it; })); r.onde = "apagado: " + c.titulo; return r;
+      gravar(chave, l.filter(function (x) { return x !== it; })); if (c.fonte === "cp") { it.pago = false; cacheNoEv(it); } r.onde = "apagado: " + c.titulo; return r;
     }
     if (a.acao === "concluir") {
       if (c.fonte === "tf") { it.feitos = it.feitos || []; if (it.feitos.indexOf(c.data) < 0) it.feitos.push(c.data); gravar(chave, l); r.onde = "concluído: " + c.titulo; return r; }
       if (c.fonte === "cc") { it.c3 = "Sim"; gravar(chave, l); r.onde = "conta paga: " + c.titulo; return r; }
+      if (c.fonte === "cp") { it.pago = true; it.dataPag = hoje(); it._ed = Date.now(); gravar(chave, l); cacheNoEv(it); r.onde = "cachê pago: " + it.colab; return r; }
       if (c.fonte === "ev") { var f = ler("agenda_feitos"), id = "ev|" + c.id + "|dia"; if (!f.some(function (x) { return x && x.id === id; })) f.push({ id: id, em: new Date().toISOString() }); gravar("agenda_feitos", f); r.onde = "evento concluído: " + c.titulo; return r; }
       throw new Error("esse lançamento já está feito — quer apagar ou mudar?");
     }
@@ -544,6 +643,7 @@
     else if (c.fonte === "cc") { if (nv.data) { it.c2 = nv.data; mud++; } if (nv.valor > 0) { it.c1 = String(nv.valor); mud++; } if (nv.titulo) { it.c0 = cap(nv.titulo); mud++; } }
     else if (c.fonte === "co") { if (nv.data) { it.data = nv.data; it.c4 = nv.data.slice(0, 7); mud++; } if (nv.valor > 0) { it.c3 = String(nv.valor); mud++; } if (nv.titulo) { it.c0 = cap(nv.titulo); mud++; } }
     else if (c.fonte === "fl") { if (nv.data) { it.c0 = nv.data; mud++; } if (nv.valor > 0) { it.c2 = String(nv.valor); mud++; } if (nv.titulo) { it.c3 = cap(nv.titulo); mud++; } }
+    else if (c.fonte === "cp") { if (nv.valor > 0) { it.valor = nv.valor; mud++; } if (nv.data) { it.data = nv.data; mud++; } if (mud) { gravar(chave, l); cacheNoEv(it); r.onde = "cachê mudado: " + it.colab; return r; } }
     else if (c.fonte === "ev") { if (nv.data && it.data) { var dif = Math.round((new Date(nv.data) - new Date(it.data)) / 864e5); ["dataFim", "montagem", "desmontagem"].forEach(function (k) { if (it[k] && /^\d{4}-\d{2}-\d{2}$/.test(it[k])) it[k] = addDias(it[k], dif); }); it.data = nv.data; mud++; } if (nv.titulo) { it.nome = nv.titulo; mud++; } }
     if (!mud) throw new Error("diga o que mudar (dia, hora, nome ou valor)");
     gravar(chave, l); r.onde = "mudado: " + (nv.titulo || c.titulo); return r;
@@ -564,8 +664,8 @@
   }
 
   /* ================= executar ================= */
-  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI", mexer: "MUDAR" };
-  function precisaValor(a) { return a.tipo !== "mexer" && /gasto|receita|entrada|conta_pagar|custo_evento/.test(a.tipo); }
+  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI", mexer: "MUDAR", evento: "EVENTO", cache: "CACHÊ DA EQUIPE", contato: "CONTATO NO FUNIL" };
+  function precisaValor(a) { return /^(gasto_casa|receita_casa|gasto_negocio|entrada_negocio|conta_pagar|custo_evento|cache)$/.test(a.tipo); }
   function executar(a) {
     if (precisaValor(a) && !(num(a.valor) > 0)) throw new Error("falta o valor");
     switch (a.tipo) {
@@ -577,6 +677,9 @@
       case "tarefa": return Lanca.tarefa({ titulo: a.titulo || a.descricao, data: a.data, hora: a.hora, categoria: a.categoria });
       case "custo_evento": if (!a.eventoId) throw new Error("escolha o evento"); return Lanca.custoEvento({ eventoId: a.eventoId, descricao: a.descricao, valor: a.valor, data: a.data });
       case "mexer": return mexer(a);
+      case "evento": return criarEvento(a);
+      case "cache": return criarCache(a);
+      case "contato": return criarContato(a);
     }
     return null;
   }
@@ -916,10 +1019,10 @@
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
     var r = await entender(txt);
     ESTADO.acoes = r.acoes; ESTADO.via = r.via;
-    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
+    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
     desenharAcoes(r.resposta);
     status("Entendido (" + esc(r.via) + ").");
-    var soInfo = r.acoes.filter(function (a) { return /consulta|abrir|nada|responder|resumo_dia|fim|ajustar/.test(a.tipo); });
+    var soInfo = r.acoes.filter(function (a) { return /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|^pro$/.test(a.tipo); });
     var falas = [], encerra = false, histR = [];
     soInfo.forEach(function (a) {
       if (a.tipo === "consulta") { a.feito = true; a.resposta = consultar(a); falas.push(a.resposta); histR.push("(respondi com os dados dele)"); }
@@ -928,15 +1031,17 @@
       if (a.tipo === "fim") { a.feito = true; a.texto = r.resposta || ["Valeu! Até mais.", "Tchau, até a próxima!", "Falou! Qualquer coisa é só me chamar."][Math.floor(Math.random() * 3)]; falas.push(a.texto); encerra = true; }
       if (a.tipo === "nada") { falas.push(r.resposta || "Não entendi. Pode repetir?"); histR.push(r.resposta || "Não entendi."); }
       if (a.tipo === "ajustar") { a.feito = true; a.texto = ajustarUltimo(a); falas.push(a.texto); histR.push(a.texto); }
+      if (a.tipo === "desfazer") { a.feito = true; a.texto = desfazer(); falas.push(a.texto); histR.push(a.texto); }
+      if (a.tipo === "pro") { a.feito = true; a.texto = "Isso é do plano PRO: " + (NOME_PRO[a.pedido] || "esse recurso") + ". No PRO eu faço isso por você."; falas.push(a.texto); histR.push(a.texto); }
     });
     if (soInfo.some(function (a) { return a.tipo === "ajustar"; }) && ESTADO.anteriores) ESTADO.acoes = ESTADO.anteriores.concat(r.acoes.filter(function (a) { return a.tipo !== "nada"; }));
     desenharAcoes(r.resposta);
     var ab = r.acoes.filter(function (a) { return a.tipo === "abrir" && PAGINAS[a.pagina]; })[0];
     if (ab && r.acoes.length === 1) { var aqui = location.pathname.split("/").pop() || "index.html", dest = PAGINAS[ab.pagina][0].split("?")[0];
       if (ab.fazer && aqui === dest) { guardarFazer(ab.fazer); rodarPendente(); lembrar(txt, "Fiz " + ab.fazer); return; }
-      if (ab.fazer) guardarFazer(ab.fazer);
+      if (ab.fazer) guardarFazer(ab.fazer); else if (ab.semFazer) falar("Abrir e já fazer " + ab.semFazer + " é do plano PRO. Vou só abrir.");
       falar("Abrindo " + PAGINAS[ab.pagina][1] + (ab.fazer ? " para " + ab.fazer : "")); lembrar(txt, "Abri " + PAGINAS[ab.pagina][1]); setTimeout(function () { location.href = PAGINAS[ab.pagina][0]; }, 900); return; }
-    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo); });
+    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo); });
     if (pend && !auto) status("Entendido (" + esc(r.via) + "). Confira e toque em ✓ " + (ESTADO.acoes.some(function (a) { return a.tipo === "mexer"; }) ? "FAZER" : "LANÇAR") + (ESTADO.porVoz && SR ? " — ou diga “sim”." : "."));
     if (pend) { var rs = resumo(ESTADO.acoes.filter(function (a) { return !a.feito; })); histR.push(rs); falas.push(rs); }
     lembrar(txt, histR.join(" "));
@@ -967,8 +1072,11 @@
     mapa[1](it); gravar(mapa[0], l); desenharAcoes(); return true;
   }
   function resumo(acoes) {
-    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer/.test(a.tipo); });
+    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo); });
     return acoes.map(function (a) {
+      if (a.tipo === "evento") return "Evento " + (a.nome || "") + (a.data ? ", dia " + br(a.data).slice(0, 5) : "") + (a.local ? ", em " + a.local : "") + ". Confirma?";
+      if (a.tipo === "cache") return "Cachê de " + moeda(a.valor) + " para " + (a.colab || "") + (a.evento ? " no " + a.evento : "") + (a.pago ? ", já pago" : ", a pagar") + ". Confirma?";
+      if (a.tipo === "contato") return "Contato " + (a.nome || "") + (a.empresa ? ", da " + a.empresa : "") + " no funil. Confirma?";
       if (a.tipo === "mexer") { var c0 = (a.cands || [])[0]; if (!c0) return "Não achei esse item. Fala de outro jeito ou com o dia."; return (a.acao === "apagar" ? "Apagar " : a.acao === "concluir" ? "Concluir " : "Mudar ") + c0.titulo + (c0.data ? ", de " + br(c0.data).slice(0, 5) : "") + ". Confirma?"; }
       if (a.tipo === "tarefa") return "Tarefa: " + (a.titulo || "") + (a.data ? ", " + br(a.data) : "") + (a.hora ? " às " + a.hora : "");
       return (NOMES[a.tipo] || "").toLowerCase() + ": " + (a.descricao || "") + (a.valor ? ", " + moeda(a.valor) : "");
@@ -989,6 +1097,18 @@
       if (a.tipo === "consulta") return '<div class="bwg-ac feito"><h4>📊 RESPOSTA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "abrir") return '<div class="bwg-ac feito"><h4>↗ ABRIR</h4><div class="bwg-resp">' + (PAGINAS[a.pagina] ? '<a href="' + PAGINAS[a.pagina][0] + '" style="color:#E8C26A">' + esc(PAGINAS[a.pagina][1]) + "</a>" : "Página não encontrada.") + "</div></div>";
       if (a.tipo === "nada") return '<div class="bwg-ac"><h4>🤔 NÃO ENTENDI</h4><div class="bwg-resp">' + esc(resposta || 'Fale, por exemplo: "lance 30 reais de lanche" ou "conta de luz de 250 que vence dia 20".') + "</div></div>";
+      if (a.tipo === "desfazer") return '<div class="bwg-ac feito"><h4>↶ DESFEITO</h4><div class="bwg-resp">' + esc(a.texto || "") + "</div></div>";
+      if (a.tipo === "pro") return '<div class="bwg-ac feito"><h4>🔒 RECURSO PRO</h4><div class="bwg-resp">' + esc(a.texto || "") + ' <a href="pro.html" style="color:#E8C26A;font-weight:800">ASSINAR O PRO ›</a></div></div>';
+      if (/^(evento|cache|contato)$/.test(a.tipo)) {
+        if (a.feito) return '<div class="bwg-ac feito"><h4>✓ ' + esc(NOMES[a.tipo]) + ' FEITO</h4><div class="bwg-resp">' + esc(a.onde || "") + ' · <a href="' + esc(a.link || "#") + '" style="color:#E8C26A">abrir</a></div></div>';
+        pend++;
+        var hx = '<div class="bwg-ac" data-ac="' + i + '"><h4>' + esc(NOMES[a.tipo]) + "</h4>";
+        if (a.tipo === "evento") hx += campo(i, "nome", "Nome", "text", a.nome) + campo(i, "data", "Dia", "date", a.data) + campo(i, "dataFim", "Até (vários dias)", "date", a.dataFim || "") + campo(i, "montagem", "Montagem", "date", a.montagem || "") + campo(i, "local", "Local", "text", a.local || "") + campo(i, "cliente", "Cliente", "text", a.cliente || "") + campo(i, "valor", "Valor (R$)", "number", a.valor || "") +
+          campo(i, "equipeId", "Equipe", "", a.equipeId, [["", "— sem equipe —"]].concat(ler("neg_equipe_equipes").filter(function (q) { return q && q.nome; }).map(function (q) { return [String(q.id), q.nome]; }))) + campo(i, "status", "Situação", "", a.status, ["Confirmado", "Orçamento"]);
+        if (a.tipo === "cache") hx += campo(i, "colab", "Quem recebe", "text", a.colab) + campo(i, "valor", "Valor (R$)", "number", a.valor || "") + campo(i, "eventoId", "Evento", "", a.eventoId, [["", "— escolha —"]].concat(Lanca.eventos().slice(0, 40).map(function (e) { return [String(e.id), e.nome + (e.data ? " · " + br(e.data) : "")]; }))) + campo(i, "pago", "Situação", "", a.pago ? "sim" : "nao", [["nao", "A pagar"], ["sim", "Já paguei"]]);
+        if (a.tipo === "contato") hx += campo(i, "nome", "Nome", "text", a.nome) + campo(i, "empresa", "Empresa", "text", a.empresa || "") + campo(i, "tel", "WhatsApp", "text", a.tel || "") + campo(i, "servico", "Serviço", "text", a.servico || "") + campo(i, "obs", "Observação", "text", a.obs || "");
+        return hx + '<div class="bwg-acs"><button type="button" class="bwg-b ok" data-g="lancar" data-i="' + i + '">✓ FAZER</button><button type="button" class="bwg-b" data-g="tirar" data-i="' + i + '">✕</button></div></div>';
+      }
       if (a.tipo === "mexer") {
         var tt = a.acao === "apagar" ? "✕ APAGAR" : a.acao === "concluir" ? "✓ CONCLUIR" : "✎ MUDAR";
         if (a.feito) return '<div class="bwg-ac feito"><h4>' + tt + ' · FEITO</h4><div class="bwg-resp">' + esc(a.onde || "") + ' · <a href="' + esc(a.link || "#") + '" style="color:#E8C26A">abrir</a></div></div>';
@@ -1017,11 +1137,11 @@
   }
   function lancar(i, silencioso) {
     var a = ESTADO.acoes[i]; if (!a || a.feito) return true;
-    try { var r = executar(a); a.feito = true; if (r) { a.onde = r.onde; a.link = r.link; a.idSalvo = r.id; } ESTADO.ultimo = a; return true; }
+    try { var antes = fotoListas(), r = executar(a); guardarDesfazer(antes, resumo([a]).replace(/\. Confirma\?$/, "") || NOMES[a.tipo] || "a última ação"); a.feito = true; if (r) { a.onde = r.onde; a.link = r.link; a.idSalvo = r.id; } ESTADO.ultimo = a; return true; }
     catch (e) { if (!silencioso) { status("⚠️ " + esc(e.message || e) + " — complete o campo e toque em ✓ LANÇAR."); falar(e.message || ""); } return false; }
   }
   function lancarTodas(depois) {
-    var ok = 0, falhou = 0; ESTADO.acoes.forEach(function (a, i) { if (a.feito || /consulta|abrir|nada|responder|resumo_dia|fim|ajustar/.test(a.tipo)) return; if (lancar(i, true)) ok++; else falhou++; });
+    var ok = 0, falhou = 0; ESTADO.acoes.forEach(function (a, i) { if (a.feito || /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|^pro$/.test(a.tipo)) return; if (lancar(i, true)) ok++; else falhou++; });
     desenharAcoes(); if (ok) { comemorar(); status("✓ " + ok + " lançamento" + (ok > 1 ? "s" : "") + " feito" + (ok > 1 ? "s" : "") + (falhou ? " · " + falhou + " precisa(m) de ajuste" : "") + "."); falar(ok > 1 ? "Pronto, lancei " + ok + " itens." : "Pronto, lançado.", depois); }
     else if (falhou) status("Complete os campos marcados e toque em ✓ LANÇAR.");
   }
@@ -1044,6 +1164,7 @@
     if (el.dataset.k == null) return;
     var a = ESTADO.acoes[+el.dataset.i]; if (!a) return;
     var v = el.value; if (/valor$/.test(el.dataset.k)) v = num(v);
+    if (el.dataset.k === "pago") { a.pago = v === "sim"; return; }
     if (el.dataset.k.indexOf("novo.") === 0) { a.novo = a.novo || {}; a.novo[el.dataset.k.slice(5)] = v; return; }
     a[el.dataset.k] = v;
     if (a.tipo === "mexer" && /acao|alvoK/.test(el.dataset.k)) { if (el.dataset.k === "acao") a.cands = candidatos(a).length ? candidatos(a) : a.cands; desenharAcoes(); return; }
@@ -1053,4 +1174,5 @@
   window.BWAgente = { melhorar: melhorar, abrir: function (escutar) { montar(); abrir(!!escutar); }, processar: function (t) { montar(); abrir(false); return processar(t); }, entenderLocal: entenderLocal, entender: entender, voz: function () { var v = melhorVoz(); return v ? { nome: v.name, homem: ehHomem(v), tom: tomDe(v), obj: v, velocidade: +ui("velocidade", 1.05) || 1.05 } : null; }, consultar: consultar, executar: executar, estado: ESTADO };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
   setTimeout(rodarPendente, 1200);
+  setTimeout(function () { if (ehPro()) carregarIndicadores(); }, 4000);
 })();

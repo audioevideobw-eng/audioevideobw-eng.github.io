@@ -52,6 +52,7 @@ with sync_playwright() as p:
     for logado, larg in ((False, 1280), (True, 390)):
         print(f"\n=== {'IA simulada (logado)' if logado else 'sem IA (no aparelho)'} · {larg}px ===")
         cx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block"); pg = cx.new_page(); pg.route("**/*", rota_de(logado)); erros = []
+        cx.add_init_script("window.__planoTeste='pro'; Object.defineProperty(window,'__bwPlano',{get(){return window.__planoTeste},set(v){},configurable:true});")
         pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(BASE + "contas.html"); pg.evaluate(SEMEAR, SEED); pg.reload(); pg.wait_for_function("window.BWAgente&&window.BWLanca", timeout=15000); pg.wait_for_timeout(800)
         def pedir(txt, ia=None):
@@ -91,6 +92,43 @@ with sync_playwright() as p:
         pedir("apaga a água", {"acoes": [{"tipo": "mexer", "acao": "apagar", "alvo": "Água"}], "resposta": ""})
         ok(any(x["id"] == "cc_agua" for x in pg.evaluate(LER, "casa_contas")), "com 'lançar sem perguntar', apagar ainda espera o ✓")
         pg.evaluate("localStorage.removeItem('ui_agente_auto')")
+        # 10) PRO: desfazer volta o que foi feito
+        n0 = len(pg.evaluate(LER, "casa_contas"))
+        pedir("apaga a água", {"acoes": [{"tipo": "mexer", "acao": "apagar", "alvo": "Água"}], "resposta": ""}); fazer()
+        ok(len(pg.evaluate(LER, "casa_contas")) == n0 - 1, "apagou a água")
+        pedir("desfaz", {"acoes": [{"tipo": "desfazer"}], "resposta": ""})
+        ok(any(x["id"] == "cc_agua" for x in pg.evaluate(LER, "casa_contas")), "DESFAZER devolveu a conta de água")
+        # 11) PRO: perguntas calculadas no aparelho
+        pedir("quais caches a pagar", {"acoes": [{"tipo": "consulta", "fonte": "cache"}], "resposta": ""})
+        ok("a pagar" in (cartao() or {}).get("txt", "") or "Nenhum" in (cartao() or {}).get("txt", ""), "pergunta de cachês respondida")
+        pedir("quanto lucrei este mes", {"acoes": [{"tipo": "consulta", "fonte": "lucro", "periodo": "mes"}], "resposta": ""})
+        ok("resultado" in (cartao() or {}).get("txt", ""), "pergunta de lucro respondida")
+        if logado:
+            # 12) PRO: evento, cachê e contato no formato das páginas
+            pedir("cria o evento Show Teste dia 25", {"acoes": [{"tipo": "evento", "nome": "Show Teste", "data": QUI, "local": "Minascentro", "valor": 5000}], "resposta": ""})
+            c = cartao(); ok(c and "EVENTO" in c["h"], "cartão de EVENTO")
+            fazer(); evs = pg.evaluate(LER, "neg_eventos"); ev2 = next((e for e in evs if e["nome"] == "Show Teste"), None)
+            ok(ev2 and ev2["local"] == "Minascentro" and ev2["contratado"] == "5000" and ev2["status"] == "Confirmado", "evento criado no formato da página EVENTOS")
+            pedir("lança 300 de cachê pro Anderson no Show Teste, já paguei", {"acoes": [{"tipo": "cache", "colab": "Anderson", "evento": "Show Teste", "valor": 300, "pago": True}], "resposta": ""})
+            fazer(); pg_ = pg.evaluate(LER, "neg_equipe_pagamentos"); cp = next((x for x in pg_ if x["colab"] == "Anderson"), None)
+            ok(cp and cp["pago"] and cp["valor"] == 300 and cp.get("dataPag"), "cachê criado e pago (com o dia do pagamento)")
+            ev2 = next(e for e in pg.evaluate(LER, "neg_eventos") if e["nome"] == "Show Teste")
+            ok(any(g["id"] == "pag_" + str(cp["id"]) for g in ev2.get("gastos", [])), "cachê pago virou custo do evento")
+            pedir("anota a Juliana da Cooperativa", {"acoes": [{"tipo": "contato", "nome": "Juliana", "empresa": "Cooperativa Exemplo", "servico": "Transmissão"}], "resposta": ""})
+            fazer(); ok(any(l["nome"] == "Juliana" and l["etapa"] == "novo" for l in pg.evaluate(LER, "mkt_leads")), "contato entrou no funil")
+            # 13) FREE: o que é do PRO vira o cartão para assinar e nada é gravado
+            pg.evaluate("window.__planoTeste='free'")
+            n1 = len(pg.evaluate(LER, "agenda_tarefas"))
+            pedir("apaga a reunião de quinta", {"acoes": [{"tipo": "mexer", "acao": "apagar", "alvo": "Dentista"}], "resposta": ""})
+            c = cartao(); ok(c and "PRO" in c["h"] and "ASSINAR" in c["txt"], "FREE: mexer mostra o cartão do PRO")
+            ok(len(pg.evaluate(LER, "agenda_tarefas")) == n1, "FREE: nada mudou")
+            pedir("cria evento", {"acoes": [{"tipo": "evento", "nome": "X", "data": QUI}], "resposta": ""})
+            ok("PRO" in (cartao() or {}).get("h", ""), "FREE: evento é do PRO")
+            pedir("quanto lucrei", {"acoes": [{"tipo": "consulta", "fonte": "lucro"}], "resposta": ""})
+            ok("PRO" in (cartao() or {}).get("h", ""), "FREE: pergunta de lucro é do PRO")
+            pedir("gastei 50 no mercado", {"acoes": [{"tipo": "gasto_casa", "descricao": "mercado", "valor": 50}], "resposta": ""})
+            ok("PRO" not in (cartao() or {}).get("h", ""), "FREE: gasto básico continua liberado")
+            pg.evaluate("window.__planoTeste='pro'")
         if logado:
             # 8) abrir e fazer: o comando fica guardado e roda na página aberta
             pg.evaluate("()=>{sessionStorage.setItem('bw_cmd_pend', JSON.stringify({t:'teste do comando', em:Date.now()}));}")
