@@ -4520,6 +4520,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   PRÓXIMOS EVENTOS e PONTO DE EQUILÍBRIO (indicadores.js carregado sob demanda), além do mexer e do abrir+fazer. FREE: lançamentos básicos e agenda; o resto mostra 🔒 RECURSO PRO
   com ASSINAR. Todos: ↶ DESFAZER ("desfaz"). Nada gravado sem ✓. teste_agente_mexer (+18), agente_leitor, pede, agente_arrastar, layout 0 falhas; vigia ✅. bw-agente v33,
   layout v119, sw v444. PENTE FINO 392.
+- 12/12/2026 00:00 · Claude (dono: "hoje" — app do PC no fim do dia): APP BW 1.9.88 a partir do pacote PUBLICADO 1.9.87 — destino conexoes, cópia sem internet com o site de hoje (assistente PRO × FREE e autonomia, conexões, vouchers/PRO, lentidão e toque no iPhone, sem nota), novidades; teste-app ✓; pacote 86,4 MB. Manual/tutorial do app não mexidos (regra de 10/12).
 ## Pendências (dono)
 - [ ] (12/12) ASSISTENTE PRO: dono testar logado PRO — "cria o evento X dia 20 no Y", "lança 300 de cachê pro Anderson no evento X", "anota a Juliana da Cooperativa", "quanto lucrei este mês", "ponto de equilíbrio", "desfaz"; e numa conta FREE ver o cartão do PRO.
 - [ ] (11/12) Dono: testar o assistente mexendo no que já existe ("apaga…", "já paguei…", "passa … para …") e no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
