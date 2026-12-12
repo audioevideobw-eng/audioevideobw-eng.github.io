@@ -353,26 +353,37 @@
      o = {setas, pai (onde as setas ficam), pular(alvo) → true deixa o toque para o editor, aoRolar(), esq(): folga à esquerda (botão preso)} */
   function faixaFirme(el, o) {
     o = o || {}; if (!el || el.__firme) return el && el.__firme; el.classList.add("bwf-firme");
-    var st = null, vel = 0, anim = 0, moveu = false;
+    /* 11/12: a faixa nascia 8 px rolada (o encaixe do CSS puxava para a folga) e a setinha ‹ aparecia POR CIMA do 1º botão (Itens / Mídia): o toque caía na seta */
+    if (el.scrollLeft < 16) el.scrollLeft = 0; setTimeout(function () { if (el.scrollLeft < 16) { el.scrollLeft = 0; setas(); } }, 60);
+    var st = null, vel = 0, anim = 0, moveu = false, sint = 0, feito = 0, ultClique = 0;
     function max() { var m = Math.max(0, el.scrollWidth - el.clientWidth); if (o.max) { var m2 = o.max(); if (m2 != null && m2 >= 0) m = Math.min(m, m2); } return m; }   /* 23/11: o.max limita a ponta (linha do tempo não passa do fim do vídeo — sem rebote) */
     function por(x) { var a = el.scrollLeft; el.scrollLeft = Math.max(0, Math.min(max(), x)); if (el.scrollLeft !== a && o.aoRolar) o.aoRolar(); setas(); }
     el.addEventListener("touchstart", function (e) { cancelAnimationFrame(anim); moveu = false; if (!e.touches || e.touches.length !== 1 || (o.pular && o.pular(e.target))) { st = null; return; }
-      var t = e.touches[0]; st = {x: t.clientX, y: t.clientY, sl: el.scrollLeft, vt: o.vertical ? o.vertical.scrollTop : 0, lx: t.clientX, lt: performance.now(), dir: ""}; vel = 0; }, {passive: true});
+      var t = e.touches[0]; st = {x: t.clientX, y: t.clientY, sl: el.scrollLeft, vt: o.vertical ? o.vertical.scrollTop : 0, lx: t.clientX, lt: performance.now(), dir: "", alvo: e.target, h: Date.now(), campo: !!(e.target && e.target.closest && e.target.closest("input,textarea,select,label,[contenteditable]"))}; vel = 0; }, {passive: true});
     el.addEventListener("touchmove", function (e) { if (o.parar && o.parar()) { if (e.cancelable) e.preventDefault(); st = null; moveu = true; return; }   /* o editor pegou o item (segurar e arrastar): nada de rolar */
       if (!st || !e.touches || e.touches.length !== 1) { st = null; return; } var t = e.touches[0], dx = t.clientX - st.x, dy = t.clientY - st.y;
       /* 22/11 23:11 (dono, iPhone: "persiste o rebote"): o iPhone decide a rolagem nativa no 1º movimento — se ele passa sem preventDefault, a tela
          inteira quica e o preventDefault depois já não vale. Então o começo é sempre nosso; na vertical, quem rola é o JS (o.vertical) */
-      if (!st.dir) { if (e.cancelable) e.preventDefault(); if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; st.dir = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; }
+      if (!st.dir) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) { if (e.cancelable && !st.campo) { e.preventDefault(); st.prev = true; } return; } if (e.cancelable) e.preventDefault(); st.dir = Math.abs(dx) > Math.abs(dy) ? "x" : "y"; }
       if (st.dir !== "x") { if (e.cancelable) e.preventDefault(); if (o.vertical) { o.vertical.scrollTop = st.vt - dy; var ag = performance.now(), dtv = Math.max(1, ag - (st.vl || st.lt)); st.vy = 0.8 * ((t.clientY - (st.ly == null ? st.y : st.ly)) / dtv) + 0.2 * (st.vy || 0); st.ly = t.clientY; st.vl = ag; moveu = true; } return; } if (e.cancelable) e.preventDefault(); moveu = true;
       var agora = performance.now(), dt = Math.max(1, agora - st.lt); vel = 0.8 * ((t.clientX - st.lx) / dt) + 0.2 * vel; st.lx = t.clientX; st.lt = agora; por(st.sl - dx); }, {passive: false});
-    el.addEventListener("touchend", function () { if (moveu) setTimeout(function () { moveu = false; }, 450); if (!st) return; var d = st.dir, parado = performance.now() - st.lt > 90;
+    el.addEventListener("touchend", function (ev) { if (moveu) setTimeout(function () { moveu = false; }, 450); if (!st) return; var d = st.dir, parado = performance.now() - st.lt > 90;
+      /* 11/12 (dono, iPhone: "os botões ficam travados"): o iPhone manda touchmove até com o dedo "parado" (tremor de 1 px, pressão) e, como o
+         começo do gesto é cancelado para a tela não quicar, o Safari NÃO entregava o clique — o botão só respondia com o dedo imóvel.
+         Toque curto que não chegou a andar 6 px e teve o movimento cancelado vira clique aqui, no mesmo alvo e com a posição do dedo;
+         se o clique de verdade também vier (Android), ele é engolido uma vez. */
+      if (!d && st.prev && !moveu && !window.__bwSegurando && Date.now() - st.h < 700 && Date.now() - ultClique > 120) { var c0 = ev.changedTouches && ev.changedTouches[0], al = st.alvo;
+        if (c0 && al && al.isConnected !== false && al.dispatchEvent) { sint = Date.now(); setTimeout(function () { if (!sint) return; sint = 0; feito = Date.now();
+          try { al.dispatchEvent(new MouseEvent("click", {bubbles: true, cancelable: true, view: window, clientX: c0.clientX, clientY: c0.clientY, screenX: c0.screenX, screenY: c0.screenY})); } catch (er) { if (typeof al.click === "function") al.click(); } }, 0); } }
       /* 24/11 (dono: "difícil subir e descer pelo meio da tela"): a rolagem vertical feita pelo JS parava seca ao soltar o dedo — agora tem embalo */
       if (d === "y" && o.vertical) { var vv = -(st.vy || 0) * 16, V = o.vertical, paradoV = performance.now() - (st.vl || 0) > 90; st = null; if (paradoV) return;
         (function inV() { if (Math.abs(vv) < 0.5) return; var a = V.scrollTop; V.scrollTop = a + vv; if (V.scrollTop === a) return; vv *= 0.93; anim = requestAnimationFrame(inV); })(); return; }
       st = null; if (d !== "x" || parado) return;
       var v = -vel * 16; (function inercia() { if (Math.abs(v) < 0.5) return; var a = el.scrollLeft; por(a + v); if (el.scrollLeft === a) return; v *= 0.93; anim = requestAnimationFrame(inercia); })(); });
     el.addEventListener("touchcancel", function () { st = null; });
-    el.addEventListener("click", function (e) { if (moveu) { moveu = false; e.stopPropagation(); e.preventDefault(); } }, true);
+    el.addEventListener("click", function (e) { ultClique = Date.now(); if (moveu) { moveu = false; e.stopPropagation(); e.preventDefault(); return; } if (!e.isTrusted) { if (sint) sint = 0; return; }   /* outro clique de reserva já veio (toque na borda da tela): o daqui não sai */
+      if (sint) { sint = 0; return; }   /* o clique de verdade chegou antes: vale ele, o de reserva não sai */
+      if (feito && Date.now() - feito < 600) { feito = 0; e.stopPropagation(); e.preventDefault(); } }, true);
     el.addEventListener("wheel", function (e) { var d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : (e.shiftKey ? e.deltaY : 0); if (!d) return; e.preventDefault(); por(el.scrollLeft + d); }, {passive: false});
     el.addEventListener("scroll", function () { setas(); }, {passive: true});
     var E = null, D = null;
@@ -390,7 +401,7 @@
     function setas() { if (!E) return; var r = el.getBoundingClientRect(), p = (o.pai || el.parentNode).getBoundingClientRect(), f = o.esq ? o.esq() : 0, m = max();
       [E, D].forEach(function (b) { b.style.top = (r.top - p.top) + "px"; b.style.height = r.height + "px"; });
       E.style.left = (r.left - p.left + f) + "px"; D.style.left = (r.right - p.left - 30) + "px";
-      E.classList.toggle("on", el.scrollLeft > 2); D.classList.toggle("on", el.scrollLeft < m - 2); }
+      E.classList.toggle("on", el.scrollLeft > 12); D.classList.toggle("on", el.scrollLeft < m - 2); }
     if (o.setas) { E = seta(-1); D = seta(1); try { new ResizeObserver(setas).observe(el); new MutationObserver(function () { requestAnimationFrame(setas); }).observe(el, {childList: true}); } catch (x) {} addEventListener("resize", setas); setTimeout(setas, 0); }
     el.__firme = {por: por, andar: andar, setas: setas}; return el.__firme;
   }

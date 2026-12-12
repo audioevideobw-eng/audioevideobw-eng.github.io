@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
   if (!chave && !Deno.env.get("ANTHROPIC_API_KEY")) return resp({ erro: "sem_chave" }, 503);
 
   const pedido = String(corpo.pedido || "").slice(0, 14000);
-  const sistema = String(corpo.sistema || "").slice(0, 2000);
+  const sistema = String(corpo.sistema || "").slice(0, 6000);   // 11/12: o texto do assistente passou de 2000 letras e as REGRAS do fim eram cortadas
   const max = Math.min(Math.max(Number(corpo.max) || 600, 100), 1200);
   if (!pedido.trim()) return resp({ erro: "vazio" }, 400);
 
@@ -143,14 +143,15 @@ Deno.serve(async (req) => {
         const r = await fetch("https://api.anthropic.com/v1/messages", {
           method: "POST",
           headers: { "x-api-key": chaveClaude, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-          body: JSON.stringify({ model: m.id, max_tokens: max, system: sistema || undefined, messages: [{ role: "user", content: pedido }] }),
+          // 11/12: respostas chegavam CORTADAS no meio do JSON (o limite de saída acabava antes do fim) — folga de 2000, como já existe na Groq
+          body: JSON.stringify({ model: m.id, max_tokens: max + 2000, system: sistema || undefined, messages: [{ role: "user", content: pedido }] }),
         });
         const j = await r.json().catch(() => ({}));
         if (r.ok) {
           const texto = (j?.content || []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("");
           const custo = Math.round((j?.usage?.input_tokens || 0) * m.ent + (j?.usage?.output_tokens || 0) * m.sai);
           await adm.rpc("bw_ia_claude_gasto", { p_dono: u.user.id, p_custo: custo });
-          if (texto.trim()) return resp({ texto, modelo: m.id, nivel, plano, motor: "claude", reserva: false });
+          if (texto.trim()) return resp({ texto, modelo: m.id, nivel, plano, motor: "claude", reserva: false, fim: j?.stop_reason || "", saida: j?.usage?.output_tokens || 0 });
           motivoClaude = "resposta vazia";
         } else motivoClaude = String(j?.error?.message || r.status).slice(0, 140);
       } catch (e) { motivoClaude = String(e).slice(0, 140); }

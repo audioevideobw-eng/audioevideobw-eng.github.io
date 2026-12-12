@@ -4,54 +4,15 @@
    - fontes de dados (milhas.json): network-first, cai no cache sem rede
    - APIs externas (BCB, er-api): NUNCA cacheadas — passam direto
    Versão no nome do cache: subir CACHE a cada publicação de conteúdo. */
-const CACHE = "bw-mesa-v441";
+const CACHE = "bw-mesa-v442";
+/* 11/12/2026 (dono: "o app parece pesado e lento ao abrir"): a lista tinha 42 arquivos (2,9 MB) que o aparelho baixava de novo A CADA
+   publicação do site, junto com a abertura do app. Agora só o mínimo entra na instalação; cada página visitada continua sendo
+   guardada na hora (rede primeiro, abaixo) e abre sem internet depois. */
 const SHELL = [
   "./",
   "./index.html",
-  "./cambio.html",
-  "./serie.html",
-  "./calc.html",
-  "./milhas.html",
-  "./viagem.html",
-  "./meta.html",
-  "./diario.html",
-  "./evento.html",
-  "./comparador.html",
-  "./app.html",
-  "./alertas.html",
-  "./noticias.html",
-  "./orcamento.html",
-  "./contas.html",
-  "./reserva.html",
-  "./invest.html",
-  "./equipe.html",
-  "./financeiro.html",
-  "./leitor.html",
-  "./eventos.html",
-  "./dados.html",
-  "./cadastro.html",
-  "./negocio.html",
-  "./preco.html",
-  "./fluxo.html",
-  "./custos.html",
-  "./login.html",
-  "./ferramentas.html",
-  "./marketing.html",
-  "./assistente.html",
-  "./transcricao.html",
-  "./pdf.html",
-  "./crm.html",
-  "./captacao.html",
-  "./resultados.html",
-  "./fotos.html",
-  "./pedido.html",
-  "./assets/crm.js",
-  "./assets/fotos.js",
-  "./assets/bw-anexos.js",
-  "./assets/bw-sync.js",
   "./manifest.json",
   "./icons/app-192.png",
-  "./icons/app-512.png",
   "./icons/apple-touch-icon.png",
 ];
 

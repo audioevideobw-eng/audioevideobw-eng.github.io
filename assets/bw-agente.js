@@ -344,7 +344,24 @@
 
   /* ================= entender: IA Brightway ================= */
   async function sessao() { try { var c = window.BWSync && BWSync.cliente && BWSync.cliente(); var s = c ? await c.auth.getSession() : null; return (s && s.data && s.data.session) || null; } catch (e) { return null; } }
-  function jsonDe(t) { t = String(t || "").replace(/```(json)?/g, ""); var a = t.indexOf("{"), b = t.lastIndexOf("}"); if (a < 0 || b <= a) return null; try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { return null; } }
+  /* 11/12 (dono: "dificuldade em lançar pelo assistente"): a resposta da IA às vezes chega CORTADA no meio do JSON (medido no ar: parou em
+     …"data":"2026-12-11" sem fechar) — antes isso era jogado fora e o pedido caía no entendimento simples do aparelho, que erra mais.
+     Agora o JSON cortado é FECHADO (aspas, chaves e colchetes que faltam) e aproveitado; campo cortado pela metade é descartado. */
+  function fecharJson(t) {
+    var pilha = [], str = false, esc = false, i, c, ultOk = -1;
+    for (i = 0; i < t.length; i++) { c = t[i];
+      if (str) { if (esc) esc = false; else if (c === "\\") esc = true; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true; else if (c === "{" || c === "[") pilha.push(c); else if (c === "}" || c === "]") { pilha.pop(); if (!pilha.length) ultOk = i; } }
+    if (!pilha.length && !str) return t;
+    var r = t; if (str) r += '"';
+    r = r.replace(/,\s*$/, "").replace(/,\s*"[^"]*"\s*:?\s*$/, "").replace(/:\s*$/, ': ""');   /* vírgula solta, chave sem valor */
+    for (i = pilha.length - 1; i >= 0; i--) r += pilha[i] === "{" ? "}" : "]";
+    return r;
+  }
+  function jsonDe(t) { t = String(t || "").replace(/```(json)?/g, ""); var a = t.indexOf("{"); if (a < 0) return null; var b = t.lastIndexOf("}");
+    if (b > a) { try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { } }
+    try { var o = JSON.parse(fecharJson(t.slice(a))); if (o && typeof o === "object") { o.cortado = true; return o; } } catch (e2) { }
+    return null; }
   var SISTEMA = 'Você é ' + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ', o assistente virtual de voz da Brightway (casa + produtora de eventos do Marcos, mineiro). Jeito descontraído e caloroso, um toque mineiro ("uai", "trem bão") com moderação.\n' +
     'Responda SÓ com JSON, CADA ação com "tipo": {"acoes":[{"tipo":"tarefa","titulo":"Ligar para o cliente","data":"2026-01-02","hora":"10:00","categoria":"trabalho"}],"resposta":""}\n' +
     'Tipos:\n- gasto_casa: descricao, valor, categoria, data\n- receita_casa / gasto_negocio / entrada_negocio: descricao, valor, data\n' +
@@ -355,10 +372,12 @@
     '- resumo_dia: dia (hoje|amanha) — SÓ quando pede o resumo do dia/agenda: "como está meu dia", "bom dia", "o que tem pra hoje"\n' +
     '- ajustar: só os campos a mudar (hora, data, valor, titulo, descricao) — corrigir o último pedido: "muda para as 15h", "na verdade foi 50"\n' +
     '- responder: texto — conversa, desabafo, piada, curiosidade, pergunta geral (1 a 3 frases faladas, sem emoji nem markdown)\n' +
-    '- abrir: pagina (' + Object.keys(PAGINAS).join(", ") + ')\n- fim: despedida curta em "resposta" ("tchau", "só isso", "pode parar")\n- nada: peça em "resposta" o que falta\n' +
+    '- fim: despedida curta em "resposta" ("tchau", "só isso", "pode parar")\n- nada: peça em "resposta" o que falta\n' +
     'Regras: valor número com ponto; datas AAAA-MM-DD pelos PRÓXIMOS DIAS dados ("de manhã" 09:00, "à tarde" 14:00, "à noite" 19:00); gasto sem empresa/cliente/evento = gasto_casa; ' +
     '"recebi" de cliente = entrada_negocio; vários pedidos = várias ações; nunca invente valor nem dados dele; use a CONVERSA ANTERIOR para entender "e depois?", "muda isso". ' +
-    'Nunca diga que algo foi lançado (quem lança é o app).';
+    'Nunca diga que algo foi lançado (quem lança é o app). Evento que não está na lista de EVENTOS: use gasto_negocio com o nome na descricao.\n' +
+    /* 11/12: a lista de páginas cresceu e empurrava as REGRAS para depois do limite de texto da função (2000 letras): elas eram cortadas. A lista vai por último. */
+    '- abrir: pagina (' + Object.keys(PAGINAS).join(", ") + ')';
   /* 17/11: quando a IA Brightway cai (chave, limite do dia, sem internet) o assistente diz o MOTIVO, em vez de "não entendi" */
   var IA_ERRO = "";
   function motivoIA() {

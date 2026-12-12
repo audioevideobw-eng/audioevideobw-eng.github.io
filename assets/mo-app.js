@@ -66,7 +66,7 @@
     /* 22/11: faixa e linha do tempo com rolagem própria presa nas pontas (sem o elástico) + setinhas ‹ › — BWFerr.faixaFirme */
     if (window.BWFerr && BWFerr.faixaFirme) {
       if (BWFerr.travarBorda) BWFerr.travarBorda({so: "mo-app"}); /* 24/11: gesto de voltar do Safari pela borda */
-      if (BWFerr.toqueDuplo) BWFerr.toqueDuplo({so: "mo-app", pular: ".ma-faixa,.bwf-seta"}); /* 24/11: dois toques rápidos = botão direito */
+      if (BWFerr.toqueDuplo) BWFerr.toqueDuplo({so: "mo-app", pular: ".ma-faixa,.bwf-seta,.ma-sheet,.ma-topo,.ma-ctrl"});   /* 11/12: dois toques rápidos num botão de ajuste (＋ ＋) abriam o menu de opções */ /* 24/11: dois toques rápidos = botão direito */
       BWFerr.faixaFirme(FAIXA, {setas: true, pai: APP, esq: function () { var v = FAIXA.querySelector(".ma-f.volta"); return v ? v.offsetWidth + 8 : 0; }});
       BWFerr.faixaFirme($("moPistas"), {aoRolar: function () { rolando = Date.now(); }, parar: function () { return !!window.__bwSegurando; }, pular: function (t) { return !!(t.closest && t.closest(".mo-barra.on,[data-kf],[data-al]")); }});
     }
@@ -107,7 +107,10 @@
         {icone: "🖥", rot: "Prévia no 2º monitor", fn: function () { clicar("moJanela"); }}, {icone: "📱", rot: "Controle pelo celular", fn: function () { clicar("moCelular"); }}], "PROJETO"); };
     /* pôr um item da biblioteca ou um modelo fecha a folha (senão parece que nada aconteceu) */
     CORPO.addEventListener("click", function (e) {
-      if (e.target.closest("#moLib [data-add]")) setTimeout(function () { fechar(); aviso("✓ Item na tela, no tempo da agulha. As ferramentas dele estão embaixo."); }, 40);
+      var ad = e.target.closest("#moLib [data-add]");
+      /* 11/12: item que pede imagem (foto, antes e depois, lupa) abre direto a folha EDITAR, com o ESCOLHER IMAGEM à mão (no iPhone o seletor só abre com o dedo no botão) */
+      if (ad && /foto|antesdepois|lupa/.test(ad.getAttribute("data-add") || "")) setTimeout(function () { abrir("mo_conteudo"); aviso("✓ Item na tela. Toque em ESCOLHER IMAGEM."); }, 60);
+      else if (ad) setTimeout(function () { fechar(); aviso("✓ Item na tela, no tempo da agulha. As ferramentas dele estão embaixo."); }, 40);
       else if (SHEET.dataset.g === "mo_modelos" && e.target.closest("button,[data-modelo]")) setTimeout(fechar, 60);
       else if (SHEET.dataset.g === "mo_efs" && e.target.closest(".mo-ef")) setTimeout(fechar, 60);
     });

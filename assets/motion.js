@@ -265,7 +265,7 @@
   function nomeEfeito(id) { if (/^m:/.test(id)) { var e = todosMeus().filter(function (x) { return "m:" + x.id === id; })[0]; return e ? "★ " + e.nome : "efeito próprio"; } return (M.EFEITOS[id] || M.LOOPS[id] || { nome: id }).nome; }
   function campo(it, k) {
     var v = it.props[k], rot = ROT[k] || k, id = 'data-prop="' + k + '"';
-    if (k === "src" || k === "src2") return '<label class="um">' + rot + '<span class="mo-linha" style="margin:0"><button class="mo-bt mini" type="button" data-img="' + k + '">' + (M.imgOk(v) ? "TROCAR IMAGEM" : "ESCOLHER IMAGEM") + "</button>" + (M.imgOk(v) ? '<button class="mo-bt mini perigo" type="button" data-img-tirar="' + k + '">TIRAR</button>' : "") + "</span></label>";
+    if (k === "src" || k === "src2") return '<label class="um">' + rot + '<span class="mo-linha" style="margin:0"><span class="mo-bt mini mo-arq" data-img="' + k + '">' + (M.imgOk(v) ? "TROCAR IMAGEM" : "ESCOLHER IMAGEM") + '<input type="file" accept="image/*" data-imgin="' + k + '" aria-label="Escolher imagem"></span>'  + (M.imgOk(v) ? '<button class="mo-bt mini perigo" type="button" data-img-tirar="' + k + '">TIRAR</button>' : "") + "</span></label>";
     if (OPCOES[k]) return '<label class="um">' + rot + "<select " + id + ">" + OPCOES[k].map(function (o) { return '<option value="' + o[0] + '"' + (v === o[0] ? " selected" : "") + ">" + esc(o[1]) + "</option>"; }).join("") + "</select></label>";
     if (typeof v === "boolean") return '<label class="um">' + rot + '<input type="checkbox" ' + id + (v ? " checked" : "") + "></label>";
     if (/^(cor|destaque|borda)$/.test(k)) return '<label class="um">' + rot + '<input type="color" ' + id + ' value="' + esc(/^#[0-9a-f]{6}$/i.test(v) ? v : "#ffffff") + '"></label>';
@@ -342,7 +342,7 @@
       if (b.hasAttribute("data-look")) { it.cor = M.clone(LOOKS[b.getAttribute("data-look")][1]); mudou({ remontar: false, painel: true }); aviso("🎨 Cor: " + LOOKS[b.getAttribute("data-look")][0] + ". Ajuste fino nas barras."); return; }
       if (b.hasAttribute("data-loop")) { it.loop.efeito = b.getAttribute("data-loop"); mudou({ remontar: false, painel: true }); return; }
       if (b.hasAttribute("data-kb")) { var pr = b.getAttribute("data-kb"); porKey(it, pr, T, valorEm(it, pr, T)); KSEL = { id: it.id, t: +T.toFixed(3) }; mudou({ remontar: false, painel: true }); return; }
-      if (b.hasAttribute("data-img")) { escolherImagem(it.id, b.getAttribute("data-img")); return; }
+      if (b.hasAttribute("data-img")) { if (e.target.closest && e.target.closest("input[type=file]")) return;   /* 11/12: o dedo caiu no próprio seletor (iPhone só abre assim) */ escolherImagem(it.id, b.getAttribute("data-img")); return; }
       if (b.hasAttribute("data-img-tirar")) { it.props[b.getAttribute("data-img-tirar")] = ""; mudou({ painel: true }); return; }
       var a = b.getAttribute("data-acao"), i = P.itens.indexOf(it);
       if (a === "frente" && i < P.itens.length - 1) { P.itens.splice(i, 1); P.itens.splice(i + 1, 0, it); mudou(); }
@@ -369,7 +369,17 @@
 
   /* ---------- imagens (ficam dentro do projeto, só no aparelho) ---------- */
   var ALVO_IMG = null;
-  function escolherImagem(id, campo) { ALVO_IMG = { id: id, campo: campo }; $("moArqImg").value = ""; $("moArqImg").click(); }
+  /* 11/12 (dono, iPhone: "inserir mídia fica travado"): no iPhone o seletor de arquivos só abre com o dedo DIRETO num <input type=file>
+     (regra 203) — o click() por código não abria nada. O botão ESCOLHER IMAGEM agora tem o campo por cima; ao pôr um item de foto no
+     iPhone, a folha EDITAR abre com esse botão à mão (mo-app.js). PC e Android continuam abrindo o seletor na hora. */
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function escolherImagem(id, campo) { ALVO_IMG = { id: id, campo: campo }; if (IOS) return; $("moArqImg").value = ""; $("moArqImg").click(); }
+  async function receberImagem(f, a) {
+    if (!f || !a) return; var it = item(a.id); if (!it) return;
+    try { it.props[a.campo] = await reduzir(f); if (it.tipo === "foto") { var im = new Image(); im.src = it.props[a.campo]; await im.decode().catch(function () {}); if (im.width && im.height) it.props.alt = Math.round(it.props.larg * im.height / im.width); } mudou({ painel: true }); aviso("✓ Imagem no item."); }
+    catch (e) { aviso("Não consegui abrir essa imagem.", true); }
+  }
+  document.addEventListener("change", function (e) { var i = e.target; if (!i || !i.matches || !i.matches("input[data-imgin]")) return; var f = i.files && i.files[0]; if (!f || !SEL) return; receberImagem(f, { id: SEL, campo: i.getAttribute("data-imgin") }); });
   function reduzir(arq) {
     return new Promise(function (ok, erro) {
       var leitor = new FileReader();
@@ -756,11 +766,7 @@
     $("moArqProj").addEventListener("change", function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) {
       var o = null; try { o = JSON.parse(t); } catch (e) {} if (!o || !Array.isArray(o.itens) || !o.w || !o.h) return aviso("Esse arquivo não é um projeto do Estúdio de motion.", true);
       o.itens = o.itens.filter(function (i) { return i && M.ITENS[i.tipo]; }); o.id = M.uid(); o.nome = (o.nome || "Projeto") + " (aberto)"; salvarJa(); P = o; T = 0; SEL = null; HIST = [foto()]; depoisDeTrocar(); salvarJa(); aviso("Projeto aberto."); }); });
-    $("moArqImg").addEventListener("change", async function () {
-      var f = this.files[0], a = ALVO_IMG; if (!f || !a) return; var it = item(a.id); if (!it) return;
-      try { it.props[a.campo] = await reduzir(f); if (it.tipo === "foto") { var im = new Image(); im.src = it.props[a.campo]; await im.decode().catch(function () {}); if (im.width && im.height) it.props.alt = Math.round(it.props.larg * im.height / im.width); } mudou({ painel: true }); }
-      catch (e) { aviso("Não consegui abrir essa imagem.", true); }
-    });
+    $("moArqImg").addEventListener("change", function () { receberImagem(this.files[0], ALVO_IMG); });
     $("moAbasCel").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) abaCel(b.getAttribute("data-aba")); });
     ligarPalco(); ligarPainel(); ligarTimeline(); ligarFerramentas(); ligarEfs();
     $("moVZ").addEventListener("click", function () { zoomVista(0); }); $("moJanela").addEventListener("click", abrirJanela); $("moCelular").addEventListener("click", controleCelular);

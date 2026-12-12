@@ -1811,6 +1811,20 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      (registro "das" em neg_fiscal, por mês) mostra a diferença e o que conferir. Teste recria o mês com os números reais e precisa bater ≤ R$ 1
      (docs/testes/teste_fiscal_nota.py). Quem escala alguém por CONEXÕES: a pessoa procura em EVENTOS — a página mostra um aviso levando a Conexões.
 
+388. PESO AO ABRIR (11/12, dono: "o app parece pesado e lento"): 20 páginas (inclusive a página principal) carregavam pdfmake + fontes + heic2any +
+     tesseract (~3,5 MB) sem usar — quem precisa já carrega na hora (bw-leitor, bw-anexos). Biblioteca de fora só entra no <head> da página que A USA;
+     o resto é carregado quando o botão é tocado. O sw.js baixava 42 arquivos (2,9 MB) a cada publicação: a instalação agora leva só o mínimo e cada
+     página é guardada quando é visitada. Medir com performance.getEntriesByType("resource") na página no ar.
+389. TOQUE TREMIDO NO IPHONE (11/12, "no Motion os botões de ajuste e inserir mídia ficam travados"): o dedo "parado" manda touchmove de 1–5 px; quem
+     cancela o começo do gesto (faixaFirme, trava de quique) também cancela o CLIQUE no Safari. Toque curto que não andou 6 px vira clique por código no
+     mesmo alvo (UM só: o clique de verdade, se vier, ganha) e botão fora das faixas não tem o movimento cancelado. Setinha ‹ não pode nascer por cima do
+     1º botão (faixa começa em 0). Seletor de arquivo no iPhone = o dedo direto no <input type=file> (regra 203): o ESCOLHER IMAGEM do Motion virou o
+     próprio seletor e o item de foto abre a folha EDITAR com ele à mão. Teste: docs/testes/teste_toque_tremido.py (tremor de 2–4 px pelo CDP).
+390. RESPOSTA DE IA CORTADA (11/12, "dificuldade em lançar pelo assistente"): medido no ar, a resposta do Claude parava no meio do JSON e o pedido caía no
+     entendimento simples do aparelho; e o texto do assistente passou de 2000 letras, o limite da função, cortando as REGRAS do fim. jsonDe fecha JSON
+     cortado (aspas, chaves, colchetes) e descarta o campo pela metade; a lista de páginas vai por ÚLTIMO no texto; a função ganha folga de saída
+     (max + 2000) e sistema até 6000. Ao mudar um texto de sistema, medir o tamanho que CHEGA na função (fetch interceptado), não o do arquivo.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4472,7 +4486,18 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   O cartão da conexão leva pagoEm; quem recebe vê "pago em DD/MM", o LANÇAR usa esse dia e MEUS RECEBIMENTOS conta o recebido pelo dia do pagamento (a receber continua pelo dia do trabalho). Cachê pago antes desta regra não tem o dia → usa o do trabalho.
   vigia 7.8cx aceita dataPag no cartaoCache. teste_conexoes (+2) e teste_lancamentos 0 falhas. lancamentos.js v15, bw-conexoes v8, bw-conexoes-lancar v4, conexoes.js v8, layout v116, sw v439.- 11/12/2026 19:20 · Claude (dono: "tenho que logar toda hora" no app Android — "só quando atualiza"): cofre da sessão no app (BwCofre.java + BWCofreNativo) e storage do login apontando para ele no app (bw-sync.js); fora do app nada muda. Teste com cofre simulado (lê do cofre, grava e apaga nos dois, copia a sessão antiga para o cofre na 1ª abertura); teste_android e teste_aceite 0 falhas; vigia ✅. bw-sync ?v=20261211c, sw v440. Java compilado pelo GitHub Actions. A 1ª atualização para esta versão ainda pode pedir login uma vez. PENTE FINO 386.
 - 11/12/2026 19:45 · Claude (dono mandou o DAS de nov/2026: R$ 3.516,51; "ela considerou o que está em nota fiscal… tinha três NF-e, o restante foi informal"): decomposta a guia (anexo I 4% em R$ 80.000 + anexo III 6% em R$ 6.950 − ISS retido em R$ 5.000) — o app contava R$ 24.400 sem nota. SEM NOTA FISCAL em RECEBI, evento e na tabela da Configuração fiscal + CONFERIR COM A GUIA REAL. Anderson aceitou a conexão (ativa, 13 cartões) e abriu EVENTOS procurando os trabalhos → aviso em Eventos levando a Conexões. teste_fiscal_nota (novo), fiscal, lancamentos, servico_produto, evento_dias, prolabore, conexoes 0 falhas; vigia ✅. fiscal.js v4, fiscal-pagina v4, lancamentos v16, sw v441. PENTE FINO 387. Pró-labore ⇩ PUXAR ainda conta o informal na receita (a ver).
+- 11/12/2026 23:40 · Claude (dono: "teste completo no assistente e no app, inclusive no iPhone… lançar pelo assistente difícil, app pesado ao abrir, no Motion os botões de ajuste e inserir mídia travados"):
+  (1) ASSISTENTE: 12 pedidos reais no ar (sem gravar) — 11 entendidos pela IA em ~3 s; o de evento ("gasolina pro evento da Arte Eventos") voltava
+  CORTADO no meio do JSON e caía no entendimento do aparelho. jsonDe fecha JSON cortado; regras do texto vão antes da lista de páginas (eram cortadas aos
+  2000 caracteres). bw-ia com folga de saída e sistema até 6000 — ESCRITA, NÃO PUBLICADA (aguarda o "sim"). (2) ABERTURA: a página principal baixava
+  4,2 MB, sendo 3,5 MB de bibliotecas que ela não usa (pdfmake, fontes, heic2any, tesseract) — tiradas de 20 páginas (65 tags); sw.js deixa de baixar
+  2,9 MB a cada publicação. (3) iPhone/Motion: toque com tremor perdia o clique (faixaFirme cancelava o movimento), setinha ‹ por cima do 1º botão,
+  ESCOLHER IMAGEM por click() que o iPhone ignora, dois toques em ＋ abrindo menu — corrigidos no Motion e no editor de vídeo. Teste novo
+  teste_toque_tremido (0 falhas); motion_app, video_app, borda, toque_duplo, regua, motion_ferramentas, rolagem, layout, video_arrastar, roleta,
+  agente_leitor, pede 0 falhas (teste_motion: as 2 antigas; tutoriais: narração faltando, conhecido). WebKit (Safari) não instala aqui (rede):
+  conferido com Chromium simulando iPhone. bw-ferramentas v14, mo-app v6, ve-app v26, motion v16, bw-agente v31, layout v117, sw v442. PENTE FINO 388–390.
 ## Pendências (dono)
+- [ ] (11/12) bw-ia: publicar a função com a folga de saída (max + 2000) e sistema até 6000 (aguarda o "sim"). Dono: no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
 - [ ] (11/12) NOTA FISCAL: dono abrir Configuração fiscal → COMPETÊNCIA × CAIXA → NOV 2026, marcar SEM NOTA nos recebimentos informais e digitar 3.516,51 em CONFERIR (deve dar ✓).
 - [ ] (11/12) APP ANDROID: instalar o .apk novo (pode pedir login 1 vez) e, na próxima atualização, conferir que continua logado.
 - [ ] (11/12) FIXOS RENOVADOS SOZINHOS: dono (ou a gestão da casa) abrir Contas a pagar e conferir que os fixos têm os 6 próximos meses; conferir teste_conferencia_pj (6 falhas antigas).

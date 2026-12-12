@@ -85,10 +85,13 @@
     if (window.BWFerr && BWFerr.faixaFirme) {
       /* iPhone: nada fora das áreas que rolam (folhas) mexe a página — sem o "quique" da tela inteira */
       document.addEventListener("touchmove", function (e) { if (!e.cancelable) return; var t = e.target;
-        if (!t || !t.closest || !t.closest(".va") || t.closest(".va-sheet-corpo,[data-rola-livre],input,textarea,select")) return; e.preventDefault(); }, {passive: false});
+        if (!t || !t.closest || !t.closest(".va") || t.closest(".va-sheet-corpo,[data-rola-livre],input,textarea,select")) return;
+        /* 11/12: no iPhone, cancelar o movimento de um toque que nasceu num BOTÃO também cancela o clique dele (o dedo sempre treme 1 px) — o botão "travava". Botão fora das faixas não é cancelado (a página está presa de qualquer jeito). */
+        if (t.closest("button,a,label,[role=button]") && !t.closest(".bwf-firme")) return;
+        e.preventDefault(); }, {passive: false});
       ["gesturestart", "gesturechange"].forEach(function (ev) { document.addEventListener(ev, function (e) { if (e.target && e.target.closest && e.target.closest(".va")) e.preventDefault(); }, {passive: false}); });
       if (BWFerr.travarBorda) BWFerr.travarBorda({so: "ve-app"}); /* 24/11: gesto de voltar do Safari pela borda */
-      if (BWFerr.toqueDuplo) BWFerr.toqueDuplo({so: "ve-app", pular: ".va-faixa,.bwf-seta"}); /* 24/11: dois toques rápidos = botão direito */
+      if (BWFerr.toqueDuplo) BWFerr.toqueDuplo({so: "ve-app", pular: ".va-faixa,.bwf-seta,.va-sheet,.va-topo,.va-ctrl"});   /* 11/12: dois toques rápidos num botão de ajuste abriam o menu de opções */ /* 24/11: dois toques rápidos = botão direito */
       BWFerr.faixaFirme(FAIXA, {setas: true, pai: APP, esq: function () { var v = FAIXA.querySelector(".va-f.volta"); return v ? v.offsetWidth + 8 : 0; }});
       /* 24/11: a coluna dos nomes das camadas também sobe e desce a linha do tempo (antes o toque ali não rolava nada) */
       if ($("veRot")) BWFerr.faixaFirme($("veRot"), {vertical: $("veRolo").closest(".ve-tl-corpo"), parar: function () { return !!window.__bwSegurando; }});
