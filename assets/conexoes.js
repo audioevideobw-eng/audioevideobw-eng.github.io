@@ -4,13 +4,16 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var L = null, ABA = "", FILTRO = "", TOKEN = new URLSearchParams(location.search).get("c") || (function () { try { var g = JSON.parse(localStorage.getItem("ui_conexao_convite") || "null"); return g && g.t && Date.now() - g.em < 2592e6 ? g.t : ""; } catch (e) { return ""; } })(), CONVITE = null, FORM = false, FEITO = null, FTIPO = "equipe", EVS = "", MAIS = {}, ANO = "";
-  var TIPOS = { equipe: ["EQUIPE", "VOCÊ É DA EQUIPE", "ESCALADO"], parceiro: ["PARCEIRO", "VOCÊS SÃO PARCEIROS", "PARCERIA"], cliente: ["CLIENTE", "VOCÊ É CLIENTE", "SEU EVENTO"] };
+  var TIPOS = { equipe: ["EQUIPE", "VOCÊ É DA EQUIPE", "ESCALADO"], parceiro: ["PARCEIRO", "VOCÊS SÃO PARCEIROS", "PARCERIA"], cliente: ["CLIENTE", "VOCÊ É CLIENTE", "SEU EVENTO"],
+    /* 13/12 (dono: "tem uma amiga de fora e ela quer montar uma conexão"): REDES = só o mural (posts e perfis); nenhum evento, cachê ou valor */
+    social: ["REDES", "VOCÊS SE APOIAM NAS REDES", "REDES"] };
   function tp(x) { return TIPOS[x] ? x : "equipe"; }
   function gravar(k, v) { try { if (window.BWSync && typeof BWSync.antesDeSalvar === "function") BWSync.antesDeSalvar(k, 1, v); } catch (e) {} try { localStorage.setItem("bw_" + k + "_v1", JSON.stringify(v)); return true; } catch (e) { return false; } }
   function rs(v) { return "R$ " + (+v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function nomesClientes() { var m = {}; ler("neg_clientes").forEach(function (c) { if (c && c.nome) m[String(c.nome).trim()] = 1; }); ler("neg_eventos").forEach(function (e) { if (e && e.cliente) m[String(e.cliente).trim()] = 1; }); return Object.keys(m).filter(Boolean).sort(function (a, b) { return a.localeCompare(b); }); }
   var VEJO = { equipe: ["Os eventos em que te escalaram, inclusive os que já passaram: nome, datas, local, montagem e horário", "O seu cachê em cada trabalho: a receber e recebido"],
-    parceiro: ["Os eventos que a empresa escolher dividir com você: nome, datas, local, montagem e horário"], cliente: ["Os seus eventos com a empresa: nome, datas, local, horário e a situação"] };
+    parceiro: ["Os eventos que a empresa escolher dividir com você: nome, datas, local, montagem e horário"], cliente: ["Os seus eventos com a empresa: nome, datas, local, horário e a situação"],
+    social: ["Os posts que a pessoa avisar no MURAL e os perfis dela nas redes", "Nenhum evento, cachê ou valor: esta conexão é só para as redes sociais"] };
   if (!/^[a-z0-9]{24,48}$/.test(TOKEN)) TOKEN = "";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function aviso(t, erro) { try { if (window.BWAviso) { if (erro) BWAviso.erro(t); else BWAviso(t); } } catch (e) {} }
@@ -41,7 +44,7 @@
         h += '<div class="cx-cx" style="border-color:var(--m-dest,#FFB547)"><h3>VOCÊ RECEBEU UM CONVITE</h3>' +
         '<p><b>' + esc(CONVITE.nome_dono) + '</b>' + (CONVITE.email_dono ? ' (' + esc(CONVITE.email_dono) + ')' : '') + ' quer conectar você como <b>' + TIPOS[ct][0] + '</b>.</p>' +
         '<div class="cx-duas"><div class="cx-sim"><p><b>O que você passa a ver</b></p><ul class="cx-lista">' + VEJO[ct].map(function (l) { return "<li>" + l + "</li>"; }).join("") + '</ul></div>' +
-        '<div class="cx-nao"><p><b>O que ninguém vê de você</b></p><ul class="cx-lista"><li>Nada da sua conta: lançamentos, clientes, agenda e eventos continuam só seus</li><li>Quem convidou vê o seu e-mail' + (ct === "cliente" ? "" : " e se você confirmou presença") + '</li></ul></div></div>' +
+        '<div class="cx-nao"><p><b>O que ninguém vê de você</b></p><ul class="cx-lista"><li>Nada da sua conta: lançamentos, clientes, agenda e eventos continuam só seus</li><li>Quem convidou vê o seu e-mail' + (ct === "cliente" || ct === "social" ? "" : " e se você confirmou presença") + '</li></ul></div></div>' +
         '<div class="cx-acoes"><button class="bw-btn pri" type="button" data-cx="aceitar" data-bw-salvar>✓ CONFIRMAR</button><button class="bw-btn" type="button" data-cx="fecharConvite">AGORA NÃO</button></div></div>'; }
     }
     if (FORM && !TOKEN) {
@@ -52,11 +55,12 @@
         : FTIPO === "cliente" ? '<label class="cx-campo"><span>Qual cliente (como está nos seus eventos)</span><select id="cxColab">' +
           clis.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join("") + '<option value="">Outro (digitar o nome)</option></select></label>' +
           '<label class="cx-campo" id="cxNomeCx"' + (clis.length ? ' hidden' : '') + '><span>Nome do cliente</span><input id="cxNome" maxlength="60" autocomplete="off"></label>'
-        : '<label class="cx-campo"><span>Nome da empresa ou pessoa parceira</span><input id="cxNome" maxlength="80" autocomplete="off"></label>';
+        : '<label class="cx-campo"><span>' + (FTIPO === "social" ? "Nome da pessoa (amiga, parceiro, cliente…)" : "Nome da empresa ou pessoa parceira") + '</span><input id="cxNome" maxlength="80" autocomplete="off"></label>';
       var expl = FTIPO === "equipe" ? "A pessoa vê os eventos em que está escalada (pela <b>equipe</b> do evento ou por cachê lançado), inclusive os que já passaram, e o <b>próprio cachê</b>: a receber e recebido."
         : FTIPO === "cliente" ? "O cliente vê só os <b>eventos dele</b> com você: nome, datas, local, horário e situação. Nenhum valor."
+        : FTIPO === "social" ? "Conexão só para as <b>redes sociais</b>: vocês veem os posts que cada um avisar no MURAL e os perfis um do outro. Nenhum evento, cachê ou valor. Serve para qualquer pessoa, de dentro ou de fora do seu trabalho (ela só precisa de uma Conta BW, que é grátis)."
         : "O parceiro vê só os eventos que você <b>marcar um a um</b> depois, em MINHAS CONEXÕES. Nenhum valor.";
-      h += '<div class="cx-cx" id="cxForm"><h3>CONVIDAR</h3><div class="cx-chips">' + ["equipe", "parceiro", "cliente"].map(function (k) { return '<button class="bw-btn' + (FTIPO === k ? " sel" : "") + '" type="button" data-ftipo="' + k + '">' + TIPOS[k][0] + "</button>"; }).join("") + "</div>" +
+      h += '<div class="cx-cx" id="cxForm"><h3>CONVIDAR</h3><div class="cx-chips">' + ["equipe", "parceiro", "cliente", "social"].map(function (k) { return '<button class="bw-btn' + (FTIPO === k ? " sel" : "") + '" type="button" data-ftipo="' + k + '">' + TIPOS[k][0] + "</button>"; }).join("") + "</div>" +
         '<div class="cx-duas">' + quem +
         '<label class="cx-campo"><span>Como você aparece do outro lado</span><input id="cxMeu" maxlength="80" autocomplete="off" value="' + esc(nomeMeu()) + '" placeholder="Nome da sua empresa"></label></div>' +
         (FTIPO === "equipe" ? '<label class="cx-ck" style="margin-bottom:10px"><input type="checkbox" id="cxValor" checked> Mostrar o valor do cachê (desligado, a pessoa vê só PAGO ou A RECEBER)</label>' : "") +
@@ -76,7 +80,7 @@
   /* ---------- abas ---------- */
   function abas() {
     var nd = BWConexoes.disputas ? BWConexoes.disputas().length : 0, n = BWConexoes.novos() - nd, pend = L ? L.minhas.filter(function (x) { return x.status === "pendente"; }).length : 0;
-    var A = [["comigo", "COMPARTILHADO COMIGO", n], ["minhas", "MINHAS CONEXÕES", 0], ["envio", "O QUE EU COMPARTILHO", nd]];
+    var A = [["comigo", "COMPARTILHADO COMIGO", n], ["mural", "MURAL", window.BWMural ? BWMural.novos() : 0], ["minhas", "MINHAS CONEXÕES", 0], ["envio", "O QUE EU COMPARTILHO", nd]];
     $("cxAbas").innerHTML = A.map(function (a) { return '<button class="bw-btn' + (ABA === a[0] ? " sel" : "") + '" type="button" data-aba="' + a[0] + '">' + a[1] + (a[2] ? "<i>" + a[2] + "</i>" : "") + "</button>"; }).join("");
   }
   function vazio(t) { return '<div class="cx-cx cx-vazio">' + t + "</div>"; }
@@ -183,6 +187,7 @@
         liga = '<label class="cx-campo" style="margin:10px 0 0;max-width:340px"><span>Cliente ligado (como está nos seus eventos)</span><select data-colab="' + esc(x.id) + '"><option value="">Nenhum — não compartilha nada</option>' +
           (x.colab_id && !tem ? '<option selected value="' + esc(x.colab_id) + '">' + esc(x.colab_id) + "</option>" : "") +
           clis.map(function (c) { return '<option value="' + esc(c) + '"' + (c === x.colab_id ? " selected" : "") + ">" + esc(c) + "</option>"; }).join("") + "</select></label>"; }
+      else if (k === "social") liga = "<small>Só redes sociais: vocês veem os avisos de post e os perfis um do outro no MURAL.</small>";
       else { var evs = ler("neg_eventos").filter(function (e) { return e && e.id && e.data && !/cancel/i.test(e.status || ""); }).sort(function (a, b) { return String(b.data).localeCompare(String(a.data)); });
         var marc = evs.filter(function (e) { return (e.parceiros || []).map(String).indexOf(String(x.id)) > -1; }).length;
         liga = "<small>" + marc + (marc === 1 ? " evento dividido" : " eventos divididos") + " com este parceiro</small>" +
@@ -224,8 +229,10 @@
     if (!L) return;
     if (L.erro === "SEM_LOGIN") { $("cxAbas").innerHTML = ""; $("cxCorpo").innerHTML = vazio('Entre na sua Conta BW para usar as conexões.<br><br><a class="bw-btn pri" href="login.html?volta=' + encodeURIComponent("conexoes.html" + (TOKEN ? "?c=" + TOKEN : "")) + '">ENTRAR</a>'); return; }
     if (L.erro) { $("cxAbas").innerHTML = ""; $("cxCorpo").innerHTML = vazio(esc(BWConexoes.msg(L.erro)) + (L.erro === "INATIVO" ? "<br>Volte daqui a pouco." : "")); return; }
-    if (!ABA) ABA = location.hash === "#minhas" ? "minhas" : location.hash === "#envio" ? "envio" : (location.hash === "#comigo" || L.comigo.length || !L.minhas.length) ? "comigo" : "minhas";
+    if (!ABA) ABA = location.hash === "#mural" ? "mural" : location.hash === "#minhas" ? "minhas" : location.hash === "#envio" ? "envio" : (location.hash === "#comigo" || L.comigo.length || !L.minhas.length) ? "comigo" : "minhas";
     abas();
+    if (ABA === "mural") { var bx = $("cxCorpo"); if (!bx.firstElementChild || bx.firstElementChild.id !== "cxMural") { bx.innerHTML = '<div id="cxMural"><div class="cx-cx cx-vazio">Carregando o mural…</div></div>'; }
+      var mb = $("cxMural"); if (window.BWMural) BWMural.rodada(true).then(function (r) { if (ABA === "mural" && $("cxMural") === mb) { BWMural.desenhar(mb, r); abas(); } }); else mb.innerHTML = vazio("O mural não carregou. Recarregue a página."); return; }
     $("cxCorpo").innerHTML = ABA === "minhas" ? minhas() : ABA === "envio" ? envio() : comigo();
     if (ABA === "comigo") { BWConexoes.marcarVistos(); }
   }
@@ -240,7 +247,8 @@
   function limparEndereco() { TOKEN = ""; CONVITE = null; try { localStorage.removeItem("ui_conexao_convite"); } catch (e) {} try { history.replaceState(null, "", "conexoes.html"); } catch (e) {} }
 
   /* 11/12: o sino autorizou trabalho ou lançou cachê → redesenha sem ir ao servidor */
-  window.addEventListener("bw-conexoes", function (ev) { if (!ev.detail && L && !L.erro) desenhar(); });
+  window.addEventListener("bw-conexoes", function (ev) { if (!ev.detail && L && !L.erro && ABA !== "mural") desenhar(); });
+  window.addEventListener("bw-mural", function () { if (L && !L.erro) abas(); });
   document.addEventListener("click", async function (ev) {
     var lc = ev.target.closest("#cxCorpo [data-cxlanc]");
     if (lc) { var inp = document.querySelector('#cxCorpo [data-cxval="' + lc.dataset.cxlanc + '"]');

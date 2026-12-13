@@ -484,8 +484,8 @@ window.BWAssistente = window.BWAssistente || {
   function atualizarSino() {
     var s = document.getElementById("bwSino"), b = document.getElementById("bwSinoN"); if (!s || !b) return;
     var a = coletar(), urg = a.contas.filter(function (c) { return c.n <= 1; }).length + a.eventos.filter(function (e) { return e.min <= 1; }).length + a.clientes.filter(function (c) { return c.n < 0; }).length;
-    var cxN = window.BWConexoes ? BWConexoes.novos() : 0;
-    var tot = a.contas.length + a.eventos.length + a.clientes.length + cxN;
+    var cxN = window.BWConexoes ? BWConexoes.novos() : 0, muN = window.BWMural ? BWMural.novos() : 0;
+    var tot = a.contas.length + a.eventos.length + a.clientes.length + cxN + muN;
     b.hidden = !tot; b.textContent = tot > 9 ? "9+" : String(tot);
     s.classList.toggle("tem", !!tot); s.classList.toggle("urgente", !!urg);
     s.title = tot ? tot + " aviso(s): contas a vencer e eventos próximos" : "Avisos — nada para os próximos dias";
@@ -566,8 +566,8 @@ window.BWAssistente = window.BWAssistente || {
     var atras = a.contas.filter(function (c) { return c.n < 0; }).length + a.clientes.filter(function (c) { return c.n < 0; }).length;
     var hoje = a.contas.filter(function (c) { return c.n === 0; }).length + a.eventos.filter(function (x) { return x.n === 0; }).length + a.clientes.filter(function (c) { return c.n >= 0; }).length;
     var hj = new Date(), dHoje = hj.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); dHoje = dHoje.charAt(0).toUpperCase() + dHoje.slice(1);
-    var cxN = window.BWConexoes ? BWConexoes.novos() : 0;
-    var total = a.contas.length + a.eventos.length + a.clientes.length + cxN;
+    var cxN = window.BWConexoes ? BWConexoes.novos() : 0, muN = window.BWMural ? BWMural.novos() : 0;
+    var total = a.contas.length + a.eventos.length + a.clientes.length + cxN + muN;
     d.innerHTML = '<div class="bw-fb-caixa bw-av" role="dialog" aria-modal="true" aria-labelledby="bwAvT"><button type="button" class="bw-fb-x" aria-label="Fechar">×</button>' +
       '<div class="bw-av-cab"><span class="bw-av-sino">' + IC.auto + '</span><div><h3 id="bwAvT">AVISOS</h3><small>' + esc(dHoje) + "</small></div></div>" +
       '<div class="bw-av-resumo">' +
@@ -591,6 +591,7 @@ window.BWAssistente = window.BWAssistente || {
       (a.clientes.length ? secao("cliente", "RETORNOS DE CLIENTES", a.clientes.length) + a.clientes.map(function (c) {
         return '<a class="bw-av-item ' + (c.n < 0 ? "atraso" : "urg") + '" href="captacao.html?lead=' + encodeURIComponent(c.id) + '"><span class="bw-av-tile cliente">' + IC.cliente + '</span><span class="bw-av-txt"><b>' + esc(c.nome) + "</b><small>" + esc(c.oque) + "</small></span><span class=\"bw-av-dir\">" + selo(c.n < 0 ? c.n : 0) + "</span></a>";
       }).join("") : "") +
+      (muN ? secao("cliente", "POSTS DAS CONEXÕES", muN) + '<a class="bw-av-item urg" href="conexoes.html#mural"><span class="bw-av-tile cliente">' + IC.cliente + '</span><span class="bw-av-txt"><b>' + muN + (muN === 1 ? " post para apoiar" : " posts para apoiar") + '</b><small>Abra o mural, curta e comente com a sua mão</small></span><span class="bw-av-dir">›</span></a>' : "") +
       (cxN ? secao("evento", "CONEXÕES", cxN) + '<div id="bwAvCx">' + BWConexoes.sinoHtml(esc) + "</div>" : "") +
       secao("auto", "AVISOS AUTOMÁTICOS (GRÁTIS)") +
       '<div class="bw-av-auto">' +
@@ -650,6 +651,7 @@ window.BWAssistente = window.BWAssistente || {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(iniciar, 300); }); else setTimeout(iniciar, 300);
   window.addEventListener("bw-sync-recebido", atualizarSino);
   window.addEventListener("bw-conexoes", atualizarSino);
+  window.addEventListener("bw-mural", atualizarSino);
   window.addEventListener("storage", function (e) { if (e.key && /casa_contas|neg_eventos|neg_fluxo|mkt_leads|agenda_feitos/.test(e.key)) atualizarSino(); });
   window.bwAtualizarAvisos = atualizarSino;
 })();
@@ -756,7 +758,8 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   function ir() {   /* só depois da página inteira lida: o bw-sync.js costuma vir DEPOIS do layout.js */
     if (window.BWConexoes || document.querySelector('script[src*="bw-conexoes.js"]') || !document.querySelector('script[src*="bw-sync.js"]')) return;
-    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=8"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-conexoes.js?v=9"; document.head.appendChild(s);
+    if (!window.BWMural && !document.querySelector('script[src*="bw-mural.js"]')) { var mu = document.createElement("script"); mu.src = "assets/bw-mural.js?v=1"; document.head.appendChild(mu); }
     if (!document.querySelector('script[src*="bw-conexoes-lancar.js"]')) { var l = document.createElement("script"); l.src = "assets/bw-conexoes-lancar.js?v=4"; document.head.appendChild(l); }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ir); else ir();

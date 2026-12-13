@@ -225,7 +225,7 @@ for p in ["baixar.html", "downloads.html", "privacidade.html", "termos.html", "p
     if p not in todos:
         problemas.append(f"{p} sumiu (link de instalação / política exigida pelo Google / painel financeiro)")
 # 7.8a CRM (15/11): dados do CRM sincronizam (CHAVES) e as páginas carregam assets/crm.js; nada é enviado sozinho
-for ch in ["mkt_leads", "mkt_modelos", "mkt_redes", "mkt_posts", "mkt_config", "agenda_feitos", "neg_propostas", "neg_prop_config", "reels_projetos", "mkt_presskit", "neg_prolabore"]:
+for ch in ["mkt_leads", "mkt_modelos", "mkt_redes", "mkt_posts", "mkt_perfis", "mkt_config", "agenda_feitos", "neg_propostas", "neg_prop_config", "reels_projetos", "mkt_presskit", "neg_prolabore"]:
     if f'"{ch}"' not in sync:
         problemas.append(f"assets/bw-sync.js: chave {ch} fora de CHAVES (o CRM não chega nos outros aparelhos)")
 for p in ["crm.html", "captacao.html", "resultados.html"]:
@@ -711,6 +711,17 @@ if _cx:
     for _l in _pg.split("\n"):
         for _v in re.findall(r"['\"] *\+ *((?:d|x|i|CONVITE)\.(?:nome_dono|nome_convidado|email_dono|email_convidado|local|hora|empresa|nome))\b", _l):
             problemas.append("7.8cx conexões: " + _v + " entra na tela sem esc() em assets/conexoes.js")
+
+# 7.8mu MURAL DAS CONEXÕES (13/12/2026): o app nunca curte nem comenta por ninguém; o bw-mural.js só fala com a tabela bw_mural/bw_conexoes
+# e com a bw-ia (sugestão de comentário); link de outra conta só entra na tela validado (linkOk) e com esc().
+_mu = _arq("assets/bw-mural.js") or ""
+if not _mu: problemas.append("7.8mu mural: falta assets/bw-mural.js")
+else:
+    if re.findall(r"functions/v1/[\w-]+", _mu) != ["functions/v1/bw-ia"]: problemas.append("7.8mu mural: a única função chamada é a bw-ia")
+    if set(re.findall(r"\.from\(\"(\w+)\"\)", _mu)) - {"bw_mural", "bw_conexoes"}: problemas.append("7.8mu mural: só lê/grava bw_mural e lê bw_conexoes")
+    if re.search(r"graph\.facebook|graph\.instagram|/comments|/likes", _mu): problemas.append("7.8mu mural: o app não curte nem comenta por ninguém")
+    if "noopener" not in _mu or "linkOk" not in _mu: problemas.append("7.8mu mural: link de fora precisa de linkOk + rel=noopener")
+if '"mkt_perfis"' not in _bs: problemas.append("assets/bw-sync.js: mkt_perfis fora de CHAVES (perfis que a pessoa acompanha)")
 
 # 7.8z BACKUP NO APARELHO (01/12/2026): assets/bw-backup-local.js nunca usa rede nem a conta; nunca leva a sessão do login,
 #   as chaves de IA (ui_minhas_ias) nem o certificado (bw_cert); login.html carrega o módulo e mostra a caixa.

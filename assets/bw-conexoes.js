@@ -47,6 +47,7 @@
   /* O QUE CADA CONEXÃO DEVE VER (histórico inteiro; os mais recentes primeiro quando passa do limite) */
   function querDe(cx) {
     var evs = ler("neg_eventos").filter(valeEv), out = { evento: {}, cache: {} }, lista = [], tipo = cx.tipo || "equipe";
+    if (tipo === "social") return out;   /* 13/12: conexão só de redes sociais — nenhum cartão de evento ou cachê */
     if (tipo === "parceiro") lista = evs.filter(function (e) { return (e.parceiros || []).map(String).indexOf(String(cx.id)) > -1; });
     else if (tipo === "cliente") { var alvo = norm(cx.colab_id); lista = alvo ? evs.filter(function (e) { return norm(e.cliente) === alvo; }) : []; }
     else if (cx.colab_id) {
@@ -77,7 +78,7 @@
   async function convidar(o) {
     var c = cli(); if (!c || !(await uid())) throw new Error("SEM_LOGIN");
     var t = token();
-    var r = await c.from("bw_conexoes").insert({ token: t, tipo: /^(parceiro|cliente)$/.test(o.tipo || "") ? o.tipo : "equipe", nome_dono: txt(o.nomeDono, 80) || "Minha empresa", nome_convidado: txt(o.nome, 80), colab_id: txt(o.colabId, 60), mostra_valor: o.mostraValor !== false }).select();
+    var r = await c.from("bw_conexoes").insert({ token: t, tipo: /^(parceiro|cliente|social)$/.test(o.tipo || "") ? o.tipo : "equipe", nome_dono: txt(o.nomeDono, 80) || "Minha empresa", nome_convidado: txt(o.nome, 80), colab_id: txt(o.colabId, 60), mostra_valor: o.mostraValor !== false }).select();
     if (r.error) throw new Error(erroDe(r.error));
     return { token: t, link: link(t), linha: (r.data || [])[0] };
   }
