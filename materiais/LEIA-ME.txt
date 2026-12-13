@@ -1,0 +1,3 @@
+Pasta dos PDFs da BW Academia (feitos pela equipe de produção do marketing).
+Nome do arquivo = id da aula (ex.: co-1.pdf). Cada arquivo novo precisa de uma linha em assets/academia-materiais.js.
+Link para as redes: materiais.html?m=<id>

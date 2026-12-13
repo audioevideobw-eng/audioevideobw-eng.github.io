@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Teste dos MATERIAIS DA BW ACADEMIA (13/12/2026): página de visitantes vindos das redes (materiais.html?m=ID), bloco na aula e botão no índice.
+Material pronto = baixa com um toque, sem conta; não pronto = abre a aula e avisa; caminho de PDF estranho é recusado; depois vêm o app e o convite.
+Lista de materiais SIMULADA (a real começa vazia). 1280 e 390 px. Uso: python3 docs/testes/teste_materiais.py"""
+import http.server, os, socketserver, threading
+from playwright.sync_api import sync_playwright
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa
+RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); PORTA = 8897
+class Q(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a): pass
+os.chdir(RAIZ); socketserver.TCPServer.allow_reuse_address = True
+srv = socketserver.TCPServer(("127.0.0.1", PORTA), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{PORTA}/"
+MATS = ("window.BWMateriais=["
+        "{id:'co-1',aula:'co-1',d:'O mapa da Brightway em 4 páginas.',pdf:'materiais/co-1.pdf',pags:4,em:'2026-12-15'},"
+        "{id:'guia-pedidos',t:'Guia de pedidos para IA',d:'20 pedidos prontos.',pdf:'materiais/guia-pedidos.pdf',pags:6},"
+        "{id:'mau',t:'<img src=x onerror=window.__xss=1>',pdf:'javascript:alert(1)'}];")
+PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
+falhas = []
+_TMP = [os.path.join(RAIZ, "materiais", n) for n in ("co-1.pdf", "guia-pedidos.pdf")]
+_criados = [f for f in _TMP if not os.path.exists(f)]
+for f in _criados: open(f, "wb").write(PDF)   # PDF de teste, apagado no fim
+def ok(c, m):
+    print(("  ✓ " if c else "  ✗ ") + m)
+    if not c: falhas.append(m)
+def rotear(ctx, simulado, fora):
+    def rota(r):
+        u = r.request.url
+        if "academia-materiais.js" in u and simulado: return r.fulfill(body=MATS, content_type="application/javascript")
+        if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
+        if "supabase-js" in u: return r.fulfill(body="window.supabase={createClient:function(){return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from(){var q={select(){return q},eq(){return q},then:r=>r({data:[]})};return q},rpc:async()=>({data:null})}}};", content_type="application/javascript")
+        fora.append(u); return r.abort()
+    ctx.route("**/*", rota)
+with sync_playwright() as p:
+    b = p.chromium.launch(args=["--no-sandbox"])
+    for larg in (1280, 390):
+        print(f"\n=== {larg}px ===")
+        ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", accept_downloads=True, is_mobile=larg < 500, has_touch=larg < 500)
+        fora = []; rotear(ctx, True, fora)
+        pg = ctx.new_page(); erros = []
+        pg.on("pageerror", lambda e: erros.append(str(e)))
+        pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
+        ok("Bem-vindo à Brightway" in pg.inner_text(".mt-hero h1"), "material pelo link: título da aula")
+        ok("SEM CADASTRO" in pg.inner_text(".mt-hero").upper(), "diz que não precisa de cadastro")
+        bt = pg.locator("#mtBaixar")
+        ok(bt.get_attribute("href") == "materiais/co-1.pdf" and bt.get_attribute("download") == "brightway-co-1.pdf", "botão BAIXAR aponta para o PDF certo")
+        y = bt.bounding_box()["y"]
+        ok(y < 860, f"BAIXAR já aparece na 1ª tela (y={int(y)})")
+        with pg.expect_download() as dl: bt.click()
+        caminho = dl.value.path(); ok(open(caminho, "rb").read().startswith(b"%PDF"), "baixou o PDF de verdade com um toque")
+        ok(pg.locator('a[href="academia.html#a=co-1"]').count() == 1, "link VER A AULA")
+        ok(pg.locator(".mt-card").count() == 1 and "Guia de pedidos" in pg.inner_text(".mt-lista"), "MAIS MATERIAIS lista o outro (e não o próprio)")
+        ok(pg.evaluate("!window.__xss") and "javascript:" not in pg.content(), "PDF com caminho estranho é recusado")
+        ok(pg.locator(".mt-telas img").count() == 8, "propaganda do app com as 8 telas reais")
+        txt = pg.inner_text("body").lower()
+        ok(not any(x in txt for x in ("grátis", "gratis", "play store", "app store", "automático", "r$")), "propaganda sem 'grátis', loja, 'automático' ou preço")
+        ok(pg.locator('a[href*="instagram.com/bwhubpro"]').count() == 1 and pg.locator('a[href*="youtube.com/channel/"]').count() == 1, "convite: Instagram e YouTube")
+        ordem = pg.evaluate("[...document.querySelectorAll('#mtPagina>section')].map(s=>s.className.split(' ')[0])")
+        ok(ordem == ["mt-hero", "mt-lista", "mt-app", "mt-conv"], f"ordem material → mais → app → convite ({ordem})")
+        ok(pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "nada passa da largura")
+        # não pronto
+        pg.goto(BASE + "materiais.html?m=zero-2"); pg.wait_for_selector(".mt-hero")
+        t = pg.inner_text(".mt-hero"); ok("em breve" in t.lower() and pg.locator('a[href="academia.html#a=zero-2"]').count() == 1, "PDF ainda não pronto: abre a aula e avisa")
+        pg.goto(BASE + "materiais.html?m=nao-existe"); pg.wait_for_selector(".mt-hero")
+        ok("Não achamos" in pg.inner_text(".mt-hero"), "material que não existe: avisa e mostra o que há")
+        pg.goto(BASE + "materiais.html"); pg.wait_for_selector(".mt-lista")
+        ok(pg.locator(".mt-card").count() == 2, "sem link: lista todos os prontos")
+        # dentro da Academia
+        pg.goto(BASE + "academia.html#a=co-1"); pg.wait_for_selector(".ac-mat")
+        ok(pg.locator('.ac-mat a[href="materiais/co-1.pdf"][download]').count() == 1, "aula mostra MATERIAL DESTA AULA com BAIXAR")
+        pg.goto(BASE + "academia.html#a=zero-2"); pg.wait_for_timeout(500)
+        ok(pg.locator(".ac-mat").count() == 0, "aula sem PDF não mostra o bloco")
+        pg.goto(BASE + "academia.html"); pg.wait_for_selector(".ac-hero")
+        ok(pg.locator('a.ac-mats[href="materiais.html"]').count() == 1, "índice da Academia tem 📄 MATERIAIS EM PDF")
+        ok(not erros, "sem erro de JS " + str(erros[:2]))
+        ok(not [u for u in fora if "fonts." not in u], "nada vai para fora além das fontes " + str(fora[:3]))
+        ctx.close()
+    print("\n=== lista real (vazia) ===")
+    ctx = b.new_context(viewport={"width": 390, "height": 860}, service_workers="block"); fora = []; rotear(ctx, False, fora)
+    pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
+    pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
+    ok("em breve" in pg.inner_text(".mt-hero").lower() and pg.locator(".mt-app").count() == 1, "sem PDFs ainda: aula aberta + app + convite")
+    pg.goto(BASE + "academia.html"); pg.wait_for_selector(".ac-hero")
+    ok(pg.locator(".ac-mats").count() == 0, "sem PDFs, o índice não mostra o botão de materiais")
+    ok(not erros, "sem erro de JS")
+    b.close()
+print(f"\n{'✅ 0 falhas' if not falhas else '❌ ' + str(len(falhas)) + ' falhas'}")
+srv.shutdown()
+for f in _criados: os.remove(f)

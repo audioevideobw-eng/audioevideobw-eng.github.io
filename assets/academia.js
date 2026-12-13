@@ -246,6 +246,7 @@
         '<p>Aprenda a usar IA no seu negócio, nas redes e nos vídeos com aulas curtas e uma tarefa prática em cada uma. <b>Todo o material está aberto: escolha uma aula e comece agora.</b> Criar conta é opcional.</p>' +
         '<a class="bw-btn pri ac-cont" href="#a=co-1">▶ COMECE POR AQUI: ' + esc((AULA["co-1"] || {}).t || "") + '</a>' +
         ' <a class="bw-btn ac-canal" href="' + YT + '" target="_blank" rel="noopener">▶ NOSSO CANAL NO YOUTUBE</a>' +
+        (MATS().length ? ' <a class="bw-btn ac-mats" href="materiais.html">📄 MATERIAIS EM PDF</a>' : "") +
         '</div><div class="ac-hero-ic" aria-hidden="true">🎓</div></section>';
       h += aviso();
       h += CURSOS.map(blocoCurso).join("");
@@ -355,6 +356,8 @@
       '<textarea id="acPerg" rows="3" maxlength="600" placeholder="Ex.: não entendi como colocar a fonte no pedido"></textarea>' +
       '<button class="bw-btn pri" type="button" data-perguntar="' + a.id + '">💬 PERGUNTAR</button><div class="ac-resp" id="acResp" aria-live="polite"></div></div>') + '</div>';
   }
+  /* materiais em PDF da equipe de marketing (assets/academia-materiais.js); só caminhos materiais/*.pdf ou https …pdf */
+  function MATS() { return (window.BWMateriais || []).filter(function (m) { return m && m.id && typeof m.pdf === "string" && (/^materiais\/[a-z0-9][a-z0-9._-]*\.pdf$/i.test(m.pdf) || /^https:\/\/[^\s"'<>]+\.pdf$/i.test(m.pdf)); }); }
   function aula(a) {
     var t = TRILHA_DE[a.id], i = t.aulas.indexOf(a), ant = t.aulas[i - 1], prox = t.aulas[i + 1];
     var h = '<button class="ac-voltar" type="button" data-ir="t=' + t.id + '">‹ ' + esc(t.nome.toUpperCase()) + '</button>' +
@@ -367,6 +370,9 @@
           '<a class="ac-ytl" href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener">Abrir no YouTube ›</a>'
         : /^https:\/\//.test(a.v) ? '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>' : "";
     }
+    var mt = MATS().filter(function (m) { return m.aula === a.id; })[0];
+    if (mt) h += '<div class="ac-mat" style="--c:' + t.cor + '"><span>📄</span><div><b>MATERIAL DESTA AULA EM PDF</b><small>' + esc(mt.d || "Guia para baixar, sem cadastro.") + '</small></div>' +
+      '<a class="bw-btn pri" href="' + esc(mt.pdf) + '" download="brightway-' + esc(String(mt.id).replace(/[^a-z0-9-]/gi, "")) + '.pdf">⬇ BAIXAR</a></div>';
     if (!a.v && t.vid) h += '<div class="ac-vbreve">🎬 A vídeo-aula desta ferramenta chega em breve. Enquanto isso, veja o texto abaixo.</div>';
     h += fluxo(a.fl, t.cor);
     h += '<div class="ac-texto">' + (a.x || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + '</div>';

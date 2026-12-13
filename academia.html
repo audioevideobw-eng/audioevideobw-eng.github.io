@@ -119,6 +119,9 @@
 .ac-perg textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--m-linha,var(--bw-card-borda));background:var(--m-cartao2,rgba(127,127,127,.08));color:var(--m-texto,#F5F1EA);font:500 16px/1.5 Inter,sans-serif;resize:vertical}
 .ac-perg .bw-btn{align-self:flex-start}.ac-resp{white-space:pre-wrap;font:500 15px/1.6 Inter,sans-serif;color:var(--m-texto,#F5F1EA)}.ac-resp.erro{color:#FF8A8A}
 @media (max-width:640px){.ac-plano-n{grid-template-columns:repeat(2,minmax(0,1fr))}.ac-plano{padding:16px}.ac-foto{width:60px;height:60px}}
+.ac-mat{--c:#E8B54A;display:flex;align-items:center;gap:12px;margin:14px 0;padding:14px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-left:4px solid var(--c);border-radius:14px;background:color-mix(in srgb,var(--c) 8%,transparent)}
+.ac-mat>span{font-size:26px}.ac-mat div{flex:1;min-width:0}.ac-mat b{display:block;font-size:13px;letter-spacing:.06em}.ac-mat small{display:block;color:var(--m-texto2,#9aa0ab);font-size:13px;margin-top:3px}
+@media (max-width:520px){.ac-mat{flex-wrap:wrap}.ac-mat .bw-btn{width:100%}}
 </style>
 <script src="assets/modos.js?v=20"></script>
 </head>
@@ -129,8 +132,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261211c"></script>
 <script src="assets/academia-aulas.js?v=3"></script>
+<script src="assets/academia-materiais.js?v=1"></script>
 <script src="assets/academia-ajuda.js?v=1"></script>
-<script src="assets/academia.js?v=8"></script>
+<script src="assets/academia.js?v=9"></script>
 <script>
 (function () {
   "use strict";

@@ -670,6 +670,13 @@ if not _ac or re.search(r"fetch\(|XMLHttpRequest|functions/v1", _ac): problemas.
 _aj = _arq("assets/academia-ajuda.js")
 if not _aj or re.findall(r"functions/v1/[\w-]+", _aj) != ["functions/v1/bw-ia"] or re.search(r"localStorage|indexedDB|antesDeSalvar|BWSync\.(salvar|nuvem)", _aj):
     problemas.append("assets/academia-ajuda.js: a dúvida à IA só pode ir para a bw-ia e não mexe nos dados da conta")
+# MATERIAIS DA ACADEMIA (13/12/2026): página pública de visitantes só lê as listas — sem rede, sem conta, sem guardar nada
+for _mf in ("assets/materiais.js", "assets/academia-materiais.js"):
+    _mt = _arq(_mf)
+    if _mt and re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase|sendBeacon", _mt):
+        problemas.append(f"{_mf}: materiais da Academia não usam rede, conta nem armazenamento")
+if re.search(r"<script[^>]+(supabase|bw-sync)", _arq("materiais.html")):
+    problemas.append("materiais.html: página de visitantes não carrega supabase/bw-sync")
 if _ac and "antesDeSalvar" not in _ac: problemas.append("assets/academia.js: o progresso tem de ser gravado com BWSync.antesDeSalvar")
 if '"acad_progresso"' not in _bs: problemas.append("assets/bw-sync.js: acad_progresso fora de CHAVES (o progresso da academia vai na conta)")
 if 'id: "academia"' not in (_ba or ""): problemas.append("assets/bw-apps.js: app BW ACADEMIA IA fora do catálogo")
@@ -762,7 +769,7 @@ if "bw-escudo--topo" not in ler("assets/layout.js") or "bw-escudo--menu" not in 
     problemas.append("layout.js: o ESCUDO de segurança ao lado do LOGADO (topo e menu) sumiu")
 
 # 7.9 páginas com o visual novo (menu lateral) — exceto as de propósito
-SEM_MENU = {"pro.html", "controle.html", "bwapp.html", "login.html", "cadastro.html", "pedido.html", "contador.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
+SEM_MENU = {"pro.html", "materiais.html", "controle.html", "bwapp.html", "login.html", "cadastro.html", "pedido.html", "contador.html", "kit.html", "baixar.html", "downloads.html", "privacidade.html", "termos.html", "politica.html", "financeiro-painel.html", "investimentos-painel.html", "app.html", "financeiro.html", "fluxo.html", "custos.html"}
 for p, t in todos.items():
     if p not in SEM_MENU and "assets/layout.js" not in t:
         problemas.append(f"{p}: sem o visual novo (não carrega assets/layout.js)")

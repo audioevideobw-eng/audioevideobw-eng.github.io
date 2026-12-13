@@ -1847,6 +1847,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      BRIGHTWAY (sem CNPJ, decisão do dono), fundo branco, preto e dourado, logo da marca em evidência; base legal Lei 9.394/96 + Decreto 5.154/04, nunca "MEC"
      nem "diploma"; carga horária = 2× o tempo das aulas; só com todas as aulas e testes do curso.
 
+394. MATERIAL PARA QUEM CHEGA DAS REDES (dono, 13/12: "sem enrolação"): o arquivo vem PRIMEIRO, com BAIXAR na 1ª tela e sem pedir conta/e-mail;
+     propaganda e convite vêm DEPOIS. O link mandado nas redes (materiais.html?m=<id da aula>) já funciona antes do PDF existir (abre a aula aberta e avisa)
+     e nunca precisa mudar. Página pública sem login segue o modo pelas variáveis --m-* (sem cor escrita: no PRETO E BRANCO as bordas brancas sumiam);
+     CSS novo nunca dentro do <style id="bwAntiMoldura"> (regra 239 de novo — o primeiro "</style>" da página é o dele). Teste de download: PDF de
+     verdade na pasta durante o teste (route.fulfill deixa o download do Playwright "canceled") (auto: teste_materiais.py, vigia).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4893,4 +4899,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   com link e pedido pronto + pergunta à IA da BW logado), certificado por curso (Brightway, branco/preto/dourado, logo). Sem conta: tudo aberto, conta opcional.
   teste_academia (reescrito, 0 falhas × 1280/390), app_inicio 0; vigia ✅. academia v7, academia-aulas v3, academia-ajuda v1, sw v447. PENTE FINO 393.
   FALTA: PDF interativo por aula; código de verificação do certificado (tabela + página pública, precisa de SQL).
+- 13/12/2026 09:10 · Claude (dono: "os PDFs ficam a cargo da equipe de produção do marketing; construa o ambiente de acesso junto à plataforma de ensino e a página de
+  visitantes das redes; material sem enrolação, depois a propaganda do app e o convite para novos conteúdos"): página pública materiais.html?m=ID (assets/materiais.js) —
+  1º o material (BAIXAR O PDF em um toque, sem conta nem e-mail; ABRIR AQUI; VER A AULA), depois mais materiais, o app (8 telas reais, CRIAR MINHA CONTA, BAIXAR O APP) e o
+  convite (Instagram @bwhubpro, YouTube, BW Academia, "comente AULA"); PDF ainda não entregue = abre a aula e avisa "chega em breve" (o link da DM já vale). Lista
+  assets/academia-materiais.js (começa vazia; PDFs em materiais/<id>.pdf); aula mostra MATERIAL DESTA AULA e o índice ganha 📄 MATERIAIS EM PDF quando houver.
+  Guia de entrega para o time: docs/academia/materiais-pdf.md (também no projeto). Teste novo teste_materiais (0 falhas × 1280/390); academia, rolagem 0; vigia ✅.
+  academia.js v9, sw v449. PENTE FINO 394.
 - 13/12/2026 08:50 · Claude (dono: "fundo branco mais frio no certificado"): degradê do fundo #FFFFFF → #EEF2F7 (era creme #FBF7EE). academia.js v8, sw v448.

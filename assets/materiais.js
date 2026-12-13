@@ -1,0 +1,88 @@
+/* MATERIAIS DA BW ACADEMIA — página de visitantes vindos das redes (13/12/2026, pedido do dono).
+   Ordem: o material (sem cadastro, um toque) → mais materiais → o app Brightway → convite para novos conteúdos.
+   Lê só as listas (academia-aulas.js e academia-materiais.js). Não usa login, não grava nada, não chama a internet. */
+(function () {
+  "use strict";
+  var MAT = (window.BWMateriais || []).filter(function (m) { return m && m.id && okPdf(m.pdf); });
+  var TRILHAS = window.BWAcademiaAulas || [], AULA = {}, TRI = {};
+  TRILHAS.forEach(function (t) { (t.aulas || []).forEach(function (a) { AULA[a.id] = a; TRI[a.id] = t; }); });
+  var CANAL = "https://www.youtube.com/channel/UC18zm8sQxqiCTjPJpKrsbLg";
+  var INSTA = "https://www.instagram.com/bwhubpro/";
+
+  function okPdf(p) { return typeof p === "string" && (/^materiais\/[a-z0-9][a-z0-9._-]*\.pdf$/i.test(p) || /^https:\/\/[^\s"'<>]+\.pdf$/i.test(p)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function titulo(m) { return m.t || (m.aula && AULA[m.aula] ? AULA[m.aula].t : m.id); }
+  function cor(m) { var t = m.aula && TRI[m.aula]; return t ? t.cor : "#E8B54A"; }
+  function ic(m) { var t = m.aula && TRI[m.aula]; return t ? t.ic : "📄"; }
+  function nomeArq(m) { return "brightway-" + String(m.id).replace(/[^a-z0-9-]/gi, "") + ".pdf"; }
+  function dataBr(s) { var x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return x ? x[3] + "/" + x[2] + "/" + x[1] : ""; }
+
+  function cartao(m) {
+    return '<a class="mt-card" href="materiais.html?m=' + encodeURIComponent(m.id) + '" style="--c:' + esc(cor(m)) + '">' +
+      '<span class="ic">' + ic(m) + '</span><div><b>' + esc(titulo(m)) + '</b>' +
+      (m.d ? '<small>' + esc(m.d) + '</small>' : "") + '<em>PDF' + (m.pags ? " · " + (+m.pags) + " pág." : "") + (m.em ? " · " + dataBr(m.em) : "") + '</em></div><i>›</i></a>';
+  }
+
+  function blocoMaterial(m) {
+    var a = m.aula && AULA[m.aula];
+    return '<section class="mt-hero" style="--c:' + esc(cor(m)) + '"><div class="mt-hero-t">' +
+      '<small>SEU MATERIAL · SEM CADASTRO</small><h1>' + esc(titulo(m)) + '</h1>' +
+      '<p>' + esc(m.d || (a && a.r) || "Material da BW Academia IA.") + '</p>' +
+      '<div class="mt-bts"><a class="mt-bt pri" id="mtBaixar" href="' + esc(m.pdf) + '" download="' + nomeArq(m) + '">⬇ BAIXAR O PDF</a>' +
+      '<a class="mt-bt" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">ABRIR AQUI</a>' +
+      (a ? '<a class="mt-bt" href="academia.html#a=' + encodeURIComponent(a.id) + '">▶ VER A AULA</a>' : "") + '</div>' +
+      '<p class="mt-nota">É só baixar. Não precisa criar conta nem deixar e-mail.</p></div>' +
+      '<div class="mt-pdf" aria-hidden="true"><span>PDF</span><b>' + ic(m) + '</b><i></i><i></i><i></i></div></section>';
+  }
+
+  function blocoEmBreve(id) {
+    var a = AULA[id];
+    if (!a) return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · CONTEÚDO ABERTO</small><h1>Materiais da BW Academia</h1>' +
+      '<p>Não achamos esse material. Veja abaixo os que já estão prontos ou abra as aulas — tudo aberto, sem cadastro.</p>' +
+      '<div class="mt-bts"><a class="mt-bt pri" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
+    return '<section class="mt-hero" style="--c:' + esc(TRI[id].cor) + '"><div class="mt-hero-t"><small>AULA ABERTA · SEM CADASTRO</small><h1>' + esc(a.t) + '</h1>' +
+      '<p>' + esc(a.r || "") + '</p><div class="mt-bts"><a class="mt-bt pri" href="academia.html#a=' + encodeURIComponent(id) + '">▶ VER A AULA AGORA</a></div>' +
+      '<p class="mt-nota">📄 O PDF desta aula está sendo preparado e chega em breve. A aula inteira já está aberta.</p></div></section>';
+  }
+
+  function blocoIndice() {
+    return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Materiais da BW Academia</h1>' +
+      '<p>Guias em PDF das aulas, para baixar com um toque. ' + (MAT.length ? "Escolha abaixo." : "Os primeiros estão sendo preparados — enquanto isso, as aulas já estão abertas.") + '</p>' +
+      '<div class="mt-bts">' + (MAT.length ? '<a class="mt-bt pri" href="#mtLista">↓ VER OS MATERIAIS</a>' : "") + '<a class="mt-bt" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
+  }
+
+  var TELAS = [["tela-01", "Seu negócio num app só, com um assistente"], ["tela-03", "Painel da empresa e da casa"], ["tela-04", "Clientes e vendas organizados"],
+    ["tela-05", "Carrossel e colagens para postar"], ["tela-06", "Vídeo com IA"], ["tela-07", "Fotos melhores em um toque"], ["tela-08", "Foto vira PDF"], ["tela-02", "Todos os apps num só lugar"]];
+
+  function blocoApp() {
+    return '<section class="mt-app"><div class="mt-app-t"><small>FEITO PELA BRIGHTWAY</small><h2>Seu negócio inteiro <b>num app só</b></h2>' +
+      '<p>Gestão, criação e documentos com um assistente que entende o que você pede. Você confere e confirma cada lançamento.</p>' +
+      '<ul><li>💼 Lançamentos, eventos, orçamentos e painel da empresa</li><li>🎬 Vídeo, fotos, colagens e Reels</li><li>📄 PDF, leitor de contas e assinatura</li><li>🎓 BW Academia: aulas abertas sobre IA</li></ul>' +
+      '<div class="mt-bts"><a class="mt-bt pri" href="login.html?app=academia&amp;volta=academia.html">CRIAR MINHA CONTA</a><a class="mt-bt" href="downloads.html">BAIXAR O APP</a></div></div>' +
+      '<div class="mt-telas" tabindex="0" aria-label="Telas reais do app">' + TELAS.map(function (t) {
+        return '<figure><img src="assets/vitrine/' + t[0] + '.webp" alt="' + esc(t[1]) + '" loading="lazy" width="540" height="960"><figcaption>' + esc(t[1]) + '</figcaption></figure>';
+      }).join("") + '</div></section>';
+  }
+
+  function blocoConvite() {
+    return '<section class="mt-conv"><h2>Quer o próximo material?</h2>' +
+      '<p>Toda semana sai conteúdo novo sobre IA para quem tem negócio. Nos nossos vídeos, comente <b>AULA</b> para receber o material da vez.</p>' +
+      '<div class="mt-redes"><a class="mt-rede ig" href="' + INSTA + '" target="_blank" rel="noopener"><span>📸</span><b>Instagram</b><small>@bwhubpro</small></a>' +
+      '<a class="mt-rede yt" href="' + CANAL + '" target="_blank" rel="noopener"><span>▶</span><b>YouTube</b><small>vídeo-aulas completas</small></a>' +
+      '<a class="mt-rede ac" href="academia.html"><span>🎓</span><b>BW Academia</b><small>todas as aulas abertas</small></a></div></section>';
+  }
+
+  function montar() {
+    var box = document.getElementById("mtPagina"); if (!box) return;
+    var id = (new URLSearchParams(location.search).get("m") || "").trim();
+    var m = id && MAT.filter(function (x) { return x.id === id; })[0];
+    var h = m ? blocoMaterial(m) : id ? blocoEmBreve(id) : blocoIndice();
+    var outros = MAT.filter(function (x) { return !m || x.id !== m.id; });
+    if (outros.length) h += '<section class="mt-lista" id="mtLista"><h2>' + (m ? "Mais materiais" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
+    h += blocoApp() + blocoConvite();
+    box.innerHTML = h;
+    if (m) document.title = titulo(m) + " — material BW Academia";
+  }
+  window.BWMateriaisPagina = { montar: montar, ok: okPdf };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
+})();
