@@ -90,10 +90,10 @@ window.BWAssistente = window.BWAssistente || {
   if (PAGINA === "index" || PAGINA === "") PAGINA = "index";
   /* 29/11 (dono): APP INDEPENDENTE — ?app=ID abre a página como app sozinho (bw-solo.js): só a ferramenta + a Conta BW, sem a plataforma.
      Na janela do próprio app (ícone na tela / app do PC) o modo fica para as próximas aberturas desta página. App novo = uma linha aqui. */
-  var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem", academia: "academia",
+  var SOLO_PAG = { pdf: "pdf", propostas: "orcamento", preco: "orcamento", colagem: "colagem", academia: "academia", redes: "redes",
     /* 29/11 (dono): BW GESTÃO NEGÓCIO e BW GESTÃO CASA — cada um com o seu ambiente; a página dos lançamentos é dos dois (abre travada no ambiente) */
     negocio: "negocio", indicadores: "negocio", prolabore: "negocio", fiscal: "negocio", casa: "casa", contas: "casa", orcamento: "casa", reserva: "casa", lancamentos: ["negocio", "casa"], "app-inicio": "*" };
-  var SOLO_ASSIST = { negocio: 1, casa: 1 };   /* + a página de abertura de todo app (app-inicio) */   /* apps de gestão continuam com o assistente virtual */
+  var SOLO_ASSIST = { negocio: 1, casa: 1, redes: 1 };   /* + a página de abertura de todo app (app-inicio) */   /* apps de gestão continuam com o assistente virtual */
   (function () {
     var m = /[?&]app=([\w-]+)/.exec(location.search), id = null, k = "bw_solo_" + PAGINA,
         janela = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone || window.BW_APP;
@@ -111,7 +111,7 @@ window.BWAssistente = window.BWAssistente || {
     st.textContent = "html.bw-solo .bw-menu:not(.bw-menu-aberto),html.bw-solo .bw-topo,html.bw-solo .bw-abas,html.bw-solo .bw-foco-barra" + (SOLO_ASSIST[id] || PAGINA === "app-inicio" ? "" : ",html.bw-solo .bwg-fab") + "{display:none!important}";
     if (SOLO_ASSIST[id] || PAGINA === "app-inicio") window.__BWSOLO.assistente = true;
     document.head.appendChild(st);
-    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=6"; document.head.appendChild(s);
+    var s = document.createElement("script"); s.src = "assets/bw-solo.js?v=7"; document.head.appendChild(s);
   })();
   if (PAGINA === "login" || PAGINA === "cadastro") return;   // sem menu lateral
 
@@ -749,7 +749,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW HUB PRO (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=10"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=11"; document.head.appendChild(s);
 })();
 
 /* ===== CONEXÕES (10/12): publica os cartões dos eventos e guarda no aparelho o que chegou (agenda, sino) ===== */

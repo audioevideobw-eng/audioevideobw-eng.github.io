@@ -28,6 +28,7 @@
     casa: ["BW GESTÃO CASA", "#3DDC97", "Lançamentos PF, contas e reserva da casa"],
     eventos: ["BW EVENTOS", "#FFB547", "Eventos e equipe"],
     crm: ["BW CRM", "#FF5470", "Funil de clientes"],
+    redes: ["BW REDES", "#8B5CFF", "Indicadores das redes sociais"],
     leitor: ["BW LEITOR", "#62D2A2", "Contas e comprovantes"],
     pdf: ["BW PDF", "#FF4D4D", "Juntar, assinar e converter"],
     invest: ["BW INVESTIMENTOS", "#36C2FF", "Investimentos e câmbio"]

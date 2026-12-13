@@ -56,6 +56,9 @@
     { id: "invest",   nome: "BW INVESTIMENTOS", sub: "Investimentos e câmbio", g: "gestao", cor: "#36C2FF", cor2: "#0A5E8A",
       p: ["investimentos-painel", "invest", "cambio", "comparador", "serie", "calc", "viagem", "diario", "alertas", "evento", "milhas", "meta", "recs", "noticias"],
       i: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>' },
+    /* 13/12 (dono): BW REDES — indicadores das redes sociais como app separado */
+    { id: "redes",    nome: "BW REDES",       sub: "Indicadores das redes sociais", g: "gestao", cor: "#8B5CFF", cor2: "#3A1F9E", p: ["redes"], desde: 1797192414000,
+      i: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>' },
     /* 01/12 (dono): BW ACADEMIA IA — cursos grátis com a conta BW (aulas de texto + ilustração e vídeo-aulas nas principais) */
     { id: "academia", nome: "BW ACADEMIA IA", sub: "Cursos de IA para o seu negócio", g: "aprender", cor: "#4C8DFF", cor2: "#5E1A9E", p: ["academia"], desde: 1796122800000,
       i: '<path d="M2 9.5 12 5l10 4.5-10 4.5z"/><path d="M6 11.3v4.4c0 1.6 2.7 3.3 6 3.3s6-1.7 6-3.3v-4.4"/><path d="M22 9.5v5"/>' }
