@@ -69,6 +69,8 @@ with sync_playwright() as p:
         # todos os materiais (link único das mensagens das redes)
         pg.goto(BASE + "materiais.html?m=todos"); pg.wait_for_selector(".mt-todos")
         ok(pg.locator(".mt-linha").count() == 2 and pg.locator(".mt-linha a[download]").count() == 2, "?m=todos: cada material com nome e BAIXAR na própria linha")
+        ok(not pg.locator(".mt-linha a[download]").first.is_visible(), "?m=todos: fechados, só o título")
+        pg.locator(".mt-linha summary").first.click(); pg.wait_for_timeout(200)
         ok(pg.locator(".mt-linha a[download]").first.is_visible() and pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "?m=todos: BAIXAR à vista, nada passa da largura")
         pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
         ok(pg.locator('.mt-vertodos a[href="materiais.html?m=todos"]').count() == 1, "material aberto: link Ver todos os materiais")
