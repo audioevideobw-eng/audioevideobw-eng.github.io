@@ -67,6 +67,21 @@
       '<div class="mt-bts">' + (MAT.length ? '<a class="mt-bt pri" href="#mtLista">↓ VER OS MATERIAIS</a>' : "") + '<a class="mt-bt" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
   }
 
+  /* TODOS OS MATERIAIS (?m=todos — link único das mensagens das redes): cada PDF com nome, o que tem dentro e BAIXAR na própria linha. */
+  function blocoTodos() {
+    return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Todos os materiais</h1>' +
+      '<p>Os guias em PDF das nossas aulas, num lugar só. Ache o seu pelo nome e toque em BAIXAR. Não precisa criar conta nem deixar e-mail.</p></div></section>' +
+      '<section class="mt-lista" id="mtLista"><h2>' + MAT.length + (MAT.length === 1 ? " material pronto" : " materiais prontos") + '</h2><div class="mt-todos">' +
+      MAT.map(function (m) {
+        var a = m.aula && AULA[m.aula];
+        return '<div class="mt-linha" style="--c:' + esc(cor(m)) + '"><span class="ic">' + ic(m) + '</span><div class="mt-linha-t"><b>' + esc(titulo(m)) + '</b>' +
+          (m.d ? '<small>' + esc(m.d) + '</small>' : "") + '<em>PDF' + (m.pags ? " · " + (+m.pags) + " pág." : "") + (m.em ? " · " + dataBr(m.em) : "") + '</em></div>' +
+          '<div class="mt-linha-b"><a class="mt-bt pri" href="' + esc(m.pdf) + '" download="' + nomeArq(m) + '">⬇ BAIXAR</a>' +
+          '<a class="mt-bt" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">ABRIR</a>' +
+          (a ? '<a class="mt-bt" href="academia.html#a=' + encodeURIComponent(a.id) + '">▶ AULA</a>' : "") + '</div></div>';
+      }).join("") + '</div></section>';
+  }
+
   var TELAS = [["tela-01", "Seu negócio num app só, com um assistente"], ["tela-03", "Painel da empresa e da casa"], ["tela-04", "Clientes e vendas organizados"],
     ["tela-05", "Carrossel e colagens para postar"], ["tela-06", "Vídeo com IA"], ["tela-07", "Fotos melhores em um toque"], ["tela-08", "Foto vira PDF"], ["tela-02", "Todos os apps num só lugar"]];
 
@@ -92,13 +107,16 @@
     var box = document.getElementById("mtPagina"); if (!box) return;
     var id = (new URLSearchParams(location.search).get("m") || "").trim();
     var m = id && (MAT.filter(function (x) { return x.id === id; })[0] || MAT.filter(function (x) { return x.aula === id; })[0]);
-    var h = m ? blocoMaterial(m) : id ? blocoEmBreve(id) : blocoIndice() + blocoCursos();
+    var todos = id === "todos" && MAT.length;
+    var h = todos ? blocoTodos() : m ? blocoMaterial(m) : id ? blocoEmBreve(id) : blocoIndice() + blocoCursos();
     var outros = MAT.filter(function (x) { return !m || x.id !== m.id; });
-    if (outros.length) h += '<section class="mt-lista" id="mtLista"><h2>' + (m ? "Mais materiais" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
+    if (m && MAT.length > 1) h += '<p class="mt-vertodos"><a href="materiais.html?m=todos">📚 Ver todos os materiais ›</a></p>';
+    if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m ? "Mais materiais" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
     h += blocoApp() + blocoConvite();
     box.innerHTML = h;
     if (ORIGEM) [].forEach.call(box.querySelectorAll('a[href^="academia.html"]'), function (l) { l.setAttribute("href", l.getAttribute("href").replace(/^academia\.html/, "academia.html?o=" + ORIGEM)); });
     if (m) document.title = titulo(m) + " — material BW Academia";
+    if (todos) document.title = "Todos os materiais — BW Academia";
   }
   window.BWMateriaisPagina = { montar: montar, ok: okPdf };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();

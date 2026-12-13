@@ -66,6 +66,12 @@ with sync_playwright() as p:
         pg.goto(BASE + "materiais.html"); pg.wait_for_selector(".mt-lista")
         ok(pg.locator("#mtLista .mt-card").count() == 2, "sem link: lista todos os prontos")
         ok(pg.locator('.mt-card[href*="#a=bw-comece"]').count() == 1 and "em breve" in pg.inner_text("#mtPagina").lower(), "Comece por aqui: aulas da série em destaque e o que falta em breve")
+        # todos os materiais (link único das mensagens das redes)
+        pg.goto(BASE + "materiais.html?m=todos"); pg.wait_for_selector(".mt-todos")
+        ok(pg.locator(".mt-linha").count() == 2 and pg.locator(".mt-linha a[download]").count() == 2, "?m=todos: cada material com nome e BAIXAR na própria linha")
+        ok(pg.locator(".mt-linha a[download]").first.is_visible() and pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "?m=todos: BAIXAR à vista, nada passa da largura")
+        pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
+        ok(pg.locator('.mt-vertodos a[href="materiais.html?m=todos"]').count() == 1, "material aberto: link Ver todos os materiais")
         # dentro da Academia
         pg.goto(BASE + "academia.html#a=co-1"); pg.wait_for_selector(".ac-mat")
         ok(pg.locator('.ac-mat a[href="materiais/co-1.pdf"][download]').count() == 1, "aula mostra MATERIAL DESTA AULA com BAIXAR")

@@ -54,6 +54,15 @@ h2 b{color:var(--ambar);font-weight:400}
 .mt-card b{display:block;font-size:15px}.mt-card small{display:block;color:var(--mut);font-size:13px;margin-top:3px;line-height:1.4}
 .mt-card em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--c);margin-top:6px;font-weight:700}
 .mt-card i{font-style:normal;color:var(--mut);font-size:22px}
+.mt-todos{display:grid;gap:12px}
+.mt-linha{--c:#E8B54A;display:flex;align-items:center;gap:14px;padding:16px;border:1px solid var(--linha);border-left:4px solid var(--c);border-radius:14px;min-width:0}
+.mt-linha .ic{font-size:28px}.mt-linha-t{flex:1;min-width:0}
+.mt-linha-t b{display:block;font-size:17px}.mt-linha-t small{display:block;color:var(--mut);font-size:13px;margin-top:4px;line-height:1.45}
+.mt-linha-t em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--c);margin-top:6px;font-weight:700}
+.mt-linha-b{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.mt-linha-b .mt-bt{min-height:44px;padding:0 14px;font-size:14px;box-shadow:none}
+.mt-vertodos{margin:14px 0 0;text-align:center}.mt-vertodos a{color:var(--ambar);font-weight:700;text-decoration:none}
+@media (max-width:640px){.mt-linha{flex-wrap:wrap}.mt-linha-b{width:100%;justify-content:stretch}.mt-linha-b .mt-bt{flex:1 1 auto}}
 .mt-app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center;padding:26px;border:1px solid var(--linha);border-radius:22px;background:var(--cartao)}
 .mt-app p{color:var(--mut);line-height:1.6;margin:0 0 14px}
 .mt-app ul{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px;font-size:15px}
@@ -87,7 +96,7 @@ a.mt-rede,.mt-rede{display:flex;flex-direction:column;align-items:center;gap:4px
 <footer class="rodape pag"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></footer>
 <script src="assets/academia-aulas.js?v=5"></script>
 <script src="assets/academia-materiais.js?v=3"></script>
-<script src="assets/materiais.js?v=2"></script>
+<script src="assets/materiais.js?v=3"></script>
 <script src="assets/bw-origem.js?v=1"></script>
 </body>
 </html>
