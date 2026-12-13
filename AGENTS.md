@@ -4928,4 +4928,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (POST 1, palavra AULA), ?m=muse-3-coisas (POST 2, palavra MUSE) e ?m=muse-aula-2 (POST 4) — conferidos página a página (sem preço, loja, endereço novo nem dado de terceiros).
   NÃO publicado: material-aula-bonus-comece-pequeno.pdf (POST 3) cita a Adapta como fonte e traz o link do Instagram dela — aguarda a decisão do dono. teste_materiais passou a
   conferir a lista publicada (arquivo existe, BAIXAR na 1ª tela, sem estouro). academia-materiais.js v2, sw v452.
+- 13/12/2026 10:20 · Claude (dono, com o relatório do marketing "postagens de estreia": "pode colocar o que está"): BW ACADEMIA — aulas da série com id FIXO: bw-comece (Conheça a BW, 1ª do
+  Comece por aqui), pp-bonus-comece-pequeno e pp-02-muse (trilha nova "Primeiros passos na prática", 1ª do curso IA Primeiros Passos), com texto, pedido pronto, teste, aviso
+  "vídeo-aula chega em breve" (vb:1) e o PDF para baixar; a aula aceita mais de um PDF (pp-02-muse tem 2). 4º PDF publicado como veio (comece-pequeno; cita a Adapta como fonte —
+  decisão do dono). materiais.html sem ?m= virou a página COMECE POR AQUI da bio (3 cursos na ordem, aulas com dest:1 em destaque, "em breve" no que falta) e ?m= aceita o id do
+  material OU o id da aula. ?o=CÓDIGO é aceito e levado aos links da Academia, mas AINDA NÃO é gravado (medição pede tabela nova = SQL, aguarda o "sim"). Vídeos: campo v vazio até
+  o dono subir no YouTube. teste_materiais e teste_academia ajustados, 0 falhas; vigia ✅. academia-aulas v4, academia v10, materiais v2, academia-materiais v3, sw v453.
 

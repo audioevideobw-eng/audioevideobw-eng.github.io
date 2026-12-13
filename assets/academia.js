@@ -370,10 +370,11 @@
           '<a class="ac-ytl" href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener">Abrir no YouTube ›</a>'
         : /^https:\/\//.test(a.v) ? '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>' : "";
     }
-    var mt = MATS().filter(function (m) { return m.aula === a.id; })[0];
-    if (mt) h += '<div class="ac-mat" style="--c:' + t.cor + '"><span>📄</span><div><b>MATERIAL DESTA AULA EM PDF</b><small>' + esc(mt.d || "Guia para baixar, sem cadastro.") + '</small></div>' +
-      '<a class="bw-btn pri" href="' + esc(mt.pdf) + '" download="brightway-' + esc(String(mt.id).replace(/[^a-z0-9-]/gi, "")) + '.pdf">⬇ BAIXAR</a></div>';
-    if (!a.v && t.vid) h += '<div class="ac-vbreve">🎬 A vídeo-aula desta ferramenta chega em breve. Enquanto isso, veja o texto abaixo.</div>';
+    MATS().filter(function (m) { return m.aula === a.id; }).forEach(function (mt) {
+      h += '<div class="ac-mat" style="--c:' + t.cor + '"><span>📄</span><div><b>' + esc(mt.t && mt.t !== a.t ? "PDF: " + mt.t.toUpperCase() : "MATERIAL DESTA AULA EM PDF") + '</b><small>' + esc(mt.d || "Guia para baixar, sem cadastro.") + '</small></div>' +
+        '<a class="bw-btn pri" href="' + esc(mt.pdf) + '" download="brightway-' + esc(String(mt.id).replace(/[^a-z0-9-]/gi, "")) + '.pdf">⬇ BAIXAR</a></div>';
+    });
+    if (!a.v && (t.vid || a.vb)) h += '<div class="ac-vbreve">🎬 A vídeo-aula ' + (t.vid ? "desta ferramenta " : "") + 'chega em breve. Enquanto isso, veja o texto abaixo.</div>';
     h += fluxo(a.fl, t.cor);
     h += '<div class="ac-texto">' + (a.x || []).map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + '</div>';
     if (a.ex) h += '<div class="ac-ex"><div class="ruim"><small>✕ PEDIDO VAGO</small><p>' + esc(a.ex.ruim) + '</p></div><div class="bom"><small>✓ PEDIDO COM CONTEXTO</small><p>' + esc(a.ex.bom) + '</p></div></div>';

@@ -64,7 +64,8 @@ with sync_playwright() as p:
         pg.goto(BASE + "materiais.html?m=nao-existe"); pg.wait_for_selector(".mt-hero")
         ok("Não achamos" in pg.inner_text(".mt-hero"), "material que não existe: avisa e mostra o que há")
         pg.goto(BASE + "materiais.html"); pg.wait_for_selector(".mt-lista")
-        ok(pg.locator(".mt-card").count() == 2, "sem link: lista todos os prontos")
+        ok(pg.locator("#mtLista .mt-card").count() == 2, "sem link: lista todos os prontos")
+        ok(pg.locator('.mt-card[href*="#a=bw-comece"]').count() == 1 and "em breve" in pg.inner_text("#mtPagina").lower(), "Comece por aqui: aulas da série em destaque e o que falta em breve")
         # dentro da Academia
         pg.goto(BASE + "academia.html#a=co-1"); pg.wait_for_selector(".ac-mat")
         ok(pg.locator('.ac-mat a[href="materiais/co-1.pdf"][download]').count() == 1, "aula mostra MATERIAL DESTA AULA com BAIXAR")

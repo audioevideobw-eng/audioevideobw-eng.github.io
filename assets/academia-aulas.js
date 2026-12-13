@@ -2,10 +2,19 @@
    Aulas MISTAS: texto + ilustração (fluxo desenhado pela página) e VÍDEO-AULA nas principais (campo v = endereço do vídeo do dono;
    vazio = a aula aparece só com texto). Conteúdo escrito com palavras próprias a partir do estudo dos cursos (docs/APRENDIZADOS-ADAPTA.md).
    Aula nova = UM objeto em AULAS de uma trilha. Campos: id, t título, min minutos, p principal, v vídeo, r resumo, x parágrafos,
-   fl fluxo [[ícone, texto]], ex {ruim, bom}, pr pedido pronto para copiar, ps passos no app, app [rótulo, endereço], q {p, o, c}.
+   fl fluxo [[ícone, texto]], ex {ruim, bom}, pr pedido pronto para copiar, ps passos no app, app [rótulo, endereço], q {p, o, c}; vb:1 = vídeo-aula a caminho (aviso "chega em breve"); dest:1 = aula em destaque na página Comece por aqui (materiais.html).
    Este arquivo só tem a lista — não lê nem grava nada. */
 window.BWAcademiaAulas = [
   { id: "comece", nome: "Comece por aqui", ic: "🚀", cor: "#2FD08A", f: "Conheça a BW, monte o seu plano e veja como estudar aqui.", aulas: [
+    { id: "bw-comece", t: "Conheça a BW", min: 3, p: 1, v: "", ab: 1, vb: 1, dest: 1,
+      r: "Quem somos, a Brightway por dentro e como funcionam os cursos de IA.",
+      x: ["A BW começou em família: o Marcos aprendeu cedo com o pai no áudio e vídeo de um colégio em Belo Horizonte, trabalhou com o sinal analógico e viu nascer os equipamentos digitais. Hoje a BW atua em eventos corporativos.",
+          "Essa experiência virou duas coisas: a Brightway, um app com as ferramentas da empresa, da casa e do marketing, e os cursos de IA, aqui na BW Academia e no nosso canal.",
+          "A ordem das séries é esta: Comece por aqui, depois IA Primeiros Passos e, por fim, Meu Time com IA. Comece por uma tarefa pequena, que você consiga conferir em poucos segundos."],
+      fl: [["👋", "Quem somos"], ["🧰", "A Brightway"], ["🎓", "Os cursos"], ["🧭", "A ordem"], ["✅", "Primeira tarefa"]],
+      pr: "Vou te contar sobre o meu trabalho para você me ajudar com IA. Me faça 5 perguntas curtas, uma por vez, sobre o que eu faço, quem são meus clientes e o que mais toma o meu tempo. Depois sugira 3 tarefas pequenas que eu posso fazer com IA ainda hoje, cada uma conferida em menos de 1 minuto.",
+      ps: ["Baixe o material desta aula", "Cole o pedido pronto na IA que você já usa", "Faça uma das tarefas sugeridas e confira o resultado"],
+      q: { p: "Por onde é melhor começar a usar IA?", o: ["Entregando a empresa inteira para ela", "Por uma tarefa pequena, que você confere rápido", "Comprando o plano mais caro"], c: 1 } },
     { id: "co-1", t: "Bem-vindo à Brightway", min: 4, p: 1, v: "", ab: 1,
       r: "O que é a BW, onde fica cada coisa e o que você vai aprender aqui.",
       x: ["A Brightway é um app com a sua empresa e a sua casa num lugar só. Em MINHA EMPRESA ficam eventos, lançamentos, orçamentos, clientes e indicadores. Em MINHA CASA, as contas, o orçamento da família e a reserva. Uma coisa não se mistura com a outra.",
@@ -29,6 +38,27 @@ window.BWAcademiaAulas = [
           "No fim de cada aula tem um teste rápido. Quando você conclui um curso inteiro, o certificado é liberado."],
       fl: [["▶", "Aula"], ["✅", "Tarefa"], ["💬", "Dúvida"], ["📝", "Teste"], ["🏅", "Certificado"]],
       q: { p: "Qual é a parte mais importante de cada aula?", o: ["A tarefa prática", "Pular para a próxima", "Só ler o título"], c: 0 } }
+  ]},
+  { id: "pratica", nome: "Primeiros passos na prática", ic: "✨", cor: "#4C8DFF", f: "Aulas curtas das nossas redes: comece pequeno e veja o que a Muse faz de verdade.", aulas: [
+    { id: "pp-bonus-comece-pequeno", t: "Comece pequeno com IA", min: 5, p: 1, v: "", ab: 1, vb: 1, dest: 1,
+      r: "5 lições para usar IA sem entregar tudo no primeiro dia.",
+      x: ["Não entregue a empresa inteira para a IA no primeiro dia. Comece pequeno, confira o resultado e aumente aos poucos.",
+          "São cinco lições. Confiança: comece por uma tarefa que você confere rápido. Despejo: tire tudo da cabeça num áudio; ela organiza e você confere. Rotina: o que se repete vira lembrete, um de cada vez.",
+          "Regra clara: escreva o que ela pode fazer sozinha, o que precisa da sua aprovação e o que nunca faz. Ambição: com o básico rodando, quebre o projeto grande em etapas de uma semana."],
+      fl: [["🤝", "Confiança"], ["🎙", "Despejo"], ["🔁", "Rotina"], ["📏", "Regra clara"], ["🚀", "Ambição"]],
+      ex: { ruim: "Cuida de tudo da minha empresa para mim.", bom: "Vou mandar um áudio com tudo que está pendente. Transforme em tarefas, prioridades e próximos passos." },
+      pr: "Quero tirar do papel este projeto: [projeto]. Quebre em etapas pequenas, uma por semana, que caibam em 2 horas cada. Me diga o que entregar no fim de cada semana.",
+      ps: ["Grave um áudio de 1 minuto com tudo que está pendente", "Mande para a sua IA com o pedido do despejo", "Confira a lista: tarefas, prioridades e próximos passos"],
+      q: { p: "Qual é a primeira lição?", o: ["Confiança: começar por uma tarefa pequena", "Automatizar tudo de uma vez", "Nunca conferir o resultado"], c: 0 } },
+    { id: "pp-02-muse", t: "Coisas que a Muse consegue fazer", min: 4, v: "", ab: 1, vb: 1, dest: 1,
+      r: "Quatro promessas sobre a Muse, testadas antes de ensinar.",
+      x: ["A Muse é o agente pessoal de IA da Meta. Antes de ensinar, testamos e perguntamos para a própria Muse o que ela faz de verdade (testes de 12/12/2026).",
+          "Ela ajuda a editar os seus takes, com cortes, legendas e inserções simples; a música só entra se você mandar a faixa, e a revisão é sua. Com o Instagram conectado, os seus salvos viram ideias de roteiro. Um link de Reels colado na conversa também vira roteiro, adaptado para você, sem copiar.",
+          "Cuidados: confira datas, nomes e números. Publicar e responder cliente, só com a sua aprovação. Nunca passe senha ou cartão pelo chat."],
+      fl: [["✂️", "Editar takes"], ["🔖", "Salvos"], ["🔗", "Link de Reels"], ["📝", "Roteiro"], ["✅", "Você aprova"]],
+      pr: "Olhe meus salvos dos últimos 3 meses sobre [tema]. Me dê 3 ideias de Reels com gancho e roteiro de 30 segundos, sem copiar.",
+      ps: ["Copie o link de um Reels que você gostou", "Cole na conversa com a Muse junto com o pedido", "Revise o roteiro e grave com a sua cara"],
+      q: { p: "Quem aprova antes de publicar?", o: ["A Muse, sozinha", "Você", "Ninguém precisa aprovar"], c: 1 } }
   ]},
   { id: "zero", nome: "IA do zero", ic: "🧠", cor: "#4C8DFF", f: "O que é, como pedir bem e onde a IA erra.", aulas: [
     { id: "zero-1", t: "O que é IA e como pedir bem", min: 5, p: 1, v: "", ab: 1,
@@ -350,7 +380,7 @@ window.BWAcademiaAulas = [
 /* PLATAFORMA DE ENSINO (13/12/2026, pedido do dono): as trilhas agrupadas nos 3 CURSOS da série (relatório do time de marketing). */
 window.BWAcademiaCursos = [
   { id: "comece", nome: "Comece por aqui", ic: "🚀", cor: "#2FD08A", f: "Conheça a BW e monte o seu plano.", trilhas: ["comece"] },
-  { id: "primeiros", nome: "IA Primeiros Passos", ic: "🧠", cor: "#4C8DFF", f: "Pedir bem, conferir e usar a IA nos negócios, nas redes, nas automações e nos vídeos.", trilhas: ["zero", "negocios", "redes", "automacoes", "agentes", "reels"] },
+  { id: "primeiros", nome: "IA Primeiros Passos", ic: "🧠", cor: "#4C8DFF", f: "Pedir bem, conferir e usar a IA nos negócios, nas redes, nas automações e nos vídeos.", trilhas: ["pratica", "zero", "negocios", "redes", "automacoes", "agentes", "reels"] },
   { id: "time", nome: "Meu Time com IA", ic: "🧰", cor: "#E8B54A", f: "Cada IA e app por dentro, passo a passo, em vídeo-aulas.", trilhas: ["ferramentas"] }
 ];
 /* OBJETIVOS do perfil: cada um já marca os cursos que fazem sentido (a pessoa pode trocar). */

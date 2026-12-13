@@ -56,8 +56,12 @@ with sync_playwright() as p:
         ok(pg.locator(".ac-plano").is_visible() and pg.locator(".ac-plano img.ac-foto").count() == 1, "plano com foto")
         ok(pg.locator(".ac-curso").count() == 3 and "OUTROS CURSOS" in pg.inner_text("#acTela"), "meus 2 cursos + outros cursos")
         ok(pg.locator(".ac-m.ok").count() == 2, "medalhas Perfil completo e 1ª tarefa (o perfil é a tarefa da aula 2)")
-        ok("#a=co-1" in (pg.locator(".ac-cont").get_attribute("href") or ""), "CONTINUAR leva à 1ª aula do Comece por aqui")
+        ok("#a=bw-comece" in (pg.locator(".ac-cont").get_attribute("href") or ""), "CONTINUAR leva à 1ª aula do Comece por aqui")
         ok(not estouro(), "plano sem estouro")
+        # aula da série (sem tarefa): vídeo a caminho, PDF à mão, teste e concluir
+        pg.goto(BASE + "academia.html#a=bw-comece"); pg.wait_for_timeout(500)
+        ok(pg.locator(".ac-vbreve").count() == 1 and pg.locator(".ac-mat a[download]").count() == 1, "aula da série: aviso do vídeo + PDF para baixar")
+        pg.click('.ac-op[data-op="1"]'); pg.click("[data-concluir]"); pg.wait_for_timeout(300)
         # tarefa manual: concluir travado até fazer
         pg.goto(BASE + "academia.html#a=co-1"); pg.wait_for_timeout(500)
         ok(pg.locator(".ac-tarefa").is_visible() and pg.locator("[data-concluir]").is_disabled(), "tarefa à vista e concluir travado")

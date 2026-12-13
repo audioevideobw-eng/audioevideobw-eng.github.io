@@ -45,9 +45,25 @@
       '<p class="mt-nota">📄 O PDF desta aula está sendo preparado e chega em breve. A aula inteira já está aberta.</p></div></section>';
   }
 
+  /* COMECE POR AQUI (link da bio): os 3 cursos na ordem; aulas da série já publicadas em destaque; o que não saiu = "em breve". */
+  var CURSOS = window.BWAcademiaCursos || [];
+  var ORIGEM = (function () { var o = (new URLSearchParams(location.search).get("o") || "").trim().toLowerCase(); return /^[a-z0-9-]{1,40}$/.test(o) ? o : ""; })();
+  function blocoCursos() {
+    var n = 0;
+    return CURSOS.map(function (c) {
+      var l = []; (c.trilhas || []).forEach(function (tid) { TRILHAS.forEach(function (t) { if (t.id === tid) (t.aulas || []).forEach(function (a) { if (a.dest) l.push(a); }); }); });
+      n++;
+      return '<section class="mt-lista"><h2>' + n + ' · ' + esc(c.nome) + '</h2>' + (l.length
+        ? '<div class="mt-grade">' + l.map(function (a) {
+            return '<a class="mt-card" href="academia.html#a=' + encodeURIComponent(a.id) + '" style="--c:' + esc(c.cor) + '"><span class="ic">' + esc(c.ic) + '</span><div><b>' + esc(a.t) + '</b><small>' + esc(a.r || "") + '</small><em>AULA · ' + (+a.min) + ' MIN</em></div><i>›</i></a>';
+          }).join("") + '</div>'
+        : '<p class="mt-nota">🎬 As primeiras aulas desta série chegam em breve.</p>') + '</section>';
+    }).join("");
+  }
+
   function blocoIndice() {
-    return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Materiais da BW Academia</h1>' +
-      '<p>Guias em PDF das aulas, para baixar com um toque. ' + (MAT.length ? "Escolha abaixo." : "Os primeiros estão sendo preparados — enquanto isso, as aulas já estão abertas.") + '</p>' +
+    return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Comece por aqui</h1>' +
+      '<p>As aulas de IA da BW, na ordem, e os guias em PDF para baixar com um toque. ' + (MAT.length ? "Escolha abaixo." : "Os primeiros estão sendo preparados — enquanto isso, as aulas já estão abertas.") + '</p>' +
       '<div class="mt-bts">' + (MAT.length ? '<a class="mt-bt pri" href="#mtLista">↓ VER OS MATERIAIS</a>' : "") + '<a class="mt-bt" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
   }
 
@@ -75,12 +91,13 @@
   function montar() {
     var box = document.getElementById("mtPagina"); if (!box) return;
     var id = (new URLSearchParams(location.search).get("m") || "").trim();
-    var m = id && MAT.filter(function (x) { return x.id === id; })[0];
-    var h = m ? blocoMaterial(m) : id ? blocoEmBreve(id) : blocoIndice();
+    var m = id && (MAT.filter(function (x) { return x.id === id; })[0] || MAT.filter(function (x) { return x.aula === id; })[0]);
+    var h = m ? blocoMaterial(m) : id ? blocoEmBreve(id) : blocoIndice() + blocoCursos();
     var outros = MAT.filter(function (x) { return !m || x.id !== m.id; });
     if (outros.length) h += '<section class="mt-lista" id="mtLista"><h2>' + (m ? "Mais materiais" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
     h += blocoApp() + blocoConvite();
     box.innerHTML = h;
+    if (ORIGEM) [].forEach.call(box.querySelectorAll('a[href^="academia.html"]'), function (l) { l.setAttribute("href", l.getAttribute("href").replace(/^academia\.html/, "academia.html?o=" + ORIGEM)); });
     if (m) document.title = titulo(m) + " — material BW Academia";
   }
   window.BWMateriaisPagina = { montar: montar, ok: okPdf };
