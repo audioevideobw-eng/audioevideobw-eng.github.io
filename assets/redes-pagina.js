@@ -5,6 +5,14 @@
   "use strict";
   var R = window.BWRedes, $ = function (id) { return document.getElementById(id); };
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  /* 13/12: AVISAR o mural das conexões direto do post (regra 400: o app só avisa; ninguém curte nem comenta por ninguém) */
+  async function avisarMural(id) {
+    var M = window.BWMural, p = (R.posts ? R.posts() : []).filter(function (x) { return String(x.id) === String(id); })[0];
+    if (!p) return; if (!M) { aviso("Entre na conta para avisar as conexões", 1); return; }
+    if (!M.linkOk(p.link)) { aviso("O link precisa ser de Instagram, YouTube, TikTok ou Facebook", 1); return; }
+    if (!confirm("Avisar as suas conexões deste post?\n\nElas veem o link e o título no mural por 3 dias. Ninguém curte nem comenta sozinho.")) return;
+    try { await M.criar("post", p.link, p.titulo || ""); aviso("✓ Conexões avisadas"); } catch (e) { aviso(M.msg(String((e && e.message) || "")), 1); }
+  }
   function aviso(t, erro) { try { if (window.BWAviso) { erro ? BWAviso.erro(t) : BWAviso(t); return; } } catch (e) { } }
   function ui(k, p) { try { var v = localStorage.getItem("ui_redes_" + k); return v == null ? p : JSON.parse(v); } catch (e) { return p; } }
   function uiSet(k, v) { try { localStorage.setItem("ui_redes_" + k, JSON.stringify(v)); } catch (e) { } }
@@ -52,6 +60,7 @@
     var t = R.taxa(p), n = R.CAMPOS_POST.filter(function (k) { return p[k] !== "" && p[k] != null; }).slice(0, 8);
     return '<div class="rs-post" data-bw-card="' + esc(p.id) + '"><div class="rs-post-t">' + sig(p.rede) + "<div><b>" + esc(p.titulo) + "</b><small>" + esc(br(p.data)) + (p.formato ? " · " + esc(p.formato) : "") + " · " + esc(p.rede) + "</small></div>" +
       (p.link ? '<a class="rs-mini" href="' + esc(p.link) + '" target="_blank" rel="noopener" aria-label="Abrir o post">↗</a>' : "") +
+      (ex || !p.link || !/^https:\/\//i.test(p.link) ? "" : '<button type="button" class="rs-mini" data-mural="' + esc(p.id) + '" aria-label="Avisar minhas conexões deste post" title="Avisar minhas conexões (mural)">📣</button>') +
       (ex ? "" : '<button type="button" class="rs-mini" data-ed="' + esc(p.id) + '" aria-label="Alterar">✎</button><button type="button" class="rs-mini" data-del="' + esc(p.id) + '" aria-label="Excluir">✕</button>') + "</div>" +
       '<div class="rs-nums">' + n.map(function (k) { return "<span><small>" + ROT[k] + "</small>" + R.fmt(p[k]) + "</span>"; }).join("") + "</div>" +
       '<div class="rs-tx">Interações: <b>' + R.fmt(R.engaj(p)) + "</b>" + (t != null ? " · Engajamento: <b>" + R.pct(t) + "</b>" : "") + "</div></div>";
@@ -146,6 +155,7 @@
     if (t.id === "rsColar") return folhaColar("");
     if (t.id === "rsFechar") return fechar();
     if (t.hasAttribute("data-ed")) { var p = R.posts().filter(function (x) { return x.id === t.getAttribute("data-ed"); })[0]; if (p) folhaPost(p); return; }
+    if (t.hasAttribute("data-mural")) { avisarMural(t.getAttribute("data-mural")); return; }
     if (t.hasAttribute("data-del")) { if (!confirm("Excluir este post da lista? Os números dele saem dos indicadores.")) return; R.apagarPost(t.getAttribute("data-del")); render(); aviso("Post excluído"); return; }
     if (t.hasAttribute("data-med")) { var m = R.meses().filter(function (x) { return x.id === t.getAttribute("data-med"); })[0]; if (m) folhaMes(m); return; }
     if (t.hasAttribute("data-mdel")) { if (!confirm("Excluir os números deste mês?")) return; R.apagarMes(t.getAttribute("data-mdel")); render(); aviso("Mês excluído"); return; }

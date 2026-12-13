@@ -63,6 +63,12 @@ with sync_playwright() as p:
                "contas: 1.100 seguidores (+10%), alcance 9.000 do mês, 1.000 views dos posts, 60 interações, engajamento médio 7,5%")
             pg.click('#rsPer [data-per="tudo"]'); pg.wait_for_timeout(150)
             kp = pg.inner_text(".rs-kpis"); ok("1.100" in kp and "10,0%" in kp and "7,5%" in kp, "os cartões mostram os mesmos números")
+            # 📣 avisar o mural direto do post (só post com link https)
+            ok(pg.locator(".rs-post [data-mural]").count() == sum(1 for x in chave(pg, "mkt_posts") if str(x.get("link", "")).startswith("https://")), "📣 só aparece em post com link")
+            pg.locator(".rs-post [data-ed]").first.click(); pg.fill("#rsLink", "https://www.instagram.com/p/TESTE/"); pg.click("#rsSalvarPost"); pg.wait_for_timeout(250)
+            pg.evaluate("()=>{window.__mu=[];window.BWMural={linkOk:function(l){return l},msg:function(){return 'x'},criar:function(t,l,g){window.__mu.push([t,l,g]);return Promise.resolve(true)}}}")
+            pg.once("dialog", lambda d: d.accept()); pg.locator(".rs-post [data-mural]").first.click(); pg.wait_for_timeout(250)
+            mu = pg.evaluate("()=>window.__mu"); ok(len(mu) == 1 and mu[0][0] == "post" and mu[0][1] == "https://www.instagram.com/p/TESTE/", "📣 pede confirmação e avisa o mural com o link do post")
             # alterar e excluir
             pg.locator(".rs-post [data-ed]").first.click(); pg.fill("#rs_curtidas", "50"); pg.click("#rsSalvarPost"); pg.wait_for_timeout(200)
             ok(len(chave(pg, "mkt_posts")) == 2 and any(x["curtidas"] == 50 for x in chave(pg, "mkt_posts")), "✎ altera no lugar (não duplica)")

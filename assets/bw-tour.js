@@ -21,6 +21,9 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121302, data: "13/12/2026", itens: [
+      { t: "MURAL DAS CONEXÕES", d: "Postou algo? Avise as suas conexões pelo mural: elas veem o post e abrem para apoiar. No PRO, o assistente sugere um comentário do seu jeito; quem publica é sempre você, dentro da rede. Dá para convidar alguém só para isso (convite REDES).", link: ["conexoes.html", "ABRIR AS CONEXÕES"] },
+      { t: "PRESENTE: 7 DIAS DE PRO", d: "Toda conta tem um presente ao lado do selo PRO. Abra quando quiser: os 7 dias começam a contar na hora." }] },
     { v: 2026121301, data: "13/12/2026", itens: [{ t: "REDES SOCIAIS", d: "Página nova com os indicadores de Instagram, YouTube, TikTok e Facebook: seguidores, alcance, visualizações e o resultado de cada post, com o que está funcionando. No PRO, cole o relatório das redes e o assistente preenche para você conferir.", link: ["redes.html", "ABRIR REDES SOCIAIS"] }] },
     { v: 2026121101, data: "11/12/2026", itens: [{ t: "FIXOS QUE SE RENOVAM SOZINHOS", d: "Conta fixa da casa e custo ou recebimento fixo da empresa agora têm sempre os 6 próximos meses lançados, sem você precisar renovar. O fixo anual volta todo ano.", link: ["contas.html", "ABRIR AS CONTAS"] }] },
     { v: 2026121006, data: "10/12/2026", itens: [{ t: "CONEXÕES: CACHÊS, HISTÓRICO, PARCEIRO E CLIENTE", d: "Quem é da sua equipe agora vê também os trabalhos que já fez e o próprio cachê (a receber e recebido). E dá para conectar parceiros (eventos que você marcar) e clientes (os eventos deles).", link: ["conexoes.html", "ABRIR AS CONEXÕES"] }] },
