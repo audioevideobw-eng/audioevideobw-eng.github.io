@@ -13,7 +13,7 @@
   };
   var ic = function (n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICO[n] + "</svg>"; };
   caixa.innerHTML =
-    '<div class="bp-caixa"><textarea id="bpTexto" rows="1" maxlength="1500" aria-label="Pedido ao assistente" placeholder="Peça ' + (window.BWAssistente && BWAssistente.proprio() ? "ao " + String(BWAssistente.nome()).replace(/[<>"&]/g, "") : "ao assistente") + ': gastei 80 no mercado, lembrar de ligar amanhã às 10, como está meu dia…"></textarea>' +
+    '<div class="bp-caixa"><textarea id="bpTexto" rows="1" maxlength="12000" aria-label="Pedido ao assistente" placeholder="Peça ' + (window.BWAssistente && BWAssistente.proprio() ? "ao " + String(BWAssistente.nome()).replace(/[<>"&]/g, "") : "ao assistente") + ': gastei 80 no mercado, lembrar de ligar amanhã às 10, como está meu dia…"></textarea>' +
     '<div class="bp-linha"><button type="button" class="bp-bt" id="bpMais" title="Anexar: conta, foto, print">' + ic("mais") + '</button>' +
     '<button type="button" class="bp-bt" id="bpRaio" title="Atalhos: gerar, lançar, perguntar">' + ic("raio") + '</button><span class="bp-esp"></span>' +
     '<button type="button" class="bp-modelo" id="bpModelo" title="Qual IA responde"><i></i><span id="bpModeloNome">BW Smart</span><em class="bp-plano" id="bpPlano" hidden></em>' + ic("seta") + '</button>' +

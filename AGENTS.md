@@ -1864,6 +1864,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      senão, no dia da troca, quem já foi atendido pela antiga recebe tudo de novo. Credencial colada num Secret e copiada para o banco
      (token renovado) guarda a impressão digital da colada: colou outra = vale a nova na hora. Renovação que pode falhar (Meta exige 24 h)
      nunca derruba a rodada: anota e tenta no dia seguinte. Parou = aviso vermelho no painel do ADM com o que fazer.
+398. REDES SOCIAIS (redes.html + assets/redes.js núcleo + assets/redes-pagina.js tela; 13/12, dono: "PRO tem o assistente como base de gestão, o FREE acessa a página e alimenta
+     manualmente"): dois dados na conta — mkt_redes (números do MÊS por rede, a mesma lista dos Indicadores do CRM; id rd_AAAA-MM_rede) e mkt_posts (um registro por post; em CHAVES
+     + vigia). Rede nova = uma linha em REDES do redes.js. COLAR RELATÓRIO: a IA (bw-ia, nível inteligente) recebe SÓ o texto colado e devolve JSON; o aparelho confere cada número
+     contra o texto (12500 ↔ "12.500", "12,5 mil", "12.5K" — o que não bate vem SUBLINHADO), mostra a prévia com NOVO/ATUALIZA e caixinha por item, e só grava no ✓ LANÇAR;
+     relançar o mesmo relatório atualiza, nunca duplica (post = rede + link, ou rede + título + data). No assistente, relatório colado (texto longo + 3 palavras de redes + números)
+     não passa pelo entendimento comum: PRO vai para a página com a prévia; FREE vê o cartão do PRO. A trava é UMA chave em cada arquivo (COLAR_SO_PRO no redes.js, REDES_SO_PRO no
+     bw-agente.js). Caixa de pedido da página principal aceita 12 mil letras (era 1.500 e cortava o relatório calada). Conta pura testada no Node (/docs/testes/teste_redes.py + conta à mão).
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4553,6 +4560,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Falta o dono postar e mandar os links (preencher v em assets/academia-aulas.js). teste_academia 0 falhas; vigia ✅. academia v4, aulas v2, sw v445.
 
 ## Pendências (dono)
+- [ ] (13/12) REDES SOCIAIS: dono (PRO) colar um relatório real da Muse em Marketing → Redes sociais → COLAR RELATÓRIO (ou na caixa do assistente) e dizer o que a IA errou; confirmar se o colar fica só no PRO ou abre para todos nesta fase. Etapas seguintes: YouTube e Instagram automáticos; depois Meta/TikTok (aprovação). Entra no app do PC do fim do dia.
 - [ ] (12/12) ASSISTENTE PRO: dono testar logado PRO — "cria o evento X dia 20 no Y", "lança 300 de cachê pro Anderson no evento X", "anota a Juliana da Cooperativa", "quanto lucrei este mês", "ponto de equilíbrio", "desfaz"; e numa conta FREE ver o cartão do PRO.
 - [ ] (11/12) Dono: testar o assistente mexendo no que já existe ("apaga…", "já paguei…", "passa … para …") e no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
 - [ ] (11/12) NOTA FISCAL: dono abrir Configuração fiscal → COMPETÊNCIA × CAIXA → NOV 2026, marcar SEM NOTA nos recebimentos informais e digitar 3.516,51 em CONFERIR (deve dar ✓).
@@ -4968,3 +4976,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   x-client-info no Allow-Headers). No ar, logado ADM: status ok (2 palavras), post de TESTE gravado na lista, visto na situação e apagado (0 sobrando); cartão mostra
   "Ainda não ligado". Visitante: ler bw_ig_posts = 401. Teste de gravação como visitante barrado pela trava da sessão (só com autorização expressa do dono).
 - 13/12/2026 15:35 · Claude: BW-Setup.exe 1.9.89 gerado pelo Claude no PC do dono (Explorador, guia bw-reels-studio) e publicado (48,9 MB, versão conferida dentro do .exe).
+- 13/12/2026 16:05 · Claude (dono: "vamos iniciar a construção da página de Redes Sociais, comece como recomendou" + "o PRO tem o assistente como base de gestão, o Free acessa a
+  página e alimenta manualmente"): página REDES SOCIAIS (redes.html) em Marketing e no CRM (menu, botão em Marketing, cartão do CRM, acesso rápido, "abre redes sociais" no
+  assistente). Indicadores de Instagram, YouTube, TikTok e Facebook: seguidores e crescimento, alcance, visualizações, interações, engajamento médio, posts no período; O QUE ESTÁ
+  FUNCIONANDO (formato que mais engaja, melhor dia, post campeão, rede que mais cresceu); cada rede; linha mês a mês; média por formato; lista de posts com ordenar, ✎ e ✕;
+  ＋ POST e ＋ NÚMEROS DO MÊS (FREE e PRO); 📋 COLAR RELATÓRIO (PRO: a IA lê, prévia, ✓ LANÇAR; FREE: explicação + caminho do PRO); relatório colado no assistente leva para a
+  prévia (PRO). Conta vazia vê EXEMPLO só na tela. Chave nova mkt_posts (CHAVES + vigia). Testes: docs/testes/teste_redes.py (1280/390 × FREE/PRO, IA simulada) 0 falhas;
+  layout, agente_mexer, pede, crm 0 falhas; vigia ✅. NÃO testado no ar com a IA real nem com um relatório real da Muse. A equipe de marketing sugeriu liberar o colar para
+  todos nesta fase — aguardando o dono confirmar (hoje vale a decisão dele: PRO). layout.js v120, bw-sync ?v=20261213, bw-agente v34, bw-pede v8, bw-tour v8, sw v461. PENTE FINO 398.

@@ -133,8 +133,8 @@ window.BWAssistente = window.BWAssistente || {
     negocio: [["negocio","Minha empresa (PJ)"],["lancamentos-pj","Lançamentos PJ","lancamentos.html?a=pj"],["financeiro-painel-pj","Painel PJ","financeiro-painel.html?a=pj"],["indicadores","Indicadores da empresa"],["prolabore","Pró-labore e lucro"],["fiscal","Configuração fiscal"],["propostas","Gerador de orçamento"],["eventos","Eventos"],["equipe","Gestão de pessoas"],["conexoes","Conexões"],["leitor","Leitor de comprovantes"],["preco","Calculadora de preço"]],
     casa: [["casa","Minha casa (PF)"],["lancamentos-pf","Lançamentos PF","lancamentos.html?a=pf"],["financeiro-painel-pf","Painel PF","financeiro-painel.html?a=pf"],["orcamento","Orçamento familiar"],["contas","Contas a pagar"],["reserva","Reserva de emergência"]],
     invest: [["investimentos-painel","Painel de Investimentos"],["cambio","Câmbio"],["evento","Evento no exterior"],["milhas","Mercado de milhas"],["meta","Meta de milhas"],["recs","★ Recomendações"],["noticias","Notícias"]],
-    crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"]],
-    mkt: [["marketing","Todas de marketing"],["promptia","Prompt IA"],["reels","BW Reels Pro"],["personagens","Personagens"],["video","Editor de vídeo"],["motion","Estúdio de motion"],["telas","Telas em movimento"],["album3d","Álbum 3D e efeitos"],["3d","Estúdio 3D"],["criador","Criador IA"],["fotos","Editor de fotos"],["colagem","Foto colagem"],["presskit","Press kit"],["assistente","Assistente de texto"],["transcricao","Transcrição e legendas"]],
+    crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"],["redes","Redes sociais"]],
+    mkt: [["marketing","Todas de marketing"],["redes","Redes sociais"],["promptia","Prompt IA"],["reels","BW Reels Pro"],["personagens","Personagens"],["video","Editor de vídeo"],["motion","Estúdio de motion"],["telas","Telas em movimento"],["album3d","Álbum 3D e efeitos"],["3d","Estúdio 3D"],["criador","Criador IA"],["fotos","Editor de fotos"],["colagem","Foto colagem"],["presskit","Press kit"],["assistente","Assistente de texto"],["transcricao","Transcrição e legendas"]],
     ferr: [["ferramentas","Todas as ferramentas"],["pdf","PDF"],["dados","Meus dados"]],
     conta: [["tutoriais","Tutoriais"],["meu-assistente","Meu assistente"],["config","Configurações e aparência"],["seguranca","Segurança e seus dados"],["login","Acesso"],["configadm","Configuração (ADM)"]]
   };
@@ -146,7 +146,7 @@ window.BWAssistente = window.BWAssistente || {
     if (["orcamento","casa","contas","reserva"].indexOf(p) > -1) return "casa";
     if (["investimentos-painel","cambio","comparador","serie","calc","viagem","diario","alertas","evento","milhas","meta","invest","recs","noticias"].indexOf(p) > -1) return "invest";
     if (["crm","captacao","resultados"].indexOf(p) > -1) return "crm";
-    if (["marketing","assistente","transcricao","fotos","criador","reels","personagens","video","motion","telas","album3d","promptia","3d","colagem"].indexOf(p) > -1) return "mkt";
+    if (["marketing","redes","assistente","transcricao","fotos","criador","reels","personagens","video","motion","telas","album3d","promptia","3d","colagem"].indexOf(p) > -1) return "mkt";
     if (["ferramentas","pdf","dados"].indexOf(p) > -1) return "ferr";
     if (p === "academia") return "academia";
     return "conta";
@@ -161,7 +161,7 @@ window.BWAssistente = window.BWAssistente || {
     viagem:"Conversor de viagem", leitor:"Leitor de contas", recs:"Recomendações",
     noticias:"Notícias", dados:"Meus dados", app:"App & sincronização", login:"Acesso",
     configadm:"Configuração", config:"Configurações", teste:"Testes e soluções", tutoriais:"Tutoriais", "meu-assistente":"Meu assistente", marketing:"Marketing", assistente:"Assistente de texto", transcricao:"Transcrição e legendas", pdf:"Ferramentas de PDF",
-    crm:"CRM", captacao:"Funil de clientes", resultados:"Indicadores", fotos:"Editor de fotos", criador:"Criador IA", reels:"BW Reels Pro", personagens:"Personagens", promptia:"Prompt IA", video:"Editor de vídeo", motion:"Estúdio de motion", telas:"Telas em movimento", album3d:"Álbum 3D e efeitos", colagem:"Foto colagem", "3d":"Estúdio 3D", propostas:"Gerador de orçamento", presskit:"Press kit" };
+    crm:"CRM", captacao:"Funil de clientes", resultados:"Indicadores", redes:"Redes sociais", fotos:"Editor de fotos", criador:"Criador IA", reels:"BW Reels Pro", personagens:"Personagens", promptia:"Prompt IA", video:"Editor de vídeo", motion:"Estúdio de motion", telas:"Telas em movimento", album3d:"Álbum 3D e efeitos", colagem:"Foto colagem", "3d":"Estúdio 3D", propostas:"Gerador de orçamento", presskit:"Press kit" };
   var NOMES_CAT = {}; CATEGORIAS.forEach(function(c){ NOMES_CAT[c.id] = c.nome; });
 
   var itens = CATEGORIAS.map(function(c){
@@ -765,7 +765,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== AGENTE (16/11): o robô fica em todas as páginas — carregado aqui para não precisar mexer em cada página ===== */
 (function () {
   if (window.BWLanca || document.querySelector('script[src*="bw-agente.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=33"; s.defer = true; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=34"; s.defer = true; document.head.appendChild(s);
 })();
 
 /* 18/11: SETAS de abrir/fechar seções (data-seta). Fechada por padrão com data-seta-padrao="fechada"; a escolha fica em ui_dobras. */
@@ -935,6 +935,7 @@ window.BWAssistente = window.BWAssistente || {
     captacao: ["captacao.html", "FUNIL CRM", '<path d="M3 4h18l-7 8v6l-4 2v-8z"/>'],
     crm: ["crm.html", "CRM", '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'],
     resultados: ["resultados.html", "RESULTADOS CRM", '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+    redes: ["redes.html", "REDES SOCIAIS", '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="m8.2 10.8 7.6-3.6M8.2 13.2l7.6 3.6"/>'],
     indicadores: ["indicadores.html", "INDICADORES", '<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M14 3.3A9 9 0 0 1 20.7 10H14z"/>'],
     prolabore: ["prolabore.html", "PRÓ-LABORE", '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>'],
     fiscal: ["fiscal.html", "FISCAL", '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/>'],
@@ -952,8 +953,9 @@ window.BWAssistente = window.BWAssistente || {
     equipe: ["eventos", "conexoes", "lancpj", "propostas", "indicadores", "painelpj", "negocio"],
     propostas: ["eventos", "captacao", "equipe", "lancpj", "negocio"],
     captacao: ["crm", "propostas", "eventos", "resultados", "negocio"],
-    crm: ["captacao", "resultados", "propostas", "eventos", "negocio"],
-    resultados: ["crm", "captacao", "indicadores", "negocio"],
+    crm: ["captacao", "resultados", "redes", "propostas", "eventos", "negocio"],
+    resultados: ["crm", "captacao", "redes", "indicadores", "negocio"],
+    redes: ["resultados", "crm", "captacao", "negocio"],
     indicadores: ["prolabore", "painelpj", "lancpj", "eventos", "equipe", "negocio"],
     prolabore: ["fiscal", "indicadores", "painelpj", "lancpj", "negocio"],
     fiscal: ["prolabore", "indicadores", "painelpj", "lancpj", "negocio"],

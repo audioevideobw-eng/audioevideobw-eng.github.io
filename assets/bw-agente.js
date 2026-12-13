@@ -225,7 +225,7 @@
     leitor: ["leitor.html", "Leitor de contas"], investimentos: ["investimentos-painel.html", "Investimentos"], pdf: ["pdf.html", "PDF"],
     transcricao: ["transcricao.html", "Transcrição"], assistente: ["assistente.html", "Assistente de texto"], ferramentas: ["ferramentas.html", "Ferramentas"],
     video: ["video.html", "Editor de vídeo"], motion: ["motion.html", "Estúdio de motion"], telas: ["telas.html", "Telas em movimento"], tresd: ["3d.html", "Estúdio 3D"],
-    album: ["album3d.html", "Álbum 3D"], colagem: ["colagem.html", "Foto colagem"], presskit: ["presskit.html", "Press kit"], personagens: ["personagens.html", "Personagens"],
+    album: ["album3d.html", "Álbum 3D"], colagem: ["colagem.html", "Foto colagem"], redes: ["redes.html", "Redes sociais"], presskit: ["presskit.html", "Press kit"], personagens: ["personagens.html", "Personagens"],
     reels: ["reels.html", "BW Reels Pro"], promptia: ["promptia.html", "Prompt IA"], indicadores: ["indicadores.html", "Indicadores da empresa"], prolabore: ["prolabore.html", "Pró-labore e lucro"],
     conexoes: ["conexoes.html", "Conexões"], hub: ["central.html", "BW Hub Pro"], academia: ["academia.html", "Academia IA"], tutoriais: ["tutoriais.html", "Tutoriais"],
     config: ["config.html", "Configurações"], marketing: ["marketing.html", "Marketing"], empresa: ["negocio.html", "Minha empresa"], casa: ["casa.html", "Minha casa"] };
@@ -329,7 +329,7 @@
     /* abrir página */
     if ((m = t.match(/(?:abr(?:e|ir|a)|mostr(?:a|ar|e)|ir para|vai para|entra(?:r)? (?:no|na|em)) (?:o |a |os |as |no |na |minha |meu )?(.+?) ?$/)) && !valor) {
       var alvo = sa(m[1]), chave = null;
-      [["video", "editor de video|video"], ["motion", "motion"], ["telas", "telas"], ["tresd", "3d|tres d|estudio 3"], ["album", "album"], ["colagem", "colagem|carrossel"],
+      [["video", "editor de video|video"], ["motion", "motion"], ["telas", "telas"], ["tresd", "3d|tres d|estudio 3"], ["album", "album"], ["colagem", "colagem|carrossel"], ["redes", "redes sociais|indicadores das redes|rede social"],
         ["presskit", "press ?kit"], ["personagens", "personage"], ["reels", "reels?"], ["promptia", "prompt"], ["indicadores", "indicador"], ["prolabore", "pro.?labore"],
         ["conexoes", "conex"], ["hub", "hub|central|meus apps"], ["academia", "academia|curso"], ["tutoriais", "tutoria"], ["config", "configura|aparencia"], ["marketing", "marketing"], ["contas", "conta"], ["orcamento", "orcamento da casa|gastos da casa"], ["fluxo", "fluxo|caixa"], ["eventos", "evento"], ["orcamentos", "gerador|proposta|orcamentos"], ["painel", "painel|financeiro"],
         ["equipe", "equipe|pessoas"], ["funil", "funil"], ["crm", "crm|cliente"], ["fotos", "foto"], ["criador", "criador|convite|post"], ["leitor", "leitor|comprovante"], ["investimentos", "investimento"],
@@ -505,8 +505,14 @@
      PRO = além disso: mexer no que já existe, criar evento, cachê, contato no CRM, abrir JÁ fazendo algo, perguntas de lucro/indicadores/clientes/cachês.
      O plano vem do servidor (bw_plano_meu → window.__bwPlano, layout.js); a IA conhece TODOS os tipos e o corte é feito aqui. ================= */
   var PRO_TIPOS = /^(mexer|evento|cache|contato)$/;
+  var REDES_SO_PRO = true;   /* igual ao COLAR_SO_PRO do assets/redes.js */
+  function ehRelatorioRedes(t) {   /* a mesma regra do BWRedes.ehRelatorio (assets/redes.js): texto longo, 3+ palavras de redes e vários números */
+    t = String(t || ""); if (t.length < 160) return false;
+    var s = sa(t), n = 0; ["seguidores", "alcance", "visualiza", "impress", "curtidas", "comentarios", "compartilh", "engajamento", "salvamentos", "inscritos", "views", "reels", "instagram", "tiktok", "youtube", "facebook"].forEach(function (k) { if (s.indexOf(k) > -1) n++; });
+    return n >= 3 && (t.match(/\d/g) || []).length >= 6;
+  }
   function ehPro() { return window.__bwPlano === "pro"; }
-  var NOME_PRO = { mexer: "apagar, concluir e mudar o que já existe", evento: "criar evento completo", cache: "lançar e pagar cachês da equipe", contato: "anotar contatos no funil de vendas",
+  var NOME_PRO = { mexer: "apagar, concluir e mudar o que já existe", evento: "criar evento completo", cache: "lançar e pagar cachês da equipe", contato: "anotar contatos no funil de vendas", redes: "ler o relatório das redes sociais e preencher os indicadores",
     consulta_lucro: "perguntas sobre lucro", consulta_indicadores: "ponto de equilíbrio e indicadores", consulta_clientes: "ranking de clientes", consulta_cache: "cachês a pagar" };
 
   /* DESFAZER: antes de cada ação o assistente guarda como as listas estavam; "desfaz" volta (os itens devolvidos ganham carimbo novo para vencer na sincronia) */
@@ -1016,6 +1022,14 @@
     var cmd = window.BWComandos && BWComandos.achar(txt);
     if (cmd) { var rc = BWComandos.executar(cmd.id), fc = rc.erro ? "Não deu: " + rc.erro : (rc.msg || "Feito: " + rc.nome + ".");
       ESTADO.acoes = [{ tipo: "responder", feito: true, texto: fc }]; ESTADO.via = "comando da ferramenta"; desenharAcoes(""); status(rc.erro ? "Não deu." : "Feito (comando desta tela)."); lembrar(txt, fc); falar(fc, ESTADO.porVoz ? continuar : null); return; }
+    /* 13/12 REDES SOCIAIS (dono): relatório das redes colado aqui → PRO: a página Redes sociais lê, mostra a prévia e só lança no ✓; FREE: cartão do PRO */
+    if (!porVoz && ehRelatorioRedes(txt)) {
+      if (REDES_SO_PRO && !ehPro()) { ESTADO.acoes = [{ tipo: "pro", pedido: "redes", feito: true, texto: "Isso é do plano PRO: " + NOME_PRO.redes + ". No seu plano, lance à mão na página Redes sociais." }]; ESTADO.via = "no aparelho"; desenharAcoes(""); status("Recurso do plano PRO."); lembrar("(colou um relatório das redes)", "Expliquei que é do PRO"); return; }
+      var fr = "Recebi o relatório das redes. Vou ler e te mostrar tudo para conferir antes de lançar.";
+      ESTADO.acoes = [{ tipo: "responder", feito: true, texto: fr }]; ESTADO.via = "no aparelho"; desenharAcoes(""); status("Abrindo Redes sociais…"); lembrar("(colou um relatório das redes)", fr);
+      if (window.BWRedesPagina) { try { fechar(); } catch (e) { } BWRedesPagina.colar(txt); return; }
+      try { sessionStorage.setItem("bw_redes_colado", txt); } catch (e) { }
+      setTimeout(function () { location.href = "redes.html?colar=1"; }, 700); return; }
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
     var r = await entender(txt);
     ESTADO.acoes = r.acoes; ESTADO.via = r.via;

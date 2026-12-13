@@ -130,7 +130,7 @@
         return '<a class="ai-app" href="app-inicio.html?app=' + x.id + '"><img src="icons/apps/' + x.id + '/192.png" alt=""><b>' + esc(x.nome.replace(/^BW /, "")) + '</b><small>' + esc(x.sub || "") + '</small></a>'; }).join("") + '</div></section>' : "") +
       '<p class="ai-rodape">' + esc(A.nome) + ' faz parte do BW APP · <a href="central.html">BW HUB PRO</a></p>';
     if (ID === "negocio" || ID === "casa") { document.documentElement.setAttribute("data-amb", ID === "negocio" ? "pj" : "pf"); var s = document.createElement("script"); s.src = "assets/ambiente.js?v=1"; document.body.appendChild(s); }
-    var p = document.createElement("script"); p.src = "assets/bw-pede.js?v=4"; document.body.appendChild(p);
+    var p = document.createElement("script"); p.src = "assets/bw-pede.js?v=8"; document.body.appendChild(p);
   }
   document.addEventListener("click", function (e) {
     var b = e.target.closest && e.target.closest("[data-q]"); if (!b) return;

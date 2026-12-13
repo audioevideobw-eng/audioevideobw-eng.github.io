@@ -1114,3 +1114,12 @@ consulta `BWComandos.achar(frase)` ANTES da IA. Frase com mais de 9 palavras ou 
   "palavras que só existem de um lado"); imagem = as duas páginas a 720 px no MESMO canvas (o maior dos dois), diferença de cinza > 48 vira vermelho,
   o resto fica esmaecido. "Mudou" = texto diferente OU > 0,04% dos pixels. Ids da aba com prefixo `kp` (os `c…` são da aba Certificado).
 - Teste: `docs/testes/teste_pdf_comparar.py` (dois PDFs feitos com pdf-lib: valor trocado, página igual, retângulo novo, página a mais; pixel conferido).
+
+## Redes sociais: relatório colado → IA → prévia → lançar (13/12/2026)
+- Núcleo em `assets/redes.js` (BWRedes), sem tela: `calcular(dados, {rede, per})` é pura — testar no Node com `global.window = global` + localStorage falso.
+- A IA devolve JSON; `_normalizar(o, texto)` joga fora rede desconhecida, item sem número e repetido, e marca em `conf` o número que `_noTexto` não acha no texto
+  (aceita 12.500 / 12,500 / 12,5 mil / 12.5K / 1,2 mi; não aceita pedaço de número maior). Prévia = `previa(res)` (não grava); gravar = `aplicar(res)` com `fora:true` nos desmarcados.
+- Teste com a função simulada por rota do Playwright (`functions/v1/bw-ia`) devolvendo o JSON dentro de ```json; conferir o corpo do pedido (sistema < 6000 letras).
+- Plano no teste: `Object.defineProperty(window,'__bwPlano',{get(){return window.__planoTeste}})` no init script; sessão falsa trocando `BWSync.cliente`.
+- Liberar o COLAR para todos: `COLAR_SO_PRO = false` (redes.js) e `REDES_SO_PRO = false` (bw-agente.js) + subir os ?v=.
+
