@@ -4994,3 +4994,4 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   docs/testes/teste_presente.py (1280/390/360, banco simulado) e teste_layout 0 falhas; vigia ✅. NÃO testado no ar nem com a voz em aparelho real. layout.js v121,
   brightway.css v58, bw-plano.js v2, sw v462. PENTE FINO 399: benefício dado uma vez por conta = tabela com a conta como chave + função definer que grava de forma atômica
   (insert … on conflict do nothing + row_count) e só então muda o plano; mostrar a caixa não ativa nada — ativa o toque de abrir; a animação só roda depois do "ok" do servidor.
+- 13/12/2026 17:05 · Claude (dono, print do celular: "ícone de redes sociais não existe"): em Marketing o atalho era um botão de texto solto no título; virou o bloco REDES SOCIAIS (1º da lista, verde) com o ícone de app dentro, igual aos outros. teste_redes 0 falhas; vigia ✅. sw v463.
