@@ -1859,6 +1859,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Recurso que carrega da internet só quando aparece (foto de objeto realista) precisa de "pronto" ANTES do vídeo final: o render não espera nada que não
      peça. Teste do defeito = simular o aparelho errado (quadro virado no VEMotor) e conferir o ARQUIVO (auto: teste_video_giro.py).
 
+397. DUAS FERRAMENTAS QUE RESPONDEM O MESMO PÚBLICO (ManyChat × direct próprio, 13/12): cada item (post) tem UM dono numa lista que as duas
+     respeitam (bw_ig_posts; fora da lista = o padrão), e a ferramenta nova nasce com MARCO ZERO (só age no que acontecer depois de ligada) —
+     senão, no dia da troca, quem já foi atendido pela antiga recebe tudo de novo. Credencial colada num Secret e copiada para o banco
+     (token renovado) guarda a impressão digital da colada: colou outra = vale a nova na hora. Renovação que pode falhar (Meta exige 24 h)
+     nunca derruba a rodada: anota e tenta no dia seguinte. Parou = aviso vermelho no painel do ADM com o que fazer.
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4950,3 +4955,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 13/12/2026 14:20 · Claude (dono: "SIM"): Configuração (ADM) → LINKS PRONTOS no padrão do ManyChat (materiais.html?m=todos com dm-aula, dm-muse, dm-aula3, dm-muse4) e os códigos do YouTube em uso (yt-bw-comece, yt-comece-pequeno, yt-aula2). Contagem conferida no ar: dm-aula 6 visitas, ig-bio 4, yt-aula2 4, yt-comece-pequeno 3. sw v459.
 - 13/12/2026 14:50 · Claude (dono: "faça como achar mais viável" — fugir do ManyChat Pro): COMENTÁRIO → DIRECT PRÓPRIO, PRONTO E NÃO PUBLICADO. docs/sql/2026-12-13-ig-direct.sql (bw_ig_estado, bw_ig_regras, bw_ig_respostas; RLS; cron a cada 2 min) + função docs/supabase/functions/bw-ig-direct (posts de 7 dias, palavra inteira sem acento, 1 resposta privada por comentário com o link de Todos os materiais e o=código; regra do post vence a geral; IG_TOKEN renovado sozinho a cada 20 dias; rodada ignorada se < 50 s). Passo a passo em docs/instagram-direct/PASSO-A-PASSO.md. Falta: o dono criar o app na Meta e colar IG_TOKEN; o "sim" para rodar o SQL e publicar a função; desligar o ManyChat no dia da troca.
 - 13/12/2026 15:05 · Claude (dono: "sim"): COMENTÁRIO → DIRECT ATIVADO NO SUPABASE. SQL docs/sql/2026-12-13-ig-direct.sql rodado (SHA f81f0361 conferido no editor; rls true/true/true, 2 regras, 1 cron) e função bw-ig-direct publicada pelo painel (código puxado do raw do GitHub no navegador, SHA 5d00dbef igual ao repo antes e depois; Verify JWT desligado). No ar: ping = {pronta:false}, rodada = "falta o Secret IG_TOKEN", status sem login = 403 SO_ADM. Falta o dono criar o app na Meta e colar IG_TOKEN; depois teste com comentário de outra conta e desligar o ManyChat. Chamada à função feita da aba do painel do Supabase dá "Failed to fetch" (CORS só aceita o site) — testar sempre da aba do site.
+- 13/12/2026 15:30 · Claude (dono: "vamos fazer isso… posts turbinados com tráfego pago e os em destaque passam a usar o ManyChat; carrossel e dicas ficam com o direct;
+  a equipe de marketing coordena"): HÍBRIDO MANYCHAT × DIRECT. SQL docs/sql/2026-12-13-ig-hibrido.sql (bw_ig_posts: quem atende cada post, motivo e código opcional;
+  colunas desde e token_origem) ESCRITO, NÃO RODADO; função bw-ig-direct atualizada no repositório (pula post do ManyChat, código por post, MARCO ZERO na 1ª rodada,
+  token novo colado vale na hora, renovação que falha não para a rodada) NÃO PUBLICADA — aguardam o "sim". Painel do ADM: cartão INSTAGRAM · COMENTÁRIO → DIRECT
+  (aviso verde/âmbar/vermelho, 12 posts com DIRECT | MANYCHAT, marcar pelo link, marcados com ✕ TIRAR, palavras e respostas). Instruções: PASSO-A-PASSO.md (seção
+  Híbrido) e no projeto claude/instagram-direct-hibrido.md (para o time). Testes: teste_ig_hibrido.py 0 falhas × 1280/390; funções novas testadas no Node; vigia ✅. sw v460. PENTE FINO 397.
+

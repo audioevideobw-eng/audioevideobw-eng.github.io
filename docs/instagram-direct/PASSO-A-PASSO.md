@@ -32,3 +32,22 @@ O app fica em **modo de desenvolvimento**: como a conta é do próprio dono do a
 - Cada comentário respondido fica em `bw_ig_respostas` (só o id do comentário, palavra e código) — nunca responde duas vezes.
 - Token renovado sozinho a cada 20 dias (vale 60).
 - Limites do Instagram: 1 resposta por comentário, até 7 dias depois; quem não segue o perfil recebe em "Solicitações".
+
+## Híbrido ManyChat × direct (13/12/2026)
+
+Decisão do dono: **posts turbinados com tráfego pago e posts em destaque → ManyChat** (ou outra ferramenta); **carrossel, dicas e o resto → o nosso direct**. O time de marketing coordena.
+
+- SQL: `docs/sql/2026-12-13-ig-hibrido.sql` — tabela `bw_ig_posts` (shortcode do post, quem atende, motivo, código opcional) + colunas `desde` e `token_origem` em `bw_ig_estado`.
+- Post fora da lista = nosso direct, com o código da regra (dm-aula, dm-muse). Post marcado `manychat` = a função pula. Post marcado `direct` com código = o link usa esse código (para medir o post).
+- **Marco zero:** a 1ª rodada com token só marca a hora (`desde`); dali em diante responde só comentários feitos depois. Os antigos o ManyChat já respondeu — sem isso, a pessoa receberia dois directs no dia da troca.
+- **Token trocado:** se o Marcos colar um token novo no Secret `IG_TOKEN`, a função percebe (impressão digital diferente de `token_origem`) e passa a usar o novo na hora.
+- **Renovação:** a Meta só renova token com mais de 24 h; se falhar, a função tenta de novo no dia seguinte, sem parar as respostas.
+- **Painel do ADM** (configadm.html → INSTAGRAM · COMENTÁRIO → DIRECT): aviso verde/âmbar/vermelho (não ligado, funcionando, parou por token, rotina parada), os 12 posts recentes com DIRECT | MANYCHAT, marcar post pelo link (com motivo e código), lista dos marcados com ✕ TIRAR, palavras e últimas respostas.
+- Teste: `docs/testes/teste_ig_hibrido.py` (Supabase simulado, 1280 e 390 px).
+
+### Regras para o time
+1. **Um post, uma ferramenta.** Antes de ligar uma automação no ManyChat para um post, marque esse post como MANYCHAT no painel. Antes de desligar, marque como DIRECT (ou tire da lista).
+2. Post novo nasce com o nosso direct. Só precisa mexer quando ele for para o ManyChat.
+3. A palavra continua a mesma nos dois (AULA, MUSE). Palavra nova: pedir ao Claude.
+4. Código próprio para medir um post: marcar como DIRECT com o código (ex.: `dm-carrossel5`) e avisar o Claude para pôr o código nos LINKS PRONTOS.
+5. Aviso vermelho no painel = o direct parou. Token: o Marcos gera outro na Meta e cola no `IG_TOKEN`. Outro motivo: avisar o Claude.

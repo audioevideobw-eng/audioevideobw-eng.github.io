@@ -254,6 +254,32 @@ footer b{color:var(--gold)}
     <div id="orLinks" style="overflow-x:auto;margin-top:8px"></div>
   </div>
 
+
+  <div class="card so-admin" id="igCard" style="margin-top:16px">
+    <h3>INSTAGRAM · COMENTÁRIO → DIRECT</h3>
+    <div class="sub">Quem comenta a palavra (AULA, MUSE…) recebe o link dos materiais no direct. Cada post é atendido por UM só:
+      o nosso direct (padrão) ou o ManyChat (posts turbinados com tráfego pago e em destaque). Nunca os dois no mesmo post.</div>
+    <div id="igAlerta" style="margin:10px 0"><div class="note">Carregando…</div></div>
+    <div id="igSit" class="note" style="margin-bottom:10px"></div>
+    <h3 style="margin-top:14px">QUEM ATENDE CADA POST</h3>
+    <div class="sub">Os 12 posts mais recentes. Toque em MANYCHAT para o nosso direct deixar aquele post para o ManyChat.</div>
+    <div id="igPosts" style="margin-top:8px"></div>
+    <h3 style="margin-top:14px">MARCAR UM POST PELO LINK</h3>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:6px">
+      <input id="igLink" placeholder="Cole o link do post (instagram.com/p/… ou /reel/…)" style="min-width:0">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px">
+        <select id="igQuem"><option value="manychat">ManyChat</option><option value="direct">Nosso direct</option></select>
+        <select id="igMotivo"><option value="pago">Tráfego pago</option><option value="destaque">Destaque</option><option value="carrossel">Carrossel</option><option value="dicas">Dicas</option><option value="outro">Outro</option></select>
+        <input id="igCod" placeholder="Código (opcional, ex.: dm-carrossel5)" style="min-width:0">
+      </div>
+      <button type="button" class="btn" id="igSalvar">SALVAR</button>
+    </div>
+    <div id="igLista" style="margin-top:10px"></div>
+    <h3 style="margin-top:14px">PALAVRAS E ÚLTIMAS RESPOSTAS</h3>
+    <div id="igRegras" class="note"></div>
+    <div id="igResp" style="margin-top:8px"></div>
+  </div>
+
   <div class="card so-admin" id="plCard" style="margin-top:16px">
     <h3>BW SMART · PLANOS (PRO)</h3>
     <div class="sub">Quem tem o PRO usa o Claude Sonnet nos pedidos maiores e até 300 pedidos por dia; o FREE usa o Claude Haiku até 30 por dia.
@@ -1250,6 +1276,80 @@ const {  registrarSW  } = MOD['core/bootcommon'];
 return {  };
 })();</script>
 <script>
+/* INSTAGRAM · COMENTÁRIO → DIRECT (13/12/2026): situação pela função bw-ig-direct {"modo":"status"} (só ADM) e
+   a lista bw_ig_posts (quem atende cada post: o nosso direct, que é o padrão, ou o ManyChat). Aviso vermelho se parar. */
+(function () {
+  var box = document.getElementById("igCard"); if (!box) return;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]; }); };
+  var MOT = {pago: "Tráfego pago", destaque: "Destaque", carrossel: "Carrossel", dicas: "Dicas", outro: "Outro"};
+  var st = null;
+  function sc(link) { var m = String(link || "").match(/instagram\.com\/(?:[^\/?#]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,40})/); return m ? m[1] : (/^[A-Za-z0-9_-]{5,40}$/.test(String(link || "").trim()) ? String(link).trim() : ""); }
+  function quando(t) { if (!t) return "—"; var d = new Date(t); return d.toLocaleString("pt-BR", {day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit"}); }
+  function faixa(cor, txt) { var c = {v: "var(--dn,#f2686b)", a: "var(--warn,#FFB547)", g: "var(--up,#3ecf8e)"}[cor];
+    return '<div style="border:1px solid ' + c + ';border-left:6px solid ' + c + ';border-radius:10px;padding:10px 12px;font-size:13px;color:var(--m-texto,#E6ECF7)">' + txt + "</div>"; }
+  function alerta(s) {
+    if (!s) return faixa("v", "<b>Não deu para falar com a função.</b> Confira se a bw-ig-direct está publicada no Supabase.");
+    if (!s.pronta) return faixa("a", "<b>Ainda não ligado.</b> Falta colar o token do Instagram no Supabase (Secret <b style=\"text-transform:none\">IG_TOKEN</b>). Até lá, o ManyChat responde tudo.");
+    var min = s.ultima ? (Date.now() - Date.parse(s.ultima)) / 60000 : 999, dTok = s.token_renovado ? (Date.now() - Date.parse(s.token_renovado)) / 86400000 : 0;
+    if (s.ultimo_erro || s.erro) { var e = String(s.ultimo_erro || s.erro), tk = /token|oauth|session|expired|190/i.test(e);
+      return faixa("v", "<b>⚠ O direct PAROU.</b> " + esc(e.slice(0, 160)) + "<br>" + (tk ? "O token não vale mais: gere outro na Meta (app BW Direct → Gerar tokens de acesso) e cole no Secret IG_TOKEN do Supabase. Passa a valer na próxima rodada." : "Avise o Claude com esta mensagem.")); }
+    if (min > 10) return faixa("v", "<b>⚠ O direct não roda há " + Math.round(min) + " min.</b> A rotina de 2 em 2 minutos parou. Avise o Claude.");
+    if (dTok > 50) return faixa("v", "<b>⚠ O token vence em " + Math.max(0, Math.round(60 - dTok)) + " dias</b> e não está sendo renovado. Avise o Claude.");
+    if (!s.desde) return faixa("a", "<b>Ligando…</b> A primeira rodada marca o ponto de partida: só os comentários feitos depois dela recebem o direct.");
+    return faixa("g", "<b>✓ Funcionando.</b> Respondendo comentários feitos desde " + quando(s.desde) + ".");
+  }
+  function desenhar() {
+    var s = st || {};
+    $("igAlerta").innerHTML = alerta(st);
+    $("igSit").innerHTML = st ? "Conta: <b>@" + esc(s.usuario || "—") + "</b> · última rodada " + quando(s.ultima) + " · token renovado em " + quando(s.token_renovado) : "";
+    var lista = s.lista || [], posts = s.posts || [];
+    $("igPosts").innerHTML = posts.length ? posts.map(function (p) {
+      var mc = p.quem === "manychat";
+      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--m-linha,rgba(245,241,234,.12))">' +
+        '<div style="min-width:0"><div style="font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(p.legenda || "(sem legenda)") + '</div>' +
+        '<div class="note" style="font-size:12px">' + quando(p.quando) + ' · <a href="' + esc(p.link) + '" target="_blank" rel="noopener">abrir</a>' + (p.codigo ? " · código " + esc(p.codigo) : "") + "</div></div>" +
+        '<div style="display:flex;gap:6px"><button type="button" class="btn ' + (mc ? "gh" : "") + '" data-ig="direct" data-sc="' + esc(p.shortcode) + '" style="padding:7px 10px;font-size:12px">DIRECT</button>' +
+        '<button type="button" class="btn ' + (mc ? "" : "gh") + '" data-ig="manychat" data-sc="' + esc(p.shortcode) + '" style="padding:7px 10px;font-size:12px">MANYCHAT</button></div></div>';
+    }).join("") : '<div class="note">' + (s.pronta ? "Nenhum post encontrado ainda." : "Os posts aparecem aqui depois que o token for colado.") + "</div>";
+    $("igLista").innerHTML = lista.length ? '<div class="note" style="margin-bottom:4px">Marcados:</div>' + lista.map(function (l) {
+      return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--m-linha,rgba(245,241,234,.12));font-size:13px">' +
+        '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>' + (l.quem === "manychat" ? "ManyChat" : "Direct") + "</b> · " + esc(MOT[l.motivo] || l.motivo) + " · " + esc(l.shortcode) + (l.codigo ? " · " + esc(l.codigo) : "") + "</div>" +
+        '<button type="button" class="btn gh" data-igtira="' + esc(l.shortcode) + '" style="padding:6px 10px;font-size:12px">✕ TIRAR</button></div>';
+    }).join("") : "";
+    $("igRegras").innerHTML = (s.regras || []).length ? "Palavras: " + s.regras.filter(function (r) { return r.ativa !== false; }).map(function (r) { return "<b>" + esc(String(r.palavra).toUpperCase()) + "</b> → " + esc(r.codigo); }).join(" · ") + ". Palavra nova: peça ao Claude." : "";
+    $("igResp").innerHTML = (s.respostas || []).length ? s.respostas.slice(0, 10).map(function (r) {
+      return '<div class="note" style="font-size:12px">' + quando(r.quando) + " · " + esc(String(r.palavra || "").toUpperCase()) + " · " + esc(r.codigo) + " · " + (r.ok ? '<b style="color:var(--up,#3ecf8e)">enviado</b>' : '<b style="color:var(--dn,#f2686b)">não foi</b> ' + esc(String(r.erro || "").slice(0, 60))) + "</div>"; }).join("") : '<div class="note" style="font-size:12px">Nenhuma resposta mandada ainda.</div>';
+  }
+  async function carregar() {
+    try {
+      var c = window.BWSync && BWSync.cliente(); if (!c) return;
+      var r = await c.functions.invoke("bw-ig-direct", { body: { modo: "status" } });
+      st = r.error ? null : r.data; desenhar();
+    } catch (e) { st = null; desenhar(); }
+  }
+  async function marcar(codigo, quem, motivo, cod) {
+    var c = window.BWSync && BWSync.cliente(); if (!c) return;
+    var r = await c.from("bw_ig_posts").upsert({ shortcode: codigo, quem: quem, motivo: motivo || (quem === "manychat" ? "pago" : "outro"), codigo: cod || null, atualizado: new Date().toISOString() });
+    if (r.error) { BWAviso.erro(/relation|does not exist/.test(r.error.message) ? "A lista ainda não foi ativada no banco" : "Não deu para salvar"); return false; }
+    BWAviso(quem === "manychat" ? "✓ Post com o ManyChat" : "✓ Post com o nosso direct"); await carregar(); return true;
+  }
+  box.addEventListener("click", async function (e) {
+    var b = e.target.closest("[data-ig]");
+    if (b) { var cod = b.getAttribute("data-sc"), q = b.getAttribute("data-ig"); if (!cod) return;
+      if (q === "direct") { var c = BWSync.cliente(); await c.from("bw_ig_posts").delete().eq("shortcode", cod); BWAviso("✓ Post com o nosso direct"); carregar(); }
+      else marcar(cod, "manychat", "pago"); return; }
+    var t = e.target.closest("[data-igtira]");
+    if (t && confirm("Tirar este post da lista? Ele volta para o nosso direct.")) { await BWSync.cliente().from("bw_ig_posts").delete().eq("shortcode", t.getAttribute("data-igtira")); BWAviso("✓ Voltou para o nosso direct"); carregar(); }
+  });
+  $("igSalvar").onclick = async function () {
+    var cod = sc($("igLink").value); if (!cod) { BWAviso.erro("Link do post não reconhecido"); return; }
+    var codigo = $("igCod").value.trim().toLowerCase(); if (codigo && !/^[a-z0-9-]{2,40}$/.test(codigo)) { BWAviso.erro("Código: só letras, números e hífen"); return; }
+    if (await marcar(cod, $("igQuem").value, $("igMotivo").value, codigo)) { $("igLink").value = ""; $("igCod").value = ""; }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(carregar, 1700); }); else setTimeout(carregar, 1700);
+})();
+
 /* ORIGEM DAS VISITAS (13/12/2026): lê bw_origem_resumo (só o ADM) e monta os links com ?o= */
 (function () {
   var lista = document.getElementById("orLista"), filtros = document.getElementById("orFiltros"), links = document.getElementById("orLinks"); if (!lista) return;
