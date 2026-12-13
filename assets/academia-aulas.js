@@ -40,7 +40,7 @@ window.BWAcademiaAulas = [
       q: { p: "Qual é a parte mais importante de cada aula?", o: ["A tarefa prática", "Pular para a próxima", "Só ler o título"], c: 0 } }
   ]},
   { id: "pratica", nome: "Primeiros passos na prática", ic: "✨", cor: "#4C8DFF", f: "Aulas curtas das nossas redes: comece pequeno e veja o que a Muse faz de verdade.", aulas: [
-    { id: "pp-bonus-comece-pequeno", t: "Comece pequeno com IA", min: 5, p: 1, v: "", ab: 1, vb: 1, dest: 1,
+    { id: "pp-bonus-comece-pequeno", t: "Comece pequeno com IA", min: 5, p: 1, v: "https://youtu.be/xQZY3YRbNT4", ab: 1, dest: 1,
       r: "5 lições para usar IA sem entregar tudo no primeiro dia.",
       x: ["Não entregue a empresa inteira para a IA no primeiro dia. Comece pequeno, confira o resultado e aumente aos poucos.",
           "São cinco lições. Confiança: comece por uma tarefa que você confere rápido. Despejo: tire tudo da cabeça num áudio; ela organiza e você confere. Rotina: o que se repete vira lembrete, um de cada vez.",
@@ -50,7 +50,7 @@ window.BWAcademiaAulas = [
       pr: "Quero tirar do papel este projeto: [projeto]. Quebre em etapas pequenas, uma por semana, que caibam em 2 horas cada. Me diga o que entregar no fim de cada semana.",
       ps: ["Grave um áudio de 1 minuto com tudo que está pendente", "Mande para a sua IA com o pedido do despejo", "Confira a lista: tarefas, prioridades e próximos passos"],
       q: { p: "Qual é a primeira lição?", o: ["Confiança: começar por uma tarefa pequena", "Automatizar tudo de uma vez", "Nunca conferir o resultado"], c: 0 } },
-    { id: "pp-02-muse", t: "Coisas que a Muse consegue fazer", min: 4, v: "", ab: 1, vb: 1, dest: 1,
+    { id: "pp-02-muse", t: "Coisas que a Muse consegue fazer", min: 4, v: "https://youtu.be/3EHXiuMCRgU", ab: 1, dest: 1,
       r: "Quatro promessas sobre a Muse, testadas antes de ensinar.",
       x: ["A Muse é o agente pessoal de IA da Meta. Antes de ensinar, testamos e perguntamos para a própria Muse o que ela faz de verdade (testes de 12/12/2026).",
           "Ela ajuda a editar os seus takes, com cortes, legendas e inserções simples; a música só entra se você mandar a faixa, e a revisão é sua. Com o Instagram conectado, os seus salvos viram ideias de roteiro. Um link de Reels colado na conversa também vira roteiro, adaptado para você, sem copiar.",
