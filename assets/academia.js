@@ -159,7 +159,7 @@
   function desenharCert(c, logo) {
     var W = 2000, H = 1414, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
     var x = cv.getContext("2d"), OURO = "#C9972E", OURO2 = "#E8B54A", PRETO = "#111111", CINZA = "#5B5B5B";
-    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#FFFFFF"); g.addColorStop(1, "#FBF7EE");
+    var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#FFFFFF"); g.addColorStop(1, "#EEF2F7");
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.save(); x.globalAlpha = .06; x.strokeStyle = OURO; x.lineWidth = 1;
     for (var i = -H; i < W; i += 34) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); }

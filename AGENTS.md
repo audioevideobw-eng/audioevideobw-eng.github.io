@@ -4893,3 +4893,4 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   com link e pedido pronto + pergunta à IA da BW logado), certificado por curso (Brightway, branco/preto/dourado, logo). Sem conta: tudo aberto, conta opcional.
   teste_academia (reescrito, 0 falhas × 1280/390), app_inicio 0; vigia ✅. academia v7, academia-aulas v3, academia-ajuda v1, sw v447. PENTE FINO 393.
   FALTA: PDF interativo por aula; código de verificação do certificado (tabela + página pública, precisa de SQL).
+- 13/12/2026 08:50 · Claude (dono: "fundo branco mais frio no certificado"): degradê do fundo #FFFFFF → #EEF2F7 (era creme #FBF7EE). academia.js v8, sw v448.
