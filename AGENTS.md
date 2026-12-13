@@ -4920,3 +4920,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   internet avisa) e a prévia redesenha quando a foto chega. Teste novo teste_video_giro (falha sem o conserto: objeto 0 px); motor, render, render_ios,
   render_android, render_cego, emendas, movel, mplay 0 falhas. NÃO testado no aparelho do usuário (não se sabe se é iPhone ou Android). video-editor v111, sw v450. PENTE FINO 395.
 - 13/12/2026 08:50 · Claude (dono: "fundo branco mais frio no certificado"): degradê do fundo #FFFFFF → #EEF2F7 (era creme #FBF7EE). academia.js v8, sw v448.
+- 13/12/2026 09:35 · Claude (dono: o usuário do vídeo de cabeça para baixo usa o APP ANDROID): no app o render lê a CÓPIA LEVE NATIVA (BwCopia.java, Media3 Transformer, que grava o
+  giro do jeito dele) pelo motor — é o caminho coberto pela conferência de giro de hoje (quadro do motor × original na prévia). Reforço: quando o Android não abre o ORIGINAL
+  (.MOV HEVC), a conferência usa a cópia leve tocada pelo navegador (o que a prévia mostra). Conserto é do site (não precisa de .apk novo). NÃO provado no aparelho: o 🩺 do
+  usuário diria "motor: … saía girado N°". video-editor v112, sw v451.

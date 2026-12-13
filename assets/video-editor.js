@@ -1533,7 +1533,7 @@
   async function conferirGiro(k, m) { if (GIRO[k] != null) return; GIRO[k] = 0;
     try { if (!m || !m.blob || !m.blob.size) return; var d = m.dur || 1, t = Math.max(0, Math.min(Math.max(0.2, d * 0.35), d - 0.2));
       var q = await Promise.race([VEMotor.exato(k, t, 4000), dormir(4500)]); if (!q || !q.el) return;
-      var ref = await quadroVideo(m.blob, (q.ts != null ? q.ts : t) + 0.001); if (!ref) return;
+      var tq = (q.ts != null ? q.ts : t) + 0.001, ref = await quadroVideo(m.blob, tq); if (!ref) { var xp = PX[m.id]; if (xp && xp.blob && k.slice(-2) !== "#o") ref = await quadroVideo(xp.blob, tq); }   /* original que o aparelho não abre (.MOV HEVC no Android): confere com a cópia leve tocada pelo navegador, que é o que a prévia mostra */ if (!ref) return;
       var r = melhorGiro(q.el, q.w, q.h, ref);
       if (r.giro) { GIRO[k] = r.giro; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "motor: " + (m.nome || k) + " saía girado " + r.giro + "° em relação à prévia — corrigido (" + JSON.stringify(r.res) + ")", 2); } catch (e) {} }
     } catch (e) {} }
