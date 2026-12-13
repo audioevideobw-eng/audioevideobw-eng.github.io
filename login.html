@@ -275,6 +275,7 @@ window.BWVolta = (function () {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261211c"></script>
 <script src="assets/bw-backup-local.js?v=1"></script>
+<script src="assets/bw-origem.js?v=1"></script>
 <script>/* Mesa de Câmbio & Milhas — BW (bundle de módulos, gerado) */
 const MOD = {};
 /* ===== core/format.js ===== */
@@ -427,6 +428,8 @@ async function cadastrar(email, senha, nome) {
   if (error) throw error;
   /* 11/12: acesso imediato — a confirmação por e-mail foi desligada no Supabase; a conta já nasce com sessão */
   if (data && data.session && data.user) save(KEY, VER, { email: data.user.email, id: data.user.id, em: Date.now() });
+  /* 13/12: conta criada vinda de um link das redes (?o=codigo) entra só na contagem, sem identificar ninguém */
+  try { if (data && data.user && window.BWOrigem) BWOrigem.registrar("conta", "cadastro"); } catch (e) {}
   return data;
 }
 

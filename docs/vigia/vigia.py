@@ -675,6 +675,9 @@ for _mf in ("assets/materiais.js", "assets/academia-materiais.js"):
     _mt = _arq(_mf)
     if _mt and re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase|sendBeacon", _mt):
         problemas.append(f"{_mf}: materiais da Academia não usam rede, conta nem armazenamento")
+_og = _arq("assets/bw-origem.js")
+if not _og or re.findall(r"rest/v1/[\w/-]+", _og) != ["rest/v1/rpc/bw_origem_registrar"] or re.search(r"BWSync|createClient|indexedDB|sb_secret|service_role", _og):
+    problemas.append("assets/bw-origem.js: a medição só chama bw_origem_registrar (contagem, sem conta)")
 if re.search(r"<script[^>]+(supabase|bw-sync)", _arq("materiais.html")):
     problemas.append("materiais.html: página de visitantes não carrega supabase/bw-sync")
 if _ac and "antesDeSalvar" not in _ac: problemas.append("assets/academia.js: o progresso tem de ser gravado com BWSync.antesDeSalvar")

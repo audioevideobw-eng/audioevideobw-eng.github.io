@@ -4934,4 +4934,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   decisão do dono). materiais.html sem ?m= virou a página COMECE POR AQUI da bio (3 cursos na ordem, aulas com dest:1 em destaque, "em breve" no que falta) e ?m= aceita o id do
   material OU o id da aula. ?o=CÓDIGO é aceito e levado aos links da Academia, mas AINDA NÃO é gravado (medição pede tabela nova = SQL, aguarda o "sim"). Vídeos: campo v vazio até
   o dono subir no YouTube. teste_materiais e teste_academia ajustados, 0 falhas; vigia ✅. academia-aulas v4, academia v10, materiais v2, academia-materiais v3, sw v453.
-
+- 13/12/2026 12:55 · Claude (dono: "sim" + "faça tudo o que for necessário"): MEDIÇÃO POR CÓDIGO DE ORIGEM no ar. SQL docs/sql/2026-12-13-origens.sql rodado (SHA-256 conferido no
+  editor; rls true, 0 regras): tabela bw_origens só com CONTAGEM (dia + código + evento + alvo; sem conta, e-mail, IP nem aparelho), gravada pela função bw_origem_registrar
+  (teto de 20 mil eventos e 60 códigos por dia) e lida só pelo ADM (bw_origem_resumo). Novo assets/bw-origem.js em materiais.html, academia.html e login.html: com ?o=código conta
+  a VISITA, o PLAY do vídeo, o PDF baixado e a CONTA criada (o código fica 7 dias no aparelho); sem código nada é enviado. Configuração (ADM) ganhou ORIGEM DAS VISITAS (REDES)
+  (hoje / 7 / 30 / 90 dias por código) e LINKS PRONTOS para copiar. Privacidade ganhou a linha da contagem. Teste no ar como visitante: ler e gravar a tabela = 401, resumo = 401,
+  código inválido não grava, código válido grava; linha de teste apagada (0 linhas). Vigia: bw-origem.js só chama bw_origem_registrar. materiais, academia, aceite, xss, layout
+  0 falhas. sw v454. PENTE FINO 396: medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no
+  código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).

@@ -244,6 +244,16 @@ footer b{color:var(--gold)}
     <div id="fbLista" style="overflow-x:auto"><div class="note">Carregando…</div></div>
   </div>
 
+  <div class="card so-admin" id="orCard" style="margin-top:16px">
+    <h3>ORIGEM DAS VISITAS (REDES)</h3>
+    <div class="sub">Quantas pessoas chegaram por cada link das redes (o código depois de <b style="text-transform:none">?o=</b>), quantas tocaram no vídeo, baixaram o PDF e criaram conta. Só contagem: ninguém é identificado.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0" id="orFiltros"></div>
+    <div id="orLista" style="overflow-x:auto"><div class="note">Carregando…</div></div>
+    <h3 style="margin-top:16px">LINKS PRONTOS</h3>
+    <div class="sub">Toque para copiar. O código muda só o final do link.</div>
+    <div id="orLinks" style="overflow-x:auto;margin-top:8px"></div>
+  </div>
+
   <div class="card so-admin" id="plCard" style="margin-top:16px">
     <h3>BW SMART · PLANOS (PRO)</h3>
     <div class="sub">Quem tem o PRO usa o Claude Sonnet nos pedidos maiores e até 300 pedidos por dia; o FREE usa o Claude Haiku até 30 por dia.
@@ -1240,6 +1250,50 @@ const {  registrarSW  } = MOD['core/bootcommon'];
 return {  };
 })();</script>
 <script>
+/* ORIGEM DAS VISITAS (13/12/2026): lê bw_origem_resumo (só o ADM) e monta os links com ?o= */
+(function () {
+  var lista = document.getElementById("orLista"), filtros = document.getElementById("orFiltros"), links = document.getElementById("orLinks"); if (!lista) return;
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]; }); };
+  var dados = [], dias = 7, EV = ["visita", "play", "pdf", "conta"], NOME = {visita: "Visitas", play: "Play", pdf: "PDF", conta: "Contas"};
+  var td = 'style="padding:7px 9px;border-bottom:1px solid var(--m-linha,rgba(245,241,234,.12));white-space:nowrap;text-align:right"', tdl = td.replace("text-align:right", "text-align:left");
+  async function carregar() {
+    try {
+      var c = window.BWSync && BWSync.cliente(); if (!c) return;
+      var r = await c.rpc("bw_origem_resumo", { p_dias: 90 });
+      if (r.error) { lista.innerHTML = '<div class="note">' + (/SO_ADM/.test(r.error.message) ? "Só o administrador vê." : "A medição ainda não foi ativada no banco.") + '</div>'; return; }
+      dados = r.data || []; desenhar();
+    } catch (e) { lista.innerHTML = '<div class="note">Erro ao carregar.</div>'; }
+  }
+  function diaLocal(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function desenhar() {
+    filtros.innerHTML = [[1, "HOJE"], [7, "7 DIAS"], [30, "30 DIAS"], [90, "90 DIAS"]].map(function (f) {
+      return '<button type="button" class="btn ' + (dias === f[0] ? "" : "gh") + '" data-d="' + f[0] + '" style="padding:8px 12px;font-size:12px">' + f[1] + "</button>";
+    }).join("");
+    [].forEach.call(filtros.querySelectorAll("button"), function (b) { b.onclick = function () { dias = +b.dataset.d; desenhar(); }; });
+    var ini = new Date(); ini.setDate(ini.getDate() - (dias - 1)); var de = diaLocal(ini);
+    var v = dados.filter(function (d) { return String(d.dia) >= de; }), por = {}, tot = {visita: 0, play: 0, pdf: 0, conta: 0};
+    v.forEach(function (d) { var o = por[d.codigo] || (por[d.codigo] = {visita: 0, play: 0, pdf: 0, conta: 0, alvos: {}}); o[d.evento] += +d.n || 0; tot[d.evento] += +d.n || 0;
+      if (d.alvo) o.alvos[d.evento + " · " + d.alvo] = (o.alvos[d.evento + " · " + d.alvo] || 0) + (+d.n || 0); });
+    var cods = Object.keys(por).sort(function (a, b) { return por[b].visita - por[a].visita; });
+    if (!cods.length) { lista.innerHTML = '<div class="note">Nenhuma visita com código neste período.</div>'; return; }
+    lista.innerHTML = '<table style="border-collapse:collapse;width:100%;font-size:13px"><tr><th ' + tdl + ">Código</th>" + EV.map(function (e) { return "<th " + td + ">" + NOME[e] + "</th>"; }).join("") + "</tr>" +
+      cods.map(function (c) { var o = por[c], det = Object.keys(o.alvos).sort().map(function (k) { return esc(k) + ": " + o.alvos[k]; }).join(" | ");
+        return '<tr title="' + det + '"><td ' + tdl + "><b>" + esc(c) + "</b></td>" + EV.map(function (e) { return "<td " + td + ">" + o[e] + "</td>"; }).join("") + "</tr>"; }).join("") +
+      "<tr><td " + tdl + "><b>TOTAL</b></td>" + EV.map(function (e) { return "<td " + td + "><b>" + tot[e] + "</b></td>"; }).join("") + "</tr></table>" +
+      '<div class="note" style="margin-top:6px">Passe o mouse na linha para ver por aula e por PDF.</div>';
+  }
+  var BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
+  var LK = [["Bio do Instagram", "materiais.html?o=ig-bio"], ["Direct · palavra AULA", "materiais.html?m=conheca-a-bw&o=dm-aula"], ["Direct · palavra MUSE", "materiais.html?m=muse-3-coisas&o=dm-muse"],
+    ["Post 1 · Conheça a BW", "academia.html?o=ig-p1-apresentacao#a=bw-comece"], ["Post 2 · 3 coisas da Muse", "materiais.html?m=muse-3-coisas&o=ig-p2-3coisas"],
+    ["Post 3 · Comece pequeno", "materiais.html?m=comece-pequeno&o=ig-p3-comece"], ["Post 4 · Muse aula 2", "materiais.html?m=muse-aula-2&o=ig-p4-aula2"],
+    ["YouTube · Conheça a BW", "academia.html?o=yt-bw-comece#a=bw-comece"], ["YouTube · Comece pequeno", "academia.html?o=yt-pp-bonus-comece-pequeno#a=pp-bonus-comece-pequeno"],
+    ["YouTube · Muse", "academia.html?o=yt-pp-02-muse#a=pp-02-muse"]];
+  links.innerHTML = LK.map(function (l) { return '<button type="button" class="btn gh" data-lk="' + esc(BASE + l[1]) + '" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;font-size:12px;text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>' + esc(l[0]) + "</b> · " + esc(BASE + l[1]) + "</button>"; }).join("");
+  links.onclick = function (e) { var b = e.target.closest("[data-lk]"); if (!b) return;
+    var u = b.getAttribute("data-lk"); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { if (window.BWAviso) BWAviso("✓ Link copiado"); }, function () { prompt("Copie o link:", u); }); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(carregar, 1500); }); else setTimeout(carregar, 1500);
+})();
+
 /* FEEDBACK DOS USUÁRIOS (15/11, Claude): lê public.bw_feedback (RLS: o ADM vê todos) */
 (function () {
   var lista = document.getElementById("fbLista"), filtros = document.getElementById("fbFiltros"); if (!lista) return;
