@@ -4924,3 +4924,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   giro do jeito dele) pelo motor — é o caminho coberto pela conferência de giro de hoje (quadro do motor × original na prévia). Reforço: quando o Android não abre o ORIGINAL
   (.MOV HEVC), a conferência usa a cópia leve tocada pelo navegador (o que a prévia mostra). Conserto é do site (não precisa de .apk novo). NÃO provado no aparelho: o 🩺 do
   usuário diria "motor: … saía girado N°". video-editor v112, sw v451.
+- 13/12/2026 10:00 · Claude (dono apontou a pasta do time de marketing, SERIE TIME DE IA, para iniciar as postagens): 3 PDFs publicados na página de materiais — materiais.html?m=conheca-a-bw
+  (POST 1, palavra AULA), ?m=muse-3-coisas (POST 2, palavra MUSE) e ?m=muse-aula-2 (POST 4) — conferidos página a página (sem preço, loja, endereço novo nem dado de terceiros).
+  NÃO publicado: material-aula-bonus-comece-pequeno.pdf (POST 3) cita a Adapta como fonte e traz o link do Instagram dela — aguarda a decisão do dono. teste_materiais passou a
+  conferir a lista publicada (arquivo existe, BAIXAR na 1ª tela, sem estouro). academia-materiais.js v2, sw v452.
+

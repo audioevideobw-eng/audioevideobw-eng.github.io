@@ -7,6 +7,8 @@
    Enquanto um id não está aqui, o link dele abre a aula (conteúdo aberto) e avisa que o PDF chega em breve.
    Este arquivo só tem a lista — não lê nem grava nada. */
 window.BWMateriais = [
-  /* exemplo (apagar o // quando o PDF existir em materiais/co-1.pdf):
-  // { id: "co-1", aula: "co-1", t: "", d: "O mapa da Brightway e o checklist do primeiro dia.", pdf: "materiais/co-1.pdf", pags: 4, em: "2026-12-15" }, */
+  /* material avulso (sem aula): id curto e fixo — é o que vai no link das redes e não muda depois de publicado. */
+  { id: "conheca-a-bw", t: "Conheça a BW", d: "Quem somos, a Brightway por dentro, como funcionam os cursos de IA, pedidos prontos e um assistente de primeiros passos.", pdf: "materiais/conheca-a-bw.pdf", pags: 4, em: "2026-12-13" },
+  { id: "muse-3-coisas", t: "3 coisas que a Muse faz", d: "O resultado do teste, o passo a passo, pedidos prontos e um assistente de Instagram que só posta com a sua aprovação.", pdf: "materiais/muse-3-coisas.pdf", pags: 4, em: "2026-12-13" },
+  { id: "muse-aula-2", t: "Coisas que a Muse consegue fazer", d: "Quatro usos testados, o passo a passo de cada um, pedidos prontos e um roteirista de Reels.", pdf: "materiais/muse-aula-2.pdf", pags: 4, em: "2026-12-13" }
 ];
