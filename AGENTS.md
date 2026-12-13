@@ -4560,7 +4560,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   Falta o dono postar e mandar os links (preencher v em assets/academia-aulas.js). teste_academia 0 falhas; vigia ✅. academia v4, aulas v2, sw v445.
 
 ## Pendências (dono)
-- [ ] (13/12) REDES SOCIAIS: dono (PRO) colar um relatório real da Muse em Marketing → Redes sociais → COLAR RELATÓRIO (ou na caixa do assistente) e dizer o que a IA errou; confirmar se o colar fica só no PRO ou abre para todos nesta fase. Etapas seguintes: YouTube e Instagram automáticos; depois Meta/TikTok (aprovação). Entra no app do PC do fim do dia.
+- [ ] (13/12) PRESENTE DE 7 DIAS DE PRO: SQL docs/sql/2026-12-13-presente.sql ESCRITO, NÃO RODADO — aguarda o "sim". Sem ele o presente não aparece para ninguém (o site já está pronto). Depois: teste no ar com uma conta de teste (a do dono é PRO sem prazo e não vê o presente).
+- [ ] (13/12) REDES SOCIAIS: dono (PRO) colar um relatório real da Muse em Marketing → Redes sociais → COLAR RELATÓRIO (ou na caixa do assistente) e dizer o que a IA errou. DECIDIDO 13/12 16:44 (dono: "pode ser só para os PRO"): o colar fica só no PRO. Etapas seguintes: YouTube e Instagram automáticos; depois Meta/TikTok (aprovação). Entra no app do PC do fim do dia.
 - [ ] (12/12) ASSISTENTE PRO: dono testar logado PRO — "cria o evento X dia 20 no Y", "lança 300 de cachê pro Anderson no evento X", "anota a Juliana da Cooperativa", "quanto lucrei este mês", "ponto de equilíbrio", "desfaz"; e numa conta FREE ver o cartão do PRO.
 - [ ] (11/12) Dono: testar o assistente mexendo no que já existe ("apaga…", "já paguei…", "passa … para …") e no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
 - [ ] (11/12) NOTA FISCAL: dono abrir Configuração fiscal → COMPETÊNCIA × CAIXA → NOV 2026, marcar SEM NOTA nos recebimentos informais e digitar 3.516,51 em CONFERIR (deve dar ✓).
@@ -4984,3 +4985,12 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   prévia (PRO). Conta vazia vê EXEMPLO só na tela. Chave nova mkt_posts (CHAVES + vigia). Testes: docs/testes/teste_redes.py (1280/390 × FREE/PRO, IA simulada) 0 falhas;
   layout, agente_mexer, pede, crm 0 falhas; vigia ✅. NÃO testado no ar com a IA real nem com um relatório real da Muse. A equipe de marketing sugeriu liberar o colar para
   todos nesta fase — aguardando o dono confirmar (hoje vale a decisão dele: PRO). layout.js v120, bw-sync ?v=20261213, bw-agente v34, bw-pede v8, bw-tour v8, sw v461. PENTE FINO 398.
+- 13/12/2026 16:55 · Claude (dono: "pode ser só para os PRO" no colar relatório; "aparece um presentinho, ele clica, o presente se abre com uma luz e efeitos, o assistente aparece e
+  diz: agora você é PRO por 7 dias, aproveite… melhor que voucher… gera automaticamente e começa a correr o tempo"): PRESENTE DE 7 DIAS DE PRO para toda conta (nova ou antiga),
+  uma vez por conta, aberto quando a pessoa quiser. Botão do presente ao lado do selo PRO (topo e menu; no celular ocupa o lugar do selo) e em Configurações → Meu plano; tocar
+  mostra a caixa, tocar na caixa chama bw_presente_abrir e roda a animação (tampa voa, raios de luz, faíscas, o assistente sobe e fala a frase; diz até quando vai o PRO);
+  o plano vira PRO na hora e o botão some. pro.html conta do presente. SQL docs/sql/2026-12-13-presente.sql (tabela bw_presentes sem regra, função bw_presente_abrir atômica,
+  bw_plano_meu devolve presente novo/aberto/nao; PRO sem prazo não tem presente; PRO com prazo soma 7 dias) ESCRITO, NÃO RODADO: sem ele nada aparece. Teste novo
+  docs/testes/teste_presente.py (1280/390/360, banco simulado) e teste_layout 0 falhas; vigia ✅. NÃO testado no ar nem com a voz em aparelho real. layout.js v121,
+  brightway.css v58, bw-plano.js v2, sw v462. PENTE FINO 399: benefício dado uma vez por conta = tabela com a conta como chave + função definer que grava de forma atômica
+  (insert … on conflict do nothing + row_count) e só então muda o plano; mostrar a caixa não ativa nada — ativa o toque de abrir; a animação só roda depois do "ok" do servidor.

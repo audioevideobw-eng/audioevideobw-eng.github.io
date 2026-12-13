@@ -1012,7 +1012,76 @@ window.BWAssistente = window.BWAssistente || {
         if (pro) { a.href = "config.html#cfgPlano"; a.title = r.data.ate ? "BW SMART · PRO até " + String(r.data.ate).slice(8, 10) + "/" + String(r.data.ate).slice(5, 7) + "/" + String(r.data.ate).slice(0, 4) : "Sua conta é BW SMART · PRO"; a.setAttribute("aria-label", "Plano PRO"); }
         else { a.href = "pro.html"; a.title = "Assine o PRO: IA mais forte e 300 pedidos por dia"; a.setAttribute("aria-label", "Assine o PRO"); }
       });
+      presente(r.data);
     } catch (e) { }
   }
+  /* 13/12 (dono: "aparece um presentinho, ele clica, o presente se abre com uma luz e efeitos, o assistente aparece e diz: agora você
+     é PRO por 7 dias, aproveite" — sem voucher, "gera automaticamente e começa a correr o tempo"). O botão do presente fica ao lado do
+     selo enquanto a conta não abriu (bw_plano_meu → presente: "novo"). Tocar mostra a caixa; tocar na caixa chama bw_presente_abrir
+     (uma vez por conta, no servidor) e só então roda a animação. */
+  var PRES = false;
+  function dataBR(d) { var q = String(d || "").slice(0, 10).split("-"); return q.length === 3 ? q[2] + "/" + q[1] + "/" + q[0] : ""; }
+  function presente(d) {
+    PRES = !!(d && d.presente === "novo");
+    document.documentElement.classList.toggle("bw-tem-presente", PRES);
+    document.querySelectorAll(".bw-pro-selo").forEach(function (a) {
+      var b = a.nextElementSibling && a.nextElementSibling.classList.contains("bw-presente") ? a.nextElementSibling : null;
+      if (!PRES) { if (b) b.remove(); return; }
+      if (b) return;
+      b = document.createElement("button"); b.type = "button";
+      b.className = "bw-presente" + (a.classList.contains("bw-pro-selo--topo") ? " bw-presente--topo" : "");
+      b.title = "Você tem um presente: 7 dias de PRO"; b.setAttribute("aria-label", "Abrir meu presente: 7 dias de PRO");
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13"/><path d="M12 7C10 3 6 3.5 7 6c.6 1.3 3 1 5 1zM12 7c2-4 6-3.5 5-1-.6 1.3-3 1-5 1z"/></svg>';
+      b.onclick = function () { window.bwPresente(); };
+      a.parentNode.insertBefore(b, a.nextSibling);
+    });
+    try { window.dispatchEvent(new CustomEvent("bw-presente", { detail: PRES })); } catch (e) { }
+  }
+  window.bwPresente = function () {
+    var velho = document.getElementById("bwPres"); if (velho) velho.remove();
+    var ass = window.BWAssistente, nome = "", robo = '<img src="icons/robo-bw-128.png" alt="" width="96" height="96" decoding="async">';
+    try { if (ass && ass.avatar) robo = ass.avatar(96); if (ass && ass.nome) nome = ass.nome(); } catch (e) { }
+    var d = document.createElement("div"); d.id = "bwPres"; d.className = "bw-pres";
+    d.innerHTML = '<div class="bw-pres-palco" role="dialog" aria-modal="true" aria-labelledby="bwPresT">' +
+      '<button type="button" class="bw-pres-x" aria-label="Fechar">×</button>' +
+      '<div class="bw-pres-raios" aria-hidden="true"></div>' +
+      '<button type="button" class="bw-pres-caixa" id="bwPresCaixa" aria-label="Abrir o presente"><i class="tampa"></i><i class="laco"></i><i class="corpo"></i><i class="brilho"></i></button>' +
+      '<div class="bw-pres-robo" id="bwPresRobo" hidden>' + robo + '</div>' +
+      '<h3 id="bwPresT">VOCÊ GANHOU UM PRESENTE</h3>' +
+      '<p class="bw-pres-txt" id="bwPresTxt">Toque na caixa para abrir.</p>' +
+      '<button type="button" class="bw-btn pri" id="bwPresOk" hidden>APROVEITAR</button></div>';
+    document.body.appendChild(d);
+    var $ = function (i) { return document.getElementById(i); }, ocupado = false, aberto = false;
+    function fechar() { d.remove(); document.removeEventListener("keydown", tecla); try { if (aberto && window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { } }
+    function tecla(e) { if (e.key === "Escape") fechar(); }
+    document.addEventListener("keydown", tecla);
+    d.addEventListener("click", function (e) { if (e.target === d) fechar(); });
+    d.querySelector(".bw-pres-x").onclick = fechar; $("bwPresOk").onclick = fechar;
+    function faiscas() {
+      var cx = $("bwPresCaixa").getBoundingClientRect(), x0 = cx.left + cx.width / 2, y0 = cx.top + cx.height / 2, cores = ["#FBE7A1", "#E8B54A", "#FFFFFF", "#7FD6FF", "#FF8FB1"];
+      for (var i = 0; i < 46; i++) { var f = document.createElement("i"); f.className = "bw-pres-f"; var an = Math.random() * Math.PI * 2, r = 90 + Math.random() * 190;
+        f.style.cssText = "left:" + x0 + "px;top:" + y0 + "px;background:" + cores[i % cores.length] + ";--dx:" + Math.round(Math.cos(an) * r) + "px;--dy:" + Math.round(Math.sin(an) * r - 60) + "px;animation-delay:" + (Math.random() * .18).toFixed(2) + "s";
+        d.appendChild(f); (function (el) { setTimeout(function () { el.remove(); }, 1900); })(f); }
+    }
+    function falar(t) { try { if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) return; var u = new SpeechSynthesisUtterance(t); u.lang = "pt-BR"; speechSynthesis.speak(u); } catch (e) { } }
+    var ERR = { JA_SEM_PRAZO: "Sua conta já é PRO sem prazo.", JA_ABERTO: "Esse presente já foi aberto nesta conta." };
+    $("bwPresCaixa").onclick = async function () {
+      if (ocupado || aberto) return; ocupado = true;
+      var c = null; try { c = window.BWSync && BWSync.cliente && BWSync.cliente(); } catch (e) { }
+      var txt = $("bwPresTxt");
+      if (!c) { txt.textContent = "Sem conexão com a conta agora. Tente de novo."; ocupado = false; return; }
+      d.classList.add("abrindo"); txt.textContent = "Abrindo…";
+      try { var r = await c.rpc("bw_presente_abrir"); if (r.error) throw r.error;
+        var x = r.data || {};
+        if (!x.ok) { d.classList.remove("abrindo"); txt.textContent = ERR[x.erro] || "Não deu para abrir agora."; if (x.erro) presente({ presente: "aberto" }); ocupado = false; return; }
+        aberto = true; d.classList.remove("abrindo"); d.classList.add("aberto"); faiscas();
+        var fala = "Agora você é PRO por 7 dias. Aproveite!";
+        setTimeout(function () { if (!document.body.contains(d)) return; $("bwPresRobo").hidden = false; $("bwPresT").textContent = (nome ? nome.toUpperCase() + " DIZ:" : "SEU ASSISTENTE DIZ:");
+          txt.textContent = "“" + fala + "”" + (x.ate ? " Seu PRO vai até " + dataBR(x.ate) + "." : ""); $("bwPresOk").hidden = false; $("bwPresOk").focus(); falar(fala); }, 900);
+        presente({ presente: "aberto" }); n = 0; ver(); if (window.BWPlano && BWPlano.mostrar) BWPlano.mostrar();
+      } catch (e) { d.classList.remove("abrindo"); ocupado = false;
+        txt.textContent = /bw_presente_abrir|schema cache|404/i.test((e && e.message) || "") ? "O presente ainda está sendo preparado. Tente mais tarde." : "Não deu para abrir agora. Confira a internet e toque de novo."; }
+    };
+  };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(ver, 300); }); else setTimeout(ver, 300);
 })();

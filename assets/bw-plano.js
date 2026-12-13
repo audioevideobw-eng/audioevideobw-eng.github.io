@@ -26,6 +26,10 @@
       if (pro && p.ate) { var n = diasAte(p.ate); $("plvTxt").textContent = "PRO até " + dataBR(p.ate) + (n >= 0 ? " · " + (n === 0 ? "termina hoje" : n === 1 ? "falta 1 dia" : "faltam " + n + " dias") : "") + ". Um voucher novo soma os dias no fim desse prazo."; }
       else if (pro) $("plvTxt").textContent = "PRO sem prazo.";
       else $("plvTxt").textContent = "Plano grátis: o assistente responde até 30 pedidos por dia. Com o PRO são 300 por dia e a IA mais forte nos pedidos maiores.";
+      /* 13/12: presente de 7 dias (o botão abre a animação do layout.js; some depois de aberto) */
+      var pr = $("plvPresente");
+      if (!pr) { pr = document.createElement("button"); pr.type = "button"; pr.id = "plvPresente"; pr.className = "cfg-bt"; pr.style.marginTop = "12px"; pr.onclick = function () { if (window.bwPresente) window.bwPresente(); }; $("plvForm").appendChild(pr); }
+      pr.hidden = p.presente !== "novo"; pr.textContent = "🎁 ABRIR MEU PRESENTE: 7 DIAS DE PRO";
     } catch (e) { $("plvSelo").textContent = "—"; $("plvTxt").textContent = "Não consegui ler o seu plano agora. Tente de novo em instantes."; }
   }
 
