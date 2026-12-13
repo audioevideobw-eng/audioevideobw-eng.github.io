@@ -4967,3 +4967,4 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   cabeçalho x-client-info e o CORS só aceitava authorization/apikey/content-type → acrescentado e republicado (regra: função chamada por functions.invoke precisa de
   x-client-info no Allow-Headers). No ar, logado ADM: status ok (2 palavras), post de TESTE gravado na lista, visto na situação e apagado (0 sobrando); cartão mostra
   "Ainda não ligado". Visitante: ler bw_ig_posts = 401. Teste de gravação como visitante barrado pela trava da sessão (só com autorização expressa do dono).
+- 13/12/2026 15:35 · Claude: BW-Setup.exe 1.9.89 gerado pelo Claude no PC do dono (Explorador, guia bw-reels-studio) e publicado (48,9 MB, versão conferida dentro do .exe).
