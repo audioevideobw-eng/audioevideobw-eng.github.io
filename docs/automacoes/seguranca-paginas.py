@@ -44,7 +44,7 @@ CSP = "; ".join([
     "media-src 'self' data: blob: https:",
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
     "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
-    "frame-src 'self' blob: data: https://docs.google.com",
+    "frame-src 'self' blob: data: https://docs.google.com https://www.youtube-nocookie.com",
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

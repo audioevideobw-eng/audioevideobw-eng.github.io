@@ -73,6 +73,11 @@
       (fim ? '<button class="bw-btn pri" type="button" data-cert="' + t.id + '">⬇ BAIXAR CERTIFICADO</button>' : "") + '</div>';
     return h;
   }
+  /* Vídeo do YouTube rodando DENTRO da plataforma (13/12): miniatura primeiro; o player (youtube-nocookie) só carrega no toque. */
+  function ytId(u) {
+    var m = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || "");
+    return m ? m[1] : "";
+  }
   function aula(a) {
     var t = TRILHA_DE[a.id], i = t.aulas.indexOf(a), ant = t.aulas[i - 1], prox = t.aulas[i + 1];
     var h = '<button class="ac-voltar" type="button" data-ir="t=' + t.id + '">‹ ' + esc(t.nome.toUpperCase()) + '</button>' +
@@ -80,10 +85,13 @@
       '<h1>' + esc(a.t) + '</h1><p>' + esc(a.r) + '</p></div></section>';
     if (!USER) return h + aviso();
     if (a.v) {
-      h += /^https:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(a.v)
-        ? '<a class="ac-yt" href="' + esc(a.v) + '" target="_blank" rel="noopener">▶ ASSISTIR A VÍDEO-AULA NO YOUTUBE</a>'
-        : '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>';
+      var yid = ytId(a.v);
+      h += yid
+        ? '<button type="button" class="ac-yplay" data-yt="' + yid + '" aria-label="Assistir a vídeo-aula"><img src="https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>' +
+          '<a class="ac-ytl" href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener">Abrir no YouTube ›</a>'
+        : /^https:\/\//.test(a.v) ? '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>' : "";
     }
+    if (!a.v && t.vid) h += '<div class="ac-vbreve">🎬 A vídeo-aula desta ferramenta chega em breve. Enquanto isso, veja o texto abaixo.</div>';
     if (!a.v) h += '<a class="ac-ytl" href="' + YT + '" target="_blank" rel="noopener">▶ Tutoriais completos em vídeo no nosso canal do YouTube</a>';
     h += fluxo(a.fl, t.cor);
     h += '<div class="ac-texto">' + a.x.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + '</div>';
@@ -140,6 +148,16 @@
 
   /* ---------- toques ---------- */
   document.addEventListener("click", function (e) {
+    var y = e.target.closest("[data-yt]");
+    if (y) {
+      var id = y.getAttribute("data-yt"); if (!/^[\w-]{11}$/.test(id)) return;
+      var f = document.createElement("iframe");
+      f.className = "ac-yframe"; f.title = "Vídeo-aula";
+      f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1&rel=0&modestbranding=1&playsinline=1";
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      y.replaceWith(f); return;
+    }
     var b = e.target.closest("[data-ir],[data-concluir],[data-desfazer],[data-op],[data-copiar],[data-cert]"); if (!b) return;
     if (b.hasAttribute("data-ir")) { location.hash = b.getAttribute("data-ir"); return; }
     if (b.dataset.concluir) {

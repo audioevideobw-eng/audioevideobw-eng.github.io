@@ -4522,6 +4522,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   layout v119, sw v444. PENTE FINO 392.
 - 12/12/2026 00:00 · Claude (dono: "hoje" — app do PC no fim do dia): APP BW 1.9.88 a partir do pacote PUBLICADO 1.9.87 — destino conexoes, cópia sem internet com o site de hoje (assistente PRO × FREE e autonomia, conexões, vouchers/PRO, lentidão e toque no iPhone, sem nota), novidades; teste-app ✓; pacote 86,4 MB. Manual/tutorial do app não mexidos (regra de 10/12).
 - 12/12/2026 00:05 · Claude: BW-Setup.exe 1.9.88 gerado pelo Claude no PC do dono (Explorador, nova guia) e publicado (48,6 MB, versão conferida dentro do .exe).
+- 13/12/2026 00:40 · Claude (dono: "essas aulas também substituem as aulas no app BW Academia… postar no YouTube e rodar dentro da plataforma"): BW ACADEMIA IA ganhou a trilha
+  FERRAMENTA POR FERRAMENTA (15 vídeo-aulas, primeira da lista; vid:1). Campo v aceita link do YouTube (watch, youtu.be, shorts, embed): a aula mostra a MINIATURA e o
+  player youtube-nocookie só carrega no toque (frame-src da CSP com https://www.youtube-nocookie.com, via seguranca-paginas.py); sem link = aviso "chega em breve".
+  Falta o dono postar e mandar os links (preencher v em assets/academia-aulas.js). teste_academia 0 falhas; vigia ✅. academia v4, aulas v2, sw v445.
+
 ## Pendências (dono)
 - [ ] (12/12) ASSISTENTE PRO: dono testar logado PRO — "cria o evento X dia 20 no Y", "lança 300 de cachê pro Anderson no evento X", "anota a Juliana da Cooperativa", "quanto lucrei este mês", "ponto de equilíbrio", "desfaz"; e numa conta FREE ver o cartão do PRO.
 - [ ] (11/12) Dono: testar o assistente mexendo no que já existe ("apaga…", "já paguei…", "passa … para …") e no iPhone fechar e abrir o app e testar Motion (botões, ESCOLHER IMAGEM) e um lançamento pelo assistente com evento.
