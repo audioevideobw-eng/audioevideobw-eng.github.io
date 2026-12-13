@@ -1,26 +1,22 @@
 {
- "versao": "1.9.88",
- "data": "11/12/2026",
+ "versao": "1.9.89",
+ "data": "13/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "7d6a0a3ae0048a67cdea1e10e6f02fcc32271b23506b9c7cb5943e3c3bf4360e",
- "bytes": 86385512,
+ "sha256": "da7d6393149c8504f93db574e25e000a2b91e112a886580b659b5bc08d7e5745",
+ "bytes": 86661832,
  "novidades": [
   {
-   "titulo": "Assistente PRO faz muito mais",
-   "texto": "No PRO o assistente apaga, conclui e muda o que já existe, cria evento completo, lança e paga cachê, anota contato no funil e responde lucro e ponto de equilíbrio. Sempre com o seu ✓."
+   "titulo": "BW Academia virou escola",
+   "texto": "Cursos com plano e porcentagem, tarefas em cada aula, dúvidas com ajuda da IA e certificado da Brightway. Os vídeos do YouTube tocam dentro do app.",
+   "abrir": "academia"
   },
   {
-   "titulo": "Desfazer pelo assistente",
-   "texto": "Fale \"desfaz\" e ele volta o que acabou de fazer."
+   "titulo": "Materiais em PDF",
+   "texto": "Todos os materiais num lugar só, para baixar sem cadastro, e a página Comece por aqui."
   },
   {
-   "titulo": "Conexões",
-   "texto": "Conecte a sua equipe: quem você escala recebe o trabalho e o cachê na conta dele, sem ver os seus valores.",
-   "abrir": "conexoes"
-  },
-  {
-   "titulo": "Mais leve para abrir",
-   "texto": "As páginas carregam menos coisa ao abrir e os botões do Motion e do editor respondem melhor no toque."
+   "titulo": "Vídeo salvo na posição certa",
+   "texto": "O editor de vídeo confere o giro de cada take antes de exportar, e os objetos realistas aparecem no vídeo final."
   }
  ]
 }
