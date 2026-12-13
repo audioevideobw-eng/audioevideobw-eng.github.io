@@ -4962,3 +4962,8 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (aviso verde/âmbar/vermelho, 12 posts com DIRECT | MANYCHAT, marcar pelo link, marcados com ✕ TIRAR, palavras e respostas). Instruções: PASSO-A-PASSO.md (seção
   Híbrido) e no projeto claude/instagram-direct-hibrido.md (para o time). Testes: teste_ig_hibrido.py 0 falhas × 1280/390; funções novas testadas no Node; vigia ✅. sw v460. PENTE FINO 397.
 
+- 13/12/2026 15:40 · Claude (dono: "rode o SQL e PC primeiro"): HÍBRIDO NO AR. SQL docs/sql/2026-12-13-ig-hibrido.sql rodado (SHA 183dc257 conferido no editor; rls true, 1 regra,
+  2 colunas novas) e bw-ig-direct publicada (SHA c5b57d99 igual ao repo depois de recarregar). 1ª publicação: o painel não falava com a função — o supabase-js manda o
+  cabeçalho x-client-info e o CORS só aceitava authorization/apikey/content-type → acrescentado e republicado (regra: função chamada por functions.invoke precisa de
+  x-client-info no Allow-Headers). No ar, logado ADM: status ok (2 palavras), post de TESTE gravado na lista, visto na situação e apagado (0 sobrando); cartão mostra
+  "Ainda não ligado". Visitante: ler bw_ig_posts = 401. Teste de gravação como visitante barrado pela trava da sessão (só com autorização expressa do dono).
