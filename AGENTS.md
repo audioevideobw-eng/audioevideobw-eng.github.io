@@ -1853,6 +1853,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      CSS novo nunca dentro do <style id="bwAntiMoldura"> (regra 239 de novo — o primeiro "</style>" da página é o dele). Teste de download: PDF de
      verdade na pasta durante o teste (route.fulfill deixa o download do Playwright "canceled") (auto: teste_materiais.py, vigia).
 
+395. QUEM DECODIFICA DIFERENTE DA PRÉVIA TEM DE SER CONFERIDO (feedback 13/12: vídeo salvo de cabeça para baixo, prévia certa): toda imagem que chega por um
+     caminho diferente do <video> da prévia (motor/WebCodecs, cópia nativa, conversão) é comparada uma vez com o quadro do ORIGINAL desenhado pelo navegador
+     (32 px, cinza, giros 0/90/180/270 com a proporção certa; só corrige se o girado for bem melhor e a imagem não for lisa) — corrige sozinho e anota no 🩺.
+     Recurso que carrega da internet só quando aparece (foto de objeto realista) precisa de "pronto" ANTES do vídeo final: o render não espera nada que não
+     peça. Teste do defeito = simular o aparelho errado (quadro virado no VEMotor) e conferir o ARQUIVO (auto: teste_video_giro.py).
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4906,4 +4912,11 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   assets/academia-materiais.js (começa vazia; PDFs em materiais/<id>.pdf); aula mostra MATERIAL DESTA AULA e o índice ganha 📄 MATERIAIS EM PDF quando houver.
   Guia de entrega para o time: docs/academia/materiais-pdf.md (também no projeto). Teste novo teste_materiais (0 falhas × 1280/390); academia, rolagem 0; vigia ✅.
   academia.js v9, sw v449. PENTE FINO 394.
+- 13/12/2026 09:40 · Claude (feedback de usuário pelo WhatsApp do dono, com o vídeo salvo: "veio de cabeça para baixo e os elementos que inseri (três camadas)
+  não foram salvos"): vídeo conferido — imagem girada 180° e as legendas em pé (o defeito é só na imagem do take). No PC o render sai certo com giro 90/270/180;
+  o que muda no celular é quem decodifica (cópia nativa do Android, leitura do giro pelo aparelho). Conserto: antes de usar o motor num take, o quadro dele é
+  CONFERIDO com o original como o navegador mostra (o mesmo da prévia); se só bate girado (90/180/270), o motor gira aquele take e anota no 🩺.
+  ELEMENTOS: objeto realista (cv:r-…) carrega a foto só quando aparece e o vídeo final começava antes dela chegar → o exportar espera as fotos (8 s; sem
+  internet avisa) e a prévia redesenha quando a foto chega. Teste novo teste_video_giro (falha sem o conserto: objeto 0 px); motor, render, render_ios,
+  render_android, render_cego, emendas, movel, mplay 0 falhas. NÃO testado no aparelho do usuário (não se sabe se é iPhone ou Android). video-editor v111, sw v450. PENTE FINO 395.
 - 13/12/2026 08:50 · Claude (dono: "fundo branco mais frio no certificado"): degradê do fundo #FFFFFF → #EEF2F7 (era creme #FBF7EE). academia.js v8, sw v448.
