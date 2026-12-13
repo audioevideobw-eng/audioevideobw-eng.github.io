@@ -1283,11 +1283,11 @@ return {  };
       '<div class="note" style="margin-top:6px">Passe o mouse na linha para ver por aula e por PDF.</div>';
   }
   var BASE = location.origin + location.pathname.replace(/[^/]*$/, "");
-  var LK = [["Bio do Instagram", "materiais.html?o=ig-bio"], ["Direct · palavra AULA", "materiais.html?m=conheca-a-bw&o=dm-aula"], ["Direct · palavra MUSE", "materiais.html?m=muse-3-coisas&o=dm-muse"],
-    ["Post 1 · Conheça a BW", "academia.html?o=ig-p1-apresentacao#a=bw-comece"], ["Post 2 · 3 coisas da Muse", "materiais.html?m=muse-3-coisas&o=ig-p2-3coisas"],
-    ["Post 3 · Comece pequeno", "materiais.html?m=comece-pequeno&o=ig-p3-comece"], ["Post 4 · Muse aula 2", "materiais.html?m=muse-aula-2&o=ig-p4-aula2"],
-    ["YouTube · Conheça a BW", "academia.html?o=yt-bw-comece#a=bw-comece"], ["YouTube · Comece pequeno", "academia.html?o=yt-pp-bonus-comece-pequeno#a=pp-bonus-comece-pequeno"],
-    ["YouTube · Muse", "academia.html?o=yt-pp-02-muse#a=pp-02-muse"]];
+  var LK = [["Bio do Instagram", "materiais.html?o=ig-bio"],
+    ["Direct · POST 1 Apresentação · AULA", "materiais.html?m=todos&o=dm-aula"], ["Direct · POST 2 3 coisas · MUSE", "materiais.html?m=todos&o=dm-muse"],
+    ["Direct · POST 3 Comece pequeno · AULA", "materiais.html?m=todos&o=dm-aula3"], ["Direct · POST 4 Aula 2 · MUSE", "materiais.html?m=todos&o=dm-muse4"],
+    ["YouTube · Apresentação BW", "academia.html?o=yt-bw-comece#a=bw-comece"], ["YouTube · Comece pequeno", "academia.html?o=yt-comece-pequeno#a=pp-bonus-comece-pequeno"],
+    ["YouTube · Aula 2 Muse", "academia.html?o=yt-aula2#a=pp-02-muse"]];
   links.innerHTML = LK.map(function (l) { return '<button type="button" class="btn gh" data-lk="' + esc(BASE + l[1]) + '" style="display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px;font-size:12px;text-transform:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>' + esc(l[0]) + "</b> · " + esc(BASE + l[1]) + "</button>"; }).join("");
   links.onclick = function (e) { var b = e.target.closest("[data-lk]"); if (!b) return;
     var u = b.getAttribute("data-lk"); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { if (window.BWAviso) BWAviso("✓ Link copiado"); }, function () { prompt("Copie o link:", u); }); };
