@@ -16,7 +16,7 @@ const SITE = "https://audioevideobw-eng.github.io/";
 const API = "https://graph.instagram.com/v25.0";
 const env = (k: string) => Deno.env.get(k) ?? "";
 const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
-const cors: Record<string, string> = { "Access-Control-Allow-Origin": ORIGENS_OK[0], "Access-Control-Allow-Headers": "authorization, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
+const cors: Record<string, string> = { "Access-Control-Allow-Origin": ORIGENS_OK[0], "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "Content-Type": "application/json", ...cors } });
 
 type L = Record<string, any>;
