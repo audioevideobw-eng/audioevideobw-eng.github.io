@@ -1839,6 +1839,14 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      "🔒 RECURSO PRO" com ASSINAR (nunca some calado). Tipo novo do PRO = entra em PRO_TIPOS + NOME_PRO. DESFAZER: foto das listas antes de cada ação (CH_DESF, 15 passos);
      o que volta ganha _ed novo para vencer a sincronia. Teste PRO e FREE com window.__bwPlano fixo por defineProperty (teste_agente_mexer.py).
 
+393. ACADEMIA COMO PLATAFORMA DE ENSINO (13/12/2026, pedido do dono + relatório do time de marketing): TODO o material é aberto sem conta (decisão do dono:
+     "sem enrolação, fica a cargo do usuário prosseguir no login") — a conta é OPCIONAL e o convite diz claramente o que ela acrescenta (plano, tarefas marcadas,
+     certificado, pergunta à IA). Logado: perfil (foto ≤ 36 KB em JPEG, objetivo, tempo, cursos), plano com %, sequência de dias e medalhas, tudo em acad_progresso.
+     Tarefa = a experiência da aula; com k a tarefa é conferida na conta (1 item basta) e concluir a aula exige a tarefa. Dúvidas comuns com solução, link e pedido
+     pronto (assets/academia-aulas.js, só dados); a pergunta à IA só por assets/academia-ajuda.js → bw-ia (vigia). CERTIFICADO de curso livre emitido pela
+     BRIGHTWAY (sem CNPJ, decisão do dono), fundo branco, preto e dourado, logo da marca em evidência; base legal Lei 9.394/96 + Decreto 5.154/04, nunca "MEC"
+     nem "diploma"; carga horária = 2× o tempo das aulas; só com todas as aulas e testes do curso.
+
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4879,3 +4887,9 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 11/12/2026 13:55 · Claude: COMPETÊNCIA × CAIXA contava só eventos; recebimento lançado sem evento (Escolinha R$ 1.200/semana + R$ 500, Melody R$ 600) ficava de
   fora — nov/2026 dava R$ 5.900 a menos que o relatório da contabilidade. Agora entra na data do lançamento (cópias receita_/ev_ não). fiscal.js v3, sw v422.
 - 11/12/2026 14:20 · Claude (dono: "confira se está no ar toda a contabilidade"): conferido no site publicado (sw v422): Configuração fiscal, link do contador (contador.html), competência com Escolinha/Melody e os campos novos do evento estavam no ar. Contratado da instalação Sicoob 4.899,50 → 5.000 (ok do Marcos; recebido igual) → novembro bate com o relatório: notas R$ 111.350, serviço R$ 31.350, guia R$ 4.980,50. Faltava a porta de entrada: MINHA EMPRESA não tinha botão para a Configuração fiscal (só o menu) → botão CONFIGURAÇÃO FISCAL ao lado de Indicadores (gerar-ambientes.py). sw v423.
+- 13/12/2026 · Claude (dono, relatório do time de marketing: "plataforma de ensino com plano, evolução, tarefas, ajuda e certificado"): BW ACADEMIA IA virou
+  plataforma de ensino — 3 cursos (Comece por aqui com 3 aulas novas · IA Primeiros Passos · Meu Time com IA), perfil com foto/objetivo/tempo/cursos e previsão de
+  semanas, plano com %, 🔥 sequência, tarefas e medalhas, TAREFA em cada aula (conferida na conta quando dá; concluir exige a tarefa), TIRE SUA DÚVIDA (dúvidas comuns
+  com link e pedido pronto + pergunta à IA da BW logado), certificado por curso (Brightway, branco/preto/dourado, logo). Sem conta: tudo aberto, conta opcional.
+  teste_academia (reescrito, 0 falhas × 1280/390), app_inicio 0; vigia ✅. academia v7, academia-aulas v3, academia-ajuda v1, sw v447. PENTE FINO 393.
+  FALTA: PDF interativo por aula; código de verificação do certificado (tabela + página pública, precisa de SQL).

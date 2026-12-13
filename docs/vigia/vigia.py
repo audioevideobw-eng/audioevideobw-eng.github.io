@@ -667,6 +667,9 @@ if _ba:
 _aa, _ac = _arq("assets/academia-aulas.js"), _arq("assets/academia.js")
 if not _aa or re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB", _aa): problemas.append("assets/academia-aulas.js: falta ou faz mais do que listar as aulas")
 if not _ac or re.search(r"fetch\(|XMLHttpRequest|functions/v1", _ac): problemas.append("assets/academia.js: falta ou fala com a internet (a academia não chama IA)")
+_aj = _arq("assets/academia-ajuda.js")
+if not _aj or re.findall(r"functions/v1/[\w-]+", _aj) != ["functions/v1/bw-ia"] or re.search(r"localStorage|indexedDB|antesDeSalvar|BWSync\.(salvar|nuvem)", _aj):
+    problemas.append("assets/academia-ajuda.js: a dúvida à IA só pode ir para a bw-ia e não mexe nos dados da conta")
 if _ac and "antesDeSalvar" not in _ac: problemas.append("assets/academia.js: o progresso tem de ser gravado com BWSync.antesDeSalvar")
 if '"acad_progresso"' not in _bs: problemas.append("assets/bw-sync.js: acad_progresso fora de CHAVES (o progresso da academia vai na conta)")
 if 'id: "academia"' not in (_ba or ""): problemas.append("assets/bw-apps.js: app BW ACADEMIA IA fora do catálogo")
