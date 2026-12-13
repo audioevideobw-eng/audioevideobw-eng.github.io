@@ -4942,3 +4942,4 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   código inválido não grava, código válido grava; linha de teste apagada (0 linhas). Vigia: bw-origem.js só chama bw_origem_registrar. materiais, academia, aceite, xss, layout
   0 falhas. sw v454. PENTE FINO 396: medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no
   código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).
+- 13/12/2026 13:05 · Claude (dono passou o link do YouTube): aula "Conheça a BW" (bw-comece) com a vídeo-aula https://youtu.be/wcF24ZvC0so (miniatura + player no toque); as outras duas da série seguem com "vídeo chega em breve". teste_academia ajustado, materiais 0 falhas; vigia ✅. academia-aulas v5, sw v455.

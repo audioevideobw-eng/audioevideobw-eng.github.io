@@ -60,7 +60,10 @@ with sync_playwright() as p:
         ok(not estouro(), "plano sem estouro")
         # aula da série (sem tarefa): vídeo a caminho, PDF à mão, teste e concluir
         pg.goto(BASE + "academia.html#a=bw-comece"); pg.wait_for_timeout(500)
-        ok(pg.locator(".ac-vbreve").count() == 1 and pg.locator(".ac-mat a[download]").count() == 1, "aula da série: aviso do vídeo + PDF para baixar")
+        ok(pg.locator(".ac-yplay[data-yt]").count() == 1 and pg.locator(".ac-vbreve").count() == 0 and pg.locator(".ac-mat a[download]").count() == 1, "aula da série com vídeo: player do YouTube + PDF para baixar")
+        pg.goto(BASE + "academia.html#a=pp-bonus-comece-pequeno"); pg.wait_for_timeout(500)
+        ok(pg.locator(".ac-vbreve").count() == 1 and pg.locator(".ac-mat a[download]").count() >= 1, "aula da série sem vídeo: aviso do vídeo + PDF para baixar")
+        pg.goto(BASE + "academia.html#a=bw-comece"); pg.wait_for_timeout(500)
         pg.click('.ac-op[data-op="1"]'); pg.click("[data-concluir]"); pg.wait_for_timeout(300)
         # tarefa manual: concluir travado até fazer
         pg.goto(BASE + "academia.html#a=co-1"); pg.wait_for_timeout(500)

@@ -6,7 +6,7 @@
    Este arquivo só tem a lista — não lê nem grava nada. */
 window.BWAcademiaAulas = [
   { id: "comece", nome: "Comece por aqui", ic: "🚀", cor: "#2FD08A", f: "Conheça a BW, monte o seu plano e veja como estudar aqui.", aulas: [
-    { id: "bw-comece", t: "Conheça a BW", min: 3, p: 1, v: "", ab: 1, vb: 1, dest: 1,
+    { id: "bw-comece", t: "Conheça a BW", min: 3, p: 1, v: "https://youtu.be/wcF24ZvC0so", ab: 1, dest: 1,
       r: "Quem somos, a Brightway por dentro e como funcionam os cursos de IA.",
       x: ["A BW começou em família: o Marcos aprendeu cedo com o pai no áudio e vídeo de um colégio em Belo Horizonte, trabalhou com o sinal analógico e viu nascer os equipamentos digitais. Hoje a BW atua em eventos corporativos.",
           "Essa experiência virou duas coisas: a Brightway, um app com as ferramentas da empresa, da casa e do marketing, e os cursos de IA, aqui na BW Academia e no nosso canal.",
