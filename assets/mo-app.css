@@ -63,7 +63,7 @@ html.mo-app .mo-pista{background:transparent}
 html.mo-app .mo-barra{touch-action:pan-x pan-y;cursor:pointer}
 html.mo-app .mo-barra.on{touch-action:none;border-color:#fff;box-shadow:0 0 0 1px #fff}
 html.mo-app #moAgulha{display:none}
-html.mo-app .mo-tl-corpo .mo-vazio{position:sticky;left:0;padding:10px 14px;font:600 12px Inter,sans-serif;color:#9aa1ad}
+html.mo-app .mo-tl-corpo .mo-vazio{position:sticky;left:0;width:max-content;max-width:78vw;box-sizing:border-box;padding:10px 14px;font:600 12px Inter,sans-serif;color:#9aa1ad}
 /* folhas: só a seção escolhida, sem o título e sem a seta */
 .ma-sheet-corpo .mo-cx{background:transparent;border:0;padding:0;margin:0;max-height:none;min-height:0;overflow:visible}
 .ma-sheet-corpo .bwf-pega,.ma-sheet-corpo .bwf-puxa,.ma-sheet-corpo .mo-cab,.ma-sheet-corpo #moSemItem,.ma-sheet-corpo .mo-dica{display:none!important}

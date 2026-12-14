@@ -26,7 +26,8 @@
     apIni: '<path d="M4 4v16"/><path d="M20 12H8M12 8l-4 4 4 4"/>', apFim: '<path d="M20 4v16"/><path d="M4 12h12M12 8l4 4-4 4"/>', duplicar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',
     frente: '<rect x="8" y="3" width="12" height="12" rx="2"/><path d="M4 9v12h12"/>', excluir: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', mais3: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     voltar: '<path d="M15 5l-7 7 7 7"/>', ok: '<path d="M5 12l5 5 9-10"/>', cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>',
-    ref: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>'
+    ref: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
+    bib: '<path d="M4 5h5v14H4zM10 5h5v14h-5z"/><path d="M16 7l4 1-3 11-4-1"/>', motions: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/>'
   };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || IC.itens) + '</svg>'; }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
@@ -124,7 +125,7 @@
   function ferramentas() {
     var e = E(), id = e && e.sel(), it = id && e.item(id);
     if (!it) return [["itens", "Itens", function () { abrir("mo_lib"); }], ["texto", "Texto", function () { var b = document.querySelector('#moLib [data-add="texto"]'); if (b) { b.click(); aviso("✓ Texto na tela. Toque em EDITAR para escrever."); } }],
-      ["efe", "Efeitos", function () { abrir("mo_efs"); }], ["fundo", "Fundo", function () { abrir("mo_fundo"); }], ["modelos", "Modelos", function () { abrir("mo_modelos"); }],
+      ["bib", "Biblioteca", function () { abrir("mo_bib"); }], ["efe", "Efeitos", function () { abrir("mo_efs"); }], ["motions", "Motions prontos", function () { location.href = "motions.html"; }], ["fundo", "Fundo", function () { abrir("mo_fundo"); }], ["modelos", "Modelos", function () { abrir("mo_modelos"); }],
       ["auto", "Automático", function () { clicar("moAuto"); }], ["criar", "Criar efeito", function () { clicar("moCriarEfeito"); }], ["prop", "Formato", function () { abrir("fmt"); }],
       ["proj", "Projeto", function () { abrir("proj"); }], ["tela", "Outra tela", function () { clicar("moJanela"); }], ["cel", "Controle", function () { clicar("moCelular"); }]];
     var g = function (k, ic, rot) { return [ic, rot, function () { abrir(k); }]; };
@@ -148,7 +149,7 @@
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#maFaixa .ma-f"); if (!b || !FAIXA._L) return; var it = FAIXA._L[+b.dataset.i]; if (it) it[2](); });
 
   /* ---------- folhas que sobem de baixo (UMA seção por vez) ---------- */
-  var NOMES = {mo_lib: "ITENS", mo_efs: "EFEITOS", mo_fundo: "FUNDO", mo_modelos: "MODELOS PRONTOS", mo_proj: "MEUS PROJETOS", mo_conteudo: "EDITAR", mo_pos: "POSIÇÃO E KEYFRAMES",
+  var NOMES = {mo_lib: "ITENS", mo_bib: "BIBLIOTECA INTEGRADA", mo_efs: "EFEITOS", mo_fundo: "FUNDO", mo_modelos: "MODELOS PRONTOS", mo_proj: "MEUS PROJETOS", mo_conteudo: "EDITAR", mo_pos: "POSIÇÃO E KEYFRAMES",
     mo_entrada: "ENTRADA", mo_saida: "SAÍDA", mo_loop: "DURANTE", mo_cor: "COR", mo_tempo: "TEMPO", fmt: "FORMATO", proj: "PROJETO"};
   function emprestar(x) { if (!x) return; EMP.push({el: x, pai: x.parentNode, prox: x.nextSibling}); CORPO.appendChild(x); }
   function guardar() { while (EMP.length) { var o = EMP.pop(); try { o.pai.insertBefore(o.el, o.prox && o.prox.parentNode === o.pai ? o.prox : null); } catch (e) { o.pai.appendChild(o.el); } } CORPO.innerHTML = ""; SHEET.removeAttribute("data-g"); }
@@ -156,13 +157,16 @@
   function filtrar(k) { [$("moEsq"), $("moDir")].forEach(function (lado) { if (!lado) return; lado.querySelectorAll(":scope > .mo-g, :scope > #moPainel > .mo-g").forEach(function (g) { g.classList.toggle("ma-fora", grupoDe(g) !== k); }); }); }
   function abrir(o) {
     guardar(); var tt = NOMES[o] || o.toUpperCase();
-    if (/^mo_/.test(o)) { var lado = ["mo_lib", "mo_efs", "mo_fundo", "mo_modelos", "mo_proj"].indexOf(o) >= 0 ? $("moEsq") : $("moDir"); if (lado === $("moDir")) { var e = E(); if (!e || !e.sel()) return aviso("Toque num item primeiro."); }
+    if (/^mo_/.test(o)) { var lado = ["mo_lib", "mo_bib", "mo_efs", "mo_fundo", "mo_modelos", "mo_proj"].indexOf(o) >= 0 ? $("moEsq") : $("moDir"); if (lado === $("moDir")) { var e = E(); if (!e || !e.sel()) return aviso("Toque num item primeiro."); }
       SHEET.dataset.g = o; emprestar(lado); filtrar(o); }
     else if (o === "fmt") { var box = el("div", "ma-fmts"); CORPO.appendChild(box); formatos(box); }
     else if (o === "proj") { var p = el("div", "ma-proj"); p.innerHTML = '<label class="ma-lb">Nome do projeto</label>'; CORPO.appendChild(p); emprestar($("moNome")); var l2 = el("label", "ma-lb", "Duração"); CORPO.appendChild(l2); emprestar($("moDur"));
       SHEET.dataset.g = "mo_proj"; emprestar($("moEsq")); filtrar("mo_proj"); }
-    TIT.textContent = tt; SHEET.hidden = false; SHEET.dataset.o = o; H.classList.add("ma-folha"); CORPO.scrollTop = 0;
+    abrirSetas(); TIT.textContent = tt; SHEET.hidden = false; SHEET.dataset.o = o; H.classList.add("ma-folha"); CORPO.scrollTop = 0;
   }
+  /* 14/12 (dono, iPhone: "menu de elementos, textos e efeitos travados no Motion"): seção FECHADA pela seta (ui_dobras) abria a folha VAZIA — dentro da folha toda seta fica aberta (regra 202) */
+  function abrirSetas() { if (!CORPO) return; CORPO.querySelectorAll("[data-seta]").forEach(function (t) { if (t.getAttribute("data-seta-forcar") !== "aberta") t.setAttribute("data-seta-forcar", "aberta"); if (t.classList.contains("fechada")) { t.classList.remove("fechada"); t.setAttribute("aria-expanded", "true"); } }); }
+  try { new MutationObserver(function () { if (SHEET && !SHEET.hidden) abrirSetas(); }).observe(document.documentElement, {subtree: true, attributes: true, attributeFilter: ["class"], childList: true}); } catch (e) {}
   function fechar() { SHEET.hidden = true; guardar(); SHEET.removeAttribute("data-o"); H.classList.remove("ma-folha"); }
   function formatos(box) { var f = $("moFmt"); if (!f) return;
     box.innerHTML = [].slice.call(f.options).map(function (o) { var p = o.value.replace(/^4k-v$/, "9:16").replace(/^4k-h$/, "16:9").split(":"), w = +p[0] || 1, h = +p[1] || 1, k = 30 / Math.max(w, h); return '<button type="button" class="ma-fmt' + (o.value === f.value ? " on" : "") + '" data-v="' + o.value + '"><i style="width:' + Math.max(10, w * k) + "px;height:" + Math.max(10, h * k) + 'px"></i><span>' + o.textContent + '</span></button>'; }).join("");
