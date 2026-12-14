@@ -4634,7 +4634,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (responde quem comentou antes de ligar, dentro dos 7 dias) — docs/sql/2026-12-14-ig-regra-post.sql. Sem texto provisório: o Instagram aceita UMA resposta privada
   por comentário (o provisório queimaria o link). O dono aprovou publicar o material com o Maestro citado no PDF/vídeo. academia v12, aulas v7, materiais v7, bw-origem v2, sw v475.
 ## Pendências (dono)
-- [ ] (14/12 16:05) VÍDEO no direct: mandar o link do Reels "O mundo mudou" → Claude liga a regra (shortcode); equipe desliga o ManyChat nesse post; teste comentando "vídeo" de outra conta.
+- [ ] (14/12 16:06) VÍDEO no direct LIGADO no Reels Dg8JPObTUBF (SQL rodado, função 757bd9c2 no ar, regra ativa): equipe desliga o ManyChat nesse post; teste comentando "vídeo" de outra conta (conferir direct + "Te mandei no direct!" + código reels-mundo-mudou na origem).
 - [ ] (14/12 15:50) DIRECT: "sim" para publicar a bw-ig-direct adaptada; depois comentar AULA de outra conta num post do direct e conferir o painel; equipe desliga o ManyChat nos posts que ficam com o direct.
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.
 - [ ] (14/12) iPhone: fechar e abrir o app, testar Motion (Itens, Efeitos, Biblioteca, Motions prontos, Projeto). TRANSIÇÕES: dono dizer o que acontece (trava, pisca, som) e em qual transição; mandar novo 🩺 (agora lista a transição).
