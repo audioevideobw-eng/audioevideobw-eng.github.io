@@ -19,7 +19,7 @@
       i: '<rect x="3" y="3" width="10" height="11" rx="1.2"/><rect x="15" y="3" width="6" height="5" rx="1"/><rect x="15" y="10" width="6" height="4" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/><rect x="12" y="16" width="9" height="5" rx="1"/>' },
     { id: "imagem",   nome: "BW IMAGEM",      sub: "Convites, posts e flyers", g: "criar",   cor: "#F5C542", cor2: "#A87A00", p: ["criador"],
       i: '<path d="m12 3 1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M5 17l.8 2 2 .8-2 .8L5 22l-.8-1.4-2-.8 2-.8zM19 15l.6 1.5 1.4.5-1.4.5L19 19l-.6-1.5L17 17l1.4-.5z"/>' },
-    { id: "motion",   nome: "BW MOTION",      sub: "Estúdio de motion",        g: "criar",   cor: "#B455FF", cor2: "#5E1A9E", p: ["motion"],
+    { id: "motion",   nome: "BW MOTION",      sub: "Estúdio de motion",        g: "criar",   cor: "#B455FF", cor2: "#5E1A9E", p: ["motion", "motions"],
       i: '<path d="M4 18c3-9 6-12 9-12"/><circle cx="16" cy="6" r="2.5"/><path d="M4 18h16"/><path d="M8 14l2 2M14 10l2 2"/>' },
     { id: "telas",    nome: "BW TELAS",       sub: "Telas em movimento",       g: "criar",   cor: "#00D1B2", cor2: "#00735F", p: ["telas"],
       i: '<rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><path d="M14 14l6 6M20 14l-6 6"/>' },

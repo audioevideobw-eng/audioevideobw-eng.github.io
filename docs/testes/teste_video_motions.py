@@ -17,9 +17,9 @@ with sync_playwright() as p:
         n = pg.evaluate("BWMotionsVE.LISTA.length"); cats = pg.evaluate("BWMotionsVE.CATS.map(c=>BWMotionsVE.LISTA.filter(m=>m.cat===c[0]).length)")
         ok(n >= 25 and all(q >= 3 for q in cats), f"{n} motions em 5 categorias {cats}")
         res = pg.evaluate("""(()=>{const c=document.createElement('canvas');c.width=540;c.height=960;const x=c.getContext('2d'),r=[];let ms=0,q=0;
-          BWMotionsVE.LISTA.forEach(m=>{let errou='';const ori=console.error;[0.3,1,2,m.dur-0.1].forEach(t=>{x.fillStyle='#000';x.fillRect(0,0,540,960);const t0=performance.now();BWMotionsVE.desenhar(x,m.id,540,960,270,480,1,t,m.dur,null,'#FFC24A');ms+=performance.now()-t0;q++;});
-            const d=x.getImageData(0,0,540,960).data;let px=0;for(let i=0;i<d.length;i+=64)if(d[i]+d[i+1]+d[i+2]>60)px++;if(px<20)r.push(m.id)});return {vazios:r,ms:ms/q}})()""")
-        ok(not res["vazios"], f"todos desenham algo na tela (vazios: {res['vazios']})")
+          BWMotionsVE.LISTA.forEach(m=>{let errou='';const ori=console.error;let mx=0;[0.3,1,2,m.dur*0.5,m.dur-0.1].forEach(t=>{x.fillStyle='#000';x.fillRect(0,0,540,960);const t0=performance.now();BWMotionsVE.desenhar(x,m.id,540,960,270,480,1,t,m.dur,null,'#FFC24A');ms+=performance.now()-t0;q++;
+            const d=x.getImageData(0,0,540,960).data;let px=0;for(let i=0;i<d.length;i+=64)if(d[i]+d[i+1]+d[i+2]>60)px++;if(px>mx)mx=px;});if(mx<20)r.push(m.id)});return {vazios:r,ms:ms/q}})()""")
+        ok(not res["vazios"], f"todos desenham algo em algum momento (alguns saem de cena no fim; vazios: {res['vazios']})")
         ok(res["ms"] < 12, f"leve: {res['ms']:.2f} ms por quadro em média (540×960)")
         if cel: pg.evaluate("VEApp && VEApp.abrirFolha ? 0 : 0")
         pg.evaluate("document.querySelector('#veAbas [data-aba=\"motion\"]').click()"); pg.wait_for_timeout(500)

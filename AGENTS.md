@@ -1871,6 +1871,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      relançar o mesmo relatório atualiza, nunca duplica (post = rede + link, ou rede + título + data). No assistente, relatório colado (texto longo + 3 palavras de redes + números)
      não passa pelo entendimento comum: PRO vai para a página com a prévia; FREE vê o cartão do PRO. A trava é UMA chave em cada arquivo (COLAR_SO_PRO no redes.js, REDES_SO_PRO no
      bw-agente.js). Caixa de pedido da página principal aceita 12 mil letras (era 1.500 e cortava o relatório calada). Conta pura testada no Node (/docs/testes/teste_redes.py + conta à mão).
+399. CONTRASTE (regra do dono, 14/12/2026: "o fundo tá azul e o letreiro azul também, isso atrapalha ao ver" + "cores claras para fundo escuro e vice-versa"): todo
+     texto, ícone ou número em cima de uma cor escolhe a cor da letra pela LUZ dessa cor (ve-motions tinta(): preto ou branco) — nunca a cor escrita no código;
+     palavra de destaque sobre o fundo só usa a cor escolhida se tiver ≥ 4,5:1 com o fundo (3:1 ainda deixou azul sobre azul), senão vai a cor de contraste (contraste(); o modelo passa a cor
+     média do fundo em D.fundo — FUNDO_COR do ve-modelos). Fundo "neon" ficou azul ESCURO (letra clara passa); título solto pede ≥ 4,5:1.
+     Modelo novo com fundo próprio = docs/testes/teste_contraste_modelos.py (sem navegador) + olhar os quadros antes de mandar ao dono.
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4559,6 +4564,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   player youtube-nocookie só carrega no toque (frame-src da CSP com https://www.youtube-nocookie.com, via seguranca-paginas.py); sem link = aviso "chega em breve".
   Falta o dono postar e mandar os links (preencher v em assets/academia-aulas.js). teste_academia 0 falhas; vigia ✅. academia v4, aulas v2, sw v445.
 - 13/12/2026 23:45 · Claude: PDF e capa do 1º guia (like-nao-paga-boleto, 5 páginas) publicados da pasta da equipe 08 GUIAS E PROMPTS — os próximos guias saem da mesma pasta. academia-materiais v6, sw v468.
+- 14/12/2026 08:40 · Claude (dono: "FAÇA TODA A PUBLICAÇÃO"; pedidos de 13–14/12 sobre a análise do G3 Studio "365 Motions"): EDITOR DE VÍDEO — 11 MODELOS DE ANÚNCIO prontos ("clique, troque pela sua mídia e pronto": clean, pílulas, UI, tech, gota, painéis, efeitos, logo, mascote, celular, pessoa), cada um com vídeo de exemplo (assets/modelos-exemplos/), fundos bege/escuro/tech/neon, espaços livres e elementos; 15 motions novos de anúncio em ve-motions.js e a aba EFEITOS DE TELA com os 107 motions da vitrine azul-neon (assets/bw-motions-lib.js). Página nova MOTIONS COM PROMPT (motions.html + assets/motions-prompt.js, botão no Estúdio de motion, app BW MOTION): carrossel com cada motion rodando, COPIAR PROMPT, USAR NO EDITOR e ONDE E COMO FAZER. CONTRASTE virou regra (399): texto sobre cor escolhe preto/branco pela luz, destaque só fica na cor escolhida com ≥ 4,5:1, fundo neon mais escuro; teste novo teste_contraste_modelos. Nada copiado do G3 Studio (estilos refeitos com código e textos próprios). video_motions, video, layout, contraste 0 falhas; vigia ✅. layout.js v125, bw-apps v12, video-editor v113, ve-modelos v4, sw v469. App do PC: no pacote do fim do dia.
 
 ## Pendências (dono)
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.

@@ -134,7 +134,7 @@ window.BWAssistente = window.BWAssistente || {
     casa: [["casa","Minha casa (PF)"],["lancamentos-pf","Lançamentos PF","lancamentos.html?a=pf"],["financeiro-painel-pf","Painel PF","financeiro-painel.html?a=pf"],["orcamento","Orçamento familiar"],["contas","Contas a pagar"],["reserva","Reserva de emergência"]],
     invest: [["investimentos-painel","Painel de Investimentos"],["cambio","Câmbio"],["evento","Evento no exterior"],["milhas","Mercado de milhas"],["meta","Meta de milhas"],["recs","★ Recomendações"],["noticias","Notícias"]],
     crm: [["crm","Painel do CRM"],["captacao","Funil de clientes"],["resultados","Indicadores"],["redes","Redes sociais"]],
-    mkt: [["marketing","Todas de marketing"],["redes","Redes sociais"],["promptia","Prompt IA"],["reels","BW Reels Pro"],["personagens","Personagens"],["video","Editor de vídeo"],["motion","Estúdio de motion"],["telas","Telas em movimento"],["album3d","Álbum 3D e efeitos"],["3d","Estúdio 3D"],["criador","Criador IA"],["fotos","Editor de fotos"],["colagem","Foto colagem"],["presskit","Press kit"],["assistente","Assistente de texto"],["transcricao","Transcrição e legendas"]],
+    mkt: [["marketing","Todas de marketing"],["redes","Redes sociais"],["promptia","Prompt IA"],["reels","BW Reels Pro"],["personagens","Personagens"],["video","Editor de vídeo"],["motion","Estúdio de motion"],["motions","Motions com prompt"],["telas","Telas em movimento"],["album3d","Álbum 3D e efeitos"],["3d","Estúdio 3D"],["criador","Criador IA"],["fotos","Editor de fotos"],["colagem","Foto colagem"],["presskit","Press kit"],["assistente","Assistente de texto"],["transcricao","Transcrição e legendas"]],
     ferr: [["ferramentas","Todas as ferramentas"],["pdf","PDF"],["dados","Meus dados"]],
     conta: [["tutoriais","Tutoriais"],["meu-assistente","Meu assistente"],["config","Configurações e aparência"],["seguranca","Segurança e seus dados"],["login","Acesso"],["configadm","Configuração (ADM)"]]
   };
@@ -146,7 +146,7 @@ window.BWAssistente = window.BWAssistente || {
     if (["orcamento","casa","contas","reserva"].indexOf(p) > -1) return "casa";
     if (["investimentos-painel","cambio","comparador","serie","calc","viagem","diario","alertas","evento","milhas","meta","invest","recs","noticias"].indexOf(p) > -1) return "invest";
     if (["crm","captacao","resultados"].indexOf(p) > -1) return "crm";
-    if (["marketing","redes","assistente","transcricao","fotos","criador","reels","personagens","video","motion","telas","album3d","promptia","3d","colagem"].indexOf(p) > -1) return "mkt";
+    if (["marketing","redes","assistente","transcricao","fotos","criador","reels","personagens","video","motion","motions","telas","album3d","promptia","3d","colagem"].indexOf(p) > -1) return "mkt";
     if (["ferramentas","pdf","dados"].indexOf(p) > -1) return "ferr";
     if (p === "academia") return "academia";
     return "conta";
@@ -751,7 +751,7 @@ window.BWAssistente = window.BWAssistente || {
 /* ===== BW HUB PRO (29/11): catálogo de apps instalados — esconde do menu/galerias o que não está instalado ===== */
 (function () {
   if (window.BWApps || document.querySelector('script[src*="bw-apps.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=11"; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-apps.js?v=12"; document.head.appendChild(s);
 })();
 
 /* ===== CONEXÕES (10/12): publica os cartões dos eventos e guarda no aparelho o que chegou (agenda, sino) ===== */

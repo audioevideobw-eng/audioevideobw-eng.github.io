@@ -14,6 +14,62 @@
   function rep(n, d, extra) { var a = []; for (var i = 0; i < n; i++) a.push(Object.assign({dur: d}, extra || {})); return a; }
   /* espaço: {rot, dur, trans, vol (som do take; 0 = só a música), vel, efeito} · texto: {txt, ini, dur, tam, y, x, anima, frente, fundo, cor} */
   var EDICOES = [
+
+    /* ===== ANÚNCIOS PRONTOS (14/12/2026): fundo próprio + takes em cartão + peças animadas (ve-motions, categoria "anuncio"). Exemplo em vídeo no cartão. */
+    {id: "anuncio-clean", nome: "ANÚNCIO CLEAN — PREÇO E PRAZO", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "bege", cor: "#1FB6FF", total: 16.5, exemplo: "assets/modelos-exemplos/anuncio-clean.mp4",
+      desc: "Fundo claro, título que entra palavra por palavra, seu trabalho num cartão, preço contando, relógio do prazo e curva subindo.",
+      espacos: [{rot: "SEU TRABALHO · foto ou vídeo", ini: 0.4, dur: 3.3, esc: 60, y: 16, canto: 7}, {rot: "RESULTADO · foto ou vídeo", ini: 10.5, dur: 3.6, esc: 46, y: 22, canto: 7}],
+      elementos: [{mo: "titulo", ini: 0, dur: 3.7, y: -30, D: {t: "{TITULO}", tema: "claro"}}, {mo: "precocard", ini: 3.7, dur: 3.4, esc: 150, D: {rot: "por apenas", v: "{PRECO}", nota: "{NOTA}", tema: "claro"}},
+        {mo: "relogio", ini: 7.1, dur: 3.4, esc: 140, D: {tit: "entregamos em", v: "{PRAZO}", sub: "{FRASE}", tema: "claro"}}, {mo: "curva", ini: 10.5, dur: 3.6, y: -24, esc: 115, D: {tit: "conteúdo que *prende*", v: "87%", rot: "retenção", tema: "claro"}},
+        {mo: "titulo", ini: 14.1, dur: 2.4, y: -6, D: {t: "{CHAMADA}", tema: "claro"}}, {mo: "seguir", ini: 14.4, dur: 2.1, y: 20, esc: 130, D: {t: "QUERO O MEU", d: "✓ PEDIDO ENVIADO"}}]},
+    {id: "anuncio-pilulas", nome: "PÍLULAS NEON — SERVIÇOS E NÚMEROS", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "neon", cor: "#1FB6FF", total: 15, exemplo: "assets/modelos-exemplos/anuncio-pilulas.mp4",
+      desc: "Fundo azul neon, você num cartão, seus serviços entrando como pílulas, painel de números contando e o relógio no fim.",
+      espacos: [{rot: "VOCÊ · foto ou vídeo", ini: 0.3, dur: 3.4, esc: 56, y: 14, canto: 8}],
+      elementos: [{mo: "titulo", ini: 0, dur: 3.7, y: -30, D: {t: "{TITULO}", tema: "escuro"}}, {mo: "pilulas", ini: 3.7, dur: 4.5, esc: 150, D: {itens: "{SERVICOS}", tema: "claro"}},
+        {mo: "painelnum", ini: 8.2, dur: 3.8, esc: 135, D: {tit: "Resultados", itens: "{NUMEROS}", tema: "claro"}}, {mo: "relogio", ini: 12, dur: 3, esc: 140, D: {tit: "esteja na hora certa", v: "AGORA", sub: "{CHAMADA}", tema: "claro"}}]},
+
+    {id: "anuncio-ui", nome: "INTERFACE NO AZUL — CHAT E CHAVES", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "neon", cor: "#1FB6FF", total: 15, exemplo: "assets/modelos-exemplos/anuncio-ui.mp4",
+      desc: "Fundo azul com telas de app: conversa de chat, chaves ligando e o botão no fim. Seu trabalho entra num cartão.",
+      espacos: [{rot: "SEU TRABALHO · foto ou vídeo", ini: 0.3, dur: 3.4, esc: 56, y: 14, canto: 8}],
+      elementos: [{mo: "titulo", ini: 0, dur: 3.7, y: -30, D: {t: "{TITULO}", tema: "escuro"}}, {mo: "chatui", ini: 3.7, dur: 5, esc: 165, D: {itens: "{CONVERSA}", tema: "claro"}},
+        {mo: "toggleui", ini: 8.7, dur: 4, esc: 130, D: {itens: "{ITENS}", tema: "claro"}}, {mo: "titulo", ini: 12.7, dur: 2.3, y: -10, D: {t: "{CHAMADA}", tema: "escuro"}}, {mo: "seguir", ini: 12.9, dur: 2.1, y: 16, esc: 130, D: {t: "QUERO O MEU", d: "✓ ENVIADO"}}]},
+    {id: "anuncio-tech", nome: "TECH NEON — TERMINAL E NÚMEROS", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "tech", cor: "#1FB6FF", total: 15, exemplo: "assets/modelos-exemplos/anuncio-tech.mp4",
+      desc: "Fundo escuro com grade em perspectiva: terminal digitando, seu trabalho num cartão, painel de números e a marca em neon.",
+      espacos: [{rot: "SEU TRABALHO · foto ou vídeo", ini: 4.6, dur: 3.6, esc: 58, y: 6, canto: 6}],
+      elementos: [{mo: "terminal", ini: 0, dur: 4.6, esc: 165, D: {c: "bw editar --evento", r: "{ITENS}"}}, {mo: "titulo", ini: 4.6, dur: 3.6, y: -32, D: {t: "{TITULO}", tema: "escuro"}},
+        {mo: "painelnum", ini: 8.2, dur: 3.4, esc: 135, D: {tit: "Resultados", itens: "{NUMEROS}", tema: "escuro"}}, {mo: "neonlogo", ini: 11.6, dur: 3.4, esc: 110, D: {t: "{MARCA}", s: "{SLOGAN}"}}]},
+    {id: "anuncio-gota", nome: "GOTA LÍQUIDA — ANTES E DEPOIS", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "escuro", cor: "#1FB6FF", total: 14, exemplo: "assets/modelos-exemplos/anuncio-gota.mp4",
+      desc: "Fundo escuro; uma gota azul cobre a tela e revela a próxima parte: antes, depois e o preço.",
+      espacos: [{rot: "ANTES · foto ou vídeo", ini: 0.3, dur: 3.6, esc: 62, y: 12, canto: 7}, {rot: "DEPOIS · foto ou vídeo", ini: 4.8, dur: 3.9, esc: 62, y: 12, canto: 7}],
+      elementos: [{mo: "rotulo", esc: 135, ini: 0.5, dur: 3.2, y: -30, D: {rot: "ANTES", t: "Vídeo cru"}}, {mo: "gota", ini: 3.6, dur: 1.4, trilha: "v4", D: {t: ""}}, {mo: "rotulo", esc: 135, ini: 5, dur: 3.5, y: -30, D: {rot: "DEPOIS", t: "{TITULO}"}},
+        {mo: "gota", ini: 8.5, dur: 1.4, trilha: "v4", D: {t: ""}}, {mo: "precocard", ini: 9.3, dur: 4.7, esc: 150, D: {rot: "por apenas", v: "{PRECO}", nota: "{NOTA}", tema: "escuro"}}]},
+    {id: "anuncio-paineis", nome: "VOCÊ FALANDO + TELAS DO APP", tags: ["anúncio", "pessoa", "reels"], fmt: "9:16", musica: "Base calma", cor: "#1FB6FF", exemplo: "assets/modelos-exemplos/anuncio-paineis.mp4",
+      desc: "Grave você falando para a câmera; janelas de app, notificação e curva aparecem ao seu lado no ritmo da fala.",
+      espacos: [{rot: "VOCÊ FALANDO · olhando para a câmera", dur: 12, vol: 100}],
+      elementos: [{mo: "notifica", ini: 0.6, dur: 3, D: {a: "Novo pedido de orçamento", t: "{TITULO}"}}, {mo: "janelaapp", ini: 3.8, dur: 4.2, y: 22, esc: 118, D: {tit: "Projeto do cliente", tema: "escuro"}},
+        {mo: "curva", ini: 8.2, dur: 3.8, y: 24, esc: 95, D: {tit: "conteúdo que *prende*", v: "87%", rot: "retenção", tema: "escuro"}}]},
+    {id: "anuncio-efeitos", nome: "VOCÊ + NOME DE CADA EFEITO", tags: ["anúncio", "pessoa", "reels"], fmt: "9:16", musica: "Base animada", cor: "#1FB6FF", exemplo: "assets/modelos-exemplos/anuncio-efeitos.mp4",
+      desc: "Três takes seus; em cada um aparece o nome do efeito usado (zoom, transição, legenda) — ótimo para mostrar o que você faz.",
+      espacos: [{rot: "VOCÊ · take 1", dur: 4, vol: 100}, {rot: "VOCÊ · take 2", dur: 4, vol: 100, trans: "zoom"}, {rot: "VOCÊ · take 3", dur: 4, vol: 100, trans: "flash"}],
+      elementos: [{mo: "rotulo", esc: 135, ini: 0.4, dur: 3.2, y: 30, D: {rot: "EFEITO 1", t: "Zoom de impacto"}}, {mo: "rotulo", esc: 135, ini: 4.4, dur: 3.2, y: 30, D: {rot: "EFEITO 2", t: "Transição em zoom"}}, {mo: "rotulo", esc: 135, ini: 8.4, dur: 3.2, y: 30, D: {rot: "EFEITO 3", t: "Legenda que acende"}},
+        {mo: "titulo", ini: 0.2, dur: 3.6, y: -32, D: {t: "{TITULO}", tema: "escuro"}}]},
+    {id: "anuncio-logo", nome: "LOGO EM NEON — VINHETA", tags: ["anúncio", "marca"], fmt: "9:16", musica: "Base animada", fundo: "tech", cor: "#1FB6FF", total: 7, exemplo: "assets/modelos-exemplos/anuncio-logo.mp4",
+      desc: "Vinheta curta: a sua marca acende em neon sobre a grade e aparece o botão para seguir.",
+      espacos: [],
+      elementos: [{mo: "neonlogo", ini: 0.2, dur: 6.8, esc: 115, D: {t: "{MARCA}", s: "{SLOGAN}"}}, {mo: "seguir", ini: 3.6, dur: 3.4, y: 22, esc: 130, D: {t: "SEGUIR", d: "SEGUINDO ✓"}}]},
+    {id: "anuncio-mascote", nome: "MASCOTE QUE FALA", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "bege", cor: "#1FB6FF", total: 13, exemplo: "assets/modelos-exemplos/anuncio-mascote.mp4",
+      desc: "Um mascote simpático quica e fala com balões; depois entram os serviços e o seu trabalho.",
+      espacos: [{rot: "SEU TRABALHO · foto ou vídeo", ini: 9.2, dur: 3.8, esc: 54, y: 16, canto: 8}],
+      elementos: [{mo: "mascote", ini: 0, dur: 5.2, esc: 170, D: {itens: "{FALAS}", tema: "claro"}}, {mo: "pilulas", ini: 5.2, dur: 4, esc: 150, D: {itens: "{SERVICOS}", tema: "claro"}}, {mo: "titulo", ini: 9.2, dur: 3.8, y: -30, D: {t: "{TITULO}", tema: "claro"}}]},
+    {id: "anuncio-celular", nome: "CELULAR COM PALAVRAS", tags: ["anúncio", "reels"], fmt: "9:16", musica: "Base animada", fundo: "escuro", cor: "#1FB6FF", total: 11, exemplo: "assets/modelos-exemplos/anuncio-celular.mp4",
+      desc: "Um celular gira para a tela e as palavras passam dentro dele; termina com o seu trabalho e a chamada.",
+      espacos: [{rot: "SEU TRABALHO · foto ou vídeo", ini: 6.2, dur: 4.8, esc: 60, y: 14, canto: 8}],
+      elementos: [{mo: "celular", ini: 0, dur: 6.2, esc: 165, D: {itens: "{PALAVRAS}", topo: "seu vídeo com"}}, {mo: "titulo", ini: 6.2, dur: 4.8, y: -30, D: {t: "{TITULO}", tema: "escuro"}}]},
+    {id: "anuncio-pessoa", nome: "TÍTULO GIGANTE ATRÁS DE VOCÊ", tags: ["anúncio", "pessoa", "reels"], fmt: "9:16", musica: "Base calma", look: "vivido", cor: "#1FB6FF", pessoa: true, exemplo: "assets/modelos-exemplos/anuncio-pessoa.mp4",
+      desc: "Grave você sentado ou em pé: o título enorme fica atrás de você (o app acha a pessoa sozinho) e um objeto 3D flutua ao lado.",
+      espacos: [{rot: "VOCÊ · sentado ou em pé, no centro", dur: 6, ia: {frente: true}, vol: 100}, {rot: "VOCÊ · outro ângulo", dur: 6, ia: {frente: true}, vol: 100, trans: "zoom"}],
+      textos: [{txt: "{TITULO}", ini: 0.2, dur: 5.6, tam: 17, y: -22, anima: "subir"}, {txt: "{TITULODOIS}", ini: 6.2, dur: 5.6, tam: 15, y: -16, anima: "zoom", cor: "#1FB6FF"}],
+      elementos: [{mo: "objeto3d", ini: 0.8, dur: 11, x: 30, y: 4, esc: 150, trilha: "v2", D: {e: "▶"}}]},
     {id: "after30", nome: "AFTERMOVIE 30 s — BATIDA", tags: ["aftermovie", "reels"], fmt: "9:16", musica: "Base animada", look: "vivido", cor: "#7C5CFF",
       desc: "Rajada de cortes na abertura, respiro, miolo no ritmo da música e encerramento com o nome do evento.",
       espacos: [].concat(rep(4, B / 2, {rot: "ABERTURA · detalhe"}), [{rot: "RESPIRO · ambiente", dur: B * 2, trans: "dissolver"}], rep(6, B, {rot: "PALCO · plateia"}), [{rot: "VIRADA", dur: B * 2, trans: "branco"}], rep(34, B, {rot: "MOMENTOS"}), rep(4, B / 2, {rot: "RAJADA"}), [{rot: "ENCERRAMENTO · logo ou arte", dur: B * 6, trans: "dissolver"}]),
@@ -75,12 +131,12 @@
     {id: "fundo-escuro-nome", nome: "FUNDO ESCURO + NOME", desc: "Fundo escurecido e o nome da pessoa atrás dela.", cor: "#FFB547", ia: {fundo: "escuro", frente: true}, textos: [{txt: "{TEXTO}", tam: 16, y: -18, anima: "subir"}], padrao: "NOME"},
     {id: "sem-fundo", nome: "PESSOA SEM FUNDO", desc: "Tira o fundo: ponha o take na SOBREPOSIÇÃO e outro vídeo embaixo.", cor: "#12B76A", ia: {fundo: "sem"}, textos: [], sobrepor: true}
   ];
-  var CAMPOS_NOME = {EVENTO: "Nome do evento", DATA: "Data", LOCAL: "Local", CLIENTE: "Cliente / empresa", GANCHO: "Frase do gancho", CHAMADA: "Chamada final", NOIVOS: "Nome do casal", ATRAÇÃO: "Atração / artista", NOME: "Nome da pessoa", CARGO: "Cargo", TEXTO: "Texto"};
-  var CAMPOS_PADRAO = {EVENTO: "NOME DO EVENTO", DATA: "21 DE NOVEMBRO", LOCAL: "BELO HORIZONTE", CLIENTE: "SUA EMPRESA", GANCHO: "OLHA O QUE FOI ESSE EVENTO", CHAMADA: "SIGA PARA VER MAIS", NOIVOS: "ANA & LUCAS", ATRAÇÃO: "ATRAÇÃO", NOME: "NOME DA PESSOA", CARGO: "CARGO", TEXTO: "SEU TEXTO"};
+  var CAMPOS_NOME = {EVENTO: "Nome do evento", DATA: "Data", LOCAL: "Local", CLIENTE: "Cliente / empresa", GANCHO: "Frase do gancho", CHAMADA: "Chamada final", NOIVOS: "Nome do casal", ATRAÇÃO: "Atração / artista", NOME: "Nome da pessoa", CARGO: "Cargo", TEXTO: "Texto", TITULO: "Título (use *palavra* para a cor)", TITULODOIS: "Segundo título", PRECO: "Preço", NOTA: "Etiqueta do preço", PRAZO: "Prazo (no relógio)", FRASE: "Frase do prazo", SERVICOS: "Serviços (separe com ;)", NUMEROS: "Números (valor: legenda; …)", MARCA: "Sua marca", CONVERSA: "Conversa (> no começo = resposta; separe com ;)", ITENS: "Itens (separe com ;)", FALAS: "Falas do mascote (separe com ;)", PALAVRAS: "Palavras no celular (separe com ;)", SLOGAN: "Frase da marca"};
+  var CAMPOS_PADRAO = {EVENTO: "NOME DO EVENTO", DATA: "21 DE NOVEMBRO", LOCAL: "BELO HORIZONTE", CLIENTE: "SUA EMPRESA", GANCHO: "OLHA O QUE FOI ESSE EVENTO", CHAMADA: "SIGA PARA VER MAIS", NOIVOS: "ANA & LUCAS", ATRAÇÃO: "ATRAÇÃO", NOME: "NOME DA PESSOA", CARGO: "CARGO", TEXTO: "SEU TEXTO", TITULO: "Editamos o seu *vídeo*", TITULODOIS: "do *jeito* certo", PRECO: "R$ 37,90", NOTA: "por vídeo editado", PRAZO: "< 24h", FRASE: "menos de 24 horas", SERVICOS: "Editor; Motion designer; Legendas; Som e trilha", NUMEROS: "12,4k: alcance; 88%: retenção; 4,8x: engajamento", MARCA: "SUA MARCA", CONVERSA: "Faz vídeo do meu evento?; > Faço! Entrega em 24h ⚡; E as legendas?; > Já vão prontas ✓", ITENS: "Cortes no ritmo; Legendas automáticas; Cor de cinema; Trilha sem direitos", FALAS: "Oi! Eu edito seu vídeo ✋; Rapidinho e com legenda; Bora? ⚡", PALAVRAS: "cortes; legendas; motions; trilha; pronto ✓", SLOGAN: "audiovisual · eventos"};
   var FMT = {"9:16": [720, 1280], "16:9": [1280, 720], "1:1": [1080, 1080], "4:5": [864, 1080]};
-  function campos(tpl) { var s = {}; JSON.stringify(tpl.textos || []).replace(/\{([A-ZÇÃÕÉÍ]+)\}/g, function (_, k) { s[k] = 1; }); return Object.keys(s); }
+  function campos(tpl) { var s = {}; JSON.stringify([tpl.textos || [], tpl.elementos || []]).replace(/\{([A-ZÇÃÕÉÍ]+)\}/g, function (_, k) { s[k] = 1; }); return Object.keys(s); }
   function preencher(txt, v) { return String(txt).replace(/\{([A-ZÇÃÕÉÍ]+)\}/g, function (_, k) { return v && v[k] != null && v[k] !== "" ? v[k] : CAMPOS_PADRAO[k] || k; }); }
-  function totalDe(tpl) { var t = 0; (tpl.espacos || []).forEach(function (e) { t += e.dur; }); return Math.round(t * 100) / 100; }
+  function totalDe(tpl) { if (tpl.total) return tpl.total; var t = 0; (tpl.espacos || []).forEach(function (e) { t += e.dur; }); return Math.round(t * 100) / 100; }
   function meus() { try { var l = JSON.parse(localStorage.getItem("ui_ve_modelos_meus") || "[]"); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
   function guardarMeus(l) { try { localStorage.setItem("ui_ve_modelos_meus", JSON.stringify(l.slice(0, 40))); } catch (e) {} }
   function acharModelo(id) { return EDICOES.concat(meus()).filter(function (t) { return t.id === id; })[0] || null; }
@@ -96,26 +152,47 @@
     return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, "image/jpeg", 0.86); }); }
   async function midiaEspaco(n, rot, fmt, cor) { var id = "ph-" + fmt.replace(":", "x") + "-" + n + "-" + String(rot || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) + "-" + (cor || "").replace("#", "");
     var M = V().MID; if (M[id]) return M[id]; var m = await V().porMidia(await imagemEspaco(n, rot, fmt, cor), "Espaço " + n + " — " + rot, "imagem", id, 4); m.ph = true; return m; }
+  /* fundo próprio dos ANÚNCIOS (14/12): imagem feita no aparelho, não é TAKE para trocar */
+  var FUNDOS = {
+    bege: function (x, W, H, cor) { x.fillStyle = "#F3EEE6"; x.fillRect(0, 0, W, H); var g = x.createRadialGradient(W * 0.05, H * 0.95, 0, W * 0.05, H * 0.95, W * 0.6); g.addColorStop(0, hexA2(cor, 0.55)); g.addColorStop(1, hexA2(cor, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(18,21,28,.05)"; for (var y = 10; y < H; y += 22) for (var xx = 10; xx < W; xx += 22) x.fillRect(xx, y, 2, 2); },
+    escuro: function (x, W, H, cor) { x.fillStyle = "#0B0E14"; x.fillRect(0, 0, W, H); var g = x.createRadialGradient(W / 2, H * 1.05, 0, W / 2, H * 1.05, H * 0.6); g.addColorStop(0, hexA2(cor, 0.45)); g.addColorStop(1, hexA2(cor, 0)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+      x.fillStyle = "rgba(255,255,255,.07)"; for (var y = 8; y < H; y += 18) for (var xx = 8; xx < W; xx += 18) x.fillRect(xx, y, 2, 2); },
+    tech: function (x, W, H, cor) { x.fillStyle = "#06080D"; x.fillRect(0, 0, W, H); var hz = H * 0.62, g = x.createLinearGradient(0, hz - H * 0.2, 0, hz); g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, hexA2(cor, 0.35)); x.fillStyle = g; x.fillRect(0, hz - H * 0.2, W, H * 0.2);
+      x.strokeStyle = hexA2(cor, 0.45); x.lineWidth = Math.max(1, W / 540); for (var i = -12; i <= 12; i++) { x.beginPath(); x.moveTo(W / 2 + i * W * 0.02, hz); x.lineTo(W / 2 + i * W * 0.22, H); x.stroke(); } for (var j = 1; j < 14; j++) { var yy = hz + (H - hz) * Math.pow(j / 13, 2); x.globalAlpha = 0.25 + 0.75 * j / 13; x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); } x.globalAlpha = 1;
+      x.fillStyle = "rgba(255,255,255,.06)"; for (var y = 8; y < hz; y += 20) for (var xx = 8; xx < W; xx += 20) x.fillRect(xx, y, 2, 2); },
+    neon: function (x, W, H, cor) { var g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0B6FB8"); g.addColorStop(1, "#062E57"); x.fillStyle = g; x.fillRect(0, 0, W, H); var r = x.createRadialGradient(W * 0.8, H * 0.1, 0, W * 0.8, H * 0.1, W * 0.9); r.addColorStop(0, hexA2(cor, 0.45)); r.addColorStop(1, hexA2(cor, 0)); x.fillStyle = r; x.fillRect(0, 0, W, H);
+      x.strokeStyle = "rgba(255,255,255,.12)"; x.lineWidth = 1; for (var v = 0; v < W; v += W / 10) { x.beginPath(); x.moveTo(v, 0); x.lineTo(v, H); x.stroke(); } for (var y = 0; y < H; y += W / 10) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); } } };
+  /* cor média de cada fundo: vai para os elementos (D.fundo) e o motion escolhe a cor do destaque com contraste — regra do dono 14/12 */
+  var FUNDO_COR = {bege: "#F3EEE6", escuro: "#0B0E14", tech: "#06080D", neon: "#094F8C"};
+  function hexA2(c, a) { c = String(c || "#1FB6FF"); var n = parseInt(c.replace("#", "").slice(0, 6), 16); return "rgba(" + (n >> 16 & 255) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; }
+  async function midiaFundo(estilo, fmt, cor) { var id = "fundo-" + estilo + "-" + fmt.replace(":", "x") + "-" + String(cor || "").replace("#", ""), M = V().MID; if (M[id]) return M[id];
+    var f = FMT[fmt] || FMT["9:16"], c = document.createElement("canvas"); c.width = f[0]; c.height = f[1]; (FUNDOS[estilo] || FUNDOS.escuro)(c.getContext("2d"), c.width, c.height, cor || "#1FB6FF");
+    var b = await new Promise(function (ok) { c.toBlob(ok, "image/jpeg", 0.9); }); var m = await V().porMidia(b, "Fundo do modelo", "imagem", id, 4); m.fundoMod = true; return m; }
   async function musica(nome, dur) { var id = "som-modelo-" + nome.toLowerCase().replace(/\s+/g, "-") + "-" + Math.ceil(dur); var M = V().MID; if (M[id]) return M[id];
     var m = await V().porMidia(await V().sintetizar(nome, Math.ceil(dur) + 1), nome + " (modelo)", "audio", id, Math.ceil(dur) + 1); m.som = "trilha"; return m; }
   /* abrir o editor com um projeto de modelo: espaços primeiro, refeitos se faltarem (o arquivo de espaço não é guardado, é refeito) */
   async function garantir(P) { var M = V().MID, faltou = false;
     for (var i = 0; i < P.clips.length; i++) { var c = P.clips[i];
       if (c.ph && !M[c.mid]) { var m = await midiaEspaco(c.ph, c.rot, P.fmt, c.phCor); c.mid = m.id; faltou = true; }
+      if (c.fundoMod && !M[c.mid]) { var mf = await midiaFundo(c.fundoMod, P.fmt, c.phCor); c.mid = mf.id; faltou = true; }
       if (c.tipo === "audio" && !M[c.mid] && /^som-modelo-/.test(c.mid)) { var nm = /calma/.test(c.mid) ? "Base calma" : "Base animada", ma = await musica(nm, P.clips.reduce(function (a, x) { return Math.max(a, x.ini + x.dur); }, 0)); c.mid = ma.id; faltou = true; } }
     return faltou; }
 
   /* ---------- montar o projeto do modelo ---------- */
   async function montar(tpl, valores) {
-    var t = 0, clips = [], total = totalDe(tpl), lk = tpl.look && window.BWCor && BWCor.LOOKS[tpl.look] ? BWCor.LOOKS[tpl.look].g : null;
+    var t = 0, clips = [], total = totalDe(tpl), lk = tpl.look && window.BWCor && BWCor.LOOKS[tpl.look] ? BWCor.LOOKS[tpl.look].g : null, livre = !!tpl.fundo;
+    if (tpl.fundo) { var mf = await midiaFundo(tpl.fundo, tpl.fmt || "9:16", tpl.cor); clips.push({id: uid(), trilha: "v1", tipo: "imagem", mid: mf.id, ini: 0, dur: Math.round(total * 100) / 100, corte: 0, vel: 1, vol: 0, op: 100, esc: 100, x: 0, y: 0, fin: 0, fout: 0.4, encaixe: "cobrir", fundoMod: tpl.fundo, phCor: tpl.cor, rot: "FUNDO"}); }
     for (var i = 0; i < tpl.espacos.length; i++) { var e = tpl.espacos[i], n = i + 1, cor = e.cor || tpl.cor || CORES[i % CORES.length], m = await midiaEspaco(n, e.rot || "TAKE", tpl.fmt || "9:16", cor);
-      clips.push({id: uid(), trilha: "v1", tipo: "imagem", mid: m.id, ini: Math.round(t * 100) / 100, dur: Math.round(e.dur * 100) / 100, corte: 0, vel: 1, vol: 100, op: 100, esc: 100, x: 0, y: 0, fin: 0, fout: i === tpl.espacos.length - 1 ? Math.min(0.8, e.dur / 3) : 0,
+      clips.push({id: uid(), trilha: livre ? "v2" : "v1", tipo: "imagem", mid: m.id, ini: Math.round((livre && e.ini != null ? e.ini : t) * 100) / 100, dur: Math.round(e.dur * 100) / 100, corte: 0, vel: 1, vol: 100, op: 100, esc: e.esc || 100, x: e.x || 0, y: e.y || 0, canto: e.canto || 0, fin: 0, fout: i === tpl.espacos.length - 1 ? Math.min(0.8, e.dur / 3) : 0,
         encaixe: "cobrir", trans: e.trans ? {tipo: e.trans, dur: Math.min(0.5, e.dur * 0.6)} : null, efeito: e.efeito || "", grade: lk ? JSON.parse(JSON.stringify(lk)) : undefined, look: tpl.look || "",
         ph: n, rot: e.rot || "", phCor: cor, volModelo: e.vol == null ? 0 : e.vol, velModelo: e.vel || 1, ia: e.ia ? JSON.parse(JSON.stringify(e.ia)) : undefined});
       t += e.dur; }
     (tpl.textos || []).forEach(function (x) { var ini = x.ini < 0 ? total + x.ini : x.ini;
-      clips.push({id: uid(), trilha: "tx", tipo: "texto", ini: Math.round(Math.max(0, ini) * 100) / 100, dur: Math.round(Math.min(x.dur, total - Math.max(0, ini)) * 100) / 100, txt: preencher(x.txt, valores), molde: x.txt, fonte: x.fonte || "Montserrat", tam: x.tam || 6, cor: x.cor || "#ffffff", fundo: x.fundo || "",
+      clips.push({id: uid(), trilha: "tx", tipo: "texto", ini: Math.round(Math.max(0, ini) * 100) / 100, dur: Math.round(Math.min(x.dur, total - Math.max(0, ini)) * 100) / 100, txt: preencher(x.txt, valores).replace(/\*/g, ""), molde: x.txt, fonte: x.fonte || "Montserrat", tam: x.tam || 6, cor: x.cor || "#ffffff", fundo: x.fundo || "",
         x: x.x || 0, y: x.y || 0, op: 100, fin: x.anima ? 0.05 : 0.25, fout: 0.25, anima: x.anima || "", frente: !!x.frente, raio: x.raio, velAnel: x.velAnel}); });
+    (tpl.elementos || []).forEach(function (q, i) { var ini = q.ini < 0 ? total + q.ini : q.ini, D = {}; if (window.BWMotionsVE) D = BWMotionsVE.padrao(q.mo); Object.keys(q.D || {}).forEach(function (k) { D[k] = preencher(q.D[k], valores); }); if (tpl.fundo && FUNDO_COR[tpl.fundo] && !D.fundo) D.fundo = FUNDO_COR[tpl.fundo];
+      clips.push({id: uid(), trilha: q.trilha || "v3", tipo: "elemento", el: "mo:" + q.mo, nome: "◆ " + q.mo, ini: Math.round(Math.max(0, ini) * 100) / 100, dur: Math.round(Math.min(q.dur, total - Math.max(0, ini)) * 100) / 100, x: q.x || 0, y: q.y || 0, esc: q.esc || 100, op: 100, fin: 0.05, fout: q.fout == null ? 0.25 : q.fout, mo: D, molde: q.D ? JSON.parse(JSON.stringify(q.D)) : null, cor: q.cor || tpl.cor || "#1FB6FF"}); });
     if (tpl.musica) { var ms = await musica(tpl.musica, total); clips.push({id: uid(), trilha: "a1", tipo: "audio", mid: ms.id, ini: 0, dur: Math.round(total * 100) / 100, corte: 0, vel: 1, vol: tpl.volMusica || 100, op: 100, esc: 100, x: 0, y: 0, fin: 0, fout: Math.min(2, total / 6), phMusica: true}); }
     return {fmt: tpl.fmt || "9:16", clips: clips, modelo: {id: tpl.id, nome: tpl.nome, meu: !!tpl.meu}, campos: valores || {}};
   }
@@ -210,7 +287,8 @@
     var info = tipo === "mascara" ? "COM A PESSOA · IA no aparelho" : (tpl.fmt || "9:16") + " · " + Math.round(totalDe(tpl)) + " s · " + tpl.espacos.length + " takes" + (tpl.musica ? " · música da casa" : "");
     var acoes = tipo === "mascara" ? '<button class="vm-bt pri" type="button" data-usarmasc="' + i + '">USAR NESTE TAKE</button>'
       : '<button class="vm-bt" type="button" data-ver="' + esc(tpl.id) + '">▶ VER</button><button class="vm-bt pri" type="button" data-usar="' + esc(tpl.id) + '">USAR</button>' + (tpl.meu ? '<button class="vm-bt" type="button" data-baixar="' + esc(tpl.id) + '" title="Baixar o modelo (.json) para mandar à BW">⬇</button><button class="vm-bt" type="button" data-apagar="' + esc(tpl.id) + '" aria-label="Apagar o modelo ' + esc(tpl.nome) + '">✕</button>' : "");
-    return '<div class="vm-card"><canvas width="' + w + '" height="' + Math.min(h, 360) + '" data-prev="' + i + '" data-tipo="' + tipo + '" aria-hidden="true"></canvas><div class="i"><b>' + esc(tpl.nome) + '</b><p>' + esc(tpl.desc || "") + '</p><small>' + esc(info) + '</small><div class="a">' + acoes + '</div></div></div>'; }
+    var topo = tpl.exemplo ? '<video src="' + esc(tpl.exemplo) + '" poster="' + esc(tpl.exemplo.replace(/\.mp4$/, ".jpg")) + '" muted loop playsinline autoplay preload="none" data-ex="' + esc(tpl.id) + '" style="display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;cursor:pointer"></video>' : '<canvas width="' + w + '" height="' + Math.min(h, 360) + '" data-prev="' + i + '" data-tipo="' + tipo + '" aria-hidden="true"></canvas>';
+    return '<div class="vm-card">' + topo + '<div class="i"><b>' + esc(tpl.nome) + '</b><p>' + esc(tpl.desc || "") + '</p><small>' + esc(info) + '</small><div class="a">' + acoes + '</div></div></div>'; }
   var LISTA = [];
   function desenhar() {
     $("vmAbas").innerHTML = [["edicao", "EDIÇÕES PRONTAS"], ["mascara", "COM A PESSOA (IA)"], ["meus", "MEUS MODELOS"]].map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (ABA === a[0] ? "on" : "") + '">' + a[1] + '</button>'; }).join("");
