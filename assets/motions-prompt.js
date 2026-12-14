@@ -25,7 +25,7 @@
   function canvasDe(m) { var cv = document.createElement("canvas"); alvos.push({m: m, cv: cv, c: cv.getContext("2d")}); return cv; }
   function cartao(m) { var d = document.createElement("article"); d.className = "mp-card"; d.dataset.id = m.id; d.appendChild(canvasDe(m));
     var i = document.createElement("div"); i.className = "mp-in"; i.innerHTML = "<em>" + esc(m.fam.toUpperCase()) + "</em><b>" + esc(m.nome) + "</b><p>" + esc(m.frase) + "</p>" +
-      '<div class="mp-bts"><button class="mp-bt pri" type="button" data-copiar>⧉ COPIAR PROMPT</button><a class="mp-bt" href="video.html">USAR NO EDITOR</a></div>' +
+      '<div class="mp-bts"><button class="mp-bt pri" type="button" data-copiar>⧉ COPIAR PROMPT</button><a class="mp-bt" href="video.html?motion=vt-' + encodeURIComponent(m.id) + '">USAR NO EDITOR</a></div>' +
       "<details><summary>VER O PROMPT</summary><pre>" + esc(prompt(m)) + "</pre></details><details><summary>ONDE E COMO FAZER</summary>" + onde(m) + "</details>"; d.appendChild(i); return d; }
   function desenharLista() { var car = $("mpCar"), gr = $("mpGrade"); alvos = []; car.innerHTML = ""; gr.innerHTML = "";
     var ls = L.filter(function (m) { return !filtro || m.fam === filtro; }); ls.forEach(function (m) { car.appendChild(cartao(m)); });
@@ -44,7 +44,9 @@
   $("mpCar").addEventListener("scroll", function () { clearTimeout(meio.t); meio.t = setTimeout(meio, 60); }, {passive: true});
   $("mpCar").addEventListener("keydown", function (e) { if (e.key === "ArrowRight") andar(1); if (e.key === "ArrowLeft") andar(-1); });
   var quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ultQ = 0;
   function quadro(now) { var s = window.__mpT != null ? window.__mpT : (now - t0) / 1000;
+    if (window.__mpT == null && now - ultQ < 33) { requestAnimationFrame(quadro); return; } ultQ = now;   /* 14/12: 30 quadros por segundo (era 60, em dezenas de cartões) */
     if (!document.hidden) alvos.forEach(function (a) { var r = a.cv.getBoundingClientRect(); if (!r.width || r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight) return;
       var W = Math.round(r.width * DPR), H = Math.round(r.height * DPR); if (a.cv.width !== W || a.cv.height !== H) { a.cv.width = W; a.cv.height = H; }
       a.c.setTransform(DPR, 0, 0, DPR, 0, 0); a.c.save(); try { a.m.f(a.c, r.width, r.height, quieto ? a.m.dur * 0.7 : s % a.m.dur); } catch (e) {} a.c.restore(); });

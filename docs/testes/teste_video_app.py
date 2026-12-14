@@ -67,7 +67,7 @@ with sync_playwright() as p:
         ok(visivel(pg, "#vaPlay") and visivel(pg, "#vaExportar") and visivel(pg, "#vaDesf"), "▶ no meio, Exportar no topo, desfazer/refazer à direita")
         # 01/12 (dono: "o Cortar fim e etc, coloque ao lado da tela, também a lixeira"): ícones ao lado da prévia, sem cobrir a imagem
         ld = pg.evaluate("(()=>{const l=document.getElementById('vaLado').getBoundingClientRect(),c=document.getElementById('veCv').getBoundingClientRect();return {n:document.querySelectorAll('#vaLado button').length,dentro:l.right<=innerWidth&&l.left>=c.right-1,ap:document.getElementById('vaLExc').classList.contains('apagado')}})()")
-        ok(ld["n"] == 4 and ld["dentro"] and all(visivel(pg, i) for i in ("#vaLDiv", "#vaLIni", "#vaLFim", "#vaLExc")), f"ao lado da prévia: dividir, cortar começo, cortar fim e lixeira, sem cobrir a imagem ({ld})")
+        ok(ld["n"] == 5 and ld["dentro"] and all(visivel(pg, i) for i in ("#vaLDiv", "#vaLIni", "#vaLFim", "#vaLExc", "#vaLTrava")), f"ao lado da prévia: dividir, cortar começo, cortar fim e lixeira, sem cobrir a imagem ({ld})")
         sw = pg.evaluate("document.documentElement.scrollWidth-innerWidth"); ok(sw <= 0, f"nada estoura para o lado ({sw})")
         sh = pg.evaluate("document.documentElement.scrollHeight-innerHeight"); ok(sh <= 2, f"a página não rola: tudo cabe numa tela ({sh})")
         # raiz: ferramentas do projeto, rolando para o lado
@@ -188,7 +188,7 @@ with sync_playwright() as p:
         pg.evaluate(f"__video.sel('{c1}')"); pg.wait_for_timeout(200)
         r = pg.evaluate("(()=>{const f=document.querySelector('.ve-faixa[data-trilha=\"v1\"]').getBoundingClientRect();return [f.left,f.top,f.height]})()")
         pg.evaluate("__video.irPara(0)"); pg.wait_for_timeout(300)
-        rr = pg.evaluate("document.getElementById('veRolo').getBoundingClientRect()"); toque(rr["x"] + 70, r[1] + r[2] / 2); pg.wait_for_timeout(250)   # 01/12: os primeiros 52 px são do alto-falante da camada
+        rr = pg.evaluate("document.getElementById('veRolo').getBoundingClientRect()"); toque(rr["x"] + 110, r[1] + r[2] / 2); pg.wait_for_timeout(250)   # 01/12: os primeiros 52 px são do alto-falante da camada
         ok(pg.evaluate("!__video.selAtual()"), "tocar no vazio da linha do tempo LARGA o take (volta ao projeto)")
         # 23/11 (dono, iPhone): a seção MÍDIA FECHADA pela seta deixava a folha vazia (o título com a seta fica escondido na folha)
         pg.evaluate("localStorage.setItem('ui_dobras',JSON.stringify({'ve-midia':0}));BWDobras&&BWDobras.aplicar&&BWDobras.aplicar()"); pg.wait_for_timeout(200)

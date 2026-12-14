@@ -48,10 +48,9 @@ with sync_playwright() as p:
         if not pg.locator("#vePropCorpo canvas[data-vivo='ia:demo']").is_visible(): h4.click(); pg.wait_for_timeout(300)
         pg.locator("#vePropCorpo canvas[data-vivo='ia:demo']").scroll_into_view_if_needed()
         vivo(pg, "#vePropCorpo canvas[data-vivo='ia:demo']", "IA-pessoa", "#vePropCorpo [data-g='ia']")
-    h4 = pg.locator("#vePropCorpo [data-g='efeito'] h4"); h4.scroll_into_view_if_needed()
-    if not pg.locator("#vePropCorpo [data-fxmod] canvas").first.is_visible(): h4.click(); pg.wait_for_timeout(300)
-    pg.locator("#vePropCorpo [data-fxmod] canvas").first.scroll_into_view_if_needed()
-    vivo(pg, "#vePropCorpo canvas[data-vivo^='fm:']", "Modelos-de-efeito", "#vePropCorpo .ve-fxm")
+    pg.click('#veAbas [data-aba="efe"]'); pg.wait_for_timeout(300); pg.locator("#veLib canvas[data-vivo^='fm:']").first.scroll_into_view_if_needed()
+    vivo(pg, "#veLib canvas[data-vivo^='fm:']", "Efeitos-no-tempo", "#veLib")
+    pg.click('#veAbas [data-aba="tudo"]'); pg.wait_for_timeout(300)
     # ⟲ REMOVER ATRIBUTOS no menu do botão direito
     c0 = pg.evaluate("(()=>{const c=__video.P().clips[0]; c.efeito='pb'; c.efInt=90; c.x=20; c.esc=150; c.op=60; return c.id})()")
     pg.evaluate("__video.tudo()"); pg.wait_for_timeout(500)

@@ -197,7 +197,7 @@
   /* destaque sobre o fundo do tema: a cor escolhida só vale se tiver contraste (≥ 3:1) com o fundo; senão vai a cor de contraste do tema */
   function razao(a, b) { var l1 = luz(a), l2 = luz(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
   function contraste(c, T) { var bg = T.fundo || (T.cl ? "#F3EEE6" : "#0B0E14"); return razao(c, bg) >= 4.5 ? c : (luz(bg) > 0.3 ? "#0A1A33" : "#FFD23F"); }
-  function tema(o) { var cl2 = String(o.D.tema || "").toLowerCase().indexOf("cla") === 0; return { cl: cl2, tx: cl2 ? "#12151C" : "#FFFFFF", tx2: cl2 ? "#5A6272" : "#AEB8C8", card: cl2 ? "#FFFFFF" : "#151A23", linha: cl2 ? "rgba(18,21,28,.08)" : "rgba(255,255,255,.08)", fundo: o.D.fundo || "", solto: o.D.fundo ? (luz(o.D.fundo) > 0.3 ? "#12151C" : "#FFFFFF") : (cl2 ? "#12151C" : "#FFFFFF") }; }
+  function tema(o) { var cl2 = String(o.D.tema || "").toLowerCase().indexOf("cla") === 0; return { cl: cl2, tx: o.D._tx || (cl2 ? "#12151C" : "#FFFFFF"), tx2: cl2 ? "#5A6272" : "#AEB8C8", card: cl2 ? "#FFFFFF" : "#151A23", linha: cl2 ? "rgba(18,21,28,.08)" : "rgba(255,255,255,.08)", fundo: o.D.fundo || "", solto: o.D.fundo ? (luz(o.D.fundo) > 0.3 ? "#12151C" : "#FFFFFF") : (cl2 ? "#12151C" : "#FFFFFF") }; }
   function sombraCard(x, S, cl2) { x.shadowColor = cl2 ? "rgba(20,30,60,.18)" : "rgba(0,0,0,.55)"; x.shadowBlur = S * 0.05; x.shadowOffsetY = S * 0.018; }
   function mola2(k) { return k <= 0 ? 0 : k >= 1 ? 1 : 1 - Math.exp(-6 * k) * (Math.cos(9 * k) + 0.7 * Math.sin(9 * k)); }
   mo({ id: "titulo", nome: "Título com destaque", cat: "anuncio", ic: "🅰", dur: 3.5, campos: [["t", "Título (use *palavra* para a cor)", "Editamos o seu *vídeo*"], ["tema", "Fundo (claro ou escuro)", "escuro"]],
@@ -313,15 +313,16 @@
 
   /* EFEITOS DE TELA (14/12): os 109 motions da biblioteca bw-motions-lib.js, tela cheia, desenhados como se a tela tivesse 400 px de largura (mesma proporção da vitrine) */
   if (window.BWMotionsVitrine) window.BWMotionsVitrine.lista.forEach(function (v) { mo({ id: "vt-" + v.id, nome: v.nome, cat: "efeitos", ic: "✦", dur: v.dur, tela: 1, campos: [],
-    f: function (x, o) { var k = Math.max(0.2, o.W / 400); x.save(); x.beginPath(); x.rect(-o.W / 2, -o.H / 2, o.W, o.H); x.clip(); x.translate(-o.W / 2, -o.H / 2); x.scale(k, k); v.f(x, o.W / k, o.H / k, o.t % v.dur); x.restore(); } }); });
+    f: function (x, o) { var k = Math.max(0.2, o.W / 400), VT = window.BWMotionsVitrine, fu = o.D.fundo === "sem" ? "" : (/^#[0-9a-f]{6}$/i.test(o.D.fundo || "") ? o.D.fundo : null); if (VT.pintar) VT.pintar(o.c1 === "#FFC24A" ? "" : o.c1, fu); x.save(); x.beginPath(); x.rect(-o.W / 2, -o.H / 2, o.W, o.H); x.clip(); x.translate(-o.W / 2, -o.H / 2); x.scale(k, k); try { v.f(x, o.W / k, o.H / k, o.t % v.dur); } finally { x.restore(); if (VT.pintar) VT.pintar(); } } }); });
   var CATS = [["texto", "Textos animados"], ["graf", "Gráficos e números"], ["evento", "Eventos e marca"], ["redes", "Redes e chamadas"], ["ensina", "Reels que ensinam"], ["anuncio", "Anúncios"], ["efeitos", "Efeitos de tela"]];
   var POR = {}; M.forEach(function (m) { POR[m.id] = m; });
   function padrao(id) { var m = POR[id], d = {}; if (m) m.campos.forEach(function (c) { d[c[0]] = c[2]; }); return d; }
   /* desenha o motion no contexto x, com o centro em (X, Y) da tela e escala s (1 = tamanho natural) */
   function desenhar(x, id, W, H, X, Y, s, t, d, D, c1, c2) { var m = POR[id]; if (!m) return; var dd = padrao(id); if (D) for (var k in D) if (D[k] != null) dd[k] = D[k];
+    var f0 = FONTE; if (dd._fonte) FONTE = '"' + String(dd._fonte).replace(/"/g, "") + '",' + f0;
     x.save(); x.translate(X, Y); if (s && s !== 1) x.scale(s, s); x.lineJoin = "round";
-    try { m.f(x, { W: W / (s || 1), H: H / (s || 1), S: Math.min(W, H), t: Math.max(0, t), d: d || m.dur, D: dd, c1: c1 || "#FFC24A", c2: c2 || "#4C8DFF" }); } catch (e) {}
-    x.restore(); }
+    try { m.f(x, { W: m.tela ? W : W / (s || 1), H: m.tela ? H : H / (s || 1), S: Math.min(W, H), t: Math.max(0, t), d: d || m.dur, D: dd, c1: c1 || "#FFC24A", c2: c2 || dd._c2 || "#4C8DFF" }); } catch (e) {}
+    x.restore(); FONTE = f0; }
   var MINI = {};
   /* miniatura: um quadro do meio do motion, num fundo escuro — feita uma vez e guardada (a biblioteca não anima à toa) */
   function mini(id, px, c1) { var ch = id + "|" + px + "|" + (c1 || ""); if (MINI[ch]) return MINI[ch]; var c = document.createElement("canvas"), m = POR[id]; c.width = Math.round(px * 1.6); c.height = px; var x = c.getContext("2d");

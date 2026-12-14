@@ -91,7 +91,7 @@
 .ve-rot div:first-child{height:24px;border:0;color:#8d95a3}
 .ve-rot div>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ve-mute{flex:none;width:22px;height:22px;margin-right:4px;border:0;border-radius:6px;background:transparent;color:inherit;font-size:12px;line-height:1;cursor:pointer;opacity:.55;padding:0}
-.ve-mute:hover{opacity:1;background:rgba(255,255,255,.08)}.ve-mute.on{opacity:1;background:rgba(255,90,90,.18)}
+.ve-mute:hover{opacity:1;background:rgba(255,255,255,.08)}.ve-faixa.oculta{opacity:.45}.ve-mute.on{opacity:1;background:rgba(255,90,90,.18)}
 .ve-faixa.muda .ve-clip{opacity:.5}.ve-faixa.muda .ve-onda{opacity:.25}
 .ve-rolo{overflow-x:auto;overflow-y:hidden;position:relative;overscroll-behavior-x:contain;touch-action:pan-x}
 .ve-faixas{position:relative;min-width:100%}
@@ -381,7 +381,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 .ve-ajp-x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;cursor:pointer}
 </style>
 <script src="assets/modos.js?v=20"></script>
-<link rel="stylesheet" href="assets/ve-app.css?v=16">
+<link rel="stylesheet" href="assets/ve-app.css?v=17">
 <script>/* 22/11: decide o layout de app ANTES de desenhar (senão a tela antiga aparecia por um instante) */(function(){var q=new URLSearchParams(location.search).get("layout")||"";if(q==="app"||(q!=="classico"&&(innerWidth<=900||(matchMedia("(pointer:coarse)").matches&&innerWidth<=1180))))document.documentElement.classList.add("app-cedo")})()</script>
 
 </head>
@@ -427,7 +427,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
       <span class="ve-grp"><button class="ve-bt ic" id="veDesf" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button><button class="ve-bt ic" id="veRef" type="button" title="Refazer (Ctrl+Shift+Z)" aria-label="Refazer">↷</button></span>
       <span class="ve-grp"><button class="ve-bt ic" id="veCortar" type="button" title="DIVIDIR na agulha (Ctrl+K)" aria-label="Dividir na agulha">✂<b> DIVIDIR</b></button><button class="ve-bt ic" id="veApIni" type="button" title="Cortar o COMEÇO do take até a agulha e puxar o resto (Q)" aria-label="Cortar o começo até a agulha">⇤]</button><button class="ve-bt ic" id="veApFim" type="button" title="Cortar o FIM do take na agulha (W)" aria-label="Cortar o fim na agulha">[⇥</button></span>
       <span class="ve-grp"><button class="ve-bt ic" id="veMarcaE" type="button" title="Marcar a ENTRADA na agulha (I) — o EXPORTAR começa aqui" aria-label="Marcar a entrada do trecho">⟦<b> ENTRADA</b></button><button class="ve-bt ic" id="veMarcaS" type="button" title="Marcar a SAÍDA na agulha (O) — o EXPORTAR termina aqui" aria-label="Marcar a saída do trecho"><b>SAÍDA </b>⟧</button><button class="ve-bt ic" id="veMarcaX" type="button" hidden title="Limpar o trecho marcado (Ctrl+Shift+X): volta a exportar o vídeo inteiro" aria-label="Limpar o trecho marcado">✕</button></span>
-      <span class="ve-grp"><button class="ve-bt ic" id="veDuplicar" type="button" title="DUPLICAR (Ctrl+Shift+D)" aria-label="Duplicar">⧉<b> DUPLICAR</b></button><button class="ve-bt ic perigo" id="veApagar" type="button" title="APAGAR (Delete)" aria-label="Apagar">🗑<b> APAGAR</b></button></span>
+      <span class="ve-grp"><button class="ve-bt ic" id="veDuplicar" type="button" title="DUPLICAR (Ctrl+Shift+D)" aria-label="Duplicar">⧉<b> DUPLICAR</b></button><button class="ve-bt ic perigo" id="veApagar" type="button" title="APAGAR (Delete)" aria-label="Apagar">🗑<b> APAGAR</b></button><button class="ve-bt ic" id="veTrava" type="button" title="TRANCAR o take: não move, não corta, não apaga (Ctrl+Shift+L)" aria-label="Trancar ou destrancar o take">🔒<b> TRANCAR</b></button></span>
       <span style="flex:1"></span><input id="veBusca" type="search" placeholder="🔍 buscar take" aria-label="Buscar take pelo nome ou pelo texto (Enter = próximo)" autocomplete="off"><button class="ve-bt" id="veTlMin" type="button" aria-pressed="false" title="Esconde ou mostra as camadas da linha do tempo">▾ LINHA DO TEMPO</button><button class="ve-bt" id="veTodas" type="button" aria-pressed="false" title="Mostra também as camadas vazias">☰ CAMADAS</button><button class="ve-bt" id="veZoomMenos" type="button" aria-label="Afastar a linha do tempo">−</button><button class="ve-bt" id="veZoomMais" type="button" aria-label="Aproximar a linha do tempo">＋</button>
     </div>
     <div class="ve-tl-corpo"><div class="ve-rot" id="veRot"></div><div class="ve-rolo" id="veRolo"><div class="ve-faixas" id="veFaixas"></div></div></div>
@@ -439,7 +439,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <div class="ve-ocup ve-saida" id="veSaida" hidden><span id="veSaidaTxt">Vídeo pronto</span><video id="veVideoPronto" controls playsinline></video><div class="ve-linha"><a class="ve-bt pri" id="veBaixar" download="video-brightway.mp4">⬇ SALVAR VÍDEO</a><button class="ve-bt" id="veCompartilhar" type="button">COMPARTILHAR</button><button class="ve-bt" id="veFecharSaida" type="button">FECHAR</button></div></div>
 <input type="file" id="veArqTroca" accept="video/*,image/*,audio/*" tabindex="-1" aria-hidden="true" style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0">
 <script src="assets/layout.js?v=125"></script>
-<script src="assets/bw-livre.js?v=6"></script>
+<script src="assets/bw-livre.js?v=7"></script>
 <script src="assets/bw-girar.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261213b"></script>
@@ -453,23 +453,23 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=10"></script>
-<script src="assets/ve-app.js?v=26"></script>
+<script src="assets/ve-app.js?v=27"></script>
 <script src="assets/reels-celular.js?v=14"></script>
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-decupar.js?v=2"></script>
 <script src="assets/bw-legendas.js?v=1"></script>
 <script src="assets/telas-motor.js?v=4"></script>
 <script src="assets/convite-anim.js?v=6"></script>
-<script src="assets/bw-motions-lib.js?v=1"></script>
-<script src="assets/ve-motions.js?v=3"></script>
+<script src="assets/bw-motions-lib.js?v=2"></script>
+<script src="assets/ve-motions.js?v=4"></script>
 <script src="assets/ve-sons.js?v=2"></script>
 <script src="assets/ve-sons-arquivos.js?v=1"></script>
 <script src="assets/bw-heic.js?v=1"></script>
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=9"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=113"></script>
-<script src="assets/ve-modelos.js?v=4"></script>
+<script src="assets/video-editor.js?v=114"></script>
+<script src="assets/ve-modelos.js?v=5"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>
 </html>

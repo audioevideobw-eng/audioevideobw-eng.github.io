@@ -99,7 +99,7 @@ with sync_playwright() as p:
             aud = pg.evaluate("__video.P().clips.find(c=>c.tipo==='audio').id"); pg.evaluate(f"__video.sel('{aud}')"); pg.keyboard.press("Control+Shift+V"); pg.wait_for_timeout(250); ca = pg.evaluate("__video.P().clips.find(c=>c.tipo==='audio')")
             ok(ca["vol"] == 40 and ca["fout"] == 0.5 and ca.get("esc") != 70 and not ca.get("efeito"), "Ctrl+Shift+C / Ctrl+Shift+V: o som e a saída suave do vídeo vão para a música; tamanho e efeito (de imagem) não")
             pg.locator(f'[data-clip="{aud}"]').click(button="right", position={"x": 30, "y": 20}); pg.wait_for_timeout(300); mt = pg.inner_text(".bwf-menu").lower()
-            ok("copiar ajustes" in mt and "colar ajustes" in mt and "som do take" in mt and "desativar" in mt and "cortar o fim" in mt, "botão direito no take: copiar/colar ajustes, som do take, desativar, cortar até a agulha")
+            ok("copiar ajustes" in mt and "colar ajustes" in mt and "som do take" in mt and "esconder o take" in mt and "trancar" in mt and "cortar o fim" in mt, "botão direito no take: copiar/colar ajustes, som do take, esconder, trancar, cortar até a agulha")
             pg.keyboard.press("Escape"); pg.keyboard.press("Shift+E"); pg.wait_for_timeout(200); ok(pg.evaluate("__video.P().clips.find(c=>c.tipo==='audio').off") == 1, "Shift+E desativa o take (fica na linha do tempo, apagado)"); pg.keyboard.press("Shift+E")
             with ctx.expect_page() as jan: pg.click("#veSegunda")
             j = jan.value; j.wait_for_timeout(900)

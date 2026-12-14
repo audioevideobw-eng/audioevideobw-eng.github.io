@@ -2,7 +2,7 @@
 /* Biblioteca de motions da BW — desenho próprio em canvas 2D. Cada efeito: {id, nome, fam, frase, dur, f(c, w, h, t)}.
    t em segundos (laço de dur). Cor de destaque em AZ (azul neon). Nada copiado: técnicas de motion genéricas, código nosso. */
 (() => {
-  const AZ = "#1FB6FF", AZ2 = "#7FD8FF", AZE = "#0B6FB8", BR = "#EEF3F8", CI = "#2A2E36", CI2 = "#3A404A", FU = "#0E1116";
+  let AZ = "#1FB6FF", FU = "#0E1116"; const AZ2 = "#7FD8FF", AZE = "#0B6FB8", BR = "#EEF3F8", CI = "#2A2E36", CI2 = "#3A404A";
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const seg = (t, a, b) => cl((t - a) / (b - a));
   const eo = (x) => 1 - Math.pow(1 - x, 3);
@@ -13,7 +13,7 @@
   function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); }
   function pontos(c, w, h, dx = 0, dy = 0, a = .1, p = 12) { c.fillStyle = `rgba(255,255,255,${a})`; const ox = ((dx % p) + p) % p, oy = ((dy % p) + p) % p; for (let y = oy; y < h; y += p) for (let x = ox; x < w; x += p) c.fillRect(x, y, 1.2, 1.2); }
-  function fundo(c, w, h) { c.fillStyle = FU; c.fillRect(0, 0, w, h); }
+  function fundo(c, w, h) { if (!FU) return; c.fillStyle = FU; c.fillRect(0, 0, w, h); }
   const rnd = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
   const L = [];
@@ -197,12 +197,12 @@
     c.save(); if (p < 1) { c.translate(w / 2, lerp(-s, h * .84 - s * .7, p * p)); c.rotate(.5); caixa(c, -s / 2, -s / 2, s, s, AZ, 6, 14); } else { c.translate(w / 2 + s / 2, h * .84); c.rotate(.5 * (1 - eo(seg(t, .8, 1.5))) + (r - .5 * 0)); caixa(c, -s, -s, s, s, AZ, 6, 14); } c.restore();
   });
 
-  window.BWMotionsVitrine = { lista: L, cor: AZ };
+  window.BWMotionsVitrine = { lista: L, cor: AZ, pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; if (window.BWMotionsVitrine2 && window.BWMotionsVitrine2.pintar) window.BWMotionsVitrine2.pintar(a, f); } };   /* 14/12: cor de destaque e fundo trocáveis (fundo "" = transparente) */
 })();
 /* Biblioteca de motions da BW — parte 2 (14/12/2026). Mesmo formato da parte 1: {id, fam, nome, frase, dur, f(c, w, h, t)}.
    Técnicas genéricas de motion (rastro, recuo de câmera, parallax, passar do ponto, luzes, cascata…), desenho e código nossos. */
 (() => {
-  const AZ = "#1FB6FF", AZ2 = "#7FD8FF", AZE = "#0B6FB8", BR = "#EEF3F8", CI = "#2A2E36", CI2 = "#3A404A", FU = "#0E1116";
+  let AZ = "#1FB6FF", FU = "#0E1116"; const AZ2 = "#7FD8FF", AZE = "#0B6FB8", BR = "#EEF3F8", CI = "#2A2E36", CI2 = "#3A404A";
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const seg = (t, a, b) => cl((t - a) / (b - a));
   const eo = (x) => 1 - Math.pow(1 - x, 3);
@@ -215,7 +215,7 @@
   function rr(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); }
   function pontos(c, w, h, dx = 0, dy = 0, a = .1, p = 12) { c.fillStyle = `rgba(255,255,255,${a})`; const ox = ((dx % p) + p) % p, oy = ((dy % p) + p) % p; for (let y = oy; y < h; y += p) for (let x = ox; x < w; x += p) c.fillRect(x, y, 1.2, 1.2); }
-  function fundo(c, w, h) { c.fillStyle = FU; c.fillRect(0, 0, w, h); }
+  function fundo(c, w, h) { if (!FU) return; c.fillStyle = FU; c.fillRect(0, 0, w, h); }
   /* o "cartão" padrão: bloco azul com bolinha e linhas, centrado em (0,0) */
   function cartao(c, cw, ch, cor = AZ, brilho = 16, claro = true) { caixa(c, -cw / 2, -ch / 2, cw, ch, cor, Math.min(cw, ch) * .16, brilho); c.fillStyle = claro ? "rgba(255,255,255,.8)" : "rgba(255,255,255,.2)"; c.beginPath(); c.arc(-cw * .26, -ch * .1, Math.min(cw, ch) * .15, 0, 7); c.fill(); rr(c, -cw * .04, -ch * .2, cw * .3, ch * .1, ch * .05); c.fill(); rr(c, -cw * .04, 0, cw * .22, ch * .08, ch * .04); c.fill(); rr(c, -cw * .36, ch * .2, cw * .66, ch * .1, ch * .05); c.fill(); }
   /* uma "tela" de app (fundo para os recuos de câmera) */
@@ -368,6 +368,6 @@
   def("fundo-topo", "Fundos animados", "Curvas de nível", "Ondas fortes viram curvas de nível, como num mapa.", 6, (c, w, h, t) => { fundo(c, w, h); c.lineWidth = 1.1;
     for (let k = 0; k < 14; k++) { c.strokeStyle = k % 4 ? "rgba(31,182,255,.35)" : AZ; c.beginPath(); for (let a = 0; a <= 64; a++) { const an = a / 64 * Math.PI * 2, r = (14 + k * 13) * (1 + .25 * Math.sin(an * 3 + t * .6 + k * .2) + .12 * Math.sin(an * 5 - t * .4)); const x = w * .5 + Math.cos(an) * r * 1.5, y = h * .55 + Math.sin(an) * r; a ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.stroke(); } });
 
-  window.BWMotionsVitrine2 = { lista: L };
+  window.BWMotionsVitrine2 = { lista: L, pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; } };
   if (window.BWMotionsVitrine) L.forEach((m) => window.BWMotionsVitrine.lista.push(m));
 })();

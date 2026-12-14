@@ -217,7 +217,10 @@
   }
 
   /* ---------- prévia animada de cada cartão (desenhada no aparelho) ---------- */
-  function pessoa(x, W, H, cor) { x.save(); x.fillStyle = cor || "#e9d6c4"; x.beginPath(); x.arc(W / 2, H * 0.36, W * 0.11, 0, Math.PI * 2); x.fill(); x.beginPath(); x.moveTo(W * 0.24, H); x.quadraticCurveTo(W * 0.27, H * 0.5, W / 2, H * 0.49); x.quadraticCurveTo(W * 0.73, H * 0.5, W * 0.76, H); x.fill(); x.restore(); }
+  var ROBO = null;   /* 14/12 (dono): o ASSISTENTE no lugar do boneco, e animado */
+  function pessoa(x, W, H, cor, t) { if (!ROBO) { ROBO = new Image(); ROBO.src = "icons/robo-bw.webp"; }
+    if (ROBO.complete && ROBO.naturalWidth) { var ih = H * 0.68, iw = ih * ROBO.naturalWidth / ROBO.naturalHeight, bob = Math.sin((t || 0) * 2.2) * H * 0.012; x.save(); x.translate(W / 2, H * 0.65 + bob); x.rotate(Math.sin((t || 0) * 1.3) * 0.04); x.drawImage(ROBO, -iw / 2, -ih / 2, iw, ih); x.restore(); return; }
+    x.save(); x.fillStyle = cor || "#e9d6c4"; x.beginPath(); x.arc(W / 2, H * 0.36, W * 0.11, 0, Math.PI * 2); x.fill(); x.beginPath(); x.moveTo(W * 0.24, H); x.quadraticCurveTo(W * 0.27, H * 0.5, W / 2, H * 0.49); x.quadraticCurveTo(W * 0.73, H * 0.5, W * 0.76, H); x.fill(); x.restore(); }
   function textoMini(x, tx, t, W, H, parte) { var rel = t - tx.ini, px = H * (tx.tam || 6) / 100, cy = H / 2 + (tx.y || 0) / 100 * H, cxm = W / 2 + (tx.x || 0) / 100 * W, k = 1, dy = 0, dx = 0, s = preencher(tx.txt, {});
     x.save(); x.textAlign = "center"; x.textBaseline = "middle"; x.font = "800 " + px + "px Inter, system-ui, sans-serif"; x.fillStyle = tx.cor || "#fff";
     if (tx.anima === "anel") { var rx = W * (tx.raio || 34) / 100, ry = rx * 0.26, base = s + " • ", n = Math.max(8, Math.round(Math.PI * (rx + ry) * 1.1 / Math.max(1, x.measureText(base).width / base.length))), str = ""; while (str.length < n) str += base; str = str.slice(0, n);
@@ -237,8 +240,8 @@
       if (ia.fundo === "sem") { x.fillStyle = "#12B76A"; x.globalAlpha = 0.25; x.fillRect(0, 0, W, H); x.globalAlpha = 1; }
       var ts = (tpl.textos || []).map(function (q) { return Object.assign({ini: 0, dur: 4}, q); });
       ts.forEach(function (q) { textoMini(x, q, t % 4, W, H, q.anima === "anel" ? "tras" : ""); });
-      if (ia.contorno) { x.save(); x.shadowColor = ia.contornoCor || "#7C5CFF"; x.shadowBlur = W * 0.06; pessoa(x, W, H, ia.contornoCor || "#7C5CFF"); x.restore(); }
-      pessoa(x, W, H, ia.fundo === "pb" ? "#f0b48c" : "#e9d6c4");
+      if (ia.contorno) { x.save(); x.shadowColor = ia.contornoCor || "#7C5CFF"; x.shadowBlur = W * 0.06; pessoa(x, W, H, ia.contornoCor || "#7C5CFF", t); x.restore(); }
+      pessoa(x, W, H, ia.fundo === "pb" ? "#f0b48c" : "#e9d6c4", t);
       ts.forEach(function (q) { if (q.anima === "anel") textoMini(x, q, t % 4, W, H, "frente"); }); return; }
     var total = totalDe(tpl) || 1, tt = t % total, acc = 0, n = 0, e = tpl.espacos[0];
     for (var k = 0; k < tpl.espacos.length; k++) { if (tt < acc + tpl.espacos[k].dur) { n = k; e = tpl.espacos[k]; break; } acc += tpl.espacos[k].dur; }
@@ -250,7 +253,9 @@
     x.fillStyle = "rgba(255,255,255,.25)"; x.fillRect(0, H - 4, W, 4); x.fillStyle = "#FFB547"; x.fillRect(0, H - 4, W * tt / total, 4);
   }
   var VIVOS = [], RAF = 0, T0 = performance.now(), OBS = null;
-  function animar() { cancelAnimationFrame(RAF); if (!VIVOS.length) return; var t = (performance.now() - T0) / 1000, reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ULTQ = 0;
+  function animar() { cancelAnimationFrame(RAF); if (!VIVOS.length) return; var ag = performance.now(); if (ag - ULTQ < 50 || document.hidden) { RAF = requestAnimationFrame(animar); return; } ULTQ = ag;   /* 14/12: 20 quadros por segundo bastam para a prévia (era 60) */
+    var t = (performance.now() - T0) / 1000, reduzir = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     VIVOS.forEach(function (o) { if (!o.ver) return; quadroMini(o.x, o.tpl, reduzir ? 1.2 : t, o.c.width, o.c.height, o.tipo); }); if (!reduzir) RAF = requestAnimationFrame(animar); }
 
   /* ---------- a galeria ---------- */

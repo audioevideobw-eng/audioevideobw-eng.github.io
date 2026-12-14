@@ -128,7 +128,7 @@
       box.style.left = r.x + "px"; box.style.top = r.y + "px"; box.style.width = r.w + "px"; box.style.height = r.h + "px";
       var g = o.giro ? +o.giro() || 0 : 0; box.style.transform = g ? "rotate(" + g + "deg)" : ""; box.style.transformOrigin = "50% 50%";
     }
-    function laco() { if (!vivo) return; if (!D) atualizar(); requestAnimationFrame(laco); }
+    var nq = 0; function laco() { if (!vivo) return; if (!D && (++nq & 1) && !document.hidden) atualizar(); requestAnimationFrame(laco); }   /* 14/12: confere o lugar das alças 30× por segundo (era 60) e nada com a aba escondida */
     box.addEventListener("pointerdown", function (ev) {
       var a = ev.target.closest(".bwl-alca"); if (!a) return; ev.preventDefault(); ev.stopPropagation();
       var r = o.caixa(); if (!r) return; D = { q: a.getAttribute("data-q"), px: ev.clientX, py: ev.clientY, ini: { x: r.x, y: r.y, w: r.w, h: r.h } };
