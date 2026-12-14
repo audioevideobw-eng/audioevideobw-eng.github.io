@@ -4558,6 +4558,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   FERRAMENTA POR FERRAMENTA (15 vídeo-aulas, primeira da lista; vid:1). Campo v aceita link do YouTube (watch, youtu.be, shorts, embed): a aula mostra a MINIATURA e o
   player youtube-nocookie só carrega no toque (frame-src da CSP com https://www.youtube-nocookie.com, via seguranca-paginas.py); sem link = aviso "chega em breve".
   Falta o dono postar e mandar os links (preencher v em assets/academia-aulas.js). teste_academia 0 falhas; vigia ✅. academia v4, aulas v2, sw v445.
+- 13/12/2026 23:45 · Claude: PDF e capa do 1º guia (like-nao-paga-boleto, 5 páginas) publicados da pasta da equipe 08 GUIAS E PROMPTS — os próximos guias saem da mesma pasta. academia-materiais v6, sw v468.
 
 ## Pendências (dono)
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.
