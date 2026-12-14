@@ -1158,7 +1158,9 @@
     /* 03/12 22h (relatórios v78 iPhone e v79 Android: relógio esperou 0 ms, mas o take entrava 0,09–0,30 s ADIANTADO = pulava o começo do take, com som):
        a antecedência do pré-arranque encolhe com o que sobrou de adiantamento em cada emenda (e cresce de novo pelo iosLat(…, true) se o relógio tiver de esperar). */
     if (o.emN && o.emPre && o.emAnd && o.emAd > 0.04 && !o.emAj) { o.emAj = 1; IOSLAT = lim(IOSLAT - o.emAd * 0.5, 0.04, 1.5); window.__veIosLat = IOSLAT; try { localStorage.setItem("ui_ve_ioslat", IOSLAT.toFixed(2)); } catch (x) {} }
-    if (o.adMu) { e.muted = false; o.adMu = 0; o.somEm = performance.now() + 90; } if (o.adiant) o.entT = performance.now();
+    if (o.adMu) { e.muted = false; o.adMu = 0; o.somEm = performance.now() + 90; }
+    if (o.adiant) o.entT = performance.now();
+    if (o.emN && !o.sp && window.VEDiag && VEDiag.ativo && VEDiag.ativo()) o.sp = {t0: performance.now(), em: c.ini, ct: [], db: [], ac: c.corte || 0};
     if (o.adiant) { o.adT0 = o.adMed ? 0 : o.adiant; } o.adiant = 0; o.adMed = 0;
     var alvo = (c.corte || 0) + (t - c.ini) * vel(c), v = trMuda(c.trilha) ? 0 : lim(ganhoTake(c) * fade(c, t) * duckG(c, t), 0, 4);
     /* 03/12 (dono, Android: "ao passar de um take para o outro tem um som seco, de microfone desligando"): o som do take era cortado de uma vez (estalo).
@@ -1188,8 +1190,22 @@
         if (Math.abs(e.currentTime - alvo) > lim0 * vel(c) && !(GRAV && GRAV.esperando)) { try { e.currentTime = alvo; } catch (x) {} } } }
     else { if (!e.paused && !o.kick) e.pause(); if (Math.abs(e.currentTime - alvo) > (RENDER ? 0.004 : 0.04)) { if (MOTSEG === 1 || (MOTSEG === 2 && e.seeking)) return o;   /* 01/12: a imagem vem do motor — o <video> só é posto no ponto quando o arraste acaba (sem fila de pulos) */
       if (window.__veRaspa && e.seeking) return o; if (window.__veRaspa && typeof e.fastSeek === "function") { try { e.fastSeek(alvo); return o; } catch (x) {} } if (RENDER) { o.vfAntes = e.__vfN || 0; o.pulo = performance.now(); }   /* 01/12: no iPhone, arrastando, pula para o quadro-chave mais perto (rápido); ao soltar vem o quadro exato */   /* 23/11 (iPhone travando ao arrastar a linha do tempo): não empilhar pulos — o "seeked" redesenha e pede o ponto mais novo */ try { e.currentTime = alvo; } catch (x) {} } }
+    if (o.sp && TOCANDO) somEmenda(o, e);
     return o;
   }
+  /* 14/12: 🩺 SOM NA EMENDA — com o diagnóstico ligado, mede por 0,8 s depois de cada emenda o volume que sai (analisador no mestre) e se o tempo do
+     arquivo que entrou ANDOU PARA TRÁS. Resposta do relatório: silêncio, estouro, volta do arquivo — prova do "som voltando e travando". */
+  var ANAD = null, ANBUF = null;
+  function somEmenda(o, e) { var sp = o.sp, ag = performance.now();
+    try { if (!ANAD && ACTX && MESTRE) { ANAD = ACTX.createAnalyser(); ANAD.fftSize = 1024; MESTRE.connect(ANAD); ANBUF = new Float32Array(ANAD.fftSize); } } catch (x) {}
+    var db = -99; if (ANAD) { try { ANAD.getFloatTimeDomainData(ANBUF); var q = 0; for (var i = 0; i < ANBUF.length; i++) q += ANBUF[i] * ANBUF[i]; db = 10 * Math.log10(q / ANBUF.length + 1e-12); } catch (x) {} }
+    sp.ct.push([ag - sp.t0, e.currentTime]); sp.db.push(db);
+    if (ag - sp.t0 < 800) return; o.sp = null;
+    var volta = 0, quando = 0, sil = 0, silMax = 0, pico = -99, para = 0;
+    for (var k = 1; k < sp.ct.length; k++) { var d = sp.ct[k][1] - sp.ct[k - 1][1]; if (d < -0.02 && -d > volta) { volta = -d; quando = sp.ct[k][0]; } if (Math.abs(d) < 0.001) para++; }
+    for (var j = 0; j < sp.db.length; j++) { pico = Math.max(pico, sp.db[j]); if (sp.db[j] < -55) { sil += j ? sp.ct[j][0] - sp.ct[j - 1][0] : 0; silMax = Math.max(silMax, sil); } else sil = 0; }
+    var s = "som na emenda em " + sp.em.toFixed(2) + " s · arquivo entrou em " + ((sp.ct[0] ? sp.ct[0][1] : 0) - sp.ac).toFixed(2) + " s · " + (volta ? "ARQUIVO VOLTOU " + volta.toFixed(2) + " s aos " + Math.round(quando) + " ms" : "arquivo não voltou") + " · maior silêncio " + Math.round(silMax) + " ms · pico " + pico.toFixed(0) + " dB · quadros parados " + para + " de " + sp.ct.length;
+    try { VEDiag.nota("emenda", s); } catch (x) {} }
   /* camada de efeito (fora da tela): a mídia é desenhada aqui, recebe o efeito por modos de mistura e volta por cima com a intensidade escolhida */
   var EF = null, EF2 = null, GRAO = null, SEM_CK = false, PEGAR_CK = false;
   function tela2(k, W, H) { if (!k) k = document.createElement("canvas"); if (k.width !== W || k.height !== H) { k.width = W; k.height = H; } return k; }
