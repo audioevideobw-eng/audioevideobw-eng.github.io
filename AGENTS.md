@@ -4648,6 +4648,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   controle pelo celular também. Achado: teste_controle falhava desde a manhã (opção "Desativar" virou "Esconder") → acertado. O ESTÚDIO DE MOTION já tinha keyframes por item (não mexido).
   teste_video_movimento (novo), keyframes, video, video_app, controle, trava_olho, controle_ajustes 0 falhas; vigia ✅. NÃO testado em celular real. video-editor v119, ve-app v28, bw-tour v10, sw v477. PENTE FINO 408.
 - 14/12/2026 17:55 · Claude: APP BW 1.9.92 a partir do pacote PUBLICADO 1.9.91 — cartão e ícone do BW REDES (lista dos apps do PC, destino redes, redes.html na cópia sem internet), cópia sem internet com o site de hoje (aba Movimento e keyframes, áreas dos motions, aula bônus), novidades; teste-app ✓ (33 ferramentas); pacote 87,2 MB.
+- 14/12/2026 18:15 · Claude: BW-Setup.exe 1.9.92 gerado pelo Claude no PC do dono (nova guia do Explorador, com o controle da tela por ~1 min) e publicado (49 MB, versão conferida dentro do .exe).
 ## Pendências (dono)
 - [ ] (14/12 17:40) MOVIMENTO E KEYFRAMES: dono testar no PC e no celular (texto, motion, foto): entrada + durante + saída, velocidade, pontos livres; dizer quais prontos faltam.
 - [x] (14/12 16:30, dono: "funcionando") VÍDEO no direct do Reels Dg8JPObTUBF testado no ar: 2 respostas (16:08 e 16:12, código reels-mundo-mudou), direct e resposta pública sem erro. Recado para o time no projeto (claude/reels-mundo-mudou-direct-video.md): desligar o ManyChat nesse Reels.
