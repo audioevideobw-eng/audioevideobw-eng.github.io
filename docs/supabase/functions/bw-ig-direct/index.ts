@@ -39,9 +39,11 @@ export function temPalavra(texto: string, palavra: string): boolean {
   return t.includes(" " + palavra + " ");
 }
 // regra do post vence a regra geral (media_id vazio)
-export function escolheRegra(regras: L[], texto: string, mediaId: string): L | null {
+// regra de um post só vale nele (por media_id ou pelo shortcode do link, que já se sabe antes do id)
+export function doPost(r: L, mediaId: string, sc?: string): boolean { return (!!r.media_id && r.media_id === mediaId) || (!!r.shortcode && r.shortcode === sc); }
+export function escolheRegra(regras: L[], texto: string, mediaId: string, sc?: string): L | null {
   const casam = regras.filter((r) => r.ativa !== false && temPalavra(texto, r.palavra));
-  return casam.find((r) => r.media_id === mediaId) || casam.find((r) => !r.media_id) || null;
+  return casam.find((r) => doPost(r, mediaId, sc)) || casam.find((r) => !r.media_id && !r.shortcode) || null;
 }
 // código do post a partir do link (instagram.com/p/XXXX/, /reel/XXXX/, /tv/XXXX/)
 export function shortcode(link: string): string {
@@ -58,8 +60,16 @@ async function sha(t: string): Promise<string> {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+// link da regra (caminho dentro do site; vazio = Todos os materiais) com o código de origem antes do #
+export function linkDe(r: L, codigo?: string): string {
+  const cod = codigo || r.codigo, base = String(r.link || "materiais.html?m=todos").replace(/^\/+/, "");
+  const [cam, ancora] = base.split("#");
+  return SITE + cam + (cam.includes("?") ? "&" : "?") + "o=" + cod + (ancora ? "#" + ancora : "");
+}
+// texto próprio da regra ({link} vira o link com o código); sem texto próprio, o recado padrão dos materiais
 export function mensagem(r: L, codigo?: string): string {
-  return `Oi! Aqui está o material ${r.material}. É só tocar e baixar, não precisa de cadastro:\n${SITE}materiais.html?m=todos&o=${codigo || r.codigo}`;
+  if (r.mensagem) return String(r.mensagem).split("{link}").join(linkDe(r, codigo));
+  return `Oi! Aqui está o material ${r.material}. É só tocar e baixar, não precisa de cadastro:\n${linkDe(r, codigo)}`;
 }
 
 async function ig(caminho: string, token: string, init: RequestInit = {}): Promise<L> {
@@ -100,7 +110,7 @@ Deno.serve(async (req) => {
     const { data: adm } = await usr.rpc("is_bw_admin");
     if (adm !== true) return json({ erro: "SO_ADM" }, 403);
     const { data: resp } = await db.from("bw_ig_respostas").select("palavra,codigo,ok,erro,quando").order("quando", { ascending: false }).limit(30);
-    const { data: regras } = await db.from("bw_ig_regras").select("palavra,codigo,material,ativa,media_id").order("palavra");
+    const { data: regras } = await db.from("bw_ig_regras").select("palavra,codigo,material,ativa,media_id,shortcode,link,mensagem,resposta_publica,antes_ok").order("palavra");
     const { data: lista } = await db.from("bw_ig_posts").select("*");
     const base = { pronta: !!token, usuario: est.usuario || null, ultima: est.ultima || null, ultimo_erro: est.ultimo_erro || null,
       token_renovado: est.token_renovado || null, desde: est.desde || null, respostas: resp || [], regras: regras || [], lista: lista || [] };
@@ -165,9 +175,11 @@ Deno.serve(async (req) => {
     for (const m of media) {
       if (res.enviados >= MAX_ENVIOS) break;
       const coms: L[] = ((await ig(`/${m.id}/comments?fields=id,text,timestamp,username&limit=50`, token)).data || [])
-        .filter((c: L) => Date.parse(c.timestamp) > Math.max(limite, desde) && c.username !== est.usuario);
+        .filter((c: L) => Date.parse(c.timestamp) > limite && c.username !== est.usuario);
       res.vistos += coms.length;
-      const candidatos = coms.map((c) => ({ c, r: escolheRegra(regras, c.text, m.id) })).filter((x) => x.r);
+      // antes do marco zero só entra regra do próprio post marcada antes_ok (quem comentou antes de ligar)
+      const candidatos = coms.map((c) => ({ c, r: escolheRegra(regras, c.text, m.id, m.sc) }))
+        .filter((x) => x.r && (Date.parse(x.c.timestamp) > desde || (x.r.antes_ok && doPost(x.r, m.id, m.sc))));
       if (!candidatos.length) continue;
       const { data: ja } = await db.from("bw_ig_respostas").select("comment_id").in("comment_id", candidatos.map((x) => x.c.id));
       const feitos = new Set((ja || []).map((x: L) => x.comment_id));
@@ -178,6 +190,11 @@ Deno.serve(async (req) => {
           await ig(`/${est.ig_id}/messages`, token, { method: "POST", body: JSON.stringify({ recipient: { comment_id: c.id }, message: { text: mensagem(r!, codigoDoPost(lista || [], m.sc, r!) || r!.codigo) } }) });
           ok = true; res.enviados++;
         } catch (e) { erro = String(e).slice(0, 300); res.falhas++; }
+        // resposta pública no comentário só depois do direct dar certo (nunca "te mandei" sem ter mandado)
+        if (ok && r!.resposta_publica) {
+          try { await ig(`/${c.id}/replies`, token, { method: "POST", body: JSON.stringify({ message: String(r!.resposta_publica).slice(0, 300) }) }); res.publicas = (res.publicas || 0) + 1; }
+          catch (e) { erro = "pública: " + String(e).slice(0, 280); }
+        }
         // grava mesmo com erro: o Instagram só aceita uma resposta por comentário, não adianta insistir
         await db.from("bw_ig_respostas").insert({ comment_id: c.id, media_id: m.id, palavra: r!.palavra, codigo: codigoDoPost(lista || [], m.sc, r!) || r!.codigo, ok, erro });
       }
