@@ -4628,7 +4628,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   pelo dono no Secret IG_TOKEN (digest 6b052815…). 1ª rodada: "Cannot parse access token" — o token é EAA… (Facebook) e a função só falava com graph.instagram.com. Função
   adaptada aos dois tipos (tipoToken/limpaToken; EAA = graph.facebook.com, sem renovação; conta pela Página ou pelo id do @bwhubpro) — NÃO PUBLICADA (aguarda o "sim").
   Relatório com 18 telas reais, configurações e soluções: docs/instagram-direct/RELATORIO-2026-12-14.md. PENTE FINO 407.
+- 14/12/2026 16:05 · Claude (pedido do marketing, dono: "sim"): AULA BÔNUS "Como fiz o comercial O mundo mudou" (bonus-mundo-mudou, 1ª da trilha Primeiros passos na prática)
+  com o comercial hospedado no site (materiais/comercial-o-mundo-mudou.mp4 — academia.js aceita v = materiais/*.mp4) e o PDF de 12 páginas; o 1º play do vídeo do site
+  conta como play no bw-origem. DIRECT: regra de UM post (shortcode/media_id), texto próprio com {link}, resposta pública só depois do direct dar certo e antes_ok
+  (responde quem comentou antes de ligar, dentro dos 7 dias) — docs/sql/2026-12-14-ig-regra-post.sql. Sem texto provisório: o Instagram aceita UMA resposta privada
+  por comentário (o provisório queimaria o link). O dono aprovou publicar o material com o Maestro citado no PDF/vídeo. academia v12, aulas v7, materiais v7, bw-origem v2, sw v475.
 ## Pendências (dono)
+- [ ] (14/12 16:05) VÍDEO no direct: mandar o link do Reels "O mundo mudou" → Claude liga a regra (shortcode); equipe desliga o ManyChat nesse post; teste comentando "vídeo" de outra conta.
 - [ ] (14/12 15:50) DIRECT: "sim" para publicar a bw-ig-direct adaptada; depois comentar AULA de outra conta num post do direct e conferir o painel; equipe desliga o ManyChat nos posts que ficam com o direct.
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.
 - [ ] (14/12) iPhone: fechar e abrir o app, testar Motion (Itens, Efeitos, Biblioteca, Motions prontos, Projeto). TRANSIÇÕES: dono dizer o que acontece (trava, pisca, som) e em qual transição; mandar novo 🩺 (agora lista a transição).

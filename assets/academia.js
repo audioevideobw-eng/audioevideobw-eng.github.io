@@ -383,7 +383,7 @@
       h += yid
         ? '<button type="button" class="ac-yplay" data-yt="' + yid + '" aria-label="Assistir a vídeo-aula"><img src="https://i.ytimg.com/vi/' + yid + '/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button>' +
           '<a class="ac-ytl" href="https://www.youtube.com/watch?v=' + yid + '" target="_blank" rel="noopener">Abrir no YouTube ›</a>'
-        : /^https:\/\//.test(a.v) ? '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>' : "";
+        : /^(https:\/\/|materiais\/[a-z0-9][a-z0-9._-]*\.mp4$)/i.test(a.v) ? '<video class="ac-video" controls playsinline preload="metadata" src="' + esc(a.v) + '"></video>' : "";
     }
     MATS().filter(function (m) { return m.aula === a.id; }).forEach(function (mt) {
       h += '<div class="ac-mat" style="--c:' + t.cor + '"><span>📄</span><div><b>' + esc(mt.t && mt.t !== a.t ? "PDF: " + mt.t.toUpperCase() : "MATERIAL DESTA AULA EM PDF") + '</b><small>' + esc(mt.d || "Guia para baixar, sem cadastro.") + '</small></div>' +

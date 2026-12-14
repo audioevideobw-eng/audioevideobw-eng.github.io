@@ -40,6 +40,17 @@ window.BWAcademiaAulas = [
       q: { p: "Qual é a parte mais importante de cada aula?", o: ["A tarefa prática", "Pular para a próxima", "Só ler o título"], c: 0 } }
   ]},
   { id: "pratica", nome: "Primeiros passos na prática", ic: "✨", cor: "#4C8DFF", f: "Aulas curtas das nossas redes: comece pequeno e veja o que a Muse faz de verdade.", aulas: [
+    { id: "bonus-mundo-mudou", t: "Como fiz o comercial \"O mundo mudou\" com várias IAs", min: 8, p: 1, v: "materiais/comercial-o-mundo-mudou.mp4", ab: 1, dest: 1,
+      r: "17 takes, 7 ferramentas: os prompts, o custo de cada take e os erros pra você não repetir.",
+      x: ["Um Reels de 1min15 em que cópias minhas feitas por IA mostram o que dá pra fazer hoje. No fim, cada take mostra qual IA fez a imagem e qual fez o vídeo, e o público vota em qual ficou mais real.",
+          "Trabalhei como um diretor com uma equipe: uma IA para as imagens com o meu rosto, outra para animar, outra para fazer a foto falar com a minha voz e uma coordenando, conferindo e montando o vídeo. Imagem primeiro, vídeo depois: a foto é aprovada antes de animar.",
+          "O que mais economizou crédito: roteiro e figurino fechados antes de gerar, roupa lisa sem logo, avatar falando sempre em close com fala calma, 1 teste curto antes do lote, 1 variação por geração e formato vertical escolhido em toda ferramenta. Transição, zoom, tela de aplicativo e efeitos sonoros ficam na edição, não na IA.",
+          "O PDF traz os 17 takes com a ferramenta e o custo de cada um, os prompts reais para copiar, a tabela dos erros com o que teria evitado o retrabalho, o checklist antes de gastar crédito e uma skill para colar na sua IA."],
+      fl: [["📝", "Roteiro"], ["🖼", "Imagem"], ["🎬", "Animar"], ["🗣", "Voz e boca"], ["✂️", "Edição"]],
+      ex: { ruim: "Faz um vídeo meu falando sobre o meu negócio.", bom: "Homem de polo escura editando vídeo numa ilha de edição, visto de 3/4 por trás. As mãos se movem no teclado e no mouse, a timeline avança nos monitores. A câmera desliza devagar para o lado. Realista, sem cortes, sem texto." },
+      pr: "Você é meu diretor de produção de vídeos com IA. Antes de qualquer geração: me ajude a fechar o roteiro com a duração de cada fala, defina o figurino de cada cena (roupa lisa, sem logo) e monte uma tabela take a take com ferramenta de imagem, ferramenta de vídeo, custo estimado e alternativa mais barata. Para cada take, escreva o prompt assim: quem + onde + o que se move + movimento de câmera + \"realista, sem cortes, sem texto\". Mostre o custo total e espere minha aprovação antes de gerar.",
+      ps: ["Assista ao comercial e escolha o take que achou mais real", "Baixe o PDF e leia a parte 6 (erros) antes de abrir qualquer ferramenta", "Cole o pedido pronto na sua IA e monte a tabela do seu primeiro vídeo"],
+      q: { p: "Qual regra mais economizou crédito no comercial?", o: ["Gerar várias variações e escolher a melhor", "Fazer 1 teste curto e aprovar antes de gerar o lote", "Deixar a transição de rosto para a IA de vídeo"], c: 1 } },
     { id: "pp-bonus-comece-pequeno", t: "Comece pequeno com IA", min: 5, p: 1, v: "https://youtu.be/xQZY3YRbNT4", ab: 1, dest: 1,
       r: "5 lições para usar IA sem entregar tudo no primeiro dia.",
       x: ["Não entregue a empresa inteira para a IA no primeiro dia. Comece pequeno, confira o resultado e aumente aos poucos.",

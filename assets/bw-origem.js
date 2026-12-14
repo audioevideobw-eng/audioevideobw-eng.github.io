@@ -33,4 +33,9 @@
     if (p) registrar("pdf", p[1]);
     else if (/youtube\.com\/watch|youtu\.be\//.test(h) && a.classList.contains("ac-ytl")) registrar("play", alvoDaPagina());
   }, true);
+  /* vídeo da aula hospedado no site: o 1º play conta como play */
+  document.addEventListener("play", function (e) {
+    var v = e.target; if (!v || !v.classList || !v.classList.contains("ac-video") || v.__bwPlay) return;
+    v.__bwPlay = 1; registrar("play", alvoDaPagina());
+  }, true);
 })();
