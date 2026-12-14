@@ -524,22 +524,65 @@
      Entre dois pontos o valor anda suave (entra e sai devagar). comKf(c, T) devolve o take com os valores daquele instante — o desenho usa só isso. */
   var KFP = ["esc", "x", "y", "giro", "op"], KFN = {esc: "Tamanho", x: "Posição ↔", y: "Posição ↕", giro: "Giro", op: "Opacidade"};
   function kfBase(c, k) { return k === "esc" ? (c.esc || 100) : k === "op" ? (c.op == null ? 100 : c.op) : (c[k] || 0); }
-  function kfVal(a, rel) { if (rel <= a[0].t) return a[0].v; var n = a.length; if (rel >= a[n - 1].t) return a[n - 1].v; for (var i = 1; i < n; i++) if (rel <= a[i].t) { var p = (rel - a[i - 1].t) / Math.max(0.0001, a[i].t - a[i - 1].t); p = p * p * (3 - 2 * p); return a[i - 1].v + (a[i].v - a[i - 1].v) * p; } return a[n - 1].v; }
+  /* 14/12 (dono: "aba de keyframes para cada elemento… modelos de velocidade, entradas, opacidade… e o livre"): os pontos valem para VÍDEO, FOTO, TEXTO e ELEMENTO/MOTION.
+     Cada ponto pode ter `e` = como o valor CHEGA nele (KFE) e `g` = de qual pronto ele veio (e entrada · m durante · s saída; sem g = ponto livre da pessoa).
+     c.kfm = {e, m, s, de, ds, vel, d} é a receita dos prontos: kfRefazer(c) troca só os pontos com g e deixa os livres; tudo() refaz quando a duração muda. */
+  var KFE = {suave: {n: "Suave", f: function (p) { return p * p * (3 - 2 * p); }}, linear: {n: "Constante", f: function (p) { return p; }}, acelera: {n: "Acelera", f: function (p) { return p * p * p; }},
+    freia: {n: "Freia", f: function (p) { return 1 - Math.pow(1 - p, 3); }}, elastico: {n: "Passa e volta", f: function (p) { var a = 1.70158, q = p - 1; return 1 + (a + 1) * q * q * q + a * q * q; }},
+    quique: {n: "Quica", f: function (p) { var n = 7.5625, d = 2.75; if (p < 1 / d) return n * p * p; if (p < 2 / d) { p -= 1.5 / d; return n * p * p + 0.75; } if (p < 2.5 / d) { p -= 2.25 / d; return n * p * p + 0.9375; } p -= 2.625 / d; return n * p * p + 0.984375; }},
+    salto: {n: "Salto", f: function (p) { return p < 1 ? 0 : 1; }}};
+  var KFR = {esc: [5, 300, "%"], x: [-80, 80, "%"], y: [-80, 80, "%"], giro: [-360, 360, "°"], op: [0, 100, "%"]};
+  function kfVal(a, rel) { if (rel <= a[0].t) return a[0].v; var n = a.length; if (rel >= a[n - 1].t) return a[n - 1].v; for (var i = 1; i < n; i++) if (rel <= a[i].t) { var p = (rel - a[i - 1].t) / Math.max(0.0001, a[i].t - a[i - 1].t); p = (KFE[a[i].e] || KFE.suave).f(p); return a[i - 1].v + (a[i].v - a[i - 1].v) * p; } return a[n - 1].v; }
   function comKf(c, t) { if (!c.kf) return c; var o = null, rel = t - c.ini; KFP.forEach(function (k) { var a = c.kf[k]; if (a && a.length) { o = o || Object.create(c); o[k] = kfVal(a, rel); } }); return o || c; }
   function kfTem(c, k, rel) { var a = c.kf && c.kf[k]; if (!a) return -1; for (var i = 0; i < a.length; i++) if (Math.abs(a[i].t - rel) < 0.045) return i; return -1; }
-  function kfPor(c, k, rel, v) { c.kf = c.kf || {}; var a = c.kf[k] = c.kf[k] || [], i = kfTem(c, k, rel); rel = Math.round(lim(rel, 0, c.dur) * 100) / 100; if (i >= 0) a[i].v = v; else { a.push({t: rel, v: v}); a.sort(function (p, q) { return p.t - q.t; }); } }
+  function kfPor(c, k, rel, v) { c.kf = c.kf || {}; var a = c.kf[k] = c.kf[k] || [], i = kfTem(c, k, rel); rel = Math.round(lim(rel, 0, c.dur) * 100) / 100; if (i >= 0) { a[i].v = v; delete a[i].g; } else { a.push({t: rel, v: v}); a.sort(function (p, q) { return p.t - q.t; }); } }
   function kfTirar(c, k, rel) { var i = kfTem(c, k, rel); if (i < 0) return; c.kf[k].splice(i, 1); if (!c.kf[k].length) delete c.kf[k]; if (!Object.keys(c.kf).length) delete c.kf; }
   function kfConta(c) { var n = 0; if (c.kf) KFP.forEach(function (k) { n += (c.kf[k] || []).length; }); return n; }
-  var KFPRE = {zoomIn: {nome: "Zoom lento (aproxima)", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, e], [c.dur, Math.round(e * 1.18)]]}; }},
-    zoomOut: {nome: "Zoom lento (afasta)", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.round(e * 1.18)], [c.dur, e]]}; }},
-    dir: {nome: "Deslizar →", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], x: [[0, -4], [c.dur, 4]]}; }},
-    esq: {nome: "Deslizar ←", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], x: [[0, 4], [c.dur, -4]]}; }},
-    sobe: {nome: "Subir devagar", f: function (c) { var e = kfBase(c, "esc"); return {esc: [[0, Math.max(e, 112)], [c.dur, Math.max(e, 112)]], y: [[0, 4], [c.dur, -4]]}; }},
-    entra: {nome: "Entrar de baixo", f: function (c) { var d = Math.min(0.8, c.dur / 2), y = kfBase(c, "y"); return {y: [[0, y + 60], [d, y]], op: [[0, 0], [d * 0.6, kfBase(c, "op")]]}; }},
-    surge: {nome: "Surgir crescendo", f: function (c) { var d = Math.min(0.7, c.dur / 2), e = kfBase(c, "esc"); return {esc: [[0, Math.round(e * 0.6)], [d, e]], op: [[0, 0], [d * 0.7, kfBase(c, "op")]]}; }}};
-  function kfPreset(c, q) { var r = KFPRE[q].f(c); c.kf = {}; Object.keys(r).forEach(function (k) { c.kf[k] = r[k].map(function (p) { return {t: Math.round(p[0] * 100) / 100, v: p[1]}; }); }); }
-  function kfDividir(c, d, dl) { if (!c.kf) return; var antes = {}, depois = {}; KFP.forEach(function (k) { var a = c.kf[k]; if (!a || !a.length) return; var vm = kfVal(a, dl), e = a.filter(function (p) { return p.t < dl - 0.01; }), f = a.filter(function (p) { return p.t > dl + 0.01; }).map(function (p) { return {t: Math.round((p.t - dl) * 100) / 100, v: p.v}; });
-      e.push({t: Math.round(dl * 100) / 100, v: vm}); f.unshift({t: 0, v: vm}); antes[k] = e; depois[k] = f; }); c.kf = antes; d.kf = depois; }
+  function posPor(c, k, v) { if (c.kf && c.kf[k] && c.kf[k].length) kfPor(c, k, lim(T - c.ini, 0, c.dur), v); else c[k] = v; }   /* arrastar/pinçar na prévia: com pontos naquele ajuste, grava ponto na agulha */
+  /* PRONTOS. Entrada e saída recebem V(k) = o valor em que o item fica (ou de onde sai) e devolvem pontos em tempo 0…1 [tempo, valor, chegada]; o DURANTE recebe o item e B(k) = valor fixo */
+  var KFIN = {surgir: {nome: "Surgir", f: function (V) { return {op: [[0, 0], [1, V("op")]]}; }},
+    baixo: {nome: "De baixo ↑", f: function (V) { return {y: [[0, V("y") + 45], [1, V("y"), "freia"]], op: [[0, 0], [0.6, V("op")]]}; }},
+    cima: {nome: "De cima ↓", f: function (V) { return {y: [[0, V("y") - 45], [1, V("y"), "freia"]], op: [[0, 0], [0.6, V("op")]]}; }},
+    esq: {nome: "Da esquerda →", f: function (V) { return {x: [[0, V("x") - 70], [1, V("x"), "freia"]], op: [[0, 0], [0.5, V("op")]]}; }},
+    dir: {nome: "Da direita ←", f: function (V) { return {x: [[0, V("x") + 70], [1, V("x"), "freia"]], op: [[0, 0], [0.5, V("op")]]}; }},
+    crescer: {nome: "Crescendo", f: function (V) { return {esc: [[0, V("esc") * 0.55], [1, V("esc"), "freia"]], op: [[0, 0], [0.7, V("op")]]}; }},
+    encolher: {nome: "Vindo de perto", f: function (V) { return {esc: [[0, V("esc") * 1.7], [1, V("esc"), "freia"]], op: [[0, 0], [0.6, V("op")]]}; }},
+    pop: {nome: "Pop (passa e volta)", f: function (V) { return {esc: [[0, V("esc") * 0.3], [1, V("esc"), "elastico"]], op: [[0, 0], [0.3, V("op")]]}; }},
+    cair: {nome: "Cai e quica", f: function (V) { return {y: [[0, V("y") - 70], [1, V("y"), "quique"]], op: [[0, 0], [0.15, V("op")]]}; }},
+    girar: {nome: "Girando", f: function (V) { return {giro: [[0, V("giro") - 140], [1, V("giro"), "freia"]], esc: [[0, V("esc") * 0.6], [1, V("esc"), "freia"]], op: [[0, 0], [0.6, V("op")]]}; }}};
+  var KFOUT = {sumir: {nome: "Sumir", f: function (V) { return {op: [[0, V("op")], [1, 0]]}; }},
+    baixo: {nome: "Para baixo ↓", f: function (V) { return {y: [[0, V("y")], [1, V("y") + 45, "acelera"]], op: [[0.4, V("op")], [1, 0]]}; }},
+    cima: {nome: "Para cima ↑", f: function (V) { return {y: [[0, V("y")], [1, V("y") - 45, "acelera"]], op: [[0.4, V("op")], [1, 0]]}; }},
+    esq: {nome: "Para a esquerda ←", f: function (V) { return {x: [[0, V("x")], [1, V("x") - 70, "acelera"]], op: [[0.5, V("op")], [1, 0]]}; }},
+    dir: {nome: "Para a direita →", f: function (V) { return {x: [[0, V("x")], [1, V("x") + 70, "acelera"]], op: [[0.5, V("op")], [1, 0]]}; }},
+    encolher: {nome: "Encolhendo", f: function (V) { return {esc: [[0, V("esc")], [1, V("esc") * 0.5, "acelera"]], op: [[0.3, V("op")], [1, 0]]}; }},
+    crescer: {nome: "Crescendo e sumindo", f: function (V) { return {esc: [[0, V("esc")], [1, V("esc") * 1.6, "acelera"]], op: [[0.2, V("op")], [1, 0]]}; }},
+    girar: {nome: "Girando", f: function (V) { return {giro: [[0, V("giro")], [1, V("giro") + 140, "acelera"]], esc: [[0, V("esc")], [1, V("esc") * 0.6, "acelera"]], op: [[0.4, V("op")], [1, 0]]}; }}};
+  function kfOnda(v0, amp, D, per) { var n = Math.max(2, Math.round(D / per) * 2), r = []; for (var i = 0; i <= n; i++) r.push([i / n, v0 + (i % 2 ? amp : (i === 0 || i === n ? 0 : -amp))]); return r; }
+  var KFPRE = {zoomIn: {nome: "Zoom lento (aproxima)", f: function (c, B) { var e = B("esc"); return {esc: [[0, e], [1, Math.round(e * 1.18)]]}; }},
+    zoomOut: {nome: "Zoom lento (afasta)", f: function (c, B) { var e = B("esc"); return {esc: [[0, Math.round(e * 1.18)], [1, e]]}; }},
+    dir: {nome: "Deslizar →", f: function (c, B) { var e = B("esc"), tk = c.tipo === "video" || c.tipo === "imagem", r = {x: [[0, B("x") - 4], [1, B("x") + 4]]}; if (tk) r.esc = [[0, Math.max(e, 112)], [1, Math.max(e, 112)]]; return r; }},
+    esq: {nome: "Deslizar ←", f: function (c, B) { var e = B("esc"), tk = c.tipo === "video" || c.tipo === "imagem", r = {x: [[0, B("x") + 4], [1, B("x") - 4]]}; if (tk) r.esc = [[0, Math.max(e, 112)], [1, Math.max(e, 112)]]; return r; }},
+    sobe: {nome: "Subir devagar", f: function (c, B) { var e = B("esc"), tk = c.tipo === "video" || c.tipo === "imagem", r = {y: [[0, B("y") + 4], [1, B("y") - 4]]}; if (tk) r.esc = [[0, Math.max(e, 112)], [1, Math.max(e, 112)]]; return r; }},
+    flutuar: {nome: "Flutuar", f: function (c, B, D) { return {y: kfOnda(B("y"), 2.2, D, 2.4)}; }},
+    pulsar: {nome: "Pulsar", f: function (c, B, D) { return {esc: kfOnda(B("esc"), B("esc") * 0.05, D, 1.2)}; }},
+    balancar: {nome: "Balançar", f: function (c, B, D) { return {giro: kfOnda(B("giro"), 5, D, 1.6)}; }},
+    piscar: {nome: "Piscar", f: function (c, B, D) { return {op: kfOnda(B("op") * 0.7, B("op") * 0.3, D, 1)}; }},
+    volta: {nome: "Dar uma volta", f: function (c, B) { return {giro: [[0, B("giro")], [1, B("giro") + 360, "linear"]]}; }}};
+  var KFMOV = KFPRE;
+  function kfRefazer(c) { var m = c.kfm, livres = {}, r1 = function (v) { return Math.round(v * 10) / 10; }; KFP.forEach(function (k) { var a = (c.kf && c.kf[k] || []).filter(function (p) { return !p.g; }); if (a.length) livres[k] = a; });
+    if (!m || (!m.e && !m.s && !m.m)) { delete c.kfm; if (Object.keys(livres).length) c.kf = livres; else delete c.kf; return; }
+    var D = c.dur, de = m.e && KFIN[m.e] ? Math.min(m.de || 0.6, D * 0.45) : 0, ds = m.s && KFOUT[m.s] ? Math.min(m.ds || 0.6, D * 0.45) : 0, a0 = de, b0 = D - ds, G = {}, B = function (k) { return kfBase(c, k); };
+    var poe = function (R, t0, td, g) { Object.keys(R).forEach(function (k) { if (KFP.indexOf(k) < 0) return; var l = R[k].map(function (p, i) { var o = {t: Math.round((t0 + p[0] * td) * 100) / 100, v: r1(p[1]), g: g}, e = i ? (m.vel || p[2]) : null; if (e && e !== "suave") o.e = e; return o; }); G[k] = g === "e" ? l.concat(G[k] || []) : (G[k] || []).concat(l); }); };
+    if (m.m && KFMOV[m.m]) poe(KFMOV[m.m].f(c, B, Math.max(0.1, b0 - a0)), a0, b0 - a0, "m");
+    var ini = {}, fim = {}; KFP.forEach(function (k) { ini[k] = G[k] ? G[k][0].v : B(k); fim[k] = G[k] ? G[k][G[k].length - 1].v : B(k); });
+    if (de) poe(KFIN[m.e].f(function (k) { return ini[k]; }), 0, de, "e"); if (ds) poe(KFOUT[m.s].f(function (k) { return fim[k]; }), b0, ds, "s");
+    var kf = {}; KFP.forEach(function (k) { var l = (livres[k] || []).concat(G[k] || []), r = []; l.forEach(function (p) { if (!r.some(function (q) { return Math.abs(q.t - p.t) < 0.011; })) r.push(p); }); r.sort(function (p, q) { return p.t - q.t; }); if (r.length) kf[k] = r; });
+    if (Object.keys(kf).length) c.kf = kf; else delete c.kf; m.d = D; }
+  function kfAjustar() { P.clips.forEach(function (c) { if (c.kfm && c.kfm.d !== c.dur) kfRefazer(c); }); }
+  function kfPreset(c, q) { c.kfm = c.kfm || {}; if (q && KFMOV[q]) c.kfm.m = q; else delete c.kfm.m; delete c.kfm.vel; kfRefazer(c); }
+  function kfDividir(c, d, dl) { delete c.kfm; delete d.kfm; if (!c.kf) return; var antes = {}, depois = {}, limpo = function (p, t) { var o = {t: t, v: p.v}; if (p.e) o.e = p.e; return o; }; KFP.forEach(function (k) { var a = c.kf[k]; if (!a || !a.length) return; var vm = kfVal(a, dl), prox = a.filter(function (p) { return p.t > dl + 0.01; })[0], e = a.filter(function (p) { return p.t < dl - 0.01; }).map(function (p) { return limpo(p, p.t); }), f = a.filter(function (p) { return p.t > dl + 0.01; }).map(function (p) { return limpo(p, Math.round((p.t - dl) * 100) / 100); });
+      var corte = {t: Math.round(dl * 100) / 100, v: vm}; if (prox && prox.e) corte.e = prox.e; e.push(corte); f.unshift({t: 0, v: vm}); antes[k] = e; depois[k] = f; }); c.kf = antes; d.kf = depois; }
   function dividirEm(c, t) { t = Math.round(t * 20) / 20; if (c && c.trava) return null; if (!c || t <= c.ini + 0.05 || t >= c.ini + c.dur - 0.05) return null;
     var d = JSON.parse(JSON.stringify(c)); d.id = uid(); d.ini = t; d.dur = Math.round((c.ini + c.dur - t) * 100) / 100; if (d.leg) { var dl = t - c.ini; d.leg.pal = d.leg.pal.map(function (w) { return {w: w.w, i: w.i - dl, f: w.f - dl}; }).filter(function (w) { return (w.i + w.f) / 2 >= 0; }); c.leg.pal = c.leg.pal.filter(function (w) { return (w.i + w.f) / 2 < dl; }); d.txt = d.leg.pal.map(function (w) { return w.w; }).join(" ") || d.txt; c.txt = c.leg.pal.map(function (w) { return w.w; }).join(" ") || c.txt; } if (c.tipo !== "texto" && c.tipo !== "imagem") d.corte = (c.corte || 0) + (t - c.ini) * vel(c); d.fin = 0; d.trans = null; kfDividir(c, d, t - c.ini); c.dur = Math.round((t - c.ini) * 100) / 100; c.fout = 0; P.clips.push(d); return d; }
   function dividir() { var c = sel(), alvos = c ? [c] : P.clips.filter(function (x) { return T > x.ini + 0.05 && T < x.ini + x.dur - 0.05; });
@@ -587,13 +630,13 @@
   function colar() { if (!COPIA) { aviso("Nada copiado ainda (Ctrl+C num clipe).", true); return; } if (Array.isArray(COPIA)) { var b0 = Math.min.apply(null, COPIA.map(function (x) { return x.ini; })), nv = []; COPIA.forEach(function (x) { var k = JSON.parse(JSON.stringify(x)); k.id = uid(); k.ini = Math.round((T + x.ini - b0) * 20) / 20; P.clips.push(k); nv.push(k.id); }); GRUPO = nv; SEL = nv[0]; tudo(); aviso(nv.length + " takes colados na agulha."); return; }
     var d = JSON.parse(JSON.stringify(COPIA)); d.id = uid(); d.ini = Math.round(T * 20) / 20; P.clips.push(d); SEL = d.id; tudo(); aviso("Colado na agulha."); }
   /* COPIAR E COLAR AJUSTES (atributos) de um take em outro: cada grupo só entra onde faz sentido (som em quem tem som, imagem em quem tem imagem) */
-  var ATRIB = null, AT_VIS = ["kf", "mescla", "ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz", "hum", "sib", "eco", "eq", "tsom", "rev"], AT_TEMPO = ["fin", "fout"];
+  var ATRIB = null, AT_VIS = ["kf", "kfm", "mescla", "ia", "grade", "op", "esc", "x", "y", "encaixe", "efeito", "efInt", "efs", "nos", "ck", "ckCor", "ckModo", "ckNivel", "ckInt", "ckSuave", "ckLimpa", "ckSombra"], AT_TXT = ["fonte", "tam", "cor", "fundo", "op"], AT_SOM = ["vol", "normG", "ruido", "voz", "hum", "sib", "eco", "eq", "tsom", "rev"], AT_TEMPO = ["fin", "fout"];
   function temSom(c) { return c.tipo === "video" || c.tipo === "audio"; }
   function temImg(c) { return c.tipo === "video" || c.tipo === "imagem"; }
   /* ⟲ REMOVER ATRIBUTOS (24/11, dono: "no vídeo também, no menu do clique com o mouse"): o take volta ao original — sai cor, efeitos, chroma,
      pessoa e fundo, máscara, divisão de tela, transição, rastreio, posição/tamanho/opacidade, entradas suaves e tratamento de som.
      FICAM: o arquivo, o lugar na linha do tempo, os cortes, a velocidade, o texto escrito e o conteúdo do motion. Entra no desfazer. */
-  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "kf", "mescla", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "hum", "sib", "eco", "eq", "tsom", "rev", "ctl", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
+  var ATRIB_TIRAR = ["efeito", "efInt", "efs", "grade", "look", "corr", "nos", "ck", "ia", "selm", "tela", "trans", "rastro", "kf", "kfm", "giro", "mescla", "x", "y", "esc", "op", "encaixe", "fin", "fout", "vol", "normG", "ruido", "voz", "hum", "sib", "eco", "eq", "tsom", "rev", "ctl", "anima", "fundo", "cor", "frente", "raio", "velAnel", "fonte", "esp", "giro", "fh", "fv"];
   function temAtrib(c) { return ATRIB_TIRAR.some(function (k) { return c[k] != null && c[k] !== "" && !(k === "esc" && c[k] === 100) && !(k === "op" && c[k] === 100) && !((k === "x" || k === "y") && !c[k]) && !(k === "vol" && c[k] === 100); }); }
   function removerAtrib(lst) { lst = (lst || []).filter(Boolean); if (!lst.length) return; lst.forEach(function (c) { ATRIB_TIRAR.forEach(function (k) { delete c[k]; });
       if (c.tipo === "texto") { c.tam = c.tam || 6; } if (c.tipo === "elemento" || c.tipo === "imagem" || c.tipo === "video") { c.esc = 100; c.op = 100; c.x = 0; c.y = 0; delete c.ex; delete c.ey; } if (c.tipo === "elemento" && String(c.el).indexOf("mo:") === 0) c.cor = "#FFC24A"; });
@@ -1406,9 +1449,9 @@
     if (l.length) h += '<label class="um"><span>Zoom da mídia na área</span><input type="range" min="100" max="300" step="5" data-mon="azoom" value="' + (+((c.mo || {}).azoom) || 100) + '" aria-label="Zoom da mídia na área"></label>';
     if (q) h += '<label class="um"><span>Quantidade de áreas (' + q[0] + ' a ' + q[1] + ')</span><input type="number" min="' + q[0] + '" max="' + q[1] + '" step="1" data-mon="aqtd" value="' + (+((c.mo || {}).aqtd) || q[2]) + '" aria-label="Quantidade de áreas"></label>';
     return h; }
-  function desenharElemento(c0, t) { var c = comRastro(c0, t), W = cv.width, H = cv.height, a = (c.op == null ? 100 : c.op) / 100 * fade(c0, t); if (a <= 0.001) return;
+  function desenharElemento(c0, t) { var c = comRastro(comKf(c0, t), t), W = cv.width, H = cv.height, a = (c.op == null ? 100 : c.op) / 100 * fade(c0, t); if (a <= 0.001) return;
     var X = W / 2 + (c.x || 0) / 100 * W, Y = H / 2 + (c.y || 0) / 100 * H, R = Math.min(W, H) * 0.12 * (c.esc || 100) / 100, k = c0.el || "fogo", rel = t - c0.ini, cor = c0.cor || "";
-    cx.save(); cx.globalAlpha = a;
+    cx.save(); cx.globalAlpha = a; if (c.giro) { cx.translate(X, Y); cx.rotate(c.giro * Math.PI / 180); cx.translate(-X, -Y); }   /* 14/12: giro (pontos de movimento) */
     if (k.indexOf("cvfx:") === 0) { var CE = window.BWConviteAnim && BWConviteAnim.EFEITOS[k.slice(5)]; if (CE) { try { CE.f(cx, W, H, rel, c0.cores || [cor || "#141826", "#2b2346", cor || "#ffd23f"]); } catch (x) {} } cx.restore(); return; }
     /* MOTIONS do BW Reels (textos animados, gráficos, eventos…): desenho direto no canvas, leve, igual na prévia e no vídeo final */
     if (k.indexOf("mo:") === 0) { if (c0.mo && c0.mo._fonte) garantirFonte(c0.mo._fonte); var vtm = k.indexOf("mo:vt-") === 0; if (vtm) window.__bwMoM = {m: moFontes(c0, t), zoom: Math.max(1, Math.min(3, (c0.mo && +c0.mo.azoom || 100) / 100)), qtd: c0.mo && +c0.mo.aqtd || 0};
@@ -1608,7 +1651,10 @@
         x += it.w + esp; }); });
     g.restore();
   }
-  function desenharTexto(c, t, parte) {
+  /* 14/12: MOVIMENTO no texto — posição e opacidade pelos pontos; tamanho (c.esc) e giro em volta do centro do texto */
+  function desenharTexto(c, t, parte) { var k = comKf(c, t), e = (k.esc || 100) / 100, g = k.giro || 0; if (e === 1 && !g) return desenharTexto0(k, t, parte);
+    var q = comRastro(k, t, "tam"), X = cv.width / 2 + (q.x || 0) / 100 * cv.width, Y = cv.height / 2 + (q.y || 0) / 100 * cv.height; cx.save(); cx.translate(X, Y); if (g) cx.rotate(g * Math.PI / 180); cx.scale(e, e); cx.translate(-X, -Y); try { desenharTexto0(k, t, parte); } finally { cx.restore(); } }
+  function desenharTexto0(c, t, parte) {
     c = comRastro(c, t, "tam");
     if (c.leg) { cx.save(); cx.globalAlpha = (c.op == null ? 100 : c.op) / 100 * fade(c, t); desenharLegenda(c, t, cx, cv.width, cv.height); cx.restore(); return; }
     if (c.anima === "anel") { textoAnel(c, t, parte || "tudo"); return; }
@@ -1767,7 +1813,7 @@
     return depois - antes < 0.12; }
   function guardarQuadro() { var W = cv.width, H = cv.height; if (!W || !H) return; if (!BKP) BKP = document.createElement("canvas"); if (BKP.width !== W || BKP.height !== H) { BKP.width = W; BKP.height = H; BKP.__ok = 0; }
     try { BKP.getContext("2d").drawImage(cv, 0, 0); BKP.__ok = 1; bkpEm = performance.now(); } catch (x) {} }
-  function desenhar() { if (!window.__veAlcas) alcasVideo();
+  function desenhar() { if (!window.__veAlcas) alcasVideo(); kfAgulha();
     nitChecar(); FALTOU = false;
     var t = T, W = cv.width, H = cv.height, frente = []; cx.fillStyle = "#000"; cx.fillRect(0, 0, W, H);
     /* 03/12 (dono, Android e iPhone v83: "leve apagão na transição entre takes no play"): tocando, na folga de centésimos entre dois takes e nos primeiros
@@ -2162,6 +2208,33 @@
   function fxGravar(c, L) { L = L.filter(function (x) { return x && EFEITOS[x.k]; }); if (!L.length) { c.efeito = ""; delete c.efs; return; }
     c.efeito = L[0].k; c.efInt = L[0].int == null ? 85 : L[0].int; c.efs = L.map(function (x, i) { var o = {modo: x.modo || "fixo"}; if (x.dur) o.dur = x.dur; if (x.chaves) o.chaves = x.chaves.map(function (q) { return {t: q.t, v: q.v}; }); if (i) { o.k = x.k; o.int = x.int; } return o; }); }
   function fxModelo(c, m) { fxGravar(c, m.L.map(function (x) { var o = JSON.parse(JSON.stringify(x)); if (o.chaves) o.chaves = o.chaves.map(function (q) { return {t: Math.round(q.f * c.dur * 100) / 100, v: q.v}; }); return o; })); }
+  /* 14/12: a ABA DE MOVIMENTO de todo item visual (vídeo, foto, texto, elemento, motion): prontos em 3 passos, velocidade com desenho da curva e o LIVRE (linha do tempo dos pontos) */
+  var KFT_T = -1;
+  function kfCurva(q) { var f = KFE[q].f, d = ""; for (var i = 0; i <= 14; i++) { var p = i / 14; d += (i ? "L" : "M") + (2 + 24 * p).toFixed(1) + " " + (15 - 12 * Math.max(-0.15, Math.min(1.2, f(p)))).toFixed(1); } return d; }
+  function kfHtml(c) { var rel = lim(T - c.ini, 0, c.dur), ck = comKf(c, T), m = c.kfm || {}, D = Math.max(0.01, c.dur);
+    var chips = function (Lst, attr, at) { return '<div class="ve-chips"><button type="button" ' + attr + '=""' + (!at ? ' class="on"' : "") + '>Nenhum</button>' + Object.keys(Lst).map(function (q) { return '<button type="button" ' + attr + '="' + q + '"' + (at === q ? ' class="on"' : "") + '>' + Lst[q].nome + '</button>'; }).join("") + '</div>'; };
+    var durs = function (lado, v) { return '<div class="ve-chips ve-kfd"><em>Duração</em>' + [0.3, 0.6, 1, 1.6].map(function (d) { return '<button type="button" data-kfdur="' + lado + ":" + d + '"' + (Math.abs((v || 0.6) - d) < 0.01 ? ' class="on"' : "") + '>' + String(d).replace(".", ",") + ' s</button>'; }).join("") + '</div>'; };
+    var naAg = null, tot = 0; KFP.forEach(function (k) { (c.kf && c.kf[k] || []).forEach(function (p) { tot++; if (Math.abs(p.t - rel) < 0.045 && naAg == null) naAg = p.e || "suave"; }); }); var ezAt = naAg || m.vel || "";
+    var h = '<p class="ve-nota" style="margin:0 0 6px">Escolha um pronto em cada passo ou faça do seu jeito no LIVRE. Toque em ▶ para ver.</p>' +
+      '<p class="ve-sub">1 · ENTRADA (como aparece)</p>' + chips(KFIN, "data-kfin", m.e) + (m.e ? durs("e", m.de) : "") +
+      '<p class="ve-sub">2 · DURANTE (enquanto está na tela)</p>' + chips(KFMOV, "data-kfpre", m.m) +
+      '<p class="ve-sub">3 · SAÍDA (como some)</p>' + chips(KFOUT, "data-kfout", m.s) + (m.s ? durs("s", m.ds) : "") +
+      '<p class="ve-sub">VELOCIDADE (o jeito de andar entre os pontos)</p><div class="ve-chips ve-kfe">' + Object.keys(KFE).map(function (q) { return '<button type="button" data-kfe="' + q + '"' + (ezAt === q ? ' class="on"' : "") + '><svg viewBox="0 0 28 18" aria-hidden="true"><path d="' + kfCurva(q) + '"/></svg>' + KFE[q].n + '</button>'; }).join("") + '</div>' +
+      '<p class="ve-nota" style="margin:0 0 6px">Com a agulha em cima de um ponto ◆, muda só a chegada naquele ponto. Fora de um ponto, muda o movimento todo.</p>' +
+      '<p class="ve-sub">LIVRE · PONTOS ◆ (KEYFRAMES)</p><p class="ve-nota" style="margin:0 0 6px">Leve a agulha a um momento, acerte a barra e toque no ◆. Faça o mesmo em outro momento: o item anda de um ponto ao outro. Arraste um ◆ da linha para mudar o tempo dele.</p><div class="ve-kft" id="veKft">';
+    KFP.forEach(function (k) { var R = KFR[k], v = Math.round(kfBase(ck, k)), a = c.kf && c.kf[k] || [];
+      h += '<div class="ve-kfl" data-k="' + k + '"><button type="button" class="ve-kfb' + (kfTem(c, k, rel) >= 0 ? " on" : "") + '" data-kf="' + k + '" aria-label="Ponto de ' + KFN[k] + ' na agulha" title="Pôr ou tirar um ponto aqui">◆</button><label><span>' + KFN[k] + (a.length ? " · " + a.length : "") + '</span><input type="range" data-p="' + k + '" min="' + R[0] + '" max="' + R[1] + '" step="1" value="' + v + '" aria-label="' + KFN[k] + '"><output>' + v + R[2] + '</output></label>' +
+        '<div class="ve-kftr" data-kftr="' + k + '">' + a.map(function (p, i) { return '<i data-kfp="' + k + ":" + i + '"' + (p.g ? ' class="g"' : "") + ' style="left:' + (p.t / D * 100).toFixed(2) + '%"></i>'; }).join("") + '<b style="left:' + (rel / D * 100).toFixed(2) + '%"></b></div></div>'; });
+    h += '</div><div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="kfAnt">◀ PONTO</button><button class="ve-bt" type="button" data-acao="kfTudo" title="Marca um ponto de todos os ajustes neste momento">◆ PONTO EM TUDO</button><button class="ve-bt" type="button" data-acao="kfProx">PONTO ▶</button>' + (tot || c.kfm ? '<button class="ve-bt perigo" type="button" data-acao="kfLimpar">✕ TIRAR O MOVIMENTO</button>' : "") + '</div>';
+    KFT_T = T; return h; }
+  function kfAgulha() { if (KFT_T === T) return; var box = document.getElementById("veKft"); if (!box) return; var c = sel(); if (!c) return; KFT_T = T; var rel = lim(T - c.ini, 0, c.dur), ck = comKf(c, T), pc = (rel / Math.max(0.01, c.dur) * 100).toFixed(2) + "%";
+    box.querySelectorAll(".ve-kfl").forEach(function (l) { var k = l.dataset.k, b = l.querySelector("b"), bt = l.querySelector("[data-kf]"), inp = l.querySelector("input"), out = l.querySelector("output"); if (b) b.style.left = pc; if (bt) bt.classList.toggle("on", kfTem(c, k, rel) >= 0);
+      if (inp && document.activeElement !== inp && c.kf && c.kf[k]) { var v = Math.round(kfBase(ck, k)); if (+inp.value !== v) { inp.value = v; if (out) out.textContent = v + KFR[k][2]; } } }); }
+  document.addEventListener("pointerdown", function (e) { var tr = e.target.closest && e.target.closest("[data-kftr]"); if (!tr) return; var c = sel(); if (!c || c.trava) return; var d = e.target.closest("[data-kfp]"), r = tr.getBoundingClientRect(), tDe = function (ev) { return Math.round(lim((ev.clientX - r.left) / Math.max(1, r.width), 0, 1) * c.dur * 100) / 100; };
+    if (!d) { irPara(c.ini + tDe(e)); return; } var q = d.dataset.kfp.split(":"), a = c.kf && c.kf[q[0]], p = a && a[+q[1]]; if (!p) return; e.preventDefault(); var x0 = e.clientX, mov = false;
+    var mv = function (ev) { if (!mov && Math.abs(ev.clientX - x0) < 4) return; mov = true; p.t = tDe(ev); delete p.g; d.style.left = (p.t / Math.max(0.01, c.dur) * 100).toFixed(2) + "%"; desenhar(); };
+    var up = function () { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up); window.removeEventListener("pointercancel", up); if (mov) { a.sort(function (m, n) { return m.t - n.t; }); tudo(); } else irPara(c.ini + p.t); };
+    window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up); window.addEventListener("pointercancel", up); });
   function faixaR(k, rot, min, max, v, suf, passo) { return '<label><span>' + rot + '</span><input type="range" data-p="' + k + '" min="' + min + '" max="' + max + '" step="' + (passo || 1) + '" value="' + v + '"><output>' + v + (suf || "") + '</output></label>'; }
   var ANIMAS = [["", "Parado"], ["subir", "Sobe (por trás dos ombros)"], ["descer", "Desce"], ["zoom", "Zoom de entrada"], ["pulsar", "Pulsar"], ["letreiro", "Letreiro passando"], ["maquina", "Máquina de escrever"], ["anel", "Anel girando em volta"]];
   var ULT_SEL = null;
@@ -2191,9 +2264,8 @@
     var ck = comKf(c, T); if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, Math.round(ck.esc || 100), "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") + ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar ? BWGirar.html("veTake", { r: c.giro || 0, h: !!c.fh, v: !!c.fv }) : "") : "") +
       (c.tipo !== "texto" ? '<label class="um"><span>Mistura com o que está embaixo</span><select data-p="mescla" aria-label="Modo de mistura">' + Object.keys(MESCLAS).map(function (q) { return '<option value="' + q + '"' + ((c.mescla || "") === q ? " selected" : "") + '>' + MESCLAS[q] + '</option>'; }).join("") + '</select></label>' : "") +
       faixaR("x", "Posição ↔", -60, 60, Math.round(ck.x || 0), "%") + faixaR("y", "Posição ↕", -60, 60, Math.round(ck.y || 0), "%") + faixaR("op", "Opacidade", 0, 100, Math.round(ck.op == null ? 100 : ck.op), "%") + ((c.tipo === "video" || c.tipo === "imagem") ? faixaR("canto", "Cantos arredondados (cartão)", 0, 50, Math.round(c.canto || 0), "%") : "") +
-      ((c.tipo === "video" || c.tipo === "imagem") ? '<p class="ve-sub">MOVIMENTO (o take anda, cresce ou surge sozinho)</p><div class="ve-chips">' + Object.keys(KFPRE).map(function (q) { return '<button type="button" data-kfpre="' + q + '">' + KFPRE[q].nome + '</button>'; }).join("") + '</div>' +
-        '<p class="ve-nota" style="margin:4px 0">Do seu jeito: ponha a agulha num ponto, ajuste as barras e toque no ◆ do que deve mudar. Faça o mesmo em outro ponto — o take anda de um ao outro.</p><div class="ve-chips" id="veKfBts">' + KFP.map(function (k) { return '<button type="button" data-kf="' + k + '"' + (kfTem(c, k, T - c.ini) >= 0 ? ' class="on"' : "") + '>◆ ' + KFN[k] + (c.kf && c.kf[k] ? " (" + c.kf[k].length + ")" : "") + '</button>'; }).join("") + '</div>' +
-        (kfConta(c) ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="kfAnt">◀ PONTO</button><button class="ve-bt" type="button" data-acao="kfProx">PONTO ▶</button><button class="ve-bt perigo" type="button" data-acao="kfLimpar">✕ TIRAR O MOVIMENTO</button></div>' : "") : ""));
+      "");
+    if (visual && !c.leg) h += g("kf", "◆ MOVIMENTO E KEYFRAMES", kfHtml(c));
     if (c.tipo === "video" || c.tipo === "audio") h += g("som", "SOM", '<label><span>Volume</span><input type="range" data-p="volDb" min="-40" max="12" step="0.5" value="' + dbDe(c) + '" aria-label="Volume em dB"><output>' + (dbDe(c) <= -40 ? "mudo" : String(dbDe(c)).replace(".", ",") + " dB") + '</output></label>' +
       '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="mudo">' + (c.vol === 0 ? "🔈 DEVOLVER O SOM" : "🔇 MUDO") + '</button><button class="ve-bt' + (c.normG ? " on" : "") + '" type="button" data-acao="normalizar" title="Deixa o volume deste take no padrão, sem estourar">🔊 NORMALIZAR' + (c.normG ? " ✓" : "") + '</button>' + (c.normG ? '<button class="ve-bt" type="button" data-acao="desnormalizar">✕</button>' : "") + (c.tipo === "video" ? '<button class="ve-bt" type="button" data-acao="extrair">🎵 EXTRAIR ÁUDIO</button>' : "") + '<button class="ve-bt" type="button" data-acao="pausas" title="Acha os silêncios deste take e corta de uma vez">✂ TIRAR PAUSAS</button><button class="ve-bt" type="button" data-acao="texto" title="Escreve o que foi dito e você corta riscando as palavras">✍ CORTAR PELO TEXTO</button><button class="ve-bt' + (c.duck ? " on" : "") + '" type="button" data-acao="duck" title="Este take (a música) abaixa sozinho quando outro take com som fala por cima">🎚 ABAIXAR NA FALA' + (c.duck ? " ✓" : "") + '</button></div>' +
       (c.duck ? '<div class="ve-duck"><p class="ve-nota" style="margin:0 0 4px"><b>Como funciona:</b> quando alguém fala em outra camada, esta música desce para o volume que você escolher e volta sozinha depois.</p><canvas id="veDuckCv" class="ve-duck-cv" aria-label="Desenho: faixas azuis são a fala; a linha amarela é o volume da música"></canvas><p class="ve-nota" style="margin:2px 0 6px"><span style="color:#5FD4FF">▮ fala</span> · <span style="color:#E8B54A">▬ volume da música</span> · <span id="veDuckN">' + duckTxt(c) + '</span></p>' +
@@ -2398,7 +2470,7 @@
     Object.keys(por).forEach(function (k) { var l = por[k].sort(function (x, y) { return x.ini - y.ini; });
       for (var i = 1; i < l.length; i++) { var fim = Math.round((l[i - 1].ini + l[i - 1].dur) * 100) / 100, d = l[i].ini - fim; if (d !== 0 && Math.abs(d) < 0.055) { l[i].ini = fim; n++; } } });
     return n; }
-  function tudo(semHist) { try { padAjustar(); } catch (e) {} colarEmendas(); if (P.trExtra && P.trExtra.length) P.trExtra = P.trExtra.filter(function (t) { return !P.clips.some(function (c) { return c.trilha === t; }); }); desenharTL(); desenharProp(); desenhar(); guardar(); if (!semHist) marcarHist(); }
+  function tudo(semHist) { try { padAjustar(); } catch (e) {} colarEmendas(); try { kfAjustar(); } catch (e) {} if (P.trExtra && P.trExtra.length) P.trExtra = P.trExtra.filter(function (t) { return !P.clips.some(function (c) { return c.trilha === t; }); }); desenharTL(); desenharProp(); desenhar(); guardar(); if (!semHist) marcarHist(); }
   function verTransicao(c) { if (!transDe(c) || !anteriorDe(c)) return; parar(); irPara(Math.max(0, c.ini - 0.4)); tocar(); var fim = c.ini + transDe(c) + 0.5, olha = function () { if (!TOCANDO) return; if (T >= fim) parar(); else setTimeout(olha, 60); }; olha(); }
   /* PRÉVIA LEVE (22/11, dono: "o computador é bem exigido"): enquanto se edita, a prévia é desenhada em no máximo 1280 px no lado maior
      (o mesmo "preview scaling" dos editores de mesa); exportar e salvar quadro voltam ao tamanho real. Tudo é medido em % de W/H, então só a nitidez muda. */
@@ -2796,9 +2868,14 @@
     else if (b.dataset.acao === "ckAuto") { var ach = corDoFundo(c); if (ach) { c.ckCor = ach; if (c.ckModo !== "manual") porNivel(c, nivelDoFundo(c)); tudo(); aviso("Fundo encontrado: " + ach + (c.ckModo !== "manual" ? " — nível " + c.ckNivel + " indicado para esta imagem." : ".")); } else aviso("Não achei um fundo verde ou azul nas bordas — use ESCOLHER NA TELA.", true); }
     else if (b.dataset.acao === "ckPegar") { PEGAR_CK = true; cv.style.cursor = "crosshair"; aviso("🎯 Toque no FUNDO do vídeo, na prévia, para escolher a cor."); }
     else if (b.dataset.acao === "congelar") congelar();
-    else if (b.hasAttribute("data-kfpre")) { kfPreset(c, b.dataset.kfpre); tudo(); aviso("◆ " + KFPRE[b.dataset.kfpre].nome + " — toque em ▶ para ver."); }
+    else if (b.hasAttribute("data-kfpre")) { var qm = b.dataset.kfpre; kfPreset(c, qm); tudo(); aviso(qm ? "◆ " + KFPRE[qm].nome + " — toque em ▶ para ver." : "Movimento do meio tirado."); }
+    else if (b.hasAttribute("data-kfin") || b.hasAttribute("data-kfout")) { var ent = b.hasAttribute("data-kfin"), qv = ent ? b.dataset.kfin : b.dataset.kfout; c.kfm = c.kfm || {}; if (qv) c.kfm[ent ? "e" : "s"] = qv; else delete c.kfm[ent ? "e" : "s"]; delete c.kfm.vel; kfRefazer(c); tudo(); aviso(qv ? "◆ " + (ent ? "Entrada: " + KFIN[qv].nome : "Saída: " + KFOUT[qv].nome) + " — toque em ▶ para ver." : (ent ? "Entrada tirada." : "Saída tirada.")); }
+    else if (b.hasAttribute("data-kfdur")) { var qd = b.dataset.kfdur.split(":"); c.kfm = c.kfm || {}; c.kfm[qd[0] === "e" ? "de" : "ds"] = +qd[1]; kfRefazer(c); tudo(); }
+    else if (b.hasAttribute("data-kfe")) { var ez = b.dataset.kfe, rz = lim(T - c.ini, 0, c.dur), nz = 0, tz = 0; KFP.forEach(function (q) { (c.kf && c.kf[q] || []).forEach(function (p) { tz++; if (Math.abs(p.t - rz) < 0.045) { p.e = ez; delete p.g; nz++; } }); });
+      if (!tz) aviso("Escolha um pronto ou marque pontos ◆ primeiro.", true); else { if (!nz) { KFP.forEach(function (q) { (c.kf && c.kf[q] || []).forEach(function (p) { p.e = ez; }); }); if (c.kfm) c.kfm.vel = ez; } tudo(); aviso("Velocidade " + KFE[ez].n.toLowerCase() + (nz ? " na chegada deste ponto." : " no movimento todo.")); } }
+    else if (b.dataset.acao === "kfTudo") { var rt = lim(T - c.ini, 0, c.dur), ct = comKf(c, T); KFP.forEach(function (q) { kfPor(c, q, rt, Math.round(kfBase(ct, q))); }); tudo(); aviso("◆ Ponto de tudo marcado aqui."); }
     else if (b.hasAttribute("data-kf")) { var kk = b.dataset.kf, rl = lim(T - c.ini, 0, c.dur); if (kfTem(c, kk, rl) >= 0) { kfTirar(c, kk, rl); aviso("Ponto tirado."); } else { kfPor(c, kk, rl, kfBase(comKf(c, T), kk)); aviso("◆ Ponto de " + KFN[kk].toLowerCase() + " marcado aqui."); } tudo(); }
-    else if (b.dataset.acao === "kfLimpar") { delete c.kf; tudo(); aviso("Movimento tirado."); }
+    else if (b.dataset.acao === "kfLimpar") { delete c.kf; delete c.kfm; tudo(); aviso("Movimento tirado."); }
     else if (b.dataset.acao === "kfAnt" || b.dataset.acao === "kfProx") { var ts = []; KFP.forEach(function (q) { (c.kf && c.kf[q] || []).forEach(function (p) { ts.push(c.ini + p.t); }); }); ts.sort(function (a, b2) { return a - b2; }); var alvo = b.dataset.acao === "kfProx" ? ts.filter(function (x) { return x > T + 0.03; })[0] : ts.filter(function (x) { return x < T - 0.03; }).pop(); if (alvo != null) { irPara(alvo); desenharProp(); } else aviso("Não há outro ponto para esse lado.", true); }
     else if (e.target.closest("[data-predel]")) { var ip = +e.target.closest("[data-predel]").dataset.predel, lp = predefCor(); if (lp[ip] && confirm("Apagar a predefinição “" + lp[ip].nome + "”?")) { lp.splice(ip, 1); predefCor(lp); desenharProp(); aviso("Predefinição apagada."); } }
     else if (b.hasAttribute("data-realce")) { var rl = BWCor.REALCE[+b.dataset.realce]; if (rl) { c.grade = c.grade || {}; if (rl[1]) c.grade.vib = rl[1]; else delete c.grade.vib; tudo(); aviso(rl[1] ? "Realce de cor: " + rl[0] : "Realce de cor desligado"); } }
@@ -2996,7 +3073,7 @@
     if (!arr) { lamina(e); return; }
     if (arr.tipo === "mao") { $("veRolo").scrollLeft = arr.sl - (e.clientX - arr.x0); return; }
     if (arr.tipo === "pan") { ZP.x = arr.zx + (e.clientX - arr.x0); ZP.y = arr.zy + (e.clientY - arr.y0); limitarZP(); aplicarZP(); return; }
-    if (arr.tipo === "palco") { if (!arr.moveu && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 5) return; if (!arr.c) { arr.moveu = true; return; } var cr = cv.getBoundingClientRect(), pc = arr.c; pc.x = Math.round(lim(arr.px + (e.clientX - arr.x0) / cr.width * 100, -100, 100)); pc.y = Math.round(lim(arr.py + (e.clientY - arr.y0) / cr.height * 100, -100, 100)); arr.moveu = true; desenhar(); return; }
+    if (arr.tipo === "palco") { if (!arr.moveu && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 5) return; if (!arr.c) { arr.moveu = true; return; } var cr = cv.getBoundingClientRect(), pc = arr.c; posPor(pc, "x", Math.round(lim(arr.px + (e.clientX - arr.x0) / cr.width * 100, -100, 100))); posPor(pc, "y", Math.round(lim(arr.py + (e.clientY - arr.y0) / cr.height * 100, -100, 100))); arr.moveu = true; desenhar(); return; }
     if (arr.tipo === "agulha") { irPara(arr.xDe(e) / PPS); return; }
     if (arr.tipo === "laco") { if (!arr.moveu && Math.hypot(e.clientX - arr.x0, e.clientY - arr.y0) < 5) return; arr.moveu = true;
       if (!arr.caixa) { arr.caixa = document.createElement("div"); arr.caixa.className = "ve-laco"; document.body.appendChild(arr.caixa); if (window.BWFerr) BWFerr.preso(true); }
@@ -3135,12 +3212,12 @@
   cv.addEventListener("pointerdown", function (e) { if (e.pointerType === "mouse") return; if (travado(sel())) return; DEDOS[e.pointerId] = {x: e.clientX, y: e.clientY};
     if (Object.keys(DEDOS).length !== 2) return; e.stopImmediatePropagation(); e.preventDefault();
     var c = (arr && arr.c) || sel(); if (!c || c.tipo === "audio") { arr = null; return; } var pz = pinca();
-    if (arr && arr.tipo === "palco" && arr.moveu) { c.x = arr.px; c.y = arr.py; }
-    arr = {tipo: "pinca", c: c, d0: pz.d, mx: pz.mx, my: pz.my, esc0: c.esc || 100, tam0: c.tam || 8, px: c.x || 0, py: c.y || 0, an0: pz.an, g0: c.giro || 0, girando: false, moveu: false}; }, true);
+    if (arr && arr.tipo === "palco" && arr.moveu) { posPor(c, "x", arr.px); posPor(c, "y", arr.py); } var ckz = comKf(c, T);
+    arr = {tipo: "pinca", c: c, d0: pz.d, mx: pz.mx, my: pz.my, esc0: ckz.esc || 100, tam0: c.tam || 8, px: ckz.x || 0, py: ckz.y || 0, an0: pz.an, g0: c.giro || 0, girando: false, moveu: false}; }, true);
   window.addEventListener("pointermove", function (e) { if (!DEDOS[e.pointerId]) return; DEDOS[e.pointerId] = {x: e.clientX, y: e.clientY};
     if (!arr || arr.tipo !== "pinca") return; e.stopImmediatePropagation(); var pz = pinca(); if (!pz) return; var k = pz.d / arr.d0, c = arr.c, cr = cv.getBoundingClientRect(); arr.moveu = true;
-    if (c.tipo === "texto") c.tam = Math.round(lim(arr.tam0 * k, 1, 60) * 10) / 10; else c.esc = Math.round(lim(arr.esc0 * k, 5, 800));
-    c.x = Math.round(lim(arr.px + (pz.mx - arr.mx) / cr.width * 100, -150, 150)); c.y = Math.round(lim(arr.py + (pz.my - arr.my) / cr.height * 100, -150, 150));
+    if (c.tipo === "texto") c.tam = Math.round(lim(arr.tam0 * k, 1, 60) * 10) / 10; else posPor(c, "esc", Math.round(lim(arr.esc0 * k, 5, 800)));
+    posPor(c, "x", Math.round(lim(arr.px + (pz.mx - arr.mx) / cr.width * 100, -150, 150))); posPor(c, "y", Math.round(lim(arr.py + (pz.my - arr.my) / cr.height * 100, -150, 150)));
     /* 28/11: girar com os dois dedos (só vídeo e foto; encaixa em 0/90/180 a ±4°) */
     if ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar) { var dA = pz.an - arr.an0; dA = ((dA % 360) + 540) % 360 - 180; if (!arr.girando && Math.abs(dA) > 8) arr.girando = true;
       if (arr.girando) { var rg = BWGirar.norm(arr.g0 + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = BWGirar.norm(qg); c.giro = rg; } }
@@ -3154,7 +3231,7 @@
     if (F !== "v") return;
     var ativos = P.clips.filter(function (c) { return c.tipo !== "audio" && T >= c.ini && T < c.ini + c.dur; }), pesoTr = function (id) { return (fam(id) === "t" ? 1000 : 0) + numTr(id); };
     var c = sel(); if (!c || ativos.indexOf(c) < 0) { c = ativos.sort(function (a, b) { return pesoTr(b.trilha) - pesoTr(a.trilha); })[0]; if (c) { SEL = c.id; desenharTL(); desenharProp(); } }
-    arr = {tipo: "palco", c: c || null, x0: e.clientX, y0: e.clientY, px: c ? c.x || 0 : 0, py: c ? c.y || 0 : 0, moveu: false}; e.preventDefault(); });
+    var ckp = c ? comKf(c, T) : null; arr = {tipo: "palco", c: c || null, x0: e.clientX, y0: e.clientY, px: ckp ? ckp.x || 0 : 0, py: ckp ? ckp.y || 0 : 0, moveu: false}; e.preventDefault(); });
   /* 22/11 (dono): clicar na prévia NÃO abre mais o menu — as opções ficam nos ⋯ discretos no alto da prévia (o botão direito continua) */
   (function () { var tela = cv.parentElement; if (!tela || $("veOpcP")) return; var b = document.createElement("button"); b.type = "button"; b.id = "veOpcP"; b.className = "ve-opcp"; b.title = "Opções da prévia"; b.setAttribute("aria-label", "Opções da prévia"); b.textContent = "⋯";
     b.addEventListener("pointerdown", function (e) { e.stopPropagation(); }); b.onclick = function (e) { e.stopPropagation(); var r = b.getBoundingClientRect(); BWFerr._acabouSegurar = 0; menuPrevia(Math.max(8, r.right - 250), r.bottom + 6); }; tela.appendChild(b); })();
@@ -4063,6 +4140,6 @@
       return {tit: m.titulo, it: m.itens.map(function (x, i) { if (x === "-" || !x || local.test(x.rot)) return null; return {i: i, n: lim1(x.rot), ic: x.icone || "", off: x.off ? 1 : 0, p: x.perigo ? 1 : 0, sub: x.sub ? x.sub.map(function (y, j) { return local.test(y.rot) ? null : {j: j, n: lim1(y.rot), off: y.off ? 1 : 0}; }).filter(Boolean) : null}; }).filter(Boolean)}; },
     menuFazer: function (i, j) { var c = sel(); if (!c || !MENU_CLIP) return false; var m = MENU_CLIP({dataset: {clip: c.id}}), x = m && m.itens && m.itens[i]; if (!x || x === "-") return false; if (j != null && x.sub) x = x.sub[j]; if (!x || x.off || !x.fn || /…\s*$/.test(x.rot)) return false; x.fn(); return true; },
     botao: function (n) { var id = {marcaE: "veMarcaE", marcaS: "veMarcaS", duplicar: "veDuplicar"}[n], b = id && $(id); if (b) b.click(); },   /* controle pelo celular: os mesmos botões do editor */
-    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
+    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, addElemento: function () { return addElemento.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
 })();

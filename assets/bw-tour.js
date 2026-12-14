@@ -21,6 +21,8 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121401, data: "14/12/2026", itens: [
+      { t: "MOVIMENTO E KEYFRAMES EM TUDO", d: "No editor de vídeo, todo item (vídeo, foto, texto, elemento e motion) ganhou a aba Movimento: entradas, saídas e movimentos prontos, velocidade com a curva desenhada e os pontos ◆ livres para criar o seu.", link: ["video.html", "ABRIR O EDITOR DE VÍDEO"] } ] },
     { v: 2026121302, data: "13/12/2026", itens: [
       { t: "MURAL DAS CONEXÕES", d: "Postou algo? Avise as suas conexões pelo mural: elas veem o post e abrem para apoiar. No PRO, o assistente sugere um comentário do seu jeito; quem publica é sempre você, dentro da rede. Dá para convidar alguém só para isso (convite REDES).", link: ["conexoes.html", "ABRIR AS CONEXÕES"] },
       { t: "PRESENTE: 7 DIAS DE PRO", d: "Toda conta tem um presente ao lado do selo PRO. Abra quando quiser: os 7 dias começam a contar na hora." }] },

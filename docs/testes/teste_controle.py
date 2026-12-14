@@ -86,7 +86,7 @@ with sync_playwright() as p:
         ok(len(tx) == 1 and pg.evaluate("__video.P().clips.find(c=>c.id==='tx1').txt") == "<b>Olá</b>", "escrever o texto pelo celular muda o texto do take")
         ok("blob:" not in str(pg.evaluate("window.__aj")) and "data:" not in str(pg.evaluate("window.__aj")), "os ajustes não levam mídia nem endereço de arquivo")
         pg.evaluate("__cel.mandar('menu')"); pg.wait_for_timeout(400); mn = pg.evaluate("window.__menu"); nomes = [o["n"] for o in (mn or {}).get("it", [])]
-        ok(mn and "Duplicar" in nomes and any(n.startswith("Desativar") for n in nomes) and not any(n.endswith("…") for n in nomes), f"o editor manda as OPÇÕES do take, sem as que abrem janela ({len(nomes)})")
+        ok(mn and "Duplicar" in nomes and any(n.startswith(("Desativar", "Esconder")) for n in nomes) and not any(n.endswith("…") for n in nomes), f"o editor manda as OPÇÕES do take, sem as que abrem janela ({len(nomes)})")
         nq = pg.evaluate("__video.P().clips.length"); dup = [o["i"] for o in mn["it"] if o["n"] == "Duplicar"][0]; pg.evaluate(f"__cel.mandar('menuf',{{i:{dup}}})"); pg.wait_for_timeout(400)
         ok(pg.evaluate("__video.P().clips.length") == nq + 1, "DUPLICAR pelas opções do celular duplica o take"); pg.evaluate("__cel.mandar('desfazer')"); pg.wait_for_timeout(300)
         nq = pg.evaluate("__video.P().clips.length"); pg.evaluate("__cel.mandar('texto')"); pg.wait_for_timeout(300); ok(pg.evaluate("__video.P().clips.length") == nq + 1, "T TEXTO pelo celular põe um texto na agulha")

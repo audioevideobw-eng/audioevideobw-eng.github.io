@@ -1907,6 +1907,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      graph.facebook.com), não IGAA… (Instagram) — a mesma chamada em graph.instagram.com dá "Cannot parse access token". Função que recebe token colado: limpa espaços e
      detecta o tipo pelo prefixo (o dono diz só as 4 primeiras letras; nunca o token). Painel do app Claude não abre janelinha de login sozinho e corta tabela larga:
      passo com login/popup = no Chrome do dono.
+408. MOVIMENTO E KEYFRAMES EM TODO ITEM (dono, 14/12: "aba de key frames para cada elemento inserido na time line… modelos prontos e o livre… pesquise como a Adobe faz e faça melhor"):
+     os pontos c.kf valem para vídeo, foto, TEXTO e ELEMENTO/MOTION (texto: tamanho c.esc e giro em volta do centro; elemento: giro). Cada ponto pode ter `e` (como CHEGA nele: KFE suave,
+     constante, acelera, freia, passa e volta, quica, salto) e `g` (veio de um pronto: e/m/s). Os PRONTOS são uma RECEITA em c.kfm {e, m, s, de, ds, vel, d}: kfRefazer troca só os pontos com g
+     e nunca os livres; tudo() refaz quando a duração muda (a saída acompanha o fim); DIVIDIR vira tudo ponto livre. Pronto novo = UMA linha em KFIN/KFPRE/KFOUT (tempo 0…1). Ponto mexido
+     pela pessoa (barra, arraste do ◆, velocidade) perde o g. Arrastar/pinçar na prévia com pontos naquele ajuste grava ponto na agulha (posPor). Da Adobe ficou a ideia (ponto por
+     propriedade, interpolação por ponto, linha de pontos ao lado dos ajustes); nosso a mais: 3 passos prontos que se combinam, velocidade em palavras com a curva desenhada, sem menu
+     escondido no botão direito. Faixa do celular e controle.html ganharam "Movimento" (regra 297) (auto: teste_video_movimento.py, teste_video_keyframes.py).
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4634,7 +4641,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   (responde quem comentou antes de ligar, dentro dos 7 dias) — docs/sql/2026-12-14-ig-regra-post.sql. Sem texto provisório: o Instagram aceita UMA resposta privada
   por comentário (o provisório queimaria o link). O dono aprovou publicar o material com o Maestro citado no PDF/vídeo. academia v12, aulas v7, materiais v7, bw-origem v2, sw v475.
 - 14/12/2026 16:50 · Claude (dono: "vamos continuar com o app… faça na ordem que preferir"): ÁREAS DOS MOTIONS — degraus, faixas, barra carregando e digitação deixam de receber foto (lista sem em bw-motions-lib; o painel não mostra o bloco de áreas neles) e o pilha 3D não desenha mais o enfeite por cima da foto. teste_video_areas, teste_video_motions 0 falhas; vigia ✅. bw-motions-lib v4, ve-motions v6, video-editor v118, sw v476.
+- 14/12/2026 17:40 · Claude (dono: "crie no editor de vídeos e motions a aba de key frames para cada elemento… modelos de movimento e entrada/saída prontos e o livre… pesquise como a Adobe faz e faça melhor"):
+  EDITOR DE VÍDEO — aba ◆ MOVIMENTO E KEYFRAMES em TODO item visual (vídeo, foto, texto, elemento, motion; antes só vídeo e foto): 1 · ENTRADA (10 prontos + duração), 2 · DURANTE (10),
+  3 · SAÍDA (8 + duração), VELOCIDADE (7 jeitos com a curva desenhada; na agulha em cima de um ponto muda só ele, fora muda tudo), LIVRE (por ajuste: ◆, barra e a linha dos pontos — clicar
+  leva a agulha, arrastar muda o tempo), ◆ PONTO EM TUDO, ◀ ▶, tirar. Texto e elemento ganharam tamanho e giro pelos pontos; arrastar na prévia grava ponto. Celular: "Movimento" na faixa;
+  controle pelo celular também. Achado: teste_controle falhava desde a manhã (opção "Desativar" virou "Esconder") → acertado. O ESTÚDIO DE MOTION já tinha keyframes por item (não mexido).
+  teste_video_movimento (novo), keyframes, video, video_app, controle, trava_olho, controle_ajustes 0 falhas; vigia ✅. NÃO testado em celular real. video-editor v119, ve-app v28, bw-tour v10, sw v477. PENTE FINO 408.
 ## Pendências (dono)
+- [ ] (14/12 17:40) MOVIMENTO E KEYFRAMES: dono testar no PC e no celular (texto, motion, foto): entrada + durante + saída, velocidade, pontos livres; dizer quais prontos faltam.
 - [x] (14/12 16:30, dono: "funcionando") VÍDEO no direct do Reels Dg8JPObTUBF testado no ar: 2 respostas (16:08 e 16:12, código reels-mundo-mudou), direct e resposta pública sem erro. Recado para o time no projeto (claude/reels-mundo-mudou-direct-video.md): desligar o ManyChat nesse Reels.
 - [ ] (14/12 15:50) DIRECT: "sim" para publicar a bw-ig-direct adaptada; depois comentar AULA de outra conta num post do direct e conferir o painel; equipe desliga o ManyChat nos posts que ficam com o direct.
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.

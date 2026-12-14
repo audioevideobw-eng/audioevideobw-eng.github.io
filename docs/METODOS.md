@@ -1132,3 +1132,9 @@ Receita completa com telas: `docs/instagram-direct/RELATORIO-2026-12-14.md`. Em 
 - O token sai **EAA…** → `graph.facebook.com`. A função detecta o tipo pelo prefixo (`tipoToken`) e limpa espaços (`limpaToken`). Para saber o tipo, perguntar ao dono só as 4 primeiras letras.
 - Conferir depois de colar: `BWSync.cliente().functions.invoke('bw-ig-direct',{body:{modo:'status'}})` na aba logada como ADM → `ultimo_erro`, `usuario`, `posts`.
 - No painel do app Claude: janelinha de login não abre por clique do Claude e a tabela larga esconde a coluna Token → fazer esses passos no Chrome do dono.
+
+## Movimento e keyframes em todo item do editor de vídeo (14/12/2026)
+- Motor: c.kf {esc|x|y|giro|op: [{t, v, e?, g?}]}; kfVal usa KFE[p.e] na CHEGADA ao ponto; comKf(c, T) devolve o item daquele instante e é chamado em desenharMidia, desenharTexto (wrapper com scale/rotate em volta do centro) e desenharElemento.
+- Prontos = receita c.kfm; kfRefazer gera os pontos com g e junta com os livres (livre ganha no mesmo tempo); entrada termina no valor em que o DURANTE começa, saída parte de onde ele termina (sem pulo).
+- Painel: kfHtml (grupo data-g="kf"); a agulha e os ◆ acesos da linha são atualizados por kfAgulha() dentro do desenhar() (sem redesenhar o painel); arraste do ◆ por pointer events no document.
+- Teste no PIXEL com texto branco: contagem de pontos claros (opacidade), centro de massa (posição) e área (tamanho): docs/testes/teste_video_movimento.py.
