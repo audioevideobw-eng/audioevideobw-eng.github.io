@@ -1,0 +1,5 @@
+[
+  {"titulo": "Suas fotos e vídeos dentro dos motions", "texto": "No editor de vídeo, clique num motion de tela e toque em PÔR FOTOS E VÍDEOS NAS ÁREAS: cada mídia entra num cartão. Dá para mudar a ordem, o zoom e, no anel 3D e nas grades, a quantidade.", "abrir": "video"},
+  {"titulo": "Render do item, como nos editores de mesa", "texto": "Barra na régua mostra o que já está renderizado, Enter renderiza o que falta, o render fica guardado e Renderizar e substituir troca o item por um vídeo (com restaurar).", "abrir": "video"},
+  {"titulo": "Cadeado, olho e editor mais leve", "texto": "Tranque um take, esconda uma camada, edite as cores e a letra do motion; as prévias param quando você não está olhando.", "abrir": "video"}
+]
