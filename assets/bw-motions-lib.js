@@ -42,8 +42,8 @@ window.__bwMoArea = function (c, x, y, w, h, r, dest) { var A = window.__bwMoA; 
   def("pilha3d", "Parallax", "Pilha 3D em órbita", "Cartões em alturas diferentes; a câmera gira em volta e o do meio avança.", 5, (c, w, h, t) => {
     fundo(c, w, h); pontos(c, w, h, t * 6); const a = Math.sin(t / 5 * Math.PI * 2) * .45, av = eo(seg(t, 1.2, 2.2)) - eo(seg(t, 3.6, 4.6));
     [[-1, -.2, .7], [1, -.2, .7], [0, 0, 1]].forEach(([s, zz, k], i) => { const z = zz + (i === 2 ? av * .35 : 0), x = w / 2 + s * w * .27 * Math.cos(a) + Math.sin(a) * z * w * .5, sc = (1 + z * .5) * k, cw = w * .26 * sc, ch = h * .62 * sc;
-      c.save(); c.translate(x, h / 2); c.transform(Math.cos(a * .5), 0, 0, 1, 0, 0); caixa(c, -cw / 2, -ch / 2, cw, ch, i === 2 ? AZ : CI2, 10, i === 2 ? 20 : 0);
-      c.fillStyle = i === 2 ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.18)"; c.beginPath(); c.arc(0, -ch * .12, cw * .2, 0, 7); c.fill(); rr(c, -cw * .3, ch * .1, cw * .6, ch * .28, cw * .2); c.fill(); c.restore(); });
+      c.save(); c.translate(x, h / 2); c.transform(Math.cos(a * .5), 0, 0, 1, 0, 0); if (!caixa(c, -cw / 2, -ch / 2, cw, ch, i === 2 ? AZ : CI2, 10, i === 2 ? 20 : 0)) {   /* 14/12: com foto na área o enfeite não vai por cima */
+      c.fillStyle = i === 2 ? "rgba(255,255,255,.75)" : "rgba(255,255,255,.18)"; c.beginPath(); c.arc(0, -ch * .12, cw * .2, 0, 7); c.fill(); rr(c, -cw * .3, ch * .1, cw * .6, ch * .28, cw * .2); c.fill(); } c.restore(); });
   });
 
   def("overshoot", "Overshoot", "Bloco que passa do ponto", "Entra rápido, passa do lugar e volta com peso.", 2.4, (c, w, h, t) => {
@@ -204,7 +204,7 @@ window.__bwMoArea = function (c, x, y, w, h, r, dest) { var A = window.__bwMoA; 
     c.save(); if (p < 1) { c.translate(w / 2, lerp(-s, h * .84 - s * .7, p * p)); c.rotate(.5); caixa(c, -s / 2, -s / 2, s, s, AZ, 6, 14); } else { c.translate(w / 2 + s / 2, h * .84); c.rotate(.5 * (1 - eo(seg(t, .8, 1.5))) + (r - .5 * 0)); caixa(c, -s, -s, s, s, AZ, 6, 14); } c.restore();
   });
 
-  window.BWMotionsVitrine = { lista: L, cor: AZ, qtd: { anel3d: [3, 14, 8], "cs-": [2, 7, 5] }, uma: { blurdiag: 1, "mb-eco": 1, "ov-followthrough": 1, "ov-blur": 1 },   /* motions em que todas as caixas são CÓPIAS do mesmo cartão: uma área só */ pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; if (window.BWMotionsVitrine2 && window.BWMotionsVitrine2.pintar) window.BWMotionsVitrine2.pintar(a, f); } };   /* 14/12: cor de destaque e fundo trocáveis (fundo "" = transparente) */
+  window.BWMotionsVitrine = { lista: L, cor: AZ, qtd: { anel3d: [3, 14, 8], "cs-": [2, 7, 5] }, uma: { blurdiag: 1, "mb-eco": 1, "ov-followthrough": 1, "ov-blur": 1 }, sem: { degraus: 1, faixas: 1, carregando: 1, digitacao: 1 },   /* 14/12: barras e degraus não são lugar de foto */   /* motions em que todas as caixas são CÓPIAS do mesmo cartão: uma área só */ pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; if (window.BWMotionsVitrine2 && window.BWMotionsVitrine2.pintar) window.BWMotionsVitrine2.pintar(a, f); } };   /* 14/12: cor de destaque e fundo trocáveis (fundo "" = transparente) */
 })();
 /* Biblioteca de motions da BW — parte 2 (14/12/2026). Mesmo formato da parte 1: {id, fam, nome, frase, dur, f(c, w, h, t)}.
    Técnicas genéricas de motion (rastro, recuo de câmera, parallax, passar do ponto, luzes, cascata…), desenho e código nossos. */

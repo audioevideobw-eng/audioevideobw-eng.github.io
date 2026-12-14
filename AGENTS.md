@@ -4633,6 +4633,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   conta como play no bw-origem. DIRECT: regra de UM post (shortcode/media_id), texto próprio com {link}, resposta pública só depois do direct dar certo e antes_ok
   (responde quem comentou antes de ligar, dentro dos 7 dias) — docs/sql/2026-12-14-ig-regra-post.sql. Sem texto provisório: o Instagram aceita UMA resposta privada
   por comentário (o provisório queimaria o link). O dono aprovou publicar o material com o Maestro citado no PDF/vídeo. academia v12, aulas v7, materiais v7, bw-origem v2, sw v475.
+- 14/12/2026 16:50 · Claude (dono: "vamos continuar com o app… faça na ordem que preferir"): ÁREAS DOS MOTIONS — degraus, faixas, barra carregando e digitação deixam de receber foto (lista sem em bw-motions-lib; o painel não mostra o bloco de áreas neles) e o pilha 3D não desenha mais o enfeite por cima da foto. teste_video_areas, teste_video_motions 0 falhas; vigia ✅. bw-motions-lib v4, ve-motions v6, video-editor v118, sw v476.
 ## Pendências (dono)
 - [x] (14/12 16:30, dono: "funcionando") VÍDEO no direct do Reels Dg8JPObTUBF testado no ar: 2 respostas (16:08 e 16:12, código reels-mundo-mudou), direct e resposta pública sem erro. Recado para o time no projeto (claude/reels-mundo-mudou-direct-video.md): desligar o ManyChat nesse Reels.
 - [ ] (14/12 15:50) DIRECT: "sim" para publicar a bw-ig-direct adaptada; depois comentar AULA de outra conta num post do direct e conferir o painel; equipe desliga o ManyChat nos posts que ficam com o direct.
