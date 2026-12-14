@@ -1888,6 +1888,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      depois), no máximo 20 q/s; nada de `return {novo canvas}` em função chamada por quadro. MOTION LEVE: tocando, cada elemento é desenhado em meia resolução a 15 q/s numa tela à parte (elemLeve);
      ⚡ RENDER DO ITEM guarda os quadros prontos na memória (ImageBitmap com transparência, teto 480 MB PC / 160 MB celular, chave = o item sem ini/trilha: mexeu, o render sai sozinho); o vídeo
      exportado desenha sempre de verdade (GRAV/RENDER). Medir antes de otimizar: Performance.getMetrics em janelas de 4 s por aba.
+404. RENDER DO ITEM COMO NO PREMIERE (14/12): (a) BARRA na régua (.ve-rb: vermelho = sem render e motions leves desligado, amarelo = sem render tocando leve, verde = renderizado ou substituído); (b) o render
+     fica GUARDADO NO APARELHO num banco PRÓPRIO (bw_video_render, quadros WebP; nunca subir a versão do bw_video — regra 94), lido sozinho ao reabrir, apagado quando o item muda ou sai do projeto, e fica FORA
+     do backup no aparelho (refaz-se); (c) exportar só usa o render se a pessoa marcar (sai na qualidade do render: ≤ 720 px, 24 q/s); (d) RENDERIZAR E SUBSTITUIR (PC): item vira vídeo no lugar, com o original em
+     c.orig para RESTAURAR — opaco = MP4 quadro a quadro; com transparência = WebM gravado em tempo real e CONFERIDO no pixel (perdeu a transparência = não troca). Mídia "rsa-" (com transparência) nunca vira
+     proxy nem vai pelo motor; "rs-" não entra na fila de cópia. Entrada/saída suave do item já conta como transparência (por isso quase todo motion sai em WebM). Enter (PC) renderiza o que falta.
+405. Filtro que tira clipes "sem mídia" precisa listar TODO tipo que não tem mídia (texto E elemento): ao reabrir o editor, motions e elementos SUMIAM do projeto (filtro só com "texto" desde 23/11; abrir pela lista
+     de projetos não tinha o defeito). Achado só porque o teste novo recarregou a página — teste de coisa que fica guardada sempre recarrega e confere.
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4589,7 +4596,13 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   para decidir), letra/cor por CAMPO de texto dentro do motion (hoje é por motion), mídia DENTRO do cartão do motion. NÃO vi o vídeo da gravação (469 MB+, acima do limite de 400 MB).
   video-editor v114, ve-app v27, ve-motions v4, ve-modelos v5, bw-motions-lib v2, motions-prompt v2, bw-livre v7, sw v470. PENTE FINO 401–403. App do PC: no pacote do fim do dia.
 
+- 14/12/2026 12:10 · Claude (dono: "o adobe tem um processo de render assim, o que eles fazem que ajuda?" → "faça isso" + "para o PC, crie a função igual o adobe"): EDITOR DE VÍDEO — (1) BARRA DE RENDER na régua
+  (vermelho / amarelo / verde); (2) o ⚡ render do item fica guardado no aparelho e volta ao reabrir; (3) janela de exportar: "Usar os itens já renderizados"; (4) PC: ⇄ RENDERIZAR E SUBSTITUIR (item vira vídeo,
+  com transparência quando tem) e ↺ RESTAURAR O ITEM ORIGINAL no botão direito; Enter renderiza o que falta. DEFEITO ANTIGO ACHADO E CORRIGIDO: motions e elementos sumiam do projeto ao reabrir o editor.
+  Teste novo teste_video_render_item.py (Google Chrome: barra, Enter, recarregar, MP4, WebM com transparência conferida, restaurar, item no vídeo exportado) + trava_olho, video, motions, render, layout, projetos,
+  backup_local 0 falhas; vigia ✅. NÃO testado: no PC do dono, no app BW, no iPhone (lá o substituir não aparece). video-editor v115, bw-backup-local v2, sw v471. PENTE FINO 404–405. App do PC: pacote do fim do dia.
 ## Pendências (dono)
+- [ ] (14/12) RENDER COMO NO PREMIERE: dono testar no PC — barra na régua, Enter, fechar e abrir (render continua), ⇄ RENDERIZAR E SUBSTITUIR e ↺ restaurar; dizer se o vídeo com transparência toca liso.
 - [ ] (14/12) EDITOR: dono testar no PC — cadeado, olho, USAR NO EDITOR de um motion, ⚡ RENDERIZAR e se ficou mais leve. Decidir: item renderizado virar MP4 no projeto; letra/cor por campo do motion. Entra no app do PC de hoje.
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.
 - [ ] (13/12) PRESENTE DE 7 DIAS: SQL rodado 17:15. Falta alguém com conta FREE abrir o presente (teste real da animação e da voz no celular). App do PC do fim do dia: incluir BW REDES (app/apps/lista.json, redes.ico, DESTINOS, PAGINAS).

@@ -7,7 +7,7 @@
 (function () {
   "use strict";
   var MAGIC = "BWBK", VER = 1, PEDACO = 4 * 1024 * 1024, ITER = 310000;
-  var FORA_DB = { bw_cert: 1, bw_backup_local: 1, bw_teste_diag: 1 };
+  var FORA_DB = { bw_cert: 1, bw_backup_local: 1, bw_teste_diag: 1, bw_video_render: 1 };
   var FORA_LS = /^(sb-|supabase|bwsync_|ui_minhas_ias)/;
   var CONHECIDOS = ["bw_video", "bw_reels", "bw_criacoes", "bw_fotos_marca", "bw_fotos_rec", "bw_ponte", "bw_motion", "bw_telas", "bw_3d",
     "bw_album", "bw_colagem", "bw_mascaras", "bw_luts", "bw_presskit"];
