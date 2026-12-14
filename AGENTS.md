@@ -1895,6 +1895,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      proxy nem vai pelo motor; "rs-" não entra na fila de cópia. Entrada/saída suave do item já conta como transparência (por isso quase todo motion sai em WebM). Enter (PC) renderiza o que falta.
 405. Filtro que tira clipes "sem mídia" precisa listar TODO tipo que não tem mídia (texto E elemento): ao reabrir o editor, motions e elementos SUMIAM do projeto (filtro só com "texto" desde 23/11; abrir pela lista
      de projetos não tinha o defeito). Achado só porque o teste novo recarregou a página — teste de coisa que fica guardada sempre recarrega e confere.
+406. ÁREAS DE MÍDIA DOS MOTIONS (14/12, dono: "trocar as áreas por vídeos e fotos, como no Álbum 3D"): toda caixa grande de um motion de tela (≥ 10% da largura e 12% da altura, desenhada por caixa()/cartao() do
+     bw-motions-lib.js) é uma ÁREA que recebe a mídia da pessoa (c.mo.midias = ids da biblioteca, em rodízio; c.mo.azoom; c.mo.aqtd nos motions de BWMotionsVitrine.qtd). O editor passa as fontes por window.__bwMoM
+     e a biblioteca por window.__bwMoA — nunca guardar elemento/imagem dentro de c.mo (vai para o projeto e para a chave do render). Motion em que a caixa ANDA ou é desenhada em CÓPIAS (carrossel, grade, rastro,
+     eco) fixa o número da área (A.fix / lista `uma`) — senão a foto troca de cartão a cada quadro. Motion novo com caixas: conferir na FOLHA com mídias numeradas (/tmp/folha/gera.py: 6 cores com número, 2 tempos).
+     Vídeo numa área = player mudo próprio (MAV), solto 8 s sem uso, no máximo 8; render e exportação esperam por ele (mavPend dentro do pendRender; elemSoloOk no render do item).
+     Toque na biblioteca chama addClip(m, null, T): modo que desvia a mídia (áreas, "atrás do motion") é tratado NO CLIQUE — a condição `em == null` dentro do addClip nunca valia no toque.
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4601,7 +4607,14 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   com transparência quando tem) e ↺ RESTAURAR O ITEM ORIGINAL no botão direito; Enter renderiza o que falta. DEFEITO ANTIGO ACHADO E CORRIGIDO: motions e elementos sumiam do projeto ao reabrir o editor.
   Teste novo teste_video_render_item.py (Google Chrome: barra, Enter, recarregar, MP4, WebM com transparência conferida, restaurar, item no vídeo exportado) + trava_olho, video, motions, render, layout, projetos,
   backup_local 0 falhas; vigia ✅. NÃO testado: no PC do dono, no app BW, no iPhone (lá o substituir não aparece). video-editor v115, bw-backup-local v2, sw v471. PENTE FINO 404–405. App do PC: pacote do fim do dia.
+- 14/12/2026 12:40 · Claude (dono, print do editor: "ainda não consigo trocar as áreas por vídeos e fotos… como no Álbum 3D, inserir a mídia nas áreas, alterar quantidade, posição"): MOTIONS DE TELA com ÁREAS DE MÍDIA —
+  nos ajustes do motion, ＋ PÔR FOTOS E VÍDEOS NAS ÁREAS (toca nas mídias da biblioteca; ✓ PRONTO), lista com ↑ ↓ ✕, zoom da mídia e QUANTIDADE DE ÁREAS (anel 3D e grades); a foto entra recortada no cartão, acompanha
+  o cartão que anda e o vídeo da área anda com o tempo; vale na prévia, no render do item e no arquivo exportado. 90 dos 107 motions têm áreas (folha com mídias numeradas conferida). Corrigido junto: 🖼 PÔR MINHA
+  MÍDIA ATRÁS não pegava a mídia tocada na biblioteca (ia para a agulha). Teste novo teste_video_areas.py (1280/390) + trava_olho, video, motions, efeitos, app, contraste 0 falhas; vigia ✅.
+  NÃO feito: escolher a área tocando nela na prévia, enquadrar cada mídia separada, quantidade nos outros motions, áreas nos 27 motions do Reels e nos MODELOS de anúncio. Alguns motions tratam barras/botões grandes
+  como área (degraus, faixas, carregando) e no "pilha 3D" sobra um enfeite por cima da foto. video-editor v116, ve-motions v5, bw-motions-lib v3, sw v472. PENTE FINO 406.
 ## Pendências (dono)
+- [ ] (14/12) ÁREAS DOS MOTIONS: dono testar ＋ PÔR FOTOS E VÍDEOS NAS ÁREAS (roleta, anel 3D, grades) e dizer quais motions precisam de ajuste e se quer escolher a área tocando na prévia.
 - [ ] (14/12) RENDER COMO NO PREMIERE: dono testar no PC — barra na régua, Enter, fechar e abrir (render continua), ⇄ RENDERIZAR E SUBSTITUIR e ↺ restaurar; dizer se o vídeo com transparência toca liso.
 - [ ] (14/12) EDITOR: dono testar no PC — cadeado, olho, USAR NO EDITOR de um motion, ⚡ RENDERIZAR e se ficou mais leve. Decidir: item renderizado virar MP4 no projeto; letra/cor por campo do motion. Entra no app do PC de hoje.
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.

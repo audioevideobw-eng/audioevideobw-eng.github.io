@@ -1,6 +1,13 @@
 /* Biblioteca de MOTIONS DE TELA da BW (14/12/2026) — 109 efeitos em canvas 2D, desenho e código nossos (técnicas genéricas de motion). Usada no editor de vídeo (Elementos → Efeitos de tela) e na página MOTIONS COM PROMPT. Sem rede, sem conta. */
 /* Biblioteca de motions da BW — desenho próprio em canvas 2D. Cada efeito: {id, nome, fam, frase, dur, f(c, w, h, t)}.
    t em segundos (laço de dur). Cor de destaque em AZ (azul neon). Nada copiado: técnicas de motion genéricas, código nosso. */
+/* 14/12 (dono: "trocar as áreas por vídeos e fotos, como no Álbum 3D"): ÁREAS DE MÍDIA. Toda caixa grande de um motion (≥ 10% da largura e 12% da altura) é uma ÁREA: quando quem desenha
+   põe em window.__bwMoA {m:[imagem|vídeo|canvas…], zoom, qtd, w, h, n:0, fix:null, vis:{}}, a mídia da vez entra recortada na caixa (as mídias se repetem em rodízio). Motion em que a caixa ANDA
+   (carrossel, grade, rastro) fixa o número da área em A.fix — senão a foto trocaria de cartão a cada quadro. Sem __bwMoA nada muda. */
+window.__bwMoArea = function (c, x, y, w, h, r, dest) { var A = window.__bwMoA; if (!A || w < A.w * .1 || h < A.h * .12) return false; var k = A.fix != null ? A.fix : A.n++; if (A.vis) A.vis[k] = 1;
+  var L = A.m; if (!L || !L.length) return false; var s = L[((k % L.length) + L.length) % L.length]; if (!s) return false; var sw = s.videoWidth || s.naturalWidth || s.width, sh = s.videoHeight || s.naturalHeight || s.height; if (!sw || !sh) return false;
+  var e = Math.max(w / sw, h / sh) * (A.zoom || 1), dw = sw * e, dh = sh * e, p = function () { var q = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + q, y); c.arcTo(x + w, y, x + w, y + h, q); c.arcTo(x + w, y + h, x, y + h, q); c.arcTo(x, y + h, x, y, q); c.arcTo(x, y, x + w, y, q); c.closePath(); };
+  c.save(); p(); c.clip(); try { c.drawImage(s, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh); } catch (z) {} c.restore(); if (dest) { c.save(); c.lineWidth = Math.max(2, Math.min(w, h) * .03); c.strokeStyle = dest; p(); c.stroke(); c.restore(); } return true; };
 (() => {
   let AZ = "#1FB6FF", FU = "#0E1116"; const AZ2 = "#7FD8FF", AZE = "#0B6FB8", BR = "#EEF3F8", CI = "#2A2E36", CI2 = "#3A404A";
   const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -11,7 +18,7 @@
   const mola = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6 * x) * (Math.cos(9 * x) + .7 * Math.sin(9 * x)));
   const lerp = (a, b, p) => a + (b - a) * p;
   function rr(c, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); }
+  function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); return window.__bwMoA ? window.__bwMoArea(c, x, y, w, h, r == null ? h * .18 : r, cor === AZ ? AZ : "") : false; }
   function pontos(c, w, h, dx = 0, dy = 0, a = .1, p = 12) { c.fillStyle = `rgba(255,255,255,${a})`; const ox = ((dx % p) + p) % p, oy = ((dy % p) + p) % p; for (let y = oy; y < h; y += p) for (let x = ox; x < w; x += p) c.fillRect(x, y, 1.2, 1.2); }
   function fundo(c, w, h) { if (!FU) return; c.fillStyle = FU; c.fillRect(0, 0, w, h); }
   const rnd = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -65,8 +72,8 @@
 
   def("roleta", "Deslize e carrossel", "Roleta que sorteia", "Gira rápido, vai parando e o card escolhido acende e vem para perto.", 6.2, (c, w, h, t) => {
     fundo(c, w, h); const pos = 14 * eo(seg(t, 0, 4)), esc = eo(seg(t, 4, 4.7)), cw = w * .2;
-    for (let i = -3; i <= 3; i++) { const f = i - (pos % 1), x = w / 2 + f * cw * 1.15, d = Math.abs(f), sel = Math.round(pos) % 9 === ((Math.round(pos) + i) % 9) && i === 0; const s = (1 - d * .08) * (sel ? 1 + esc * .35 : 1 - esc * .2 * (d > 0)); const ww = cw * s, hh = h * .55 * s;
-      c.globalAlpha = sel ? 1 : 1 - esc * .7; caixa(c, x - ww / 2, h / 2 - hh / 2, ww, hh, sel && esc > .2 ? AZ : CI2, 8, sel ? 20 * esc : 0); }
+    for (let i = -3; i <= 3; i++) { const f = i - (pos % 1), x = w / 2 + f * cw * 1.15, d = Math.abs(f), sel = Math.round(pos) % 9 === ((Math.round(pos) + i) % 9) && i === 0; if (window.__bwMoA) window.__bwMoA.fix = Math.floor(pos) + i; const s = (1 - d * .08) * (sel ? 1 + esc * .35 : 1 - esc * .2 * (d > 0)); const ww = cw * s, hh = h * .55 * s;
+      c.globalAlpha = sel ? 1 : 1 - esc * .7; caixa(c, x - ww / 2, h / 2 - hh / 2, ww, hh, sel && esc > .2 ? AZ : CI2, 8, sel ? 20 * esc : 0); } if (window.__bwMoA) window.__bwMoA.fix = null;
     c.globalAlpha = 1; c.fillStyle = BR; c.beginPath(); c.moveTo(w / 2 - 7, h * .08); c.lineTo(w / 2 + 7, h * .08); c.lineTo(w / 2, h * .16); c.fill();
   });
 
@@ -174,8 +181,8 @@
   });
 
   def("anel3d", "Deslize e carrossel", "Carrossel em anel 3D", "As fotos giram num anel em perspectiva: a da frente grande e nítida.", 6, (c, w, h, t) => {
-    fundo(c, w, h); const n = 8, a0 = t / 6 * Math.PI * 2; const it = []; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; it.push([Math.sin(a), Math.cos(a), i]); } it.sort((p, q) => p[1] - q[1]);
-    it.forEach(([s, co, i]) => { const sc = .55 + .45 * (co + 1) / 2, cw = w * .2 * sc, ch = h * .5 * sc, x = w / 2 + s * w * .34, y = h / 2 - ch / 2; c.globalAlpha = .35 + .65 * (co + 1) / 2; caixa(c, x - cw / 2, y, cw, ch, co > .92 ? AZ : CI2, 8, co > .92 ? 16 : 0); }); c.globalAlpha = 1;
+    fundo(c, w, h); const MA = window.__bwMoA, n = (MA && MA.qtd) || 8, a0 = t / 6 * Math.PI * 2; const it = []; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; it.push([Math.sin(a), Math.cos(a), i]); } it.sort((p, q) => p[1] - q[1]);
+    it.forEach(([s, co, i]) => { const sc = .55 + .45 * (co + 1) / 2, cw = w * .2 * sc, ch = h * .5 * sc, x = w / 2 + s * w * .34, y = h / 2 - ch / 2; c.globalAlpha = .35 + .65 * (co + 1) / 2; if (MA) MA.fix = i; caixa(c, x - cw / 2, y, cw, ch, co > .92 ? AZ : CI2, 8, co > .92 ? 16 : 0); }); if (MA) MA.fix = null; c.globalAlpha = 1;
   });
 
   def("aproxima", "Aproximação", "Câmera chegando no detalhe", "A câmera chega perto do que importa e o detalhe acende.", 3, (c, w, h, t) => {
@@ -197,7 +204,7 @@
     c.save(); if (p < 1) { c.translate(w / 2, lerp(-s, h * .84 - s * .7, p * p)); c.rotate(.5); caixa(c, -s / 2, -s / 2, s, s, AZ, 6, 14); } else { c.translate(w / 2 + s / 2, h * .84); c.rotate(.5 * (1 - eo(seg(t, .8, 1.5))) + (r - .5 * 0)); caixa(c, -s, -s, s, s, AZ, 6, 14); } c.restore();
   });
 
-  window.BWMotionsVitrine = { lista: L, cor: AZ, pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; if (window.BWMotionsVitrine2 && window.BWMotionsVitrine2.pintar) window.BWMotionsVitrine2.pintar(a, f); } };   /* 14/12: cor de destaque e fundo trocáveis (fundo "" = transparente) */
+  window.BWMotionsVitrine = { lista: L, cor: AZ, qtd: { anel3d: [3, 14, 8], "cs-": [2, 7, 5] }, uma: { blurdiag: 1, "mb-eco": 1, "ov-followthrough": 1, "ov-blur": 1 },   /* motions em que todas as caixas são CÓPIAS do mesmo cartão: uma área só */ pintar(a, f) { AZ = a || "#1FB6FF"; FU = f == null ? "#0E1116" : f; if (window.BWMotionsVitrine2 && window.BWMotionsVitrine2.pintar) window.BWMotionsVitrine2.pintar(a, f); } };   /* 14/12: cor de destaque e fundo trocáveis (fundo "" = transparente) */
 })();
 /* Biblioteca de motions da BW — parte 2 (14/12/2026). Mesmo formato da parte 1: {id, fam, nome, frase, dur, f(c, w, h, t)}.
    Técnicas genéricas de motion (rastro, recuo de câmera, parallax, passar do ponto, luzes, cascata…), desenho e código nossos. */
@@ -213,11 +220,11 @@
   const lerp = (a, b, p) => a + (b - a) * p;
   const rnd = (s) => () => { s |= 0; s = (s + 0x6D2B79F5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   function rr(c, x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); }
+  function caixa(c, x, y, w, h, cor, r, brilho) { c.save(); if (brilho) { c.shadowColor = AZ; c.shadowBlur = brilho; } c.fillStyle = cor; rr(c, x, y, w, h, r == null ? h * .18 : r); c.fill(); c.restore(); return window.__bwMoA ? window.__bwMoArea(c, x, y, w, h, r == null ? h * .18 : r, cor === AZ ? AZ : "") : false; }
   function pontos(c, w, h, dx = 0, dy = 0, a = .1, p = 12) { c.fillStyle = `rgba(255,255,255,${a})`; const ox = ((dx % p) + p) % p, oy = ((dy % p) + p) % p; for (let y = oy; y < h; y += p) for (let x = ox; x < w; x += p) c.fillRect(x, y, 1.2, 1.2); }
   function fundo(c, w, h) { if (!FU) return; c.fillStyle = FU; c.fillRect(0, 0, w, h); }
   /* o "cartão" padrão: bloco azul com bolinha e linhas, centrado em (0,0) */
-  function cartao(c, cw, ch, cor = AZ, brilho = 16, claro = true) { caixa(c, -cw / 2, -ch / 2, cw, ch, cor, Math.min(cw, ch) * .16, brilho); c.fillStyle = claro ? "rgba(255,255,255,.8)" : "rgba(255,255,255,.2)"; c.beginPath(); c.arc(-cw * .26, -ch * .1, Math.min(cw, ch) * .15, 0, 7); c.fill(); rr(c, -cw * .04, -ch * .2, cw * .3, ch * .1, ch * .05); c.fill(); rr(c, -cw * .04, 0, cw * .22, ch * .08, ch * .04); c.fill(); rr(c, -cw * .36, ch * .2, cw * .66, ch * .1, ch * .05); c.fill(); }
+  function cartao(c, cw, ch, cor = AZ, brilho = 16, claro = true) { if (caixa(c, -cw / 2, -ch / 2, cw, ch, cor, Math.min(cw, ch) * .16, brilho)) return; c.fillStyle = claro ? "rgba(255,255,255,.8)" : "rgba(255,255,255,.2)"; c.beginPath(); c.arc(-cw * .26, -ch * .1, Math.min(cw, ch) * .15, 0, 7); c.fill(); rr(c, -cw * .04, -ch * .2, cw * .3, ch * .1, ch * .05); c.fill(); rr(c, -cw * .04, 0, cw * .22, ch * .08, ch * .04); c.fill(); rr(c, -cw * .36, ch * .2, cw * .66, ch * .1, ch * .05); c.fill(); }
   /* uma "tela" de app (fundo para os recuos de câmera) */
   function tela(c, w, h, t) { c.fillStyle = "#151922"; c.fillRect(0, 0, w, h); pontos(c, w, h, 0, 0, .06); caixa(c, w * .06, h * .08, w * .88, h * .1, CI, 6);
     for (let i = 0; i < 3; i++) { c.save(); c.translate(w * (.2 + i * .3), h * .5); cartao(c, w * .26, h * .44, i === 1 ? AZ : CI2, i === 1 ? 14 : 0, i === 1); c.restore(); }
@@ -226,7 +233,8 @@
   const def = (id, fam, nome, frase, dur, f) => L.push({ id, fam, nome, frase, dur, f });
 
   /* ---------- MOTION BLUR (rastro) ---------- */
-  function rastro(c, n, amostra, desenha) { for (let k = n; k >= 0; k--) { const s = amostra(k / n); c.save(); c.globalAlpha = k ? .5 * (1 - k / (n + 1)) / n * 3 : 1; desenha(s); c.restore(); } }
+  function rastro(c, n, amostra, desenha) { const MA = window.__bwMoA, meu = MA && MA.fix == null; if (meu) MA.fix = MA.n++; try { rastro0(c, n, amostra, desenha); } finally { if (meu) MA.fix = null; } }
+  function rastro0(c, n, amostra, desenha) { for (let k = n; k >= 0; k--) { const s = amostra(k / n); c.save(); c.globalAlpha = k ? .5 * (1 - k / (n + 1)) / n * 3 : 1; desenha(s); c.restore(); } }
   const mb = (id, nome, frase, dur, pos, n = 9) => def("mb-" + id, "Motion blur", nome, frase, dur, (c, w, h, t) => { fundo(c, w, h); pontos(c, w, h); const lag = .06;
     rastro(c, n, (k) => pos(Math.max(0, t - k * lag), w, h), (s) => { c.translate(s.x, s.y); c.rotate(s.r || 0); c.scale(s.s || 1, s.s || 1); cartao(c, w * .22, h * .34, AZ, 12); }); });
   const vaiVolta = (t, d) => { const u = (t % d) / d; return u < .5 ? eio(u * 2) : 1 - eio((u - .5) * 2); };
@@ -274,7 +282,7 @@
   px("desfoque", "Parallax com foco", "O fundo, que anda devagar, também fica embaçado.", 6, (c, w, h, t) => { fundo(c, w, h); const v = t * 30;
     for (let k = 0; k < 4; k++) { c.globalAlpha = .22; morros(c, w, h, h * .5, h * .1, "#2B3448", v * .2 + k * 6 - 9, 1); } c.globalAlpha = 1; morros(c, w, h, h * .82, h * .06, AZE, v, 3); c.save(); c.translate(w * .5, h * .55); cartao(c, w * .22, h * .32, AZ, 14); c.restore(); });
   px("infinito", "Faixas sem fim", "Faixas que nunca acabam, cada uma na sua velocidade.", 4, (c, w, h, t) => { fundo(c, w, h);
-    for (let j = 0; j < 4; j++) { const vel = (j % 2 ? -1 : 1) * (30 + j * 22), y = h * (.14 + j * .22), cw = w * .2; for (let i = -1; i < 7; i++) { const x = ((i * cw * 1.15 + t * vel) % (cw * 1.15 * 6) + cw * 1.15 * 6) % (cw * 1.15 * 6) - cw; caixa(c, x, y, cw, h * .16, (i + j) % 4 ? CI : AZ, 6, (i + j) % 4 ? 0 : 10); } } });
+    for (let j = 0; j < 4; j++) { const vel = (j % 2 ? -1 : 1) * (30 + j * 22), y = h * (.14 + j * .22), cw = w * .2; for (let i = -1; i < 7; i++) { const x = ((i * cw * 1.15 + t * vel) % (cw * 1.15 * 6) + cw * 1.15 * 6) % (cw * 1.15 * 6) - cw; if (window.__bwMoA) window.__bwMoA.fix = j * 6 + ((i % 6) + 6) % 6; caixa(c, x, y, cw, h * .16, (i + j) % 4 ? CI : AZ, 6, (i + j) % 4 ? 0 : 10); } } if (window.__bwMoA) window.__bwMoA.fix = null; });
   px("tilt3d", "Cartão inclinando", "O cartão inclina e as peças de dentro flutuam em alturas diferentes.", 4, (c, w, h, t) => { fundo(c, w, h); pontos(c, w, h); const a = Math.sin(t / 4 * Math.PI * 2), b = Math.cos(t / 4 * Math.PI * 2) * .6, cw = w * .5, ch = h * .66;
     c.save(); c.translate(w / 2, h / 2); c.transform(1 - Math.abs(a) * .12, b * .08, a * .12, 1 - Math.abs(b) * .1, 0, 0); caixa(c, -cw / 2, -ch / 2, cw, ch, "#1B2130", 16);
     [[0, AZ, 1], [1, BR, 2.2], [2, AZ2, 3.4]].forEach(([i, cor, z]) => { c.save(); c.translate(a * z * 6, b * z * 6); if (i === 0) caixa(c, -cw * .4, -ch * .38, cw * .8, ch * .34, cor, 10, 10); else if (i === 1) { c.fillStyle = cor; c.beginPath(); c.arc(-cw * .26, ch * .16, ch * .1, 0, 7); c.fill(); } else caixa(c, -cw * .1, ch * .1, cw * .46, ch * .1, cor, 6); c.restore(); }); c.restore(); });
@@ -342,7 +350,7 @@
     const cx = lerp(w * .85, bx + w * .04, eo(seg(t, 0, .5))), cy = lerp(h * .9, by + h * .04, eo(seg(t, 0, .5))); c.fillStyle = BR; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + 11, cy + 4); c.lineTo(cx + 4, cy + 11); c.closePath(); c.fill(); });
 
   /* ---------- CASCATA ---------- */
-  const grade = (c, w, h, t, atraso, desenha, cols = 5, lins = 3) => { const cw = w * .8 / cols, ch = h * .7 / lins; for (let j = 0; j < lins; j++) for (let i = 0; i < cols; i++) { const a = atraso(i, j, cols, lins); c.save(); c.translate(w * .1 + cw * (i + .5), h * .15 + ch * (j + .5)); desenha(seg(t, a, a + .6), i, j, cw * .84, ch * .8); c.restore(); } };
+  const grade = (c, w, h, t, atraso, desenha, cols = 5, lins = 3) => { const MA = window.__bwMoA; if (MA && MA.qtd) cols = Math.max(2, Math.min(7, MA.qtd)); const cw = w * .8 / cols, ch = h * .7 / lins; for (let j = 0; j < lins; j++) for (let i = 0; i < cols; i++) { const a = atraso(i, j, cols, lins); c.save(); c.translate(w * .1 + cw * (i + .5), h * .15 + ch * (j + .5)); if (MA) MA.fix = j * cols + i; desenha(seg(t, a, a + .6), i, j, cw * .84, ch * .8); c.restore(); } if (MA) MA.fix = null; };
   const peca = (c, p, cw, ch, k) => { if (p <= 0) return; c.globalAlpha = cl(p * 2); c.translate(0, (1 - eo(p)) * ch * .7); caixa(c, -cw / 2, -ch / 2, cw, ch, k ? AZ : CI2, 6, k ? 10 : 0); };
   const cs = (id, nome, frase, dur, atraso, des) => def("cs-" + id, "Cascata", nome, frase, dur, (c, w, h, t) => { fundo(c, w, h); grade(c, w, h, t, atraso, des || ((p, i, j, cw, ch) => peca(c, p, cw, ch, (i + j) % 4 === 0))); });
   cs("classico", "Cascata em fila", "O mesmo movimento em cada peça, com um atraso pequeno entre elas.", 3, (i, j, n) => .2 + (j * n + i) * .07);
