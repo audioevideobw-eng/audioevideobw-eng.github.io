@@ -238,6 +238,7 @@
           : '<p class="ac-ok">🏅 Você concluiu todos os cursos do seu plano.</p>') +
         (pt ? '<a class="ac-prox-t" href="#a=' + pt.id + '"><small>PRÓXIMA TAREFA</small><span>' + esc(TAREFA[pt.id].t) + '</span></a>' : "") + '</div></section>';
       h += '<div class="ac-med">' + md.map(function (m) { return '<span class="ac-m' + (m.ok ? " ok" : "") + '" title="' + esc(m.t) + (m.ok ? "" : " — ainda não") + '"><i>' + m.ic + '</i>' + esc(m.t) + '</span>'; }).join("") + '</div>';
+      h += faixaGuias();
       h += cs.map(blocoCurso).join("");
       var outros = CURSOS.filter(function (c) { return cs.indexOf(c) < 0; });
       if (outros.length) h += '<h2 class="ac-sub">OUTROS CURSOS</h2>' + outros.map(blocoCurso).join("");
@@ -246,8 +247,9 @@
         '<p>Aprenda a usar IA no seu negócio, nas redes e nos vídeos com aulas curtas e uma tarefa prática em cada uma. <b>Todo o material está aberto: escolha uma aula e comece agora.</b> Criar conta é opcional.</p>' +
         '<a class="bw-btn pri ac-cont" href="#a=co-1">▶ COMECE POR AQUI: ' + esc((AULA["co-1"] || {}).t || "") + '</a>' +
         ' <a class="bw-btn ac-canal" href="' + YT + '" target="_blank" rel="noopener">▶ NOSSO CANAL NO YOUTUBE</a>' +
-        (MATS().length ? ' <a class="bw-btn ac-mats" href="materiais.html">📄 MATERIAIS EM PDF</a>' : "") +
+        ((MATS().length || GUIAS().length) ? ' <a class="bw-btn ac-mats" href="materiais.html?m=todos">📄 MATERIAIS E GUIAS</a>' : "") +
         '</div><div class="ac-hero-ic" aria-hidden="true">🎓</div></section>';
+      h += faixaGuias();
       h += aviso();
       h += CURSOS.map(blocoCurso).join("");
     }
@@ -357,6 +359,19 @@
       '<button class="bw-btn pri" type="button" data-perguntar="' + a.id + '">💬 PERGUNTAR</button><div class="ac-resp" id="acResp" aria-live="polite"></div></div>') + '</div>';
   }
   /* materiais em PDF da equipe de marketing (assets/academia-materiais.js); só caminhos materiais/*.pdf ou https …pdf */
+  /* GUIAS E PROMPTS (13/12, pedido do marketing): material de post que não é aula — faixa própria no alto da Academia, fácil de achar. */
+  var FMT = { "Guia": "🧭", "Prompts": "💬", "Checklist": "✅" };
+  function GUIAS() { return (window.BWMateriais || []).filter(function (m) { return m && m.id && /^[a-z0-9-]{1,60}$/i.test(m.id) && !m.aula && FMT[m.formato]; }); }
+  function faixaGuias() {
+    var g = GUIAS(); if (!g.length) return "";
+    return '<section class="ac-guias"><div class="ac-guias-c"><h2>📚 GUIAS E PROMPTS</h2><a href="materiais.html?m=todos">Ver todos ›</a></div>' +
+      '<p>Materiais extras dos nossos posts. Não precisa ver aula: abra e baixe, sem cadastro.</p><div class="ac-guias-l">' +
+      g.map(function (m) {
+        var pronto = typeof m.pdf === "string" && /\.pdf$/i.test(m.pdf);
+        return '<a class="ac-guia" href="materiais.html?m=' + encodeURIComponent(m.id) + '"><span class="ac-guia-ic">' + FMT[m.formato] + '<i>' + esc(m.formato.toUpperCase()) + '</i></span>' +
+          '<span class="ac-guia-t"><b>' + esc(m.t || m.id) + '</b>' + (m.post ? '<small>Do post: ' + esc(m.post) + '</small>' : "") + '<em>' + (pronto ? "⬇ BAIXAR O PDF" : "CHEGA EM BREVE") + '</em></span></a>';
+      }).join("") + '</div></section>';
+  }
   function MATS() { return (window.BWMateriais || []).filter(function (m) { return m && m.id && typeof m.pdf === "string" && (/^materiais\/[a-z0-9][a-z0-9._-]*\.pdf$/i.test(m.pdf) || /^https:\/\/[^\s"'<>]+\.pdf$/i.test(m.pdf)); }); }
   function aula(a) {
     var t = TRILHA_DE[a.id], i = t.aulas.indexOf(a), ant = t.aulas[i - 1], prox = t.aulas[i + 1];

@@ -4,6 +4,9 @@
      1. o arquivo vai para a pasta materiais/ com o nome <id>.pdf (id = o id da aula, ex.: co-1, zero-2, ferr-01; material avulso = nome curto);
      2. uma linha aqui em MATERIAIS: { id, aula (se for de uma aula), t (título; vazio = o da aula), d (o que tem dentro), pdf, pags, em (data) };
      3. o link que vai na DM/no "Comenta AULA" é materiais.html?m=<id>.
+   GUIAS E PROMPTS (13/12, pedido do marketing): material que NÃO é aula (vem de um post: guia, prompts, checklist) leva
+     formato ("Guia" | "Prompts" | "Checklist"), post (nome do post, opcional) e capa (imagem opcional em materiais/<id>.jpg|webp|png), sem aula.
+     Aparece numa seção própria, fora das aulas, no alto da BW Academia e em Todos os materiais. pdf vazio = "chega em breve" (o link já vale).
    Enquanto um id não está aqui, o link dele abre a aula (conteúdo aberto) e avisa que o PDF chega em breve.
    Este arquivo só tem a lista — não lê nem grava nada. */
 window.BWMateriais = [
@@ -11,5 +14,6 @@ window.BWMateriais = [
   { id: "conheca-a-bw", aula: "bw-comece", t: "Conheça a BW", d: "Quem somos, a Brightway por dentro, como funcionam os cursos de IA, pedidos prontos e um assistente de primeiros passos.", pdf: "materiais/conheca-a-bw.pdf", pags: 4, em: "2026-12-13" },
   { id: "muse-3-coisas", aula: "pp-02-muse", t: "3 coisas que a Muse faz", d: "O resultado do teste, o passo a passo, pedidos prontos e um assistente de Instagram que só posta com a sua aprovação.", pdf: "materiais/muse-3-coisas.pdf", pags: 4, em: "2026-12-13" },
   { id: "muse-aula-2", aula: "pp-02-muse", t: "Coisas que a Muse consegue fazer", d: "Quatro usos testados, o passo a passo de cada um, pedidos prontos e um roteirista de Reels.", pdf: "materiais/muse-aula-2.pdf", pags: 4, em: "2026-12-13" },
+  { id: "like-nao-paga-boleto", formato: "Guia", post: "Like não paga boleto", t: "Like não paga boleto: seguidores qualificados", d: "Como atrair seguidores que viram clientes, com prompts prontos, passo a passo e links oficiais.", pdf: "", em: "2026-12-13" },
   { id: "comece-pequeno", aula: "pp-bonus-comece-pequeno", t: "Comece pequeno com IA", d: "As 5 lições, o passo a passo de cada uma, pedidos prontos e a regra clara do seu assistente.", pdf: "materiais/comece-pequeno.pdf", pags: 5, em: "2026-12-13" }
 ];
