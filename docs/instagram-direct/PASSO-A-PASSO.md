@@ -1,3 +1,6 @@
+> **Atualizado em 14/12/2026:** a Meta mudou as telas. Apps novos só têm o **login unificado** (exige portfólio empresarial e uma configuração de login) e o token sai
+> começando com **EAA** (Facebook, não vence). O caminho que funcionou, com as telas reais, está em **RELATORIO-2026-12-14.md**. Os passos abaixo são os de 13/12.
+
 # Comentário → direct do @bwhubpro (sem ManyChat)
 
 Feito em 13/12/2026 pelo Claude. Peças:

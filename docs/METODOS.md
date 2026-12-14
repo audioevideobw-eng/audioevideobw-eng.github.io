@@ -1123,3 +1123,12 @@ consulta `BWComandos.achar(frase)` ANTES da IA. Frase com mais de 9 palavras ou 
 - Plano no teste: `Object.defineProperty(window,'__bwPlano',{get(){return window.__planoTeste}})` no init script; sessão falsa trocando `BWSync.cliente`.
 - Liberar o COLAR para todos: `COLAR_SO_PRO = false` (redes.js) e `REDES_SO_PRO = false` (bw-agente.js) + subir os ?v=.
 
+
+## App da Meta para o direct do Instagram (14/12/2026)
+Receita completa com telas: `docs/instagram-direct/RELATORIO-2026-12-14.md`. Em resumo:
+- developers.facebook.com → conta de desenvolvedor → **Criar aplicativo** → caso de uso **Gerenciar mensagens e conteúdo no Instagram** (filtro Business Messaging).
+- **Login unificado** (o único em apps novos): portfólio empresarial (grátis) → Etapa 1 **Criar nova configuração** (modelo: token de usuário do sistema, nunca expira)
+  → Etapa 2 Adicionar conta → **Testador do Instagram** escolhido NA LISTA → aceitar em instagram.com/accounts/manage_access/ → **Gerar token** (clique do dono, com o login do Instagram).
+- O token sai **EAA…** → `graph.facebook.com`. A função detecta o tipo pelo prefixo (`tipoToken`) e limpa espaços (`limpaToken`). Para saber o tipo, perguntar ao dono só as 4 primeiras letras.
+- Conferir depois de colar: `BWSync.cliente().functions.invoke('bw-ig-direct',{body:{modo:'status'}})` na aba logada como ADM → `ultimo_erro`, `usuario`, `posts`.
+- No painel do app Claude: janelinha de login não abre por clique do Claude e a tabela larga esconde a coluna Token → fazer esses passos no Chrome do dono.

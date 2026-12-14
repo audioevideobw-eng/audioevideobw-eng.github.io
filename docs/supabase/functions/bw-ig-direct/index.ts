@@ -2,8 +2,9 @@
 // A cada 2 min (pg_cron, docs/sql/2026-12-13-ig-direct.sql): lê os posts dos últimos 7 dias, os comentários novos e,
 // quando o comentário tem a palavra de uma regra (bw_ig_regras: AULA, MUSE…), manda UMA resposta privada com o link de
 // Todos os materiais + o código de origem (o=...). Regras do Instagram: 1 resposta por comentário, até 7 dias depois.
-// Token: Secret IG_TOKEN (Instagram User access token, Business Login for Instagram) → copiado para bw_ig_estado e
-// renovado sozinho a cada 20 dias (vale 60). Nada de quem comenta é guardado além do id do comentário.
+// Token: Secret IG_TOKEN. Aceita os dois tipos (14/12): EAA… (Facebook, login unificado, token de usuário do sistema —
+// não vence, fala com graph.facebook.com) ou IGAA… (Instagram, renovado sozinho a cada 20 dias, vale 60).
+// Apps novos da Meta (desde 2026) só oferecem o login unificado: o painel gera EAA… (docs/instagram-direct/RELATORIO-2026-12-14.md). Nada de quem comenta é guardado além do id do comentário.
 // HÍBRIDO (13/12): bw_ig_posts diz quem atende cada post — 'manychat' = a função pula o post (o ManyChat responde);
 // 'direct' com código = usa esse código no link. Post fora da lista = direct com o código da regra.
 // Marco zero: só responde comentários feitos depois da 1ª rodada com token (bw_ig_estado.desde) — os antigos o ManyChat já respondeu.
@@ -13,7 +14,13 @@
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const SITE = "https://audioevideobw-eng.github.io/";
-const API = "https://graph.instagram.com/v25.0";
+const API_IG = "https://graph.instagram.com/v25.0";   // token do Instagram (IGAA…, Business Login for Instagram)
+const API_FB = "https://graph.facebook.com/v25.0";    // token do Facebook (EAA…, login unificado / usuário do sistema)
+const IG_ID_BW = "17841440106852356";                 // id do @bwhubpro (painel da Meta, 14/12) — reserva se a API não disser
+// token do Facebook (EAA…) fala com graph.facebook.com e não vence; o do Instagram (IGAA…) fala com graph.instagram.com e vence em 60 dias
+export function tipoToken(t: string): "fb" | "ig" { return /^EAA/.test(String(t || "").trim()) ? "fb" : "ig"; }
+export function limpaToken(t: string): string { return String(t || "").replace(/\s+/g, ""); }
+let API = API_IG;
 const env = (k: string) => Deno.env.get(k) ?? "";
 const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
 const cors: Record<string, string> = { "Access-Control-Allow-Origin": ORIGENS_OK[0], "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
@@ -72,8 +79,8 @@ Deno.serve(async (req) => {
 
   const { data: est0 } = await db.from("bw_ig_estado").select("*").eq("id", 1).maybeSingle();
   const est: L = est0 || { id: 1 };
-  let token: string = est.token || env("IG_TOKEN");
-  const tokEnv = env("IG_TOKEN");
+  let token: string = limpaToken(est.token || env("IG_TOKEN"));
+  const tokEnv = limpaToken(env("IG_TOKEN"));
   if (tokEnv) {
     const h = await sha(tokEnv);
     if (h !== est.token_origem) { // token novo colado no Secret: passa a valer agora
@@ -81,6 +88,9 @@ Deno.serve(async (req) => {
       await db.from("bw_ig_estado").upsert({ id: 1, token: tokEnv, token_origem: h, token_renovado: est.token_renovado, ig_id: null, ultimo_erro: null });
     }
   }
+
+  const TIPO = tipoToken(token);
+  API = TIPO === "fb" ? API_FB : API_IG;
 
   // ---- status para o ADM (painel) ----
   if (corpo.modo === "status" || corpo.modo === "ping") {
@@ -111,7 +121,7 @@ Deno.serve(async (req) => {
   const res: L = { enviados: 0, falhas: 0, posts: 0, vistos: 0 };
   try {
     // renova o token (vale 60 dias; renova com 20). A Meta só renova token com mais de 24 h: se falhar, tenta de novo amanhã.
-    if (!est.token_renovado || Date.now() - Date.parse(est.token_renovado) > 20 * 86400000) {
+    if (TIPO === "ig" && (!est.token_renovado || Date.now() - Date.parse(est.token_renovado) > 20 * 86400000)) {
       try {
         const r = await ig(`https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=${encodeURIComponent(token)}`, token);
         if (r.access_token) { token = r.access_token; await db.from("bw_ig_estado").upsert({ id: 1, token, token_renovado: agora }); res.renovou = true; }
@@ -121,8 +131,19 @@ Deno.serve(async (req) => {
       }
     }
     if (!est.ig_id) {
-      const me = await ig(`/me?fields=user_id,username`, token);
-      est.ig_id = String(me.user_id || me.id); est.usuario = me.username || "";
+      if (TIPO === "ig") {
+        const me = await ig(`/me?fields=user_id,username`, token);
+        est.ig_id = String(me.user_id || me.id); est.usuario = me.username || "";
+      } else {
+        // token do Facebook: a conta do Instagram vem da Página ligada; se não houver, usa o id do @bwhubpro
+        let id = "", nome = "";
+        try { const pg = await ig(`/me/accounts?fields=instagram_business_account{id,username}`, token);
+          const c = ((pg.data || []) as L[]).map((x) => x.instagram_business_account).find((x) => x && x.id);
+          if (c) { id = String(c.id); nome = c.username || ""; } } catch { /* sem Página: segue para a reserva */ }
+        if (!id) id = IG_ID_BW;
+        if (!nome) { try { nome = (await ig(`/${id}?fields=username`, token)).username || ""; } catch { /* sem nome */ } }
+        est.ig_id = id; est.usuario = nome;
+      }
       await db.from("bw_ig_estado").upsert({ id: 1, ig_id: est.ig_id, usuario: est.usuario });
     }
     // marco zero: a 1ª rodada só marca a hora; dali em diante responde o que for comentado depois
