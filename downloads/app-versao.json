@@ -1,22 +1,23 @@
 {
- "versao": "1.9.89",
- "data": "13/12/2026",
+ "versao": "1.9.90",
+ "data": "14/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "da7d6393149c8504f93db574e25e000a2b91e112a886580b659b5bc08d7e5745",
- "bytes": 86661832,
+ "sha256": "7d400e0c2efe23af1357e2c04a3beefa34cde0c2f5a443a20503ad089374ccff",
+ "bytes": 87086551,
  "novidades": [
   {
-   "titulo": "BW Academia virou escola",
-   "texto": "Cursos com plano e porcentagem, tarefas em cada aula, dúvidas com ajuda da IA e certificado da Brightway. Os vídeos do YouTube tocam dentro do app.",
-   "abrir": "academia"
+   "titulo": "11 modelos de anúncio",
+   "texto": "No editor de vídeo, em Modelos: escolha um anúncio pronto, troque pelas suas fotos e vídeos e exporte.",
+   "abrir": "video"
   },
   {
-   "titulo": "Materiais em PDF",
-   "texto": "Todos os materiais num lugar só, para baixar sem cadastro, e a página Comece por aqui."
+   "titulo": "107 motions e a aba Motions com prompt",
+   "texto": "Efeitos de tela novos no editor e uma página com cada motion rodando, o prompt para copiar e onde fazer.",
+   "abrir": "motions"
   },
   {
-   "titulo": "Vídeo salvo na posição certa",
-   "texto": "O editor de vídeo confere o giro de cada take antes de exportar, e os objetos realistas aparecem no vídeo final."
+   "titulo": "Cores que aparecem bem",
+   "texto": "Texto claro em fundo escuro e escuro em fundo claro, sozinho, em todos os modelos."
   }
  ]
 }
