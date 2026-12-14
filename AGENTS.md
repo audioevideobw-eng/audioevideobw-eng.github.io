@@ -4614,6 +4614,7 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   NÃO feito: escolher a área tocando nela na prévia, enquadrar cada mídia separada, quantidade nos outros motions, áreas nos 27 motions do Reels e nos MODELOS de anúncio. Alguns motions tratam barras/botões grandes
   como área (degraus, faixas, carregando) e no "pilha 3D" sobra um enfeite por cima da foto. video-editor v116, ve-motions v5, bw-motions-lib v3, sw v472. PENTE FINO 406.
 - 14/12/2026 12:55 · Claude (dono: "faça a versão PC"): APP BW 1.9.91 a partir do pacote PUBLICADO 1.9.90 — cópia sem internet com o site de hoje (áreas de mídia nos motions, render como no Premiere, cadeado, olho, motion editável, editor mais leve), novidades; teste-app ✓; pacote 87,1 MB.
+- 14/12/2026 13:00 · Claude: BW-Setup.exe 1.9.91 gerado pelo Claude no PC do dono e publicado (49 MB, versão conferida dentro do .exe). Janelas do Explorador minimizadas não respondem em segundo plano: pedir o controle da tela, abrir o Explorador, dois cliques no gerador e devolver a tela.
 ## Pendências (dono)
 - [ ] (14/12) ÁREAS DOS MOTIONS: dono testar ＋ PÔR FOTOS E VÍDEOS NAS ÁREAS (roleta, anel 3D, grades) e dizer quais motions precisam de ajuste e se quer escolher a área tocando na prévia.
 - [ ] (14/12) RENDER COMO NO PREMIERE: dono testar no PC — barra na régua, Enter, fechar e abrir (render continua), ⇄ RENDERIZAR E SUBSTITUIR e ↺ restaurar; dizer se o vídeo com transparência toca liso.
