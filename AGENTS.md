@@ -39,6 +39,9 @@ O dono é a BW Audiovisual. Este arquivo é o combinado entre as duas. Leia **an
   As outras sessões e IAs do time (marketing/vídeos, Muse, MAESTRO) só CRIAM material a partir de imagens reais do app, fora deste repositório:
   não editam arquivos daqui, não fazem commit/push, não rodam SQL nem mexem em painéis. Precisou de mudança no site = pedido de uma linha ao dono.
   Arquivo que aparecer aqui sem ter sido escrito pela sessão da plataforma é conferido antes de ir ao ar (ou retirado).
+- (15/12/2026, dono) EXCEÇÃO: a equipe de marketing pode CADASTRAR e LIGAR palavras do direct (tabela bw_ig_regras, só insert/update pelo SQL Editor)
+  seguindo docs/instagram-direct/COMO-LIGAR-PALAVRA-NUM-POST.md. 1ª vez com conferência do Claude; depois de apta, faz sozinha e avisa.
+  Página/PDF no site, código da rotina, tabelas e token continuam só com a sessão da plataforma.
 
 ## PENTE FINO (obrigatório — regra do dono, 14/11/2026)
 Toda criação, alteração ou teste de rotina passa por TODOS os itens abaixo. Cada um é um bug que já aconteceu.
@@ -4650,8 +4653,10 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
 - 14/12/2026 17:55 · Claude: APP BW 1.9.92 a partir do pacote PUBLICADO 1.9.91 — cartão e ícone do BW REDES (lista dos apps do PC, destino redes, redes.html na cópia sem internet), cópia sem internet com o site de hoje (aba Movimento e keyframes, áreas dos motions, aula bônus), novidades; teste-app ✓ (33 ferramentas); pacote 87,2 MB.
 - 14/12/2026 18:15 · Claude: BW-Setup.exe 1.9.92 gerado pelo Claude no PC do dono (nova guia do Explorador, com o controle da tela por ~1 min) e publicado (49 MB, versão conferida dentro do .exe).
 - 15/12/2026 09:20 · Claude (pedido do marketing, aprovado pelo Marcos): palavra VÍDEO no Reels "5 comandos para a IA criar vídeo" — aula bônus bonus-comandos-video (aberta, sem login; aviso do plano Google AI no Gemini) e regra própria do post em docs/sql/2026-12-15-ig-regra-comandos-video.sql (código reels-comandos-video, nasce DESLIGADA; a regra VÍDEO do "O mundo mudou" não muda — a regra do próprio post vence). SQL RODADO 09:20 (texto conferido por SHA-256; regra criada desligada, a do "O mundo mudou" segue ligada no Dg8JPObTUBF). Faltam o PDF da Muse e o link do Reels. academia-aulas v8, sw v478.
+- 15/12/2026 09:45 · Claude: regra VÍDEO ligada no Reels "5 comandos" (Dg-CptTl_lR, antes_ok, a do "O mundo mudou" intacta — conferido no SQL) e PDF corrigido da Muse publicado (materiais/comandos-video.pdf, botão na aula bônus; academia-materiais v8, sw v479). Dono: a equipe de marketing passa a cadastrar as palavras do direct — guia docs/instagram-direct/COMO-LIGAR-PALAVRA-NUM-POST.md; o Claude confere na próxima postagem.
 ## Pendências (dono)
-- [ ] (15/12) VÍDEO no Reels "5 comandos": dono mandar o PDF e o link do Reels; ligar a regra com o shortcode; depois o teste com outra conta nos DOIS Reels.
+- [ ] (15/12) VÍDEO no Reels "5 comandos" LIGADO (Dg-CptTl_lR) e PDF no ar: falta o teste com outra conta nos DOIS Reels e conferir o contador reels-comandos-video.
+- [ ] (15/12) Próxima postagem com palavra: a equipe de marketing cadastra sozinha (guia COMO-LIGAR-PALAVRA-NUM-POST.md) e o Claude confere se está apta; depois volta à construção do app.
 - [ ] (14/12 17:40) MOVIMENTO E KEYFRAMES: dono testar no PC e no celular (texto, motion, foto): entrada + durante + saída, velocidade, pontos livres; dizer quais prontos faltam.
 - [x] (14/12 16:30, dono: "funcionando") VÍDEO no direct do Reels Dg8JPObTUBF testado no ar: 2 respostas (16:08 e 16:12, código reels-mundo-mudou), direct e resposta pública sem erro. Recado para o time no projeto (claude/reels-mundo-mudou-direct-video.md): desligar o ManyChat nesse Reels.
 - [ ] (14/12 15:50) DIRECT: "sim" para publicar a bw-ig-direct adaptada; depois comentar AULA de outra conta num post do direct e conferir o painel; equipe desliga o ManyChat nos posts que ficam com o direct.
