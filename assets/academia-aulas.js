@@ -40,6 +40,16 @@ window.BWAcademiaAulas = [
       q: { p: "Qual é a parte mais importante de cada aula?", o: ["A tarefa prática", "Pular para a próxima", "Só ler o título"], c: 0 } }
   ]},
   { id: "pratica", nome: "Primeiros passos na prática", ic: "✨", cor: "#4C8DFF", f: "Aulas curtas das nossas redes: comece pequeno e veja o que a Muse faz de verdade.", aulas: [
+    { id: "bonus-comandos-video", t: "5 comandos para a IA criar vídeo", min: 5, p: 1, ab: 1, dest: 1,
+      r: "5 prompts prontos para criar vídeo do seu negócio com IA, com o limite de cada um e o passo a passo.",
+      x: ["Cinco comandos prontos para copiar e colar na IA e criar vídeos do seu negócio. Cada um vem com o que ele faz bem, onde ele para e o passo a passo para usar.",
+          "Antes de começar: gerar vídeo no Gemini em conta pessoal exige plano Google AI. Confira o seu plano antes de gastar tempo montando o pedido.",
+          "Comece por um comando só, gere um teste curto, confira o resultado e só depois parta para os outros. O PDF traz os 5 prompts, o limite de cada um, o passo a passo, uma skill para colar na sua IA e os links oficiais."],
+      fl: [["📋", "Copiar"], ["🤖", "Colar na IA"], ["🎬", "Teste curto"], ["✅", "Conferir"], ["🔁", "Ajustar"]],
+      ex: { ruim: "Faz um vídeo do meu negócio.", bom: "Vídeo vertical de 8 segundos: mãos montando uma câmera num tripé num palco de evento, luz quente, a câmera desliza devagar para a frente. Realista, sem texto, sem cortes." },
+      pr: "Você é meu assistente de vídeo com IA. Vou te dizer o que é o meu negócio e qual vídeo eu quero. Antes de gerar: me pergunte o formato (vertical ou horizontal), a duração, quem aparece, onde acontece, o que se move e como a câmera anda. Depois escreva o pedido final assim: quem + onde + o que se move + movimento da câmera + \"realista, sem texto, sem cortes\". Diga também o limite da ferramenta que eu vou usar e espere eu aprovar antes de gerar.",
+      ps: ["Baixe o PDF e escolha um dos 5 comandos", "Confira se o seu plano da IA permite gerar vídeo", "Gere um teste curto e me conta como ficou"],
+      q: { p: "Qual é o jeito certo de começar?", o: ["Gerar os 5 vídeos de uma vez", "Um comando, um teste curto e conferir antes de seguir", "Pedir só \"faz um vídeo do meu negócio\""], c: 1 } },
     { id: "bonus-mundo-mudou", t: "Como fiz o comercial \"O mundo mudou\" com várias IAs", min: 8, p: 1, v: "materiais/comercial-o-mundo-mudou.mp4", ab: 1, dest: 1,
       r: "17 takes, 7 ferramentas: os prompts, o custo de cada take e os erros pra você não repetir.",
       x: ["Um Reels de 1min15 em que cópias minhas feitas por IA mostram o que dá pra fazer hoje. No fim, cada take mostra qual IA fez a imagem e qual fez o vídeo, e o público vota em qual ficou mais real.",
