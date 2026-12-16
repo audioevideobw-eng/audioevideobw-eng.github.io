@@ -44,3 +44,44 @@ Cada etapa sai com o PLACAR do 🩺 antes e depois (players de vídeo no máximo
 PLACAR no alto do relatório: players (máximo, média, de vídeo, motores), erros por origem (original / cópia / apoio; decodificação / formato),
 mediana e 95% do tempo de achar quadro por tipo, tela parada EM USO × app parado sem toque, tarefas longas do editor, memória, e uma
 LEITURA AUTOMÁTICA com os sinais de sobrecarga. Reconhece o app BW Android (.apk) e diz se a cópia nativa existe.
+
+## 6. FilmCraft (ArtCraft) — o ponto exato, lido no código e nos documentos deles (16/12)
+Repositório storytold/filmcraft (MIT/Apache-2.0), `docs/architecture.md` §5–6, `docs/performance.md`, `docs/web.md`.
+É o mais próximo de um editor de mesa profissional com código aberto e MEDE tudo antes/depois. Números deles:
+
+### 6.1 Tocar (play e arrastar)
+| O que fazem | Número/regra deles | Nós hoje | O que muda |
+|---|---|---|---|
+| Teto de decodificadores vivos | `MAX_LIVE_DECODERS = 4`; o parado há 3 s é solto; o que está EM USO (camada na tela, próximo take sendo preparado) nunca perde o dele | celular: teto 5 desde a v120; PC: motor 6 | manter; regra "em uso não perde" já vale |
+| Memória de quadros | um orçamento só (`FRAME_BUDGET` 1 GiB) para todos os takes; solta primeiro o ocioso; blocos de memória reaproveitados (achado: 12 takes = 12 GB antes disso) | motor com orçamento por px | ok no PC; no celular a prévia pelo motor (etapa D) herda |
+| Começo do play | **pré-rolagem**: espera os primeiros quadros (`PREROLL_FRAMES`, no máx. 0,5 s) e SÓ ENTÃO liga relógio e som | o relógio parte na hora e espera o take "andar" | play começa junto, sem soluço inicial |
+| Fila do play | pede os próximos quadros a cada atualização; **cancela** o que a agulha já passou; quadro novo na tela substitui o pedido anterior | players nativos, sem cancelamento | etapa D |
+| Decodificador não dá conta | pede só 3 à frente (`SOURCE_BOUND_AHEAD`), mostra o quadro MAIS NOVO que existe (nunca congela) e pula quadros que ninguém referencia para alcançar | esperamos (tela parada) | etapa D, no Worker do motor |
+| Relógio | **o som é o relógio**: mistura 250 ms à frente em blocos de 2048 amostras → AudioWorklet, que conta o que realmente tocou; se faltar som, a agulha espera | o `<video>` do take é o relógio | etapa C (a raiz das emendas) |
+| Erro de decodificação | no 1º erro aquela mídia troca de decodificador e segue (placa → software), contado e com o motivo | reabre 3× e converte | trocar na 1ª falha (cópia leve H.264 como plano B imediato) |
+| Trabalho de fundo | export, proxy e miniatura abrem o PRÓPRIO decodificador; nunca revezam com a tela | no celular disputavam (tirado em 03/12 e 15/12) | manter |
+| Web sem threads | trabalho em fatias: 24 ms por quadro tocando, 40 ms parado | sem orçamento por quadro | medir "tarefas longas" (🩺 novo) e fatiar o que passar |
+| Medidor | `perf.stats`: quadros mostrados × perdidos, p50/p95 de decodificar, decodificadores vivos, MB de cache | 🩺 com PLACAR (v13) | acrescentar mostrados × perdidos no play |
+
+### 6.2 Render (exportar)
+| O que fazem | Medido por eles | Nós hoje |
+|---|---|---|
+| Desenhar o lote k+1 ENQUANTO codifica o lote k: tempo ≈ max(desenho, codificação), não a soma; no máx. 512 MiB em trânsito (16 quadros 1080p; 8 de 4K) | +6–16% (CPU) | já temos 2 codificadores revezando no PC (regra 304); falta desenhar à frente enquanto codifica no celular |
+| Entregar o quadro RGBA direto à placa (ela converte): a conversão de cor na CPU era o gargalo | 20–27 ms → 0,3 ms por quadro; export 35,8 → 29,4 s | `new VideoFrame(canvas)` — já é assim; conferir que nenhum caminho lê pixel de volta (getImageData) no render |
+| Cronômetro por etapa (desenho, conversão, codificação, ESPERA): espera grande = falta desenho; espera zero = falta codificador | — | temos (regra 303) |
+| Compositor na placa com a MESMA conta da CPU; o que a placa não cobre é feito na CPU e entregue como imagem | export 22 → 18,7 s | canvas 2D + WebGL só na cor |
+| Atalhos do compositor: camada de baixo opaca vira a tela (sem limpar nem misturar); camada com transparência só mistura no retângulo onde há imagem; imagens de trabalho recicladas | — | limpamos e desenhamos tudo sempre — ganho barato |
+| Placa cai no meio → erro claro; codificador por software como reserva; arquivo idêntico entre execuções | — | retomada com receita (regras 314/321) |
+| Som do export: −14 LUFS, taxa por pixel (0,2/0,1/0,05 bpp) | — | −14 LUFS feito (08/12); taxa ainda em Mbps fixo |
+
+### 6.3 Ferramentas de ajuste
+- Tudo em **luz linear, pré-multiplicado, 32 bits** e a conta da prévia = a do arquivo (testes comparando bit a bit CPU × placa). Nós: 8 bits no canvas, 16 bits nos nós de cor. Regra que já seguimos e devemos manter: UMA função por ajuste, usada na prévia e no export (regras 57, 145, 359).
+- Efeitos comuns na placa (cor, níveis, desfoque, nitidez, recorte, vinheta…) com parâmetros avaliados NO tempo do quadro — keyframe em qualquer parâmetro sem custo extra.
+- Som em grafo (mixer) com efeitos por take; máscaras e gerência de cor como etapas do mesmo plano de quadro.
+
+### 6.4 Ordem recomendada (sem aposta: cada item tem medida deles)
+1. **C · som como relógio** (mistura 250 ms à frente + AudioWorklet) + **pré-rolagem** — acaba com pré-arranque/estalo/atraso nas emendas em todos os aparelhos.
+2. **D · prévia do celular pelo motor em cima da cópia leve**, com cancelamento do pedido velho, 3 à frente e "mostrar o mais novo".
+3. **Render:** desenhar à frente enquanto codifica (celular) + atalhos do compositor (camada opaca, retângulo útil) + taxa por pixel.
+4. **🩺:** quadros mostrados × perdidos no play (o número que eles usam para decidir).
+5. **E · prévia nativa no app Android** (Media3), só se D bater no limite do WebView.
