@@ -1786,6 +1786,7 @@
   function qPerto(mid, ts) { var m = QM[mid]; if (!m) return null; var k = Math.round(ts / QPASSO); for (var d = 0; d <= 4; d++) { var q = m[k - d] || m[k + d]; if (q) return {el: q, w: q.__vw, h: q.__vh}; } return null; }
   var QPRE = null, qpreTm = 0;
   function qPreencher() { clearTimeout(qpreTm); qpreTm = setTimeout(function () {
+      if (CEL) return;   /* 15/12 (🩺 Android v119: 45 erros "Format error" do player de apoio e ele ainda ocupava um decodificador): no celular não há player de apoio — parado vale o último quadro bom */
       if (TOCANDO || GRAV || window.__veRaspa || document.hidden) return; var c = P.clips.filter(function (x) { return x.tipo === "video" && T >= x.ini && T < x.ini + x.dur; })[0], m = c && MID[c.mid]; if (!m || m.ruim) return;
       /* 01/12 (diagnóstico do PC do dono: o "player de apoio" levava 1–5 s por quadro num 4K de 896 MB sem proxy e brigava com o take na tela):
          o mapa só é feito de arquivo leve — 4K/telão sem proxy fica sem mapa (o proxy resolve). E um preenchimento por vez: um novo cancela o anterior. */
@@ -1798,6 +1799,7 @@
       var i = 0; QPRE.ocupado = 1; function prox() { if (!QPRE || QPRE.e !== e || TOCANDO || GRAV || window.__veRaspa || i >= lista.length) { if (QPRE && QPRE.e === e) QPRE.ocupado = 0; if (i >= lista.length) setTimeout(soltarQpre, 4000); return; }
         var x = lista[i++], tmo = 0, ok = function () { clearTimeout(tmo); e.removeEventListener("seeked", ok); qGuardar(c.mid, e); setTimeout(prox, 30); }; tmo = setTimeout(ok, 6000); e.addEventListener("seeked", ok); try { e.currentTime = x; } catch (y) { e.removeEventListener("seeked", ok); } }
       if (e.readyState >= 1) prox(); else e.addEventListener("loadedmetadata", prox, {once: true}); }, 1200); }
+  var CELMAX = 5; function nVidEl() { var n = 0; for (var k in EL) if (EL[k] && EL[k].e && EL[k].e.tagName === "VIDEO") n++; return n; }
   function soltarQpre() { if (!QPRE) return; try { QPRE.e.pause(); QPRE.e.removeAttribute("src"); QPRE.e.load(); } catch (x) {} QPRE = null; }
   /* play: 1 = folga curta sem take (segura o quadro) · 2 = um take acabou de entrar colado no anterior (quadro anterior por baixo) · 0 = nada */
   function emendaPlay(t) { var vis = P.clips.filter(function (c) { return !fora(c) && (c.tipo === "video" || c.tipo === "imagem"); });
@@ -1825,7 +1827,12 @@
         if (c.tipo === "texto") { if (ativo) { if (c.anima === "anel") { desenharTexto(c, t, "tras"); frente.push(c); } else if (c.frente) frente.push(c); else desenharTexto(c, t); } return; }
         if (c.tipo === "elemento") { if (ativo) elemLeve(c, t); return; }
         if (c.tipo === "audio") { if (ativo || (t > c.ini - 3 && t < c.ini + c.dur + 1)) sincronizar(c, t, ativo); else if (EL[c.id] && (t < c.ini - 8 || t > c.ini + c.dur + 4)) soltarEl(c.id); return; }
-        if (!ativo) { if (c.tipo === "video" && !pintados[c.id]) { var perto = t > c.ini - 3 && t < c.ini + c.dur + 1; if (perto) sincronizar(c, t, false); else if (EL[c.id] && (t < c.ini - 8 || t > c.ini + c.dur + 4)) soltarEl(c.id); } return; }
+        /* 15/12 (🩺 do Android v119: projeto de 14 s com 17 takes em 3 camadas chegou a 26 players abertos — média 10 —, 53 erros de decodificação e ~1,1 s para
+           achar quadro até na cópia leve 720p): o celular tem poucos decodificadores. No celular a janela de "perto" é curta, o que passou é solto logo e há um
+           TETO de players de vídeo esperando (o take que entra em menos de 1 s sempre pode abrir). PC como estava. */
+        if (!ativo) { if (c.tipo === "video" && !pintados[c.id]) { var perto = CEL && !GRAV ? t > c.ini - 2.6 && t < c.ini + c.dur + 0.4 : t > c.ini - 3 && t < c.ini + c.dur + 1;
+            if (perto) { if (!CEL || GRAV || EL[c.id] || (c.ini > t && c.ini - t < 1) || nVidEl() < CELMAX) sincronizar(c, t, false); }
+            else if (EL[c.id] && (CEL && !GRAV ? (t < c.ini - 3.4 || t > c.ini + c.dur + 1) : (t < c.ini - 8 || t > c.ini + c.dur + 4))) soltarEl(c.id); } return; }
         var td = transDe(c), ant = td ? anteriorDe(c) : null, p = td ? (t - c.ini) / td : 1;
         if (ant && p < 1 && String(c.trans.tipo).indexOf("tl:") === 0 && window.BWTelas && BWTelas.TRANS[c.trans.tipo.slice(3)]) {   /* transição das TELAS */
           var fa2 = fonteDe(ant, ant.ini + ant.dur - 0.04, false), fb2 = fonteDe(c, t, true), bA = tlBuf(0, W, H), bB = tlBuf(1, W, H), cx0 = cx; pintados[ant.id] = 1;
@@ -3476,6 +3483,7 @@
   function nitEntrar() {
     if (TOCANDO || GRAV || FORCAR_REAL || NIT.on || !NITCFG) return;
     var Tn = T, vez = NIT.n, lista = P.clips.filter(function (c) { var o = EL[c.id]; return c.tipo === "video" && !fora(c) && Tn >= c.ini && Tn < c.ini + c.dur && o && o.px && MID[c.mid] && !MID[c.mid].ruim; }).slice(0, 4);
+    if (CEL) lista = [];   /* 15/12 (🩺 Android v119): no celular o "parado em qualidade total" NÃO abre os originais 4K (até 4 decodificadores HEVC a cada parada — erros de decodificação em série); só a prévia sobe de tamanho */
     if (!lista.length && escalaPrev() >= 1) return;
     var els = {}, falta = lista.length, feito = false;
     function pronto() { if (feito) return; feito = true; if (vez !== NIT.n || TOCANDO || GRAV || Math.abs(T - Tn) > 1e-4) { nitSoltar(els); return; }
