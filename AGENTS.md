@@ -1928,6 +1928,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 417. FILEIRA DE BOTÕES QUE ROLA PARA O LADO com a barra escondida não tem como rolar com o mouse: no PC ganha SETAS LATERAIS (layout.js BWSetasLado) — <span> sticky de
      largura zero DENTRO da fileira (não muda layout nem entra em `button`), só do lado em que sobra; fileira nova = classe com "-abas"/"-chips"/"-tabs" ou data-setas-lado
      (data-sem-setas tira). Conferir também a janela ESTREITA do PC (601–1100 px com o menu ao lado): o topo passava 25 px da tela.
+418. SÓ O TÍTULO (regra do dono, 16/12: "faça isso em tudo, varra as ferramentas e otimize os espaços, sempre mantendo só o título na mostragem"): toda LISTA DE REGISTROS
+     mostra só o título de cada item; a seta ▸ (ou o toque no título) abre o resto e ▾ ABRIR TODOS fica no aparelho (ui_so_titulo). Mecanismo ÚNICO no layout.js
+     (BWSoTitulo): lista nova = UMA linha em LISTAS (página, item, título, o que fica à vista, seta = 1 quando o item é link ou campo de digitar) — nunca CSS/JS de
+     colapso próprio na página. O helper só ESCONDE (classe bw-st-x) e redesenha sozinho depois de innerHTML (MutationObserver); o estado aberto/fechado fica FORA do
+     HTML, por chave do item. Os testes antigos rodam com ele desligado (_sem_sri.py põe window.__bwSoTituloOff; só o teste_so_titulo liga com BW_TESTE_ST=1).
+     Conteúdo dentro de <details> fechado tem getClientRects mas não recebe clique: no teste, abrir os details antes (auto: docs/testes/teste_so_titulo.py).
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4692,7 +4698,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   corta mais em janela estreita. teste_lancamentos_setas (novo) 0 falhas × 1280/390; lancamentos, servico_produto, fiscal_nota, ambientes, layout, fixos_pagina, apps_gestao, atalhos 0
   falhas (conferencia_pj: as 6 antigas). NÃO testado em aparelho real. Tutoriais que passam pelos Lançamentos ficam para refazer (regra 279). layout.js v127, brightway.css v59,
   lancamentos.js v17, sw v487. PENTE FINO 416–417.
+- 16/12/2026 13:20 · Claude (dono: "faça isso em tudo, varra as ferramentas e otimize os espaços, sempre mantendo só o título na mostragem"): SÓ O TÍTULO em todas as listas de
+  registros da 1ª varredura — fixos do negócio (Lançamentos), equipes de trabalho (Gestão de pessoas), fila do agente de vendas e mensagens prontas (Funil), posts (Redes sociais),
+  notícias, programas de milhas, cartões dos Tutoriais, trilhas da Academia, cartões das Conexões e registros de Meus dados: cada item mostra só o título, a seta ▸ abre e
+  ▾ ABRIR TODOS fica lembrado no aparelho. Um mecanismo só (layout.js BWSoTitulo) — lista nova = uma linha. Já estavam assim: lançamentos, eventos e blocos das galerias.
+  teste_so_titulo (novo, 9 listas × 1280/390) 0 falhas; lancamentos_setas, layout 0 falhas; vigia ✅. NÃO testado no ar nem em aparelho; Conexões e Meus dados sem teste
+  automático (pedem login/dados próprios). Ficaram de fora nesta passada (já são linhas curtas ou são tabelas): colaboradores, clientes, contas, orçamento familiar, reserva,
+  investimentos, orçamentos, chaves Pix. layout.js v128, brightway.css v60, sw v488. PENTE FINO 418.
 ## Pendências (dono)
+- [ ] (16/12 13:20) SÓ O TÍTULO: dono conferir no celular (Funil → agente de vendas, Tutoriais, Notícias, Redes, Gestão de pessoas → equipes, Lançamentos → fixos) e dizer
+      quais outras listas quer no mesmo padrão (tabelas de colaboradores/clientes/contas/investimentos ficaram como estavam).
 - [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS
       também devem ficar só com o título.
 - [ ] (16/12 12:20) MEU CNPJ: dono abrir Minha empresa → MEU CNPJ, tocar em 🏢 EMPRESA → 📄 LER O CARTÃO CNPJ (o PDF que mandou), pôr a chave Pix e a conta em 💳 PIX E CONTAS e mandar um teste
