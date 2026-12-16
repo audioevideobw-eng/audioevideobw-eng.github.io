@@ -22,6 +22,7 @@ with sync_playwright() as p:
         ok("Aparelho:" in r and "Projeto:" in r and "e0.mp4" in r, f"{nome}: relatório com aparelho e as mídias do projeto")
         ok("tela parada" in r, f"{nome}: anotou a tela parada")
         ok("players com endereço" in r and "RESUMO:" in r, f"{nome}: resumo e contagem de players")
+        ok("PLACAR (o que pesa)" in r and "LEITURA AUTOMÁTICA" in r and "players abertos: máximo" in r, f"{nome}: placar com a leitura automática")
         # queda: grava, recarrega sem pagehide limpo
         pg.evaluate("(()=>{const d=VEDiag._D();d.limpo=0;localStorage.setItem('ui_ve_diag',JSON.stringify(d));})()")
         pg.evaluate("window.addEventListener('pagehide',e=>{const d=JSON.parse(localStorage.getItem('ui_ve_diag'));d.limpo=0;localStorage.setItem('ui_ve_diag',JSON.stringify(d))})")

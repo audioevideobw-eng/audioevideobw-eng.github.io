@@ -11,6 +11,31 @@
   var D = null, t0 = 0, idN = 0, ids = new WeakMap(), vivos = new Set(), pill = null, ultRaf = 0, ultT = null, ctxs = [];
 
   function nVivos() { var n = 0; vivos.forEach(function (e) { if (e.getAttribute("src") || e.currentSrc) n++; else vivos.delete(e); }); return n; }
+  /* 15/12 (dono: "melhorar o sistema de diagnóstico"): PLACAR — números prontos no alto do relatório (não se perdem quando o relatório é cortado):
+     amostras de procura por tipo de player, erros por origem, players de vídeo ao longo do tempo, tela parada em uso × ociosa, tarefas longas e memória. */
+  var ultToque = 0; ["pointerdown", "touchstart", "keydown", "wheel"].forEach(function (n) { addEventListener(n, function () { ultToque = performance.now(); }, {capture: true, passive: true}); });
+  function amostra(k, v) { var a = D[k] = D[k] || []; if (a.length < 300) a.push(Math.round(v)); else a[Math.floor(Math.random() * 300)] = Math.round(v); }
+  function pct(a, q) { if (!a || !a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }); return b[Math.min(b.length - 1, Math.floor(b.length * q))]; }
+  function nVid() { var v = V(), n = 0; try { for (var k in v.EL) if (v.EL[k] && v.EL[k].e && v.EL[k].e.tagName === "VIDEO") n++; } catch (e) {} return n; }
+  try { new PerformanceObserver(function (l) { if (!D) return; l.getEntries().forEach(function (x) { D.ltN = (D.ltN || 0) + 1; D.ltMs = (D.ltMs || 0) + x.duration; D.ltMax = Math.max(D.ltMax || 0, x.duration); }); }).observe({entryTypes: ["longtask"]}); } catch (e) {}
+  function placar() {
+    var L = ["PLACAR (o que pesa):"], E = D.err || {}, A = [];
+    var pm = D.pvN ? Math.round(D.pvS / D.pvN * 10) / 10 : 0;
+    L.push("  players abertos: máximo " + (D.vivosMax || 0) + " · média " + pm + " · de vídeo no máximo " + (D.vidMax || 0) + (D.motMax != null ? " · motores abertos no máximo " + D.motMax : ""));
+    L.push("  erros de mídia: no take original " + (E.original || 0) + " · na cópia leve " + (E.copia || 0) + " · no player de apoio " + (E.apoio || 0) + " · (decodificação " + (E.dec || 0) + " · formato " + (E.fmt || 0) + ")");
+    [["skP", "cópia leve"], ["skO", "original"], ["skA", "apoio"]].forEach(function (x) { var a = D[x[0]]; if (a && a.length) L.push("  achar quadro na " + x[1] + ": " + a.length + " amostras · mediana " + pct(a, 0.5) + " ms · 95% até " + pct(a, 0.95) + " ms · pior " + pct(a, 1) + " ms"); });
+    L.push("  tela parada EM USO: " + (D.tpU || 0) + "× (" + Math.round((D.tpUms || 0) / 100) / 10 + " s) · com o app parado sem toque: " + (D.tpO || 0) + "× (" + Math.round((D.tpOms || 0) / 100) / 10 + " s — tela apagando/Android pausando, não conta como travada)");
+    if (D.ltN) L.push("  tarefas longas do editor (> 50 ms): " + D.ltN + " · soma " + Math.round(D.ltMs / 100) / 10 + " s · maior " + Math.round(D.ltMax) + " ms");
+    if (D.memMax) L.push("  memória do editor: máximo " + D.memMax + " MB" + (D.memLim ? " de " + D.memLim + " MB" : ""));
+    var cel = /Android|iPhone|iPad/.test(navigator.userAgent);
+    if (cel && (D.vidMax || 0) > 6) A.push("players de vídeo demais (" + D.vidMax + "; celular aguenta ~4–6 decodificadores)");
+    if ((E.dec || 0) + (E.fmt || 0) > 5) A.push("erros de decodificação em série (" + ((E.dec || 0) + (E.fmt || 0)) + ")");
+    if (pct(D.skP, 0.5) > 400) A.push("cópia leve lenta para achar quadro (mediana " + pct(D.skP, 0.5) + " ms; o normal é < 250) — sinal de fila no decodificador");
+    if ((D.ltMax || 0) > 400) A.push("o próprio editor prendeu a tela por " + Math.round(D.ltMax) + " ms (tarefa longa)");
+    if (D.memLim && D.memMax > D.memLim * 0.8) A.push("memória perto do limite");
+    L.push(A.length ? "  ⚠ LEITURA AUTOMÁTICA: " + A.join(" · ") : "  ✓ LEITURA AUTOMÁTICA: nenhum sinal forte de sobrecarga");
+    return L.join("\n");
+  }
   function agora() { return (performance.now() - t0) / 1000; }
   function V() { return window.__video; }
   function f2(n) { return (Math.round(n * 100) / 100).toFixed(2); }
@@ -45,8 +70,8 @@
     on("playing", function () { if (espIni) { var ms = performance.now() - espIni; espIni = 0; nota(ms > 400 ? "espera_longa" : "voltou", quem(e) + " voltou a tocar depois de " + Math.round(ms) + " ms", ms > 400 ? 2 : 0); } });
     on("stalled", function () { nota("travou_rede", quem(e) + " parou de receber dados (stalled)", 1); });
     on("seeking", function () { seekIni = performance.now(); });
-    on("seeked", function () { var ms = seekIni ? performance.now() - seekIni : 0; seekIni = 0; D.seeks = (D.seeks || 0) + 1; D.seekMs = (D.seekMs || 0) + ms; if (ms > 350) nota("procura_lenta", quem(e) + " levou " + Math.round(ms) + " ms para achar o quadro", ms > 900 ? 2 : 1); });
-    on("error", function () { var er = e.error; nota("erro_midia", quem(e) + " ERRO " + (er ? er.code + " " + (er.message || "") : "?"), 3); });
+    on("seeked", function () { var ms = seekIni ? performance.now() - seekIni : 0; seekIni = 0; D.seeks = (D.seeks || 0) + 1; D.seekMs = (D.seekMs || 0) + ms; amostra(/\[proxy\]/.test(quem(e)) ? "skP" : /apoio/.test(quem(e)) ? "skA" : "skO", ms); if (ms > 350) nota("procura_lenta", quem(e) + " levou " + Math.round(ms) + " ms para achar o quadro", ms > 900 ? 2 : 1); });
+    on("error", function () { var er = e.error; var q0 = quem(e), E = D.err = D.err || {}; var k0 = /apoio/.test(q0) ? "apoio" : /\[proxy\]/.test(q0) ? "copia" : "original"; E[k0] = (E[k0] || 0) + 1; if (er && /DECODE/.test(er.message || "")) E.dec = (E.dec || 0) + 1; else if (er && er.code === 4) E.fmt = (E.fmt || 0) + 1; nota("erro_midia", quem(e) + " ERRO " + (er ? er.code + " " + (er.message || "") : "?"), 3); });
     on("emptied", function () { vivos.delete(e); });
     on("ended", function () { nota("fim_arquivo", quem(e) + " chegou ao fim do arquivo", 0); });
   }
@@ -74,13 +99,13 @@
   /* quadro a quadro: tela parada e agulha voltando */
   function laco(ts) {
     if (!D) return;
-    if (ultRaf && !document.hidden) { var gap = ts - ultRaf; if (gap > 150) { var v = V(); D.travadas = (D.travadas || 0) + 1; D.travMs = (D.travMs || 0) + gap; nota("tela_parada", "tela parada " + Math.round(gap) + " ms · players com endereço: " + nVivos(), gap > 700 ? 3 : 2); }
+    if (ultRaf && !document.hidden) { var gap = ts - ultRaf; if (gap > 150) { var v = V(); D.travadas = (D.travadas || 0) + 1; D.travMs = (D.travMs || 0) + gap; var toc0 = false; try { toc0 = !!(v && v.tocando()); } catch (e) {} var ocio = !toc0 && gap > 3000 && ts - gap - ultToque > 4000; if (ocio) { D.tpO = (D.tpO || 0) + 1; D.tpOms = (D.tpOms || 0) + gap; } else { D.tpU = (D.tpU || 0) + 1; D.tpUms = (D.tpUms || 0) + gap; } nota("tela_parada", (ocio ? "(app parado, sem toque) " : "") + "tela parada " + Math.round(gap) + " ms · players com endereço: " + nVivos(), gap > 700 ? 3 : 2); }
       else if (gap > 60) { var vq = V(), tq = false; try { tq = !!(vq && vq.tocando()); } catch (e) {} if (tq) { D.soluco = (D.soluco || 0) + 1; D.solucoMs = Math.max(D.solucoMs || 0, gap); if ((D.n.soluco || 0) < 40) nota("soluco", "soluço no play: quadro de " + Math.round(gap) + " ms", 1); } } }
     ultRaf = ts;
     var v2 = V(); if (v2) { try { var T = v2.T(), toc = v2.tocando(); if (toc && ultT != null && T < ultT - 0.05) nota("agulha_voltou", "agulha voltou de " + f2(ultT) + " para " + f2(T), 2); ultT = toc ? T : null; } catch (e) {} }
     requestAnimationFrame(laco);
   }
-  setInterval(function () { if (D) { D.vivosMax = Math.max(D.vivosMax || 0, nVivos()); gravar(); } }, 2000);
+  setInterval(function () { if (D) { var nv = nVivos(); D.vivosMax = Math.max(D.vivosMax || 0, nv); D.pvS = (D.pvS || 0) + nv; D.pvN = (D.pvN || 0) + 1; D.vidMax = Math.max(D.vidMax || 0, nVid()); try { var mv = V() && V().movel && V().movel(); if (mv) D.motMax = Math.max(D.motMax || 0, mv.motores || 0); } catch (e) {} try { if (performance.memory) { D.memMax = Math.max(D.memMax || 0, Math.round(performance.memory.usedJSHeapSize / 1048576)); D.memLim = Math.round(performance.memory.jsHeapSizeLimit / 1048576); } } catch (e) {} gravar(); } }, 2000);
 
   /* resumo do aparelho e do projeto */
   function aparelho() {
@@ -117,7 +142,7 @@
     var dur = agora() + (D.base || 0), n = D.n || {};
     var piores = D.ev.filter(function (x) { return x[3] >= 2; }).slice(-(curto ? 25 : 300));
     var linhas = ["🩺 DIAGNÓSTICO DO EDITOR DE VÍDEO · " + new Date(D.ini).toLocaleString("pt-BR") + " · gravado " + Math.round(dur) + " s",
-      aparelho(), projeto(),
+      aparelho(), placar(), projeto(),
       "",
       "RESUMO: telas paradas " + (D.travadas || 0) + " (" + Math.round((D.travMs || 0) / 1000 * 10) / 10 + " s no total) · soluços no play (60–150 ms) " + (D.soluco || 0) + (D.soluco ? " (maior " + Math.round(D.solucoMs) + " ms)" : "") + " · esperas longas " + (n.espera_longa || 0) + " · procuras lentas " + (n.procura_lenta || 0) +
         " (média " + (D.seeks ? Math.round(D.seekMs / D.seeks) : 0) + " ms em " + (D.seeks || 0) + ") · agulha voltou " + (n.agulha_voltou || 0) + " · som interrompido " + (n.som_estado || 0) +
