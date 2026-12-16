@@ -1208,15 +1208,3 @@ html.bwt-aberto{overscroll-behavior:none}
 .bw-sl i:hover{background:var(--m-dest,#FFB547);color:var(--m-tinta,#0B0D14)}
 /* 16/12: janela estreita no PC (entre 601 e 1100 px, com o menu ao lado) — o topo passava da tela e cortava o último botão */
 @media (min-width:601px) and (max-width:1100px){.bw-atualizar--topo span{display:none}.bw-atualizar--topo{padding:7px 9px}.bw-topo .acoes{gap:6px;min-width:0}}
-
-/* ===== SÓ O TÍTULO (16/12/2026, layout.js BWSoTitulo — regra 418): item de lista fechado mostra só o título; a seta abre ===== */
-.bw-st{position:relative!important;padding-right:38px!important}
-.bw-st.bw-st-f .bw-st-x{display:none!important}
-.bw-st.bw-st-f{min-height:0!important;padding-top:10px!important;padding-bottom:10px!important}
-.bw-st:not(.bw-st-so-seta).bw-st-f{cursor:pointer}
-.bw-st>.bw-st-seta{position:absolute;right:4px;top:4px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:9px;
-  font:700 14px/1 var(--bw-font-texto,system-ui);color:var(--m-texto2,#9AA7BD);cursor:pointer;user-select:none;-webkit-user-select:none;z-index:2}
-.bw-st>.bw-st-seta:hover,.bw-st>.bw-st-seta:focus-visible{color:var(--m-dest,#E8B54A);background:rgba(127,127,127,.14);outline:none}
-.bw-st-modo{display:block;margin:6px 0 8px auto;padding:5px 11px;border-radius:999px;border:1px solid var(--m-linha,rgba(245,241,234,.16));background:transparent;
-  color:var(--m-texto2,#9AA7BD);font:700 10.5px/1.2 var(--bw-font-texto,system-ui);letter-spacing:.06em;cursor:pointer}
-.bw-st-modo:hover{color:var(--m-dest,#E8B54A);border-color:var(--m-dest,#E8B54A)}

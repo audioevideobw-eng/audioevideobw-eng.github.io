@@ -10,11 +10,20 @@ from playwright.sync_api import sync_playwright
 EXTRA = {"neg_fixos": [{"id": "a", "c0": "Aluguel do estúdio", "c1": "1500", "c2": "mensal", "c3": "6", "c4": T.D(-60), "c5": "Saída"},
                        {"id": "b", "c0": "Mensalidade Cliente Alfa", "c1": "600", "c2": "mensal", "c3": "10", "c4": T.D(-60), "c5": "Entrada"}],
          "mkt_posts": [{"id": "po1", "rede": "Instagram", "titulo": "Bastidores", "data": T.D(-3), "formato": "Reels", "alcance": 1200, "curtidas": 80},
-                       {"id": "po2", "rede": "Instagram", "titulo": "Dica de áudio", "data": T.D(-6), "formato": "Carrossel", "alcance": 900, "curtidas": 60}]}
+                       {"id": "po2", "rede": "Instagram", "titulo": "Dica de áudio", "data": T.D(-6), "formato": "Carrossel", "alcance": 900, "curtidas": 60}],
+         "neg_clientes": [{"id": 3, "nome": "Cliente Alfa", "cnpj": "00.000.000/0001-00", "tel": "(31) 3000-0000", "email": "contato@alfa.com", "cidade": "Belo Horizonte — MG"},
+                          {"id": 4, "nome": "Cliente Beta", "cpf": "000.000.000-00", "tel": "(31) 3000-0001", "email": "oi@beta.com", "cidade": "Contagem — MG"}],
+         "casa_orcamento": [{"id": "o1", "c0": "Mercado", "c1": "Alimentação", "c2": "despesa", "c3": "650", "c4": T.D(0)[:7]},
+                            {"id": "o2", "c0": "Salário", "c1": "Renda", "c2": "receita", "c3": "5000", "c4": T.D(0)[:7]}],
+         "inv_lancamentos": [{"id": "i1", "classe": "Renda fixa", "ativo": "CDB Banco X", "op": "Aplicação", "data": T.D(-40), "valor": 2000},
+                             {"id": "i2", "classe": "Fundos", "ativo": "Fundo Y", "op": "Aplicação", "data": T.D(-30), "valor": 1500}]}
 # página, seletor do item, mínimo de itens, o item é link?
 CASOS = [("lancamentos.html?a=pj", "#lcFixosLista .lc-item", 2, 0), ("equipe.html", '[data-painel="equipes"] > .card', 1, 0), ("captacao.html", "#fila .crm-acao", 2, 0),
          ("captacao.html", "#mdlLista .crm-mdl-ed", 2, 0), ("redes.html", ".rs-posts .rs-post", 2, 0), ("noticias.html", "#nList a.news", 2, 1),
-         ("milhas.html", "#mProgs .prog", 2, 0), ("tutoriais.html", "a.tu-card", 2, 1), ("academia.html", "a.ac-tr", 2, 1)]
+         ("milhas.html", "#mProgs .prog", 2, 0), ("tutoriais.html", "a.tu-card", 2, 1), ("academia.html", "a.ac-tr", 2, 1),
+         ("equipe.html", '[data-painel="colabs"] tbody tr', 2, 0), ("eventos.html", '[data-painel="clientes"] tbody tr', 2, 0),
+         ("contas.html", '[data-painel="lista_casa_contas"] tbody tr[data-bw-card]', 2, 0), ("orcamento.html", '[data-painel="lista_casa_orcamento"] tbody tr[data-bw-card]', 2, 0),
+         ("investimentos-painel.html", "#tPosicoes tr", 2, 0)]
 falhas = []
 def ok(c, m):
     print(("  ✓ " if c else "  ✗ ") + m)
@@ -29,7 +38,7 @@ with sync_playwright() as p:
         erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(base + "termos.html"); S = dict(T.SEED); S.update(EXTRA)
         pg.evaluate("s=>{localStorage.clear();for(const k in s) localStorage.setItem('bw_'+k+'_v1', JSON.stringify(s[k]));sessionStorage.setItem('bwsync_aviso','1');"
-                    "localStorage.setItem('ui_colap', JSON.stringify({equipes:true,colabs:true}));localStorage.setItem('ui_dobras', JSON.stringify({'lc-fixos':1}))}", S)
+                    "localStorage.setItem('ui_colap', JSON.stringify({equipes:true,colabs:true,clientes:true,lista_casa_contas:true,lista_casa_orcamento:true}));localStorage.setItem('ui_dobras', JSON.stringify({'lc-fixos':1}))}", S)
         ult = None
         for u, sel, minimo, link in CASOS:
             nome = u.split(".")[0] + " " + sel
