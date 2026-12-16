@@ -88,7 +88,7 @@
     return [
       "Aparelho: " + (/iPhone/.test(u) ? "iPhone" : /iPad|Macintosh/.test(u) && navigator.maxTouchPoints > 1 ? "iPad" : /Android/.test(u) ? "Android" : "PC") + (ios ? " · iOS " + ios : ""),
       "Navegador: " + (/CriOS/.test(u) ? "Chrome iOS" : /FxiOS/.test(u) ? "Firefox iOS" : /Instagram|FBAN|FBAV/.test(u) ? "dentro do Instagram/Facebook" : /Safari/.test(u) && !/Chrome/.test(u) ? "Safari" : /Chrome/.test(u) ? "Chrome" : "?") +
-        ((navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? " · APP INSTALADO na tela de início" : " · no navegador"),
+        (/BW-Android/.test(u) ? " · APP BW ANDROID (.apk)" + (window.BWCopiaNativa ? " · cópia nativa sim" : " · cópia nativa NÃO") : (navigator.standalone || matchMedia("(display-mode: standalone)").matches) ? " · APP INSTALADO na tela de início" : " · no navegador"),
       "Tela: " + innerWidth + "×" + innerHeight + " @" + devicePixelRatio + "x · núcleos " + (navigator.hardwareConcurrency || "?") + (navigator.deviceMemory ? " · memória " + navigator.deviceMemory + " GB" : ""),
       "WebCodecs: " + ("VideoDecoder" in window ? "sim" : "não") + " · fastSeek: " + ("fastSeek" in HTMLMediaElement.prototype ? "sim" : "não") + " · versão " + ((document.querySelector('script[src*="video-editor.js"]') || {}).src || "").split("v=")[1]
     ].join("\n");
