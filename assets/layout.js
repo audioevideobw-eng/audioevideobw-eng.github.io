@@ -999,6 +999,54 @@ window.BWAssistente = window.BWAssistente || {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(por, 0); }); else setTimeout(por, 0);
 })();
 
+/* 16/12/2026 (dono, PC: "os botões mais nos cantos à direita ficam sem visão completa e não é possível rolar para o lado — crie a barra de
+   movimento ou seta lateral"): SETAS LATERAIS nas fileiras de botões que rolam para o lado (abas das ferramentas, acesso rápido, chips).
+   Só no PC (mouse). As setas são <span> presos (sticky) DENTRO da fileira, com largura zero — não mudam o layout nem entram em seletores
+   de "button"; aparecem só do lado em que há mais coisa. Fileira nova entra sozinha se a classe tiver "abas"/"chips"/"tabs", ou com data-setas-lado. */
+(function () {
+  "use strict";
+  if (window.BWSetasLado) return;
+  var fino = false; try { fino = matchMedia("(hover:hover) and (pointer:fine)").matches; } catch (e) { }
+  var SEL = '.tf-abas,.bw-rel-l,.bw-cambio-abas,[class*="-abas"],[class*="-chips"],[class*="-tabs"],[data-setas-lado]';
+  function serve(el) {
+    if (el.hasAttribute("data-sem-setas") || el.closest(".va-app,.ma-app,.bwf-faixa,[data-sem-setas]")) return false;
+    var c = getComputedStyle(el); if (!/auto|scroll/.test(c.overflowX) || c.display === "none") return false;
+    return el.clientHeight > 18 && el.clientHeight < 110;
+  }
+  function ver(el) {
+    var e = el.__slE, d = el.__slD; if (!e || !d) return;
+    var sobra = el.scrollWidth - el.clientWidth > 6;
+    e.hidden = !(sobra && el.scrollLeft > 4); d.hidden = !(sobra && el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  }
+  function montar(el) {
+    if (el.__slE && el.__slE.parentNode === el && el.__slD.parentNode === el && el.firstChild === el.__slE && el.lastChild === el.__slD) return ver(el);
+    [el.__slE, el.__slD].forEach(function (x) { if (x && x.parentNode) x.parentNode.removeChild(x); });
+    var gap = parseFloat(getComputedStyle(el).columnGap) || 0;
+    function seta(lado) {
+      var s = document.createElement("span"); s.className = "bw-sl " + lado; s.hidden = true; s.setAttribute("aria-hidden", "true");
+      s.style[lado === "e" ? "marginRight" : "marginLeft"] = (-gap) + "px";
+      var i = document.createElement("i"); i.textContent = lado === "e" ? "‹" : "›"; i.title = lado === "e" ? "Ver os anteriores" : "Ver mais";
+      i.addEventListener("click", function (ev) { ev.preventDefault(); ev.stopPropagation(); el.scrollBy({ left: (lado === "e" ? -1 : 1) * Math.max(160, el.clientWidth * 0.7), behavior: "smooth" }); });
+      s.appendChild(i); return s;
+    }
+    el.__slE = seta("e"); el.__slD = seta("d"); el.insertBefore(el.__slE, el.firstChild); el.appendChild(el.__slD);
+    if (!el.__slOuve) { el.__slOuve = 1; el.addEventListener("scroll", function () { ver(el); }, { passive: true }); }
+    ver(el);
+  }
+  var mexendo = false;
+  function varrer() {
+    if (!fino) return; mexendo = true;
+    try { [].slice.call(document.querySelectorAll(SEL)).forEach(function (el) { if (serve(el)) montar(el); }); } catch (e) { }
+    setTimeout(function () { mexendo = false; }, 0);
+  }
+  window.BWSetasLado = { varrer: varrer, ligar: function () { fino = true; varrer(); } };
+  if (!fino) return;
+  var t = 0; function agenda() { if (mexendo) return; clearTimeout(t); t = setTimeout(varrer, 250); }
+  try { new MutationObserver(agenda).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) { }
+  window.addEventListener("resize", agenda); window.addEventListener("load", agenda);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", varrer); else varrer();
+})();
+
 /* 11/12: mostra o SELO PRO quando a conta logada é PRO (bw_plano_meu). Tenta por alguns segundos até o bw-sync existir. */
 (function () {
   var n = 0;

@@ -1922,6 +1922,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      Documento digitado (CNPJ/CPF) é conferido pelos dígitos antes de virar chave Pix. Pix copia e cola = BR Code com CRC16 (caso conhecido "123456789" → 29B1).
      LEITOR DE DOCUMENTO EM GRADE (cartão CNPJ): rótulo em cima e valor embaixo NA MESMA COLUNA — parar só em rótulo da mesma coluna (|x| < 12), porque há rótulos soltos
      no meio da linha seguinte (o "COMPROVANTE…" ficava entre o rótulo e o número); normalizar o rótulo ANTES de tirar parênteses e barra; valor "********" = vazio.
+416. LISTA COMPRIDA NO CELULAR (lançamentos, 16/12): item mostra só TÍTULO + VALOR e abre no toque; grupo (dia) abre/fecha; filtros atrás de uma seta que avisa "filtro ligado".
+     O estado de aberto/fechado fica FORA do HTML (mapa por id) para sobreviver ao redesenho; a seta do item é ::after no CSS (não muda o texto que os testes leem).
+     Mudou o padrão de uma tela que 15 testes usam: o servidor de teste (_sem_sri.py) liga o jeito antigo e UM teste novo (BW_TESTE_LC=1) cobre o jeito de verdade.
+417. FILEIRA DE BOTÕES QUE ROLA PARA O LADO com a barra escondida não tem como rolar com o mouse: no PC ganha SETAS LATERAIS (layout.js BWSetasLado) — <span> sticky de
+     largura zero DENTRO da fileira (não muda layout nem entra em `button`), só do lado em que sobra; fileira nova = classe com "-abas"/"-chips"/"-tabs" ou data-setas-lado
+     (data-sem-setas tira). Conferir também a janela ESTREITA do PC (601–1100 px com o menu ao lado): o topo passava 25 px da tela.
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4679,7 +4685,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   tocar em qualquer linha copia. Chave nova neg_cnpj (CHAVES + vigia). O leitor foi conferido com o cartão real do dono (todos os campos) e o teste usa dados fictícios. Os dados reais do dono
   NÃO foram gravados por mim (ele digita/lê o PDF na página). docs/testes/teste_cnpj.py 0 falhas × 1280/390; layout, tour 0 falhas; vigia ✅. NÃO testado no ar nem em celular real; QR do Pix em
   imagem não feito. layout.js v126, bw-sync 20261216, bw-apps v13, bw-agente v35, home-apps v5, bw-tour v11, sw v486. PENTE FINO 415. Entra no app do PC de hoje (DESTINOS, PAGINAS).
+- 16/12/2026 12:50 · Claude (dono, prints do celular e do BW PDF no PC: "setas de omissão na área de lançamento, omissão e revelação dos grupos, cada lançamento só com o título" +
+  "no PC os botões do canto direito ficam cortados e não dá para rolar — barra de movimento ou seta lateral"): LANÇAMENTOS (PJ e PF) — a caixa da lista tem seta; 🔎 FILTRAR E PROCURAR
+  fica atrás de uma seta (avisa "filtro ligado"); cada DIA abre e fecha (com a quantidade) + ▸ FECHAR OS DIAS; cada lançamento mostra só o título e o valor e abre no toque (detalhes,
+  etiquetas e botões) + ▾ ABRIR TODOS (lembrado no aparelho). PC: SETAS ‹ › nas fileiras que rolam para o lado (abas do PDF, acesso rápido, câmbio, abas das páginas novas) e o topo não
+  corta mais em janela estreita. teste_lancamentos_setas (novo) 0 falhas × 1280/390; lancamentos, servico_produto, fiscal_nota, ambientes, layout, fixos_pagina, apps_gestao, atalhos 0
+  falhas (conferencia_pj: as 6 antigas). NÃO testado em aparelho real. Tutoriais que passam pelos Lançamentos ficam para refazer (regra 279). layout.js v127, brightway.css v59,
+  lancamentos.js v17, sw v487. PENTE FINO 416–417.
 ## Pendências (dono)
+- [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS
+      também devem ficar só com o título.
 - [ ] (16/12 12:20) MEU CNPJ: dono abrir Minha empresa → MEU CNPJ, tocar em 🏢 EMPRESA → 📄 LER O CARTÃO CNPJ (o PDF que mandou), pôr a chave Pix e a conta em 💳 PIX E CONTAS e mandar um teste
       pelo WHATSAPP; dizer o que falta (QR do Pix em imagem? mais campos? sócios?).
 - [ ] (16/12 10:50) E-MAILS AUTOMÁTICOS SUSPENSOS (bw-avisos-diario pausada): dono dizer quando religar, ou se quer mudar o que é enviado antes. O botão de ligar/desligar no sino continua na tela, mas não manda nada enquanto estiver pausado.

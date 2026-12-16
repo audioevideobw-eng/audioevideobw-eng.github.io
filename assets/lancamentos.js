@@ -206,15 +206,23 @@
     $("lcNichos").innerHTML = '<button type="button" class="lc-chip' + (!NICHO ? " on" : "") + '" data-n="" aria-pressed="' + !NICHO + '">TODOS</button>' + Object.keys(NICHOS).filter(function (n) { return NICHOS_AMB[AMB][n]; }).map(function (n) { return '<button type="button" class="lc-chip' + (NICHO === n ? " on" : "") + '" data-n="' + n + '" style="--c:' + NICHOS[n][1] + '" aria-pressed="' + (NICHO === n) + '">' + NICHOS[n][0] + '</button>'; }).join("");
     desenharLista();
   }
-  function desenharLista() {
+  var IT_EST = {}, IT_TODOS = false, DIA_EST = {}, DIAS_F = false; try { IT_TODOS = localStorage.getItem("ui_lc_itens") === "abertos"; } catch (e) { }
+  function itemAberto(uid) { return IT_EST[uid] == null ? IT_TODOS : IT_EST[uid]; }
+  function diaFechado(d) { return DIA_EST[d] == null ? DIAS_F : DIA_EST[d]; }
+  function modos() { var a = $("lcItensModo"), b = $("lcDiasModo"); if (a) a.textContent = IT_TODOS ? "▸ FECHAR TODOS" : "▾ ABRIR TODOS"; if (b) b.textContent = DIAS_F ? "▾ ABRIR OS DIAS" : "▸ FECHAR OS DIAS"; }
+  function desenharLista() { modos();
     var q = $("lcBusca").value.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), per = $("lcPeriodo").value, tp = $("lcTipo").value, ord = $("lcOrdem").value;
     var l = TODOS.filter(function (o) { if (per === "mes" && (o.data || "").slice(0, 7) !== MES) return false; if (NICHO && o.nicho !== NICHO) return false; if (tp && o.sinal !== tp) return false;
       if (q && (o.desc + " " + onde(o) + " " + (o.cat || "")).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").indexOf(q) < 0) return false; return true; });
     l.sort(ord === "maior" ? function (a, b) { return b.valor - a.valor; } : function (a, b) { var c = String(a.data || "").localeCompare(String(b.data || "")); return ord === "velho" ? c : -c; });
-    var h = "", dia = null;
+    var h = "", dia = null, porDia = {}, fl = $("lcFiltroOn"); if (fl) fl.hidden = !(q || NICHO || tp || per !== "mes");
+    l.forEach(function (o) { porDia[o.data] = (porDia[o.data] || 0) + 1; });
     l.forEach(function (o) { var cor = (NICHOS[o.nicho] || ["", "#94a3b8"])[1];
-      if (ord !== "maior" && o.data !== dia) { dia = o.data; h += '<div class="lc-dia">' + dataBR(o.data) + '</div>'; }
-      h += '<div class="lc-item" data-uid="' + esc(o.uid) + '" data-bw-card="' + esc(o.uid) + '" style="--c:' + cor + '"><div class="t"><b>' + esc(o.desc || "Sem nome") + '</b><small>' + (ord === "maior" ? dataBR(o.data) + " · " : "") + esc(onde(o)) + ' — alimenta: ' + esc((o.alimenta || []).join(", ")) + '</small></div>' +
+      /* 16/12 (dono): cada DIA abre e fecha, e cada lançamento mostra só o título (tocar abre os detalhes e os botões) */
+      if (ord !== "maior" && o.data !== dia) { dia = o.data; var df = diaFechado(dia); h += '<button type="button" class="lc-dia" data-dia="' + esc(dia) + '" aria-expanded="' + !df + '"><span>' + dataBR(o.data) + '</span><small>' + porDia[dia] + (porDia[dia] > 1 ? " lançamentos" : " lançamento") + '</small><i aria-hidden="true">' + (df ? "▸" : "▾") + '</i></button>'; }
+      if (ord !== "maior" && diaFechado(o.data)) return;
+      var ab = itemAberto(o.uid);
+      h += '<div class="lc-item' + (ab ? "" : " fech") + '" data-uid="' + esc(o.uid) + '" data-bw-card="' + esc(o.uid) + '" style="--c:' + cor + '"><div class="t" role="button" tabindex="0" aria-expanded="' + ab + '"><b>' + esc(o.desc || "Sem nome") + '</b><small>' + (ord === "maior" ? dataBR(o.data) + " · " : "") + esc(onde(o)) + ' — alimenta: ' + esc((o.alimenta || []).join(", ")) + '</small></div>' +
         '<div class="v ' + o.sinal + '">' + (o.sinal === "e" ? "+ " : o.sinal === "s" ? "− " : "") + brl(o.valor) + '</div><div class="a"><span class="lc-tag" style="--c:' + cor + '">' + (NICHOS[o.nicho] || ["?"])[0] + '</span>' +
         (o.nat ? '<span class="lc-tag" data-nat-selo="' + o.nat + '" style="--c:' + (o.nat === "s" ? "#38bdf8" : "#f59e0b") + '">' + (o.nat === "p" ? "PRODUTO" : o.nat === "m" ? "SERVIÇO + PRODUTO" : "SERVIÇO") + '</span>' : "") + (o.nf === "nao" ? '<span class="lc-tag" style="--c:#94a3b8">SEM NOTA</span>' : "") + (o.auto ? '<span class="lc-tag cz">AUTOMÁTICO</span>' : "") + (o.fonte === "cache" ? '<span class="lc-tag" style="--c:' + (o.pago ? "#22c55e" : "#ef4444") + '">' + (o.pago ? "PAGO" : "NÃO PAGO") + '</span>' : o.aberto ? '<span class="lc-tag" style="--c:#FFB547">EM ABERTO</span>' : o.futuro ? '<span class="lc-tag" style="--c:#FFB547">DATA FUTURA</span>' : o.fonte === "conta" ? '<span class="lc-tag" style="--c:#22c55e">PAGA</span>' : "") + '<span style="flex:1"></span>' +
         (o.fonte === "conta" ? '<button type="button" class="lc-bt peq" data-pg="' + esc(o.uid) + '" data-bw-status="' + (o.pago ? "volta" : "ok") + '" data-bw-msg="' + (o.pago ? "Conta voltou para em aberto" : "Conta paga!") + '" data-bw-id="' + esc(o.uid) + '">' + (o.pago ? "↺ NÃO PAGA" : "✓ MARCAR PAGA") + '</button>' : "") +
@@ -354,8 +362,14 @@
   $("lcMes").onchange = function () { MES = this.value; desenhar(); };
   ["lcPeriodo", "lcTipo", "lcOrdem"].forEach(function (id) { $(id).onchange = desenharLista; }); $("lcBusca").oninput = desenharLista;
   $("lcNichos").addEventListener("click", function (e) { var b = e.target.closest("[data-n]"); if (!b) return; NICHO = b.dataset.n; desenhar(); });
+  $("lcItensModo").onclick = function () { IT_TODOS = !IT_TODOS; IT_EST = {}; try { localStorage.setItem("ui_lc_itens", IT_TODOS ? "abertos" : "fechados"); } catch (e) { } desenharLista(); };
+  $("lcDiasModo").onclick = function () { DIAS_F = !DIAS_F; DIA_EST = {}; desenharLista(); };
+  function alternarItem(it) { if (!it) return; var uid = it.getAttribute("data-uid"), ab = !itemAberto(uid); IT_EST[uid] = ab; it.classList.toggle("fech", !ab); var t = it.querySelector(".t"); if (t) t.setAttribute("aria-expanded", String(ab)); }
+  $("lcLista").addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches(".lc-item .t")) { e.preventDefault(); alternarItem(e.target.closest(".lc-item")); } });
   $("lcLista").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-ed],[data-del],[data-pg],[data-cg]"); if (!b) return;
+    var dd = e.target.closest(".lc-dia"); if (dd) { var d0 = dd.getAttribute("data-dia"); DIA_EST[d0] = !diaFechado(d0); desenharLista(); return; }
+    var b = e.target.closest("[data-ed],[data-del],[data-pg],[data-cg]");
+    if (!b) { if (!e.target.closest("a,button")) alternarItem(e.target.closest(".lc-item")); return; }
     if (b.dataset.cg) { var cc = achar(b.dataset.cg); if (cc) pagarCache(cc.id); setTimeout(desenhar, 0); return; }
     if (b.dataset.del) { excluir(achar(b.dataset.del)); return; }
     if (b.dataset.pg) { var c = achar(b.dataset.pg); if (!c) return; var l = ler("casa_contas"), x = l.filter(function (y) { return String(y.id) === String(c.id); })[0]; if (x) { x.c3 = c.pago ? "Não" : "Sim"; gravar("casa_contas", l); } setTimeout(desenhar, 0); return; }

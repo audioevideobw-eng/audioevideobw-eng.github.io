@@ -1198,3 +1198,13 @@ html.bwt-aberto{overscroll-behavior:none}
 @keyframes bwPresVoa{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),calc(var(--dy) + 130px)) rotate(540deg);opacity:0}}
 .bw-pres #bwPresOk{min-width:190px;min-height:46px;border-radius:999px;border:1px solid #E8B54A;background:linear-gradient(180deg,#F3D27C,#D9AE4E);color:#1a1205;font:800 13px Inter,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 8px 22px rgba(232,181,74,.35)}
 @media (prefers-reduced-motion:reduce){.bw-pres-caixa,.bw-pres.aberto .bw-pres-raios,.bw-pres.aberto .brilho{animation:none}}
+
+/* 16/12 (dono): setas laterais das fileiras de botões que rolam para o lado no PC (layout.js BWSetasLado) */
+.bw-sl{position:sticky;flex:none;display:inline-block;width:0;height:0;align-self:center;z-index:4;pointer-events:none;vertical-align:middle}
+.bw-sl.e{left:0}.bw-sl.d{right:0}.bw-sl[hidden]{display:none!important}
+.bw-sl i{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;pointer-events:auto;cursor:pointer;font:800 18px/1 Inter,sans-serif;font-style:normal;padding-bottom:2px;box-sizing:border-box;
+  background:var(--m-fundo,#0d1322);color:var(--m-texto,#F5F1EA);border:1.5px solid var(--m-dest,#FFB547);box-shadow:0 0 0 6px var(--m-fundo,#0d1322),0 6px 16px rgba(0,0,0,.35);user-select:none}
+.bw-sl.e i{left:2px}.bw-sl.d i{right:2px}
+.bw-sl i:hover{background:var(--m-dest,#FFB547);color:var(--m-tinta,#0B0D14)}
+/* 16/12: janela estreita no PC (entre 601 e 1100 px, com o menu ao lado) — o topo passava da tela e cortava o último botão */
+@media (min-width:601px) and (max-width:1100px){.bw-atualizar--topo span{display:none}.bw-atualizar--topo{padding:7px 9px}.bw-topo .acoes{gap:6px;min-width:0}}

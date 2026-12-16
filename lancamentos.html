@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=58">
+<link rel="stylesheet" href="assets/brightway.css?v=59">
 <script>/* cor do ambiente antes de desenhar (sem piscar): ?a=pj|pf, senão o último usado */
 (function(){var a="";try{var q=new URLSearchParams(location.search);a=q.get("a")||"";var n=q.get("nicho");if(!a&&n)a=/^(casa|conta|reserva|invest)$/.test(n)?"pf":"pj";if(a!=="pj"&&a!=="pf")a=JSON.parse(localStorage.getItem("ui_amb")||'""');}catch(e){}document.documentElement.setAttribute("data-amb",a==="pf"?"pf":"pj");})();</script>
 <style>
@@ -75,7 +75,15 @@
 .lc-chip{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid rgba(120,160,255,.25);background:transparent;color:#D6DEEE;font:700 11px Inter,sans-serif;letter-spacing:.05em;cursor:pointer}
 .lc-chip.on{background:var(--c,#FFB547);border-color:var(--c,#FFB547);color:#06080D}
 .lc-lista{display:flex;flex-direction:column;gap:6px}
-.lc-dia{margin:10px 0 2px;font:800 10.5px Inter,sans-serif;letter-spacing:.12em;color:#8ea0bf}
+.lc-dia{display:flex;align-items:center;gap:8px;width:100%;margin:8px 0 0;padding:7px 4px;border:0;border-bottom:1px dashed var(--m-linha,rgba(140,160,200,.22));background:none;cursor:pointer;text-align:left;font:800 10.5px Inter,sans-serif;letter-spacing:.12em;color:var(--m-texto3,#8ea0bf)}
+.lc-dia small{margin-left:auto;font:700 10px Inter,sans-serif;letter-spacing:.04em;text-transform:none}.lc-dia i{font-style:normal;font-size:12px;color:var(--m-texto2,#C9D4E8)}
+.lc-dia:hover span{color:var(--m-texto,#F5F1EA)}
+.lc-sub{margin:0 0 10px;padding:0 12px;border-radius:14px;border:1px solid var(--m-linha,rgba(140,160,200,.18))}
+.lc-sub h4{margin:0;padding:11px 0;font:800 10.5px Inter,sans-serif;letter-spacing:.12em;color:var(--m-texto2,#C9D4E8)}.lc-sub h4 em{font-style:normal;color:var(--m-dest,#FFB547)}
+.lc-modo{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin:0 0 4px}
+.lc-item .t{cursor:pointer}.lc-item .v::after{content:" ▾";font:700 11px Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
+.lc-item.fech .v::after{content:" ▸"}.lc-item.fech .t small,.lc-item.fech .a{display:none}.lc-item.fech{padding-top:9px;padding-bottom:9px}
+#lcFixosLista .lc-item .v::after{content:none}#lcFixosLista .lc-item .t{cursor:default}
 .lc-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(120,160,255,.12);border-left:4px solid var(--c)}
 .lc-item .t{min-width:0}
 .lc-item .t b{display:block;font:700 13.5px Inter,sans-serif;color:#F5F1EA;overflow-wrap:anywhere}
@@ -141,7 +149,9 @@ html.lc-aberto,html.lc-aberto body{overflow:hidden}
   </div>
   <div class="lc-aviso" id="lcAviso" hidden aria-live="polite"></div>
   <div class="lc-cx">
-    <h3 id="lcTitLista">LANÇAMENTOS DA EMPRESA (PJ)</h3>
+    <h3 id="lcTitLista" data-seta="lc-lista">LANÇAMENTOS DA EMPRESA (PJ)</h3>
+    <div>
+    <div class="lc-sub"><h4 data-seta="lc-filtros" data-seta-padrao="fechada" id="lcTitFiltros">🔎 FILTRAR E PROCURAR<em id="lcFiltroOn" hidden> · filtro ligado</em></h4><div>
     <div class="lc-chips" id="lcNichos" role="group" aria-label="Filtrar por nicho"></div>
     <div class="lc-filtros">
       <select id="lcPeriodo" aria-label="Período da lista"><option value="mes">Só o mês escolhido</option><option value="tudo">Tudo</option></select>
@@ -149,9 +159,12 @@ html.lc-aberto,html.lc-aberto body{overflow:hidden}
       <select id="lcOrdem" aria-label="Ordem da lista"><option value="novo">Mais novos primeiro</option><option value="velho">Mais antigos primeiro</option><option value="maior">Maior valor primeiro</option></select>
       <input id="lcBusca" type="search" placeholder="Procurar (nome, evento, categoria…)" aria-label="Procurar lançamento">
     </div>
+    </div></div>
+    <div class="lc-modo"><button type="button" class="lc-bt peq" id="lcItensModo">▾ ABRIR TODOS</button><button type="button" class="lc-bt peq" id="lcDiasModo">▸ FECHAR OS DIAS</button></div>
     <div class="lc-lista" id="lcLista"></div>
     <p class="lc-nota" data-so="pj">Aqui só entram os lançamentos da EMPRESA (pessoa jurídica). Cachê da equipe: toque em NÃO PAGO quando pagar — fica verde PAGO ✓ e passa a contar como custo do evento. Os marcados AUTOMÁTICO vêm dos FIXOS DO NEGÓCIO, logo abaixo. Todo o resto você altera, muda de lugar (dentro da empresa) ou exclui aqui mesmo.</p>
     <p class="lc-nota" data-so="pf" hidden>Aqui só entram os lançamentos da CASA (pessoa física): gastos e receitas da família, contas a pagar, reserva e investimentos. Toque em ✓ MARCAR PAGA quando pagar uma conta; ✎ ALTERAR muda valor, data e para onde foi (dentro da casa).</p>
+    </div>
   </div>
   <div class="lc-cx" id="lcFixos" data-so="pj" style="margin-top:14px;scroll-margin-top:90px">
     <h3 data-seta="lc-fixos">🔁 FIXOS DO NEGÓCIO · ENTRAM SOZINHOS TODO MÊS</h3>
@@ -179,9 +192,9 @@ html.lc-aberto,html.lc-aberto body{overflow:hidden}
   <div class="lc-aviso" id="lcFxAviso" hidden aria-live="polite"></div>
 </div></div>
 
-<script src="assets/layout.js?v=126"></script>
+<script src="assets/layout.js?v=127"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261216"></script>
-<script src="assets/lancamentos.js?v=16"></script>
+<script src="assets/lancamentos.js?v=17"></script>
 </body>
 </html>

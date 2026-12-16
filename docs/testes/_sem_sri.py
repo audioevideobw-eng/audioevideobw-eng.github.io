@@ -25,6 +25,10 @@ def _send_head(self):
     # 01/12: a janela de ACEITE (bw-aceite.js) travaria os testes que simulam conta logada; só o teste_aceite a liga
     if not os.environ.get("BW_TESTE_ACEITE"):
         corpo = corpo.replace(b"<head>", b"<head><script>window.__bwSemAceite=1</script>", 1)
+    # 16/12: nos LANÇAMENTOS cada item abre só no toque e os filtros ficam atrás de uma seta; os testes antigos mexem direto nos botões
+    # e nos filtros, então aqui tudo começa ABERTO. Só o teste_lancamentos_setas liga o jeito de verdade (BW_TESTE_LC=1).
+    if not os.environ.get("BW_TESTE_LC"):
+        corpo = corpo.replace(b"<head>", b"<head><script>try{if(!localStorage.getItem('ui_lc_itens'))localStorage.setItem('ui_lc_itens','abertos');var __d=JSON.parse(localStorage.getItem('ui_dobras')||'{}');if(__d['lc-filtros']==null){__d['lc-filtros']=1;localStorage.setItem('ui_dobras',JSON.stringify(__d))}}catch(e){}</script>", 1)
     self.send_response(200)
     self.send_header("Content-type", "text/html; charset=utf-8")
     self.send_header("Content-Length", str(len(corpo)))
