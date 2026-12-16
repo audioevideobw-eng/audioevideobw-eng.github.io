@@ -1138,3 +1138,13 @@ Receita completa com telas: `docs/instagram-direct/RELATORIO-2026-12-14.md`. Em 
 - Prontos = receita c.kfm; kfRefazer gera os pontos com g e junta com os livres (livre ganha no mesmo tempo); entrada termina no valor em que o DURANTE começa, saída parte de onde ele termina (sem pulo).
 - Painel: kfHtml (grupo data-g="kf"); a agulha e os ◆ acesos da linha são atualizados por kfAgulha() dentro do desenhar() (sem redesenhar o painel); arraste do ◆ por pointer events no document.
 - Teste no PIXEL com texto branco: contagem de pontos claros (opacidade), centro de massa (posição) e área (tamanho): docs/testes/teste_video_movimento.py.
+
+## Editor de vídeo: som como relógio, faixa em níveis e novo projeto (16/12/2026)
+Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/ESTUDO-EDITORES-ABERTOS-2026-12-15.md`.
+- SOM COMO RELÓGIO (SREL): parado, mistura a linha do tempo num buffer (mesma conta do somOffline); no play o buffer é o relógio e os vídeos tocam mudos. Chave do projeto (clipes, mudas, ocultas) — mudou no play = modo antigo. Desliga: `ui_ve_somrel = "nao"` ou `?somrel=0`.
+- Teste lado a lado: `teste_video_somrel.py` mede ritmo, frequência e RMS no mestre, novo × antigo, em PC/Android/iPhone simulados. Teste que conta player "com som" precisa saber que no modo novo o vídeo mudo é de propósito.
+- AJUSTE RÁPIDO: `__video.rap(k)` / `rapSet(k, v)` / `rapKf(k)` / `rapZera(k)`; chaves = campos do BWCor (−100..100, sem ponto) + vol, fin, fout, op, esc, giro, x, y. Ajuste novo entra aqui; a casca (ve-app.js) só desenha.
+- Faixa do celular: `ferramentas()` em níveis (CSUB "", "ajustar", "som", "pos"); barra `#vaRap`; classe `va-rapon` dá folga na linha do tempo para a barra não cobrir o take.
+- Volume por pontos: `c.kf.vol` → `volK(c, t)` multiplicado no ganho do play e no somOffline.
+- NOVO PROJETO: `entrada("form")` → `projNovo({nome, fmt})` marca `P.cfgOk` e grava na hora; com `cfgOk` o formato dos MEUS PADRÕES não passa por cima. Arquivos escolhidos por MÍDIA esperam em ENTPEND.
+- No teste (webdriver) a janela de entrada só aparece com `window.__veEntradaTeste = 1`; `window.__veEntrada('form'|'lista')` abre direto.
