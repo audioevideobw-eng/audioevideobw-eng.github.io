@@ -116,3 +116,17 @@ html.ve-app .va .va-sheet-corpo .ve-clip.on,html.ve-app .va canvas{touch-action:
 .va-lado .va-ic{width:40px;height:40px}.va-lado .va-ic.perigo{color:#ff9a9a}.va-lado .va-ic.apagado{opacity:.38}
 @media (max-height:520px){.va-lado{gap:2px}.va-lado .va-ic{width:34px;height:34px}}
 .va-lado .va-ic.on{color:#FFC24A}
+
+/* 16/12 AJUSTE RÁPIDO: barra de um ajuste por vez, logo acima da faixa de ferramentas */
+.va-rap{position:absolute;left:0;right:0;bottom:var(--va-fh,72px);z-index:6;display:flex;align-items:center;gap:8px;padding:9px 30px 9px 30px;background:#1b1e26;border-top:1px solid rgba(255,255,255,.1);box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+.va-rap[hidden]{display:none}html.va-folha .va-rap,html.va-grande .va-rap{display:none}
+.va-rap b{flex:none;max-width:92px;font:700 11.5px/1.15 Inter,sans-serif;color:#E8EAEE}
+.va-rap input[type=range]{flex:1;min-width:0;height:30px;accent-color:#E8B54A;touch-action:pan-x}
+.va-rap output{flex:none;min-width:44px;text-align:right;font:700 12.5px Inter,monospace;color:#E8B54A;font-variant-numeric:tabular-nums}
+.va-rk{flex:none;width:34px;height:34px;border:1px solid rgba(255,255,255,.14);border-radius:10px;background:#22252d;color:#c9ccd3;font:700 15px Inter,sans-serif;cursor:pointer;position:relative;padding:0}
+.va-rk[hidden]{display:none}.va-rk.tem{color:#E8B54A;border-color:rgba(232,181,74,.5)}.va-rk.on{background:#E8B54A;color:#1a1205;border-color:#E8B54A}
+.va-rk.tem::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;border-radius:8px;background:#E8B54A;color:#1a1205;font:800 9px/15px Inter,sans-serif;text-align:center}
+.va-rk.ok{background:transparent;color:#8ff0bf;border-color:rgba(18,183,106,.45)}
+.va-f.on{color:#E8B54A;background:rgba(232,181,74,.12);box-shadow:inset 0 -2px 0 #E8B54A}
+@media (max-width:380px){.va-rap{padding:8px 26px;gap:6px}.va-rap b{max-width:70px;font-size:10.5px}}
+.va.va-rapon .va-tl{padding-bottom:54px}html.va-folha .va.va-rapon .va-tl{padding-bottom:0}

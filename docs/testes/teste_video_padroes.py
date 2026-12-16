@@ -75,11 +75,11 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.querySelector('#veJanExp [data-pronto=\"whats\"]').classList.contains('on')"), "exportar já abre no MEU formato (WhatsApp)")
         pg.locator("#veJanExp [data-fechar]").first.click(); pg.wait_for_timeout(150)
         # começar projeto
-        pg.evaluate("window.__vePadTeste=1;window.__veEntradaTeste=1"); pg.click("#veNovo"); pg.wait_for_selector('[data-ent="novo"]', timeout=3000); pg.click('[data-ent="novo"]'); pg.wait_for_selector("#veJanIni", timeout=3000)
+        pg.evaluate("window.__vePadTeste=1;window.__veEntradaTeste=1"); pg.click("#veNovo"); pg.wait_for_selector('[data-ent="novo"]', timeout=3000); pg.click('[data-ent="novo"]'); pg.click('[data-ent="criar"]'); pg.wait_for_selector("#veJanIni", timeout=3000)
         ok("vinheta de abertura" in pg.inner_text('#veJanIni [data-ini="pad"]') and pg.locator('#veJanIni [data-ini="zero"]').is_visible(), "ao começar: COM O MEU PADRÃO (com o resumo) ou DO ZERO")
         pg.click('#veJanIni [data-ini="zero"]'); pg.wait_for_timeout(300); pg.click("#veTexto"); pg.wait_for_timeout(200)
         ok(pg.evaluate("__video.P().padrao") == 0 and pg.evaluate(CL + ".length") == 1 and pg.evaluate(CL + "[0].fonte") == "Montserrat", "DO ZERO: projeto limpo e texto com a letra de fábrica")
-        pg.click("#veNovo"); pg.wait_for_selector('[data-ent="novo"]', timeout=3000); pg.click('[data-ent="novo"]'); pg.wait_for_selector("#veJanIni", timeout=3000); pg.click('#veJanIni [data-ini="pad"]'); pg.wait_for_timeout(400)
+        pg.click("#veNovo"); pg.wait_for_selector('[data-ent="novo"]', timeout=3000); pg.click('[data-ent="novo"]'); pg.click('[data-ent="criar"]'); pg.wait_for_selector("#veJanIni", timeout=3000); pg.click('#veJanIni [data-ini="pad"]'); pg.wait_for_timeout(400)
         pp = pg.evaluate("(()=>{const P=__video.P();return [P.padrao,P.fmt,P.clips.map(c=>c.pad).sort().join(',')]})()")
         ok(pp[0] == 1 and pp[1] == "16:9" and pp[2] == "logo,vinFim,vinIni", f"COM O MEU PADRÃO: formato 16:9, vinhetas e logo já no projeto ({pp})")
         ok(not erros, "sem erros de JS " + str(erros[:2])); ok(not FORA, "nada saiu do aparelho " + str(FORA[:2]))

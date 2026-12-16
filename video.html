@@ -305,6 +305,7 @@ html.ve-render body>*:not(#veOcup):not(video):not(audio){visibility:hidden!impor
 .ve-jan-corpo{overflow:auto;padding:14px;min-height:0;overscroll-behavior:contain}
 .ve-ent{width:min(520px,100%)}.ve-ent-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ve-ent-b{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:104px;padding:12px 8px;white-space:normal;text-align:center;height:auto}
 .ve-ent-b i{font-style:normal;font-size:26px;line-height:1}.ve-ent-b b{font:800 13px Inter,sans-serif;letter-spacing:.06em}.ve-ent-b small{font:500 11px Inter,sans-serif;opacity:.7;text-transform:none;letter-spacing:0}
+.ve-ent-f{display:flex;flex-direction:column;gap:14px;margin-top:12px}.ve-ent-r{display:flex;flex-direction:column;gap:6px;min-width:0}.ve-ent-r>b{font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.8}.ve-ent-r small{font:500 11.5px Inter,sans-serif;opacity:.6}.ve-ent-r input{width:100%;height:42px;font-size:16px;box-sizing:border-box}.ve-ent-fm{display:flex;flex-wrap:wrap;gap:6px}.ve-ent-fm .ve-bt{display:inline-flex;align-items:center;gap:7px;height:auto;min-height:38px;white-space:nowrap}.ve-ent-fm .ve-bt i{display:inline-block;border:1.5px solid currentColor;border-radius:2px;opacity:.8}.ve-ent-pa{display:flex;align-items:center;gap:10px;justify-content:space-between;min-width:0}.ve-ent-pa span{display:flex;flex-direction:column;min-width:0;font:600 12.5px Inter,sans-serif}.ve-ent-pa em{font:500 11.5px Inter,sans-serif;font-style:normal;opacity:.65;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ve-ent-ok{min-height:46px;font-size:14px!important}
 .ve-ent-v{font:500 12px Inter,sans-serif;opacity:.65;margin:12px 2px 0;line-height:1.4}.ve-ent-l{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .ve-ent-p{display:flex;align-items:center;gap:10px;padding:8px;border:1px solid rgba(245,241,234,.14);border-radius:12px;cursor:pointer;min-width:0}.ve-ent-p.atual{border-color:#E8B54A}
 .ve-ent-p img,.ve-ent-sc{width:54px;height:54px;border-radius:8px;object-fit:cover;flex:none;background:#000;display:flex;align-items:center;justify-content:center;font-size:22px}
@@ -391,7 +392,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 .ve-ajp-x{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:11px;cursor:pointer}
 </style>
 <script src="assets/modos.js?v=20"></script>
-<link rel="stylesheet" href="assets/ve-app.css?v=17">
+<link rel="stylesheet" href="assets/ve-app.css?v=18">
 <script>/* 22/11: decide o layout de app ANTES de desenhar (senão a tela antiga aparecia por um instante) */(function(){var q=new URLSearchParams(location.search).get("layout")||"";if(q==="app"||(q!=="classico"&&(innerWidth<=900||(matchMedia("(pointer:coarse)").matches&&innerWidth<=1180))))document.documentElement.classList.add("app-cedo")})()</script>
 
 </head>
@@ -463,7 +464,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-mascara.js?v=1"></script>
 <script src="assets/bw-rastreio.js?v=1"></script>
 <script src="assets/ve-diag.js?v=14"></script>
-<script src="assets/ve-app.js?v=28"></script>
+<script src="assets/ve-app.js?v=29"></script>
 <script src="assets/reels-celular.js?v=14"></script>
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-decupar.js?v=2"></script>
@@ -478,7 +479,7 @@ canvas.vv.grande{display:block;width:100%;height:auto;border-radius:10px;margin:
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/ve-motor.js?v=9"></script>
 <script src="assets/bw-avchd.js?v=2"></script>
-<script src="assets/video-editor.js?v=121"></script>
+<script src="assets/video-editor.js?v=122"></script>
 <script src="assets/ve-modelos.js?v=5"></script>
 <script src="assets/bw-controle.js?v=4"></script>
 </body>

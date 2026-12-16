@@ -38,6 +38,13 @@
     editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
     extrair: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><path d="M14 19l6-6"/>', voltar: '<path d="M15 5l-7 7 7 7"/>', ok: '<path d="M5 12l5 5 9-10"/>',
     cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>', ref: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
+    expo: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', cont: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h6.5M12 12h9M12 17h6.5"/>',
+    realce: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 010 18"/><path d="M15 8v8"/>', sombra: '<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 000 18"/><path d="M9 8v8"/>', branco: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>', preto: '<circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8M9 9l6 6M15 9l-6 6"/>',
+    brilho: '<circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>', temp: '<path d="M10 14V5a2 2 0 014 0v9a4 4 0 11-4 0z"/><path d="M12 9v7"/>', matiz: '<circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/>',
+    sat: '<path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/><path d="M12 8v12"/>', vib: '<path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/><path d="M9 15a3 3 0 003 3"/>', nit: '<path d="M12 4l9 16H3z"/><path d="M12 10v5"/>',
+    desb: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="2 2"/><path d="M8 16l8-8"/>', vinheta: '<rect x="3" y="5" width="18" height="14" rx="2"/><ellipse cx="12" cy="12" rx="6" ry="4"/>', opac: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 8l6-3M12 13l8-4M12 18l7-4"/>',
+    fin: '<path d="M3 19L15 6h6"/><path d="M3 19h18"/>', fout: '<path d="M3 6h6l12 13"/><path d="M3 19h18"/>', giro: '<path d="M20 12a8 8 0 11-3-6.2"/><path d="M20 4v5h-5"/>', escala: '<rect x="4" y="10" width="10" height="10" rx="1"/><path d="M14 4h6v6M20 4l-7 7"/>',
+    seth: '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>', setv: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>', ajustar: '<path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v10M19 18v2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="16" r="2"/>',
     exportar: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>', fecha: '<path d="M6 6l12 12M18 6L6 18"/>', congelar: '<path d="M12 2v20M4 6l16 12M20 6L4 18"/>'
   };
   function svg(n) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (IC[n] || IC.mais) + '</svg>'; }
@@ -65,6 +72,8 @@
       '<button type="button" class="va-play" id="vaPlay" aria-label="Tocar ou pausar"></button><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaDesf" aria-label="Desfazer">' + svg("desf") + '</button><button type="button" class="va-ic" id="vaRef" aria-label="Refazer">' + svg("ref") + '</button></div>' +
       '<div class="va-tl" id="vaTl"><i class="va-agulha" aria-hidden="true"></i><div role="button" tabindex="0" class="va-add" id="vaAdd" aria-label="Pôr mídia na linha do tempo">＋</div><div class="va-sons" id="vaSons"></div></div>' +
+      '<div class="va-rap" id="vaRap" hidden><b id="vaRapN"></b><input type="range" id="vaRapR" aria-label="Valor do ajuste"><output id="vaRapV"></output>' +
+      '<button type="button" class="va-rk" id="vaRapK" aria-label="Marcar ou tirar ponto (keyframe) na agulha" title="Ponto na agulha">◆</button><button type="button" class="va-rk" id="vaRapZ" aria-label="Voltar ao padrão" title="Voltar ao padrão">↺</button><button type="button" class="va-rk ok" id="vaRapX" aria-label="Fechar o ajuste">✓</button></div>' +
       '<div class="va-faixa" id="vaFaixa" role="toolbar" aria-label="Ferramentas"></div>' +
       '<div class="va-sheet" id="vaSheet" hidden role="dialog" aria-modal="false"><div class="va-sheet-cab"><span class="va-alca" aria-hidden="true"></span><b id="vaSheetTit"></b><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaSheetOk" aria-label="Pronto">' + svg("ok") + '</button></div><div class="va-sheet-corpo" id="vaSheetCorpo"></div></div>';
@@ -188,6 +197,7 @@
     ro.addEventListener("pointerdown", function (e) { t0 = {x: e.clientX, y: e.clientY, t: Date.now()}; });
     ro.addEventListener("click", function (e) { if (!t0 || Math.hypot(e.clientX - t0.x, e.clientY - t0.y) > 8 || Date.now() - t0.t > 600) return; if (e.target.closest("[data-junta],[data-trp],.al")) return;
       var c = e.target.closest("[data-clip]"), v2 = V(); if (!v2) return; var atual = v2.selAtual(); if (c) { if (!atual || atual.id !== c.dataset.clip) v2.sel(c.dataset.clip); } else if (atual && !e.target.closest("#veRegua")) v2.sel(null); });
+    rapLigar();
     $("vaVoltar").onclick = function () { var b = $("bwFocoVoltar"); if (b) b.click(); else history.back(); };
     $("vaExportar").onclick = function () { clicar("veExportar"); };
     $("vaModelos").onclick = function () { if (window.VEModelos) VEModelos.abrir(); };
@@ -241,25 +251,50 @@
         ["criar", "Criar", function () { abrir("criar"); }], ["dividir", "Marcar entrada", function () { clicar("veMarcaE"); }], ["dividir", "Marcar saída", function () { clicar("veMarcaS"); }], ["prop", "Formato", function () { abrir("prop"); }], ["camadas", "Camadas", function () { clicar("veTlMin"); }],
         ["tela", "Outra tela", function () { clicar("veSegunda"); }], ["cel", "Controle", function () { clicar("veCelular"); }]];
     }
-    var L = [["voltar", "", function () { v.sel(null); }, "volta"]];
+    var L = [["voltar", "", function () { rapFechar(); v.sel(null); }, "volta"]];
     if (c.ph) L.push(["trocar", "Trocar pelo meu take", function () { abrir("midia", "ESCOLHA O TAKE"); }, "destaque"]);
     if (c.phMusica) L.push(["audio", "Trocar a música", function () { abrir("midia", "ESCOLHA A MÚSICA"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }, "destaque"]);
     var g = function (k, ic, rot) { if (tem(k)) L.push([ic, rot, function () { abrir("g:" + k); }]); };
     if (c.tipo === "texto" && c.leg) { g("legenda", "legenda", "Estilo da legenda"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("tempo", "anima", "Tempo"); }
-    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("kf", "kf", "Movimento"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
+    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); rp(L, "op", "opac", "Opacidade"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("kf", "kf", "Movimento"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
     else {
+      var som = c.tipo === "video", img = c.tipo === "video" || c.tipo === "imagem", volta = function () { CSUB = ""; rapFechar(); faixa(); };
+      if (CSUB === "ajustar" && img && window.BWCor) { L = [["voltar", "", volta, "volta"]]; BWCor.CAMPOS.forEach(function (f) { rp(L, f[1], ICAJ[f[1]] || "cor", f[2]); }); g("cor", "cor", "Prontos e mais"); return L; }
+      if (CSUB === "som" && som) { L = [["voltar", "", volta, "volta"]]; rp(L, "vol", "volume", "Volume"); rp(L, "fin", "fin", "Entrada suave"); rp(L, "fout", "fout", "Saída suave"); L.push(mudoIt()); g("som", "ctl", "Limpar e tratar"); return L; }
+      if (CSUB === "pos" && c.tipo !== "audio") { L = [["voltar", "", volta, "volta"]]; rp(L, "esc", "escala", "Tamanho"); rp(L, "giro", "giro", "Giro"); rp(L, "x", "seth", "Posição ↔"); rp(L, "y", "setv", "Posição ↕"); g("pos", "pos", "Mais ajustes"); return L; }
       g("elem", "efe", "Elemento");
-      L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("ctl", "ctl", "Controle"); g("som", "volume", c.tipo === "audio" ? "Volume e limpeza" : "Volume"); g("vel", "vel", "Velocidade");
-      if (c.tipo !== "audio") { g("cor", "cor", "Cor"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); g("pos", "pos", "Ajustar"); g("kf", "kf", "Movimento"); }
-      g("tempo", "anima", "Animação"); L.push(["apIni", "Aparar início", function () { clicar("veApIni"); }], ["apFim", "Aparar fim", function () { clicar("veApFim"); }]);
+      L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]);
+      if (c.tipo === "audio") { rp(L, "vol", "volume", "Volume"); rp(L, "fin", "fin", "Entrada suave"); rp(L, "fout", "fout", "Saída suave"); L.push(mudoIt()); g("vel", "vel", "Velocidade"); g("som", "ctl", "Limpar e tratar"); }
+      else {
+        if (som) L.push(["volume", "Volume", function () { CSUB = "som"; faixa(); rapido("vol", "Volume"); }]);
+        if (img && window.BWCor) L.push(["ajustar", "Ajustar", function () { CSUB = "ajustar"; faixa(); rapido("expo", "Exposição"); }]);
+        rp(L, "op", "opac", "Opacidade"); L.push(["pos", "Tamanho e posição", function () { CSUB = "pos"; faixa(); rapido("esc", "Tamanho"); }]);
+        g("vel", "vel", "Velocidade"); g("kf", "kf", "Movimento"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
+      g("ctl", "ctl", "Controle"); g("tempo", "anima", "Animação"); L.push(["apIni", "Aparar início", function () { clicar("veApIni"); }], ["apFim", "Aparar fim", function () { clicar("veApFim"); }]);
     }
     L.push(["duplicar", "Duplicar", function () { clicar("veDuplicar"); }], ["mais3", "Mais", function () { opcoes(c); }], ["excluir", "Excluir", function () { clicar("veApagar"); }, "perigo"]);
     return L;
   }
+  /* 16/12 AJUSTE RÁPIDO: um ajuste por vez, com barra logo acima da faixa e ◆ para marcar ponto na agulha (volume, opacidade, tamanho, giro, posição) */
+  var CSUB = "", RAP = "", RAPN = "", ULT = "", RAPSEG = 0, ICAJ = {expo: "expo", cont: "cont", realce: "realce", sombra: "sombra", branco: "branco", preto: "preto", brilho: "brilho", temp: "temp", matiz: "matiz", sat: "sat", vib: "vib", nit: "nit", fade: "desb", vinheta: "vinheta"};
+  function rp(L, k, ic, rot) { L.push([ic, rot, function () { if (RAP === k) rapFechar(); else rapido(k, rot); faixa(); }, RAP === k ? "on" : ""]); }
+  function mudoIt() { var v = V(), i = v && v.rap && v.rap("vol"), m = i && i.v <= 0 && !i.pontos; return [m ? "volume" : "mudo", m ? "Devolver o som" : "Mudo", function () { var v2 = V(); if (v2 && v2.rapSet) { v2.rapSet("vol", m ? 100 : 0); rapVer(); faixa(); } }]; }
+  function rapido(k, rot) { var v = V(); if (!v || !v.rap || !v.rap(k)) return; RAP = k; RAPN = rot; APP.style.setProperty("--va-fh", FAIXA.offsetHeight + "px"); $("vaRap").hidden = false; APP.classList.add("va-rapon"); rapVer(); ASS = ""; faixa(); }
+  function rapFechar() { RAP = ""; var r = $("vaRap"); if (r) r.hidden = true; if (APP) APP.classList.remove("va-rapon"); ASS = ""; }
+  function rapVer() { var v = V(), r = $("vaRap"); if (!RAP || !r || r.hidden) return; var i = v && v.rap && v.rap(RAP); if (!i) { rapFechar(); faixa(); return; }
+    var R = $("vaRapR"); $("vaRapN").textContent = RAPN; R.min = i.min; R.max = i.max; R.step = i.passo; R.disabled = i.trava; if (!RAPSEG) R.value = i.v;
+    $("vaRapV").textContent = String(RAPSEG ? +R.value : i.v).replace(".", ",") + i.un; var K = $("vaRapK"); K.hidden = !i.kf; K.classList.toggle("on", !!i.naAg); K.classList.toggle("tem", !!i.pontos); K.setAttribute("data-n", i.pontos || ""); }
+  function rapLigar() { var R = $("vaRapR"); if (!R) return;
+    R.addEventListener("input", function () { var v = V(); if (v && RAP) { v.rapSet(RAP, +R.value); var i = v.rap(RAP); if (i) $("vaRapV").textContent = String(+R.value).replace(".", ",") + i.un; } });
+    ["pointerdown", "touchstart"].forEach(function (t) { R.addEventListener(t, function () { RAPSEG = 1; }, {passive: true}); }); ["pointerup", "pointercancel", "touchend", "change"].forEach(function (t) { R.addEventListener(t, function () { RAPSEG = 0; rapVer(); }, {passive: true}); });
+    $("vaRapK").onclick = function () { var v = V(); if (v && RAP) { var i0 = v.rap(RAP); if (v.rapKf(RAP)) aviso(i0 && i0.naAg ? "Ponto tirado." : "◆ Ponto marcado na agulha — ande no tempo e mude o valor."); rapVer(); } };
+    $("vaRapZ").onclick = function () { var v = V(); if (v && RAP) { v.rapZera(RAP); rapVer(); faixa(); } };
+    $("vaRapX").onclick = function () { rapFechar(); faixa(); };
+    setInterval(rapVer, 220); }
   function opcoes(c) { var e2 = $("veFaixas").querySelector('[data-clip="' + c.id + '"]'); if (!e2) return; var r = e2.getBoundingClientRect(), x = Math.max(10, Math.min(innerWidth - 10, r.left + Math.min(r.width / 2, 60))), y = r.top + r.height / 2;
     e2.dispatchEvent(new MouseEvent("contextmenu", {bubbles: true, cancelable: true, clientX: x, clientY: y})); }
   var ASS = "";
-  function faixa() { if (!FAIXA) return; var v = V(), c = v && v.selAtual(); if (c) SUB = ""; var L = ferramentas(), ass = (c ? c.id + c.tipo : "raiz" + SUB) + "|" + L.map(function (x) { return x[1]; }).join(",");
+  function faixa() { if (!FAIXA) return; var v = V(), c = v && v.selAtual(); if (c) SUB = ""; var idA = c ? c.id : ""; if (idA !== ULT) { ULT = idA; CSUB = ""; if (RAP) rapFechar(); } var L = ferramentas(), ass = (c ? c.id + c.tipo + CSUB + "/" + RAP : "raiz" + SUB) + "|" + L.map(function (x) { return x[1]; }).join(",");
     if (ass === ASS) return; ASS = ass; FAIXA.setAttribute("data-ctx", c ? c.tipo : SUB || "raiz");
     FAIXA.innerHTML = (c ? '<span class="va-etq">' + (c.tipo === "texto" ? "TEXTO" : c.tipo === "audio" ? "SOM" : c.tipo === "imagem" ? "FOTO" : "VÍDEO") + '</span>' : "") +
       L.map(function (x, i) { return '<button type="button" class="va-f' + (x[3] ? " " + x[3] : "") + '" data-i="' + i + '"' + (x[1] ? "" : ' aria-label="Voltar"') + '>' + svg(x[0]) + (x[1] ? "<span>" + x[1] + "</span>" : "") + "</button>"; }).join("");
@@ -274,7 +309,7 @@
      o título com a seta fica escondido — a folha abria vazia, sem a biblioteca nem o ＋ IMPORTAR. Dentro da folha nada fica fechado (sem gravar a escolha). */
   function abrirSetas() { CORPO.querySelectorAll("[data-seta]").forEach(function (t) { if (t.getAttribute("data-seta-forcar") !== "aberta") t.setAttribute("data-seta-forcar", "aberta"); if (t.classList.contains("fechada")) { t.classList.remove("fechada"); t.setAttribute("aria-expanded", "true"); } }); }
   function abrir(o, titulo) {
-    guardar(); var tt = "";
+    guardar(); var tt = ""; if (RAP) rapFechar();
     if (o.indexOf("g:") === 0) { var g = o.slice(2); SHEET.dataset.g = g; CORPO.appendChild($("veProp")); filtrarGrupo(g); tt = NOMES[g] || g.toUpperCase(); }
     else if (o === "midia" || o === "trans" || o === "efe") { CORPO.appendChild($("veMidia")); var aba = o === "trans" ? "trans" : o === "efe" ? "efe" : null; if (aba) { var b = document.querySelector('#veAbas [data-aba="' + aba + '"]'); if (b) b.click(); } else if (titulo !== "SONS E TRILHAS") { var b2 = document.querySelector('#veAbas [data-aba="' + (titulo === "ESCOLHA A MÚSICA" ? "audio" : "tudo") + '"]'); if (b2) b2.click(); }
       tt = titulo || (o === "trans" ? "TRANSIÇÕES" : o === "efe" ? "EFEITOS" : "MÍDIA"); }
