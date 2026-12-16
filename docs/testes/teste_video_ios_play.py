@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ids = pg.evaluate("Object.values(__video.MID).filter(m=>/^e\\d/.test(m.nome)).sort((a,b)=>a.nome<b.nome?-1:1).map(m=>m.id)")
     for mid in ids: pg.evaluate(f"__video.addClip(__video.MID['{mid}'])")
     pg.wait_for_timeout(1500); pg.evaluate("__video.parar(); __video.irPara(0)"); pg.wait_for_timeout(800)
-    pg.evaluate("window.__regra=true; window.__andou={}; window.__mudos=0; (function q(){try{if(__video.tocando())for(const c of __video.P().clips){const o=__video.EL[c.id];if(o&&!o.e.paused){const a=__andou[c.id]||(__andou[c.id]={i:o.e.currentTime,f:o.e.currentTime});a.f=o.e.currentTime;if(o.e.muted&&o.ativo&&!o.adMu)__mudos++}}}catch(e){}requestAnimationFrame(q)})()")
+    pg.evaluate("window.__regra=true; window.__andou={}; window.__mudos=0; (function q(){try{if(__video.tocando())for(const c of __video.P().clips){const o=__video.EL[c.id];if(o&&!o.e.paused){const a=__andou[c.id]||(__andou[c.id]={i:o.e.currentTime,f:o.e.currentTime});a.f=o.e.currentTime;if(o.e.muted&&o.ativo&&!o.adMu&&!o.srm)__mudos++}}}catch(e){}requestAnimationFrame(q)})()")
     bt = pg.locator(".va-play:visible, #vePlay:visible").first; bt.tap(); pg.wait_for_timeout(15000)
     r = pg.evaluate("({quem:window.__quem,rec:__recusas, T:__video.T(), andou:Object.values(__andou).map(a=>+(a.f-a.i).toFixed(2)), mudos:__mudos, toc:__video.tocando()})")
     print("  ", r)

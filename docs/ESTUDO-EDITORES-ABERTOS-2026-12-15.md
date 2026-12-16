@@ -85,3 +85,7 @@ Repositório storytold/filmcraft (MIT/Apache-2.0), `docs/architecture.md` §5–
 3. **Render:** desenhar à frente enquanto codifica (celular) + atalhos do compositor (camada opaca, retângulo útil) + taxa por pixel.
 4. **🩺:** quadros mostrados × perdidos no play (o número que eles usam para decidir).
 5. **E · prévia nativa no app Android** (Media3), só se D bater no limite do WebView.
+
+
+## 16/12 — etapa C feita (som como relógio)
+No ar na versão 121 do editor: buffer único misturado parado, tocado pelo WebAudio como relógio; vídeos mudos acompanham. Medido no teste lado a lado (docs/testes/teste_video_somrel.py): ritmo 1,00× e som sem buraco nas emendas nos 3 aparelhos simulados. Falta da etapa C: preroll. Falta provar no aparelho real (🩺, linha "Som como relógio").
