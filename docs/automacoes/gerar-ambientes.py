@@ -6,7 +6,7 @@ Mudou ferramenta ou molde? Rode na raiz:  python3 docs/automacoes/gerar-ambiente
 import html, json, os
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 CART = json.load(open(os.path.join(AQUI, "cartoes.json"), encoding="utf8"))
-V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 58, 125, 7, 3   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
+V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 58, 126, 7, 3   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
 
 I_EMP = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'
 I_CASA = '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'
@@ -40,7 +40,9 @@ def secao(chave, titulo, cartoes, fechada=True):
 EXTRA_PJ = ('\n    <a class="amb-principal" href="indicadores.html" title="Ponto de equilíbrio, lucro, margens, serviços e clientes — no que apostar e o que melhorar.">'
             '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="nome">INDICADORES DA EMPRESA</span></a>'
             '\n    <a class="amb-principal" href="fiscal.html" title="Regime, anexo, alíquota, pró-labore, competência × caixa e o link para a contabilidade preencher.">'
-            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="nome">CONFIGURAÇÃO FISCAL</span></a>')
+            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></span><span class="nome">CONFIGURAÇÃO FISCAL</span></a>'
+            '\n    <a class="amb-principal" href="cnpj.html" title="Os dados da empresa, as chaves Pix e a conta bancária — com ENVIAR pelo WhatsApp.">'
+            '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h4.5M14 13.5h3"/></svg></span><span class="nome">MEU CNPJ</span></a>')
 AMBIENTES = {
     "pj": dict(arquivo="negocio.html", titulo="Minha empresa — Brightway", h1="MINHA <b>EMPRESA</b>", selo="PJ · PESSOA JURÍDICA", outro="pf", outro_href="casa.html",
                outro_nome="IR PARA MINHA CASA", outro_ico=I_CASA, lanc="LANÇAMENTOS PJ",
@@ -110,7 +112,7 @@ MOLDE = '''<!DOCTYPE html>
 </div>
 <script src="assets/layout.js?v={v_layout}"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="assets/bw-sync.js?v=20261213b"></script>
+<script src="assets/bw-sync.js?v=20261216"></script>
 <script src="assets/agenda.js?v={v_agenda}"></script>
 <script src="assets/ambiente.js?v={v_amb}"></script>
 <script>document.addEventListener("click",function(e){{var h=e.target.closest&&e.target.closest(".amb-sec>h3");if(!h||!h.classList.contains("fechada"))return;

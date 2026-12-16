@@ -21,6 +21,7 @@
     { id: "a:eventos", n: "EVENTOS", s: "Lista e dossiê dos eventos", g: "pj", h: "eventos.html", i: '<path d="M12 3l2.6 5.6 6 .7-4.4 4.2 1.1 6L12 16.6 6.7 19.5l1.1-6L3.4 9.3l6-.7z"/>' },
     { id: "a:colab", n: "COLABORADOR", s: "Cadastro de colaboradores", g: "pj", h: "equipe.html#eqColabBox", i: '<circle cx="10" cy="8" r="4"/><path d="M2 21a8 8 0 0 1 16 0M19 8v6M16 11h6"/>' },
     { id: "a:equipe", n: "GESTÃO PESSOAS", s: "Equipes de trabalho", g: "pj", h: "equipe.html", i: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 5 6"/>' },
+    { id: "a:cnpj", n: "MEU CNPJ", s: "Dados da empresa, Pix e conta para enviar", g: "pj", h: "cnpj.html", i: '<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h4.5M14 13.5h3"/>' },
     { id: "a:orcs", n: "ORÇAMENTOS", s: "Gerador de orçamento e recibos", g: "pj", h: "propostas.html", i: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>' },
     { id: "a:contato", n: "NOVO CONTATO", s: "Cadastrar um cliente no funil", g: "pj", h: "captacao.html?novo=1", i: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 6h5M17 10h5M17 14h3"/>' },
     { id: "a:funil", n: "FUNIL", s: "Funil de clientes", g: "pj", h: "captacao.html", i: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>' },

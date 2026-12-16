@@ -21,6 +21,8 @@
   ];
   /* mais nova primeiro; `v` só cresce (AAAAMMDDnn) */
   var NOVIDADES = [
+    { v: 2026121601, data: "16/12/2026", itens: [
+      { t: "MEU CNPJ", d: "Em Minha empresa: os dados da empresa num lugar só (dá para ler o cartão CNPJ em PDF), as suas chaves Pix e contas, e o botão ENVIAR — manda os dados para receber ou o cadastro da empresa pelo WhatsApp.", link: ["cnpj.html", "ABRIR MEU CNPJ"] } ] },
     { v: 2026121401, data: "14/12/2026", itens: [
       { t: "MOVIMENTO E KEYFRAMES EM TUDO", d: "No editor de vídeo, todo item (vídeo, foto, texto, elemento e motion) ganhou a aba Movimento: entradas, saídas e movimentos prontos, velocidade com a curva desenhada e os pontos ◆ livres para criar o seu.", link: ["video.html", "ABRIR O EDITOR DE VÍDEO"] } ] },
     { v: 2026121302, data: "13/12/2026", itens: [
