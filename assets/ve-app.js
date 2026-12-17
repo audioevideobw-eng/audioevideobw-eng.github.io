@@ -35,7 +35,7 @@
     kf: '<path d="M12 3l5 9-5 9-5-9z"/><path d="M2 12h3M19 12h3"/>', anima: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', duplicar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',
     trocar: '<path d="M4 9h13l-4-4M20 15H7l4 4"/>', apIni: '<path d="M4 4v16"/><path d="M20 12H8M12 8l-4 4 4 4"/>', apFim: '<path d="M20 4v16"/><path d="M4 12h12M12 8l4 4-4 4"/>',
     excluir: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', mais3: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
-    editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', recortar: '<path d="M6 2v14h14"/><path d="M2 6h14v14"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+    editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', recortar: '<path d="M6 2v14h14"/><path d="M2 6h14v14"/>', reverso: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
     extrair: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><path d="M14 19l6-6"/>', voltar: '<path d="M15 5l-7 7 7 7"/>', ok: '<path d="M5 12l5 5 9-10"/>',
     cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>', ref: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
     expo: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', cont: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h6.5M12 12h9M12 17h6.5"/>',
@@ -269,7 +269,7 @@
         if (som) L.push(["volume", "Volume", function () { CSUB = "som"; faixa(); rapido("vol", "Volume"); }]);
         if (img && window.BWCor) L.push(["ajustar", "Ajustar", function () { CSUB = "ajustar"; faixa(); rapido("expo", "Exposição"); }]);
         rp(L, "op", "opac", "Opacidade"); L.push(["pos", "Tamanho e posição", function () { CSUB = "pos"; faixa(); rapido("esc", "Tamanho"); }]);
-        g("vel", "vel", "Velocidade"); g("kf", "kf", "Movimento"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
+        g("vel", "vel", "Velocidade"); if (som) L.push(["reverso", c.inv ? "Tirar o reverso" : "Reverso", function () { var v5 = V(); if (v5 && v5.inverter) v5.inverter(); }, c.inv ? "on" : ""]); g("kf", "kf", "Movimento"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
       g("ctl", "ctl", "Controle"); g("tempo", "anima", "Animação");
     }
     /* 17/12 dono: "cada ação aparece num lugar só, com um nome só": Dividir, Cortar o começo/fim, Apagar e Trancar ficam SÓ na barra ao lado da prévia */
