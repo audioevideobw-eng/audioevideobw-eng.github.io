@@ -92,6 +92,31 @@ function quadroEm(ix, us) { var o = ix.ordem, a = 0, b = o.length - 1; while (a 
 function chaveAntes(ix, k) { while (k > 0 && !ix.chave[k]) k--; return k; }
 
 var OC = null;
+/* 17/12 (dono, app Android, com o vídeo: takes do WhatsApp e da câmera saíam de CABEÇA PARA BAIXO no render e "viravam" parados na prévia): em alguns
+   aparelhos o quadro que vem do decodificador da placa sai ESPELHADO na vertical quando é convertido (createImageBitmap com redução / drawImage).
+   A leitura direta dos pixels (copyTo) não passa por esse caminho. No 1º quadro com imagem de cada mídia o motor compara os dois e, se a conversão
+   saiu virada, passa a desvirar. Só age com prova (a conversão virada bate bem melhor com os pixels lidos do que a conversão como veio). */
+var LG = 16, OCT = null;
+function lumaCanvas(src) { if (!OCT) OCT = new OffscreenCanvas(LG, LG); var g = OCT.getContext("2d", {willReadFrequently: true}); g.clearRect(0, 0, LG, LG); g.drawImage(src, 0, 0, LG, LG);
+  var d = g.getImageData(0, 0, LG, LG).data, o = new Float32Array(LG * LG); for (var i = 0; i < o.length; i++) o[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114; return o; }
+async function lumaPixels(frame) { var f = frame.format; if (!f || !/^(I4|NV12|I420)/.test(f)) return null; var vr = frame.visibleRect, n = frame.allocationSize(); if (!vr || n > 40e6) return null;
+  var buf = new Uint8Array(n), lay = await frame.copyTo(buf), y = lay && lay[0]; if (!y) return null; var o = new Float32Array(LG * LG), bps = /P1[02]|10|12/.test(f) ? 2 : 1; if (bps !== 1) return null; var cheio = !!(frame.colorSpace && frame.colorSpace.fullRange);
+  for (var r = 0; r < LG; r++) for (var c = 0; c < LG; c++) { var s = 0, k = 0; for (var a = 0; a < 3; a++) for (var b2 = 0; b2 < 3; b2++) { var yy = Math.min(vr.height - 1, Math.floor((r + (a + 0.5) / 3) * vr.height / LG)), xx = Math.min(vr.width - 1, Math.floor((c + (b2 + 0.5) / 3) * vr.width / LG)); s += buf[y.offset + yy * y.stride + xx]; k++; } o[r * LG + c] = cheio ? s / k : Math.max(0, Math.min(255, (s / k - 16) * 255 / 219)); }   /* Y de vídeo (16–235) para a mesma régua do canvas (0–255) */
+  return o; }
+function difLuma(ref, m, fv, fh) { var e = 0; for (var r = 0; r < LG; r++) for (var c = 0; c < LG; c++) e += Math.abs(ref[r * LG + c] - m[(fv ? LG - 1 - r : r) * LG + (fh ? LG - 1 - c : c)]); return e / (LG * LG); }
+function veredito(ref, m) { var e0 = difLuma(ref, m, 0, 0), ev = difLuma(ref, m, 1, 0), eh = difLuma(ref, m, 0, 1), evh = difLuma(ref, m, 1, 1), mn = Math.min(ev, eh, evh);
+  var med = 0, i; for (i = 0; i < ref.length; i++) med += ref[i]; med /= ref.length; var vr = 0; for (i = 0; i < ref.length; i++) vr += Math.abs(ref[i] - med); vr /= ref.length;
+  if (vr < 6) return null;                                   /* imagem lisa (preto, fade): não dá para saber — tenta no próximo quadro */
+  if (e0 <= mn * 1.6 || e0 < 8) return e0 < vr * 0.7 || e0 < 8 ? {v: 0, h: 0} : null;   /* como veio já bate */
+  if (mn > e0 * 0.5) return null;                            /* nenhuma opção é claramente melhor: sem prova */
+  return mn === ev ? {v: 1, h: 0} : mn === eh ? {v: 0, h: 1} : {v: 1, h: 1}; }
+/* confere os dois jeitos de converter (A = createImageBitmap com redução, B = drawImage) contra os pixels lidos */
+async function conferirVirado(m, frame) { if (m.vir || m.virT >= 8) return; m.virT = (m.virT || 0) + 1;
+  try { var ref = await lumaPixels(frame); if (!ref) { m.virT = 8; return; }
+    var vb = veredito(ref, lumaCanvas(frame)), va = null; try { var bm = await createImageBitmap(frame, {resizeWidth: LG, resizeHeight: LG, resizeQuality: "low"}); va = veredito(ref, lumaCanvas(bm)); bm.close();
+    } catch (e) { va = {v: 0, h: 0, sem: 1}; }
+    if (vb && va) { m.vir = {a: va, b: vb}; if (va.v || va.h || vb.v || vb.h) { m.vfOk = false; ST.virou = (ST.virou || 0) + 1; diz({a: "virado", id: m.id, bitmap: va, canvas: vb}); } }
+  } catch (e) { m.virT = 8; } }
 /* o quadro q é usado pela grade do render? (é o último quadro antes de algum ponto da grade) */
 function naGrade(m, q) { var ix = m.ix, p = ix.pord[q], prx = p + 1 < ix.ordem.length ? ix.us[ix.ordem[p + 1]] : ix.us[q] + ix.durQ; return grUsa(m, ix.us[q], prx); }
 /* H.264: todas as fatias do quadro com nal_ref_idc = 0 → nenhum outro quadro depende dele */
@@ -107,20 +132,27 @@ async function entregar(m, frame, ger) {
     if (ger !== m.ger || ts < m.alvoUs - ix.durQ * 0.6 && !(m.rapido && m.mandouChave !== m.ger)) { frame.close(); m.pend--; return; }
     /* 02/12: no render, o que já foi decodificado além do pedido é ENTREGUE (antes era jogado fora; quando o decodificador andava mais rápido que os
        pedidos ficava um buraco, a página esperava 0,7 s e o decodificador recomeçava do quadro-chave) */
-    if (ts > m.ateUs + ix.durQ * (m.lote || m.corre ? m.folga + 2 : 1)) { frame.close(); m.pend--; return; }   /* 02/12: tocando (pedido de vários quadros) vale o mesmo — o que foi decodificado além do pedido é entregue, senão fica um buraco e o decodificador recomeça a cada 0,3 s */
+    /* 17/12 (🩺 real do app Android, vídeo do WhatsApp: "decodificou 30974, entregou 7696, recomeçou 153×"): o limite usava a folga de AGORA, mas a folga volta a 6 a cada
+       pedido novo — quadros que o decodificador já tinha feito (dados quando a folga estava em 12–24, com o aparelho lento) eram jogados fora, ficava um buraco e o
+       decodificador recomeçava do quadro-chave (longe, nos vídeos do WhatsApp). No render e tocando, o que foi DADO ao decodificador é entregue. */
+    if (ts > m.ateUs + ix.durQ * (m.lote || m.corre ? m.folga + 2 : 1) && !((m.lote || m.corre) && ts <= m.fedUs)) { frame.close(); m.pend--; return; }   /* 02/12: tocando (pedido de vários quadros) vale o mesmo — o que foi decodificado além do pedido é entregue, senão fica um buraco e o decodificador recomeça a cada 0,3 s */
     if (m.grade && !(m.rapido && m.mandouChave !== m.ger)) { var px0 = quadroEm(ix, ts), prx0 = px0 + 1 < ix.ordem.length ? ix.us[ix.ordem[px0 + 1]] : ts + ix.durQ;
       if (!grUsa(m, ts, prx0)) { frame.close(); m.pend--; m.ultimoMandado = ts; return; } }   /* 02/12 (comparação com o Filmora): no render só converte o quadro que a saída usa (60p → 30p = metade do trabalho) */
     var tc0 = performance.now();
     var fw = frame.displayWidth, fh = frame.displayHeight, s = Math.min(1, m.max / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * s)), h = Math.max(2, Math.round(fh * s));
     /* 02/12 (medido no PC do dono: converter o quadro 4K aqui custava 8,6 ms cada, 55% do tempo do motor): no render o quadro vai INTEIRO para a
        página (sem cópia) e é a página que o reduz, na placa; aqui o decodificador fica livre para o próximo */
-    var vfOut = null; if (m.lote && !ix.rot && m.vfOk) vfOut = frame; else
-    if (ix.rot) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
+    /* um quadro por vez na conferência: os que chegam junto esperam o resultado (senão os primeiros sairiam sem desvirar) */
+    while (m.virP) await m.virP; if (!m.vir && (m.virT || 0) < 8) { m.virP = conferirVirado(m, frame); try { await m.virP; } finally { m.virP = null; } }
+    if (ger !== m.ger) { frame.close(); m.pend--; return; }
+    var vA = m.vir && m.vir.a, vB = m.vir && m.vir.b, tortoA = vA && (vA.v || vA.h), tortoB = vB && (vB.v || vB.h);
+    var vfOut = null; if (m.lote && !ix.rot && m.vfOk && !tortoA && !tortoB) vfOut = frame; else
+    if (ix.rot || tortoA) {   /* vídeo vertical do celular: gira aqui, a página recebe em pé */
       var deit = ix.rot === 90 || ix.rot === 270, cw = deit ? h : w, chh = deit ? w : h; if (!OC) OC = new OffscreenCanvas(cw, chh); if (OC.width !== cw || OC.height !== chh) { OC.width = cw; OC.height = chh; }
-      var c2 = OC.getContext("2d"); c2.save(); c2.translate(cw / 2, chh / 2); c2.rotate(ix.rot * Math.PI / 180); c2.drawImage(frame, -w / 2, -h / 2, w, h); c2.restore(); bmp = OC.transferToImageBitmap();
+      var c2 = OC.getContext("2d"); c2.save(); c2.translate(cw / 2, chh / 2); if (ix.rot) c2.rotate(ix.rot * Math.PI / 180); if (tortoB) c2.scale(vB.h ? -1 : 1, vB.v ? -1 : 1); c2.drawImage(frame, -w / 2, -h / 2, w, h); c2.restore(); bmp = OC.transferToImageBitmap();
     } else {
       try { bmp = await createImageBitmap(frame, {resizeWidth: w, resizeHeight: h, resizeQuality: "low"}); }
-      catch (e) { if (!OC) OC = new OffscreenCanvas(w, h); if (OC.width !== w || OC.height !== h) { OC.width = w; OC.height = h; } OC.getContext("2d").drawImage(frame, 0, 0, w, h); bmp = OC.transferToImageBitmap(); }
+      catch (e) { if (!OC) OC = new OffscreenCanvas(w, h); if (OC.width !== w || OC.height !== h) { OC.width = w; OC.height = h; } var c3 = OC.getContext("2d"); c3.save(); if (tortoB) { c3.translate(w / 2, h / 2); c3.scale(vB.h ? -1 : 1, vB.v ? -1 : 1); c3.translate(-w / 2, -h / 2); } c3.drawImage(frame, 0, 0, w, h); c3.restore(); bmp = OC.transferToImageBitmap(); }
     }
     if (!vfOut) frame.close(); m.pend--; ST.conv += performance.now() - tc0; ST.ent++;
     if (ger !== m.ger) { if (bmp) bmp.close(); if (vfOut) vfOut.close(); return; }

@@ -209,8 +209,10 @@
       if (!c) return "Sem conexão com a conta: use COMPARTILHAR ou COPIAR.";
       var s = (await c.auth.getSession()).data.session; if (!s) return "Entre na sua conta para enviar (ou use COMPARTILHAR).";
       var ap = (navigator.userAgent || "").slice(0, 300);
-      var partes = [curto.slice(0, 3900)], resto = txt.slice(curto.length);
-      for (var i = 0; i < resto.length && partes.length < 6; i += 3800) partes.push("(continuação " + partes.length + ")\n" + resto.slice(i, i + 3800));
+      /* 17/12: o resumo passava de uma parte e o FIM dele (motor, som como relógio, espaços vazios, piores momentos) era cortado — agora o resumo vai inteiro, em quantas partes precisar */
+      var partes = [], resto = txt.slice(curto.length), i;
+      for (i = 0; i < curto.length; i += 3800) partes.push((partes.length ? "(continuação " + partes.length + ")\n" : "") + curto.slice(i, i + 3800));
+      for (i = 0; i < resto.length && partes.length < 8; i += 3800) partes.push("(continuação " + partes.length + ")\n" + resto.slice(i, i + 3800));
       for (var k = 0; k < partes.length; k++) { var r = await c.from("bw_feedback").insert({dono: s.user.id, tipo: "Problema", texto: ("[DIAGNÓSTICO EDITOR]\n" + partes[k]).slice(0, 3990), pagina: "video.html", aparelho: ap}); if (r.error) return "Não enviou: " + r.error.message + " — use COMPARTILHAR."; }
       return true;
     } catch (e) { return "Não enviou (" + e.message + "): use COMPARTILHAR."; }

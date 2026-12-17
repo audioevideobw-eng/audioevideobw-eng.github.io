@@ -1938,6 +1938,19 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      da coluna em data-l quando abre); `fica` com td:nth-child(n) deixa o valor ao lado do título fechado. O mecanismo mora em assets/bw-so-titulo.js
      (o layout.js o carrega; página sem o layout — PAINEL DE INVESTIMENTOS — põe a tag direto). Achado no caminho: contas/orçamento/reserva tinham um
      <td> a mais no começo de cada linha (`<tr><td>${cel}`) e as colunas ficavam uma casa para a direita do cabeçalho.
+420. IMAGEM VIRADA PELO APARELHO (17/12, dono no app Android, com o vídeo exportado: takes do WhatsApp e da câmera saíam de CABEÇA PARA BAIXO e espelhados no render, e "viravam" parados
+     na prévia): em alguns Android o quadro do decodificador da placa sai VIRADO NA VERTICAL ao ser convertido (createImageBitmap com redução / drawImage). Virada na vertical NÃO é giro de 180° —
+     a conferência de 13/12 (regra 395) só testava giros e não via. Duas redes: (a) no motor (ve-motor-worker.js conferirVirado), o 1º quadro com imagem de cada mídia é comparado com os PIXELS
+     LIDOS direto (VideoFrame.copyTo, plano Y) e cada jeito de converter que sair virado passa a ser desvirado (e o quadro deixa de ir inteiro para a página); (b) onde o aparelho não deixa ler os
+     pixels, a conferência da página (quadro do motor × <video>) testa as 8 posições (4 giros × virado) e o girarQ desvira. Só age com prova; anota no 🩺. Quem compara imagem para achar
+     orientação testa SEMPRE giro E espelho; imagem de teste sem simetria e com LUMA diferente em cada parte (vermelho e verde têm a mesma luma: o teste não via nada)
+     (auto: docs/testes/teste_video_virado.py, com o defeito imitado dentro do Worker).
+421. QUADRO DECODIFICADO NÃO SE JOGA FORA (17/12, 🩺 real: render de vídeo do WhatsApp "decodificou 30974, entregou 7696, recomeçou 153×", 54 s esperando quadro): o limite de entrega usava a
+     folga de AGORA, que volta a 6 a cada pedido; quadros dados ao decodificador com a folga em 12–24 (aparelho lento) eram descartados, ficava um buraco e o decodificador recomeçava do
+     quadro-chave — caro em vídeo de quadro-chave raro (WhatsApp). No render e tocando, o que foi DADO ao decodificador (ts ≤ fedUs) é entregue. Limite que decide "descartar" nunca depende de um
+     valor que é reposto a cada pedido. Medir "recomeçou N×" e "decodificou × quadros do take" (auto: docs/testes/teste_video_render_wa.py: 15 → 2 recomeços, 2677 → 985 quadros).
+     Junto: relatório 🩺 enviado vai com o RESUMO INTEIRO (antes o fim do resumo era cortado na 1ª parte); take maior que Full HD não passa pela conferência de pixel na emenda em nenhum
+     aparelho (488 ms no Android com .MOV 4K, mesma causa da regra 341); takes da MESMA camada com pequena sobra (< 1 s) encostam (o render desenhava os dois).
 **Como testar no navegador (rotina)**
 - Abrir as páginas com captura de erros (iframe sandbox + window.onerror) → 0 erros de JS.
 - Medir `scrollWidth - clientWidth` em 390 px → 0.
@@ -4714,7 +4727,16 @@ Ao fim de TODA construção ou modificação, nesta ordem (não pular etapa):
   e mostra cada campo com o nome da coluna. Corrigida a coluna a mais nas linhas de contas/orçamento/reserva. SÓ O TÍTULO saiu do layout.js/brightway.css para
   assets/bw-so-titulo.js. teste_so_titulo (+5 listas) 0 falhas × 1280/390; layout, numeros, lancamentos_setas, concluir 0 falhas; vigia ✅. layout.js v130,
   brightway.css v62, sw v490. PENTE FINO 419. NÃO conferido em aparelho real. Reserva ficou como tabela (só 2 colunas).
+- 17/12/2026 11:30 · Claude (dono testou o app Android v123 e mandou 2 diagnósticos 🩺 + o vídeo exportado: "arquivos invertidos — às vezes vai virando no play e volta; no render sai invertido"):
+  (1) IMAGEM VIRADA: no vídeo, os takes do WhatsApp (480×864) e da câmera do Android saíram virados na vertical; o take de 784×1024 e os do iPhone, certos. O motor agora confere o 1º quadro de
+  cada mídia contra os pixels lidos direto e desvira; a conferência da página passou a testar também as posições viradas. (2) RENDER LENTO: o decodificador recomeçava 153× por render (quadros já
+  prontos jogados fora) — corrigido (no teste: 15 → 2 recomeços, 2677 → 985 quadros decodificados para 720). (3) 🩺 enviado com o resumo inteiro; (4) emenda para take 4K sem a conferência de pixel
+  (488 ms); (5) takes da mesma camada sobrepostos por menos de 1 s encostam. Testes novos teste_video_virado e teste_video_render_wa. NÃO provado no aparelho: a causa da imagem virada é a hipótese
+  que bate com o vídeo (só os takes decodificados pela placa e sem giro viraram); o 🩺 da v124 mostra "motor: … saía virado" se for isso. NÃO achado: por que o som separado (a1) ficou 0,45 s
+  fora do take dele e como os takes se sobrepuseram (o dono precisa dizer o que fez antes). video-editor v124, ve-motor v10 (worker v8), ve-diag v15, sw v491. PENTE FINO 420–421.
 ## Pendências (dono)
+- [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. Dizer o que fez
+      antes de os takes ficarem um por cima do outro (aparar? arrastar? fechar espaço?) e se separou o som do último take.
 - [ ] (16/12 13:20) SÓ O TÍTULO: dono conferir no celular (Funil → agente de vendas, Tutoriais, Notícias, Redes, Gestão de pessoas → equipes, Lançamentos → fixos) e dizer
       quais outras listas quer no mesmo padrão (tabelas de colaboradores/clientes/contas/investimentos ficaram como estavam).
 - [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS

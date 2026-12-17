@@ -48,7 +48,7 @@ with sync_playwright() as p:
         for t in (1.5, 4.5, 7.5):
             d = quadro(arq, t); f = lambda y: (lambda c: 'R' if c[0] > 150 and c[2] < 90 else 'B' if c[2] > 150 and c[0] < 90 else '?')(d[(y * 36 + 18) * 3:(y * 36 + 18) * 3 + 3]); res.append(f(8) + f(56))
         ok(res == ["RB"] * 3, f"ARQUIVO em pé nos três ({res})")
-        g = json.loads(pg.evaluate("JSON.stringify(__video.GIRO)")); vals = sorted(set(g.values()))
+        g = json.loads(pg.evaluate("JSON.stringify(__video.GIRO)")); vals = sorted(set((v.get("g", 0) if isinstance(v, dict) else v) for v in g.values()))
         ok(vals == ([180] if defeito else [0]), f"{'defeito achado e corrigido' if defeito else 'nenhum falso alarme'} ({vals})")
         ok(not er, "sem erro de JS " + str(er[:2])); ctx.close()
     print("\n=== objeto realista que demora a carregar ===")

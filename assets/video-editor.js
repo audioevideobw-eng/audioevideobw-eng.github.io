@@ -1717,24 +1717,25 @@
           try { c2.getContext("2d").drawImage(v, 0, 0, cw, ch); sair(c2); } catch (e) { sair(null); } }, IOS ? 120 : 30); }; try { v.currentTime = t; } catch (e) { sair(null); } };
       if (IOS) { var pp = v.play(); if (pp && pp.then) pp.then(function () { v.pause(); ir(); }, ir); else ir(); } else ir(); };
     v.src = url; }); }
-  function cinzas(img, iw, ih, rot, w, h) { var c2 = document.createElement("canvas"); c2.width = w; c2.height = h; var g = c2.getContext("2d"); g.save(); g.translate(w / 2, h / 2); g.rotate(rot * Math.PI / 180);
+  function cinzas(img, iw, ih, rot, w, h, fv) { var c2 = document.createElement("canvas"); c2.width = w; c2.height = h; var g = c2.getContext("2d"); g.save(); g.translate(w / 2, h / 2); g.rotate(rot * Math.PI / 180); if (fv) g.scale(1, -1);
     var dw = (rot === 90 || rot === 270) ? h : w, dh = (rot === 90 || rot === 270) ? w : h; g.drawImage(img, -dw / 2, -dh / 2, dw, dh); g.restore();
     var d = g.getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (var i = 0; i < o.length; i++) o[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; return o; }
   function melhorGiro(img, iw, ih, ref) { var w = ref.width, h = ref.height, R = cinzas(ref, w, h, 0, w, h), arRef = w / h, arM = iw / ih, res = {};
-    [0, 90, 180, 270].forEach(function (r) { var ar = (r === 90 || r === 270) ? 1 / arM : arM; if (Math.abs(ar - arRef) / arRef > 0.12) return; var M = cinzas(img, iw, ih, r, w, h), e = 0; for (var i = 0; i < R.length; i++) e += Math.abs(M[i] - R[i]); res[r] = e / R.length; });
-    var ks = Object.keys(res).map(Number); if (!ks.length) return {giro: 0, res: res}; ks.sort(function (a, b) { return res[a] - res[b]; }); var b = ks[0];
-    if (b === 0) return {giro: 0, res: res};
-    if (res[0] != null) { if (res[0] < 10 || res[b] > res[0] * 0.6) return {giro: 0, res: res}; }   /* imagem lisa ou diferença pequena: não mexe */
-    return {giro: b, res: res}; }
+    /* 17/12 (dono, app Android: takes saíam de cabeça para baixo ESPELHADOS — virada na vertical, que não é giro de 180°): confere também as 4 posições viradas ("v") */
+    [0, 90, 180, 270].forEach(function (r) { var ar = (r === 90 || r === 270) ? 1 / arM : arM; if (Math.abs(ar - arRef) / arRef > 0.12) return; [0, 1].forEach(function (fv) { var M = cinzas(img, iw, ih, r, w, h, fv), e = 0; for (var i = 0; i < R.length; i++) e += Math.abs(M[i] - R[i]); res[r + (fv ? "v" : "")] = Math.round(e / R.length * 10) / 10; }); });
+    var ks = Object.keys(res); if (!ks.length) return {giro: 0, res: res}; ks.sort(function (a, b) { return res[a] - res[b]; }); var b = ks[0];
+    if (b === "0") return {giro: 0, res: res};
+    if (res["0"] != null) { if (res["0"] < 10 || res[b] > res["0"] * 0.6) return {giro: 0, res: res}; }   /* imagem lisa ou diferença pequena: não mexe */
+    return {giro: parseInt(b, 10) || 0, fv: /v$/.test(b) ? 1 : 0, res: res}; }
   async function conferirGiro(k, m) { if (GIRO[k] != null) return; GIRO[k] = 0;
     try { if (!m || !m.blob || !m.blob.size) return; var d = m.dur || 1, t = Math.max(0, Math.min(Math.max(0.2, d * 0.35), d - 0.2));
       var q = await Promise.race([VEMotor.exato(k, t, 4000), dormir(4500)]); if (!q || !q.el) return;
       var tq = (q.ts != null ? q.ts : t) + 0.001, ref = await quadroVideo(m.blob, tq); if (!ref) { var xp = PX[m.id]; if (xp && xp.blob && k.slice(-2) !== "#o") ref = await quadroVideo(xp.blob, tq); }   /* original que o aparelho não abre (.MOV HEVC no Android): confere com a cópia leve tocada pelo navegador, que é o que a prévia mostra */ if (!ref) return;
       var r = melhorGiro(q.el, q.w, q.h, ref);
-      if (r.giro) { GIRO[k] = r.giro; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "motor: " + (m.nome || k) + " saía girado " + r.giro + "° em relação à prévia — corrigido (" + JSON.stringify(r.res) + ")", 2); } catch (e) {} }
+      if (r.giro || r.fv) { GIRO[k] = {g: r.giro, fv: r.fv}; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "motor: " + (m.nome || k) + " saía " + (r.fv ? "VIRADO na vertical" + (r.giro ? " e girado " + r.giro + "°" : "") : "girado " + r.giro + "°") + " em relação à prévia — corrigido (" + JSON.stringify(r.res) + ")", 2); } catch (e) {} }
     } catch (e) {} }
-  function girarQ(k, q) { var g = GIRO[k]; if (!g || !q || !q.el) return q; var dt = g === 90 || g === 270, w = dt ? q.h : q.w, h = dt ? q.w : q.h, c2 = GIROCV[k] || (GIROCV[k] = document.createElement("canvas"));
-    if (c2.width !== w || c2.height !== h) { c2.width = w; c2.height = h; } var g2 = c2.getContext("2d"); g2.save(); g2.clearRect(0, 0, w, h); g2.translate(w / 2, h / 2); g2.rotate(g * Math.PI / 180); g2.drawImage(q.el, -q.w / 2, -q.h / 2, q.w, q.h); g2.restore();
+  function girarQ(k, q) { var G = GIRO[k]; if (!G || !q || !q.el) return q; var g = G.g || 0, dt = g === 90 || g === 270, w = dt ? q.h : q.w, h = dt ? q.w : q.h, c2 = GIROCV[k] || (GIROCV[k] = document.createElement("canvas"));
+    if (c2.width !== w || c2.height !== h) { c2.width = w; c2.height = h; } var g2 = c2.getContext("2d"); g2.save(); g2.clearRect(0, 0, w, h); g2.translate(w / 2, h / 2); g2.rotate(g * Math.PI / 180); if (G.fv) g2.scale(1, -1); g2.drawImage(q.el, -q.w / 2, -q.h / 2, q.w, q.h); g2.restore();
     return {el: c2, w: w, h: h, ts: q.ts, motor: true}; }
   function fonteDe(c, t, ativo) { if (c.tipo === "imagem") { var m = MID[c.mid]; if (m && m.imgL && !RENDER && !GRAV && !ORIGINAL) return {el: m.imgL, w: m.imgL.width, h: m.imgL.height}; return m && m.img ? {el: m.img, w: m.img.naturalWidth, h: m.img.naturalHeight} : null; }
     var alvoM = (c.corte || 0) + (t - c.ini) * vel(c), mk = c.tipo === "video" && ativo ? motorDe(c) : null;
@@ -1763,8 +1764,10 @@
     /* 04/12 (🩺 iPhone v94: relógio certo nas 10 emendas, mas a página PARAVA 0,58–0,69 s logo que entrava um .mov 4K sem cópia leve; nas emendas para .mp4, nada):
        no iPhone a conferência de pixel (ler o canvas de volta) saiu — ler um quadro 4K HEVC de volta prende a página. Lá, fica o quadro anterior só enquanto o take
        ainda não andou (o.vivo), que não custa nada. HIPÓTESE: o 🩺 agora mede a troca, o desenho e a maior parada de cada emenda. */
-    if (IOS && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && !o.vivo && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok) { FALTOU = 2; return null; }
-    if (!IOS && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && o.e.readyState >= 2 && o.e.videoWidth && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok && !(o.pxOk && performance.now() - o.pxOk < 700)) {
+    /* 17/12 (🩺 Android v123: "conferência de pixel 488 ms" ao entrar um .MOV 4K original — a mesma causa do iPhone): take maior que Full HD segue a regra do iPhone em qualquer aparelho */
+    var pxGr = IOS || !!(o && o.e.videoWidth * o.e.videoHeight > 2.4e6);
+    if (pxGr && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && !o.vivo && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok) { FALTOU = 2; return null; }
+    if (!pxGr && o && c.tipo === "video" && ativo && TOCANDO && !GRAV && o.e.readyState >= 2 && o.e.videoWidth && t - c.ini < 0.45 && c.ini > 0.05 && BKP && BKP.__ok && !(o.pxOk && performance.now() - o.pxOk < 700)) {
       /* 04/12 (Android v88: emendas "já andando · relógio 0 ms" e o dono ainda vê um apagão): o player diz que tem quadro mas entrega PRETO ao canvas nos
          primeiros instantes. Confere o pixel (8×8); enquanto vier preto, fica o quadro anterior. Os quadros pretos segurados vão para o 🩺. */
       var pv = PXP || (PXP = document.createElement("canvas")); if (pv.width !== 8) { pv.width = 8; pv.height = 8; } var claro = 0;
@@ -2512,7 +2515,9 @@
   function ms(x) { return Math.round((+x || 0) * 1000) / 1000; }
   function colarEmendas() { var por = {}, n = 0; P.clips.forEach(function (c) { c.ini = Math.max(0, ms(c.ini)); c.dur = Math.max(0.02, ms(c.dur)); if (c.corte != null) c.corte = Math.max(0, ms(c.corte)); (por[c.trilha] = por[c.trilha] || []).push(c); });
     Object.keys(por).forEach(function (k) { var l = por[k].sort(function (x, y) { return x.ini - y.ini; });
-      for (var i = 1; i < l.length; i++) { var fim = Math.round((l[i - 1].ini + l[i - 1].dur) * 100) / 100, d = l[i].ini - fim; if (d !== 0 && Math.abs(d) < 0.055) { l[i].ini = fim; n++; } } });
+      for (var i = 1; i < l.length; i++) { var fim = Math.round((l[i - 1].ini + l[i - 1].dur) * 100) / 100, d = l[i].ini - fim; if (d !== 0 && Math.abs(d) < 0.055) { l[i].ini = fim; n++; }
+        /* 17/12 (🩺 Android: dois takes da MESMA camada um por cima do outro 0,27 s — o render desenhava os dois): pequena sobra na mesma camada não existe; o de trás encosta no fim do anterior (os seguintes se acertam em cadeia) */
+        else if (d < 0 && -d < 1 && -d < l[i].dur / 2 && -d < l[i - 1].dur / 2) { l[i].ini = fim; n++; } } });
     return n; }
   function tudo(semHist) { try { padAjustar(); } catch (e) {} colarEmendas(); try { kfAjustar(); } catch (e) {} if (P.trExtra && P.trExtra.length) P.trExtra = P.trExtra.filter(function (t) { return !P.clips.some(function (c) { return c.trilha === t; }); }); desenharTL(); desenharProp(); desenhar(); guardar(); if (!semHist) marcarHist(); }
   function verTransicao(c) { if (!transDe(c) || !anteriorDe(c)) return; parar(); irPara(Math.max(0, c.ini - 0.4)); tocar(); var fim = c.ini + transDe(c) + 0.5, olha = function () { if (!TOCANDO) return; if (T >= fim) parar(); else setTimeout(olha, 60); }; olha(); }

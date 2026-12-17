@@ -1148,3 +1148,12 @@ Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/
 - Volume por pontos: `c.kf.vol` → `volK(c, t)` multiplicado no ganho do play e no somOffline.
 - NOVO PROJETO: `entrada("form")` → `projNovo({nome, fmt})` marca `P.cfgOk` e grava na hora; com `cfgOk` o formato dos MEUS PADRÕES não passa por cima. Arquivos escolhidos por MÍDIA esperam em ENTPEND.
 - No teste (webdriver) a janela de entrada só aparece com `window.__veEntradaTeste = 1`; `window.__veEntrada('form'|'lista')` abre direto.
+
+## Imagem virada pelo aparelho e decodificador que recomeça (17/12/2026)
+- Sintoma: vídeo exportado no app Android com alguns takes de cabeça para baixo E espelhados (virada na vertical); parado na prévia o take "vira" e no play volta.
+  Só os takes decodificados pela placa e sem giro (WhatsApp, câmera do Android) viraram. Conferir sempre numa folha de quadros do arquivo exportado (ffmpeg fps=1/6,tile).
+- Conserto em duas redes: ve-motor-worker.js `conferirVirado` (quadro convertido × pixels lidos por VideoFrame.copyTo) e video-editor.js `melhorGiro` (4 giros × virado, contra o <video>).
+- Teste: docs/testes/teste_video_virado.py imita o defeito prefixando um trecho no Worker (rota do Playwright para ve-motor-worker.js) e compara com o quadro do FFmpeg.
+  Imagem de teste: partes com LUMA diferente (vermelho e verde têm a mesma luma).
+- Render lento com vídeo do WhatsApp: olhar no 🩺 "decodificou × entregou × recomeçou". docs/testes/teste_video_render_wa.py (quadro-chave raro, tempos irregulares, 25 q/s).
+  Para achar o motivo de um recomeço: registrar no Worker cada quadro descartado (antes / além / grade) e imprimir os últimos quando o motivo for "atras".
