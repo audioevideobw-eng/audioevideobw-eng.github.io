@@ -170,7 +170,7 @@ O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e f
      peça. Teste do defeito = simular o aparelho errado (quadro virado no VEMotor) e conferir o ARQUIVO (auto: teste_video_giro.py).
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 
-## Pendências abertas (34)
+## Pendências abertas (35)
 
 - [ ] (16/12 08:40) PC: dono testar o ◆ do volume no painel SOM e criar um projeto escolhendo a pasta dos vídeos prontos (exportar e conferir que caiu nela; abrir outro projeto e ver que não herdou). Entra no pacote do app do PC de hoje.
 - [ ] (14/12) EDITOR: dono testar no PC — cadeado, olho, USAR NO EDITOR de um motion, ⚡ RENDERIZAR e se ficou mais leve. Decidir: item renderizado virar MP4 no projeto; letra/cor por campo do motion. Entra no app do PC de hoje.
@@ -225,10 +225,10 @@ O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e f
       deve separar empresa e casa? (Manual e pacote 1.9 do app BW: FEITOS 20/11 14:20.)
 - [ ] (20/11) ESTÚDIO DE MOTION: dono abrir no ar (Marketing → Estúdio de motion), montar algo, testar ✨ CRIAR EFEITO logado e GERAR NESTE APARELHO no celular; no PC, atualizar o BW para 1.6 e testar GERAR NO APP BW com fundo transparente.
 - [ ] (19/11) INSTALADOR 1.4: GERADO e publicado em 19/11 22:25 (com a preparação automática); dono instalar; a partir dela as atualizações chegam sozinhas. Antes: dono abrir Vídeos\\bw-reels-studio\\instalador\\BW-Setup.exe, avançar até o fim e abrir o ícone BW; dizer se instalou e abriu. Decidir sobre a licença comercial do Inno Setup.
+- [ ] (17/12, Claude · EDITOR) NARRAÇÃO da v125: conferir o microfone no app Android (.apk: RECORD_AUDIO + liberar na WebView) e no app do PC (permissão de mídia do Electron) — é da PLATAFORMA. No navegador funciona.
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 14/12/2026 08:55 · Claude (dono: "FAÇA NO PC TAMBÉM"): APP BW 1.9.90 a partir do pacote PUBLICADO 1.9.89 — destino motions e motions.html na cópia sem internet (refeita com o site de hoje: 11 modelos de anúncio, 107 motions, contraste), novidades; teste-app ✓; pacote 87,1 MB. BW-Setup.exe 1.9.90 gerado pelo Claude no PC e publicado (49 MB, versão conferida dentro do .exe). Os vídeos de exemplo dos modelos (.mp4) não vão na cópia sem internet.
 - 14/12/2026 12:55 · Claude (dono: "faça a versão PC"): APP BW 1.9.91 a partir do pacote PUBLICADO 1.9.90 — cópia sem internet com o site de hoje (áreas de mídia nos motions, render como no Premiere, cadeado, olho, motion editável, editor mais leve), novidades; teste-app ✓; pacote 87,1 MB.
 - 14/12/2026 13:00 · Claude: BW-Setup.exe 1.9.91 gerado pelo Claude no PC do dono e publicado (49 MB, versão conferida dentro do .exe). Janelas do Explorador minimizadas não respondem em segundo plano: pedir o controle da tela, abrir o Explorador, dois cliques no gerador e devolver a tela.
 - 14/12/2026 17:55 · Claude: APP BW 1.9.92 a partir do pacote PUBLICADO 1.9.91 — cartão e ícone do BW REDES (lista dos apps do PC, destino redes, redes.html na cópia sem internet), cópia sem internet com o site de hoje (aba Movimento e keyframes, áreas dos motions, aula bônus), novidades; teste-app ✓ (33 ferramentas); pacote 87,2 MB.
@@ -243,3 +243,4 @@ O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e f
   imagem não feito. layout.js v126, bw-sync 20261216, bw-apps v13, bw-agente v35, home-apps v5, bw-tour v11, sw v486. PENTE FINO 415. Entra no app do PC de hoje (DESTINOS, PAGINAS).
 - 13/12/2026 15:35 · Claude: BW-Setup.exe 1.9.89 gerado pelo Claude no PC do dono (Explorador, guia bw-reels-studio) e publicado (48,9 MB, versão conferida dentro do .exe).
 - 13/12/2026 17:20 · Claude (dono: "crie o ícone de app e disponibilize no BW Hub Pro para app separado"): app BW REDES (id redes, roxo, Pacote Gestão) no catálogo (bw-apps.js, com `desde`), ícones e manifesto (icons/apps/redes), abertura própria (app-inicio), abre sozinho (?app=redes, com o assistente) e o cartão de Marketing ganhou o ícone do app. central, app_inicio (24 apps), redes, layout, apps_gestao 0 falhas; vigia ✅. App do PC (lista.json, .ico, DESTINOS): no pacote do fim do dia. layout.js v122, bw-apps v11, bw-solo v7, app-inicio v7, sw v464.
+- 17/12/2026 15:23 · Claude: Claude: regras do editor limpas (aviso da sessão EDITOR): areas.json sem 'receita'/'tem NOME' soltos — saíram 8 regras de finanças, indicadores, instalador e assistente que estavam em docs/regras/editor-de-video.md; 413 continua no editor, 321 foi para testes. 423 regras, 0 sem área.

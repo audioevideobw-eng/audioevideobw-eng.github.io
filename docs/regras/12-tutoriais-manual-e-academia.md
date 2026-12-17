@@ -161,12 +161,6 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 · Claude (dono, relatório do time de marketing: "plataforma de ensino com plano, evolução, tarefas, ajuda e certificado"): BW ACADEMIA IA virou
-  plataforma de ensino — 3 cursos (Comece por aqui com 3 aulas novas · IA Primeiros Passos · Meu Time com IA), perfil com foto/objetivo/tempo/cursos e previsão de
-  semanas, plano com %, 🔥 sequência, tarefas e medalhas, TAREFA em cada aula (conferida na conta quando dá; concluir exige a tarefa), TIRE SUA DÚVIDA (dúvidas comuns
-  com link e pedido pronto + pergunta à IA da BW logado), certificado por curso (Brightway, branco/preto/dourado, logo). Sem conta: tudo aberto, conta opcional.
-  teste_academia (reescrito, 0 falhas × 1280/390), app_inicio 0; vigia ✅. academia v7, academia-aulas v3, academia-ajuda v1, sw v447. PENTE FINO 393.
-  FALTA: PDF interativo por aula; código de verificação do certificado (tabela + página pública, precisa de SQL).
 - 13/12/2026 09:10 · Claude (dono: "os PDFs ficam a cargo da equipe de produção do marketing; construa o ambiente de acesso junto à plataforma de ensino e a página de
   visitantes das redes; material sem enrolação, depois a propaganda do app e o convite para novos conteúdos"): página pública materiais.html?m=ID (assets/materiais.js) —
   1º o material (BAIXAR O PDF em um toque, sem conta nem e-mail; ABRIR AQUI; VER A AULA), depois mais materiais, o app (8 telas reais, CRIAR MINHA CONTA, BAIXAR O APP) e o
@@ -199,3 +193,4 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
   (antes dos cursos, com e sem conta), seção no topo de Todos os materiais (separada de "Materiais das aulas") e na página Comece por aqui. Link próprio materiais.html?m=<id>
   (o painel de origem já conta pelo id); pdf vazio = página "chega em breve" — o link já vale antes do arquivo. 1º: like-nao-paga-boleto (PDF ainda não entregue).
   teste_materiais (+8) e teste_academia 0 falhas; vigia ✅. academia-materiais v5, materiais v5, academia v11, sw v467.
+- 17/12/2026 16:34 · Claude: Claude · EDITOR: v125 (auditoria × concorrentes, dono: 'sim'): velocidade empurra/puxa o resto da linha do tempo; apagar fecha o espaço em todos os aparelhos (+ 'Apagar e manter o espaço'/Shift+Delete); texto novo aparece na hora; celular: Dividir, Cortar começo/fim, Apagar e Trancar só na barra ao lado da prévia; NOVOS: 🎙 narração pelo microfone e recortar (4 lados). Testes novos teste_video_auditoria/narracao/recorte. Relatório docs/relatorios-area/2026-12-17-editor-v125.md

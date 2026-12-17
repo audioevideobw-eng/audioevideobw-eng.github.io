@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (156)
+## Regras e erros já vividos nesta área (157)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -842,6 +842,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 341. no iPhone, nada de ler o canvas de volta (getImageData) no meio do play — com vídeo 4K HEVC prende a página por mais de meio segundo; a mesma checagem que é grátis no Android custa caro no iPhone. Antes de copiar um conserto de um aparelho para o outro, conferir no 🩺 se a CAUSA é a mesma (Android: player entregando preto; iPhone: página parada).
 409. no celular, player de vídeo aberto = decodificador ocupado — toda peça que abre <video> (janela de "perto", apoio, qualidade total, miniatura) entra num TETO único; projeto curto com muitos takes põe TODOS dentro da janela de segundos. No 🩺, olhar primeiro "players com endereço" e os erros de decodificação antes das emendas.
 410. relatório de diagnóstico traz os AGREGADOS prontos no alto (máximos, medianas, contagem por origem) — contar à mão no texto cortado em partes esconde a causa; "tela parada" separa em uso × app ocioso sem toque.
+415. (EDITOR DE VÍDEO, 17/12, auditoria) toda ação que MUDA A DURAÇÃO de um take (velocidade, congelar, cortar) mexe nos takes seguintes do mesmo jeito — sem sobrepor e sem buraco (antes 0,5× ficava por baixo do take seguinte e 2× deixava preto). O teste mede a PRÉVIA no meio do trecho E o ARQUIVO exportado (teste_video_auditoria).
 
 ## Pendências abertas (36)
 
@@ -888,10 +889,6 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 10:00 · Claude (dono apontou a pasta do time de marketing, SERIE TIME DE IA, para iniciar as postagens): 3 PDFs publicados na página de materiais — materiais.html?m=conheca-a-bw
-  (POST 1, palavra AULA), ?m=muse-3-coisas (POST 2, palavra MUSE) e ?m=muse-aula-2 (POST 4) — conferidos página a página (sem preço, loja, endereço novo nem dado de terceiros).
-  NÃO publicado: material-aula-bonus-comece-pequeno.pdf (POST 3) cita a Adapta como fonte e traz o link do Instagram dela — aguarda a decisão do dono. teste_materiais passou a
-  conferir a lista publicada (arquivo existe, BAIXAR na 1ª tela, sem estouro). academia-materiais.js v2, sw v452.
 - 13/12/2026 13:05 · Claude (dono passou o link do YouTube): aula "Conheça a BW" (bw-comece) com a vídeo-aula https://youtu.be/wcF24ZvC0so (miniatura + player no toque); as outras duas da série seguem com "vídeo chega em breve". teste_academia ajustado, materiais 0 falhas; vigia ✅. academia-aulas v5, sw v455.
 - 13/12/2026 13:20 · Claude (dono: "uma área onde todo o material estará lá, com nome e o PDF disponível para download" — link único do ManyChat): materiais.html?m=todos = TODOS OS MATERIAIS (cada PDF com nome, o que tem dentro e ⬇ BAIXAR / ABRIR / ▶ AULA na própria linha, sem conta); material aberto ganhou "Ver todos os materiais". teste_materiais (+3) 0 falhas; vigia ✅. materiais.js v3, sw v456.
 - 13/12/2026 13:30 · Claude (dono: "setas de omissão, deixe só o título"): Todos os materiais com cada PDF fechado (só ícone + título + seta); tocar abre a descrição e BAIXAR/ABRIR/AULA. teste_materiais 0 falhas. materiais.js v4, sw v457.
@@ -903,3 +900,4 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
   (antes dos cursos, com e sem conta), seção no topo de Todos os materiais (separada de "Materiais das aulas") e na página Comece por aqui. Link próprio materiais.html?m=<id>
   (o painel de origem já conta pelo id); pdf vazio = página "chega em breve" — o link já vale antes do arquivo. 1º: like-nao-paga-boleto (PDF ainda não entregue).
   teste_materiais (+8) e teste_academia 0 falhas; vigia ✅. academia-materiais v5, materiais v5, academia v11, sw v467.
+- 17/12/2026 16:34 · Claude: Claude · EDITOR: v125 (auditoria × concorrentes, dono: 'sim'): velocidade empurra/puxa o resto da linha do tempo; apagar fecha o espaço em todos os aparelhos (+ 'Apagar e manter o espaço'/Shift+Delete); texto novo aparece na hora; celular: Dividir, Cortar começo/fim, Apagar e Trancar só na barra ao lado da prévia; NOVOS: 🎙 narração pelo microfone e recortar (4 lados). Testes novos teste_video_auditoria/narracao/recorte. Relatório docs/relatorios-area/2026-12-17-editor-v125.md

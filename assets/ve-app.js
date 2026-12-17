@@ -35,7 +35,7 @@
     kf: '<path d="M12 3l5 9-5 9-5-9z"/><path d="M2 12h3M19 12h3"/>', anima: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', duplicar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',
     trocar: '<path d="M4 9h13l-4-4M20 15H7l4 4"/>', apIni: '<path d="M4 4v16"/><path d="M20 12H8M12 8l-4 4 4 4"/>', apFim: '<path d="M20 4v16"/><path d="M4 12h12M12 8l4 4-4 4"/>',
     excluir: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', mais3: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
-    editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
+    editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', recortar: '<path d="M6 2v14h14"/><path d="M2 6h14v14"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
     extrair: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><path d="M14 19l6-6"/>', voltar: '<path d="M15 5l-7 7 7 7"/>', ok: '<path d="M5 12l5 5 9-10"/>',
     cheia: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>', desf: '<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 010 10h-3"/>', ref: '<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 000 10h3"/>',
     expo: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>', cont: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 7h6.5M12 12h9M12 17h6.5"/>',
@@ -64,10 +64,10 @@
       '<button type="button" class="va-ic" id="vaMais" aria-label="Mais opções">' + svg("mais3") + '</button>' +
       '<button type="button" class="va-exp" id="vaExportar">Exportar</button></div>' +
       '<div class="va-tela" id="vaTela"><div class="va-lado" id="vaLado" role="toolbar" aria-label="Cortes rápidos">' +
-      '<button type="button" class="va-ic" id="vaLDiv" aria-label="Dividir na agulha" title="Dividir na agulha">' + svg("dividir") + '</button>' +
+      '<button type="button" class="va-ic" id="vaLDiv" aria-label="Dividir na agulha" title="Dividir">' + svg("dividir") + '</button>' +
       '<button type="button" class="va-ic" id="vaLIni" aria-label="Cortar o começo até a agulha" title="Cortar o começo">' + svg("apIni") + '</button>' +
       '<button type="button" class="va-ic" id="vaLFim" aria-label="Cortar o fim na agulha" title="Cortar o fim">' + svg("apFim") + '</button>' +
-      '<button type="button" class="va-ic perigo" id="vaLExc" aria-label="Excluir o take escolhido" title="Excluir">' + svg("excluir") + '</button><button type="button" class="va-ic" id="vaLTrava" aria-label="Trancar ou destrancar o take escolhido" title="Trancar">' + svg("cadeado") + '</button></div></div>' +
+      '<button type="button" class="va-ic perigo" id="vaLExc" aria-label="Apagar o take escolhido" title="Apagar">' + svg("excluir") + '</button><button type="button" class="va-ic" id="vaLTrava" aria-label="Trancar ou destrancar o take escolhido" title="Trancar">' + svg("cadeado") + '</button></div></div>' +
       '<div class="va-ctrl"><button type="button" class="va-ic" id="vaCheia" aria-label="Tela grande">' + svg("cheia") + '</button><span class="va-tempo" id="vaTempo"></span>' +
       '<button type="button" class="va-play" id="vaPlay" aria-label="Tocar ou pausar"></button><span class="va-sp"></span>' +
       '<button type="button" class="va-ic" id="vaDesf" aria-label="Desfazer">' + svg("desf") + '</button><button type="button" class="va-ic" id="vaRef" aria-label="Refazer">' + svg("ref") + '</button></div>' +
@@ -244,7 +244,7 @@
   function ferramentas() {
     var v = V(), c = v && v.selAtual();
     if (!c) {
-      if (SUB === "audio") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["sons", "Sons e trilhas", function () { clicar("veSons"); abrir("midia", "SONS E TRILHAS"); }], ["importar", "Importar som", function () { abrir("midia", "IMPORTAR SOM — TOQUE EM ＋ IMPORTAR"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }], ["extrair", "Extrair áudio", function () { aviso("Toque no take de vídeo e depois em EXTRAIR ÁUDIO."); }]];
+      if (SUB === "audio") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["sons", "Sons e trilhas", function () { clicar("veSons"); abrir("midia", "SONS E TRILHAS"); }], ["importar", "Importar som", function () { abrir("midia", "IMPORTAR SOM — TOQUE EM ＋ IMPORTAR"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }], ["mic", "Gravar narração", function () { clicar("veNarrar"); }, "destaque"], ["extrair", "Extrair áudio", function () { aviso("Toque no take de vídeo e depois em EXTRAIR ÁUDIO."); }]];
       if (SUB === "texto") return [["voltar", "Voltar", function () { SUB = ""; faixa(); }, "volta"], ["texto", "Adicionar texto", function () { clicar("veTexto"); setTimeout(function () { abrir("g:texto"); }, 60); }], ["legenda", "Legenda automática", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }, "destaque"], ["pessoa", "Texto atrás da pessoa", function () { if (window.VEModelos) VEModelos.abrir("mascara"); }], ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }]];
       return [["mais", "Mídia", function () { abrir("midia"); }], ["audio", "Áudio", function () { SUB = "audio"; faixa(); }], ["texto", "Texto", function () { SUB = "texto"; faixa(); }], ["legenda", "Legendas", function () { var v = V(); if (v && v.abrirLegendas) v.abrirLegendas(); }], ["efe", "Elementos", function () { abrir("aba:elem"); }], ["tela", "Telas", function () { abrir("aba:telas"); }], ["anima", "Motions", function () { abrir("aba:motion"); }], ["ctl", "Meus ajustes", function () { abrir("aba:aj"); }],
         ["modelos", "Modelos", function () { if (window.VEModelos) VEModelos.abrir(); }], ["trans", "Transições", function () { abrir("trans"); }], ["efe", "Efeitos", function () { abrir("efe"); }],
@@ -255,24 +255,25 @@
     if (c.ph) L.push(["trocar", "Trocar pelo meu take", function () { abrir("midia", "ESCOLHA O TAKE"); }, "destaque"]);
     if (c.phMusica) L.push(["audio", "Trocar a música", function () { abrir("midia", "ESCOLHA A MÚSICA"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }, "destaque"]);
     var g = function (k, ic, rot) { if (tem(k)) L.push([ic, rot, function () { abrir("g:" + k); }]); };
-    if (c.tipo === "texto" && c.leg) { g("legenda", "legenda", "Estilo da legenda"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("tempo", "anima", "Tempo"); }
-    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); rp(L, "op", "opac", "Opacidade"); L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]); g("pos", "pos", "Posição"); g("kf", "kf", "Movimento"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
+    if (c.tipo === "texto" && c.leg) { g("legenda", "legenda", "Estilo da legenda"); g("pos", "pos", "Posição"); g("tempo", "anima", "Tempo"); }
+    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); rp(L, "op", "opac", "Opacidade"); g("pos", "pos", "Posição"); g("kf", "kf", "Movimento"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
     else {
       var som = c.tipo === "video", img = c.tipo === "video" || c.tipo === "imagem", volta = function () { CSUB = ""; rapFechar(); faixa(); };
       if (CSUB === "ajustar" && img && window.BWCor) { L = [["voltar", "", volta, "volta"]]; BWCor.CAMPOS.forEach(function (f) { rp(L, f[1], ICAJ[f[1]] || "cor", f[2]); }); g("cor", "cor", "Prontos e mais"); return L; }
       if (CSUB === "som" && som) { L = [["voltar", "", volta, "volta"]]; rp(L, "vol", "volume", "Volume"); rp(L, "fin", "fin", "Entrada suave"); rp(L, "fout", "fout", "Saída suave"); L.push(mudoIt()); g("som", "ctl", "Limpar e tratar"); return L; }
-      if (CSUB === "pos" && c.tipo !== "audio") { L = [["voltar", "", volta, "volta"]]; rp(L, "esc", "escala", "Tamanho"); rp(L, "giro", "giro", "Giro"); rp(L, "x", "seth", "Posição ↔"); rp(L, "y", "setv", "Posição ↕"); g("pos", "pos", "Mais ajustes"); return L; }
+      if (CSUB === "pos" && c.tipo !== "audio") { L = [["voltar", "", volta, "volta"]]; rp(L, "esc", "escala", "Tamanho"); rp(L, "giro", "giro", "Giro"); rp(L, "x", "seth", "Posição ↔"); rp(L, "y", "setv", "Posição ↕"); if (img) L.push(["recortar", "Recortar", function () { CSUB = "rec"; faixa(); rapido("crE", "Recortar esquerda"); }]); g("pos", "pos", "Mais ajustes"); return L; }
+      if (CSUB === "rec" && img) { L = [["voltar", "", function () { CSUB = "pos"; rapFechar(); faixa(); }, "volta"]]; rp(L, "crE", "recortar", "Esquerda"); rp(L, "crD", "recortar", "Direita"); rp(L, "crC", "recortar", "Em cima"); rp(L, "crB", "recortar", "Embaixo"); return L; }   /* 17/12 RECORTAR */
       g("elem", "efe", "Elemento");
-      L.push(["dividir", "Dividir", function () { clicar("veCortar"); }]);
       if (c.tipo === "audio") { rp(L, "vol", "volume", "Volume"); rp(L, "fin", "fin", "Entrada suave"); rp(L, "fout", "fout", "Saída suave"); L.push(mudoIt()); g("vel", "vel", "Velocidade"); g("som", "ctl", "Limpar e tratar"); }
       else {
         if (som) L.push(["volume", "Volume", function () { CSUB = "som"; faixa(); rapido("vol", "Volume"); }]);
         if (img && window.BWCor) L.push(["ajustar", "Ajustar", function () { CSUB = "ajustar"; faixa(); rapido("expo", "Exposição"); }]);
         rp(L, "op", "opac", "Opacidade"); L.push(["pos", "Tamanho e posição", function () { CSUB = "pos"; faixa(); rapido("esc", "Tamanho"); }]);
         g("vel", "vel", "Velocidade"); g("kf", "kf", "Movimento"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
-      g("ctl", "ctl", "Controle"); g("tempo", "anima", "Animação"); L.push(["apIni", "Aparar início", function () { clicar("veApIni"); }], ["apFim", "Aparar fim", function () { clicar("veApFim"); }]);
+      g("ctl", "ctl", "Controle"); g("tempo", "anima", "Animação");
     }
-    L.push(["duplicar", "Duplicar", function () { clicar("veDuplicar"); }], ["mais3", "Mais", function () { opcoes(c); }], ["excluir", "Excluir", function () { clicar("veApagar"); }, "perigo"]);
+    /* 17/12 dono: "cada ação aparece num lugar só, com um nome só": Dividir, Cortar o começo/fim, Apagar e Trancar ficam SÓ na barra ao lado da prévia */
+    L.push(["duplicar", "Duplicar", function () { clicar("veDuplicar"); }], ["mais3", "Mais", function () { opcoes(c); }]);
     return L;
   }
   /* 16/12 AJUSTE RÁPIDO: um ajuste por vez, com barra logo acima da faixa e ◆ para marcar ponto na agulha (volume, opacidade, tamanho, giro, posição) */

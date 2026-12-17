@@ -617,7 +617,7 @@
   function apagar(juntar) { var g = grupo(); if (g.length) { g.forEach(function (x) { soltarEl(x.id); }); P.clips = P.clips.filter(function (x) { return g.indexOf(x) < 0; }); GRUPO = []; SEL = null; tudo(); aviso("🗑 " + g.length + " takes apagados."); return; }
     var c = sel(); if (!c) return; if (c.trava) { avisoTrava(); return; } soltarEl(c.id); P.clips = P.clips.filter(function (x) { return x !== c; });
     if (juntar) P.clips.forEach(function (x) { if (x.trilha === c.trilha && x.ini >= c.ini + c.dur - 0.01) x.ini = Math.max(0, Math.round((x.ini - c.dur) * 100) / 100); });
-    SEL = null; tudo(); aviso(juntar ? "🗑 Apagado e o espaço fechado." : "🗑 Apagado."); }
+    SEL = null; tudo(); aviso(juntar ? "🗑 Apagado e o espaço fechado." : "🗑 Apagado. O espaço ficou vazio, como você pediu."); }
   /* SELEÇÃO DE VÁRIOS TAKES (dono, 23/11): no PC, clicar no vazio da linha do tempo e arrastar abre o LAÇO; Ctrl/Shift + clique põe/tira um take.
      GRUPO = ids; SEL continua sendo "o take dos AJUSTES". Mover, apagar, duplicar e copiar valem para o grupo inteiro. */
   var GRUPO = [];
@@ -674,7 +674,44 @@
     if (P.mudas) delete P.mudas[tr]; if (P.alt) delete P.alt[tr]; renumFam(f, n + 1, -1); if (SEL && !P.clips.some(function (c) { return c.id === SEL; })) SEL = null;
     tudo(); aviso("🗑 Camada excluída"); }
   function maxDur(c) { var m = MID[c.mid]; return c.tipo === "video" || c.tipo === "audio" ? Math.max(0.2, ((m ? m.dur : c.dur) - (c.corte || 0)) / vel(c)) : 600; }
-  function mudarVel(c, v) { var a = vel(c); c.vel = v; c.dur = Math.round(Math.min(c.dur * a / v, maxDur(c)) * 100) / 100; tudo(); aviso("Velocidade " + String(v).replace(".", ",") + "×" + (v < 1 ? " (câmera lenta)" : v > 1 ? " (acelerado)" : "") + "."); }
+  /* 17/12 (auditoria, dono: "sim"): a velocidade muda a duração do take; os takes SEGUINTES da mesma camada andam junto (como no CONGELAR),
+     senão 0,5× ficava por baixo do take seguinte e 2× deixava buraco preto. Take de vídeo/foto: anda tudo o que começa depois dele, em todas as camadas. */
+  function mudarVel(c, v) { var a = vel(c), fim0 = c.ini + c.dur; c.vel = v; c.dur = Math.round(Math.min(c.dur * a / v, maxDur(c)) * 100) / 100;
+    var d = Math.round((c.ini + c.dur - fim0) * 100) / 100, n = 0;
+    var tudoJunto = fam(c.trilha) === "v";   /* dono 17/12: "empurra/puxa o resto da linha do tempo (sem sobrepor e sem buraco)"; take de som mexe só na camada dele */
+    if (d) P.clips.forEach(function (x) { if (x !== c && (tudoJunto || x.trilha === c.trilha) && x.ini >= fim0 - 0.01) { x.ini = Math.max(0, Math.round((x.ini + d) * 100) / 100); n++; } });
+    tudo(); aviso("Velocidade " + String(v).replace(".", ",") + "×" + (v < 1 ? " (câmera lenta)" : v > 1 ? " (acelerado)" : "") + (n ? ". Os takes seguintes andaram junto." : ".")); }
+  /* 17/12 GRAVAR NARRAÇÃO (auditoria: CapCut, InShot, VN, Clipchamp e Premiere gravam a voz direto na linha do tempo; dono: "faça os recursos novos").
+     Grava a partir da agulha com o vídeo tocando junto (mudo, a não ser que a pessoa ligue "ouvir"); o som vira um take de FALA numa camada de som livre. */
+  var NARR = null;
+  function narrFechar() { if (!NARR) return; try { NARR.st && NARR.st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {} if (NARR.g0 != null && MESTRE) MESTRE.gain.value = NARR.g0; clearInterval(NARR.tm); clearInterval(NARR.cd); var d = $("veNarra"); if (d) d.remove(); NARR = null; }
+  function narrar() { if (NARR) return; if (TOCANDO) parar();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { aviso("Este aparelho não deixa gravar o microfone aqui.", true); return; }
+    var d = document.createElement("div"); d.id = "veNarra"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", "Gravar narração");
+    d.style.cssText = "position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);z-index:9000;width:min(360px,calc(100vw - 24px));padding:14px;border-radius:16px;background:var(--m-cartao,#161a22);color:var(--m-texto,#fff);border:1px solid var(--m-linha,#2a2f3a);box-shadow:0 10px 40px rgba(0,0,0,.5);font:14px/1.35 inherit";
+    d.innerHTML = '<b style="letter-spacing:.06em">🎙 NARRAÇÃO</b><p style="margin:6px 0 10px;color:var(--m-texto2,#aab)">Grava a partir da agulha (' + fmtT(T) + '). O vídeo toca junto, sem som.</p>' +
+      '<label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="veNarraOuvir"> Ouvir o vídeo enquanto grava (use fone)</label>' +
+      '<div style="display:flex;gap:8px"><button type="button" class="ve-bt pri" id="veNarraBt" style="flex:1">● GRAVAR</button><button type="button" class="ve-bt" id="veNarraX">CANCELAR</button></div>';
+    document.body.appendChild(d); NARR = {fase: "pronto"};
+    $("veNarraX").onclick = function () { var era = NARR && NARR.fase === "gravando"; if (NARR && NARR.mr && NARR.mr.state !== "inactive") { NARR.descarta = 1; try { NARR.mr.stop(); } catch (e) {} } if (TOCANDO) parar(); narrFechar(); if (era) aviso("Narração cancelada."); };
+    $("veNarraBt").onclick = async function () { var b = this; if (!NARR) return;
+      if (NARR.fase === "gravando") { b.disabled = true; NARR.fase = "parando"; try { NARR.mr.stop(); } catch (e) { narrFechar(); } return; }
+      if (NARR.fase !== "pronto") return; NARR.fase = "pedindo"; b.textContent = "Liberando o microfone…";
+      try { NARR.st = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: true, noiseSuppression: true, autoGainControl: true}}); }
+      catch (e) { narrFechar(); aviso(e && e.name === "NotAllowedError" ? "Microfone bloqueado. Libere nas permissões do aparelho." : "Não achei um microfone neste aparelho.", true); return; }
+      var mime = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm", "audio/ogg"].filter(function (x) { try { return MediaRecorder.isTypeSupported(x); } catch (e) { return false; } })[0] || "";
+      var n = 3; NARR.fase = "contando"; b.textContent = "Começa em " + n + "…";
+      NARR.cd = setInterval(function () { if (!NARR) return; n--; if (n > 0) { b.textContent = "Começa em " + n + "…"; return; } clearInterval(NARR.cd);
+        var ch = [], mr; try { mr = new MediaRecorder(NARR.st, mime ? {mimeType: mime} : undefined); } catch (e) { narrFechar(); aviso("Este aparelho não conseguiu gravar o som.", true); return; }
+        NARR.mr = mr; NARR.t0 = T; mr.ondataavailable = function (e) { if (e.data && e.data.size) ch.push(e.data); };
+        mr.onstop = async function () { var nr = NARR; if (!nr) return; var dur = Math.round((performance.now() - nr.w0) / 10) / 100, t0 = nr.t0, desc = nr.descarta; if (TOCANDO) parar(); narrFechar();
+          if (desc) return; if (dur < 0.4 || !ch.length) { aviso("Gravação curta demais — tente de novo.", true); return; }
+          var blob = new Blob(ch, {type: (mr.mimeType || mime || "audio/webm").split(";")[0]}), k = P.clips.filter(function (x) { return x.narr; }).length + 1;
+          var m = await porMidia(blob, "Narração " + k, "audio", null, dur); m.som = "fala";
+          var c = addClip(m, "a1", t0); if (c) { c.narr = 1; c.tsom = "fala"; c.dur = dur; SEL = c.id; tudo(); } irPara(t0); aviso("🎙 Narração de " + fmtT(dur) + " na linha do tempo."); };
+        mr.start(250); NARR.w0 = performance.now(); NARR.fase = "gravando"; b.textContent = "■ PARAR  0:00,0"; b.style.background = "var(--m-erro)"; tocar();
+        if (!$("veNarraOuvir").checked) { audioCtx(); if (MESTRE) { NARR.g0 = MESTRE.gain.value; MESTRE.gain.value = 0; } }   /* depois do tocar(): ele pode criar/ajustar o volume geral */
+        NARR.tm = setInterval(function () { if (!NARR || NARR.fase !== "gravando") return; var s2 = (performance.now() - NARR.w0) / 1000; b.textContent = "■ PARAR  " + fmtT(s2); if (s2 > 600) b.click(); }, 200); }, 1000); }; }
   // CONGELAR QUADRO (CapCut): a imagem do quadro da agulha vira um clipe parado de 2 s e o resto do clipe vem depois
   async function congelar() { var c = sel(); if (!c || c.tipo !== "video") { aviso("Escolha um clipe de VÍDEO e ponha a agulha no ponto que quer congelar.", true); return; }
     if (T < c.ini || T > c.ini + c.dur) irPara(c.ini + 0.05); var o = elDe(c); if (!o || o.e.readyState < 2) { aviso("O vídeo ainda está carregando — tente de novo.", true); return; }
@@ -1127,7 +1164,8 @@
     if (IOS && o.e) { var tipo = o.e.tagName === "VIDEO" ? "video" : "audio"; if (o.g) o.g.gain.value = 0; if (RESERVA[tipo].length < 12) RESERVA[tipo].push(o.e); } }
   /* 16/12 VOLUME POR PONTOS (c.kf.vol = [{t, v}] em % — vale no lugar do volume fixo; a mesma conta no play e no arquivo) */
   function volK(c, t) { var a = c.kf && c.kf.vol; if (!a || !a.length) return 1; var cv = c.vol == null ? 100 : c.vol; return cv > 0 ? Math.max(0, kfVal(a, t - c.ini)) / cv : 0; }
-  function fade(c, t) { if (c.off || trOculta(c.trilha)) return 0; var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
+  function fade(c, t) { if (c.off || trOculta(c.trilha)) return 0; if (c.tipo === "texto" && c.id === SEL && !TOCANDO && !RENDER) return 1;   /* 17/12: texto escolhido e parado aparece inteiro (senão nascia invisível na agulha) */
+    var a = 1, r = t - c.ini, f = c.ini + c.dur - t; if (c.fin > 0 && r < c.fin) a = Math.min(a, r / c.fin); if (c.fout > 0 && f < c.fout) a = Math.min(a, f / c.fout); return lim(a, 0, 1); }
   var IOSLAT = IOS ? 0.35 : 0.15, PREARR = 0, EMLOG = []; try { var il0 = +localStorage.getItem("ui_ve_ioslat"); if (il0 >= 0.04 && il0 <= 1.5) IOSLAT = il0; } catch (e) {}
   /* a demora do play() do aparelho: se o take entrou ANTES de andar, vale a demora medida + folga (na hora, sem média); se andou cedo, encurta devagar. Fica guardada no aparelho. */
   /* 04/12 (relatório do Android v87: 7 de 12 emendas "já andando ao entrar NÃO · adiantado 0,03 s" — o take tinha acabado de dar play e o aparelho ainda não
@@ -1576,6 +1614,9 @@
     cx.save(); if (mod.recorte) { cx.beginPath(); mod.recorte(cx, W, H); cx.clip(); } if (c.mescla && MESCLAS[c.mescla]) cx.globalCompositeOperation = c.mescla;
     if (mod.dx || mod.dy || (mod.k && mod.k !== 1) || mod.r) { cx.translate(W / 2 + (mod.dx || 0) * W, H / 2 + (mod.dy || 0) * H); if (mod.r) cx.rotate(mod.r); if (mod.k) cx.scale(mod.k, mod.k); cx.translate(-W / 2, -H / 2); }
     girarTake(c, x, y, w, h);
+    /* 17/12 RECORTAR (auditoria: todos os concorrentes têm): tira uma faixa de cada lado do take (crE/crD/crC/crB em % do take); o que sai mostra a camada de baixo */
+    if (c.crE || c.crD || c.crC || c.crB) { var qe = lim(+c.crE || 0, 0, 45) / 100, qd = lim(+c.crD || 0, 0, 45) / 100, qc = lim(+c.crC || 0, 0, 45) / 100, qb = lim(+c.crB || 0, 0, 45) / 100;
+      cx.beginPath(); cx.rect(x + w * qe, y + h * qc, w * (1 - qe - qd), h * (1 - qc - qb)); cx.clip(); }
     var fonteFinal = fonte;
     if (mod.borrar) { var pq = tela2(null, Math.max(8, Math.round(W / (2 + mod.borrar))), Math.max(8, Math.round(H / (2 + mod.borrar)))), q = pq.getContext("2d"); q.drawImage(fonte, x * pq.width / W, y * pq.height / H, w * pq.width / W, h * pq.height / H); cx.globalAlpha = a; cx.drawImage(pq, 0, 0, W, H); cx.restore(); return; }
     if (c.canto > 0) { var rc = Math.min(w, h) * Math.min(50, c.canto) / 100;   /* cartão: cantos arredondados + sombra (modelos de anúncio, 14/12) */
@@ -2311,6 +2352,7 @@
     var ck = comKf(c, T); if (visual) h += g("pos", "TAMANHO E POSIÇÃO", (c.tipo !== "texto" ? '<label class="um"><span>Encaixe</span><select data-p="encaixe" aria-label="Encaixe na tela"><option value="cobrir"' + (c.encaixe !== "caber" ? " selected" : "") + '>Encher a tela</option><option value="caber"' + (c.encaixe === "caber" ? " selected" : "") + '>Mostrar inteiro</option></select></label>' + faixaR("esc", "Tamanho", 10, 300, Math.round(ck.esc || 100), "%") + faixaR("ex", "↔ Largura (X)", 10, 400, c.ex || 100, "%") + faixaR("ey", "↕ Altura (Y)", 10, 400, c.ey || 100, "%") + ((c.tipo === "video" || c.tipo === "imagem") && window.BWGirar ? BWGirar.html("veTake", { r: c.giro || 0, h: !!c.fh, v: !!c.fv }) : "") : "") +
       (c.tipo !== "texto" ? '<label class="um"><span>Mistura com o que está embaixo</span><select data-p="mescla" aria-label="Modo de mistura">' + Object.keys(MESCLAS).map(function (q) { return '<option value="' + q + '"' + ((c.mescla || "") === q ? " selected" : "") + '>' + MESCLAS[q] + '</option>'; }).join("") + '</select></label>' : "") +
       faixaR("x", "Posição ↔", -60, 60, Math.round(ck.x || 0), "%") + faixaR("y", "Posição ↕", -60, 60, Math.round(ck.y || 0), "%") + faixaR("op", "Opacidade", 0, 100, Math.round(ck.op == null ? 100 : ck.op), "%") + ((c.tipo === "video" || c.tipo === "imagem") ? faixaR("canto", "Cantos arredondados (cartão)", 0, 50, Math.round(c.canto || 0), "%") : "") +
+      ((c.tipo === "video" || c.tipo === "imagem") ? '<p class="ve-nota" style="margin:10px 0 2px"><b>RECORTAR</b> — tira um pedaço de cada lado</p>' + faixaR("crE", "Recortar esquerda", 0, 45, Math.round(c.crE || 0), "%") + faixaR("crD", "Recortar direita", 0, 45, Math.round(c.crD || 0), "%") + faixaR("crC", "Recortar em cima", 0, 45, Math.round(c.crC || 0), "%") + faixaR("crB", "Recortar embaixo", 0, 45, Math.round(c.crB || 0), "%") : "") +
       "");
     if (visual && !c.leg) h += g("kf", "◆ MOVIMENTO E KEYFRAMES", kfHtml(c));
     if (c.tipo === "video" || c.tipo === "audio") h += g("som", "SOM", '<label><span>Volume</span><input type="range" data-p="volDb" min="-40" max="12" step="0.5" value="' + dbDe(c) + '" aria-label="Volume em dB"><output>' + (dbDe(c) <= -40 ? "mudo" : String(dbDe(c)).replace(".", ",") + " dB") + '</output></label>' + volPtHtml(c) +
@@ -2767,7 +2809,7 @@
   function menuElementos(x, y) { var itens = Object.keys(ELEMENTOS).map(function (k) { return {rot: ELEMENTOS[k], fn: function () { addElemento(k); }}; });
     if (window.BWFerr && BWFerr.menu) BWFerr.menu(x, y, itens, "ELEMENTO ANIMADO", true); else addElemento("fogo"); }
   if ($("veElem")) $("veElem").onclick = function (e) { var r = this.getBoundingClientRect(); menuElementos(r.left, r.bottom + 4); };
-  $("veSons").onclick = function () { ABA = "audio"; desenharLib(); };
+  $("veSons").onclick = function () { ABA = "audio"; desenharLib(); }; $("veNarrar").onclick = function () { narrar(); };
   /* 23/11 (dono: "um botão à esquerda que abre a biblioteca de transições e efeitos; pegar, arrastar e soltar no local"): no PC abre o painel MÍDIA
      na aba de transições (a de efeitos fica ao lado); no celular abre a folha. O arrastar-e-soltar das abas já existia (take ou emenda). */
   function abrirBib(aba) { aba = /^(audio|texto|motion|elem|telas|efe|trans|aj)$/.test(aba) ? aba : "trans"; if (window.VEApp && VEApp.ligado) { VEApp.abrir(aba === "efe" || aba === "trans" ? aba : "aba:" + aba); return; } if (window.__veVista && __veVista.mostrar) __veVista.mostrar("esq"); ABA = aba; desenharLib();
@@ -3353,7 +3395,7 @@
       "g": function () { return ganhoPedir(); }, "ctrl+alt+v": function () { return colarAtrib.apply(this, arguments); },
       "arrowleft": function () { irPara(T - passoQ); }, "arrowright": function () { irPara(T + passoQ); }, "shift+arrowleft": function () { irPara(T - 1); }, "shift+arrowright": function () { irPara(T + 1); },
       "home": function () { irPara(0); $("veRolo").scrollLeft = 0; }, "end": function () { irPara(total()); },
-      "delete": function () { if (!SEL && !GRUPO.length) return false; apagar(false); }, "shift+delete": function () { if (!SEL) return false; apagar(true); },
+      "delete": function () { if (!SEL && !GRUPO.length) return false; apagar(true); }, "shift+delete": function () { if (!SEL) return false; apagar(false); },   /* 17/12 dono: apagar fecha o espaço em todos os aparelhos; Shift+Delete mantém */
       "ctrl+k": function () { return dividir.apply(this, arguments); }, "ctrl+z": desfazer, "ctrl+shift+z, ctrl+y": refazer, "ctrl+c": function () { return copiar(); }, "ctrl+v": function () { return colar.apply(this, arguments); }, "ctrl+shift+c": function () { return copiarAtrib(); }, "ctrl+shift+v": function () { return colarAtrib(); },
       "q": function () { aparar("ini"); }, "w": function () { aparar("fim"); }, "shift+e": function () { return ligarDesligar(); }, "ctrl+shift+l": function () { return travar(); },
       "ctrl+shift+/, ctrl+shift+d": function () { return duplicar.apply(this, arguments); }, "ctrl+d": function () { var c = sel(); if (!c || c.tipo === "audio" || c.tipo === "texto") return false; c.trans = {tipo: "dissolver", dur: 0.6}; tudo(); aviso("Ctrl+D: transição Dissolver no início do clipe" + (anteriorDe(c) ? "." : " (encoste-o no fim de outro clipe).")); },
@@ -3363,7 +3405,7 @@
       "escape": function () { if (!SEL && !GRUPO.length) return false; limparGrupo(); SEL = null; desenharTL(); desenharProp(); }
     });
     BWFerr.ajuda("ATALHOS DO EDITOR DE VÍDEO", [["#", "TOCAR E NAVEGAR"], ["Espaço / K", "tocar / pausar"], ["L", "tocar — de novo: 2×, 4×, 8×"], ["J", "tocar para trás"], ["I / O", "marcar entrada / saída — EXPORTAR grava só esse trecho (Ctrl+Shift+X limpa)"], ["M", "marcador na agulha (Shift+M próximo)"], ["← / →", "um quadro para trás / frente"], ["Shift+← / Shift+→", "1 segundo"], ["Home / End", "início / fim"],
-      ["#", "EDITAR"], ["Ctrl+K", "cortar na agulha (o clipe escolhido, ou tudo o que está na agulha)"], ["Delete", "apagar o clipe"], ["Shift+Delete", "apagar e fechar o espaço"], ["Ctrl+C / Ctrl+V", "copiar / colar na agulha"], ["Ctrl+Shift+C / Ctrl+Shift+V", "copiar os AJUSTES de um take / colar em outro"], ["Ctrl+Shift+K", "cortar TODAS as camadas na agulha"], ["A / Shift+A", "escolher tudo da agulha para a frente / para trás"], ["Alt + arrastar", "duplicar o take (vídeo, foto, texto, som)"], [", / .", "inserir / sobrepor a última mídia na agulha"], ["G", "ganho de áudio em dB"], ["Ctrl+L", "separar o som do vídeo"], ["Ctrl+Alt+V", "colar ajustes"], ["Q / W", "cortar o começo / o fim do take até a agulha"], ["Shift+E", "desativar / ativar o take"],
+      ["#", "EDITAR"], ["Ctrl+K", "cortar na agulha (o clipe escolhido, ou tudo o que está na agulha)"], ["Delete", "apagar o clipe e fechar o espaço"], ["Shift+Delete", "apagar e manter o espaço vazio"], ["Ctrl+C / Ctrl+V", "copiar / colar na agulha"], ["Ctrl+Shift+C / Ctrl+Shift+V", "copiar os AJUSTES de um take / colar em outro"], ["Ctrl+Shift+K", "cortar TODAS as camadas na agulha"], ["A / Shift+A", "escolher tudo da agulha para a frente / para trás"], ["Alt + arrastar", "duplicar o take (vídeo, foto, texto, som)"], [", / .", "inserir / sobrepor a última mídia na agulha"], ["G", "ganho de áudio em dB"], ["Ctrl+L", "separar o som do vídeo"], ["Ctrl+Alt+V", "colar ajustes"], ["Q / W", "cortar o começo / o fim do take até a agulha"], ["Shift+E", "desativar / ativar o take"],
       ["Ctrl+Shift+D", "duplicar"], ["Ctrl+D", "transição Dissolver no clipe"], ["Ctrl+Z", "desfazer"], ["Ctrl+Shift+Z / Ctrl+Y", "refazer"], ["Botão direito", "opções do clipe (no celular: ⋯ MAIS)"],
       ["#", "LINHA DO TEMPO E ARQUIVO"], ["= / -", "aproximar / afastar"], ["\\", "caber o vídeo inteiro"], ["Ctrl+roda do mouse", "zoom onde está o mouse"], ["Ctrl+I", "importar mídia"], ["Ctrl+S", "salvar"], ["Ctrl+M", "exportar o vídeo"], ["?", "esta lista"]]);
     // MENU DO CLIPE (botão direito / segurar o dedo)
@@ -3372,7 +3414,7 @@
       if (c.trava) return {titulo: "🔒 TAKE TRANCADO", itens: [{icone: "🔓", rot: "Destrancar o take", fn: travar}, {icone: c.off ? "👁" : "🙈", rot: c.off ? "Mostrar o take" : "Esconder o take", tecla: "Shift+E", fn: function () { c.off = c.off ? 0 : 1; tudo(); }}]};
       var gr = grupo(), alvoD = gr.indexOf(c) >= 0 ? gr : [c], durAtual = String(Math.round(c.dur * 10) / 10).replace(".", ",");
       var vis = c.tipo !== "audio" && c.tipo !== "texto", itens = [
-        {icone: "✂", rot: "Cortar na agulha", tecla: "Ctrl+K", off: !(T > c.ini + 0.05 && T < c.ini + c.dur - 0.05), fn: function () { return dividir.apply(this, arguments); }},
+        {icone: "✂", rot: "Dividir na agulha", tecla: "Ctrl+K", off: !(T > c.ini + 0.05 && T < c.ini + c.dur - 0.05), fn: function () { return dividir.apply(this, arguments); }},
         {icone: "⧉", rot: "Duplicar", tecla: "Ctrl+Shift+D", fn: function () { return duplicar.apply(this, arguments); }}, {icone: "⎘", rot: "Copiar", tecla: "Ctrl+C", fn: copiar}, {icone: "📋", rot: "Colar na agulha", tecla: "Ctrl+V", off: !COPIA, fn: function () { return colar.apply(this, arguments); }}];
       if (c.tipo === "video" || c.tipo === "imagem") { var gV = function (fn) { return function () { alvoD.filter(function (q) { return q.tipo === "video" || q.tipo === "imagem"; }).forEach(fn); desenhar(); guardar(); gravarHist(); desenharProp(); }; };
         itens.push({icone: "⟳", rot: "Girar", sub: [{rot: "⟳ 90° horário", fn: gV(function (q) { q.giro = BWGirar.norm(Math.round((q.giro || 0) / 90) * 90 + 90); })}, {rot: "⟲ 90° anti-horário", fn: gV(function (q) { q.giro = BWGirar.norm(Math.round((q.giro || 0) / 90) * 90 - 90); })},
@@ -3401,7 +3443,10 @@
       if (vis) { itens.push({icone: "◧", rot: "Transição de entrada", sub: [{rot: "Corte seco", fn: function () { c.trans = null; tudo(); }}].concat(Object.keys(TRANS).map(function (k) { return {rot: TRANS[k] + (c.trans && c.trans.tipo === k ? "  ✓" : ""), fn: function () { c.trans = {tipo: k, dur: (c.trans && c.trans.dur) || 0.6}; tudo(); verTransicao(c); }}; }))});
         itens.push({icone: "✦", rot: "Efeito", sub: [{rot: "Nenhum", fn: function () { c.efeito = ""; tudo(); }}].concat(Object.keys(EFEITOS).map(function (k) { return {rot: EFEITOS[k] + (c.efeito === k ? "  ✓" : ""), fn: function () { c.efeito = k; if (c.efInt == null) c.efInt = 85; tudo(); }}; }))});
         if (c.trilha === "v1" || c.trilha === "v2") itens.push({icone: c.trilha === "v1" ? "⬆" : "⬇", rot: c.trilha === "v1" ? "Levar para SOBREPOSIÇÃO" : "Levar para VÍDEO", fn: function () { c.trilha = c.trilha === "v1" ? "v2" : "v1"; tudo(); }}); }
-      itens.push("-", {icone: "🗑", rot: "Apagar", tecla: "Delete", perigo: true, fn: function () { apagar(false); }}, {icone: "⇤", rot: "Apagar e fechar o espaço", tecla: "Shift+Delete", perigo: true, fn: function () { apagar(true); }});
+      itens.push("-", {icone: "🗑", rot: "Apagar", tecla: "Delete", perigo: true, fn: function () { apagar(true); }}, {icone: "▭", rot: "Apagar e manter o espaço", tecla: "Shift+Delete", perigo: true, fn: function () { apagar(false); }});
+      /* 17/12 dono: "no celular, cada ação aparece num lugar só, com um nome só" — o que já está na barra ao lado da prévia ou na faixa sai deste menu */
+      if (CEL) { var fora = ["Dividir na agulha", "Duplicar", "Cortar o começo até a agulha", "Cortar o fim na agulha", "Trancar o take", "Destrancar o take", "Apagar"];
+        itens = itens.filter(function (x) { return x === "-" || fora.indexOf(x.rot) < 0; }).filter(function (x, i, a) { return x !== "-" || (i > 0 && a[i - 1] !== "-" && i < a.length - 1); }); }
       return {itens: itens, titulo: (c.tipo === "texto" ? "TEXTO" : c.tipo === "audio" ? "SOM" : c.tipo === "imagem" ? "IMAGEM" : "VÍDEO").toUpperCase()}; };
     BWFerr.contexto($("veFaixas"), "[data-clip]", MENU_CLIP);
     // MENU DA MÍDIA (biblioteca)
@@ -4176,10 +4221,10 @@
       {id: "ve.exportar", nome: "Abrir a janela de exportar", frases: ["exportar", "exportar o video", "renderizar", "gerar o video", "salvar o video"], fn: function () { abrirExportar(); }}];
     window.__bwCmds = (window.__bwCmds || []).concat(lista); if (window.BWComandos) BWComandos.registrar(lista); })();
   /* 16/12 AJUSTE RÁPIDO (faixa do celular: um ajuste por vez, com barra e ◆) — lê e grava nos MESMOS campos dos painéis */
-  var RAPN = {vol: [0, 200, "%", 100], fin: [0, 5, "s", 0], fout: [0, 5, "s", 0], op: [0, 100, "%", 100], esc: [5, 300, "%", 100], giro: [-180, 180, "°", 0], x: [-80, 80, "%", 0], y: [-80, 80, "%", 0]};
+  var RAPN = {crE: [0, 45, "%", 0], crD: [0, 45, "%", 0], crC: [0, 45, "%", 0], crB: [0, 45, "%", 0], vol: [0, 200, "%", 100], fin: [0, 5, "s", 0], fout: [0, 5, "s", 0], op: [0, 100, "%", 100], esc: [5, 300, "%", 100], giro: [-180, 180, "°", 0], x: [-80, 80, "%", 0], y: [-80, 80, "%", 0]};
   function rapInfo(k) { var c = sel(); if (!c) return null; var R = RAPN[k], g = !R; if (g) { if (!window.BWCor || BWCor.CHAVES.indexOf(k) < 0) return null; R = [-100, 100, "", 0]; }
-    var rel = lim(T - c.ini, 0, c.dur), kfOk = !g && k !== "fin" && k !== "fout", a = kfOk && c.kf && c.kf[k] || [], fd = k === "fin" || k === "fout";
-    var v = g ? (c.grade && +c.grade[k] || 0) : a.length ? kfVal(a, rel) : k === "vol" ? (c.vol == null ? 100 : c.vol) : fd ? (c[k] || 0) : kfBase(c, k);
+    var cr = /^cr[EDCB]$/.test(k), rel = lim(T - c.ini, 0, c.dur), kfOk = !g && !cr && k !== "fin" && k !== "fout", a = kfOk && c.kf && c.kf[k] || [], fd = k === "fin" || k === "fout";
+    var v = g ? (c.grade && +c.grade[k] || 0) : a.length ? kfVal(a, rel) : k === "vol" ? (c.vol == null ? 100 : c.vol) : fd || cr ? (+c[k] || 0) : kfBase(c, k);
     return {v: Math.round(v * 10) / 10, min: R[0], max: fd ? Math.max(0.1, Math.min(5, Math.floor(c.dur * 5) / 10)) : R[1], un: R[2], padrao: R[3], passo: fd ? 0.1 : 1, kf: kfOk, pontos: a.length, naAg: kfOk && kfTem(c, k, rel) >= 0, trava: !!c.trava}; }
   function rapSet(k, v) { var c = sel(), i = rapInfo(k); if (!c || !i || c.trava) return; v = lim(+v, i.min, i.max); if (!isFinite(v)) return;
     if (!RAPN[k]) { c.grade = c.grade || {}; c.grade[k] = Math.round(v); c.look = ""; }
@@ -4232,6 +4277,6 @@
       return {tit: m.titulo, it: m.itens.map(function (x, i) { if (x === "-" || !x || local.test(x.rot)) return null; return {i: i, n: lim1(x.rot), ic: x.icone || "", off: x.off ? 1 : 0, p: x.perigo ? 1 : 0, sub: x.sub ? x.sub.map(function (y, j) { return local.test(y.rot) ? null : {j: j, n: lim1(y.rot), off: y.off ? 1 : 0}; }).filter(Boolean) : null}; }).filter(Boolean)}; },
     menuFazer: function (i, j) { var c = sel(); if (!c || !MENU_CLIP) return false; var m = MENU_CLIP({dataset: {clip: c.id}}), x = m && m.itens && m.itens[i]; if (!x || x === "-") return false; if (j != null && x.sub) x = x.sub[j]; if (!x || x.off || !x.fn || /…\s*$/.test(x.rot)) return false; x.fn(); return true; },
     botao: function (n) { var id = {marcaE: "veMarcaE", marcaS: "veMarcaS", duplicar: "veDuplicar"}[n], b = id && $(id); if (b) b.click(); },   /* controle pelo celular: os mesmos botões do editor */
-    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, addElemento: function () { return addElemento.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
+    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, addElemento: function () { return addElemento.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, narrar: narrar, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
 })();
