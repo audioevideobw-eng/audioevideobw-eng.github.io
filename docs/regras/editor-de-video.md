@@ -6,21 +6,14 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 **Arquivos principais:** video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js
 
-## Regras e erros já vividos nesta área (138)
+## Regras e erros já vividos nesta área (129)
 
-21. PAINEL FINANCEIRO lê os lançamentos nativos (neg_fluxo + neg_eventos), conta só o realizado (data ≤ hoje, sem cachê "pendente");
-    BAIXAR/ENVIAR PLANILHA (Excel) mostra resumo antes de gravar, ignora linhas automáticas (cache_/gasto_/receita_/fixo_/ev_) e grava com antesDeSalvar (auto).
-    Tabelas fin_* têm coluna dono (RLS por auth.uid()); a planilha Google é SÓ DO ADM (decisão do dono, 14/11): fin_gerar_chave exige is_bw_admin()
-    e o seletor PLATAFORMA/PLANILHA GOOGLE só aparece para o ADM. Usuários comuns usam só a plataforma + BAIXAR/ENVIAR PLANILHA.
 82. Vídeo feito no navegador (assets/reels-celular.js): quadro = SVG foreignObject do HTML do motor → canvas → WebCodecs H.264 → MP4 montado
     no aparelho. Dentro do foreignObject NADA de fora carrega: fontes do Google embutidas em base64 (só latin, só as usadas), imagens blob
     viram data:, <script>/<link> removidos; imagem do quadro por data: (blob: "suja" o canvas). WebCodecs só existe em página segura
     (https ou localhost do teste; about:blank não tem). Som: AAC do codificador (sem description → 0x11 0x90) → AAC pelo MediaRecorder
     (iPhone; AudioContext nasce no toque) → Opus (avisar) → mudo (avisar); o aviso verde mostra qual caminho foi usado.
     Filmagem (<video>) não entra → mensagem mandando para o PC. Teste confere o MP4 com ffprobe + decodificação inteira + volume.
-97. Página que junta dados de várias telas (LANÇAMENTOS) NÃO cria chave nova: lê e grava no formato de cada dona, com um mapa único de destinos
-    (o mesmo para criar, mostrar e mudar de lugar). Mudar de lugar = criar no destino e SÓ ENTÃO apagar a origem. Dado derivado (linhas gasto_/
-    receita_ do fluxo) é refeito pela mesma regra de quem deriva — nunca editado direto; linha automática de outra tela só ganha atalho.
 108. ANIMAÇÃO PARA RECORTE (motor/animar.mjs): `--alfa` (.mov ProRes 4444) e `--chroma verde|azul|magenta|#hex` (.mp4 H.264) escondem o fundo do HTML
      (body transparente + tudo com data-fundo some; classe html.bw-recorte para trocar sombra larga por contorno — sombra larga vira mancha no
      chroma key). O render confere se a animação usa a cor do fundo (lente azul do Bê some no fundo azul) e sugere outra. Teste de verdade =
@@ -33,13 +26,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 115. Efeito de cor em canvas que precisa valer no iPhone: modos de mistura (saturation, color, soft-light, overlay, multiply) numa camada
      fora da tela + destination-in com a própria mídia; desfoque por reduzir/ampliar. Transição entre clipes = o que sai fica no último
      quadro e o que entra é desenhado por cima com recorte/posição/opacidade; teste confere o PIXEL no meio da transição.
-132. PROGRAMA DE FORA QUE O NOSSO INSTALADOR PRECISA (Python, Git, FFmpeg): (a) a tela diz O QUE falta, (b) tem botão que instala sozinho
-     pelo `winget` do Windows, e (c) o app ACHA o programa mesmo fora do PATH (procura em %LOCALAPPDATA%\Programs e Program Files, e usa o
-     caminho inteiro) — a caixinha "Add python.exe to PATH" passa batido quase sempre. (d) VERSÃO TEM FAIXA, não só mínimo: o dono instalou
-     o Python 3.15 e a receita ia quebrar na etapa do PyTorch (no Windows ainda não há roda de torch+torchvision com CUDA para ele) — faixa
-     num lugar só (PY_FAIXA 3.10–3.13, indicado 3.12), a escolha pega a MAIS NOVA DENTRO da faixa (`py -3.13`, `py -3.12`…) e versão fora
-     da faixa é recusada ANTES de baixar, dizendo que a nova pode ficar junto (ninguém precisa desinstalar). Conferir a faixa na página
-     oficial do dia, nunca de memória (auto: teste-gerador3d.mjs, teste-app.mjs).
 139. AMBIENTE ÚNICO (decisão do dono, 20/11): a LINHA DO TEMPO é o centro e as ferramentas criam para ela. Toda criação passa pela
      biblioteca ÚNICA (assets/bw-criacoes.js, IndexedDB bw_criacoes, nada sai do aparelho) e entra no editor de vídeo como a mídia
      "bc-<id da criação>", levando consigo a ferramenta de origem e o id do projeto: o ✎ reabre lá (?p=&voltar=video&criacao=) e o que
@@ -50,15 +36,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
      desenharLib(), e a criação "não aparecia" na biblioteca (tudo() redesenha a linha do tempo e a prévia, não a biblioteca). Faixa
      injetada em página com menu NUNCA entra na `.bw-shell` (é flex: vira uma coluna ao lado do menu e estoura a tela) — vai no `.wrap`.
      Teste que muda o projeto por JS e recarrega a página espera o guardar() (400 ms) antes do reload, senão lê o estado velho.
-141. BIBLIOTECA DE FORA SEM VERSÃO FIXA é armadilha: o requirements.txt do Tencent não fixa nada, o pip trouxe transformers 5.x e o
-     modelo não carregou (a 5 renomeou a atenção do DINOv2; o checkpoint guarda attention.attention.query/key/value) — 8 etapas passavam e
-     só o teste final quebrava. Toda receita que instala código de terceiros tem uma lista PINOS (pacote + motivo + data) aplicada DEPOIS do
-     `pip install -e .` (que também sobe versão), e a etapa onde os pinos moram entra na lista do que o TENTAR DE NOVO refaz (auto:
-     teste-gerador3d.mjs confere que o pino roda e que roda depois do -e .). FIXAR UM PACOTE SÓ NÃO BASTA: rebaixar o transformers rebaixa o
-     huggingface_hub e o diffusers novo para de importar (ImportError resolve_revision) — o grupo que depende um do outro vai NUM comando só
-     (`transformers==4.46.3 diffusers==0.31.0`, a receita do Hunyuan3D), para o pip resolver o conjunto. E o DIAGNÓSTICO na tela não pode
-     mentir: o regex de rede tinha a palavra solta `resolve` e anunciou um erro de versão como "a internet caiu" → regra própria para
-     ImportError e padrões de rede específicos (ConnectionError, Max retries, Failed to resolve), com teste que prova a separação.
 143. TUDO SE OMITE, ESTICA, DESCOLA E MOVE (dono, 21/11): editor com TELA FIXA ganha os PAINÉIS LIVRES do bw-ferramentas.js (barrinha ⠿ com
      ⇱ descolar e ✕ esconder; ＋ NOME traz de volta; a beirada da prévia estica a largura; a barrinha de baixo estica a altura). Esconder =
      NÃO ocupar lugar (o espaço vai para a prévia). bw-ferramentas.js não guarda nada: o editor passa painelLer/painelGravar (ui_<editor>_paineis).
@@ -339,28 +316,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
      entre os vídeos (início k·d). Vídeo num lugar: dimensões por videoWidth e seeked antes de cada quadro. TRILHAS DA CASA = assets/bw-trilhas.js,
      compostas no aparelho (vigia 7.8t: sem rede nem arquivo de música de fora); nunca pôr música de terceiros na biblioteca de todos (regra 178).
      Revisar a FOLHA de todos os modelos (títulos encostavam nas fotos da emenda) (auto: docs/testes/teste_colagem_carrossel.py).
-271. INDICADORES DA EMPRESA (indicadores.html + assets/indicadores.js; dono, 29/11: "ponto de equilíbrio, lucro, custo fixo e variável… cruzar serviços,
-     margens e importância… deixar claro no que apostar ou melhorar… marketing e cursos como investimento"): só LÊ o que já existe (nenhuma chave nova);
-     as contas ficam em calcular(dados, período, hoje), PURA e testada contra conta feita à mão. Evento = serviço vendido (faturamento = contratado, ou o
-     recebido se não houver); custo variável = gastos do evento + cachê ainda não pago; custo fixo = neg_fixos (anual ÷ 12) × meses + saídas manuais do fluxo;
-     espelhos (receita_/gasto_/cache_/ev_) nunca contam duas vezes; marketing e conhecimento saem das saídas pela palavra da descrição (RE_MKT/RE_SABER).
-     Importância = curva ABC; a MESMA régua (A) decide o veredito e a divisória da matriz (o gráfico e a tabela não podem discordar — achado na folha).
-     Sem eventos = EXEMPLO só na tela. Texto de recomendação diz o número e a ação ("subir uns 21% ≈ R$ 6.675") (auto: docs/testes/teste_indicadores.py).
-273. ESPELHO VELHO NO FLUXO (29/11, conferência com os dados do dono): COOP MIX e Bernoulli estavam com 3.600 e 2.500 no EVENTO, mas o espelho
-     receita_ do fluxo continuava com 36.000 e 12.000 (valor digitado errado e corrigido depois no EDITAR do evento, que salvava sem refazer o espelho)
-     → o Painel PJ mostrava R$ 75.100 em vez de R$ 29.150. Agora: salvarEventos sempre refaz o espelho, LANÇAMENTOS refaz ao abrir e o Painel usa o
-     recebido do EVENTO para as linhas receita_. Quem soma receita de evento lê o EVENTO, nunca a cópia no fluxo. INDICADORES: saída manual de
-     combustível/alimentação/hospedagem/frete/imposto é custo VARIÁVEL (RE_VAR); cachê de evento excluído continua custo; evento realizado sem
-     valor contratado vira aviso e serviço "SEM VALOR" (não "prejuízo").
-275. TODA TELA QUE SOMA abre SOZINHA com os mesmos números: Minha empresa, Painel PJ e a agenda só viam recebido/gastos/cachês de evento DEPOIS de
-     alguém abrir os LANÇAMENTOS (que gravam as cópias receita_/gasto_/cache_ no fluxo). Agora as três montam as cópias na hora pela ORIGEM com
-     window.__bwFluxoPJ (modos.js, mesma regra de ids do espelharEventos) e ignoram cópia sem origem. Teste = abrir CADA tela com localStorage limpo
-     + os dados semeados, nunca uma depois da outra (docs/testes/teste_conferencia_pj.py: conta feita à mão de TODOS os tipos de lançamento PJ).
-     Sobras de parseFloat em valor gravado (o recebido "6.000" virava R$ 6,00 na lista; cachê "500" somado como texto no PDF/equipe; valor digitado na
-     agenda) → __bwNum/num (regra 269). INDICADORES: custo fixo do período = linhas fixo_ que de fato venceram no período (antes "fixo × meses" contava
-     6 aluguéis para um fixo criado no mês); o cartão do lucro diz o resultado NO CAIXA e de onde vem a diferença (a receber, cachês a pagar).
-     INVESTIMENTOS (dono: "4 cotas e aparece um valor menor"): com quantidade, o padrão é POR UNIDADE (Milhas e Moedas continuam Total); lançamento grava
-     modo + vu; coluna Preço médio; lançamento antigo sem modo e com quantidade > 1 → aviso com DOIS botões (por unidade / é o total) — nada muda sem o toque.
 285. PLAY COM VÁRIOS TAKES no celular: (a) o "preparar o próximo take" (play mudo + pausa no iPhone) termina DEPOIS, porque a promessa do play() do iPhone chega
      tarde — se o take já entrou na tela (o.ativo), o fim do preparo NÃO pausa nem volta ao corte (era o "áudio para e volta" de cada emenda); (b) logo depois
      do play o iPhone segura o currentTime parado: enquanto o take não ANDA de verdade (o.vivo), o relógio espera e ninguém puxa o take nem o faz mestre;
@@ -578,11 +533,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 368. SOM POR JANELAS (FFT) no AudioWorklet: tabelas e funções dentro de uma função (IIFE), nunca `var` solto no arquivo — avaliado em outro escopo
      ficou 25× mais lento; estado que decai recebe um piso minúsculo (denormal trava o fio de áudio); fila por blocos (copiar uma vez por salto, não por
      amostra). O atraso é FIXO e medido no teste (1024 amostras) e só existe com o ajuste ligado. Prova = conta no Node + o ARQUIVO exportado.
-392. ASSISTENTE PRO × FREE (11/12/2026, dono: "o modo PRO faz tudo, o FREE é limitado — agrega valor aos assinantes"): a IA conhece TODOS os tipos e o corte é feito
-     no aparelho, em normalizar(), por window.__bwPlano (layout.js, bw_plano_meu): FREE = gasto/receita/entrada/conta/tarefa/custo de evento, agenda, contas, abrir página,
-     desfazer; PRO = também mexer, evento, cachê, contato no CRM, abrir JÁ fazendo, perguntas de lucro/cachês/clientes/indicadores. Pedido PRO na conta FREE vira o cartão
-     "🔒 RECURSO PRO" com ASSINAR (nunca some calado). Tipo novo do PRO = entra em PRO_TIPOS + NOME_PRO. DESFAZER: foto das listas antes de cada ação (CH_DESF, 15 passos);
-     o que volta ganha _ed novo para vencer a sincronia. Teste PRO e FREE com window.__bwPlano fixo por defineProperty (teste_agente_mexer.py).
 399. CONTRASTE (regra do dono, 14/12/2026: "o fundo tá azul e o letreiro azul também, isso atrapalha ao ver" + "cores claras para fundo escuro e vice-versa"): todo
      texto, ícone ou número em cima de uma cor escolhe a cor da letra pela LUZ dessa cor (ve-motions tinta(): preto ou branco) — nunca a cor escrita no código;
      palavra de destaque sobre o fundo só usa a cor escolhida se tiver ≥ 4,5:1 com o fundo (3:1 ainda deixou azul sobre azul), senão vai a cor de contraste (contraste(); o modelo passa a cor
@@ -622,7 +572,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
      valor que é reposto a cada pedido. Medir "recomeçou N×" e "decodificou × quadros do take" (auto: docs/testes/teste_video_render_wa.py: 15 → 2 recomeços, 2677 → 985 quadros).
      Junto: relatório 🩺 enviado vai com o RESUMO INTEIRO (antes o fim do resumo era cortado na 1ª parte); take maior que Full HD não passa pela conferência de pixel na emenda em nenhum
      aparelho (488 ms no Android com .MOV 4K, mesma causa da regra 341); takes da MESMA camada com pequena sobra (< 1 s) encostam (o render desenhava os dois).
-321. retomada que repete a MESMA receita 6× não é plano — cada tentativa muda uma coisa (ritmo, modo, placa, taxa) e anota qual.
 323. preparo e pré-arranque do próximo take usam o MESMO ponto do arquivo — duas procuras seguidas no celular custam 0,2–0,4 s na emenda.
 324. tarefa de fundo (cópia, miniatura, análise) = UMA por vez, cede a vez a qualquer gesto da pessoa e à página escondida, ordena pelo que está na tela e confere espaço/bateria antes; preferência antiga que desliga um conserto novo é reposta UMA vez com um carimbo (r), nunca a cada abertura.
 325. tarefa de fundo que usa o decodificador de vídeo NÃO roda sozinha no celular (o aparelho tem poucos e o play perde) — só por escolha da pessoa; andamento de tarefa de fundo = ícone pequeno no canto, nunca aviso que aparece e some.
@@ -644,7 +593,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 412. no celular, ajuste de um número só (volume, exposição, opacidade…) NÃO abre folha: abre uma barra de UMA régua colada na faixa, com a prévia à vista; a faixa é um índice em níveis (raiz → grupo → ajuste) e a folha fica para o que tem vários campos. Ajuste novo do take entra na API única (rapInfo/rapSet/rapKf do video-editor) — a casca do app não escreve no take.
 413. criar algo que tem NOME (projeto) sempre passa por uma tela de configuração curta com o nome já preenchido e selecionado; o item é gravado na hora (mesmo vazio), senão a lista fica vazia. Mudou o fluxo de um botão: procurar todos os testes que clicam nele (regra 193 — aqui projetos e padroes).
 
-## Pendências abertas (67)
+## Pendências abertas (66)
 
 - [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. (17/12 12:09, dono: o som fora do lugar e os takes sobrepostos foram movimento dele na linha do tempo — não é defeito.)
 - [ ] (16/12 01:00) FAIXA NOVA e NOVO PROJETO: dono fechar e abrir o app (versão 122), tocar num take e num áudio — AJUSTAR, Volume com ◆, Opacidade — e criar um projeto pelo ＋ NOVO PROJETO; dizer o que falta no índice (e se quer ◆ também na cor).
@@ -680,7 +629,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 - [ ] (03/12 23:30) Android e iPhone: ↻ ATUALIZAR (versão 84), importar/abrir o projeto e continuar editando — o selo ⚡ da cópia aparece e os takes viram "COM proxy" sozinhos; depois PLAY pelas emendas com 🩺 e mandar o relatório.
 - [ ] (03/12 23:05) Android e iPhone: ↻ ATUALIZAR (versão 83), 🩺 ligado, PLAY pelas emendas e mandar o relatório. Decidir: cópia leve automática dos takes pesados no celular ao importar (tira as travadas que sobram).
 - [ ] (03/12 22:45) Android: ↻ ATUALIZAR (versão 82) e ouvir as emendas no play. iPhone: versão 82, exportar de novo (deve passar sem "codificador caiu") e mandar o 🩺.
-- [ ] (03/12 22:35) iPhone: fechar e abrir o app (versão 81), EXPORTAR com 🩺 ligado e só depois PARAR E ENVIAR — o registro mostra "um quadro por vez" e em qual receita passou ou caiu.
 - [ ] (03/12 22:15) Android e iPhone: ↻ ATUALIZAR (versão 80), play pelas emendas 2–3 vezes (a antecedência se ajusta a cada passagem) e mandar o 🩺; iPhone: EXPORTAR e só depois PARAR E ENVIAR.
 - [ ] (03/12 22:00) iPhone e Android: ↻ ATUALIZAR (versão 79), 🩺 ligado, PLAY pelas emendas, EXPORTAR e só depois ■ PARAR E ENVIAR. Conferir no registro "pelas cópias (motor)".
 - [ ] (03/12 08:10) iPhone: ↻ ATUALIZAR (versão 76), 🩺 ligado, PLAY pelas emendas, aplicar uma transição e tocar, EXPORTAR e SÓ DEPOIS do render tocar em ■ PARAR E ENVIAR (o relatório precisa trazer o "ÚLTIMO RENDER" com as linhas "codificador caiu…", se houver).
@@ -739,9 +687,12 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
+- 16/12/2026 00:10 · Claude (dono: "melhore o sistema de diagnóstico e faça um comparativo profundo e técnico… tem app com código livre para nos basearmos"): (1) 🩺 com PLACAR no alto (players máx/média/de vídeo, erros por origem, mediana e 95% de achar quadro por tipo de player, tela parada em uso × app parado sem toque, tarefas longas, memória, LEITURA AUTOMÁTICA) e reconhece o app .apk. (2) Código lido do OpenCut classic, WebAV, Omniclip e Mediabunny + docs do Media3 CompositionPlayer → docs/ESTUDO-EDITORES-ABERTOS-2026-12-15.md: quem funciona bem usa 1 decodificador por ARQUIVO (ou por camada), som agendado no WebAudio separado do vídeo, pedido de pulo velho descartado e fila curta. Plano B–E no estudo (nada de B–E feito ainda). teste_video_diag 0 falhas. ve-diag v13, sw v482.
+  PENTE FINO 410: relatório de diagnóstico traz os AGREGADOS prontos no alto (máximos, medianas, contagem por origem) — contar à mão no texto cortado em partes esconde a causa; "tela parada" separa em uso × app ocioso sem toque.
+- 16/12/2026 09:30 · Claude (dono: "faça idêntico e vamos testar" + "faça testes profundo e compare se está tudo ok"): SOM COMO RELÓGIO no editor de vídeo (etapa C do estudo; jeito do FilmCraft/OpenCut, código nosso). Parado, o editor mistura o som da linha do tempo inteira num buffer só (a mesma conta do arquivo exportado); no play esse buffer toca pelo WebAudio e É o relógio — os vídeos tocam mudos e só acompanham (ajuste fino de velocidade ±8%; pulo só acima de 0,3 s). Vale em PC, Android e iPhone. Cai sozinho no modo antigo (e o play continua) com edição no meio do play, velocidade ≠ 1, projeto > 4 min no celular / 15 min no PC, AVCHD ou som que não deu para ler; desliga com ui_ve_somrel = "nao" ou ?somrel=0. 🩺 ganhou a linha "Som como relógio". Teste novo teste_video_somrel.py (novo × antigo nos 3 aparelhos simulados): ritmo 1,00× (antigo 1,02× Android, 1,06× iPhone), som nas emendas sem buraco (RMS mínimo 0,08 contra 0,00–0,004), tons certos, agulha nunca volta, vídeo a até 34–95 ms do som. 28 testes do editor 0 falhas (ios_play ajustado: vídeo mudo é de propósito no modo novo); vigia ✅. NÃO provado em aparelho real. NÃO feito: preroll (esperar os primeiros quadros antes de começar). video-editor v121, ve-diag v14, sw v483.
+  PENTE FINO 411: no play, UM relógio só — o som (AudioContext.currentTime de um buffer já misturado); vídeo é escravo e mudo. Toda mistura pronta tem CHAVE do projeto (clipes, mudas, ocultas): mudou a chave no meio do play = volta ao modo antigo na hora, nunca toca som velho. Caminho novo de play sempre com interruptor (ui_*) e teste lado a lado novo × antigo medindo o que SAI (frequência e RMS no mestre), não só "tocou".
 - 16/12/2026 01:00 · Claude (dono, teste no app Android: "áudio selecionado sem opções de ajuste… faltam os ajustes mais comuns no menu abaixo da linha do tempo, nem keyframes para áudio, opacidade… take selecionado → índice de ajustes → exposição, nitidez, cor, e cada clique abre a ferramenta" + "novo projeto vai direto ao editor; quero uma aba de configurações: nome, formato e, no PC, onde salvar o cache e o render; Meus projetos fica vazio"): EDITOR DE VÍDEO no celular — (1) FAIXA EM NÍVEIS: take de vídeo/foto → Dividir · Volume · AJUSTAR (exposição, contraste, realces, sombras, brancos, pretos, brilho, temperatura, matiz, saturação, vibração, nitidez, desbotar, vinheta) · Opacidade · Tamanho e posição (tamanho, giro, ↔, ↕) · …; take de ÁUDIO → Volume, Entrada suave, Saída suave, Mudo, Velocidade, Limpar e tratar. Tocar num ajuste abre a BARRA DE UM AJUSTE logo acima da faixa (prévia e linha do tempo à vista): régua, valor, ↺ e ✓; ◆ grava ponto na agulha para VOLUME (novo: c.kf.vol, vale no play, no som como relógio e no arquivo), opacidade, tamanho, giro e posição. (2) ＋ NOVO PROJETO abre a CONFIGURAÇÃO: nome, formato e, no PC, pasta do cache e dos vídeos prontos; ✓ CRIAR PROJETO; projeto vazio já fica guardado e aparece em PROJETOS com o nome escolhido; MÍDIA também passa pela configuração. Testes: teste_video_rapido (novo), projetos, padroes, app (ajustados), video, mudo_excluir, keyframes, somrel, controle, layout 0 falhas; vigia ✅. NÃO feito: keyframe nos ajustes de cor; pastas são do computador (não por projeto); controle.html sem a faixa nova; nada provado em aparelho real. video-editor v122, ve-app v29 (css v18), sw v484.
   PENTE FINO 412: no celular, ajuste de um número só (volume, exposição, opacidade…) NÃO abre folha: abre uma barra de UMA régua colada na faixa, com a prévia à vista; a faixa é um índice em níveis (raiz → grupo → ajuste) e a folha fica para o que tem vários campos. Ajuste novo do take entra na API única (rapInfo/rapSet/rapKf do video-editor) — a casca do app não escreve no take. 413: criar algo que tem NOME (projeto) sempre passa por uma tela de configuração curta com o nome já preenchido e selecionado; o item é gravado na hora (mesmo vazio), senão a lista fica vazia. Mudou o fluxo de um botão: procurar todos os testes que clicam nele (regra 193 — aqui projetos e padroes).
-- 16/12/2026 01:10 · Claude (dono: "salve como relatórios das mudanças e o que aprendeu"): docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md (versões 120–122: o que o 🩺 mostrou, o que foi feito, medidas, o que falta e 10 lições) + receita em docs/METODOS.md; cópia no projeto para o time.
 - 16/12/2026 08:40 · Claude (dono: "no app PC as mudanças são viáveis?" → "sim"): EDITOR DE VÍDEO no PC — (1) VOLUME POR PONTOS ◆ no painel SOM (◆ na agulha, barra "Volume aqui", linha dos pontos para arrastar, ✕ tirar; os MESMOS c.kf.vol da barra do celular — play, som como relógio e arquivo já obedeciam). (2) PASTAS POR PROJETO: a pasta do cache e a dos vídeos prontos escolhidas no ＋ NOVO PROJETO valem só para ele (cfg "pastas:<pid>"); sem escolher vale a do computador; ⚙ ONDE SALVAR ganhou DO COMPUTADOR / SÓ DESTE PROJETO / USAR A DO COMPUTADOR; excluir o projeto apaga o registro; cópia leve não achada na pasta do projeto é procurada na do computador. Teste novo teste_video_pc_pontos.py 0 falhas; vigia ✅. NÃO testado no PC do dono nem com pasta de verdade (aqui pasta simulada). video-editor v123, sw v485.
   PENTE FINO 414: preferência que pode ser do COMPUTADOR ou do PROJETO tem três peças — a global, a do projeto e a que VALE (projeto || global), recalculada num lugar só (pastasAplicar) a cada troca de projeto e no abrir do editor; quem lê usa só a que vale. Atalho de pasta (handle) nunca entra no JSON do projeto: fica num registro à parte com o id do projeto. Neste Chrome de teste, ler de volta do IndexedDB uma pasta do OPFS derruba o navegador — teste de "guardar pasta" usa pasta de mentira (só o nome).
 - 17/12/2026 11:30 · Claude (dono testou o app Android v123 e mandou 2 diagnósticos 🩺 + o vídeo exportado: "arquivos invertidos — às vezes vai virando no play e volta; no render sai invertido"):
@@ -751,16 +702,6 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
   (488 ms); (5) takes da mesma camada sobrepostos por menos de 1 s encostam. Testes novos teste_video_virado e teste_video_render_wa. NÃO provado no aparelho: a causa da imagem virada é a hipótese
   que bate com o vídeo (só os takes decodificados pela placa e sem giro viraram); o 🩺 da v124 mostra "motor: … saía virado" se for isso. NÃO achado: por que o som separado (a1) ficou 0,45 s
   fora do take dele e como os takes se sobrepuseram (o dono precisa dizer o que fez antes). video-editor v124, ve-motor v10 (worker v8), ve-diag v15, sw v491. PENTE FINO 420–421.
-- 11/12/2026 · Claude (dono: "cadastro correto e configurações fiscais para todos os usuários + link de ajustes para a contabilidade preencher"):
-  CONFIGURAÇÃO FISCAL (fiscal.html + assets/fiscal.js núcleo + assets/fiscal-pagina.js): regime, anexo, Fator R, CNAEs, alíquota (tabela do Simples
-  pela receita de 12 meses ou a efetiva da contabilidade), pró-labore + INSS, apuração COMPETÊNCIA × CAIXA, ISS retido saindo da guia (parte do ISS
-  por faixa), contabilidade e honorários; chave neg_fiscal (CHAVES). Visão COMPETÊNCIA × CAIXA do mês (notas do mês, o que caiu, a receber).
-  LINK DO CONTADOR: contador.html?t=TOKEN, público, fetch cru (regra 38) em bw_fiscal_link_ler/enviar (docs/sql/2026-12-11-config-fiscal.sql:
-  RLS por auth.uid(), anon sem acesso direto, lista branca no servidor, 30 dias, 10 envios, revogável); a resposta fica PENDENTE e só vale com
-  ✓ APROVAR E APLICAR do dono. PRÓ-LABORE começa pela configuração fiscal. layout v107, modos v19, bw-sync 20261211, bw-apps v10, sw +1.
-  Teste novo docs/testes/teste_fiscal.py 0 falhas; vigia ✓.
-- 11/12/2026 13:55 · Claude: COMPETÊNCIA × CAIXA contava só eventos; recebimento lançado sem evento (Escolinha R$ 1.200/semana + R$ 500, Melody R$ 600) ficava de
-  fora — nov/2026 dava R$ 5.900 a menos que o relatório da contabilidade. Agora entra na data do lançamento (cópias receita_/ev_ não). fiscal.js v3, sw v422.
 - 13/12/2026 09:40 · Claude (feedback de usuário pelo WhatsApp do dono, com o vídeo salvo: "veio de cabeça para baixo e os elementos que inseri (três camadas)
   não foram salvos"): vídeo conferido — imagem girada 180° e as legendas em pé (o defeito é só na imagem do take). No PC o render sai certo com giro 90/270/180;
   o que muda no celular é quem decodifica (cópia nativa do Android, leitura do giro pelo aparelho). Conserto: antes de usar o motor num take, o quadro dele é
@@ -772,3 +713,4 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
   giro do jeito dele) pelo motor — é o caminho coberto pela conferência de giro de hoje (quadro do motor × original na prévia). Reforço: quando o Android não abre o ORIGINAL
   (.MOV HEVC), a conferência usa a cópia leve tocada pelo navegador (o que a prévia mostra). Conserto é do site (não precisa de .apk novo). NÃO provado no aparelho: o 🩺 do
   usuário diria "motor: … saía girado N°". video-editor v112, sw v451.
+- 17/12/2026 15:14 · Claude: Divisão de tarefas (dono: "autonomia para mexer só na parte referente ao editor de vídeo"): a sessão do projeto BW Editor de vídeo passa a alterar e publicar sozinha os arquivos do editor (lista no AGENTS.md); arquivos comuns, SQL, apps e outras páginas continuam com a plataforma; regras para conflito no sw.js e no diário.

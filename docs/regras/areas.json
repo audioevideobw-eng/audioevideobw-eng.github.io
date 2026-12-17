@@ -1,298 +1,298 @@
 [
-{
-"pasta": "tarefas",
-"arq": "01-fechamento-publicar-e-versoes",
-"titulo": "Fechar uma entrega e publicar (versões, sw.js, vigia, diário)",
-"rx": "vigia|\\?v=|sw\\.js|CACHE|está no ar|publicou|GitHub Pages|FECHAMENTO|VÁRIOS USUÁRIOS",
-"intro": "Toda mudança termina igual: versão nova nos links, cache do service worker, vigia verde, teste da área, diário e publicação. Esta é a tarefa que mais se repete; os erros aqui foram esquecer a versão (navegador com arquivo velho), publicar a partir de cópia velha e confiar que 'publicou = está no ar'.",
-"arquivos": "sw.js, docs/vigia/vigia.py, AGENTS.md, todas as *.html (links ?v=)"
-},
-{
-"pasta": "tarefas",
-"arq": "02-sincronia-dados-e-contas",
-"titulo": "Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas)",
-"rx": "bw-sync|BWSync|user_data|CHAVES|antesDeSalvar|sincron|upsert|cofre|__bwNum|parseFloat|toISOString|data LOCAL|espelh|lápide|restaur|Apagar algo que gerou|Sair e entrar|Número vindo|toLocaleString|copiado IGUAL|Desfazer com histórico",
-"intro": "Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chave por conta) e passam pelo assets/bw-sync.js, que junta listas por id entre aparelhos. Aqui estão as regras para gravar sem apagar o que outro aparelho fez, ler números e datas do jeito certo e não deixar cópias derivadas divergirem da origem.",
-"arquivos": "assets/bw-sync.js, assets/modos.js (__bwNum, __bwFluxoPJ), tabela user_data"
-},
-{
-"pasta": "tarefas",
-"arq": "03-login-seguranca-e-privacidade",
-"titulo": "Login, segurança, privacidade e backup",
-"rx": "login|LOGIN|Login Google|OAuth|PKCE|RLS|CSP|integrity|moldura|clickjacking|service_role|LGPD|privacidade|PRIVACIDADE|termos|aceite|18\\+|backup|BACKUP|invasor|XSS|excluir.{0,20}conta|senha|SEGURANÇA|segurança|URL Configuration",
-"intro": "Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as tabelas, CSP e selo de integridade nas páginas, proteção contra moldura, aceite de termos e maioridade, backup diário + externo + no aparelho. Erros reais: confirmação indo para localhost, client secret inválido, bibliotecas com falha conhecida, sessão perdida no app Android.",
-"arquivos": "login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html"
-},
-{
-"pasta": "tarefas",
-"arq": "04-supabase-sql-e-edge-functions",
-"titulo": "Supabase: SQL, tabelas, baldes e Edge Functions",
-"rx": "SQL|Edge Function|bucket|balde|cron|definer|Secrets|SHA-256|publicad[ao] pelo painel|E-MAIL AUTOMÁTICO|bw-avisos",
-"intro": "Tabelas novas sempre com RLS por auth.uid(); funções security definer com search_path; Edge Functions publicadas pelo painel do Supabase conferindo o SHA-256 do código antes e depois; chamadas com CORS aceitando x-client-info. O SQL só roda com o 'sim' do dono.",
-"arquivos": "docs/sql/*.sql, docs/supabase/functions/*/index.ts"
-},
-{
-"pasta": "tarefas",
-"arq": "05-visual-layout-modos-e-botoes",
-"titulo": "Visual, layout, modos de aparência, botões, avisos e listas",
-"rx": "modos\\.js|modos\\.css|MODOS|modo claro|PRETO E BRANCO|contraste|BWAviso|BWDobras|SÓ O TÍTULO|bw-so-titulo|brightway\\.css|layout\\.js|botões das ferramentas|vidro|tour|olho|:where|estouro|ACESSO RÁPIDO|Botões de acesso|BLOCOS DE GALERIA|Ícones do app|id repetido|A TELA É O ASSUNTO|ATALHOS|offsetParent|✓ salvo",
-"intro": "Padrões únicos do ecossistema: modos de aparência por variáveis, botões de vidro que acendem, um aviso só no meio da tela, setas de abrir/fechar, 'só o título' nas listas, galerias de ícones de app, acesso rápido. A regra mãe: antes de criar classe/atributo comum, procurar se já existe; e nunca cor escrita no código.",
-"arquivos": "assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js"
-},
-{
-"pasta": "tarefas",
-"arq": "06-celular-iphone-android-toque",
-"titulo": "Celular: iPhone, Android, toque, rolagem e tela cheia",
-"rx": "iPhone|Safari|iOS|toque|dedo|touch|rolagem|overscroll|pinça|borda da tela|seletor de arquivo|input type=file|silencioso",
-"intro": "O que quebra no celular e não aparece no PC: seletor de arquivo que só abre com o dedo direto, rolagem dentro de rolagem que prende o dedo, gesto de voltar pela borda, vidro do Safari embaçando o topo, modo silencioso deixando a voz muda, toque tremido perdendo o clique.",
-"arquivos": "assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js"
-},
-{
-"pasta": "tarefas",
-"arq": "07-testes-e-diagnostico",
-"titulo": "Testes automáticos, diagnóstico 🩺 e conferência",
-"rx": "teste_|Playwright|CDP|ffprobe|🩺|_sem_sri|TESTES E SOLUÇÕES|diagnóstico|varredura|CLICADO no teste|ARQUIVOS REAIS",
-"intro": "Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 390 px, toque real pelo CDP), conferência do arquivo final (ffprobe, blackdetect, volume), simular o defeito do aparelho e ver o teste falhar sem o conserto, e ler os relatórios 🩺 do dono em bw_feedback (coluna criado_em).",
-"arquivos": "docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js"
-},
-{
-"pasta": "tarefas",
-"arq": "08-ia-e-modelos",
-"titulo": "IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs)",
-"rx": "Groq|Haiku|Sonnet|FLUX|Cloudflare|Gemini|ElevenLabs|Whisper|bw-ia|MediaPipe|MINHAS IAS|Minhas IAs|BW SMART|JSON|IA na nuvem|IA BRIGHTWAY|ECONOMIA|MAESTRO|API de modelo",
-"intro": "A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-ia (texto, áudio, visão; FREE/PRO com Claude e reserva Groq), bw-ia-imagem (FLUX), bw-ia-video (Gemini). IA no aparelho quando dá (MediaPipe, pdf.js, Tesseract). Erros reais: JSON cortado ou achatado, chave inválida derrubando tudo, parâmetro de API novo recusado, IA inventando dados.",
-"arquivos": "docs/supabase/functions/bw-ia*, assets/fotos-nuvem.js, assets/minhas-ias.js"
-},
-{
-"pasta": "tarefas",
-"arq": "09-app-pc-electron-e-instalador",
-"titulo": "App BW do PC (Electron, motor, atualização, BW-Setup.exe)",
-"rx": "app BW|App BW|APP BW|Electron|BW\\.exe|BW-Setup|instalador|motor/|app\\.mjs|bwNode|Inno|winget|NVENC|app do PC",
-"intro": "O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e faz o que o navegador não faz: render pelo FFmpeg, conversão de vídeo do iPhone, gerador 3D na placa, legendas offline, uso sem internet e atualização automática conferindo sha256. Pacote e instalador só no fim do dia; o Claude gera o .exe no PC do dono.",
-"arquivos": "bw-reels-studio/ (motor/app.mjs, electron/main.mjs, app/index.html, instalador.iss, GERAR-INSTALADOR.bat), downloads/app-versao.json, docs/automacoes/publicar-app.py"
-},
-{
-"pasta": "tarefas",
-"arq": "10-app-android-e-google-play",
-"titulo": "App Android (Capacitor, Java nativo, APK, Google Play)",
-"rx": "APK|\\.apk|Capacitor|WebView|\\.java|Play Console|Google Play|\\.aab|keystore|app Android|App Android|APP ANDROID|\\(Play\\)",
-"intro": "O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças nativas em Java resolvem o que o WebView não faz (voltar, voz, sessão, cópia de vídeo, galeria). O .apk é montado pelo GitHub Actions (aqui não há SDK). Google Play: teste fechado com testadores antes da produção.",
-"arquivos": "docs/app-android/, .github/workflows/android.yml, assets/bw-android.js, downloads/BW-Android.apk"
-},
-{
-"pasta": "tarefas",
-"arq": "11-marketing-instagram-e-direct",
-"titulo": "Marketing, Instagram, direct automático e medição",
-"rx": "Instagram|direct|DIRECT|ManyChat|@bwhubpro|bw_ig|código de origem|bw-origem|ORIGEM DAS VISITAS",
-"intro": "Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, regras de palavra por post (o time de marketing cadastra), contagem de visitas por código de origem e o que nunca fazer (postar pelo dono, prometer resultado).",
-"arquivos": "docs/supabase/functions/bw-ig-direct, docs/instagram-direct/, assets/bw-origem.js"
-},
-{
-"pasta": "tarefas",
-"arq": "12-tutoriais-manual-e-academia",
-"titulo": "Tutoriais, manual do usuário, Academia e materiais",
-"rx": "tutoria|TUTORIA|manual do usuário|MANUAL|Manual |narraç|capturar\\.py|Academia|ACADEMIA|materiais\\.html|certificado de curso",
-"intro": "Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do dono; manual em docs/manual; Academia com cursos como dados; materiais em PDF públicos. REGRA: tutorial e manual só depois de o dono testar e aprovar.",
-"arquivos": "tutoriais.html, assets/tutoriais.js, docs/tutoriais/, docs/manual/, academia.html, assets/academia*.js, materiais.html"
-},
-{
-"pasta": "tarefas",
-"arq": "13-reels-de-propaganda-e-reciclagem",
-"titulo": "Reels de propaganda dos apps e RECICLAGEM de locuções",
-"rx": "vitrine\\.py|RECICLAGEM|reciclagem|propaganda|PROPAGANDA|comercial|hype\\.py|voz Marcio",
-"intro": "Propagandas em 9:16 com telas reais dos tutoriais, voz Marcio do ElevenLabs e trilha baixa; cada locução paga vira banco de falas para reaproveitar. Skill bw-reels-pro.",
-"arquivos": "docs/reels/vitrine.py, docs/reels/reciclagem.py, docs/reels/banco/"
-},
-{
-"pasta": "tarefas",
-"arq": "14-dominio-proprio",
-"titulo": "Domínio próprio bwhubpro.com.br (virada em duas fases)",
-"rx": "domínio|DOMÍNIO|bwhubpro\\.com|CNAME|Registro\\.br",
-"intro": "Trocar de endereço é migração em duas fases: primeiro tudo aceita os dois endereços e os apps se atualizam; depois entra o CNAME. Fase 1 feita em 11/12; fase 2 marcada para 19/12, só com o 'sim' do dono.",
-"arquivos": "(CNAME ainda não criado), docs/supabase/functions (ORIGENS_OK), docs/app-android, motor/app.mjs (SITES)"
-},
-{
-"pasta": "ferramentas",
-"arq": "editor-de-video",
-"titulo": "Editor de vídeo (BW VÍDEO)",
-"rx": "editor de vídeo|EDITOR DE VÍDEO|video-editor|video\\.html|ve-app|ve-motor|ve-diag|bw-proxy|cópia leve|proxy|PROXY|emenda|AVCHD|chroma|CHROMA|som como relógio|somrel|ve-modelos|ve-motions|decupa|DECUPA|controle\\.html|bw-controle|linha do tempo|LINHA DO TEMPO|\\btake|somCfg|duck|ABAIXAR NA FALA|MEUS PADRÕES|CORTE PELO TEXTO|AudioWorklet|NÓ DE COR|TETO DE DECODIFICADORES|VOLUME PADRÃO|SOM SECO|EMENDA|clipes|receita|tarefa de fundo|codificador|só do PC|tem NOME",
-"intro": "A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós, som tratado, legendas, máscara por IA, rastreio, motions, keyframes, render sem tocar (WebCodecs), motor de decodificação num worker, cópia leve/proxy, som como relógio, layout de app no celular e 🩺. Ler também docs/RELATORIO-EDITOR-VIDEO-2026-12-04.md, -2026-12-16.md e os estudos (Filmora, CapCut, editores abertos).",
-"arquivos": "video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "editor-de-fotos",
-"titulo": "Editor de fotos (BW FOTOS)",
-"rx": "editor de fotos|EDITOR DE FOTOS|fotos\\.js|fotos\\.html|fotos-[a-z]|liquefaz|LIQUEFAZ|\\bRAW\\b|\\bPSD\\b|bw-psd|bw-raw|bw-heic|HEIC|MINHA MARCA",
-"intro": "Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), máscaras, efeitos, cor avançada, camadas de ajuste, liquefazer, RAW (LibRaw local), PSD, retoque com IA no aparelho e IA criativa na nuvem, presets, gestos com o dedo.",
-"arquivos": "fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "foto-colagem-e-carrossel",
-"titulo": "Foto colagem e carrossel (BW COLAGEM)",
-"rx": "colagem|COLAGEM|carrossel|CARROSSEL|bw-trilhas",
-"intro": "Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha M(), grades L(), fotos de exemplo reais e diversas, animação de montagem, vídeo por slide, trilhas da casa.",
-"arquivos": "colagem.html, assets/colagem.js, assets/bw-trilhas.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "criador-ia-convites",
-"titulo": "Criador IA — convites, posts, flyers (BW IMAGEM)",
-"rx": "criador|CRIADOR|convite|CONVITE|flyer|FLYER|convite-anim",
-"intro": "Convites/posts/flyers/cartões com arte por IA (sem letras) e textos escritos pelo app, biblioteca de modelos, convite animado com bichinhos/objetos realistas, vídeo MP4 no aparelho.",
-"arquivos": "criador.html, assets/criador.js, assets/convite-anim.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "estudio-de-motion",
-"titulo": "Estúdio de motion e Motions com prompt (BW MOTION)",
-"rx": "Estúdio de motion|ESTÚDIO DE MOTION|motion\\.js|motion\\.html|motion-motor|motion-biblio|Lottie|LOTTIE|mo-app|motions\\.html|MOTIONS COM PROMPT|bw-motions-lib",
-"intro": "Animações por itens e keyframes (cada quadro só de t), motor igual no site e no app do PC, biblioteca integrada, exportar MP4/Lottie/.bwmotion, layout de app no celular; motions.html com 107 motions e prompt.",
-"arquivos": "motion.html, assets/motion.js, motion-motor.js, motion-biblio.js, motion-lottie.js, mo-app.js, motions.html, bw-motions-lib.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "telas-em-movimento",
-"titulo": "Telas em movimento (BW TELAS)",
-"rx": "TELAS EM MOVIMENTO|Telas em movimento|telas\\.js|telas-motor|telas\\.html|TELAS:|TELAS|Telas",
-"intro": "Fotos e takes encaixados em transições e divisões de tela desenhadas em canvas, cortes na batida da música, vídeo no aparelho.",
-"arquivos": "telas.html, assets/telas.js, assets/telas-motor.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "estudio-3d-e-gerador-3d",
-"titulo": "Estúdio 3D, logo 3D, palco/LED e Gerador 3D no PC (BW 3D)",
-"rx": "ESTÚDIO 3D|Estúdio 3D|bw3d|Hunyuan|gerador3d|GERADOR 3D|Gerador 3D|GLB|VRAM|CUDA|LOGO 3D|maquete|RELEVO 3D|grade de faces|tons tem na tela|ETAPA QUE FALHA",
-"intro": "Motor 3D próprio em canvas 2D (GLB/OBJ/STL, logo em relevo, maquete de palco com painéis LED e ficha de pixels), plano do projeto pela placa de vídeo, e o gerador foto→3D (Hunyuan3D-2mini) instalado no PC pelo app BW.",
-"arquivos": "3d.html, assets/bw3d.js, bw3d-motor.js, bw3d-plano.js, bw-reels-studio/motor/gerador3d.mjs, docs/gerador3d/"
-},
-{
-"pasta": "ferramentas",
-"arq": "album-3d",
-"titulo": "Álbum 3D e efeitos (BW ÁLBUM 3D)",
-"rx": "ÁLBUM 3D|Álbum 3D|album\\.js|album-motor|album3d|fotolivro|FOTOLIVRO",
-"intro": "Modelos 3D de fotos/vídeos (anel, livro, cascata, fotolivro…) num motor próprio; cada modelo é um mod({}) com quadro(t).",
-"arquivos": "album3d.html, assets/album.js, assets/album-motor.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "bw-reels-pro-e-quadro",
-"titulo": "BW Reels Pro, Quadro de História e Modo Diretor",
-"rx": "BW REELS PRO|BW Reels Pro|reels\\.js|reels-motor|reels-celular|QUADRO DE HISTÓRIA|Quadro de História|MODO DIRETOR|reels-quadro|reels-diretor|reels-modelos|personagem|Balões|sons\\.mjs|IA DE VÍDEO|--app=URL|tamanho livre",
-"intro": "Editor de Reels com o motor gerado do Studio, modelos com vídeo de exemplo, render no aparelho (WebCodecs) ou no PC, Quadro de História com blocos ligados e Modo Diretor (roteiro → quadro → imagens → storyboard).",
-"arquivos": "reels.html, assets/reels.js, reels-motor.js, reels-celular.js, reels-quadro.js, reels-diretor.js, reels-modelos.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "personagens-e-prompt-ia",
-"titulo": "Personagens e Prompt IA (BW PERSONAGENS / BW PROMPT)",
-"rx": "PERSONAGENS|Personagens|personagens\\.js|bw-personagens|PROMPT IA|Prompt IA|promptia|bw_trends",
-"intro": "Biblioteca única de personagens (IndexedDB bw_reels), agente que monta a ficha e o prompt, personagens prontos em 5 ângulos; Prompt IA com biblioteca de trends (ADM) e análise de print com visão.",
-"arquivos": "personagens.html, assets/personagens.js, bw-personagens.js, personagens-prontos.js, promptia.html, assets/promptia.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "press-kit",
-"titulo": "Press kit (BW PRESS KIT)",
-"rx": "PRESS KIT|Press kit|press kit|presskit|kit\\.html",
-"intro": "Press kit pessoal em PDF (pdfMake) com 14 modelos, edição pela prévia, fotos na conta, idiomas, vídeo e link público.",
-"arquivos": "presskit.html, assets/presskit.js, presskit-mais.js, presskit-nuvem.js, kit.html"
-},
-{
-"pasta": "ferramentas",
-"arq": "pdf",
-"titulo": "PDF (BW PDF)",
-"rx": "pdf\\.html|pdf-fotos|pdf-mais|FERRAMENTA PDF|BW PDF|app PDF|marca d'água|MARCA D'ÁGUA|tarja|TARJA|recorte livre|RECORTE LIVRE|bw-assinar|certificado digital|CERTIFICADO DIGITAL|FOTOS E DOCUMENTOS|PDF → |→ PDF",
-"intro": "Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, juntar, separar, assinar (dedo e certificado A1), marca d'água, comprimir, pesquisável, tarja conferida, comparar.",
-"arquivos": "pdf.html, assets/pdf-fotos.js, assets/pdf-mais.js, assets/bw-assinar.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "leitor-de-contas",
-"titulo": "Leitor de contas e comprovantes (BW LEITOR)",
-"rx": "LEITOR DE CONTAS|Leitor de contas|bw-leitor|leitor\\.html|boleto|BOLETO",
-"intro": "Lê conta/boleto/comprovante por PDF, foto ou código; valor e vencimento do boleto saem do código (FEBRABAN); lança no destino certo.",
-"arquivos": "leitor.html, assets/bw-leitor.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "orcamentos",
-"titulo": "Gerador de orçamento (BW ORÇAMENTO)",
-"rx": "GERADOR DE ORÇAMENTO|propostas\\.js|propostas\\.html|ORÇAMENTOS|orçamentos|Orçamentos|recibo|RECIBO",
-"intro": "Orçamentos com prévia, PDF e Word do mesmo modelo, botões de serviço, opções prontas, cabeçalho e logo, assinatura digital, aprovado vira evento.",
-"arquivos": "propostas.html, assets/propostas.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "lancamentos-e-paineis-financeiros",
-"titulo": "Lançamentos PJ/PF e Painéis financeiros",
-"rx": "LANÇAMENTOS|Lançamentos|lancamentos|PAINEL FINANCEIRO|Painel Financeiro|financeiro-painel|PAINEL PJ|PAINEL PF|cachê|CACHÊ|neg_fixos|FIXOS",
-"intro": "Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de cada tela dona; fixos que se renovam; cachês pago/não pago; painéis que leem a origem.",
-"arquivos": "lancamentos.html, assets/lancamentos.js, financeiro-painel.html, assets/ambiente.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "indicadores-prolabore-fiscal-cnpj",
-"titulo": "Indicadores, Pró-labore, Configuração fiscal e Meu CNPJ",
-"rx": "INDICADORES DA EMPRESA|indicadores\\.js|indicadores\\.html|PRÓ-LABORE|Pró-labore|prolabore|CONFIGURAÇÃO FISCAL|Configuração fiscal|fiscal\\.js|contador\\.html|guia do DAS|DAS |Simples Nacional|NOTA FISCAL|nota fiscal|MEU CNPJ|cnpj\\.js|semNota|SERVIÇO × PRODUTO|IMPOSTO",
-"intro": "Contas da empresa feitas no aparelho com funções puras testadas contra conta à mão: indicadores (lucro, ponto de equilíbrio, ABC), pró-labore com tabelas de 2026, configuração fiscal com link para a contadora, guia só do que tem nota, MEU CNPJ com envio de dados de recebimento.",
-"arquivos": "indicadores.html, assets/indicadores.js, prolabore.html, assets/prolabore.js, fiscal.html, assets/fiscal*.js, contador.html, cnpj.html, assets/cnpj.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "eventos-e-gestao-de-pessoas",
-"titulo": "Eventos, equipe, cadastros e presença (BW EVENTOS)",
-"rx": "EVENTOS|eventos\\.html|GESTÃO DE PESSOAS|Gestão de pessoas|equipe\\.html|colaborador|COLABORADOR|cadastro\\.html|presença|PRESENÇA|dossiê|DOSSIÊ|galeria do cliente",
-"intro": "Eventos de um ou vários dias, equipes, cadastro público de colaborador/cliente por link registrado, presença, dossiê em PDF com anexos, galeria do cliente por token.",
-"arquivos": "eventos.html, equipe.html, cadastro.html, modules/equipe, assets/bw-anexos.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "crm-funil-e-agente-de-vendas",
-"titulo": "CRM, funil, agente de vendas e redes sociais",
-"rx": "CRM|FUNIL|funil|captacao|AGENTE DE VENDAS|agente de vendas|resultados\\.html|REDES SOCIAIS|redes\\.html|redes-pagina|mkt_posts|PEDIR ORÇAMENTO",
-"intro": "Funil de contatos, ficha, fechar negócio vira cliente+evento, pedidos do site, agente de vendas com fila do dia, indicadores do CRM e página de redes sociais com colar relatório (PRO).",
-"arquivos": "crm.html, captacao.html, resultados.html, assets/crm.js, redes.html, assets/redes*.js, pedido.html"
-},
-{
-"pasta": "ferramentas",
-"arq": "conexoes-e-mural",
-"titulo": "Conexões entre contas e Mural",
-"rx": "CONEXÕES|Conexões|conexoes|bw-conexoes|MURAL|Mural|bw-mural",
-"intro": "Contas ligadas por convite de uso único; uma conta nunca lê a outra — vai só uma cópia enxuta (cartões de evento/cachê). Mural para avisar posts às conexões sem o app curtir/comentar por ninguém.",
-"arquivos": "conexoes.html, assets/conexoes.js, bw-conexoes.js, bw-conexoes-lancar.js, bw-mural.js, docs/sql/2026-12-10-conexoes*.sql"
-},
-{
-"pasta": "ferramentas",
-"arq": "agenda-e-pagina-principal",
-"titulo": "Agenda, página principal, atalhos e ambientes",
-"rx": "AGENDA|agenda\\.js|PÁGINA PRINCIPAL|página principal|portal\\.js|robô|home-apps|home-agendas|gerar-ambientes|negocio\\.html|casa\\.html|MINHA EMPRESA|MINHA CASA",
-"intro": "Página do robô com telas girando, caixa do assistente e 6 atalhos; Minha empresa e Minha casa geradas por script; agenda por ambiente com eventos de vários dias e concluir.",
-"arquivos": "index.html, assets/portal.js, home-apps.js, home-agendas.js, assets/agenda.js, docs/automacoes/gerar-ambientes.py"
-},
-{
-"pasta": "ferramentas",
-"arq": "assistente",
-"titulo": "O assistente (antes Tio Cláudio) e comandos por voz",
-"rx": "TIO CLÁUDIO|Tio Cláudio|bw-agente|bw-pede|speechSynthesis|BWComandos|MEU ASSISTENTE|o assistente|O ASSISTENTE|ASSISTENTE PRO|AGENTE e IA",
-"intro": "O assistente entende pedidos falados ou escritos, lança no formato das páginas, mexe no que existe, abre ferramentas e roda comandos; nada grava sem ✓; FREE/PRO; voz do aparelho com as armadilhas do iPhone.",
-"arquivos": "assets/bw-agente.js, assets/bw-pede.js, meu-assistente.html"
-},
-{
-"pasta": "ferramentas",
-"arq": "bw-hub-pro-apps-e-planos",
-"titulo": "BW Hub Pro (apps), apps independentes, planos PRO e vouchers",
-"rx": "BW HUB PRO|BW Hub Pro|BW CENTRAL|BW Central|central\\.html|bw-apps|bw-solo|app-inicio|VOUCHER|voucher|PRESENTE DE 7|bw_planos|BW SMART · PRO|APPS INDEPENDENTES|\\?app=",
-"intro": "Catálogo único de apps em assets/bw-apps.js, instalar só mostra/esconde, app abrindo sozinho (?app=), página de abertura de cada app, plano FREE/PRO lido do servidor, vouchers e presente de 7 dias.",
-"arquivos": "central.html, assets/bw-apps.js, bw-solo.js, app-inicio.js, bwapp.html, pro.html, assets/bw-plano.js"
-},
-{
-"pasta": "ferramentas",
-"arq": "investimentos-e-gestao-de-casa",
-"titulo": "Investimentos e gestão da casa",
-"rx": "INVESTIMENTOS|Investimentos|investimentos-painel|inv_lancamentos|orçamento familiar|ORÇAMENTO FAMILIAR|casa_contas|casa_orcamento|RESERVA|cotas",
-"intro": "Painel de investimentos (por unidade × quantidade, custo médio, moedas/milhas ao vivo), orçamento familiar, contas a pagar, reserva.",
-"arquivos": "investimentos-painel.html, orcamento.html, contas.html, reserva.html, casa.html"
-}
+ {
+  "pasta": "tarefas",
+  "arq": "01-fechamento-publicar-e-versoes",
+  "titulo": "Fechar uma entrega e publicar (versões, sw.js, vigia, diário)",
+  "rx": "vigia|\\?v=|sw\\.js|CACHE|está no ar|publicou|GitHub Pages|FECHAMENTO|VÁRIOS USUÁRIOS",
+  "intro": "Toda mudança termina igual: versão nova nos links, cache do service worker, vigia verde, teste da área, diário e publicação. Esta é a tarefa que mais se repete; os erros aqui foram esquecer a versão (navegador com arquivo velho), publicar a partir de cópia velha e confiar que 'publicou = está no ar'.",
+  "arquivos": "sw.js, docs/vigia/vigia.py, AGENTS.md, todas as *.html (links ?v=)"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "02-sincronia-dados-e-contas",
+  "titulo": "Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas)",
+  "rx": "bw-sync|BWSync|user_data|CHAVES|antesDeSalvar|sincron|upsert|cofre|__bwNum|parseFloat|toISOString|data LOCAL|espelh|lápide|restaur|Apagar algo que gerou|Sair e entrar|Número vindo|toLocaleString|copiado IGUAL|Desfazer com histórico",
+  "intro": "Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chave por conta) e passam pelo assets/bw-sync.js, que junta listas por id entre aparelhos. Aqui estão as regras para gravar sem apagar o que outro aparelho fez, ler números e datas do jeito certo e não deixar cópias derivadas divergirem da origem.",
+  "arquivos": "assets/bw-sync.js, assets/modos.js (__bwNum, __bwFluxoPJ), tabela user_data"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "03-login-seguranca-e-privacidade",
+  "titulo": "Login, segurança, privacidade e backup",
+  "rx": "login|LOGIN|Login Google|OAuth|PKCE|RLS|CSP|integrity|moldura|clickjacking|service_role|LGPD|privacidade|PRIVACIDADE|termos|aceite|18\\+|backup|BACKUP|invasor|XSS|excluir.{0,20}conta|senha|SEGURANÇA|segurança|URL Configuration",
+  "intro": "Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as tabelas, CSP e selo de integridade nas páginas, proteção contra moldura, aceite de termos e maioridade, backup diário + externo + no aparelho. Erros reais: confirmação indo para localhost, client secret inválido, bibliotecas com falha conhecida, sessão perdida no app Android.",
+  "arquivos": "login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "04-supabase-sql-e-edge-functions",
+  "titulo": "Supabase: SQL, tabelas, baldes e Edge Functions",
+  "rx": "SQL|Edge Function|bucket|balde|cron|definer|Secrets|SHA-256|publicad[ao] pelo painel|E-MAIL AUTOMÁTICO|bw-avisos",
+  "intro": "Tabelas novas sempre com RLS por auth.uid(); funções security definer com search_path; Edge Functions publicadas pelo painel do Supabase conferindo o SHA-256 do código antes e depois; chamadas com CORS aceitando x-client-info. O SQL só roda com o 'sim' do dono.",
+  "arquivos": "docs/sql/*.sql, docs/supabase/functions/*/index.ts"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "05-visual-layout-modos-e-botoes",
+  "titulo": "Visual, layout, modos de aparência, botões, avisos e listas",
+  "rx": "modos\\.js|modos\\.css|MODOS|modo claro|PRETO E BRANCO|contraste|BWAviso|BWDobras|SÓ O TÍTULO|bw-so-titulo|brightway\\.css|layout\\.js|botões das ferramentas|vidro|tour|olho|:where|estouro|ACESSO RÁPIDO|Botões de acesso|BLOCOS DE GALERIA|Ícones do app|id repetido|A TELA É O ASSUNTO|ATALHOS|offsetParent|✓ salvo",
+  "intro": "Padrões únicos do ecossistema: modos de aparência por variáveis, botões de vidro que acendem, um aviso só no meio da tela, setas de abrir/fechar, 'só o título' nas listas, galerias de ícones de app, acesso rápido. A regra mãe: antes de criar classe/atributo comum, procurar se já existe; e nunca cor escrita no código.",
+  "arquivos": "assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "06-celular-iphone-android-toque",
+  "titulo": "Celular: iPhone, Android, toque, rolagem e tela cheia",
+  "rx": "iPhone|Safari|iOS|toque|dedo|touch|rolagem|overscroll|pinça|borda da tela|seletor de arquivo|input type=file|silencioso",
+  "intro": "O que quebra no celular e não aparece no PC: seletor de arquivo que só abre com o dedo direto, rolagem dentro de rolagem que prende o dedo, gesto de voltar pela borda, vidro do Safari embaçando o topo, modo silencioso deixando a voz muda, toque tremido perdendo o clique.",
+  "arquivos": "assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "07-testes-e-diagnostico",
+  "titulo": "Testes automáticos, diagnóstico 🩺 e conferência",
+  "rx": "teste_|Playwright|CDP|ffprobe|🩺|_sem_sri|TESTES E SOLUÇÕES|diagnóstico|varredura|CLICADO no teste|ARQUIVOS REAIS|MESMA receita",
+  "intro": "Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 390 px, toque real pelo CDP), conferência do arquivo final (ffprobe, blackdetect, volume), simular o defeito do aparelho e ver o teste falhar sem o conserto, e ler os relatórios 🩺 do dono em bw_feedback (coluna criado_em).",
+  "arquivos": "docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "08-ia-e-modelos",
+  "titulo": "IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs)",
+  "rx": "Groq|Haiku|Sonnet|FLUX|Cloudflare|Gemini|ElevenLabs|Whisper|bw-ia|MediaPipe|MINHAS IAS|Minhas IAs|BW SMART|JSON|IA na nuvem|IA BRIGHTWAY|ECONOMIA|MAESTRO|API de modelo",
+  "intro": "A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-ia (texto, áudio, visão; FREE/PRO com Claude e reserva Groq), bw-ia-imagem (FLUX), bw-ia-video (Gemini). IA no aparelho quando dá (MediaPipe, pdf.js, Tesseract). Erros reais: JSON cortado ou achatado, chave inválida derrubando tudo, parâmetro de API novo recusado, IA inventando dados.",
+  "arquivos": "docs/supabase/functions/bw-ia*, assets/fotos-nuvem.js, assets/minhas-ias.js"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "09-app-pc-electron-e-instalador",
+  "titulo": "App BW do PC (Electron, motor, atualização, BW-Setup.exe)",
+  "rx": "app BW|App BW|APP BW|Electron|BW\\.exe|BW-Setup|instalador|motor/|app\\.mjs|bwNode|Inno|winget|NVENC|app do PC",
+  "intro": "O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e faz o que o navegador não faz: render pelo FFmpeg, conversão de vídeo do iPhone, gerador 3D na placa, legendas offline, uso sem internet e atualização automática conferindo sha256. Pacote e instalador só no fim do dia; o Claude gera o .exe no PC do dono.",
+  "arquivos": "bw-reels-studio/ (motor/app.mjs, electron/main.mjs, app/index.html, instalador.iss, GERAR-INSTALADOR.bat), downloads/app-versao.json, docs/automacoes/publicar-app.py"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "10-app-android-e-google-play",
+  "titulo": "App Android (Capacitor, Java nativo, APK, Google Play)",
+  "rx": "APK|\\.apk|Capacitor|WebView|\\.java|Play Console|Google Play|\\.aab|keystore|app Android|App Android|APP ANDROID|\\(Play\\)",
+  "intro": "O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças nativas em Java resolvem o que o WebView não faz (voltar, voz, sessão, cópia de vídeo, galeria). O .apk é montado pelo GitHub Actions (aqui não há SDK). Google Play: teste fechado com testadores antes da produção.",
+  "arquivos": "docs/app-android/, .github/workflows/android.yml, assets/bw-android.js, downloads/BW-Android.apk"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "11-marketing-instagram-e-direct",
+  "titulo": "Marketing, Instagram, direct automático e medição",
+  "rx": "Instagram|direct|DIRECT|ManyChat|@bwhubpro|bw_ig|código de origem|bw-origem|ORIGEM DAS VISITAS",
+  "intro": "Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, regras de palavra por post (o time de marketing cadastra), contagem de visitas por código de origem e o que nunca fazer (postar pelo dono, prometer resultado).",
+  "arquivos": "docs/supabase/functions/bw-ig-direct, docs/instagram-direct/, assets/bw-origem.js"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "12-tutoriais-manual-e-academia",
+  "titulo": "Tutoriais, manual do usuário, Academia e materiais",
+  "rx": "tutoria|TUTORIA|manual do usuário|MANUAL|Manual |narraç|capturar\\.py|Academia|ACADEMIA|materiais\\.html|certificado de curso",
+  "intro": "Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do dono; manual em docs/manual; Academia com cursos como dados; materiais em PDF públicos. REGRA: tutorial e manual só depois de o dono testar e aprovar.",
+  "arquivos": "tutoriais.html, assets/tutoriais.js, docs/tutoriais/, docs/manual/, academia.html, assets/academia*.js, materiais.html"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "13-reels-de-propaganda-e-reciclagem",
+  "titulo": "Reels de propaganda dos apps e RECICLAGEM de locuções",
+  "rx": "vitrine\\.py|RECICLAGEM|reciclagem|propaganda|PROPAGANDA|comercial|hype\\.py|voz Marcio",
+  "intro": "Propagandas em 9:16 com telas reais dos tutoriais, voz Marcio do ElevenLabs e trilha baixa; cada locução paga vira banco de falas para reaproveitar. Skill bw-reels-pro.",
+  "arquivos": "docs/reels/vitrine.py, docs/reels/reciclagem.py, docs/reels/banco/"
+ },
+ {
+  "pasta": "tarefas",
+  "arq": "14-dominio-proprio",
+  "titulo": "Domínio próprio bwhubpro.com.br (virada em duas fases)",
+  "rx": "domínio|DOMÍNIO|bwhubpro\\.com|CNAME|Registro\\.br",
+  "intro": "Trocar de endereço é migração em duas fases: primeiro tudo aceita os dois endereços e os apps se atualizam; depois entra o CNAME. Fase 1 feita em 11/12; fase 2 marcada para 19/12, só com o 'sim' do dono.",
+  "arquivos": "(CNAME ainda não criado), docs/supabase/functions (ORIGENS_OK), docs/app-android, motor/app.mjs (SITES)"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "editor-de-video",
+  "titulo": "Editor de vídeo (BW VÍDEO)",
+  "rx": "editor de vídeo|EDITOR DE VÍDEO|video-editor|video\\.html|ve-app|ve-motor|ve-diag|bw-proxy|cópia leve|proxy|PROXY|emenda|AVCHD|chroma|CHROMA|som como relógio|somrel|ve-modelos|ve-motions|decupa|DECUPA|controle\\.html|bw-controle|linha do tempo|LINHA DO TEMPO|\\btake|somCfg|duck|ABAIXAR NA FALA|MEUS PADRÕES|CORTE PELO TEXTO|AudioWorklet|NÓ DE COR|TETO DE DECODIFICADORES|VOLUME PADRÃO|SOM SECO|EMENDA|clipes|receita de cor|RECEITA DO EDITOR|tarefa de fundo|codificador|só do PC|tela de configuração curta",
+  "intro": "A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós, som tratado, legendas, máscara por IA, rastreio, motions, keyframes, render sem tocar (WebCodecs), motor de decodificação num worker, cópia leve/proxy, som como relógio, layout de app no celular e 🩺. Ler também docs/RELATORIO-EDITOR-VIDEO-2026-12-04.md, -2026-12-16.md e os estudos (Filmora, CapCut, editores abertos).",
+  "arquivos": "video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "editor-de-fotos",
+  "titulo": "Editor de fotos (BW FOTOS)",
+  "rx": "editor de fotos|EDITOR DE FOTOS|fotos\\.js|fotos\\.html|fotos-[a-z]|liquefaz|LIQUEFAZ|\\bRAW\\b|\\bPSD\\b|bw-psd|bw-raw|bw-heic|HEIC|MINHA MARCA",
+  "intro": "Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), máscaras, efeitos, cor avançada, camadas de ajuste, liquefazer, RAW (LibRaw local), PSD, retoque com IA no aparelho e IA criativa na nuvem, presets, gestos com o dedo.",
+  "arquivos": "fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "foto-colagem-e-carrossel",
+  "titulo": "Foto colagem e carrossel (BW COLAGEM)",
+  "rx": "colagem|COLAGEM|carrossel|CARROSSEL|bw-trilhas",
+  "intro": "Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha M(), grades L(), fotos de exemplo reais e diversas, animação de montagem, vídeo por slide, trilhas da casa.",
+  "arquivos": "colagem.html, assets/colagem.js, assets/bw-trilhas.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "criador-ia-convites",
+  "titulo": "Criador IA — convites, posts, flyers (BW IMAGEM)",
+  "rx": "criador|CRIADOR|convite|CONVITE|flyer|FLYER|convite-anim",
+  "intro": "Convites/posts/flyers/cartões com arte por IA (sem letras) e textos escritos pelo app, biblioteca de modelos, convite animado com bichinhos/objetos realistas, vídeo MP4 no aparelho.",
+  "arquivos": "criador.html, assets/criador.js, assets/convite-anim.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "estudio-de-motion",
+  "titulo": "Estúdio de motion e Motions com prompt (BW MOTION)",
+  "rx": "Estúdio de motion|ESTÚDIO DE MOTION|motion\\.js|motion\\.html|motion-motor|motion-biblio|Lottie|LOTTIE|mo-app|motions\\.html|MOTIONS COM PROMPT|bw-motions-lib",
+  "intro": "Animações por itens e keyframes (cada quadro só de t), motor igual no site e no app do PC, biblioteca integrada, exportar MP4/Lottie/.bwmotion, layout de app no celular; motions.html com 107 motions e prompt.",
+  "arquivos": "motion.html, assets/motion.js, motion-motor.js, motion-biblio.js, motion-lottie.js, mo-app.js, motions.html, bw-motions-lib.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "telas-em-movimento",
+  "titulo": "Telas em movimento (BW TELAS)",
+  "rx": "TELAS EM MOVIMENTO|Telas em movimento|telas\\.js|telas-motor|telas\\.html|TELAS:|TELAS|Telas",
+  "intro": "Fotos e takes encaixados em transições e divisões de tela desenhadas em canvas, cortes na batida da música, vídeo no aparelho.",
+  "arquivos": "telas.html, assets/telas.js, assets/telas-motor.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "estudio-3d-e-gerador-3d",
+  "titulo": "Estúdio 3D, logo 3D, palco/LED e Gerador 3D no PC (BW 3D)",
+  "rx": "ESTÚDIO 3D|Estúdio 3D|bw3d|Hunyuan|gerador3d|GERADOR 3D|Gerador 3D|GLB|VRAM|CUDA|LOGO 3D|maquete|RELEVO 3D|grade de faces|tons tem na tela|ETAPA QUE FALHA",
+  "intro": "Motor 3D próprio em canvas 2D (GLB/OBJ/STL, logo em relevo, maquete de palco com painéis LED e ficha de pixels), plano do projeto pela placa de vídeo, e o gerador foto→3D (Hunyuan3D-2mini) instalado no PC pelo app BW.",
+  "arquivos": "3d.html, assets/bw3d.js, bw3d-motor.js, bw3d-plano.js, bw-reels-studio/motor/gerador3d.mjs, docs/gerador3d/"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "album-3d",
+  "titulo": "Álbum 3D e efeitos (BW ÁLBUM 3D)",
+  "rx": "ÁLBUM 3D|Álbum 3D|album\\.js|album-motor|album3d|fotolivro|FOTOLIVRO",
+  "intro": "Modelos 3D de fotos/vídeos (anel, livro, cascata, fotolivro…) num motor próprio; cada modelo é um mod({}) com quadro(t).",
+  "arquivos": "album3d.html, assets/album.js, assets/album-motor.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "bw-reels-pro-e-quadro",
+  "titulo": "BW Reels Pro, Quadro de História e Modo Diretor",
+  "rx": "BW REELS PRO|BW Reels Pro|reels\\.js|reels-motor|reels-celular|QUADRO DE HISTÓRIA|Quadro de História|MODO DIRETOR|reels-quadro|reels-diretor|reels-modelos|personagem|Balões|sons\\.mjs|IA DE VÍDEO|--app=URL|tamanho livre",
+  "intro": "Editor de Reels com o motor gerado do Studio, modelos com vídeo de exemplo, render no aparelho (WebCodecs) ou no PC, Quadro de História com blocos ligados e Modo Diretor (roteiro → quadro → imagens → storyboard).",
+  "arquivos": "reels.html, assets/reels.js, reels-motor.js, reels-celular.js, reels-quadro.js, reels-diretor.js, reels-modelos.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "personagens-e-prompt-ia",
+  "titulo": "Personagens e Prompt IA (BW PERSONAGENS / BW PROMPT)",
+  "rx": "PERSONAGENS|Personagens|personagens\\.js|bw-personagens|PROMPT IA|Prompt IA|promptia|bw_trends",
+  "intro": "Biblioteca única de personagens (IndexedDB bw_reels), agente que monta a ficha e o prompt, personagens prontos em 5 ângulos; Prompt IA com biblioteca de trends (ADM) e análise de print com visão.",
+  "arquivos": "personagens.html, assets/personagens.js, bw-personagens.js, personagens-prontos.js, promptia.html, assets/promptia.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "press-kit",
+  "titulo": "Press kit (BW PRESS KIT)",
+  "rx": "PRESS KIT|Press kit|press kit|presskit|kit\\.html",
+  "intro": "Press kit pessoal em PDF (pdfMake) com 14 modelos, edição pela prévia, fotos na conta, idiomas, vídeo e link público.",
+  "arquivos": "presskit.html, assets/presskit.js, presskit-mais.js, presskit-nuvem.js, kit.html"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "pdf",
+  "titulo": "PDF (BW PDF)",
+  "rx": "pdf\\.html|pdf-fotos|pdf-mais|FERRAMENTA PDF|BW PDF|app PDF|marca d'água|MARCA D'ÁGUA|tarja|TARJA|recorte livre|RECORTE LIVRE|bw-assinar|certificado digital|CERTIFICADO DIGITAL|FOTOS E DOCUMENTOS|PDF → |→ PDF",
+  "intro": "Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, juntar, separar, assinar (dedo e certificado A1), marca d'água, comprimir, pesquisável, tarja conferida, comparar.",
+  "arquivos": "pdf.html, assets/pdf-fotos.js, assets/pdf-mais.js, assets/bw-assinar.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "leitor-de-contas",
+  "titulo": "Leitor de contas e comprovantes (BW LEITOR)",
+  "rx": "LEITOR DE CONTAS|Leitor de contas|bw-leitor|leitor\\.html|boleto|BOLETO",
+  "intro": "Lê conta/boleto/comprovante por PDF, foto ou código; valor e vencimento do boleto saem do código (FEBRABAN); lança no destino certo.",
+  "arquivos": "leitor.html, assets/bw-leitor.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "orcamentos",
+  "titulo": "Gerador de orçamento (BW ORÇAMENTO)",
+  "rx": "GERADOR DE ORÇAMENTO|propostas\\.js|propostas\\.html|ORÇAMENTOS|orçamentos|Orçamentos|recibo|RECIBO",
+  "intro": "Orçamentos com prévia, PDF e Word do mesmo modelo, botões de serviço, opções prontas, cabeçalho e logo, assinatura digital, aprovado vira evento.",
+  "arquivos": "propostas.html, assets/propostas.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "lancamentos-e-paineis-financeiros",
+  "titulo": "Lançamentos PJ/PF e Painéis financeiros",
+  "rx": "LANÇAMENTOS|Lançamentos|lancamentos|PAINEL FINANCEIRO|Painel Financeiro|financeiro-painel|PAINEL PJ|PAINEL PF|cachê|CACHÊ|neg_fixos|FIXOS",
+  "intro": "Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de cada tela dona; fixos que se renovam; cachês pago/não pago; painéis que leem a origem.",
+  "arquivos": "lancamentos.html, assets/lancamentos.js, financeiro-painel.html, assets/ambiente.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "indicadores-prolabore-fiscal-cnpj",
+  "titulo": "Indicadores, Pró-labore, Configuração fiscal e Meu CNPJ",
+  "rx": "INDICADORES DA EMPRESA|indicadores\\.js|indicadores\\.html|PRÓ-LABORE|Pró-labore|prolabore|CONFIGURAÇÃO FISCAL|Configuração fiscal|fiscal\\.js|contador\\.html|guia do DAS|DAS |Simples Nacional|NOTA FISCAL|nota fiscal|MEU CNPJ|cnpj\\.js|semNota|SERVIÇO × PRODUTO|IMPOSTO",
+  "intro": "Contas da empresa feitas no aparelho com funções puras testadas contra conta à mão: indicadores (lucro, ponto de equilíbrio, ABC), pró-labore com tabelas de 2026, configuração fiscal com link para a contadora, guia só do que tem nota, MEU CNPJ com envio de dados de recebimento.",
+  "arquivos": "indicadores.html, assets/indicadores.js, prolabore.html, assets/prolabore.js, fiscal.html, assets/fiscal*.js, contador.html, cnpj.html, assets/cnpj.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "eventos-e-gestao-de-pessoas",
+  "titulo": "Eventos, equipe, cadastros e presença (BW EVENTOS)",
+  "rx": "EVENTOS|eventos\\.html|GESTÃO DE PESSOAS|Gestão de pessoas|equipe\\.html|colaborador|COLABORADOR|cadastro\\.html|presença|PRESENÇA|dossiê|DOSSIÊ|galeria do cliente",
+  "intro": "Eventos de um ou vários dias, equipes, cadastro público de colaborador/cliente por link registrado, presença, dossiê em PDF com anexos, galeria do cliente por token.",
+  "arquivos": "eventos.html, equipe.html, cadastro.html, modules/equipe, assets/bw-anexos.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "crm-funil-e-agente-de-vendas",
+  "titulo": "CRM, funil, agente de vendas e redes sociais",
+  "rx": "CRM|FUNIL|funil|captacao|AGENTE DE VENDAS|agente de vendas|resultados\\.html|REDES SOCIAIS|redes\\.html|redes-pagina|mkt_posts|PEDIR ORÇAMENTO",
+  "intro": "Funil de contatos, ficha, fechar negócio vira cliente+evento, pedidos do site, agente de vendas com fila do dia, indicadores do CRM e página de redes sociais com colar relatório (PRO).",
+  "arquivos": "crm.html, captacao.html, resultados.html, assets/crm.js, redes.html, assets/redes*.js, pedido.html"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "conexoes-e-mural",
+  "titulo": "Conexões entre contas e Mural",
+  "rx": "CONEXÕES|Conexões|conexoes|bw-conexoes|MURAL|Mural|bw-mural",
+  "intro": "Contas ligadas por convite de uso único; uma conta nunca lê a outra — vai só uma cópia enxuta (cartões de evento/cachê). Mural para avisar posts às conexões sem o app curtir/comentar por ninguém.",
+  "arquivos": "conexoes.html, assets/conexoes.js, bw-conexoes.js, bw-conexoes-lancar.js, bw-mural.js, docs/sql/2026-12-10-conexoes*.sql"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "agenda-e-pagina-principal",
+  "titulo": "Agenda, página principal, atalhos e ambientes",
+  "rx": "AGENDA|agenda\\.js|PÁGINA PRINCIPAL|página principal|portal\\.js|robô|home-apps|home-agendas|gerar-ambientes|negocio\\.html|casa\\.html|MINHA EMPRESA|MINHA CASA",
+  "intro": "Página do robô com telas girando, caixa do assistente e 6 atalhos; Minha empresa e Minha casa geradas por script; agenda por ambiente com eventos de vários dias e concluir.",
+  "arquivos": "index.html, assets/portal.js, home-apps.js, home-agendas.js, assets/agenda.js, docs/automacoes/gerar-ambientes.py"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "assistente",
+  "titulo": "O assistente (antes Tio Cláudio) e comandos por voz",
+  "rx": "TIO CLÁUDIO|Tio Cláudio|bw-agente|bw-pede|speechSynthesis|BWComandos|MEU ASSISTENTE|o assistente|O ASSISTENTE|ASSISTENTE PRO|AGENTE e IA",
+  "intro": "O assistente entende pedidos falados ou escritos, lança no formato das páginas, mexe no que existe, abre ferramentas e roda comandos; nada grava sem ✓; FREE/PRO; voz do aparelho com as armadilhas do iPhone.",
+  "arquivos": "assets/bw-agente.js, assets/bw-pede.js, meu-assistente.html"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "bw-hub-pro-apps-e-planos",
+  "titulo": "BW Hub Pro (apps), apps independentes, planos PRO e vouchers",
+  "rx": "BW HUB PRO|BW Hub Pro|BW CENTRAL|BW Central|central\\.html|bw-apps|bw-solo|app-inicio|VOUCHER|voucher|PRESENTE DE 7|bw_planos|BW SMART · PRO|APPS INDEPENDENTES|\\?app=",
+  "intro": "Catálogo único de apps em assets/bw-apps.js, instalar só mostra/esconde, app abrindo sozinho (?app=), página de abertura de cada app, plano FREE/PRO lido do servidor, vouchers e presente de 7 dias.",
+  "arquivos": "central.html, assets/bw-apps.js, bw-solo.js, app-inicio.js, bwapp.html, pro.html, assets/bw-plano.js"
+ },
+ {
+  "pasta": "ferramentas",
+  "arq": "investimentos-e-gestao-de-casa",
+  "titulo": "Investimentos e gestão da casa",
+  "rx": "INVESTIMENTOS|Investimentos|investimentos-painel|inv_lancamentos|orçamento familiar|ORÇAMENTO FAMILIAR|casa_contas|casa_orcamento|RESERVA|cotas",
+  "intro": "Painel de investimentos (por unidade × quantidade, custo médio, moedas/milhas ao vivo), orçamento familiar, contas a pagar, reserva.",
+  "arquivos": "investimentos-painel.html, orcamento.html, contas.html, reserva.html, casa.html"
+ }
 ]
