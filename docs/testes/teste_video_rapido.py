@@ -33,7 +33,7 @@ with sync_playwright() as p:
     barra(pg, 40); ok(pg.evaluate(f"__video.P().clips.find(c=>c.id==='{cid}').grade.expo") == 40, "a barra grava a exposição no take (grade.expo = 40)")
     toca(pg, "Nitidez"); barra(pg, 30)
     ok(pg.evaluate(f"(()=>{{const g=__video.P().clips.find(c=>c.id==='{cid}').grade;return g.nit===30&&g.expo===40&&document.getElementById('vaRapN').textContent==='Nitidez'}})()"), "tocar em Nitidez troca a barra e grava só a nitidez")
-    ok(pg.evaluate("document.getElementById('vaRapK').hidden"), "ajuste de cor não mostra ◆ (sem ponto de cor por enquanto)")
+    ok(not pg.evaluate("document.getElementById('vaRapK').hidden"), "ajuste de cor mostra o ◆ (pontos de cor, 17/12)")
     g = pg.evaluate("(()=>{const r=document.getElementById('vaRap').getBoundingClientRect(),f=document.getElementById('vaFaixa').getBoundingClientRect();return {b:r.bottom,ft:f.top,l:r.left,rr:r.right,sw:document.documentElement.scrollWidth,iw:innerWidth}})()")
     ok(abs(g["b"] - g["ft"]) <= 2 and g["l"] >= 0 and g["rr"] <= g["iw"] + 0.5 and g["sw"] <= g["iw"], f"a barra fica colada em cima da faixa, dentro da tela ({g})")
     pg.evaluate("document.querySelector('#vaFaixa .va-f.volta').click()"); pg.wait_for_timeout(250)
