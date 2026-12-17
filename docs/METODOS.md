@@ -1157,3 +1157,13 @@ Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/
   Imagem de teste: partes com LUMA diferente (vermelho e verde têm a mesma luma).
 - Render lento com vídeo do WhatsApp: olhar no 🩺 "decodificou × entregou × recomeçou". docs/testes/teste_video_render_wa.py (quadro-chave raro, tempos irregulares, 25 q/s).
   Para achar o motivo de um recomeço: registrar no Worker cada quadro descartado (antes / além / grade) e imprimir os últimos quando o motivo for "atras".
+
+## Organização do trabalho (17/12/2026)
+- `AGENTS.md` é curto (~18 KB): regras gerais, fechamento, índice por área e 10 últimas mudanças. Não volte a crescer: diário vai
+  para `docs/diario/AAAA-MM.md` (o `fechar.py --diario` faz), regra nova vai no fim de `docs/regras/PENTE-FINO.md`, pendência em
+  `docs/PENDENCIAS.md`.
+- Regras por área: `docs/regras/<area>.md`, gerados por `python3 docs/automacoes/regras-por-area.py` a partir do mestre e de
+  `docs/regras/areas.json` (palavras de cada área). Se o script listar "regras sem área", acrescente a palavra no areas.json.
+- Fechamento mecânico: `python3 docs/automacoes/fechar.py --diario "..." --testes teste_x.py` (versões ?v=, CACHE do sw.js, vigia,
+  testes, diário). Opções `--sem-versao` e `--so-diario`. Não faz commit.
+- Skill do roteiro: `docs/skill/bw-plataforma/SKILL.md`. Cópia completa antiga do AGENTS.md: no histórico do git (commit 715dfe7).

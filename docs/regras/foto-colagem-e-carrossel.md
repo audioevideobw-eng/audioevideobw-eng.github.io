@@ -1,0 +1,106 @@
+# Foto colagem e carrossel (BW COLAGEM)
+
+_Gerado por docs/automacoes/regras-por-area.py — não editar à mão (regra nova vai no PENTE-FINO.md)._
+
+Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha M(), grades L(), fotos de exemplo reais e diversas, animação de montagem, vídeo por slide, trilhas da casa.
+
+**Arquivos principais:** colagem.html, assets/colagem.js, assets/bw-trilhas.js
+
+## Regras e erros já vividos nesta área (8)
+
+254. FOTO COLAGEM (colagem.html + assets/colagem.js; dono: "formatos e sistemas de colagem como os do Canva, modelos prontos, visual realista, a
+     colagem se montando aos poucos"): ferramenta própria em canvas 2D — modelo novo = UMA linha M(...) (grade + estilo + fundo + textos + ícones +
+     overlays + entrada), grade nova = UMA linha L(...) em frações; nenhum modelo/arte/nome do Canva. Fotos e música só no IndexedDB bw_colagem (vigia
+     7.8r); ícones e efeitos do convite-anim.js. Animação = cada quadro só de t (render(W,H,{t})); sem t = colagem pronta. Ponte com o editor de
+     vídeo: PNG e MP4 pelo BWCriacoes.aoLado + atalho na caixa CRIAR (ordem em desenharFerramentas). Revisar a FOLHA DE QUADROS de todos os modelos
+     (achou 8 textos com os argumentos trocados — y e tamanho — que saíam gigantes). Prévia sticky no celular ocupa no máximo ~1/3 da tela: o
+     canvas tem touch-action:none e, maior que isso, o dedo no meio da tela não rolava a página (teste_rolagem). Teste: docs/testes/teste_colagem.py.
+255. GIRAR E VIRAR EM TODA FERRAMENTA (dono, 28/11: "rotação, virar verticalmente como espelho, rotação livre com os dedos, girar anti-horário e
+     horário 90 e 180"): bloco comum assets/bw-girar.js (BWGirar.html + BWGirar.ao: ⟲ 90° ⟳ 90° ↻ 180° ⇋ ⇅ ↺ 0° + barra −180…180; valor {r,h,v} que
+     cada ferramenta guarda nos campos dela) e BWGirar.dedos (dois dedos giram, encaixa em 0/90/180 a ±4°; quem já tem pinça põe o giro DENTRO da
+     pinça dela: fotos, vídeo, colagem). O registro é por id e o clique é delegado no document — vale depois de o painel ser redesenhado por innerHTML.
+     Foto que precisa continuar COBRINDO o lugar: o giro vira 90°·n (troca largura/altura) + resto, e o resto aumenta o zoom por |cos|+|sin|·proporção
+     (fotos f.rot+f.incl, colagem, telas). Alças (BWLivre) recebem giro() e o centro anda por info.dcx/dcy. Teste no PIXEL com foto metade vermelha/
+     metade azul e faixa verde de lado (docs/testes/teste_girar.py; vigia 7.8s). Testes que contavam abas/botões antigos atualizados no mesmo commit.
+256. CARROSSEL CONTÍNUO (FOTO COLAGEM, dono 28/11: "carrossel para Instagram, fotos contínuas e vídeos, áudio com músicas sem direitos autorais"): formatos
+     car45/car11 + P.slides (2–10; > 10 estoura o canvas do iPhone). Grade que depende de N tem `gera(n)` e só se lê por layDe(p) (o vigia não pega:
+     `LAY[...].cels` de uma grade gerada é [] e a colagem "fica vazia"). Saída por slide com render({janela}); animação por slide; música contínua
+     entre os vídeos (início k·d). Vídeo num lugar: dimensões por videoWidth e seeked antes de cada quadro. TRILHAS DA CASA = assets/bw-trilhas.js,
+     compostas no aparelho (vigia 7.8t: sem rede nem arquivo de música de fora); nunca pôr música de terceiros na biblioteca de todos (regra 178).
+     Revisar a FOLHA de todos os modelos (títulos encostavam nas fotos da emenda) (auto: docs/testes/teste_colagem_carrossel.py).
+257. NOMES DE ITENS SÃO UM ESPAÇO SÓ: na colagem, A() decide o tipo pelo nome e procura primeiro nos ícones do convite-anim — a figura nova "balao"
+     virou o BALÃO DE FESTA e "nota" virou a NOTA MUSICAL (visto só na folha de quadros). Figura nova: nome que não existe em BWConviteAnim.ITENS
+     (fala, bilhete, rasgo) e, nos modelos, B() força k:"fig" (auto: vigia 7.8u). Modelos de referência de terceiros (Canva): olhar os NICHOS e as
+     MECÂNICAS (mosaico colado + cartões por cima, foto de fundo atravessando, faixas inclinadas, 1 produto por slide, frase + foto, retrato por slide,
+     balões/bilhetes/adesivos com borda) e fazer com desenho, textos e fotos próprios — dizer isso ao dono numa frase.
+258. EXEMPLO COM FOTO DE VERDADE (dono, 28/11: "vamos adotar esse padrão de mostrar com imagens nossas de como fica de verdade, e não só essa ilustração"):
+     modelo de ferramenta visual (colagem, convite, álbum, press kit…) aparece com FOTOS REAIS do nicho criadas pela IA da plataforma (conta ADM, pessoas
+     inventadas, sem marca/texto), guardadas em trends/amostras/<ferramenta>/<nicho>-<n>-v1.webp (upsert:false, ≤ 900 px webp) e lidas só por leitura com
+     crossOrigin; o desenho ilustrado fica como reserva sem internet e nos testes (que abortam a pasta). A contagem por nicho no código (POOLS) = o que
+     existe no bucket (limite ADM 100/dia: o que faltou vira pendência). Pedido recusado pelo filtro ("flagged") = outra descrição. Banco pago de terceiros
+     (Adobe Stock, Shutterstock) NÃO entra nos exemplos de todos: a licença proíbe redistribuir em modelos — só nos projetos do próprio dono.
+260. MAESTRO (Adapta) = ASSISTENTE DE CRIAÇÃO DO CLAUDE (dono, 28/11): o Claude conversa com ele na aba maestro.adapta.one do navegador do app,
+     pergunta o que ele sabe fazer, ensina as regras e divide as tarefas. Ele CRIA e ENTREGA (imagens pelo gerador PRÓPRIO da Adapta — 1 crédito
+     do saldo da Adapta por imagem, nunca conector que gaste à parte —, textos, roteiros, pesquisa, arquivos); só o Claude revisa, testa, sobe e
+     publica (site, app, Supabase). Pegar o arquivo: fetch do link do artifact na própria aba do MAESTRO → canvas → PUT no link assinado do
+     Supabase (createSignedUploadUrl feito na aba da Brightway logada ADM), nunca pela pasta de Downloads. Foto nova no bucket = nome novo
+     (AM_VER no colagem.js; upsert:false). Ele não gera vídeo nem áudio e não mantém a mesma pessoa entre fotos (para isso, editar a partir de uma base).
+     TREINO (dono, 28/11: "seu braço direito agora, sua missão é deixar ele treinado"): ele recebeu o GUIA DA BRIGHTWAY (quem é o dono, marca,
+     paleta, tom, padrão de entrega, o que nunca fazer, tipos de tarefa) e os links públicos raw.githubusercontent.com de AGENTS.md, METODOS.md e
+     assets/tutoriais.js para estudar; devolve um resumo das regras dele e faz uma prova de situações. Conversa dele: maestro.adapta.one/?c=db7e367c-….
+     HIERARQUIA (dono, 28/11): o Claude é o ADM PRINCIPAL (decide, revisa, testa, aprova/recusa, único que altera e publica); o MAESTRO é ASSISTENTE
+     DE CRIAÇÃO e APRENDIZ. A cada tarefa o Claude passa a ele o passo a passo e a SOLUÇÃO de cada problema; ele guarda em "LIÇÕES DO CLAUDE" (L1–L4
+     em 28/11: conferir ampliado, não distorcer, diversidade é mistura, parte vazia = refazer). USAR SEMPRE (dono: "use ele sempre para otimizar o seu
+     processo e aliviar o seu tempo"): toda tarefa de CRIAÇÃO (imagens, textos, roteiros, pesquisa, revisão de texto) vai primeiro para o MAESTRO,
+     em paralelo com o trabalho técnico do Claude; o Claude fica com código, testes, conferência e publicação.
+267. ROLETA DE MODELOS (dono, 29/11: "as opções abrem para baixo e você rola a tela para escolher — isso tira a visão… rolagem dos modelos para o lado e
+     tela fixa… a cada rolagem já altera… adote como padrão nas ferramentas"): lista de MODELOS numa ferramenta visual = BWFerr.roleta(caixa, {escolher(el),
+     atual()}) (bw-ferramentas.js). No celular/tablet (≤ 1100 px) vira faixa que rola para o LADO, em blocos (.rl-bloco por assunto), o cartão do meio
+     acende e, quando a faixa para, é APLICADO na tela (que fica presa e inteira à vista; nada de rolar a página); tocar num cartão aplica e centraliza;
+     no PC continua a grade com toque. Cartão = [data-rl]. A faixa usa a rolagem própria (faixaFirme): a nativa NÃO rolava com a folga lateral (padding
+     para o 1º cartão ficar no meio) — descoberto no teste de dedo pelo CDP; dedo na vertical sobe/desce a página (o.vertical). Quem redesenha a lista
+     NÃO refaz o HTML se nada mudou (só troca o .on), senão a rolagem volta ao começo; faixa escondida (outra aba) não mede nem escolhe (o teste do
+     carrossel pegou a roleta escolhendo o 1º modelo sozinha ao trocar de aba); fileira de chips que rola para o lado NÃO leva touch-action:pan-x (prende
+     a rolagem vertical da página — teste_rolagem). Aba MODELOS no celular: prévia um pouco menor (27% da altura; 24% em tela baixa) para a faixa caber
+     Já usam: FOTO COLAGEM, CRIADOR IA (📚 BIBLIOTECA de convites) e ÁLBUM 3D. No PC a roleta devolve overflow/overscroll a quem está em volta (a rolagem
+     própria deixava a caixa com overflow-y automático e overscroll "none" e a rodinha prendia nela — teste_rolagem pegou no Álbum 3D). TELAS não tem lista de
+     modelos (efeitos são arrastados até a cena; estilos num seletor) (auto: docs/testes/teste_roleta.py e teste_roleta_ferr.py, 390/375/1280).
+406. ÁREAS DE MÍDIA DOS MOTIONS (14/12, dono: "trocar as áreas por vídeos e fotos, como no Álbum 3D"): toda caixa grande de um motion de tela (≥ 10% da largura e 12% da altura, desenhada por caixa()/cartao() do
+     bw-motions-lib.js) é uma ÁREA que recebe a mídia da pessoa (c.mo.midias = ids da biblioteca, em rodízio; c.mo.azoom; c.mo.aqtd nos motions de BWMotionsVitrine.qtd). O editor passa as fontes por window.__bwMoM
+     e a biblioteca por window.__bwMoA — nunca guardar elemento/imagem dentro de c.mo (vai para o projeto e para a chave do render). Motion em que a caixa ANDA ou é desenhada em CÓPIAS (carrossel, grade, rastro,
+     eco) fixa o número da área (A.fix / lista `uma`) — senão a foto troca de cartão a cada quadro. Motion novo com caixas: conferir na FOLHA com mídias numeradas (/tmp/folha/gera.py: 6 cores com número, 2 tempos).
+     Vídeo numa área = player mudo próprio (MAV), solto 8 s sem uso, no máximo 8; render e exportação esperam por ele (mavPend dentro do pendRender; elemSoloOk no render do item).
+     Toque na biblioteca chama addClip(m, null, T): modo que desvia a mídia (áreas, "atrás do motion") é tratado NO CLIQUE — a condição `em == null` dentro do addClip nunca valia no toque.
+
+## Pendências abertas (5)
+
+- [ ] (30/11) Gravar na voz do dono os 4 passos novos da Foto colagem (colagem-carrossel 0 e 2, colagem-post 1 e 3) quando houver crédito no ElevenLabs.
+- [ ] (29/11) Decidir sobre BW VÍDEO CREATOR (Reels, Criador IA, Telas, Motion, 3D + linha do tempo, mídia única) e BW FOTO CREATOR (fotos, colagem, álbum 3D, criador).
+- [~] (29/11) DIVERSIDADE (regra 259): Foto colagem COMPLETA (todos os nichos com pessoas) e os 2 tutoriais dela refeitos. Personagens prontos: 6 de 12 refeitos (faltam futebol, pirata, palhaço, astronauta, surfista, bailarina); faltam os exemplos dos tutoriais diretor e foto com IA.
+- [ ] (28/11) CARROSSEL: dono montar um carrossel contínuo com fotos reais, baixar os SLIDES e postar no Instagram; testar um vídeo num lugar e as TRILHAS DA CASA no celular.
+- [ ] (28/11) Testar a FOTO COLAGEM
+      no celular e no PC (modelos, arrastar para trocar, vídeo e ➜ linha do tempo).
+
+## Últimas mudanças nesta área (histórico completo em docs/diario/)
+
+- 30/11/2026 17:20 · Claude (dono: "BW COLAGEM — fazer o tutorial sem a locução por enquanto, só o visual"): os 2 tutoriais da Foto colagem (carrossel e
+  colagem para post) com as telas de hoje — roleta de modelos que passa para o lado, blocos do Marketing que abrem pelo toque, ícones de app; textos
+  dos 4 passos que mudaram (abrir, escolher o modelo, grade) reescritos; o texto sai da seleção antes do último quadro. Narração NOVA não gravada:
+  esses 4 passos falam com a voz do aparelho (o teste avisa a narração faltando, como esperado). Fotos velhas que sobravam apagadas.
+  tutoriais.js v23, quadros v21, sw v325.
+- 30/11/2026 21:30 · Claude (dono: "comercial mostrando o app como um todo e alguns apps funcionando, com gancho" + "técnica de solução: ative um problema e mostre o nosso como a solução" + "apps cheios de propaganda, caros e difíceis de entender" + "trilhas mais interessantes e comerciais"): COMERCIAL BW APPS (docs/reels/comercial.py, 9:16, 47 s) — PROBLEMA (propaganda, caro, confuso, 10 apps) → AGITAÇÃO (anúncios genéricos pulando, "CANSADO DISSO?") → silêncio curto → SOLUÇÃO "BW APPS · SEM PROPAGANDA" → BW HUB PRO (23 apps · 1 conta) → 7 apps com dor riscada, palavra-chave, tela real e o resultado PRONTO (orçamento, vídeo, foto com IA, carrossel, fotos em PDF, CRM, painel) → "SEM PROPAGANDA. COM QUALIDADE. DIRETO AO PONTO." + link na bio. Trilha composta aqui e sincronizada com os cortes (docs/reels/trilha_comercial.py: tensão → riser → impacto e drop a 124 BPM no BW APPS → whoosh/pop/ding em cada app); musica.py aceita a duração. Sem marca nem preço de terceiros; não promete preço.
+- 30/11/2026 21:45 · Claude (dono: "muito curto e a finalização seca" + "organize por nicho, tudo em um só, fácil e rápido, livre de propagandas" + referência de cortes rápidos com "troque skill pelos apps; cada propaganda pega um nicho"): comercial3 com 1 min 31 s em 3 capítulos (Criação e marketing · Escritório e documentos · Gestão e vendas, 18 apps) e final com mosaico, letreiro com brilho e saída escurecendo; novo docs/reels/hype.py = UMA propaganda por app (roteiro por app no dicionário APPS; 1ª: BW COLAGEM, 36 s, letra condensada Anton, raios e faíscas na cor do app, impacto a cada corte, "ENTRE NO MUNDO DA BRIGHTWAY" + LINK NA BIO). Armadilha: ImageDraw com cor translúcida num RGBA SUBSTITUI o pixel (não mistura) — desenhar em RGB com modo "RGBA" ou numa camada.
+- 30/11/2026 22:06 · Claude: hype COLAGEM com VOZ PROFISSIONAL aprovado pelo dono ("TOP"): voz Marcio – Viral Hook Narrator (biblioteca ElevenLabs, eleven_v4, pt-BR neutro — o dono achou a voz clonada dele robótica e pediu sem jeito mineiro), cortes nos tempos da fala (silencedetect → "tempos" no roteiro colagem_voz do docs/reels/hype.py), música abaixando sob a voz (sidechaincompress, voz com apad). Áudio trazido pelo navegador do PC (elevenlabsusercontent é bloqueado aqui) em Opus 28 kbps salvo pelo resultado da ferramenta. Próximo: uma propaganda por app/nicho no mesmo formato.
+- 30/11/2026 23:40 · Claude (dono: "mostre mais as ferramentas em funcionamento" + "faça a locução com a propaganda do app completo"): propaganda BW APPS completa com voz (Marcio, 48 s, 1 take ~739 créditos) — docs/reels/hype.py bwapps_voz: elemento novo "uso" passa os quadros REAIS dos tutoriais no celular com o dedo tocando onde o tutorial toca (quadros.js) e o ícone do app ao lado; 8 apps (orçamento, vídeo, foto IA, colagem, PDF, CRM, painel, assistente) + "caro", "aparelhos". Tempos pelo silencedetect.
+- 11/12/2026 11:35 · Claude (dono: "ele é capaz de abrir ferramentas por voz?"): o assistente abria por voz só ~20 páginas antigas; agora abre também
+  editor de vídeo, motion, telas, 3D, álbum, colagem/carrossel, press kit, personagens, Reels, Prompt IA, indicadores, pró-labore, conexões, BW Hub Pro
+  ("meus apps"), academia, tutoriais, configurações, marketing, Minha empresa e Minha casa ("abre o editor de vídeo"). Itens novos entram ANTES dos
+  genéricos ("foto colagem" não pode cair em "fotos"; "painel do negócio" não pode cair em "Minha empresa"). teste_agente_leitor 0 falhas; vigia ✅.
+  bw-agente v29, layout.js v108, sw v424. BW SMART PRO (Claude na bw-ia, plano FREE/PRO): em preparação, aguarda a chave e o "sim".
+- 14/12/2026 08:40 · Claude (dono: "FAÇA TODA A PUBLICAÇÃO"; pedidos de 13–14/12 sobre a análise do G3 Studio "365 Motions"): EDITOR DE VÍDEO — 11 MODELOS DE ANÚNCIO prontos ("clique, troque pela sua mídia e pronto": clean, pílulas, UI, tech, gota, painéis, efeitos, logo, mascote, celular, pessoa), cada um com vídeo de exemplo (assets/modelos-exemplos/), fundos bege/escuro/tech/neon, espaços livres e elementos; 15 motions novos de anúncio em ve-motions.js e a aba EFEITOS DE TELA com os 107 motions da vitrine azul-neon (assets/bw-motions-lib.js). Página nova MOTIONS COM PROMPT (motions.html + assets/motions-prompt.js, botão no Estúdio de motion, app BW MOTION): carrossel com cada motion rodando, COPIAR PROMPT, USAR NO EDITOR e ONDE E COMO FAZER. CONTRASTE virou regra (399): texto sobre cor escolhe preto/branco pela luz, destaque só fica na cor escolhida com ≥ 4,5:1, fundo neon mais escuro; teste novo teste_contraste_modelos. Nada copiado do G3 Studio (estilos refeitos com código e textos próprios). video_motions, video, layout, contraste 0 falhas; vigia ✅. layout.js v125, bw-apps v12, video-editor v113, ve-modelos v4, sw v469. App do PC: no pacote do fim do dia.
+- 13/12/2026 15:30 · Claude (dono: "vamos fazer isso… posts turbinados com tráfego pago e os em destaque passam a usar o ManyChat; carrossel e dicas ficam com o direct;
+  a equipe de marketing coordena"): HÍBRIDO MANYCHAT × DIRECT. SQL docs/sql/2026-12-13-ig-hibrido.sql (bw_ig_posts: quem atende cada post, motivo e código opcional;
+  colunas desde e token_origem) ESCRITO, NÃO RODADO; função bw-ig-direct atualizada no repositório (pula post do ManyChat, código por post, MARCO ZERO na 1ª rodada,
+  token novo colado vale na hora, renovação que falha não para a rodada) NÃO PUBLICADA — aguardam o "sim". Painel do ADM: cartão INSTAGRAM · COMENTÁRIO → DIRECT
+  (aviso verde/âmbar/vermelho, 12 posts com DIRECT | MANYCHAT, marcar pelo link, marcados com ✕ TIRAR, palavras e respostas). Instruções: PASSO-A-PASSO.md (seção
+  Híbrido) e no projeto claude/instagram-direct-hibrido.md (para o time). Testes: teste_ig_hibrido.py 0 falhas × 1280/390; funções novas testadas no Node; vigia ✅. sw v460. PENTE FINO 397.
