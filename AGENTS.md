@@ -94,7 +94,7 @@ O script sobe o `?v=` dos assets mudados em todas as páginas e o `CACHE` do `sw
 | docs/regras/investimentos-e-gestao-de-casa.md | Investimentos e gestão da casa | 7 | 14 KB |
 
 
-Arquivo mestre com todas as 0 regras: `docs/regras/PENTE-FINO.md`.
+Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 
 ## Como testar (rotina curta)
 - Testes em `docs/testes/` (Playwright; rodar UM POR VEZ; importam `_sem_sri.py`). Toque real pelo CDP. Conferir o ARQUIVO final (ffprobe etc.).
