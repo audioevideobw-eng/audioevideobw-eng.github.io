@@ -716,39 +716,87 @@
      Faz, no aparelho, uma cópia do TRECHO usado do take com os quadros de trás para a frente (e o som invertido) e troca a mídia do take por ela.
      De novo = volta ao original (c.inv guarda a mídia e o corte de antes). Até 60 s de trecho. */
   var INVF = false;
-  async function inverter() { var c = sel(); if (!c || c.tipo !== "video") { aviso("Escolha um take de VÍDEO para tocar ao contrário.", true); return; } if (c.trava) { avisoTrava(); return; }
-    if (c.inv) { soltarEl(c.id); c.mid = c.inv.mid; c.corte = c.inv.corte; delete c.inv; tudo(); aviso("⇄ O take voltou a tocar para a frente."); return; }
-    if (INVF) { aviso("Já estou fazendo um reverso — espere terminar.", true); return; }
-    var m = MID[c.mid]; if (!m || !m.blob) { aviso("A mídia deste take ainda não está pronta.", true); return; }
-    if (!window.VideoEncoder || !window.VideoFrame || !window.BWReelsCelular || !BWReelsCelular._mp4 || !window.BWProxy) { aviso("Este navegador não faz o reverso (use o Chrome atualizado).", true); return; }
-    var a = c.corte || 0, b = Math.min(m.dur || 0, a + c.dur * vel(c)), dur = Math.round((b - a) * 1000) / 1000; if (!(dur > 0.1)) return;
-    if (dur > 60) { aviso("Reverso: até 60 s. Divida o take e inverta o pedaço.", true); return; }
-    if (TOCANDO) parar(); INVF = true; var id = c.id, v = document.createElement("video"), url = URL.createObjectURL(m.blob), fps = 30, N = Math.max(1, Math.round(dur * fps));
+  /* REFAZER (17/12): base comum do reverso e da curva de velocidade. Lê o trecho [a,b] do take quadro a quadro, monta um MP4 novo
+     (o.tFonte(seg) diz de que segundo da fonte vem cada instante da saída; o.som(L,sr,i0) devolve o som já transformado) e devolve a mídia nova. */
+  async function refazer(c, o) { var m = MID[c.mid];
+    if (!window.VideoEncoder || !window.VideoFrame || !window.BWReelsCelular || !BWReelsCelular._mp4 || !window.BWProxy) throw new Error("este navegador não faz (use o Chrome atualizado)");
+    var a = o.a, b = o.b, dur = o.dur, id = c.id, v = document.createElement("video"), url = URL.createObjectURL(m.blob), fps = 30, N = Math.max(1, Math.round(dur * fps));
     v.muted = true; v.playsInline = true; v.preload = "auto"; v.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1"; document.body.appendChild(v); v.src = url;
-    var fim = function () { INVF = false; try { v.removeAttribute("src"); v.load(); v.remove(); } catch (e) {} URL.revokeObjectURL(url); };
+    var fim = function () { try { v.removeAttribute("src"); v.load(); v.remove(); } catch (e) {} URL.revokeObjectURL(url); };
     var espera = function (ev, ms) { return new Promise(function (ok, no) { var t = setTimeout(function () { no(new Error("demorou")); }, ms); v.addEventListener(ev, function f() { v.removeEventListener(ev, f); clearTimeout(t); ok(); }); }); };
-    try { aviso("⏳ Preparando o reverso…");
+    try { aviso("⏳ Preparando " + o.rot + "…");
       if (!(v.readyState >= 1)) await espera("loadedmetadata", 20000); if (!v.videoWidth) throw new Error("o navegador não abriu o vídeo");
       var W0 = v.videoWidth, H0 = v.videoHeight, k = Math.min(1, 1080 / Math.min(W0, H0)), ow = Math.max(2, Math.round(W0 * k / 2) * 2), oh = Math.max(2, Math.round(H0 * k / 2) * 2);
       var cfg = await BWReelsCelular.configVideo(ow, oh, fps); if (!cfg) throw new Error("este aparelho não comprime " + ow + "×" + oh); cfg.bitrate = Math.round(Math.max(3e6, Math.min(14e6, 8e6 * ow * oh / (1920 * 1080))));
       var am = [], avcC = null, er = null, enc = new VideoEncoder({output: function (ch, meta) { if (meta && meta.decoderConfig && meta.decoderConfig.description) avcC = meta.decoderConfig.description; var d = new Uint8Array(ch.byteLength); ch.copyTo(d); am.push({dados: d, ts: ch.timestamp, chave: ch.type === "key"}); }, error: function (x) { er = x; }});
-      enc.configure(cfg); var kc = document.createElement("canvas"); kc.width = ow; kc.height = oh; var kx = kc.getContext("2d"), ultP = -1;
+      enc.configure(cfg); var kc = document.createElement("canvas"); kc.width = ow; kc.height = oh; var kx = kc.getContext("2d"), ultP = -1, tAnt = -1;
       for (var j = 0; j < N; j++) { if (er) throw er; if (!P.clips.some(function (x) { return x.id === id; })) throw new Error("o take saiu da linha do tempo");
-        var t = Math.min(b - 0.001, Math.max(a, b - (j + 0.5) / fps)); v.currentTime = t; await espera("seeked", 8000);
+        var t = Math.min(b - 0.001, Math.max(a, o.tFonte((j + 0.5) / fps)));
+        if (Math.abs(t - tAnt) > 0.004) { v.currentTime = t; await espera("seeked", 8000); tAnt = t; }
         kx.drawImage(v, 0, 0, ow, oh); var vf = new VideoFrame(kc, {timestamp: Math.round(j * 1e6 / fps)}); enc.encode(vf, {keyFrame: j % 15 === 0}); vf.close();
         while (enc.encodeQueueSize > 6) await new Promise(function (ok) { setTimeout(ok, 5); });
-        var pc = Math.floor(j / N * 90); if (pc >= ultP + 5) { ultP = pc; aviso("⏳ Fazendo o reverso: " + pc + "%"); } }
+        var pc = Math.floor(j / N * 90); if (pc >= ultP + 5) { ultP = pc; aviso("⏳ Fazendo " + o.rot + ": " + pc + "%"); } }
       await enc.flush(); enc.close(); if (er) throw er; if (!avcC || !am.length) throw new Error("o navegador não entregou o vídeo");
-      am.sort(function (x, y) { return x.ts - y.ts; }); am.forEach(function (x, i) { x.dur = Math.round(90000 / fps); });
+      am.sort(function (x, y) { return x.ts - y.ts; }); am.forEach(function (x) { x.dur = Math.round(90000 / fps); });
       var trilhas = [{tipo: "v", escala: 90000, w: ow, h: oh, amostras: am, stsd: BWReelsCelular._stsdVideo(ow, oh, avcC)}];
-      aviso("⏳ Fazendo o reverso: som");
-      try { var so = await BWProxy._lerSom(m.blob, {}); if (so && so.L) { var i0 = Math.max(0, Math.floor(a * so.sr)), i1 = Math.min(so.L.length, Math.ceil(b * so.sr)), L = so.L.slice(i0, i1).reverse(), R = (so.R || so.L).slice(i0, i1).reverse();
+      aviso("⏳ Fazendo " + o.rot + ": som");
+      try { var so = await BWProxy._lerSom(m.blob, {}); if (so && so.L) { var i0 = Math.max(0, Math.floor(a * so.sr)), i1 = Math.min(so.L.length, Math.ceil(b * so.sr));
+        var L = o.som(so.L.subarray(i0, i1), so.sr), R = o.som((so.R || so.L).subarray(i0, i1), so.sr);
         var ta = await BWProxy._somAac({L: L, R: R, sr: so.sr}); if (ta) trilhas.push(ta); } } catch (e) {}
       var saida = BWReelsCelular._mp4(trilhas, Math.round(dur * 1000)); fim();
-      var nm = await porMidia(saida, String(m.nome || "take").replace(/\.[^.]+$/, "").slice(0, 44) + " (reverso)", "video", null, dur);
+      var nm = await porMidia(saida, String(m.nome || "take").replace(/\.[^.]+$/, "").slice(0, 40) + " (" + o.sufixo + ")", "video", null, dur);
+      return {m: nm, som: trilhas.length > 1};
+    } catch (e) { fim(); throw e; }
+  }
+  /* REVERSO (17/12, pedido do dono "faça os recursos novos"). De novo = volta ao original (c.inv guarda a mídia e o corte de antes). Até 60 s de trecho. */
+  async function inverter() { var c = sel(); if (!c || c.tipo !== "video") { aviso("Escolha um take de VÍDEO para tocar ao contrário.", true); return; } if (c.trava) { avisoTrava(); return; }
+    if (c.inv) { soltarEl(c.id); c.mid = c.inv.mid; c.corte = c.inv.corte; delete c.inv; tudo(); aviso("⇄ O take voltou a tocar para a frente."); return; }
+    if (c.curva) { aviso("Tire a curva de velocidade antes de inverter o take.", true); return; }
+    if (INVF) { aviso("Já estou refazendo um take — espere terminar.", true); return; }
+    var m = MID[c.mid]; if (!m || !m.blob) { aviso("A mídia deste take ainda não está pronta.", true); return; }
+    var a = c.corte || 0, b = Math.min(m.dur || 0, a + c.dur * vel(c)), dur = Math.round((b - a) * 1000) / 1000; if (!(dur > 0.1)) return;
+    if (dur > 60) { aviso("Reverso: até 60 s. Divida o take e inverta o pedaço.", true); return; }
+    if (TOCANDO) parar(); INVF = true; var id = c.id;
+    try { var r = await refazer(c, {rot: "o reverso", sufixo: "reverso", a: a, b: b, dur: dur, tFonte: function (s) { return b - s; }, som: function (x) { return x.slice().reverse(); }});
       var c2 = P.clips.filter(function (x) { return x.id === id; })[0]; if (!c2) return;
-      soltarEl(c2.id); c2.inv = {mid: c2.mid, corte: c2.corte || 0}; c2.mid = nm.id; c2.corte = 0; SEL = c2.id; desenharLib(); tudo(); aviso("⇄ Pronto: o take toca ao contrário" + (trilhas.length > 1 ? "." : " (sem som)."));
-    } catch (e) { fim(); aviso("Não deu para fazer o reverso: " + String(e && e.message || e).slice(0, 40), true); }
+      soltarEl(c2.id); c2.inv = {mid: c2.mid, corte: c2.corte || 0}; c2.mid = r.m.id; c2.corte = 0; SEL = c2.id; desenharLib(); tudo(); aviso("⇄ Pronto: o take toca ao contrário" + (r.som ? "." : " (sem som)."));
+    } catch (e) { aviso("Não deu para fazer o reverso: " + String(e && e.message || e).slice(0, 40), true); } finally { INVF = false; }
+  }
+  /* CURVA DE VELOCIDADE (17/12, como a "curva" do CapCut e o speed ramp do Premiere): a velocidade muda DENTRO do take.
+     Pontos [posição no trecho 0..1, velocidade]; entre eles a velocidade vai mudando aos poucos. O take é refeito no aparelho com a curva
+     (imagem e som acompanham; o som muda de tom junto, como fita) e os takes seguintes andam junto. De novo em "Sem curva" = volta ao original. */
+  var CURVAS = [
+    {id: "heroi", rot: "Herói", dica: "normal, câmera lenta no meio, normal", p: [[0, 1], [0.35, 1], [0.45, 0.3], [0.6, 0.3], [0.7, 1], [1, 1]]},
+    {id: "montagem", rot: "Montagem", dica: "rápido, lento no meio, rápido", p: [[0, 2.5], [0.3, 2.5], [0.42, 0.5], [0.58, 0.5], [0.7, 2.5], [1, 2.5]]},
+    {id: "bala", rot: "Bala", dica: "lento, dispara no meio, lento", p: [[0, 0.4], [0.3, 0.6], [0.5, 4], [0.7, 0.6], [1, 0.4]]},
+    {id: "acelerar", rot: "Acelerar", dica: "começa lento e termina rápido", p: [[0, 0.5], [1, 3]]},
+    {id: "frear", rot: "Frear", dica: "começa rápido e termina lento", p: [[0, 3], [1, 0.4]]}
+  ];
+  function curvaV(p, u) { for (var i = 1; i < p.length; i++) if (u <= p[i][0]) { var q = p[i - 1], r = p[i], f = (u - q[0]) / Math.max(1e-6, r[0] - q[0]); return q[1] + (r[1] - q[1]) * f; } return p[p.length - 1][1]; }
+  /* tabela: para cada pedacinho do trecho da fonte, quanto tempo de saída ele ocupa (L·du / v). Devolve a duração e a função saída→fonte. */
+  function curvaTabela(p, L) { var n = 2000, tt = new Float64Array(n + 1); for (var i = 1; i <= n; i++) { var u = (i - 0.5) / n; tt[i] = tt[i - 1] + L / n / Math.max(0.05, curvaV(p, u)); }
+    var D = tt[n]; return {dur: D, fonte: function (t) { if (t <= 0) return 0; if (t >= D) return L; var lo = 0, hi = n; while (hi - lo > 1) { var mi = (lo + hi) >> 1; if (tt[mi] <= t) lo = mi; else hi = mi; } return (lo + (t - tt[lo]) / Math.max(1e-9, tt[hi] - tt[lo])) / n * L; }}; }
+  function andarDepois(c, fim0, d) { var n = 0, junto = fam(c.trilha) === "v"; if (d) P.clips.forEach(function (x) { if (x !== c && (junto || x.trilha === c.trilha) && x.ini >= fim0 - 0.01) { x.ini = Math.max(0, Math.round((x.ini + d) * 100) / 100); n++; } }); return n; }
+  async function curvaVel(qual) { var c = sel(); if (!c || c.tipo !== "video") { aviso("Escolha um take de VÍDEO para a curva de velocidade.", true); return; } if (c.trava) { avisoTrava(); return; }
+    var fim0, d;
+    if (c.curva) { if (INVF) return; soltarEl(c.id); var k0 = c.curva; fim0 = c.ini + c.dur; c.mid = k0.mid; c.corte = k0.corte; c.vel = k0.vel; c.dur = k0.dur; delete c.curva;
+      d = Math.round((c.ini + c.dur - fim0) * 100) / 100; andarDepois(c, fim0, d);
+      if (!qual || qual === k0.id) { tudo(); aviso("A curva saiu: o take voltou à velocidade de antes."); return; } }
+    if (!qual) { aviso("Este take não tem curva de velocidade."); return; }
+    var cv = CURVAS.filter(function (x) { return x.id === qual; })[0]; if (!cv) return;
+    if (INVF) { aviso("Já estou refazendo um take — espere terminar.", true); return; }
+    var m = MID[c.mid]; if (!m || !m.blob) { aviso("A mídia deste take ainda não está pronta.", true); return; }
+    var a = c.corte || 0, b = Math.min(m.dur || 0, a + c.dur * vel(c)), L = Math.round((b - a) * 1000) / 1000; if (!(L > 0.3)) { aviso("Take curto demais para a curva.", true); return; }
+    if (L > 60) { aviso("Curva: até 60 s de take. Divida o take e aplique no pedaço.", true); return; }
+    var tb = curvaTabela(cv.p, L), D = Math.round(tb.dur * 1000) / 1000;
+    if (TOCANDO) parar(); INVF = true; var id = c.id;
+    try { var r = await refazer(c, {rot: "a curva", sufixo: "curva " + cv.rot.toLowerCase(), a: a, b: b, dur: D, tFonte: function (s) { return a + tb.fonte(s); },
+        som: function (x, sr) { var n = Math.max(1, Math.round(D * sr)), y = new Float32Array(n); for (var i = 0; i < n; i++) { var f = tb.fonte(i / sr) * sr, i0 = Math.floor(f), q = f - i0; y[i] = i0 + 1 < x.length ? x[i0] * (1 - q) + x[i0 + 1] * q : (x[x.length - 1] || 0); } return y; }});
+      var c2 = P.clips.filter(function (x) { return x.id === id; })[0]; if (!c2) return;
+      soltarEl(c2.id); fim0 = c2.ini + c2.dur; c2.curva = {id: cv.id, mid: c2.mid, corte: c2.corte || 0, vel: vel(c2), dur: c2.dur}; c2.mid = r.m.id; c2.corte = 0; c2.vel = 1; c2.dur = Math.round(D * 100) / 100;
+      d = Math.round((c2.ini + c2.dur - fim0) * 100) / 100; var n = andarDepois(c2, fim0, d);
+      SEL = c2.id; desenharLib(); tudo(); aviso("〰 Curva " + cv.rot + " pronta" + (n ? ". Os takes seguintes andaram junto." : "."));
+    } catch (e) { tudo(); aviso("Não deu para fazer a curva: " + String(e && e.message || e).slice(0, 40), true); } finally { INVF = false; }
   }
   // CONGELAR QUADRO (CapCut): a imagem do quadro da agulha vira um clipe parado de 2 s e o resto do clipe vem depois
   async function congelar() { var c = sel(); if (!c || c.tipo !== "video") { aviso("Escolha um clipe de VÍDEO e ponha a agulha no ponto que quer congelar.", true); return; }
@@ -2412,7 +2460,9 @@
       '<p class="ve-sub">REVERBERAÇÃO (som de sala)</p><div class="ve-chips">' + REVS.map(function (r, i) { return '<button type="button" data-rev="' + i + '"' + ((+c.rev || 0) === i ? ' class="on"' : "") + '>' + (r ? r.nome : "Desligado") + '</button>'; }).join("") + '</div>' +
       '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="somTodos">⇉ USAR ESTA LIMPEZA NOS OUTROS TAKES DE FALA</button></div>' +
       '<p class="ve-nota" style="margin:6px 0 0">Entrada e saída suave do som ficam em TEMPO E CAMADA. Tudo é feito neste aparelho; o que você ouve é o que sai no vídeo.</p>');
-    if (c.tipo === "video" || c.tipo === "audio") h += g("vel", "VELOCIDADE", '<div class="ve-chips">' + VELS.map(function (v) { return '<button type="button" data-vel="' + v + '"' + (vel(c) === v ? ' class="on"' : "") + '>' + String(v).replace(".", ",") + '×</button>'; }).join("") + '</div>' + (c.tipo === "video" ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="congelar">❄ CONGELAR QUADRO</button><button class="ve-bt' + (c.inv ? ' on' : '') + '" type="button" data-acao="inverter">⇄ ' + (c.inv ? 'TIRAR O REVERSO' : 'TOCAR AO CONTRÁRIO') + '</button></div>' : ""), true);
+    if (c.tipo === "video" || c.tipo === "audio") h += g("vel", "VELOCIDADE", '<div class="ve-chips">' + VELS.map(function (v) { return '<button type="button" data-vel="' + v + '"' + (vel(c) === v ? ' class="on"' : "") + '>' + String(v).replace(".", ",") + '×</button>'; }).join("") + '</div>' + (c.tipo === "video" ? '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="congelar">❄ CONGELAR QUADRO</button><button class="ve-bt' + (c.inv ? ' on' : '') + '" type="button" data-acao="inverter">⇄ ' + (c.inv ? 'TIRAR O REVERSO' : 'TOCAR AO CONTRÁRIO') + '</button></div>'
+      + '<div class="ve-nota">CURVA — a velocidade muda dentro do take</div><div class="ve-chips">' + CURVAS.map(function (k) { return '<button type="button" data-curva="' + k.id + '" title="' + k.dica + '"' + (c.curva && c.curva.id === k.id ? ' class="on"' : "") + '>' + k.rot + '</button>'; }).join("")
+      + '<button type="button" data-curva=""' + (c.curva ? "" : ' class="on"') + '>Sem curva</button></div>' : ""), true);
     if (visual && c.tipo !== "texto" && c.tipo !== "elemento") { var tt = c.trans && c.trans.tipo || "";
       h += g("trans", "TRANSIÇÃO DE ENTRADA", (anteriorDe(c) ? "" : '<p class="ve-nota" style="margin:0 0 6px">Encoste este clipe no fim de outro (mesma camada) para a transição aparecer.</p>') + '<div class="ve-chips">' + '<button type="button" data-trans=""' + (!tt ? ' class="on"' : "") + '>Corte seco</button>' + Object.keys(TRANS).map(function (k) { return '<button type="button" data-trans="' + k + '"' + (tt === k ? ' class="on"' : "") + '>' + TRANS[k] + '</button>'; }).join("") + '</div>' + (tt ? faixaR("transDur", "Duração", 0.2, 2, (c.trans.dur || 0.6), " s", 0.1) : ""), true);
       if (window.BWTelas) { var tl = c.tela && c.tela.lay || "cheia"; h += g("tela", "▦ DIVISÃO DE TELA", '<div class="ve-chips">' + Object.keys(BWTelas.LAYOUTS).map(function (k) { return '<button type="button" data-tela="' + k + '"' + (tl === k ? ' class="on"' : "") + '>' + (TL_DESC[k] || "") + " " + BWTelas.LAYOUTS[k].nome + '</button>'; }).join("") + '</div>' +
@@ -3013,7 +3063,7 @@
     else if (b.hasAttribute("data-cknivel")) { porNivel(c, +b.dataset.cknivel); tudo(); aviso("Nível " + c.ckNivel + " de 5."); }
     else if (b.dataset.acao === "ckAuto") { var ach = corDoFundo(c); if (ach) { c.ckCor = ach; if (c.ckModo !== "manual") porNivel(c, nivelDoFundo(c)); tudo(); aviso("Fundo encontrado: " + ach + (c.ckModo !== "manual" ? " — nível " + c.ckNivel + " indicado para esta imagem." : ".")); } else aviso("Não achei um fundo verde ou azul nas bordas — use ESCOLHER NA TELA.", true); }
     else if (b.dataset.acao === "ckPegar") { PEGAR_CK = true; cv.style.cursor = "crosshair"; aviso("🎯 Toque no FUNDO do vídeo, na prévia, para escolher a cor."); }
-    else if (b.dataset.acao === "congelar") congelar(); else if (b.dataset.acao === "inverter") inverter();
+    else if (b.dataset.acao === "congelar") congelar(); else if (b.dataset.acao === "inverter") inverter(); else if (b.dataset.curva != null) curvaVel(b.dataset.curva);
     else if (b.hasAttribute("data-kfpre")) { var qm = b.dataset.kfpre; kfPreset(c, qm); tudo(); aviso(qm ? "◆ " + KFPRE[qm].nome + " — toque em ▶ para ver." : "Movimento do meio tirado."); }
     else if (b.hasAttribute("data-kfin") || b.hasAttribute("data-kfout")) { var ent = b.hasAttribute("data-kfin"), qv = ent ? b.dataset.kfin : b.dataset.kfout; c.kfm = c.kfm || {}; if (qv) c.kfm[ent ? "e" : "s"] = qv; else delete c.kfm[ent ? "e" : "s"]; delete c.kfm.vel; kfRefazer(c); tudo(); aviso(qv ? "◆ " + (ent ? "Entrada: " + KFIN[qv].nome : "Saída: " + KFOUT[qv].nome) + " — toque em ▶ para ver." : (ent ? "Entrada tirada." : "Saída tirada.")); }
     else if (b.hasAttribute("data-kfdur")) { var qd = b.dataset.kfdur.split(":"); c.kfm = c.kfm || {}; c.kfm[qd[0] === "e" ? "de" : "ds"] = +qd[1]; kfRefazer(c); tudo(); }
@@ -4315,6 +4365,6 @@
       return {tit: m.titulo, it: m.itens.map(function (x, i) { if (x === "-" || !x || local.test(x.rot)) return null; return {i: i, n: lim1(x.rot), ic: x.icone || "", off: x.off ? 1 : 0, p: x.perigo ? 1 : 0, sub: x.sub ? x.sub.map(function (y, j) { return local.test(y.rot) ? null : {j: j, n: lim1(y.rot), off: y.off ? 1 : 0}; }).filter(Boolean) : null}; }).filter(Boolean)}; },
     menuFazer: function (i, j) { var c = sel(); if (!c || !MENU_CLIP) return false; var m = MENU_CLIP({dataset: {clip: c.id}}), x = m && m.itens && m.itens[i]; if (!x || x === "-") return false; if (j != null && x.sub) x = x.sub[j]; if (!x || x.off || !x.fn || /…\s*$/.test(x.rot)) return false; x.fn(); return true; },
     botao: function (n) { var id = {marcaE: "veMarcaE", marcaS: "veMarcaS", duplicar: "veDuplicar"}[n], b = id && $(id); if (b) b.click(); },   /* controle pelo celular: os mesmos botões do editor */
-    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, addElemento: function () { return addElemento.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, narrar: narrar, inverter: inverter, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
+    P: function () { return P; }, MID: MID, trazerCriacao: trazerCriacao, editarNaOrigem: editarNaOrigem, importar: importar, addClip: function () { return addClip.apply(this, arguments); }, addTexto: function () { return addTexto.apply(this, arguments); }, addElemento: function () { return addElemento.apply(this, arguments); }, porSom: porSom, irPara: irPara, tocar: tocar, parar: parar, total: total, sel: function (id) { SEL = id; tudo(); }, exportar: exportar, tipoGravacao: tipoGravacao, T: function () { return T; }, tocando: function () { return TOCANDO; }, desenhar: desenhar, dividir: function () { return dividir.apply(this, arguments); }, sintetizar: sintetizar, congelar: congelar, narrar: narrar, curvaVel: curvaVel, CURVAS: CURVAS, inverter: inverter, mudarVel: mudarVel, desfazer: desfazer, refazer: refazer, pps: function () { return PPS; }, TRANS: TRANS, EFEITOS: EFEITOS};
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
 })();
