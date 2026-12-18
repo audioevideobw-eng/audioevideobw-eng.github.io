@@ -1167,3 +1167,9 @@ Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/
 - Fechamento mecânico: `python3 docs/automacoes/fechar.py --diario "..." --testes teste_x.py` (versões ?v=, CACHE do sw.js, vigia,
   testes, diário). Opções `--sem-versao` e `--so-diario`. Não faz commit.
 - Skill do roteiro: `docs/skill/bw-plataforma/SKILL.md`. Cópia completa antiga do AGENTS.md: no histórico do git (commit 715dfe7).
+
+## Direct parado por bloqueio da Meta (17/12/2026)
+- Sinal: "Confirmação de conta necessária" em developers.facebook.com/apps (atividade incomum) → TODAS as palavras param.
+- Conserto: o dono entra e clica Confirmar conta → Continuar → código por e-mail (o Claude abre e pede o código; quem digita é o dono).
+- Depois: configadm.html → INSTAGRAM · COMENTÁRIO → DIRECT. A chave de usuário do sistema SOBREVIVEU (não precisou trocar o IG_TOKEN);
+  a fila de comentários de até 7 dias saiu sozinha na rodada seguinte. Falha "#-1 O comentário…" = comentário apagado ou já respondido.
