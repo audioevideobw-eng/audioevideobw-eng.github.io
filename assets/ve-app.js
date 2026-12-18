@@ -32,7 +32,7 @@
     rastro: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
     masc: '<path d="M4 5h16v14H4z" stroke-dasharray="3 2"/><path d="M8 15l3-4 2 2 3-4"/>',
     chroma: '<rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 14l5-4 4 3 3-2 6 5"/>', pos: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
-    kf: '<path d="M12 3l5 9-5 9-5-9z"/><path d="M2 12h3M19 12h3"/>', anima: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', duplicar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',
+    kf: '<path d="M12 3l5 9-5 9-5-9z"/><path d="M2 12h3M19 12h3"/>', mov: '<path d="M4 18C8 18 9 7 14 7h5"/><path d="M16 4l3 3-3 3"/>', anima: '<circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4z"/>', duplicar: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>',
     trocar: '<path d="M4 9h13l-4-4M20 15H7l4 4"/>', apIni: '<path d="M4 4v16"/><path d="M20 12H8M12 8l-4 4 4 4"/>', apFim: '<path d="M20 4v16"/><path d="M4 12h12M12 8l4 4-4 4"/>',
     excluir: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', mais3: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
     editar: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', recortar: '<path d="M6 2v14h14"/><path d="M2 6h14v14"/>', estab: '<rect x="6" y="7" width="12" height="10" rx="2"/><path d="M2 9v6M22 9v6"/>', reenq: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3"/>', batida: '<path d="M2 12h4l2-6 4 12 2-6h8"/>', reverso: '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', sons: '<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/>', importar: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v4h16v-4"/>',
@@ -256,7 +256,7 @@
     if (c.phMusica) L.push(["audio", "Trocar a música", function () { abrir("midia", "ESCOLHA A MÚSICA"); var b = document.querySelector('#veAbas [data-aba="audio"]'); if (b) b.click(); }, "destaque"]);
     var g = function (k, ic, rot) { if (tem(k)) L.push([ic, rot, function () { abrir("g:" + k); }]); };
     if (c.tipo === "texto" && c.leg) { g("legenda", "legenda", "Estilo da legenda"); g("pos", "pos", "Posição"); g("tempo", "anima", "Tempo"); }
-    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); rp(L, "op", "opac", "Opacidade"); g("pos", "pos", "Posição"); g("kf", "kf", "Movimento"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
+    else if (c.tipo === "texto") { g("texto", "editar", "Editar texto"); rp(L, "op", "opac", "Opacidade"); g("pos", "pos", "Posição"); g("mov", "mov", "Movimento"); g("kf", "kf", "Keyframes"); g("rastro", "rastro", "Seguir ponto"); g("tempo", "anima", "Tempo"); }
     else {
       var som = c.tipo === "video", img = c.tipo === "video" || c.tipo === "imagem", volta = function () { CSUB = ""; rapFechar(); faixa(); };
       if (CSUB === "ajustar" && img && window.BWCor) { L = [["voltar", "", volta, "volta"]]; BWCor.CAMPOS.forEach(function (f) { rp(L, f[1], ICAJ[f[1]] || "cor", f[2]); }); g("cor", "cor", "Prontos e mais"); return L; }
@@ -269,7 +269,7 @@
         if (som) L.push(["volume", "Volume", function () { CSUB = "som"; faixa(); rapido("vol", "Volume"); }]);
         if (img && window.BWCor) L.push(["ajustar", "Ajustar", function () { CSUB = "ajustar"; faixa(); rapido("expo", "Exposição"); }]);
         rp(L, "op", "opac", "Opacidade"); L.push(["pos", "Tamanho e posição", function () { CSUB = "pos"; faixa(); rapido("esc", "Tamanho"); }]);
-        g("vel", "vel", "Velocidade"); if (som) L.push(["reverso", c.inv ? "Tirar o reverso" : "Reverso", function () { var v5 = V(); if (v5 && v5.inverter) v5.inverter(); }, c.inv ? "on" : ""]); g("kf", "kf", "Movimento"); g("req", "reenq", "Reenquadrar"); g("estab", "estab", "Estabilizar"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
+        g("vel", "vel", "Velocidade"); if (som) L.push(["reverso", c.inv ? "Tirar o reverso" : "Reverso", function () { var v5 = V(); if (v5 && v5.inverter) v5.inverter(); }, c.inv ? "on" : ""]); g("mov", "mov", "Movimento"); g("kf", "kf", "Keyframes"); g("req", "reenq", "Reenquadrar"); g("estab", "estab", "Estabilizar"); g("cor", "cor", "Cor pronta"); g("efeito", "efe", "Efeitos"); g("trans", "trans", "Transição"); g("ia", "pessoa", "Pessoa (IA)"); g("selm", "masc", "Máscara"); g("rastro", "rastro", "Seguir ponto"); g("chroma", "chroma", "Chroma"); }
       g("ctl", "ctl", "Controle"); g("tempo", "anima", "Animação");
     }
     /* 17/12 dono: "cada ação aparece num lugar só, com um nome só": Dividir, Cortar o começo/fim, Apagar e Trancar ficam SÓ na barra ao lado da prévia */
@@ -303,7 +303,7 @@
   document.addEventListener("click", function (e) { var b = e.target.closest && e.target.closest("#vaFaixa .va-f"); if (!b || !FAIXA._L) return; var it = FAIXA._L[+b.dataset.i]; if (it) it[2](); });
 
   /* ---------- folhas que sobem de baixo ---------- */
-  var NOMES = {kf: "MOVIMENTO E KEYFRAMES", texto: "TEXTO", pos: "TAMANHO E POSIÇÃO", som: "SOM", vel: "VELOCIDADE", bat: "BATIDAS DA MÚSICA", req: "REENQUADRAR SOZINHO", estab: "ESTABILIZAR", trans: "TRANSIÇÃO DE ENTRADA", efeito: "CONTROLE DE EFEITOS", cor: "COR", ia: "PESSOA E FUNDO (IA)", selm: "MÁSCARA POR SELEÇÃO", rastro: "SEGUIR UM PONTO", elem: "ELEMENTO ANIMADO", chroma: "CHROMA KEY", tempo: "TEMPO E CAMADA"};
+  var NOMES = {mov: "MOVIMENTO", kf: "KEYFRAMES", texto: "TEXTO", pos: "TAMANHO E POSIÇÃO", som: "SOM", vel: "VELOCIDADE", bat: "BATIDAS DA MÚSICA", req: "REENQUADRAR SOZINHO", estab: "ESTABILIZAR", trans: "TRANSIÇÃO DE ENTRADA", efeito: "CONTROLE DE EFEITOS", cor: "COR", ia: "PESSOA E FUNDO (IA)", selm: "MÁSCARA POR SELEÇÃO", rastro: "SEGUIR UM PONTO", elem: "ELEMENTO ANIMADO", chroma: "CHROMA KEY", tempo: "TEMPO E CAMADA"};
   function guardar() { [].slice.call(CORPO.children).forEach(function (x) { MOLHO.appendChild(x); }); CORPO.innerHTML = ""; SHEET.removeAttribute("data-g"); }
   function filtrarGrupo(g) { document.querySelectorAll("#vePropCorpo .ve-g").forEach(function (x) { x.classList.toggle("va-fora", x.getAttribute("data-g") !== g); }); }
   /* 23/11 (dono, iPhone: "não abre a área de importação de mídia"): a seção MÍDIA tinha sido FECHADA pela seta (ui_dobras, vale no PC também) e, na folha,
