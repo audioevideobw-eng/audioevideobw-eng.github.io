@@ -6,7 +6,7 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 |---|---|---|---|
 | docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 60 | 50 KB |
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 53 | 40 KB |
-| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 98 | 80 KB |
+| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 98 | 81 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 30 | 27 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 66 | 53 KB |
 | docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 120 | 106 KB |
@@ -21,7 +21,7 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 132 | 108 KB |
 | docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 20 | 22 KB |
 | docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 8 | 16 KB |
-| docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 13 | 21 KB |
+| docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 13 | 20 KB |
 | docs/regras/estudio-de-motion.md | Estúdio de motion e Motions com prompt (BW MOTION) | 9 | 16 KB |
 | docs/regras/telas-em-movimento.md | Telas em movimento (BW TELAS) | 10 | 17 KB |
 | docs/regras/estudio-3d-e-gerador-3d.md | Estúdio 3D, logo 3D, palco/LED e Gerador 3D no PC (BW 3D) | 13 | 20 KB |
