@@ -42,7 +42,20 @@
   function feito(id) { return !!ler().feitos[id]; }
   function marcar(id, sim) { var v = ler(); if (sim) { v.feitos[id] = Date.now(); estudou(v); } else delete v.feitos[id]; gravar(v); }
   function feitosDa(t) { return t.aulas.filter(function (a) { return feito(a.id); }).length; }
-  function aulasDoCurso(c) { var l = []; c.trilhas.forEach(function (tid) { if (TRILHA[tid]) l = l.concat(TRILHA[tid].aulas); }); return l; }
+  /* EM BREVE (18/12/2026, dono: "tarja de em breve nos cursos… deixe só as aulas bônus e curiosidades das redes sociais… indisponível"):
+     só as trilhas em ABERTAS ficam abertas; as outras mostram a tarja EM BREVE, não abrem e somem do plano, da próxima aula e do certificado.
+     Para reabrir um curso: pôr o id da trilha aqui. */
+  var ABERTAS = { pratica: 1 };
+  function aberta(tid) { return !!(ABERTAS[tid] || window.BW_AC_TODAS === true); } /* BW_AC_TODAS: só o teste usa, para provar os cursos fechados */
+  function aulaAberta(a) { var t = a && TRILHA_DE[a.id]; return !!(t && aberta(t.id)); }
+  function cursoAberto(c) { return c.trilhas.some(aberta); }
+  function emBreve() {
+    return '<button class="ac-voltar" type="button" data-ir="">‹ ' + (USER ? "MEU PLANO" : "TODOS OS CURSOS") + '</button>' +
+      '<section class="ac-breve-pg"><span class="ac-tarja">EM BREVE</span><h1>Este curso chega em breve</h1>' +
+      '<p>Estamos gravando as aulas. Enquanto isso, as aulas bônus e as curiosidades das nossas redes estão abertas.</p>' +
+      '<a class="bw-btn pri" href="#t=pratica">▶ VER AS AULAS BÔNUS</a></section>';
+  }
+  function aulasDoCurso(c) { var l = []; c.trilhas.forEach(function (tid) { if (TRILHA[tid] && aberta(tid)) l = l.concat(TRILHA[tid].aulas); }); return l; }
   function feitosDoCurso(c) { return aulasDoCurso(c).filter(function (a) { return feito(a.id); }).length; }
   function totalFeitos() { return Object.keys(ler().feitos).filter(function (k) { return AULA[k]; }).length; }
   function meusCursos() {
@@ -110,6 +123,8 @@
       : '<span class="ac-foto ac-foto-ini" aria-hidden="true">' + esc(((nome || "?").trim()[0] || "?").toUpperCase()) + '</span>';
   }
   function cartaoTrilha(t) {
+    if (!aberta(t.id)) return '<div class="ac-tr ac-breve" aria-disabled="true" style="--c:' + t.cor + '"><span class="ac-tarja">EM BREVE</span><span class="ic">' + t.ic + '</span><b>' + esc(t.nome) + '</b>' +
+      '<small>' + esc(t.f) + '</small><em>INDISPONÍVEL · ' + t.aulas.length + ' aulas</em></div>';
     var n = feitosDa(t);
     return '<a class="ac-tr" href="#t=' + t.id + '" style="--c:' + t.cor + '"><span class="ic">' + t.ic + '</span><b>' + esc(t.nome) + '</b>' +
       '<small>' + esc(t.f) + '</small>' + barra(n, t.aulas.length, t.cor) +
@@ -118,8 +133,8 @@
   function blocoCurso(c) {
     var l = aulasDoCurso(c), n = feitosDoCurso(c);
     return '<section class="ac-curso" style="--c:' + c.cor + '"><div class="ac-curso-cab"><span class="ic">' + c.ic + '</span><div><small>CURSO</small>' +
-      '<h2>' + esc(c.nome) + '</h2><p>' + esc(c.f) + '</p></div><b class="ac-pct">' + pct(n, l.length) + '%</b></div>' + barra(n, l.length, c.cor) +
-      '<div class="ac-trilhas">' + c.trilhas.map(function (tid) { return TRILHA[tid] ? cartaoTrilha(TRILHA[tid]) : ""; }).join("") + '</div>' + blocoCert(c) + '</section>';
+      '<h2>' + esc(c.nome) + '</h2><p>' + esc(c.f) + '</p></div>' + (cursoAberto(c) ? '<b class="ac-pct">' + pct(n, l.length) + '%</b></div>' + barra(n, l.length, c.cor) : '<span class="ac-tarja">EM BREVE</span></div>') +
+      '<div class="ac-trilhas">' + c.trilhas.map(function (tid) { return TRILHA[tid] ? cartaoTrilha(TRILHA[tid]) : ""; }).join("") + '</div>' + (cursoAberto(c) && c.trilhas.every(aberta) ? blocoCert(c) : "") + '</section>';
   }
   function certPronto(c) { var l = aulasDoCurso(c), v = ler(); return l.length > 0 && l.every(function (a) { return v.feitos[a.id] && (!a.q || v.quiz[a.id]); }); }
   function cargaHoras(c) { var min = aulasDoCurso(c).reduce(function (s, a) { return s + a.min * 2; }, 0); return Math.max(1, Math.round(min / 60)); }
@@ -244,8 +259,8 @@
       if (outros.length) h += '<h2 class="ac-sub">OUTROS CURSOS</h2>' + outros.map(blocoCurso).join("");
     } else {
       h += '<section class="ac-hero"><div class="ac-hero-t"><small>CONTEÚDO ABERTO · SEM CADASTRO</small><h1>BW ACADEMIA IA</h1>' +
-        '<p>Aprenda a usar IA no seu negócio, nas redes e nos vídeos com aulas curtas e uma tarefa prática em cada uma. <b>Todo o material está aberto: escolha uma aula e comece agora.</b> Criar conta é opcional.</p>' +
-        '<a class="bw-btn pri ac-cont" href="#a=co-1">▶ COMECE POR AQUI: ' + esc((AULA["co-1"] || {}).t || "") + '</a>' +
+        '<p>Aprenda a usar IA no seu negócio, nas redes e nos vídeos com aulas curtas e uma tarefa prática em cada uma. <b>As aulas bônus e as curiosidades das nossas redes estão abertas; os cursos completos chegam em breve.</b> Criar conta é opcional.</p>' +
+        '<a class="bw-btn pri ac-cont" href="#t=pratica">▶ VER AS AULAS BÔNUS</a>' +
         ' <a class="bw-btn ac-canal" href="' + YT + '" target="_blank" rel="noopener">▶ NOSSO CANAL NO YOUTUBE</a>' +
         ((MATS().length || GUIAS().length) ? ' <a class="bw-btn ac-mats" href="materiais.html?m=todos">📄 MATERIAIS E GUIAS</a>' : "") +
         '</div><div class="ac-hero-ic" aria-hidden="true">🎓</div></section>';
@@ -258,7 +273,7 @@
   }
   /* Sem conta, TODO o material fica aberto (decisão do dono, 13/12). A conta é opcional e o convite diz claramente o que ela acrescenta. */
   function convite() {
-    return '<div class="ac-login"><b>Quer guardar o seu progresso? (opcional)</b><p>Todas as aulas, vídeos, pedidos prontos e dúvidas são abertos — você não precisa de conta para estudar. ' +
+    return '<div class="ac-login"><b>Quer guardar o seu progresso? (opcional)</b><p>As aulas abertas, os vídeos, os pedidos prontos e as dúvidas não pedem conta — você estuda sem cadastro. ' +
       'Com uma conta BW você ganha: plano de estudo com a sua evolução, tarefas marcadas, certificado ao concluir um curso e perguntas à IA da BW. E conhece o app inteiro: empresa, casa, marketing e ferramentas.</p>' +
       '<a class="bw-btn pri" href="login.html?app=academia&volta=' + encodeURIComponent("academia.html" + location.hash) + '">CRIAR CONTA OU ENTRAR</a> ' +
       '<a class="bw-btn" href="academia.html#a=co-1">COMO A BW FUNCIONA</a></div>';
@@ -417,8 +432,8 @@
     if (USER) sincTarefas();
     var m = /#(c|t|a)=([\w-]+)/.exec(location.hash), h;
     if (/^#perfil/.test(location.hash)) h = perfil(!perfilOk() && !ler().perfil.objetivo);
-    else if (m && m[1] === "a" && AULA[m[2]]) h = aula(AULA[m[2]]);
-    else if (m && m[1] === "t" && TRILHA[m[2]]) h = trilha(TRILHA[m[2]]);
+    else if (m && m[1] === "a" && AULA[m[2]]) h = aulaAberta(AULA[m[2]]) ? aula(AULA[m[2]]) : emBreve();
+    else if (m && m[1] === "t" && TRILHA[m[2]]) h = aberta(m[2]) ? trilha(TRILHA[m[2]]) : emBreve();
     else if (m && m[1] === "c") { var c = CURSOS.filter(function (x) { return x.id === m[2]; })[0]; h = c ? curso(c) : indice(); }
     else h = indice();
     box.innerHTML = h;

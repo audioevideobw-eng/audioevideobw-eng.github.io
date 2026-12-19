@@ -31,6 +31,7 @@ def rotear(ctx, logado):
 GANCHO = "window.__salvos=[];var _t=setInterval(function(){if(window.BWSync&&BWSync.antesDeSalvar&&!BWSync.__g){var f=BWSync.antesDeSalvar;BWSync.antesDeSalvar=function(k,v,x){window.__salvos.push(k);return f.apply(this,arguments)};BWSync.__g=1;clearInterval(_t)}},20);"
 IA_STUB = "window.__iaPedidos=[];var _f=window.fetch;window.fetch=function(u,o){if(String(u).indexOf('functions/v1/bw-ia')>=0){window.__iaPedidos.push(JSON.parse(o.body));return Promise.resolve(new Response(JSON.stringify({texto:'**Passo 1**: escreva o objetivo.',modelo:'teste'}),{status:200}))}return _f.apply(this,arguments)};"
 SESSAO_TOKEN = "window.__tok=1;"
+TODAS = "window.BW_AC_TODAS=true;"  # cursos em breve (18/12): os testes antigos rodam com tudo aberto; o bloco EM BREVE prova o fechado
 def png_peq():
     import base64; return base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAQUlEQVR4nO3PQQ0AIBDAsIF/zwdBgjJMTBFIFwx7wLo9P2EAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwdgDB8QHvR5WNIQAAAABJRU5ErkJggg==")
 with sync_playwright() as p:
@@ -39,7 +40,7 @@ with sync_playwright() as p:
         cel = larg < 500
         print(f"\n=== {larg}px · logado ===")
         ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", is_mobile=cel, has_touch=cel, accept_downloads=True)
-        rotear(ctx, True); ctx.add_init_script(GANCHO); ctx.add_init_script(IA_STUB)
+        rotear(ctx, True); ctx.add_init_script(TODAS); ctx.add_init_script(GANCHO); ctx.add_init_script(IA_STUB)
         pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
         estouro = lambda: pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth") > 0
         pg.goto(BASE + "academia.html"); pg.wait_for_timeout(1800)
@@ -120,7 +121,7 @@ with sync_playwright() as p:
         ok(not erros, "sem erro de JS " + "; ".join(erros[:2]))
         ctx.close()
         print(f"=== {larg}px · sem login ===")
-        ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", is_mobile=cel, has_touch=cel); rotear(ctx, False)
+        ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", is_mobile=cel, has_touch=cel); rotear(ctx, False); ctx.add_init_script(TODAS)
         pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(BASE + "academia.html"); pg.wait_for_timeout(1500)
         ok(pg.locator(".ac-curso").count() == 3 and pg.locator(".ac-login").is_visible(), "sem login: vê os 3 cursos e o pedido de conta")
@@ -134,6 +135,33 @@ with sync_playwright() as p:
         pg.click('.ac-op[data-op="1"]'); ok("Isso mesmo" in pg.inner_text("#acRes"), "teste rápido funciona sem conta")
         ok(not erros, "sem erro de JS")
         ctx.close()
+        print(f"=== {larg}px · EM BREVE (padrão do site) ===")
+        for logado in (False, True):
+            ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", is_mobile=cel, has_touch=cel); rotear(ctx, logado)
+            pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
+            if logado:
+                pg.goto(BASE + "academia.html"); pg.evaluate("localStorage.setItem('acad_progresso_u1', '')")
+            pg.goto(BASE + "academia.html"); pg.wait_for_timeout(1500)
+            nm = "logado" if logado else "sem login"
+            if logado and pg.locator("[data-pf-obj]").count():
+                pg.locator("[data-pf-obj]").first.click(); pg.locator("[data-pf-tempo]").first.click(); pg.wait_for_timeout(100)
+                if not pg.locator("[data-pf-curso].sel").count(): pg.locator("[data-pf-curso]").first.click()
+                pg.click("[data-pf-salvar]"); pg.wait_for_timeout(600)
+            abertas = pg.locator("a.ac-tr").count(); breves = pg.locator(".ac-tr.ac-breve").count()
+            ok(breves >= 7 and abertas >= 1, f"{nm}: cursos com tarja EM BREVE ({breves}) e só as aulas bônus abertas ({abertas})")
+            ok(all(h == "#t=pratica" for h in pg.eval_on_selector_all("a.ac-tr", "l=>l.map(a=>a.getAttribute('href'))")), f"{nm}: a única trilha aberta é a dos bônus")
+            pg.goto(BASE + "academia.html#a=zero-2"); pg.wait_for_timeout(400)
+            ok(pg.locator(".ac-breve-pg").is_visible() and pg.locator(".ac-texto").count() == 0, f"{nm}: link direto de aula fechada mostra EM BREVE")
+            pg.goto(BASE + "academia.html#t=ferramentas"); pg.wait_for_timeout(400)
+            ok(pg.locator(".ac-breve-pg").is_visible(), f"{nm}: trilha fechada mostra EM BREVE")
+            pg.goto(BASE + "academia.html#a=bonus-5-prompts-muse"); pg.wait_for_timeout(400)
+            ok(pg.locator(".ac-texto").count() == 1, f"{nm}: aula bônus abre normal")
+            pg.goto(BASE + "academia.html"); pg.wait_for_timeout(500)
+            cont = pg.locator(".ac-cont").first.get_attribute("href") or ""
+            ok("pratica" in cont or "bonus" in cont or "pp-" in cont, f"{nm}: botão do topo leva às aulas bônus ({cont})")
+            ok(pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth") <= 0, f"{nm}: sem rolagem para o lado")
+            ok(not erros, f"{nm}: sem erro de JS " + "; ".join(erros[:2]))
+            ctx.close()
     b.close()
 srv.shutdown()
 print("\n" + ("✅ 0 falhas" if not falhas else f"❌ {len(falhas)} falha(s): " + " | ".join(falhas)))
