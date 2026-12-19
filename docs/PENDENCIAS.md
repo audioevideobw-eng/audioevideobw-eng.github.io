@@ -248,3 +248,4 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
       17/11 00:10: SOM confirmado pelo dono em PC, Android e iPhone (no iPhone só com o silencioso desligado). Voz masculina nos celulares:
       depende da voz do aparelho (iPhone: baixar "Felipe"; Android: voz padrão) ou da voz neural (não feita, aguarda o dono).
 - [ ] (17/12, Claude · EDITOR) NARRAÇÃO da v125: conferir o microfone no app Android (.apk: RECORD_AUDIO + liberar na WebView) e no app do PC (permissão de mídia do Electron) — é da PLATAFORMA. No navegador funciona.
+- [ ] (18/12, Claude · EDITOR) APP ANDROID (.apk), da PLATAFORMA: quando a WebView cai por falta de memória (onRenderProcessGone) o app fecha inteiro. Tratar onRenderProcessGone → retornar true e recarregar a página (o editor reabre o projeto guardado e avisa a queda). Pedido vindo do 🩺 de 18/12 (render no Android).

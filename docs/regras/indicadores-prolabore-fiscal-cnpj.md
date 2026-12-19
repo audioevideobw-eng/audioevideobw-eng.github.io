@@ -97,14 +97,6 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 16/12/2026 12:20 · Claude (dono: "crie na gestão de negócio a aba MEU CNPJ… dados mais comuns da empresa… automação para enviar dados de recebimento, chaves pix e conta bancária, com botão
-  enviar para o wpp ou compartilhamento"; mandou o cartão CNPJ e o formato da mensagem da conta como exemplo): página MEU CNPJ (cnpj.html + assets/cnpj.js) em Minha empresa (botão ao lado de
-  Configuração fiscal, menu, acesso rápido, atalho da página principal, "abre meu CNPJ" no assistente, app BW GESTÃO NEGÓCIO). 📤 ENVIAR: DADOS PARA RECEBER / DADOS DA EMPRESA / TUDO JUNTO,
-  caixinhas do que vai, valor e "referente a" opcionais, Pix copia e cola, mensagem editável, WHATSAPP (com ou sem número), ↗ COMPARTILHAR e ⧉ COPIAR; 🏢 EMPRESA: identificação, inscrições,
-  atividades, endereço e contato, com 📄 LER O CARTÃO CNPJ (PDF lido no aparelho, prévia com caixinhas) e ⇩ PUXAR O QUE JÁ TENHO (orçamento e fiscal); 💳 PIX E CONTAS: incluir, alterar, excluir;
-  tocar em qualquer linha copia. Chave nova neg_cnpj (CHAVES + vigia). O leitor foi conferido com o cartão real do dono (todos os campos) e o teste usa dados fictícios. Os dados reais do dono
-  NÃO foram gravados por mim (ele digita/lê o PDF na página). docs/testes/teste_cnpj.py 0 falhas × 1280/390; layout, tour 0 falhas; vigia ✅. NÃO testado no ar nem em celular real; QR do Pix em
-  imagem não feito. layout.js v126, bw-sync 20261216, bw-apps v13, bw-agente v35, home-apps v5, bw-tour v11, sw v486. PENTE FINO 415. Entra no app do PC de hoje (DESTINOS, PAGINAS).
 - 11/12/2026 · Claude (dono: "cadastro correto e configurações fiscais para todos os usuários + link de ajustes para a contabilidade preencher"):
   CONFIGURAÇÃO FISCAL (fiscal.html + assets/fiscal.js núcleo + assets/fiscal-pagina.js): regime, anexo, Fator R, CNAEs, alíquota (tabela do Simples
   pela receita de 12 meses ou a efetiva da contabilidade), pró-labore + INSS, apuração COMPETÊNCIA × CAIXA, ISS retido saindo da guia (parte do ISS
@@ -141,3 +133,4 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
   PENTE FINO 400: engajamento entre contas NUNCA é feito pelo app (curtir, comentar, seguir): o app avisa, sugere o texto e abre o post; o último toque é da pessoa dentro da rede,
   sem placar nem obrigação. Link vindo de outra conta só vira href depois de validado (https + domínio da rede) e sempre com rel=noopener; a IA recebe a legenda, nunca o nome de quem postou.
 - 13/12/2026 18:50 · Claude (dono: "faça o seu que eu vou fazer testes"): MURAL — fechamento do meu lado. Redes sociais: botão 📣 em cada post com link avisa as conexões pelo mural (confirm antes; mesmo BWMural.criar). Privacidade (item 5) e Segurança e seus dados (tabela de compartilhamentos) ganharam a linha do mural. Tour: novidades MURAL DAS CONEXÕES e PRESENTE DE 7 DIAS DE PRO. Texto das mudanças do dia entregue ao dono para a equipe de marketing. teste_redes (+3), tour, mural 0 falhas; vigia ✅. redes-pagina v2, bw-tour v9, sw v466. NÃO feito: escolher para quem vai o aviso (aguarda decisão do dono; pede SQL).
+- 17/12/2026 17:51 · Claude: Claude · EDITOR: v128 (dono: 'sim'): BATIDAS DA MÚSICA — na música (painel no PC, faixa › Batidas no celular): MARCAR AS BATIDAS ouve a música no aparelho e marca cada batida (pontinhos na linha do tempo, andam com o take); os takes grudam nas batidas ao arrastar e ao esticar; ENCAIXAR OS TAKES NAS BATIDAS corta os takes da camada principal para trocar a cada 1, 2 ou 4 batidas, sem buraco. teste_video_batidas novo. Relatório docs/relatorios-area/2026-12-17-editor-v128-batidas.md

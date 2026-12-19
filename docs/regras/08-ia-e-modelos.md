@@ -201,11 +201,6 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 11/12/2026 11:35 · Claude (dono: "ele é capaz de abrir ferramentas por voz?"): o assistente abria por voz só ~20 páginas antigas; agora abre também
-  editor de vídeo, motion, telas, 3D, álbum, colagem/carrossel, press kit, personagens, Reels, Prompt IA, indicadores, pró-labore, conexões, BW Hub Pro
-  ("meus apps"), academia, tutoriais, configurações, marketing, Minha empresa e Minha casa ("abre o editor de vídeo"). Itens novos entram ANTES dos
-  genéricos ("foto colagem" não pode cair em "fotos"; "painel do negócio" não pode cair em "Minha empresa"). teste_agente_leitor 0 falhas; vigia ✅.
-  bw-agente v29, layout.js v108, sw v424. BW SMART PRO (Claude na bw-ia, plano FREE/PRO): em preparação, aguarda a chave e o "sim".
 - 11/12/2026 12:20 · Claude (dono: "vamos fazer valer" — BW SMART · PRO com os US$ 200/mês de créditos da Claude API do plano Ultra): conta da Claude API criada
   (Individual, créditos vinculados, chave "Brightway" válida até 18/12/2027 criada e colada pelo dono no Supabase como ANTHROPIC_API_KEY, digest a18aaf72…).
   ETAPA 1 PRONTA, NÃO ATIVADA: SQL docs/sql/2026-12-11-bw-smart-pro.sql (bw_planos: só o ADM muda; bw_ia_claude_uso com custo em micro-dólares e TETO de
@@ -242,3 +237,4 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
   cartão ✕ APAGAR / ✓ CONCLUIR / ✎ MUDAR com o item e os parecidos, faz no ✓; também sem IA. "abre o editor de vídeo e exporta" roda o comando ao abrir. Teste novo
   teste_agente_mexer (0 falhas, sem IA 1280 e IA simulada 390); agente_leitor, pede, agente_arrastar, layout 0 falhas; vigia ✅. bw-agente v32, layout v118, sw v443. PENTE FINO 391.
 - 15/12/2026 09:20 · Claude (pedido do marketing, aprovado pelo Marcos): palavra VÍDEO no Reels "5 comandos para a IA criar vídeo" — aula bônus bonus-comandos-video (aberta, sem login; aviso do plano Google AI no Gemini) e regra própria do post em docs/sql/2026-12-15-ig-regra-comandos-video.sql (código reels-comandos-video, nasce DESLIGADA; a regra VÍDEO do "O mundo mudou" não muda — a regra do próprio post vence). SQL RODADO 09:20 (texto conferido por SHA-256; regra criada desligada, a do "O mundo mudou" segue ligada no Dg8JPObTUBF). Faltam o PDF da Muse e o link do Reels. academia-aulas v8, sw v478.
+- 17/12/2026 18:16 · Claude: Claude · EDITOR: v129 (dono: 'sim'): REENQUADRAR SOZINHO — take mais largo que o formato (ex.: deitado num Reels) ganha pontos de Movimento que mantêm o assunto no centro: 🙂 SEGUIR A PESSOA (cabeça, modelo de corpo do MediaPipe, no aparelho) ou ↔ SEGUIR O MOVIMENTO (o que mais se mexe, sem baixar nada); caminho suavizado, editável em Movimento; TIRAR volta como estava. Painel no PC, faixa › Reenquadrar no celular. teste_video_reenquadrar novo. Relatório docs/relatorios-area/2026-12-17-editor-v129-reenquadrar.md

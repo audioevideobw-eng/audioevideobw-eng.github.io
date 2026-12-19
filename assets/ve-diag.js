@@ -122,6 +122,8 @@
     var v = V(); if (!v) return "Projeto: editor não carregou";
     try { var P = v.P(), MID = v.MID, L = [], cv = v.cv && v.cv();
       L.push("Projeto: " + P.fmt + " · " + P.clips.length + " takes na linha do tempo · " + f2(v.total()) + " s" + (cv ? " · prévia " + cv.width + "×" + cv.height : ""));
+      try { if (v.salvo) { var sv = v.salvo(); L.push("Guardar o projeto: " + (sv.pronto ? "" : "projeto guardado AINDA ABRINDO · ") + (sv.t ? "último há " + Math.round((Date.now() - sv.t) / 1000) + " s" : "nenhuma gravação nesta sessão") + " · " + sv.n + " gravações" + (sv.erro ? " · ⚠ ERRO: " + sv.erro : "")); } } catch (e) {}
+      try { L.push("Armazenamento protegido: " + (window.__vePersist === true ? "sim" : window.__vePersist === false ? "NÃO (o aparelho pode apagar o banco do editor)" : "?") + (window.__veRecuperou ? " · ⚠ projeto recuperado da 2ª cópia ao abrir (" + window.__veRecuperou.n + " takes, mídias no banco " + window.__veRecuperou.midias + ")" : "")); } catch (e) {}
       Object.keys(MID).forEach(function (k) { var m = MID[k], usos = P.clips.filter(function (c) { return c.mid === k; }).length; if (!usos) return;
         var b = m.blob || m.b, mb = b && b.size ? (b.size / 1048576).toFixed(0) + " MB" : "";
         L.push("  · " + (m.nome || k) + " — " + m.tipo + (m.codec ? " " + m.codec : "") + (b && b.type ? " " + b.type : "") + (mb ? " · " + mb : "") + (m.w ? " · " + m.w + "×" + m.h : "") + (m.dur ? " · " + f2(m.dur) + " s" : "") + (v.PX && v.PX[k] ? " · COM proxy" : (m.tipo === "video" ? " · sem proxy" : "")) + (m.ruim ? " · ⚠ não abre" : "") + " (usado " + usos + "×)"); });
