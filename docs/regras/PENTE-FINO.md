@@ -1994,3 +1994,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   a pessoa/mão mais perto dela, da agulha para a frente e para trás; longe demais do último lugar = perdeu, não pula para outra pessoa; (d) tamanho do
   rosto não se mede pelos ombros (somem atrás de púlpito, livro ou fora do quadro): orelhas e olhos-boca; (e) distância entre pontos em fração da
   imagem sempre corrige largura/altura. Modelo novo de IA só é "provado" rodando o modelo de verdade. Teste: `teste_video_mascara_rosto_mao.py`.
+429. EDITOR DE VÍDEO — PEÇA DE IA QUE RODA NO APARELHO (22/12): (a) o arquivo da peça (.wasm) é lido SÓ pelo módulo dela (`ve-voz-worklet.js` →
+  `BWVoz.baixar()`), com um pedido de leitura ao próprio site; `video-editor.js` continua sem `fetch` (vigia); (b) efeito com ATRASO próprio (a limpeza de
+  voz atrasa 34,5 ms) adianta a fonte na mesma conta no arquivo exportado, e o teste mede o atraso no ARQUIVO; (c) nível novo não muda o número dos
+  antigos: ruído 1–3 = filtro simples de sempre, 4–6 = IA, para projeto antigo soar igual; (d) recorte de pessoa usa a CONFIANÇA do modelo, não a
+  categoria (categoria = borda dura e auréola); na placa, o 1º quadro é comparado com o processador e, se discordar, vale o processador; (e) formato novo
+  guardado no aparelho sempre continua lendo o antigo. Testes: `teste_video_voz_ia.py`, `teste_video_recorte_placa.py`.

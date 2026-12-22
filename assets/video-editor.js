@@ -999,7 +999,15 @@
       o.cp = ACTX.createDynamicsCompressor(); o.cp.threshold.value = 0; o.cp.ratio.value = 1; o.cp.attack.value = 0.005; o.cp.release.value = 0.2; o.cp.knee.value = 6;
       o.ex = somExtras(ACTX);
       o.g = ACTX.createGain(); s.connect(o.hp); o.hp.connect(o.lp); o.lp.connect(o.ex.ent); o.ex.sai.connect(o.pk); o.pk.connect(o.cp); o.cp.connect(o.g); o.g.connect(MESTRE); o.fx = "";  o.e.__som = {hp: o.hp, lp: o.lp, pk: o.pk, cp: o.cp, g: o.g, ex: o.ex}; } catch (e) { o.semSom = true; } }
-  var RUIDO = {0: [10, 20000], 1: [80, 14000], 2: [120, 10000], 3: [170, 7000]};
+  var RUIDO = {0: [10, 20000], 1: [80, 14000], 2: [120, 10000], 3: [170, 7000], 4: [30, 20000], 5: [30, 20000], 6: [30, 20000]};
+  /* 22/12 LIMPEZA DE VOZ COM IA (c.ruido 4 leve · 5 média · 6 forte): modelo GTCRN num AudioWorklet (assets/ve-voz-worklet.js), igual no play e no arquivo.
+     RUIDOIA = quanto do som original fica junto. 1–3 continuam sendo o filtro simples (projeto antigo soa igual). Sem a peça (1ª vez sem internet), vale o filtro do mesmo nível. */
+  var RUIDOIA = {4: 0.25, 5: 0.08, 6: 0}, RUIDON = ["", "leve", "média", "forte", "leve", "média", "forte"], VOZ_ATR = 0.0345, VOZB = null, VOZP = null;
+  function vozIA(c) { return (c.ruido || 0) > 3; }
+  function vozBaixar() { if (VOZP) return VOZP; if (!window.BWVoz || !window.WebAssembly || !window.AudioWorkletNode) return (VOZP = Promise.resolve(false));
+    return (VOZP = window.BWVoz.baixar().then(function (b) { VOZB = b; return true; }).catch(function () { VOZP = null; return false; })); }
+  function vozCarregar(ctx) { if (ctx.__bwVozP) return ctx.__bwVozP; if (!window.BWVoz || !ctx.audioWorklet || !window.AudioWorkletNode) return Promise.resolve(false);
+    return (ctx.__bwVozP = Promise.all([vozBaixar(), ctx.audioWorklet.addModule(window.BWVoz.url)]).then(function (r) { if (r[0]) ctx.__bwVoz = 1; else ctx.__bwVozP = null; return !!r[0]; }).catch(function () { ctx.__bwVozP = null; return false; })); }
   /* 08/12 LIMPAR A FALA: zumbido da rede (50/60 Hz + 2 harmônicos), sibilância (corte fixo em 6,5 kHz) e equalizador de voz.
      somCfg(c) é a ÚNICA conta: vale no play (filtrosSom) e no arquivo (somOffline). Desligado = tudo neutro. */
   var EQV = {"": {nome: "Sem equalizador", ls: 0, pk: 0, hs: 0}, equil: {nome: "Voz equilibrada", ls: -3, pk: 2, hs: 2}, grave: {nome: "Voz encorpada", ls: 4, pk: 1, hs: 0}, clara: {nome: "Voz clara", ls: -5, pk: 3, hs: 4}, tel: {nome: "Telefone", ls: 0, pk: 3, hs: 0, hp: 300, lp: 3400}};
@@ -1063,8 +1071,8 @@
     [["v", "Imagem"], ["a", "Som"], ["va", "Imagem e som"]].forEach(function (g) { var l = AJP.filter(function (p) { return p.f === g[0]; }); if (!l.length) return; h += tit(g[1]) + l.map(function (p) { return '<div class="ve-item ve-ajp" role="button" tabindex="0" data-arr="j:' + esc(p.id) + '" aria-label="Aplicar o preset ' + esc(p.nome) + '"><span class="mini" aria-hidden="true">' + p.ic + '</span><span>' + esc(p.nome) + '</span><button type="button" class="ve-ajp-x" data-ajpx="' + esc(p.id) + '" title="Apagar este preset" aria-label="Apagar o preset ' + esc(p.nome) + '">✕</button></div>'; }).join(""); });
     lib.innerHTML = h; }
   var SIB = [0, -5, -10];
-  function somCfg(c0) { var c = comCtl(c0), I = c._i || {}, f = function (k) { return I[k] == null ? 1 : I[k]; }, r0 = RUIDO[0], r = RUIDO[c.ruido || 0] || r0, e = EQV[c.eq || ""] || EQV[""], h = +c.hum || 0, tr = f("ruido"), te = f("eq"), tv = c.voz ? f("voz") : 0;
-    return {hp: Math.max(r0[0] + (r[0] - r0[0]) * tr, (e.hp || 0) * te), lp: Math.min(r0[1] + (r[1] - r0[1]) * tr, 20000 + ((e.lp || 20000) - 20000) * te), hum: h, humT: f("hum"), sib: (SIB[c.sib || 0] || 0) * f("sib"), sibN: +c.sib || 0, sibA: ([0, 0.5, 1][c.sib || 0] || 0) * f("sib"), eco: +c.eco || 0, ecoA: ([0, 0.45, 0.8, 1][c.eco || 0] || 0) * f("eco"), rev: +c.rev || 0, revM: f("rev"), ls: (e.ls || 0) * te, hs: (e.hs || 0) * te, pk: 4 * tv + (e.pk || 0) * te, thr: -24 * tv, ratio: 1 + 2 * tv}; }
+  function somCfg(c0, ctx) { var c = comCtl(c0), ia = vozIA(c), temIA = ia && ctx && ctx.__bwVoz, I = c._i || {}, f = function (k) { return I[k] == null ? 1 : I[k]; }, r0 = RUIDO[0], r = RUIDO[ia && !temIA ? c.ruido - 3 : c.ruido || 0] || r0, e = EQV[c.eq || ""] || EQV[""], h = +c.hum || 0, tr = f("ruido"), te = f("eq"), tv = c.voz ? f("voz") : 0;
+    return {ia: temIA ? 1 : 0, iaS: temIA ? 1 - (1 - RUIDOIA[c.ruido]) * tr : 1, hp: Math.max(r0[0] + (r[0] - r0[0]) * tr, (e.hp || 0) * te), lp: Math.min(r0[1] + (r[1] - r0[1]) * tr, 20000 + ((e.lp || 20000) - 20000) * te), hum: h, humT: f("hum"), sib: (SIB[c.sib || 0] || 0) * f("sib"), sibN: +c.sib || 0, sibA: ([0, 0.5, 1][c.sib || 0] || 0) * f("sib"), eco: +c.eco || 0, ecoA: ([0, 0.45, 0.8, 1][c.eco || 0] || 0) * f("eco"), rev: +c.rev || 0, revM: f("rev"), ls: (e.ls || 0) * te, hs: (e.hs || 0) * te, pk: 4 * tv + (e.pk || 0) * te, thr: -24 * tv, ratio: 1 + 2 * tv}; }
   function somLigado(c) { c = comCtl(c); return !!(c.ruido || c.voz || c.hum || c.sib || c.eq || c.rev || c.eco); }
   /* 08/12: sibilância DINÂMICA e reduzir eco rodam num AudioWorklet (assets/bw-som-worklet.js), igual no play e no arquivo; sem ele, vale o corte fixo */
   var WK_URL = "assets/bw-som-worklet.js?v=2";
@@ -1074,14 +1082,17 @@
   function revIR(ctx, seg) { var sr = ctx.sampleRate, n = Math.round(sr * seg), b = ctx.createBuffer(2, n, sr), a = 987654321; for (var ch = 0; ch < 2; ch++) { var d = b.getChannelData(ch); for (var i = 0; i < n; i++) { a = (a * 1664525 + 1013904223) >>> 0; var t = i / n; d[i] = (a / 2147483648 - 1) * Math.pow(1 - t, 2.6) * (i < sr * 0.004 ? i / (sr * 0.004) : 1); } } return b; }
   function somExtras(ctx) { var n = [], bq = function (tipo, f, q) { var b = ctx.createBiquadFilter(); b.type = tipo; b.frequency.value = f; if (q) b.Q.value = q; b.gain.value = 0; n.push(b); return b; };
     var x = {h1: bq("peaking", 60, 30), h2: bq("peaking", 120, 30), h3: bq("peaking", 180, 30), ds: bq("peaking", 6500, 1.4), ls: bq("lowshelf", 140), hs: bq("highshelf", 8000)};
-    for (var i = 1; i < n.length; i++) n[i - 1].connect(n[i]); x.ent = n[0]; x.nU = n[n.length - 1]; x.sai = ctx.createGain(); n[n.length - 1].connect(x.sai);
+    for (var i = 1; i < n.length; i++) n[i - 1].connect(n[i]); x.ent = ctx.createGain(); x.ent.connect(n[0]); x.n0 = n[0]; x.nU = n[n.length - 1]; x.sai = ctx.createGain(); n[n.length - 1].connect(x.sai);
     x.cv = ctx.createConvolver(); x.wet = ctx.createGain(); x.wet.gain.value = 0; x.rev = 0; x.ctx = ctx; n[n.length - 1].connect(x.cv); x.cv.connect(x.wet); x.wet.connect(x.sai); return x; }
   function somExtrasAplicar(x, k, t) { var p = function (a, v) { if (t == null) a.value = v; else a.setTargetAtTime(v, t, 0.02); }, f = k.hum || 60, gh = k.hum ? -34 * k.humT : 0;
+    if (k.ia && !x.vz) { try { x.vz = new AudioWorkletNode(x.ctx, "bw-voz", {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit", processorOptions: {wasm: VOZB}}); x.ent.disconnect(); x.ent.connect(x.vz); x.vz.connect(x.n0); } catch (e) { x.vz = null; } }
+    else if (!k.ia && x.vz) { try { x.ent.disconnect(); x.vz.disconnect(); } catch (e) {} x.vz = null; x.ent.connect(x.n0); }
+    if (x.vz) p(x.vz.parameters.get("sobra"), k.iaS);
     p(x.h1.frequency, f); p(x.h2.frequency, f * 2); p(x.h3.frequency, f * 3); p(x.h1.gain, gh); p(x.h2.gain, gh ? -26 * k.humT : 0); p(x.h3.gain, gh ? -20 * k.humT : 0); if ((k.sibN || k.eco) && x.ctx.__bwWk && !x.wk) { try { x.wk = new AudioWorkletNode(x.ctx, "bw-som", {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2], channelCount: 2, channelCountMode: "explicit"}); x.nU.disconnect(); x.nU.connect(x.wk); x.wk.connect(x.sai); x.wk.connect(x.cv);   /* depois de tirar o zumbido, antes da sala */ } catch (e) { x.wk = null; } }
     if (x.wk) { p(x.wk.parameters.get("sib"), k.sibA); p(x.wk.parameters.get("eco"), k.ecoA); }
     p(x.ds.gain, x.wk ? 0 : k.sib); p(x.ls.gain, k.ls); p(x.hs.gain, k.hs);
     var rv = REVS[k.rev || 0]; if (rv && x.rev !== k.rev) { try { x.cv.buffer = revIR(x.ctx, rv.s); } catch (e) {} x.rev = k.rev; } p(x.wet.gain, rv ? rv.m * k.revM : 0); }
-  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0) + "|" + (c.hum || 0) + "|" + (c.sib || 0) + "|" + (c.eq || "") + "|" + (c.rev || 0) + "|" + (c.eco || 0) + "|" + (ACTX.__bwWk ? 1 : 0) + (c.ctl ? JSON.stringify(c.ctl) : ""); if (!o.hp || o.fx === chave) return; o.fx = chave; var k = somCfg(c), t = ACTX.currentTime;
+  function filtrosSom(o, c) { var chave = (c.ruido || 0) + "|" + (c.voz ? 1 : 0) + "|" + (c.hum || 0) + "|" + (c.sib || 0) + "|" + (c.eq || "") + "|" + (c.rev || 0) + "|" + (c.eco || 0) + "|" + (ACTX.__bwWk ? 1 : 0) + (ACTX.__bwVoz ? 1 : 0) + (c.ctl ? JSON.stringify(c.ctl) : ""); if (!o.hp || o.fx === chave) return; o.fx = chave; if (vozIA(c) && !ACTX.__bwVoz) vozCarregar(ACTX); var k = somCfg(c, ACTX), t = ACTX.currentTime;
     o.hp.frequency.setTargetAtTime(k.hp, t, 0.02); o.lp.frequency.setTargetAtTime(k.lp, t, 0.02); o.pk.gain.setTargetAtTime(k.pk, t, 0.02);
     o.cp.threshold.setTargetAtTime(k.thr, t, 0.02); o.cp.ratio.setTargetAtTime(k.ratio, t, 0.02); if (o.ex) somExtrasAplicar(o.ex, k, t); }
   var ONDA = {}, ONDA_MAX = 200 * 1048576;
@@ -1939,7 +1950,7 @@
     if (c.nos && !SEM_CK && window.BWCorNos && BWCorNos.ativo(c.nos)) { var comNos = BWCorNos.aplicar(fonte, fw, fh, c.nos, {max: Math.max(1280, cv.width, cv.height), chave: c.tipo === "video" ? c.id : null, tempo: c.tipo === "video" ? (c.corte || 0) + (t - c.ini) * vel(c) : null}); if (comNos) fonte = comNos; }   /* COR AVANÇADA (nós): antes da cor simples */
     if (c.grade && !SEM_CK && window.BWCor && BWCor.ativo(c.grade)) { var comCor = BWCor.aplicar(fonte, fw, fh, c.grade); if (comCor) fonte = comCor; }   /* cor do take (BWCor), depois do recorte */
     if (c.ia && window.BWMascara && BWMascara.tem(c.mid) && (mod.soPessoa || (c.ia.fundo || ""))) { var mk = BWMascara.mascara(c.mid, c.tipo === "video" ? (c.corte || 0) + (t - c.ini) * vel(c) : 0);
-      if (mk) fonte = BWMascara.compor(fonte, fw, fh, mk, c.ia, !!mod.soPessoa); }   /* pessoa e fundo (IA, no aparelho) */
+      if (mk) fonte = BWMascara.compor(fonte, fw, fh, mk, c.ia, !!mod.soPessoa, Math.max(cv.width, cv.height)); }   /* pessoa e fundo (IA, no aparelho) */
     if (selTem(c) && (mod.soSel || (c.selm.modo && c.selm.modo !== "frente"))) fonte = compSel(fonte, fw, fh, c.selm, mod.soSel ? "so" : c.selm.modo);
     var W = cv.width, H = cv.height, s = (c.encaixe === "caber" ? Math.min : Math.max)(W / fw, H / fh) * (c.esc || 100) / 100, w = fw * s * (c.ex || 100) / 100, h = fh * s * (c.ey || 100) / 100;
     var a = (c.op == null ? 100 : c.op) / 100 * fade(c, t) * (mod.a == null ? 1 : mod.a); if (a <= 0.001) return;
@@ -2707,7 +2718,8 @@
         '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="duckOuvir">▶ OUVIR UM TRECHO</button><button class="ve-bt" type="button" data-acao="duckPad">⭐ USAR SEMPRE ASSIM</button><button class="ve-bt" type="button" data-acao="duckTodos">⇉ NAS OUTRAS MÚSICAS</button></div></div>' : "") +
       '<div class="ve-linha"><button class="ve-bt" type="button" data-acao="padroes">⭐ MEUS PADRÕES</button></div>' +
       '<p class="ve-sub">O QUE É ESTE SOM? (já deixa os ajustes no ponto de partida)</p><div class="ve-chips">' + Object.keys(TSOM).map(function (q) { return '<button type="button" data-tsom="' + q + '"' + (c.tsom === q ? ' class="on"' : "") + '>' + TSOM[q].ic + " " + TSOM[q].nome + '</button>'; }).join("") + '</div>' +
-      '<p class="ve-sub">REDUZIR RUÍDO (zumbido e chiado)</p><div class="ve-chips">' + ["Desligado", "Leve", "Médio", "Forte"].map(function (n, i) { return '<button type="button" data-ruido="' + i + '"' + ((c.ruido || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
+      '<p class="ve-sub">LIMPAR A VOZ COM IA (tira chiado, zumbido e ruído de fundo)</p><div class="ve-chips">' + [[0, "Desligado"], [4, "Leve"], [5, "Médio"], [6, "Forte"]].map(function (o) { return '<button type="button" data-ruido="' + o[0] + '"' + ((c.ruido || 0) === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div><p class="ve-nota" style="margin:0 0 4px">Feita para fala: em música, use o filtro simples.</p>' +
+      '<p class="ve-sub">FILTRO SIMPLES (só corta grave e agudo)</p><div class="ve-chips">' + ["Leve", "Médio", "Forte"].map(function (n, i) { i++; return '<button type="button" data-ruido="' + i + '"' + ((c.ruido || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">REALÇAR VOZ (mais presença e volume por igual)</p><div class="ve-chips"><button type="button" data-voz="0"' + (!c.voz ? ' class="on"' : "") + '>Desligado</button><button type="button" data-voz="1"' + (c.voz ? ' class="on"' : "") + '>Ligado</button></div>' +
       '<p class="ve-sub">ZUMBIDO DA REDE ELÉTRICA (ronco fixo de tomada, cabo ou luz)</p><div class="ve-chips">' + [[0, "Desligado"], [60, "60 Hz (Brasil)"], [50, "50 Hz"]].map(function (o) { return '<button type="button" data-hum="' + o[0] + '"' + ((+c.hum || 0) === o[0] ? ' class="on"' : "") + '>' + o[1] + '</button>'; }).join("") + '</div>' +
       '<p class="ve-sub">SIBILÂNCIA (o "sss" que machuca o ouvido)</p><div class="ve-chips">' + ["Desligado", "Suave", "Forte"].map(function (n, i) { return '<button type="button" data-sib="' + i + '"' + ((c.sib || 0) === i ? ' class="on"' : "") + '>' + n + '</button>'; }).join("") + '</div>' +
@@ -2756,7 +2768,7 @@
           (ia.contorno ? '<label class="um"><span>Cor do contorno</span><input type="color" data-p="ia:contornoCor" value="' + esc(ia.contornoCor || "#7C5CFF") + '" aria-label="Cor do contorno"></label>' : "") +
           faixaR("ia:suave", "Borda suave", 0, 100, ia.suave == null ? 30 : ia.suave, "%") +
           '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt" type="button" data-acao="iaModelos">✨ MODELOS COM A PESSOA</button><button class="ve-bt" type="button" data-acao="iaAnalisar">↺ ANALISAR DE NOVO</button></div>' +
-          '<p class="ve-nota" style="margin:6px 0 0">' + (function () { var i2 = BWMascara.info(c.mid); return i2 ? (i2.fps ? i2.quadros + " quadros analisados (" + i2.fps + " por segundo)" : "foto analisada") : ""; })() + '. Cabelo solto e mão na frente do rosto podem deixar a borda imperfeita.</p>'), !tem); }
+          '<p class="ve-nota" style="margin:6px 0 0">' + (function () { var i2 = BWMascara.info(c.mid); return i2 ? (i2.fps ? i2.quadros + " quadros analisados (" + i2.fps + " por segundo)" : "foto analisada") + (i2.velha ? ". <b>Análise antiga: toque em ANALISAR DE NOVO para o recorte sem auréola</b>" : "") : ""; })() + '. Cabelo solto e mão na frente do rosto podem deixar a borda imperfeita.</p>'), !tem); }
     if (c.tipo === "elemento" && String(c.el).indexOf("mo:") === 0 && window.BWMotionsVE) { var mvd = BWMotionsVE.POR[c.el.slice(3)], dd = c.mo || {};
       h += g("elem", "◆ MOTION — " + esc(mvd ? mvd.nome.toUpperCase() : "TEXTO"), (mvd ? mvd.campos.map(function (cp) { var v = dd[cp[0]] == null ? cp[2] : dd[cp[0]], longo = /\n/.test(cp[2]) || /um por linha|uma por linha/.test(cp[1]);
           return '<label class="um ve-mo-campo"><span>' + esc(cp[1]) + '</span>' + (longo ? '<textarea data-mo="' + cp[0] + '" rows="3" aria-label="' + esc(cp[1]) + '">' + esc(v) + '</textarea>' : '<input type="text" data-mo="' + cp[0] + '" value="' + esc(v) + '" aria-label="' + esc(cp[1]) + '">') + '</label>'; }).join("") : "") +
@@ -3044,6 +3056,7 @@
     try { await duckPreparar(); } catch (e) {}
     var SR = 48000, N = Math.max(1, Math.ceil((ate - de) * SR)), oc = new O(2, N, SR);
     if (P.clips.some(function (c) { return c.sib || c.eco; })) await wkCarregar(oc);
+    if (P.clips.some(vozIA)) await vozCarregar(oc);
     var cl = P.clips.filter(function (c) { return temSom(c) && !fora(c) && !trMuda(c.trilha) && ganhoTake(c) > 0 && c.ini < ate && c.ini + c.dur > de && MID[c.mid] && MID[c.mid].blob; });
     var porMid = {}; cl.forEach(function (c) { (porMid[c.mid] = porMid[c.mid] || []).push(c); });
     var ids = Object.keys(porMid), usados = 0, semLer = 0;
@@ -3062,16 +3075,17 @@
         /* 03/12: sem estalo na emenda do arquivo exportado — 6 ms de subida e de descida nas pontas de cada pedaço de som */
         var nfd = Math.min(Math.round(0.006 * sr), (ib - ia) >> 1); for (var chd = 0; chd < 2; chd++) { var dd = buf.getChannelData(chd), nn = dd.length; for (var qd = 0; qd < nfd; qd++) { var kd = qd / nfd; dd[qd] *= kd; dd[nn - 1 - qd] *= kd; } }
         var src = oc.createBufferSource(), ult = src; src.buffer = buf; src.playbackRate.value = v;
-        if (somLigado(c)) { var kc = somCfg(c), hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor(), xs = somExtras(oc);
+        var adi = 0; if (somLigado(c)) { var kc = somCfg(c, oc), hp = oc.createBiquadFilter(), lp = oc.createBiquadFilter(), pk = oc.createBiquadFilter(), cp = oc.createDynamicsCompressor(), xs = somExtras(oc);
           hp.type = "highpass"; hp.frequency.value = kc.hp; lp.type = "lowpass"; lp.frequency.value = kc.lp; pk.type = "peaking"; pk.frequency.value = 3000; pk.Q.value = 0.9; pk.gain.value = kc.pk;
           cp.threshold.value = kc.thr; cp.ratio.value = kc.ratio; cp.attack.value = 0.005; cp.release.value = 0.2; cp.knee.value = 6; somExtrasAplicar(xs, kc, null);
-          src.connect(hp); hp.connect(lp); lp.connect(xs.ent); xs.sai.connect(pk); pk.connect(cp); ult = cp; }
+          src.connect(hp); hp.connect(lp); lp.connect(xs.ent); xs.sai.connect(pk); pk.connect(cp); ult = cp; if (xs.vz) adi = VOZ_ATR; }   /* a limpeza atrasa 34,5 ms: o som sai adiantado isso, e a boca bate */
+        var tocarSrc = function () { var q = ta - de - adi; if (q >= 0) src.start(q); else src.start(0, Math.min(-q * v, buf.duration)); };
         var g = oc.createGain(), G = ganhoTake(c), val = function (t) { return lim(G * fade(c, t), 0, 4); }; ult.connect(g); g.connect(oc.destination);
-        if ((c.duck && duckRegs(c).length || c.kf && c.kf.vol && c.kf.vol.length) && tb - ta > 0.05) { var nc = Math.max(2, Math.ceil((tb - ta) / 0.02) + 1), cur = new Float32Array(nc); for (var qc = 0; qc < nc; qc++) { var tq = ta + (tb - ta) * qc / (nc - 1); cur[qc] = lim(G * fade(c, tq) * duckG(c, tq) * volK(c, tq), 0, 4); } g.gain.setValueCurveAtTime(cur, ta - de, tb - ta); src.start(ta - de); usados++; return; }
+        if ((c.duck && duckRegs(c).length || c.kf && c.kf.vol && c.kf.vol.length) && tb - ta > 0.05) { var nc = Math.max(2, Math.ceil((tb - ta) / 0.02) + 1), cur = new Float32Array(nc); for (var qc = 0; qc < nc; qc++) { var tq = ta + (tb - ta) * qc / (nc - 1); cur[qc] = lim(G * fade(c, tq) * duckG(c, tq) * volK(c, tq), 0, 4); } g.gain.setValueCurveAtTime(cur, ta - de, tb - ta); tocarSrc(); usados++; return; }
         g.gain.setValueAtTime(val(ta), ta - de);
         if (c.fin > 0 && c.ini + c.fin > ta) { var tf = Math.min(c.ini + c.fin, tb); g.gain.linearRampToValueAtTime(val(tf), tf - de); }
         var fo = c.ini + c.dur - (c.fout || 0); if (c.fout > 0 && fo < tb) { if (fo > ta) g.gain.setValueAtTime(val(fo), fo - de); g.gain.linearRampToValueAtTime(val(tb - 0.0005), tb - de); }
-        src.start(ta - de); usados++; });
+        tocarSrc(); usados++; });
       s = null; }
     if (!usados) return {L: new Float32Array(N), R: new Float32Array(N), n: 0, semLer: semLer};
     var ab = await oc.startRendering(); return {L: ab.getChannelData(0), R: ab.getChannelData(1), n: usados, semLer: semLer};
@@ -3418,7 +3432,7 @@
     else if (b.hasAttribute("data-iacont")) { c.ia = c.ia || {}; c.ia.contorno = b.dataset.iacont === "1"; tudo(); }
     else if (b.hasAttribute("data-frente")) { c.frente = b.dataset.frente === "1"; tudo(); }
     else if (b.hasAttribute("data-animapick")) { c.anima = b.dataset.animapick; tudo(); }
-    else if (b.hasAttribute("data-ruido")) { c.ruido = +b.dataset.ruido; tudo(); aviso(c.ruido ? "Redução de ruído " + ["", "leve", "média", "forte"][c.ruido] + " (tira zumbido grave e chiado agudo)." : "Redução de ruído desligada."); }
+    else if (b.hasAttribute("data-ruido")) { c.ruido = +b.dataset.ruido; tudo(); if (vozIA(c)) { aviso("Limpeza de voz " + RUIDON[c.ruido] + ": preparando o som…"); vozBaixar().then(function (k) { if (!k) aviso("A limpeza com IA não carregou. Por ora, vale o filtro simples.", true); }); } else aviso(c.ruido ? "Filtro simples " + ["", "leve", "médio", "forte"][c.ruido] + " (corta grave e agudo)." : "Redução de ruído desligada."); }
     else if (b.hasAttribute("data-voz")) { c.voz = +b.dataset.voz; tudo(); }
     else if (b.hasAttribute("data-hum")) { c.hum = +b.dataset.hum; tudo(); aviso(c.hum ? "Zumbido de " + c.hum + " Hz tirado." : "Zumbido: desligado."); }
     else if (b.hasAttribute("data-sib")) { c.sib = +b.dataset.sib; tudo(); }
@@ -3849,7 +3863,7 @@
         {rot: vv === 0 ? "Devolver o som (100%)" : "Silenciar", fn: function () { c.vol = vv === 0 ? 100 : 0; tudo(); }},
         {rot: "Volume 50%" + (vv === 50 ? "  ✓" : ""), fn: function () { c.vol = 50; tudo(); }}, {rot: "Volume 100%" + (vv === 100 ? "  ✓" : ""), fn: function () { c.vol = 100; tudo(); }}, {rot: "Volume 150%" + (vv === 150 ? "  ✓" : ""), fn: function () { c.vol = 150; tudo(); }},
         {rot: "Entrada suave 0,5 s" + (c.fin >= 0.5 ? "  ✓" : ""), fn: function () { c.fin = c.fin >= 0.5 ? 0 : 0.5; tudo(); }}, {rot: "Saída suave 0,5 s" + (c.fout >= 0.5 ? "  ✓" : ""), fn: function () { c.fout = c.fout >= 0.5 ? 0 : 0.5; tudo(); }},
-        {rot: "🔊 Normalizar volume" + (c.normG ? "  ✓" : ""), fn: function () { normalizar(c); }}, {rot: "✂ Tirar pausas…", fn: function () { abrirPausas(c); }}, {rot: "✍ Cortar pelo texto…", fn: function () { abrirTexto(c); }}, {rot: "Reduzir ruído" + (c.ruido ? "  ✓" : ""), fn: function () { c.ruido = c.ruido ? 0 : 2; tudo(); }}, {rot: "Realçar voz" + (c.voz ? "  ✓" : ""), fn: function () { c.voz = c.voz ? 0 : 1; tudo(); }}]
+        {rot: "🔊 Normalizar volume" + (c.normG ? "  ✓" : ""), fn: function () { normalizar(c); }}, {rot: "✂ Tirar pausas…", fn: function () { abrirPausas(c); }}, {rot: "✍ Cortar pelo texto…", fn: function () { abrirTexto(c); }}, {rot: "Reduzir ruído" + (c.ruido ? "  ✓" : ""), fn: function () { c.ruido = c.ruido ? 0 : 5; tudo(); }}, {rot: "Realçar voz" + (c.voz ? "  ✓" : ""), fn: function () { c.voz = c.voz ? 0 : 1; tudo(); }}]
         .concat(c.tipo === "video" ? [{rot: "🎵 Extrair áudio", fn: function () { extrairAudio(c); }}] : []).concat([{rot: "Abrir os ajustes de som…", fn: abrirSom}])}); }
       if (c.tipo === "elemento") itens.push({icone: "⚡", rot: RC[c.id] ? "Tirar o render (voltar ao vivo)" : "Renderizar este item (play leve)", fn: function () { rcAlternar(c); }}, {icone: "⚡", rot: "Renderizar todos os motions e elementos", fn: rcTodos}); if (c.tipo === "elemento" && !CEL) itens.push({icone: "⇄", rot: "Renderizar e substituir por vídeo", fn: function () { rcSubstituir(c); }});
       if (c.orig) itens.push({icone: "↺", rot: "Restaurar o item original (editável)", fn: function () { rcRestaurar(c); }});
@@ -4072,14 +4086,25 @@
     return h;
   }
   document.addEventListener("click", async function (e) {
-    var b = e.target && e.target.closest && e.target.closest("#veGpuAlta"); if (!b) return;
+    var b = e.target && e.target.closest && e.target.closest("#veGpuAlta,[data-gpualta]"); if (!b) return;
     var p = window.bwNode || window.BWNode, r = GPU.r; if (typeof p !== "function" || !r) return;
     if (!confirm("Pedir ao Windows a placa " + (r.app ? r.app.nome : "dedicada") + " para o Edge e o Chrome deste PC?\n\nDepois feche o app BW e abra de novo.")) return;
     b.disabled = true; aviso("⏳ Pedindo a placa ao Windows…");
     try { var a = await p("gpuAlta"); if (a && a.ok && a.valor && a.valor.todosAlta) { r.pref = a.valor; aviso("✓ Pronto. Feche o app BW e abra de novo."); } else { aviso("Não deu. Use Configurações → Elementos gráficos.", true); if (a && a.valor) r.pref = a.valor; } }
     catch (x) { aviso("Não deu. Use Configurações → Elementos gráficos.", true); }
-    var box = $("veGpu"); if (box) box.innerHTML = gpuHtml();
+    var box = $("veGpu"); if (box) box.innerHTML = gpuHtml(); gpuNoExportar();
   });
+  /* 22/12 AVISO DE PLACA FRACA AO EXPORTAR: medido num notebook com duas placas, o mesmo vídeo saiu em 40 s na integrada e 18 s na NVIDIA. Só no Windows
+     (no celular e no Mac não há o que escolher) e só quando dá para melhorar: o app sabe se há placa dedicada; o navegador não sabe, então pergunta. */
+  function gpuFraca() { var r = GPU.r; if (!r || !/Windows/i.test(navigator.userAgent)) return ""; if (r.soft) return "soft"; if (!r.integ) return ""; if (r.app) return /intel|uhd|iris/i.test(r.app.nome) ? "" : "tem"; return "talvez"; }
+  function gpuNoExportar() { var box = $("veExGpu"), f = gpuFraca(), r = GPU.r; if (!box) return; try { if (localStorage.getItem("ui_ve_gpuaviso") === "nao" && f !== "soft") f = ""; } catch (e) {} if (!f) { box.innerHTML = ""; return; }
+    var noApp = typeof (window.bwNode || window.BWNode) === "function", um = f === "tem" && noApp && r.pref && r.pref.suportado, ja = um && r.pref.todosAlta;
+    box.innerHTML = '<div class="ve-gpu ' + (f === "soft" ? "ruim" : "meio") + '" style="margin-top:8px"><span class="ve-gpu-luz"></span><b>' + (f === "soft" ? "EXPORTAÇÃO LENTA: sem placa de vídeo" : "DÁ PARA EXPORTAR MAIS RÁPIDO") + '</b></div><p class="ve-nota" style="margin:4px 0">'
+      + (f === "soft" ? 'O navegador está sem aceleração. No Chrome: Configurações → Sistema → "Usar aceleração gráfica quando disponível", e reabra.'
+        : ja ? 'O Windows já está marcado para usar a <b>' + esc(r.app.nome) + '</b>. Feche o app BW e abra de novo para valer.'
+        : 'O navegador está na placa integrada (' + esc(r.curto) + '). ' + (f === "tem" ? 'Este PC tem a <b>' + esc(r.app.nome) + '</b>.' : 'Se este PC tem NVIDIA ou AMD, o vídeo pode sair em metade do tempo.') + (um ? '' : ' No Windows: Elementos gráficos → escolha o navegador → <b>Alto desempenho</b>, e reabra.')) + '</p>'
+      + (f === "soft" ? "" : '<div class="ve-linha" style="flex-wrap:wrap">' + (um ? (ja ? "" : '<button class="ve-bt" type="button" data-gpualta>⚡ USAR A PLACA FORTE</button>') : '<a class="ve-bt" href="ms-settings:display-advancedgraphics" style="text-decoration:none">⚙ ABRIR ESSA TELA</a>') + '<button class="ve-bt" type="button" data-gpunao>NÃO AVISAR MAIS</button></div>'); }
+  document.addEventListener("click", function (e) { if (!e.target || !e.target.closest || !e.target.closest("[data-gpunao]")) return; try { localStorage.setItem("ui_ve_gpuaviso", "nao"); } catch (x) {} gpuNoExportar(); aviso("Certo, não aviso mais. A placa fica em PLACA DE VÍDEO."); });
   function gpuPainel() { if (!GPU.r) gpuLer().then(function () { var b = $("veGpu"); if (b) b.innerHTML = gpuHtml(); }); return '<div class="ve-g"><h4>PLACA DE VÍDEO</h4><div id="veGpu">' + gpuHtml() + '</div></div>'; }
   function mb(b) { return b >= 1073741824 ? (b / 1073741824).toFixed(2).replace(".", ",") + " GB" : (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace(".", ",") + " MB"; }
   function tempoTxt(s) { if (s == null || !isFinite(s)) return "calculando…"; s = Math.max(1, Math.round(s)); return s < 60 ? s + " s" : Math.floor(s / 60) + " min " + (s % 60 < 10 ? "0" : "") + s % 60 + " s"; }
@@ -4519,7 +4544,7 @@
       + '<p class="ve-nota">' + (TEM_PASTA ? "Com uma PASTA DE EXPORTAÇÃO escolhida (⚙), cada quadro vai direto para ela — o melhor para sequências longas. Sem pasta, sai um .zip." : "As imagens saem num .zip. Sequência longa em PNG pesa muito: prefira JPEG ou um trecho.") + "</p></div>"
       + '<div class="ve-exp-pn" data-pn="pro"><div class="ve-exp-cards">' + [["ProRes 422 HQ", "Master de edição (Premiere, Final Cut, DaVinci)"], ["ProRes 4444", "Com transparência · motion e chroma"], ["DNxHR HQX", "Master 10 bits para Windows"], ["H.265 10 bits", "HDR e cor com mais tons"]].map(function (a) { return '<button type="button" class="ve-exp-card off" disabled aria-disabled="true"><b>' + a[0] + "</b><small>" + a[1] + " · disponível em breve no app BW</small></button>"; }).join("") + '</div><p class="ve-nota">Esses formatos de estúdio precisam do programa do computador (o navegador não grava neles). Vão chegar pelo app BW, que já tem o FFmpeg.</p></div>'
       + (Object.keys(RC).length ? '<label style="display:flex;gap:6px;align-items:center;margin:6px 0 0;text-transform:none;font-weight:600"><input type="checkbox" id="veExPrev"' + (USARPREV ? " checked" : "") + '> Usar os itens já renderizados (mais rápido; esses motions saem na qualidade do render)</label>' : "")
-      + '<div class="ve-exp-res" id="veExRes2"></div><div class="ve-linha"><button class="ve-bt pri" type="button" id="veExIr">⬇ EXPORTAR</button><button class="ve-bt ic" type="button" id="veExPasta" title="Onde salvar" aria-label="Onde salvar">⚙</button><button class="ve-bt" type="button" data-fechar>CANCELAR</button></div>');
+      + '<div class="ve-exp-res" id="veExRes2"></div><div class="ve-linha"><button class="ve-bt pri" type="button" id="veExIr">⬇ EXPORTAR</button><button class="ve-bt ic" type="button" id="veExPasta" title="Onde salvar" aria-label="Onde salvar">⚙</button><button class="ve-bt" type="button" data-fechar>CANCELAR</button></div><div id="veExGpu"></div>');   /* embaixo dos botões: o aviso chega depois e não pode empurrar o EXPORTAR do lugar */
     var g = function (id) { return $(id); };
     j.addEventListener("click", function (e) { if (e.target && e.target.id === "veExInteiro") { e.preventDefault(); limparES(); g("veExDe").disabled = g("veExAte").disabled = false; g("veExDe").value = EXP.de = 0; g("veExAte").value = EXP.ate = Math.round(total() * 10) / 10; att(); } });
     g("veExCod").value = EXP.codec; g("veExRes").value = String(EXP.curto); g("veExFps").value = String(EXP.fps); g("veExMbps").value = EXP.mbps; g("veExAbps").value = String(EXP.abps);
@@ -4544,6 +4569,7 @@
       EXP.bits = g("veEx16").checked ? 16 : 24; EXP.seqFps = Number(g("veExSFps").value) || 30; EXP.de = Math.max(0, Number(g("veExDe").value) || 0); EXP.ate = Math.max(0, Number(g("veExAte").value) || 0); EXP.jpgQ = lim(Number(g("veExQ").value) || 95, 50, 100); att(); });
     g("veExPasta").onclick = abrirCfg;
     g("veExIr").onclick = function () { var o = opDe(); if (!o.ok) return; var pv = g("veExPrev"); USARPREV = !!(pv && pv.checked); fecharJan(j); if (o.seq) exportarSequencia(o); else exportar(o); };
+    gpuLer().then(function () { gpuNoExportar(); });
     att();
   }
 
