@@ -4,13 +4,13 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 
 | Arquivo | Área | Regras | Tamanho |
 |---|---|---|---|
-| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 61 | 52 KB |
+| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 62 | 52 KB |
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 54 | 40 KB |
 | docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 100 | 81 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 30 | 27 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 68 | 55 KB |
-| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 123 | 106 KB |
-| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 166 | 141 KB |
+| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 124 | 107 KB |
+| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 167 | 142 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 35 | 35 KB |
 | docs/regras/09-app-pc-electron-e-instalador.md | App BW do PC (Electron, motor, atualização, BW-Setup.exe) | 31 | 37 KB |
 | docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 11 | 20 KB |
@@ -19,15 +19,15 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/13-reels-de-propaganda-e-reciclagem.md | Reels de propaganda dos apps e RECICLAGEM de locuções | 5 | 11 KB |
 | docs/regras/14-dominio-proprio.md | Domínio próprio bwhubpro.com.br (virada em duas fases) | 3 | 4 KB |
 | docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 137 | 113 KB |
-| docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 24 | 24 KB |
-| docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 8 | 16 KB |
-| docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 13 | 20 KB |
+| docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 24 | 23 KB |
+| docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 9 | 17 KB |
+| docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 14 | 21 KB |
 | docs/regras/estudio-de-motion.md | Estúdio de motion e Motions com prompt (BW MOTION) | 9 | 16 KB |
 | docs/regras/telas-em-movimento.md | Telas em movimento (BW TELAS) | 10 | 17 KB |
 | docs/regras/estudio-3d-e-gerador-3d.md | Estúdio 3D, logo 3D, palco/LED e Gerador 3D no PC (BW 3D) | 13 | 20 KB |
 | docs/regras/album-3d.md | Álbum 3D e efeitos (BW ÁLBUM 3D) | 6 | 16 KB |
 | docs/regras/bw-reels-pro-e-quadro.md | BW Reels Pro, Quadro de História e Modo Diretor | 19 | 19 KB |
-| docs/regras/personagens-e-prompt-ia.md | Personagens e Prompt IA (BW PERSONAGENS / BW PROMPT) | 3 | 10 KB |
+| docs/regras/personagens-e-prompt-ia.md | Personagens e Prompt IA (BW PERSONAGENS / BW PROMPT) | 4 | 11 KB |
 | docs/regras/press-kit.md | Press kit (BW PRESS KIT) | 11 | 18 KB |
 | docs/regras/pdf.md | PDF (BW PDF) | 8 | 14 KB |
 | docs/regras/leitor-de-contas.md | Leitor de contas e comprovantes (BW LEITOR) | 2 | 6 KB |

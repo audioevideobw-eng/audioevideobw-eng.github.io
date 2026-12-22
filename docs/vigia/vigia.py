@@ -637,6 +637,11 @@ if not _tr or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|https?://|\.mp3
     problemas.append("assets/bw-trilhas.js: falta ou deixou de ser só síntese no aparelho (nada de rede nem arquivo de música de fora)")
 if "assets/bw-trilhas.js" not in todos.get("colagem.html", ""): problemas.append("colagem.html: sem assets/bw-trilhas.js (trilhas da casa do carrossel)")
 
+# 22/12: NATAL E ANO NOVO da colagem — só desenho no aparelho (a fábrica vai inteira dentro do cartão interativo: nada de rede)
+_cn = _arq("assets/colagem-natal.js")
+if not _cn or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB|sendBeacon", _cn): problemas.append("assets/colagem-natal.js: falta ou passou a usar rede/conta/armazenamento")
+_ch = todos.get("colagem.html", "")
+if not (0 < _ch.find("assets/convite-anim.js") < _ch.find("assets/colagem-natal.js") < _ch.find("assets/colagem.js?")): problemas.append("colagem.html: a ordem é convite-anim → colagem-natal → colagem")
 # 7.8u FOTO COLAGEM: figura própria não pode ter o nome de um ícone do convite-anim (A() escolhe o ícone e o balão virava um balão de festa)
 _ca = _arq("assets/convite-anim.js") or ""
 _figs = re.findall(r'\["([a-z]+)", "[^"]+"\]', (re.search(r"var FIGURAS = \[(.*?)\];", _fc or "", re.S) or [None, ""])[1]) if _fc else []

@@ -6,7 +6,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 **Arquivos principais:** assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js
 
-## Regras e erros já vividos nesta área (123)
+## Regras e erros já vividos nesta área (124)
 
 45. Tela cheia por cima da página (editor, folhas): no celular a página de trás precisa SUMIR e TRAVAR (html.ed-aberto: body fixo,
     .bw-shell/.bw-abas escondidos, touchmove e pinça bloqueados fora das áreas que rolam) — no iPhone o topo do editor ficava "travado".
@@ -611,6 +611,12 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 385. dado que existe nos DOIS lados (empresa paga, pessoa lança) nunca é sincronizado por cima: cada lado é dono do seu registro e a ligação é só um aviso + uma ação de um toque (atualizar, manter, tirar, ligar); o lado de quem paga só recebe a CONFIRMAÇÃO (recebi / não recebi), nunca o controle pessoal de quem recebe.
 400. engajamento entre contas NUNCA é feito pelo app (curtir, comentar, seguir): o app avisa, sugere o texto e abre o post; o último toque é da pessoa dentro da rede, sem placar nem obrigação. Link vindo de outra conta só vira href depois de validado (https + domínio da rede) e sempre com rel=noopener; a IA recebe a legenda, nunca o nome de quem postou.
 410. relatório de diagnóstico traz os AGREGADOS prontos no alto (máximos, medianas, contagem por origem) — contar à mão no texto cortado em partes esconde a causa; "tela parada" separa em uso × app ocioso sem toque.
+431. (22/12/2026) **FOTO COLAGEM: NATAL E ANO NOVO (`colagem-natal.js`) E PERSONAGENS VIVOS.** (a) Peça de época mora num arquivo próprio: ITENS f(x, t, r, cor), EFEITOS com
+  `camada` e `est` (instante da imagem parada), FUNDOS e modelos(); entra no convite-anim só dentro da colagem. A `fabrica()` vai INTEIRA dentro do cartão
+  interativo .html: nada nela pode usar variável de fora, rede ou armazenamento (vigia). (b) Fogos, confete e luzes ficam ATRÁS das fotos; só a neve passa na frente
+  (fogo em cima do rosto estragava a foto). (c) Item `atras: true` (árvore, placa, guirlanda) nunca pode ganhar o toque da foto: só é escolhido fora dela.
+  (d) Desenho denso (pinheiro) = carimbos prontos repetidos, não traço por traço (7 s → 2 s com o processador 4× mais lento). (e) Reação ao toque só anima enquanto dura.
+  (f) Conferir os modelos na FOLHA com as LETRAS REAIS (@fontsource pelo npm): no teste as fontes são trocadas e a largura muda. Teste: `teste_colagem_natal.py`.
 
 ## Pendências abertas (51)
 
@@ -678,13 +684,6 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 16/12/2026 12:50 · Claude (dono, prints do celular e do BW PDF no PC: "setas de omissão na área de lançamento, omissão e revelação dos grupos, cada lançamento só com o título" +
-  "no PC os botões do canto direito ficam cortados e não dá para rolar — barra de movimento ou seta lateral"): LANÇAMENTOS (PJ e PF) — a caixa da lista tem seta; 🔎 FILTRAR E PROCURAR
-  fica atrás de uma seta (avisa "filtro ligado"); cada DIA abre e fecha (com a quantidade) + ▸ FECHAR OS DIAS; cada lançamento mostra só o título e o valor e abre no toque (detalhes,
-  etiquetas e botões) + ▾ ABRIR TODOS (lembrado no aparelho). PC: SETAS ‹ › nas fileiras que rolam para o lado (abas do PDF, acesso rápido, câmbio, abas das páginas novas) e o topo não
-  corta mais em janela estreita. teste_lancamentos_setas (novo) 0 falhas × 1280/390; lancamentos, servico_produto, fiscal_nota, ambientes, layout, fixos_pagina, apps_gestao, atalhos 0
-  falhas (conferencia_pj: as 6 antigas). NÃO testado em aparelho real. Tutoriais que passam pelos Lançamentos ficam para refazer (regra 279). layout.js v127, brightway.css v59,
-  lancamentos.js v17, sw v487. PENTE FINO 416–417.
 - 17/12/2026 11:30 · Claude (dono testou o app Android v123 e mandou 2 diagnósticos 🩺 + o vídeo exportado: "arquivos invertidos — às vezes vai virando no play e volta; no render sai invertido"):
   (1) IMAGEM VIRADA: no vídeo, os takes do WhatsApp (480×864) e da câmera do Android saíram virados na vertical; o take de 784×1024 e os do iPhone, certos. O motor agora confere o 1º quadro de
   cada mídia contra os pixels lidos direto e desvira; a conferência da página passou a testar também as posições viradas. (2) RENDER LENTO: o decodificador recomeçava 153× por render (quadros já
@@ -715,3 +714,4 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 - 21/12/2026 21:43 · Claude: Claude (dono: 'Sim'): EDITOR DE FOTOS novo — no celular só a foto e os ícones, ferramenta abre e fecha no toque, opções em grupos que rolam para o lado; topo vazio no iPhone; áreas FOTO e PRESET (presets em ícone com miniatura da própria foto, padrões ao criar e ao salvar); CORTE LIVRE com 8 alças e MÁSCARAS (bola, retângulo…) que se movem e esticam; formatos em ícone; tudo branco, sem amarelo. teste_fotos_compacto e _grupos novos. NÃO provado: iPhone real.
 - 22/12/2026 00:23 · Claude: Claude (dono: 'Sim'): EDITOR DE FOTOS — no celular os ajustes viram fila de nomes com UMA barra por vez (rolagem não muda mais valor); filtros rolam sem trocar; a foto só anda/estica/gira na ferramenta CORTE; botão 👁 ORIGINAL (segurar mostra a foto original) ao lado do ANTES; miniaturas dos filtros aos poucos. Estudo e pedido da MÁSCARA DO VÍDEO (CapCut, Kdenlive, Shotcut) em docs/ESTUDO-MASCARA-VIDEO-2026-12-22.md para o projeto do Editor. NÃO provado: aparelho real.
 - 22/12/2026 08:32 · Claude: Claude · PLATAFORMA no EDITOR (liberação do dono: 'faça você a parte de bug e construção da máscara'; publicar: 'sim'): v134 MÁSCARA NOVA no modelo CapCut — a forma nasce pronta no meio; na prévia arrasta, estica pelas bolinhas e gira (pinça e dois dedos no celular); 9 formas (retângulo com cantos, círculo, faixa, linha, coração, estrela, triângulo, losango, mão livre) + 4 atalhos de MEIA TELA; borda suave de verdade; ◆ keyframes na máscara; modo DESFOCAR A ÁREA; toque curto não apaga mais. Projeto antigo abre igual. teste_video_selecao reescrito, teste_video_mascara_export novo. Relatório docs/relatorios-area/2026-12-22-editor-mascara.md; estudo de usabilidade docs/ESTUDO-MASCARA-USABILIDADE-2026-12-22.md. NÃO provado: aparelho real.
+- 22/12/2026 15:26 · Claude: Claude (dono: 'sim'): EDITOR DE FOTOS — MÁSCARA no modelo da do vídeo (9 formas, meia tela, arrastar/esticar/girar na foto, só a área/esconder/desfocar, borda suave; na foto e nas camadas); RECORTE POR COR (tocar na cor ou AUTOMÁTICO, até 6 cores, PNG NA EDIÇÃO vira camada, baixar PNG, outra foto no fundo; fotos-recorte.js novo, tudo no aparelho); opções que apareciam cortadas no celular consertadas (texto longo no ⓘ, CURVAS inteira, botão principal primeiro); alças da camada brancas. teste_fotos_recorte novo. NÃO provado: iPhone real.
