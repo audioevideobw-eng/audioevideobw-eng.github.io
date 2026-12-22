@@ -4,7 +4,7 @@ conferidos no PIXEL da prévia. 1280 e 390 px.   Uso (na raiz): python3 docs/tes
 import http.server, os, socketserver, threading
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
-import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _grupos, _sem_sri  # noqa
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); PORTA = 8876; TMP = "/tmp/teste_fotos_retoque"; os.makedirs(TMP, exist_ok=True)
 STUB_SB = """window.supabase={createClient:function(){const q={select(){return q},eq(){return q},in(){return q},maybeSingle(){return q},order(){return q},limit(){return q},
 upsert(){return q},then(r){return Promise.resolve({data:[],error:null}).then(r)}};return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),

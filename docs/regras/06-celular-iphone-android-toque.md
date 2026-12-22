@@ -6,7 +6,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 **Arquivos principais:** assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js
 
-## Regras e erros já vividos nesta área (120)
+## Regras e erros já vividos nesta área (121)
 
 45. Tela cheia por cima da página (editor, folhas): no celular a página de trás precisa SUMIR e TRAVAR (html.ed-aberto: body fixo,
     .bw-shell/.bw-abas escondidos, touchmove e pinça bloqueados fora das áreas que rolam) — no iPhone o topo do editor ficava "travado".
@@ -594,6 +594,9 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
      colapso próprio na página. O helper só ESCONDE (classe bw-st-x) e redesenha sozinho depois de innerHTML (MutationObserver); o estado aberto/fechado fica FORA do
      HTML, por chave do item. Os testes antigos rodam com ele desligado (_sem_sri.py põe window.__bwSoTituloOff; só o teste_so_titulo liga com BW_TESTE_ST=1).
      Conteúdo dentro de <details> fechado tem getClientRects mas não recebe clique: no teste, abrir os details antes (auto: docs/testes/teste_so_titulo.py).
+422. EDITOR DE FOTOS no celular (21/12, dono): sobra SÓ A FOTO E OS ÍCONES. Painel só existe com uma ferramenta escolhida; tocar de novo no ícone fecha
+     (fechar é do TOQUE, nunca de irAba(): SALVAR e atalhos chamam irAba na ferramenta já aberta e fechariam o painel). Cada .c-tit vira um grupo que rola para
+     o LADO (agrupar()), um por vez, nada para baixo. Teste que clica em botão de grupo fechado importa docs/testes/_grupos.py. Faixa do topo vazia em TODO iPhone.
 322. "muted" no pré-arranque só onde o aparelho exige (iPhone); onde dois vídeos com som andam juntos (Android), volume zero — tirar o mudo no meio do play estala. Receita que passou no relatório real vira a 1ª tentativa.
 341. no iPhone, nada de ler o canvas de volta (getImageData) no meio do play — com vídeo 4K HEVC prende a página por mais de meio segundo; a mesma checagem que é grátis no Android custa caro no iPhone. Antes de copiar um conserto de um aparelho para o outro, conferir no 🩺 se a CAUSA é a mesma (Android: player entregando preto; iPhone: página parada).
 350. corte automático nunca acontece sem prévia do resultado (quantos, quanto tempo) e toque de confirmação; o limiar de silêncio é relativo ao volume do próprio take.

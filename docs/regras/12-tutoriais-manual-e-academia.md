@@ -161,13 +161,6 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 09:10 · Claude (dono: "os PDFs ficam a cargo da equipe de produção do marketing; construa o ambiente de acesso junto à plataforma de ensino e a página de
-  visitantes das redes; material sem enrolação, depois a propaganda do app e o convite para novos conteúdos"): página pública materiais.html?m=ID (assets/materiais.js) —
-  1º o material (BAIXAR O PDF em um toque, sem conta nem e-mail; ABRIR AQUI; VER A AULA), depois mais materiais, o app (8 telas reais, CRIAR MINHA CONTA, BAIXAR O APP) e o
-  convite (Instagram @bwhubpro, YouTube, BW Academia, "comente AULA"); PDF ainda não entregue = abre a aula e avisa "chega em breve" (o link da DM já vale). Lista
-  assets/academia-materiais.js (começa vazia; PDFs em materiais/<id>.pdf); aula mostra MATERIAL DESTA AULA e o índice ganha 📄 MATERIAIS EM PDF quando houver.
-  Guia de entrega para o time: docs/academia/materiais-pdf.md (também no projeto). Teste novo teste_materiais (0 falhas × 1280/390); academia, rolagem 0; vigia ✅.
-  academia.js v9, sw v449. PENTE FINO 394.
 - 13/12/2026 10:00 · Claude (dono apontou a pasta do time de marketing, SERIE TIME DE IA, para iniciar as postagens): 3 PDFs publicados na página de materiais — materiais.html?m=conheca-a-bw
   (POST 1, palavra AULA), ?m=muse-3-coisas (POST 2, palavra MUSE) e ?m=muse-aula-2 (POST 4) — conferidos página a página (sem preço, loja, endereço novo nem dado de terceiros).
   NÃO publicado: material-aula-bonus-comece-pequeno.pdf (POST 3) cita a Adapta como fonte e traz o link do Instagram dela — aguarda a decisão do dono. teste_materiais passou a
@@ -194,3 +187,4 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
   (o painel de origem já conta pelo id); pdf vazio = página "chega em breve" — o link já vale antes do arquivo. 1º: like-nao-paga-boleto (PDF ainda não entregue).
   teste_materiais (+8) e teste_academia 0 falhas; vigia ✅. academia-materiais v5, materiais v5, academia v11, sw v467.
 - 17/12/2026 16:34 · Claude: Claude · EDITOR: v125 (auditoria × concorrentes, dono: 'sim'): velocidade empurra/puxa o resto da linha do tempo; apagar fecha o espaço em todos os aparelhos (+ 'Apagar e manter o espaço'/Shift+Delete); texto novo aparece na hora; celular: Dividir, Cortar começo/fim, Apagar e Trancar só na barra ao lado da prévia; NOVOS: 🎙 narração pelo microfone e recortar (4 lados). Testes novos teste_video_auditoria/narracao/recorte. Relatório docs/relatorios-area/2026-12-17-editor-v125.md
+- 21/12/2026 21:16 · Claude: BW ACADEMIA: aula nova bonus-json-gemini-heygen (Dica do JSON, Gemini x HeyGen) e material json-gemini-heygen (PDF de 6 páginas), do Reels da palavra AULA. Publicada com o sim do dono.

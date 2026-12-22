@@ -79,7 +79,10 @@
     return o;
   }
   var G = normalizar({ saida: (lerUi("ui_fotos_ultimo", {}) || {}).saida });   /* 24/11 (dono): o editor NÃO guarda mais sozinho bordas, overlays, filtros… — só os PRESETS que a pessoa salva */
-  var FOTOS = [], ATUAL = -1, ABA = "foto", ESCOPO = "todas", TXT = null, COMPARAR = false, DIV = 0.5, MODO_COMP = lerUi("ui_fotos_comp", "div") === "lado" ? "lado" : "div", SEGURA = false, CAM = null, PINTA = null, CAM_IMG = {};
+  var FOTOS = [], ATUAL = -1, ABA = (window.matchMedia && matchMedia("(min-width:900px)").matches) ? "foto" : "", ESCOPO = "todas", TXT = null, COMPARAR = false, DIV = 0.5, MODO_COMP = lerUi("ui_fotos_comp", "div") === "lado" ? "lado" : "div", SEGURA = false, CAM = null, PINTA = null, CAM_IMG = {};
+  /* 21/12 (dono): CORTE LIVRE com alças (f.rec = recorte da foto em fração) e MÁSCARA com caixa móvel (masc.caixa) */
+  var CORTANDO = null, MASCANDO = false, GRUPO = {};
+  function telaGrande() { return !!(window.matchMedia && matchMedia("(min-width:900px)").matches); }
   var LOGOS = {}, MOLDS = {};   // id -> HTMLImageElement
   function IA0() { return { cab: "", cabF: 75, roupa: "", roupaF: 75, pele: 0, fundo: "", fundoF: 100 }; }
   function fotoNova(file, im) {
@@ -151,7 +154,12 @@
     var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(img, 0, 0, c.width, c.height); return c;
   }
   var RAW_AVISO = 0;
+  function aplicarInicio() {   /* 21/12 (dono): padrões AO CRIAR, escolhidos na área PRESET */
+    var IN = KIT.inicio || {}; if (IN.preset && KIT.padroes.some(function (p) { return p.id === IN.preset; })) ACOES.padrao(IN.preset);
+    if (IN.formato) { G.formato = IN.formato; G.car.n = 0; } if (IN.logo && KIT.logos.length) G.logo.on = true;
+  }
   async function adicionar(files, abrir) {
+    var eraVazio = !FOTOS.length;
     files = [].filter.call(files || [], function (f) { return /^image\//.test(f.type) || /\.(heic|heif|psd)$/i.test(f.name) || (window.BWRaw && BWRaw.eRaw(f.name, f.type)); });
     if (!files.length) return;
     for (var i = 0; i < files.length; i++) {
@@ -184,6 +192,7 @@
       var c = $("carregando"); if (c) c.remove();
     }
     if (ATUAL < 0 && FOTOS.length) ATUAL = 0;
+    if (eraVazio && FOTOS.length) aplicarInicio();
     desenharLista();
     if (abrir !== false && FOTOS.length) abrirEditor(); else if (!$("ed").hidden) { desenharTiras(); painel(); agendar(); }
   }
@@ -224,7 +233,7 @@
     desenharFaixa();
     if (FOTOS.length < 2) { $("edFotos").innerHTML = ""; return; }
     $("edFotos").innerHTML = (FOTOS.length > 1 ? FOTOS.map(function (f, i) { return '<button type="button" data-i="' + i + '" class="' + (i === ATUAL ? "on" : "") + '" aria-label="Foto ' + (i + 1) + (i === ATUAL ? " — toque para ver as opções" : "") + '"><img alt="" src="' + miniUrl(f) + '">' + (i === ATUAL ? '<i class="mais" aria-hidden="true">⋯</i>' : "") + "</button>"; }).join("") : "") +
-      '<button type="button" id="maisFotos" aria-label="Adicionar fotos" title="Adicionar fotos" style="border:1.5px dashed rgba(255,181,71,.5);color:var(--bw-ambar);font-size:20px">+</button>';
+      '<button type="button" id="maisFotos" aria-label="Adicionar fotos" title="Adicionar fotos" style="border:1.5px dashed rgba(255,255,255,.5);color:#fff;font-size:20px">+</button>';
   }
 
   /* ================= PROCESSAMENTO DE COR ================= */
@@ -321,7 +330,9 @@
     var fm = FORMATOS.filter(function (x) { return x[0] === G.formato; })[0] || FORMATOS[0];
     if (fm[2]) return fm[2];
     if (fm[0] === "livre") { var L = livreDe(G.livre); if (L.w && L.h) return L.w / L.h; }
-    var rw = f.rot % 180 ? f.h : f.w, rh = f.rot % 180 ? f.w : f.h; return rw / rh;
+    var rw = f.rot % 180 ? f.h : f.w, rh = f.rot % 180 ? f.w : f.h;
+    if (f.rec && !CORTANDO) return rw * f.rec.w / (rh * f.rec.h);   /* 21/12: corte livre */
+    return rw / rh;
   }
   /* tamanho final (antes das bordas por fora) */
   function tamanhoSaida(f, alvo, R) {
@@ -473,6 +484,7 @@
     if (fo === "grad" || fo === "gradc") { g = x.createLinearGradient(0, fo === "grad" ? 0 : h, 0, fo === "grad" ? h : 0); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(0.45, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
     else if (fo === "radial") { g = x.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.22, w / 2, h / 2, Math.max(w, h) * 0.62); g.addColorStop(0, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
     else if (fo === "nenhuma") x.fillRect(0, 0, w, h);
+    else if (m.caixa) { var cb = m.caixa; caminhoForma(x, fo, cb.x * w, cb.y * h, cb.w * w, cb.h * h); x.fill(); }   /* 21/12: forma com lugar e tamanho */
     else { var mg = Math.min(w, h) * 0.02; caminhoForma(x, fo, mg, mg, w - 2 * mg, h - 2 * mg); x.fill(); }
     if (m.inv) { x.globalCompositeOperation = "xor"; x.fillStyle = "#000"; x.fillRect(0, 0, w, h); }
     (m.tracos || []).forEach(function (t) {
@@ -873,10 +885,16 @@
   function geometria(fonte, f, w, h) {
     var sw = fonte.width || fonte.naturalWidth, sh = fonte.height || fonte.naturalHeight, r90 = f.rot % 180 !== 0;
     var rw = r90 ? sh : sw, rh = r90 ? sw : sh, caber = G.encaixe !== "cortar" && !!G.formato && G.formato !== "original";
-    var base = caber ? Math.min(w / rw, h / rh) : Math.max(w / rw, h / rh), ang = (f.incl || 0) * Math.PI / 180;
+    var ang = (f.incl || 0) * Math.PI / 180;
+    if (f.rec && !CORTANDO && !caber) {   /* 21/12: corte livre — a área escolhida preenche o quadro */
+      var Rc = f.rec, s1 = Math.max(w / (rw * Rc.w), h / (rh * Rc.h)), dw1 = rw * s1, dh1 = rh * s1;
+      return { sw: sw, sh: sh, s: s1, dw: dw1, dh: dh1, x0: w / 2 - (Rc.x + Rc.w / 2) * dw1, y0: h / 2 - (Rc.y + Rc.h / 2) * dh1, ang: f.rot * Math.PI / 180 + ang, caber: false };
+    }
+    var base = caber ? Math.min(w / rw, h / rh) : Math.max(w / rw, h / rh);
     var kz = caber || !ang ? 1 : Math.abs(Math.cos(ang)) + Math.abs(Math.sin(ang)) * Math.max(w / h, h / w);
-    var s = base * (f.zoom / 100) * kz, dw = rw * s, dh = rh * s;
-    var x0 = dw > w ? -(dw - w) / 2 * (1 + f.cx / 100) : (w - dw) / 2, y0 = dh > h ? -(dh - h) / 2 * (1 + f.cy / 100) : (h - dh) / 2;
+    var zz = CORTANDO ? 100 : f.zoom, ccx = CORTANDO ? 0 : f.cx, ccy = CORTANDO ? 0 : f.cy;
+    var s = base * (zz / 100) * kz, dw = rw * s, dh = rh * s;
+    var x0 = dw > w ? -(dw - w) / 2 * (1 + ccx / 100) : (w - dw) / 2, y0 = dh > h ? -(dh - h) / 2 * (1 + ccy / 100) : (h - dh) / 2;
     return { sw: sw, sh: sh, s: s, dw: dw, dh: dh, x0: x0, y0: y0, ang: f.rot * Math.PI / 180 + ang, caber: caber };
   }
   function desenharFonte(ctx, img, g, f) {
@@ -995,7 +1013,7 @@
     var pw = Math.max(200, palco.clientWidth - 24), ph = Math.max(160, palco.clientHeight - 24), dpr = Math.min(2, window.devicePixelRatio || 1);
     var lado = Math.round(Math.min(1400, Math.max(pw, ph) * dpr) * (RAPIDO ? 0.55 : 1));
     var c = montar(f.prev, f, SEGURA ? { lado: lado, semAjustes: true, semSobre: true } : { lado: lado }), W = c.width, H = c.height;
-    LAY = c.__lay;
+    LAY = c.__lay; requestAnimationFrame(caixaMostrar);
     var rotulo = function (x, t, px, py, dir) { x.font = "700 " + Math.round(11 * dpr) + "px Inter, sans-serif"; x.textBaseline = "top"; x.textAlign = dir; var m = x.measureText(t).width; x.fillStyle = "rgba(0,0,0,.6)"; x.fillRect(dir === "left" ? px - 6 : px - m - 6, py - 4, m + 12, 14 * dpr + 6); x.fillStyle = "#fff"; x.fillText(t, px, py); };
     if (COMPARAR && MODO_COMP === "lado" && !SEGURA) {   /* ANTES e DEPOIS inteiros, um ao lado do outro (ou um em cima do outro, o que ficar maior) */
       var a2 = montar(f.prev, f, { lado: lado, semAjustes: true, semSobre: true }), gp = Math.round(8 * dpr), hz = Math.min(pw / (2 * W + gp), ph / H) >= Math.min(pw / W, ph / (2 * H + gp));
@@ -1012,20 +1030,20 @@
     else if (COMPARAR) {
       var a = montar(f.prev, f, { lado: lado, semAjustes: true }), sx = Math.round(W * DIV);
       x.save(); x.beginPath(); x.rect(0, 0, sx, H); x.clip(); x.drawImage(a, 0, 0, W, H); x.restore();
-      x.fillStyle = "#FFB547"; x.fillRect(sx - 1.5 * dpr, 0, 3 * dpr, H);
+      x.fillStyle = "rgba(0,0,0,.45)"; x.fillRect(sx - 2.5 * dpr, 0, 5 * dpr, H); x.fillStyle = "#fff"; x.fillRect(sx - 1.5 * dpr, 0, 3 * dpr, H);
       x.beginPath(); x.arc(sx, H / 2, 14 * dpr, 0, 7); x.fill();
       x.font = "700 " + Math.round(11 * dpr) + "px Inter, sans-serif"; x.textBaseline = "top";
       [["ANTES", 10 * dpr, "left"], ["DEPOIS", W - 10 * dpr, "right"]].forEach(function (k) { x.textAlign = k[2]; x.fillStyle = "rgba(0,0,0,.55)"; var m = x.measureText(k[0]).width; x.fillRect(k[2] === "left" ? k[1] - 6 : k[1] - m - 6, 10 * dpr - 4, m + 12, 14 * dpr + 6); x.fillStyle = "#fff"; x.fillText(k[0], k[1], 10 * dpr); });
       a.width = a.height = 1;
     }
-    if (G.car.n > 1) { x.save(); x.setLineDash([8 * dpr, 6 * dpr]); x.strokeStyle = "rgba(255,181,71,.9)"; x.lineWidth = 2 * dpr; for (var k = 1; k < G.car.n; k++) { x.beginPath(); x.moveTo(W * k / G.car.n, 0); x.lineTo(W * k / G.car.n, H); x.stroke(); } x.restore(); }
+    if (G.car.n > 1) { x.save(); x.setLineDash([8 * dpr, 6 * dpr]); x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 2 * dpr; for (var k = 1; k < G.car.n; k++) { x.beginPath(); x.moveTo(W * k / G.car.n, 0); x.lineTo(W * k / G.car.n, H); x.stroke(); } x.restore(); }
     if (PINTA && !SEGURA) { x.save(); x.strokeStyle = "#B79CFF"; x.lineWidth = 2 * dpr; x.setLineDash([8 * dpr, 5 * dpr]); var pb = PINTA.alvo === "foto" ? LAY.P : (LAY.ades || []).filter(function (t) { return "a:" + t.id === PINTA.alvo; })[0]; if (pb) x.strokeRect(pb.x, pb.y, pb.w, pb.h); x.restore(); }
-    if ((ABA === "adesivos" || ABA === "camadas") && ADS && !SEGURA) { var ab = (LAY.ades || []).filter(function (t) { return t.id === ADS; })[0]; if (ab) { x.save(); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#FFB547"; x.lineWidth = 1.5 * dpr; x.strokeRect(ab.x, ab.y, ab.w, ab.h); x.restore(); } }
-    if (SEL && !SEGURA && !PINTA) { var sb = caixaDe(SEL); if (sb) { x.save(); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#FFB547"; x.lineWidth = 1.5 * dpr; x.strokeRect(sb.x, sb.y, sb.w, sb.h); x.restore(); } }
-    if (ABA === "texto" && TXT && !SEGURA) { var tb = LAY.textos.filter(function (t) { return t.id === TXT; })[0]; if (tb) { x.save(); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#FFB547"; x.lineWidth = 1.5 * dpr; x.strokeRect(tb.x, tb.y, tb.w, tb.h); x.restore(); } }
+    if ((ABA === "adesivos" || ABA === "camadas") && ADS && !SEGURA) { var ab = (LAY.ades || []).filter(function (t) { return t.id === ADS; })[0]; if (ab) { contorno(x, ab.x, ab.y, ab.w, ab.h, dpr); } }
+    if (SEL && !SEGURA && !PINTA) { var sb = caixaDe(SEL); if (sb) { contorno(x, sb.x, sb.y, sb.w, sb.h, dpr); } }
+    if (ABA === "texto" && TXT && !SEGURA) { var tb = LAY.textos.filter(function (t) { return t.id === TXT; })[0]; if (tb) { contorno(x, tb.x, tb.y, tb.w, tb.h, dpr); } }
     c.width = c.height = 1;
     var s = Math.min(pw / W, ph / H); cv.style.width = Math.round(W * s) + "px"; cv.style.height = Math.round(H * s) + "px";
-    var dicas = { foto: "Arraste a foto para escolher o corte · pinça ou roda do mouse = zoom", texto: G.textos.length ? "Arraste o texto na foto para mudar de lugar" : "", logo: G.logo.on ? "Arraste a logo na foto para mudar de lugar" : "" };
+    var dicas = { foto: CORTANDO ? "Puxe as bordas da caixa" : MASCANDO ? "Arraste e estique a máscara" : telaGrande() ? "Arraste a foto para escolher o corte · roda do mouse = zoom" : "Arraste a foto · pinça = zoom", texto: G.textos.length ? "Arraste o texto na foto para mudar de lugar" : "", logo: G.logo.on ? "Arraste a logo na foto para mudar de lugar" : "" };
     var nova = SEGURA ? "" : PINTA ? (PINTA.modo === "volta" ? "Pinte para TRAZER DE VOLTA" : "Pinte o que quer ESCONDER") : COMPARAR ? "Arraste para comparar antes e depois" : (dicas[ABA] || (FOTOS.length > 1 ? (ATUAL + 1) + " de " + FOTOS.length + " · " + f.nome : ""));
     if ($("dica").textContent !== nova) { $("dica").textContent = nova; $("dica").classList.remove("some"); clearTimeout(tDica); tDica = setTimeout(function () { $("dica").classList.add("some"); }, 3500); }
   }
@@ -1209,7 +1227,7 @@
 
   /* ================= HISTÓRICO (desfazer / refazer) ================= */
   var HIST = [], HPOS = -1, tHist = 0;
-  function foto2(f) { return { rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), man: clone(f.man || []), ruido: clone(f.ruido || null), liq: clone(f.liq || []), locais: clone(f.locais || []) }; }
+  function foto2(f) { return { rec: f.rec ? clone(f.rec) : null, rot: f.rot, incl: f.incl, esp: f.esp, ev: f.ev, cx: f.cx, cy: f.cy, zoom: f.zoom, aj: clone(f.aj), filtro: f.filtro, fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), masc: clone(f.masc || null), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), man: clone(f.man || []), ruido: clone(f.ruido || null), liq: clone(f.liq || []), locais: clone(f.locais || []) }; }
   function snap() { return { g: JSON.stringify(G), f: JSON.stringify(FOTOS.map(foto2)), m: FOTOS.map(function (f) { return f.mask; }) }; }
   function igual(a, b) { return a && b && a.g === b.g && a.f === b.f && a.m.length === b.m.length && a.m.every(function (m, i) { return m === b.m[i]; }); }
   function marcarHist() { clearTimeout(tHist); tHist = setTimeout(gravarHist, 450); }
@@ -1229,6 +1247,8 @@
 
   /* ================= PAINEL DE CONTROLES ================= */
   var ICONES = {
+    estafoto: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="m21 17-5-5-6 6"/>',
+    preset: '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/><path d="M12 9v5M9.5 11.5h5"/>',
     efeitos: '<path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 16l.6 1.4L7 18l-1.4.6L5 20l-.6-1.4L3 18l1.4-.6z"/>',
     foto: '<path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/>',
     ajustes: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
@@ -1241,11 +1261,14 @@
     salvar: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     camadas: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>'
   };
-  var ABAS = [["foto", "CORTE"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "SALVAR"]];
+  var ABAS = [["foto", "CORTE"], ["estafoto", "FOTO"], ["preset", "PRESET"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "SALVAR"]];
   function desenharAbas() {
-    $("abas").innerHTML = ABAS.map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (a[0] === ABA ? "on" : "") + '" aria-pressed="' + (a[0] === ABA) + '"><svg viewBox="0 0 24 24">' + ICONES[a[0]] + "</svg>" + a[1] + "</button>"; }).join("");
+    $("abas").innerHTML = ABAS.map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (a[0] === ABA ? "on" : "") + '" aria-pressed="' + (a[0] === ABA) + '" title="' + a[1] + '" aria-label="' + a[1] + '"><svg viewBox="0 0 24 24">' + ICONES[a[0]] + '</svg><span class="ab-rot">' + a[1] + "</span></button>"; }).join("");
   }
-  function irAba(a) { if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); if (a !== "ajustes" && window.BWFotoLocal) BWFotoLocal.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
+  function irAba(a) {
+    if (a !== ABA) { PR_USO = ""; PR_APAGA = false; }
+    if (a !== "foto") { CORTANDO = null; MASCANDO = false; }
+    if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); if (a !== "ajustes" && window.BWFotoLocal) BWFotoLocal.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
   function camposLivre(pre, o, titulo) {
     o = o || {}; var L = livreDe(o);
     return '<div class="c-livre"><div class="c-tit">' + titulo + '</div><div class="c-livre-l">' +
@@ -1366,13 +1389,81 @@
   if ($("edCam")) $("edCam").addEventListener("click", function () { abrirPainelCamadas(); });
   if ($("camFechar")) $("camFechar").addEventListener("click", function () { abrirPainelCamadas(false); });
 
-  /* 24/11 (dono): PRESETS bem à vista no alto de toda aba — o editor só guarda o visual quando a pessoa SALVA um preset */
-  function barraPresets() {
-    return '<div class="c-presets"><div class="c-presets-t">★ MEUS PRESETS <small>' + (KIT.padroes.length ? KIT.padroes.length : "nenhum ainda") + '</small></div><div class="c-rolar">' +
-      '<button type="button" class="chip c-preset-novo" data-k="salvarPadrao">＋ SALVAR PRESET</button>' +
-      KIT.padroes.map(function (p) { return '<span class="c-preset"><button type="button" class="chip" data-k="padrao" data-v="' + p.id + '" title="Aplicar o preset">' + esc(p.nome) + '</button><button type="button" class="c-preset-x" data-k="padraoDel" data-v="' + p.id + '" aria-label="Apagar o preset ' + esc(p.nome) + '">✕</button></span>'; }).join("") +
-      '</div><p class="c-nota">Preset = formato, ajustes, filtro, textos, logo, borda, overlay e camadas. Nada é guardado sozinho.</p></div>';
+  /* ===== 21/12 (dono): formatos e máscaras em ÍCONE, caixa de corte/máscara com alças, opções em GRUPOS que rolam para o lado ===== */
+  var MASC_IC = [["nenhuma", "SEM", '<path d="M5 5l14 14"/><rect x="4" y="4" width="16" height="16" rx="3" stroke-dasharray="3 3"/>'], ["elipse", "BOLA", '<circle cx="12" cy="12" r="8"/>'], ["ret", "RETÂNGULO", '<rect x="3" y="6" width="18" height="12"/>'], ["arred", "ARREDOND.", '<rect x="4" y="5" width="16" height="14" rx="4"/>'],
+    ["coracao", "CORAÇÃO", '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'], ["estrela", "ESTRELA", '<path d="m12 3 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'], ["hex", "HEXÁGONO", '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>'], ["losango", "LOSANGO", '<path d="m12 3 9 9-9 9-9-9z"/>'], ["tri", "TRIÂNGULO", '<path d="M12 4 21 20H3z"/>']];
+  var FM_CURTO = { original: "ORIGINAL", "4:5": "4:5", "1:1": "1:1", "9:16": "9:16", "16:9": "16:9", yt: "YOUTUBE", "3:2": "3:2", "2:3": "2:3", livre: "MEDIDA" };
+  function formatosIcones() {
+    var at = G.car.n ? "" : G.formato;
+    return '<div class="c-rolar fm-ic">' + FORMATOS.map(function (x) { var r = x[2], w = 26, hh = 26; if (r) { if (r >= 1) hh = 26 / r; else w = 26 * r; }
+      var tr = r ? "" : ";border-style:dashed;width:20px;height:26px"; return '<button type="button" class="fm-bt' + (x[0] === at ? " on" : "") + '" data-k="formato" data-v="' + x[0] + '" aria-label="Formato ' + x[1] + '"><b class="fm-q" style="width:' + Math.round(w) + "px;height:" + Math.round(hh) + "px" + tr + '"></b>' + (FM_CURTO[x[0]] || x[1]) + "</button>"; }).join("") + "</div>";
   }
+  function agrupar() {   /* no celular: cada título (c-tit) vira um GRUPO; só o grupo escolhido aparece, e as opções rolam para o lado */
+    var ctrl = $("ctrl"); ctrl.classList.remove("grupado"); if (telaGrande()) return;
+    var filhos = [].slice.call(ctrl.children), tits = filhos.filter(function (e) { return e.classList.contains("c-tit"); });
+    ctrl.classList.add("grupado"); if (!tits.length) { var g0 = document.createElement("div"); g0.className = "grp on"; filhos.forEach(function (e) { g0.appendChild(e); }); ctrl.appendChild(g0); return; }
+    var grupos = [], cur = null, antes = document.createElement("div"); antes.className = "grp-antes";
+    filhos.forEach(function (e) { if (e.classList.contains("c-tit")) { cur = { nome: e.textContent.trim(), el: document.createElement("div") }; cur.el.className = "grp"; grupos.push(cur); e.classList.add("grp-tit"); cur.el.appendChild(e); } else if (cur) cur.el.appendChild(e); else antes.appendChild(e); });
+    var esc1 = GRUPO[ABA]; if (!grupos.some(function (g) { return g.nome === esc1; })) esc1 = grupos[0].nome;
+    var curto = function (n) { n = n.replace(/\s*[(—].*$/, "").trim(); return ({ "MISTURA COM O QUE ESTÁ EMBAIXO": "MISTURA", "O QUE APARECE ONDE A FOTO FOI ESCONDIDA": "ONDE ESCONDEU" })[n] || (n.length > 26 ? n.slice(0, 24) + "…" : n); };
+    var barra = document.createElement("div"); barra.className = "grp-barra";
+    barra.innerHTML = grupos.length > 1 ? grupos.map(function (g) { return '<button type="button" class="grp-b' + (g.nome === esc1 ? " on" : "") + '" data-grp="' + esc(g.nome) + '" title="' + esc(g.nome) + '">' + esc(curto(g.nome)) + "</button>"; }).join("") : "";
+    [].forEach.call(ctrl.querySelectorAll(".c-nota"), function (n) { if (n.textContent.length > 44) n.classList.add("longa"); });   /* explicação vai para o fim da fila; rótulo curto fica na frente do que ele nomeia */
+    ctrl.innerHTML = ""; if (grupos.length > 1 && grupos.length < 3 && antes.children.length === 1 && !antes.querySelector(".pr-linha")) { barra.appendChild(antes); ctrl.appendChild(barra); }
+    else { if (antes.children.length) ctrl.appendChild(antes); if (grupos.length > 1) ctrl.appendChild(barra); }
+    grupos.forEach(function (g) { if (g.nome === esc1) g.el.classList.add("on"); ctrl.appendChild(g.el); });
+    barra.addEventListener("click", function (e) { var bt = e.target.closest("[data-grp]"); if (!bt) return; GRUPO[ABA] = bt.dataset.grp;
+      [].forEach.call(barra.querySelectorAll(".grp-b"), function (x) { x.classList.toggle("on", x === bt); }); grupos.forEach(function (g) { g.el.classList.toggle("on", g.nome === bt.dataset.grp); g.el.scrollLeft = 0; });
+      if (bt.scrollIntoView) bt.scrollIntoView({ block: "nearest", inline: "center" }); });
+  }
+  function caixaMostrar() {
+    var bx = $("edCaixa"); if (!bx) return; var f = FOTOS[ATUAL], r = CORTANDO || (MASCANDO && f && f.masc && f.masc.caixa);
+    if (!r || !LAY || ABA !== "foto" || $("ed").hidden) { bx.hidden = true; return; }
+    var pr = $("palco").getBoundingClientRect(), cr = cv.getBoundingClientRect(), k = cr.width / (cv.width || 1), P = LAY.P;
+    bx.hidden = false; bx.classList.toggle("masc", !CORTANDO);
+    bx.style.left = (cr.left - pr.left + (P.x + r.x * P.w) * k) + "px"; bx.style.top = (cr.top - pr.top + (P.y + r.y * P.h) * k) + "px";
+    bx.style.width = (r.w * P.w * k) + "px"; bx.style.height = (r.h * P.h * k) + "px";
+  }
+  (function caixaInit() {
+    var palco = $("palco"); if (!palco || $("edCaixa")) return;
+    palco.insertAdjacentHTML("beforeend", '<div class="ed-caixa" id="edCaixa" hidden><i data-h="nw"></i><i data-h="n"></i><i data-h="ne"></i><i data-h="e"></i><i data-h="se"></i><i data-h="s"></i><i data-h="sw"></i><i data-h="w"></i></div>');
+    var bx = $("edCaixa"), arr = null;
+    bx.addEventListener("pointerdown", function (e) { var f = FOTOS[ATUAL]; if (!f || !LAY) return; var r = CORTANDO || (f.masc && f.masc.caixa); if (!r) return;
+      e.stopPropagation(); e.preventDefault(); try { bx.setPointerCapture(e.pointerId); } catch (x) {}
+      var k = cv.getBoundingClientRect().width / (cv.width || 1); arr = { h: e.target.dataset.h || "m", x: e.clientX, y: e.clientY, r0: clone(r), kw: LAY.P.w * k, kh: LAY.P.h * k }; });
+    bx.addEventListener("pointermove", function (e) { if (!arr) return; e.stopPropagation();
+      var f = FOTOS[ATUAL], dx = (e.clientX - arr.x) / arr.kw, dy = (e.clientY - arr.y) / arr.kh, a = arr.r0, n = { x: a.x, y: a.y, w: a.w, h: a.h }, h = arr.h, MIN = 0.06;
+      if (h === "m") { n.x = lim(a.x + dx, CORTANDO ? 0 : -a.w + MIN, CORTANDO ? 1 - a.w : 1 - MIN); n.y = lim(a.y + dy, CORTANDO ? 0 : -a.h + MIN, CORTANDO ? 1 - a.h : 1 - MIN); }
+      else {
+        if (/w/.test(h)) { var x2 = a.x + a.w; n.x = lim(a.x + dx, CORTANDO ? 0 : -1, x2 - MIN); n.w = x2 - n.x; }
+        if (/e/.test(h)) n.w = lim(a.w + dx, MIN, (CORTANDO ? 1 : 2) - a.x);
+        if (/n/.test(h)) { var y2 = a.y + a.h; n.y = lim(a.y + dy, CORTANDO ? 0 : -1, y2 - MIN); n.h = y2 - n.y; }
+        if (/s/.test(h)) n.h = lim(a.h + dy, MIN, (CORTANDO ? 1 : 2) - a.y);
+      }
+      if (CORTANDO) CORTANDO = n; else if (f.masc) { f.masc.caixa = n; agendar(true); }
+      caixaMostrar(); });
+    var fim = function (e) { if (!arr) return; arr = null; if (!CORTANDO) { agendar(); gravarHist(); } };
+    bx.addEventListener("pointerup", fim); bx.addEventListener("pointercancel", fim);
+    window.addEventListener("resize", function () { requestAnimationFrame(caixaMostrar); });
+  })();
+  /* 24/11 (dono): PRESETS bem à vista no alto de toda aba — o editor só guarda o visual quando a pessoa SALVA um preset */
+  var PR_APAGA = false, PR_USO = "";   /* 21/12 (dono): presets em ícone: ＋ guarda, miniatura aplica, lixeira liga o modo de apagar */
+  function barraPresets() {
+    var n = KIT.padroes.length; if (!n) PR_APAGA = false;
+    return '<div class="pr-linha"><button type="button" class="pr-bt" data-k="salvarPadrao" aria-label="Guardar o visual desta foto como preset" title="Guarda formato, ajustes, filtro, textos, logo, borda e camadas"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><span>NOVO</span></button>' +
+      KIT.padroes.map(function (p) { return '<button type="button" class="pr-bt' + (!PR_APAGA && PR_USO === p.id ? " on" : "") + '" data-k="' + (PR_APAGA ? "padraoDel" : "padrao") + '" data-v="' + p.id + '" title="' + (PR_APAGA ? "Apagar " : "Aplicar ") + esc(p.nome) + '"><i><canvas data-pr="' + p.id + '"></canvas></i><span>' + esc(p.nome) + "</span>" + (PR_APAGA ? "<b>✕</b>" : "") + "</button>"; }).join("") +
+      (n ? '<button type="button" class="pr-bt' + (PR_APAGA ? " on" : "") + '" data-k="prApaga" aria-pressed="' + PR_APAGA + '"><i><svg viewBox="0 0 24 24" aria-hidden="true">' + (PR_APAGA ? '<path d="M5 12.5l4.5 4.5L19 7.5"/>' : '<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>') + "</svg></i><span>" + (PR_APAGA ? "PRONTO" : "APAGAR") + "</span></button>" : "") + "</div>";
+  }
+  function prevPresets() {   /* miniatura = a própria foto com o preset aplicado (montar com G trocado por um instante) */
+    var f = FOTOS[ATUAL], cs = document.querySelectorAll("canvas[data-pr]"); if (!f || !cs.length) return; var mini = reduzir(f.prev, 220);
+    [].forEach.call(cs, function (c) {
+      var p = KIT.padroes.filter(function (x) { return x.id === c.dataset.pr; })[0], G0 = G, r = mini; if (!p) return;
+      try { var S = G0.saida, V = G0.vars; G = normalizar(clone(p.g)); G.saida = S; G.vars = V; G.car.n = 0; r = montar(mini, Object.assign({}, f, clone(p.f || {})), { lado: 220 }); } catch (e) { r = mini; } finally { G = G0; }
+      var s = Math.min(r.width, r.height); c.width = c.height = 112; var x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(r, (r.width - s) / 2, (r.height - s) / 2, s, s, 0, 0, 112, 112);
+    });
+  }
+  /* contorno da seleção: branco com fundo escuro, para aparecer em foto clara e escura */
+  function contorno(x, X, Y, W, H, dpr) { x.save(); x.lineWidth = 3 * dpr; x.strokeStyle = "rgba(0,0,0,.45)"; x.strokeRect(X, Y, W, H); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#fff"; x.lineWidth = 1.5 * dpr; x.strokeRect(X, Y, W, H); x.restore(); }
   function chips(k, lista, atual, extra) { return '<div class="c-rolar">' + lista.map(function (x) { return '<button type="button" class="chip' + (x[0] === atual ? " on" : "") + '" data-k="' + k + '" data-v="' + esc(x[0]) + '"' + (extra ? extra(x) : "") + ">" + x[1] + "</button>"; }).join("") + "</div>"; }
   function sl(k, rot, min, max, v, suf, passo) { return '<label class="sl' + (v && min < 0 ? " mexido" : "") + '"><span>' + rot + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + (passo || 1) + '" value="' + v + '"><output>' + v + (suf || "") + "</output></label>"; }
   function sincSlider(k, v) { var el = $("ctrl").querySelector('input[data-k="' + k + '"]'); if (el) { el.value = v; el.nextElementSibling.textContent = v + (el.dataset.suf || ""); } }
@@ -1385,13 +1476,29 @@
   function painel() {
     var f = FOTOS[ATUAL], h = "";
     if (!f) { $("ctrl").innerHTML = '<p class="c-nota">Adicione fotos para começar.</p>'; return; }
+    $("ed").classList.toggle("sem-aba", !ABA);
+    if (!ABA) { $("ctrl").innerHTML = ""; desenharCamadas(); caixaMostrar(); return; }
     if (ABA === "foto") {
-      h += '<div class="c-tit">FORMATO</div>' + chips("formato", FORMATOS, G.car.n ? "" : G.formato);
+      h += '<div class="c-tit">FORMATO</div>' + formatosIcones();
       if (G.formato === "livre" && !G.car.n) h += camposLivre("fL", G.livre, "FORMATO LIVRE (MEDIDA DA FOTO)");
       if (G.formato !== "original" && !G.car.n) h += '<div class="c-tit">ENCAIXE</div>' + chips("encaixe", [["cortar", "PREENCHER (CORTA)"], ["desfoque", "FOTO INTEIRA + FUNDO DESFOCADO"], ["cor", "FOTO INTEIRA + COR"]], G.encaixe) + (G.encaixe === "cor" ? coresHtml("encaixeCor", G.encaixeCor) : "");
       if (G.car.n) h += '<p class="c-nota">Carrossel ligado (' + G.car.n + ' partes) — mude em SALVAR.</p>';
-      h += '<div class="c-tit">ESTA FOTO</div><div class="c-linha"><button type="button" class="chip" data-k="centro">⊙ CENTRALIZAR</button><button type="button" class="chip" data-k="corteTodas">USAR ESTE CORTE EM TODAS</button><button type="button" class="chip ok" data-k="maisFotos">+ MAIS FOTOS</button><button type="button" class="chip" data-k="opcoesFoto">⋯ OPÇÕES DA FOTO</button></div>';
-      h += sl("zoom", "Zoom", 100, 400, f.zoom, "%") + (window.BWGirar ? BWGirar.html("fotoBase", giroFoto(f), { titulo: "Girar e virar a foto" }) : "") + sl("incl", "Endireitar", -45, 45, f.incl || 0, "°", 0.5);
+      h += '<div class="c-tit">CORTE LIVRE</div><div class="c-linha">' + (CORTANDO ? '<button type="button" class="chip on" data-k="recOk">✓ PRONTO</button><button type="button" class="chip" data-k="recCancel">✕ CANCELAR</button><button type="button" class="chip" data-k="recTudo">⤢ FOTO INTEIRA</button>' : '<button type="button" class="chip ok" data-k="recIni">✂ CORTAR À MÃO</button>' + (f.rec ? '<button type="button" class="chip" data-k="recZerar">↺ TIRAR O CORTE</button>' : "")) + '</div><p class="c-nota">' + (CORTANDO ? "Puxe as bordas e os cantos; arraste o meio para mover." : "Corte em qualquer medida, puxando as bordas.") + "</p>";
+      var mf = (f.masc && f.masc.forma) || "nenhuma";
+      h += '<div class="c-tit">MÁSCARA</div><div class="c-rolar fm-ic">' + MASC_IC.map(function (x) { return '<button type="button" class="fm-bt' + (x[0] === mf ? " on" : "") + '" data-k="mForma2" data-v="' + x[0] + '" aria-label="Máscara ' + x[1] + '"><svg viewBox="0 0 24 24">' + x[2] + "</svg>" + x[1] + "</button>"; }).join("") + "</div>";
+      if (mf !== "nenhuma") h += '<div class="c-linha">' + (MASCANDO ? '<button type="button" class="chip on" data-k="mskOk">✓ PRONTO</button>' : '<button type="button" class="chip ok" data-k="mskIni">✥ MOVER E ESTICAR</button>') + '<button type="button" class="chip' + (f.masc.inv ? " on" : "") + '" data-k="mInv">⇄ INVERTER</button></div><div class="c-tit">FORA DA MÁSCARA</div>' + coresHtml("mFundo", f.masc.fundo || "#000000") + '<div class="c-linha"><button type="button" class="chip' + (f.masc.fundo === "transp" ? " on" : "") + '" data-k="mFundo" data-v="transp">TRANSPARENTE (PNG)</button></div>';
+    } else if (ABA === "estafoto") {
+      h += '<div class="c-tit">ESTA FOTO</div><div class="ic-linha"><button type="button" class="ic-bt" data-k="centro"><i>⊙</i>CENTRALIZAR</button><button type="button" class="ic-bt" data-k="corteTodas"><i>⧉</i>CORTE EM TODAS</button><button type="button" class="ic-bt ok" data-k="maisFotos"><i>＋</i>MAIS FOTOS</button><button type="button" class="ic-bt" data-k="opcoesFoto"><i>⋯</i>OPÇÕES</button></div>';
+      h += '<div class="c-tit">ZOOM E GIRO</div>' + sl("zoom", "Zoom", 100, 400, f.zoom, "%") + sl("incl", "Endireitar", -45, 45, f.incl || 0, "°", 0.5) + (window.BWGirar ? BWGirar.html("fotoBase", giroFoto(f), { titulo: "Girar e virar a foto" }) : "");
+    } else if (ABA === "preset") {
+      var IN = KIT.inicio || (KIT.inicio = {});
+      h += (telaGrande() ? "" : '<div class="c-tit">MEUS PRESETS</div>') + barraPresets();
+      h += '<div class="c-tit">AO CRIAR</div><p class="c-nota">Formato inicial</p>' + chips("iniFmt", [["", "ORIGINAL"], ["4:5", "FEED 4:5"], ["1:1", "QUADRADO"], ["9:16", "STORY 9:16"], ["16:9", "16:9"]], IN.formato || "");
+      h += '<p class="c-nota">Preset aplicado ao abrir fotos</p>' + chips("iniPre", [["", "NENHUM"]].concat(KIT.padroes.map(function (p) { return [p.id, esc(p.nome)]; })), IN.preset || "");
+      h += '<p class="c-nota">Logo da marca em toda foto</p>' + chips("iniLogo", [["0", "NÃO"], ["1", "SIM"]], IN.logo ? "1" : "0");
+      var S2 = G.saida;
+      h += '<div class="c-tit">AO SALVAR E ENVIAR</div>' + chips("sTam", TAMANHOS.filter(function (x) { return x[0] !== "livre"; }), S2.tam) + chips("sFmt", [["jpg", "JPG"], ["png", "PNG"]], S2.fmt) + '<label class="c-nota" for="pNome">Nome dos arquivos</label><input class="c-campo" id="pNome" data-k="sNome" value="' + esc(S2.nome) + '" placeholder="{evento}-{n}" maxlength="80">';
+      h += '<div class="c-tit">CÓPIA DOS PRESETS</div><div class="c-linha"><button type="button" class="chip" data-k="marca">MINHA MARCA · EXPORTAR / IMPORTAR</button></div>';
     } else if (ABA === "ajustes") {
       var ver = function (k) { return ESCOPO === "esta" ? (G.aj[k] || 0) + (f.aj[k] || 0) : (G.aj[k] || 0); };
       h += rawHtml(f);
@@ -1508,7 +1615,7 @@
         h += '<div class="c-linha" style="margin-top:8px">' + (FOTOS.length > 1 ? '<button type="button" class="chip ok" data-k="iaTodas">✨ USAR EM TODAS AS FOTOS</button>' : "") + '<button type="button" class="chip" data-k="iaZerar">↺ SEM RETOQUE</button></div>';
       }
       h += '<div class="c-tit">✨ IA CRIATIVA (NA NUVEM)</div><p class="c-nota" style="margin-top:0">Escreva o que mudar — <b>cabelo, roupa, acessório, fundo</b> — e a IA cria uma <b>nova versão</b> ao lado da original. Precisa estar logado; até 15 imagens por dia. Envia uma cópia pequena da foto (nada fica guardado).</p>' +
-        (IA_NUVEM === false ? '<p class="c-nota" style="color:#FFB547">A IA criativa ainda está sendo ativada pela Brightway.</p>' : "") +
+        (IA_NUVEM === false ? '<p class="c-nota" style="color:#fff">A IA criativa ainda está sendo ativada pela Brightway.</p>' : "") +
         '<textarea class="c-campo" data-k="iaPedido" rows="2" maxlength="300" placeholder="ex.: cabelo cacheado e terno azul-marinho" aria-label="O que a IA deve mudar">' + esc(IA_PEDIDO) + '</textarea>' +
         '<div class="c-rolar">' + SUG_IA.map(function (x) { return '<button type="button" class="chip" data-k="iaSug" data-v="' + esc(x) + '">+ ' + esc(x) + "</button>"; }).join("") + "</div>" +
         '<div class="c-linha" style="margin-top:8px"><button type="button" class="chip ok" data-k="iaCriar">✨ CRIAR NOVA VERSÃO</button></div>';
@@ -1532,7 +1639,7 @@
       h += '<div class="c-linha" style="margin-top:12px"><button type="button" class="chip on" data-k="baixarUma">⇩ BAIXAR ESTA</button><button type="button" class="chip on" data-k="baixarTodas">⇩ TODAS (ZIP · ' + FOTOS.length + ')</button><button type="button" class="chip" data-k="compartilhar">COMPARTILHAR</button><button type="button" class="chip ok" data-k="linha" title="Guarda esta foto no aparelho e põe na linha do tempo do EDITOR DE VÍDEO">➜ LINHA DO TEMPO</button><button type="button" class="chip ok" data-k="pacote">PACOTE REDES (FEED + STORY + QUADRADO)</button></div>';
       h += '<p class="c-nota" id="prog" role="status"></p>';
     }
-    $("ctrl").innerHTML = barraPresets() + h;
+    $("ctrl").innerHTML = h; agrupar(); caixaMostrar(); if (ABA === "preset") prevPresets();
     desenharCamadas();
     dobrar();
     $("ctrl").querySelectorAll('input[type=range][data-k]').forEach(function (el) { var o = el.nextElementSibling; if (o && /%|°/.test(o.textContent)) el.dataset.suf = o.textContent.replace(/^-?[\d.]+/, ""); });
@@ -1542,7 +1649,7 @@
   /* 18/11: seções que quase ninguém usa toda hora começam FECHADAS (seta ▸ abre) — o painel cabe na tela sem rolar */
   var DOBRA_FECHADA = /^(MISTURA|MÁSCARA|OVERLAYS|SELOS|✨ IA: ACESSÓRIO)/;
   function dobrarTudo(fechar) { var e2 = lerUi("ui_fotos_dobras", {}); $("ctrl").querySelectorAll(".c-tit.dobra").forEach(function (el) { e2[ABA + "|" + el.firstChild.textContent.trim().replace(/\s*\(.*$/, "")] = fechar ? 0 : 1; }); gravarUi("ui_fotos_dobras", e2); painel(); }
-  function dobrar() {
+  function dobrar() { if (!telaGrande()) return;   /* no celular quem abre e fecha são os GRUPOS (agrupar) */
     var box = $("ctrl"), est = lerUi("ui_fotos_dobras", {}), filhos = [].slice.call(box.children), sec = null;
     filhos.forEach(function (el) {
       if (el.tagName === "DIV" && el.classList.contains("c-tit")) {
@@ -1615,8 +1722,21 @@
     aDel: function () { var f = fotoAtual(); PINTA = null; CAM = null; f.adesivos = (f.adesivos || []).filter(function (x) { return x.id !== ADS; }); ADS = null; painel(); },
     overlay: function (v) { G.overlay = v; painel(); }, ovForca: function (v) { G.overlayForca = +v; },
     zerarTudo: function () { if (!confirm("Voltar tudo ao começo (formato, ajustes, textos, logo e borda)? Suas logos e padrões continuam guardados.")) return; var S = G.saida; G = normalizar({}); G.saida = S; TXT = null; FOTOS.forEach(function (f) { Object.assign(f, { rot: 0, incl: 0, esp: false, cx: 0, cy: 0, zoom: 100, aj: {}, filtro: null, ia: IA0() }); }); painel(); },
+    recIni: function () { var f = fotoAtual(); MASCANDO = false; G.formato = "original"; G.car.n = 0; CORTANDO = f.rec ? clone(f.rec) : { x: 0, y: 0, w: 1, h: 1 }; painel(); agendar(); },
+    recOk: function () { var f = fotoAtual(), r = CORTANDO; CORTANDO = null; if (r) f.rec = r.w > 0.995 && r.h > 0.995 ? null : r; painel(); agendar(); gravarHist(); },
+    recCancel: function () { CORTANDO = null; painel(); agendar(); },
+    recTudo: function () { CORTANDO = { x: 0, y: 0, w: 1, h: 1 }; caixaMostrar(); },
+    recZerar: function () { var f = fotoAtual(); f.rec = null; CORTANDO = null; painel(); agendar(); gravarHist(); },
+    mForma2: function (v) { var f = fotoAtual(); CORTANDO = null; if (v === "nenhuma") { if (f.masc) f.masc.forma = "nenhuma"; MASCANDO = false; painel(); agendar(); return; }
+      var m = f.masc || (f.masc = { forma: "nenhuma", tracos: [], fundo: "#000000" }); m.forma = v; if (!m.caixa) { var Rr = razao(f), lado = 0.7; m.caixa = Rr >= 1 ? { w: lado / Rr, h: lado } : { w: lado, h: lado * Rr }; m.caixa.x = (1 - m.caixa.w) / 2; m.caixa.y = (1 - m.caixa.h) / 2; }
+      MASCANDO = true; painel(); agendar(); },
+    mskIni: function () { var f = fotoAtual(); if (f.masc && !f.masc.caixa) f.masc.caixa = { x: 0.02, y: 0.02, w: 0.96, h: 0.96 }; MASCANDO = true; CORTANDO = null; painel(); },
+    mskOk: function () { MASCANDO = false; painel(); gravarHist(); },
+    iniFmt: async function (v) { (KIT.inicio = KIT.inicio || {}).formato = v; await gravarKit(); painel(); toast(v ? "Fotos novas abrem em " + v + "." : "Fotos novas abrem no formato original."); },
+    iniPre: async function (v) { (KIT.inicio = KIT.inicio || {}).preset = v; await gravarKit(); painel(); toast(v ? "Esse preset entra sozinho ao abrir fotos." : "Nenhum preset ao abrir."); },
+    iniLogo: async function (v) { (KIT.inicio = KIT.inicio || {}).logo = v === "1"; await gravarKit(); if (v === "1" && KIT.logos.length) G.logo.on = true; painel(); agendar(); toast(v === "1" ? (KIT.logos.length ? "Logo da marca em toda foto." : "Cadastre um logo em MINHA MARCA.") : "Logo automático desligado."); },
     centro: function () { var f = fotoAtual(); f.cx = f.cy = 0; f.zoom = 100; f.incl = 0; painel(); },
-    corteTodas: function () { var f = fotoAtual(); FOTOS.forEach(function (o) { if (o !== f && o.rot === f.rot) { o.cx = f.cx; o.cy = f.cy; o.zoom = f.zoom; o.incl = f.incl; } }); toast("Corte copiado para as outras fotos (mesma orientação)."); },
+    corteTodas: function () { var f = fotoAtual(); FOTOS.forEach(function (o) { if (o !== f && o.rot === f.rot) { o.cx = f.cx; o.cy = f.cy; o.zoom = f.zoom; o.incl = f.incl; o.rec = f.rec ? clone(f.rec) : null; } }); toast("Corte copiado para as outras fotos (mesma orientação)."); },
     zoom: function (v) { fotoAtual().zoom = +v; },
     incl: function (v) { fotoAtual().incl = +v; },
     auto1: function () { var f = fotoAtual(), cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; ESCOPO = "esta"; painel(); toast("✦ AUTO aplicado nesta foto (desfazer: ↶)"); },
@@ -1677,7 +1797,8 @@
     car: function (v) { G.car.n = +v; FOTOS.forEach(function (f) { f.cx = f.cy = 0; }); painel(); },
     carParte: function (v) { G.car.parte = v; },
     baixarUma: function () { exportar("uma"); }, linha: function () { exportar("linha"); }, baixarTodas: function () { exportar("zip"); }, compartilhar: function () { exportar("share"); }, pacote: function () { exportar("pacote"); },
-    padrao: function (v) { var p = KIT.padroes.filter(function (x) { return x.id === v; })[0]; if (!p) return; var S = G.saida, ev = G.vars; G = normalizar(p.g); G.saida = S; G.vars = ev; TXT = null; G.textos.forEach(function (t) { carregarFonte(t.fonte); });
+    prApaga: function () { PR_APAGA = !PR_APAGA; painel(); },
+    padrao: function (v) { PR_USO = v; var p = KIT.padroes.filter(function (x) { return x.id === v; })[0]; if (!p) return; var S = G.saida, ev = G.vars; G = normalizar(p.g); G.saida = S; G.vars = ev; TXT = null; G.textos.forEach(function (t) { carregarFonte(t.fonte); });
       if (p.f) { (ESCOPO === "todas" ? FOTOS : [FOTOS[ATUAL]]).forEach(function (f) { if (!f) return; f.aj = clone(p.f.aj || {}); f.filtro = p.f.filtro == null ? null : p.f.filtro; f.fundo = clone(p.f.fundo || f.fundo);
         f.adesivos = clone(p.f.adesivos || []); f.ordem = clone(p.f.ordem || []); f.ocultos = clone(p.f.ocultos || {}); f.masc = clone(p.f.masc || null); f.grupos = clone(p.f.grupos || []); f.grupoDe = clone(p.f.grupoDe || {}); f.efs = clone(p.f.efs || []); }); ADS = null; }
       painel(); toast("✓ Preset “" + p.nome + "” aplicado"); },
@@ -1755,14 +1876,15 @@
       el.parentNode.querySelectorAll('.chip[data-k="' + k + '"]').forEach(function (b) { b.classList.toggle("on", b === el); });
     }
     if (el.parentNode && el.parentNode.classList.contains("cores")) el.parentNode.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b === el); });
-    if (/^(baixar|compart|pacote|marca|addLogo|addMold|salvarPadrao|padraoDel|salvarBorda|recortar|tirarFundoLogo|iaAnalisar|iaPedido|iaSug|iaCriar)/.test(k)) return;
+    if (/^(baixar|compart|pacote|marca|addLogo|addMold|salvarPadrao|padraoDel|prApaga|iniFmt|iniPre|iniLogo|salvarBorda|recortar|tirarFundoLogo|iaAnalisar|iaPedido|iaSug|iaCriar)/.test(k)) return;
     agendar(ehInput);
   }
   $("ctrl").addEventListener("click", function (ev) { var el = ev.target.closest("button[data-k]"); if (el) aplicarAcao(el, false); });
   if (window.BWFotoCor) { BWFotoCor.ligar($("ctrl"), { foto: fotoAtual, fotos: function () { return FOTOS; }, mudou: function (r) { agendar(r); }, painel: function () { painel(); }, aviso: function (t, e) { toast(t, e); } }); BWFotoCor.pronto.then(function () { if (ABA === "ajustes" && FOTOS.length) painel(); }); }
   $("ctrl").addEventListener("input", function (ev) { var el = ev.target; if (el.dataset && el.dataset.k) aplicarAcao(el, el.type === "range"); });
   $("ctrl").addEventListener("change", function (ev) { if (ev.target.type === "range") agendar(); });
-  $("abas").addEventListener("click", function (ev) { var b = ev.target.closest("[data-aba]"); if (b) irAba(b.dataset.aba); });
+  $("abas").addEventListener("click", function (ev) { var b = ev.target.closest("[data-aba]"); if (!b) return; var a = b.dataset.aba;
+    irAba(a === ABA && !telaGrande() ? "" : a); });   /* 21/12 (dono): tocar de novo no ícone fecha (só o TOQUE; o código que chama irAba nunca fecha) */
   $("edFotos").addEventListener("click", function (ev) {
     if (ev.target.closest("#maisFotos")) { $("arquivos").click(); return; }
     var b = ev.target.closest("[data-i]"); if (!b) return;
@@ -2037,8 +2159,8 @@
   }, { passive: false });
   /* Safari do iPhone (fora do app instalado): o topo da tela tem o efeito de vidro do navegador, que embaçava a barra do
      editor (dono, 17/11) → a barra desce para fora dele e o topo do Safari é pintado com a cor da barra. */
-  var SAFARI_IOS = (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&
-    !(navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches));
+  /* 21/12 (dono, print do iPhone): o embaçado do topo aparece também com a página instalada → faixa livre em todo iPhone/iPad */
+  var SAFARI_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   function corDoTopo(cor) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", cor); }
   function abrirEditor() {
     if (!FOTOS.length) return;

@@ -5,7 +5,7 @@ Uso (na raiz):  python3 docs/testes/teste_fotos.py   — servidor local + stubs 
 import http.server, io, os, socketserver, threading, sys, zipfile
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
-import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa: selo SRI fora só no servidor de teste (23/11)
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _grupos, _sem_sri  # noqa: selo SRI fora só no servidor de teste (23/11)
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PORTA = 8814
@@ -65,13 +65,16 @@ with sync_playwright() as p:
           return {cTop:c.top,cBot:c.bottom,cH:c.height,cR:c.right,kTop:k.top,kL:k.left,kR:k.right,cL:c.left,aBot:a.bottom,vh:innerHeight,vw:innerWidth,sx:document.documentElement.scrollWidth-document.documentElement.clientWidth}})()""")
         ok(geo["cH"] > 150 and geo["cTop"] >= 0, f"foto aparece ({round(geo['cH'])} px de altura)")
         if largura < 900:
+            ok(geo["kTop"] == 0 and geo["kR"] == 0, "celular: abre SEM painel, só a foto e os ícones (21/12)"); pg.click('#abas [data-aba="foto"]'); pg.wait_for_timeout(400)
+            geo.update(pg.evaluate("""(()=>{const c=document.getElementById('cv').getBoundingClientRect(),k=document.getElementById('ctrl').getBoundingClientRect(),a=document.getElementById('abas').getBoundingClientRect();return {cTop:c.top,cBot:c.bottom,kTop:k.top,kL:k.left,kR:k.right,aBot:a.bottom}})()"""))
             ok(geo["cBot"] <= geo["kTop"] + 1 and geo["aBot"] <= geo["vh"] + 1, f"celular: foto EM CIMA dos controles, abas no rodapé, tudo na tela (foto até {round(geo['cBot'])}, controles de {round(geo['kTop'])}, abas até {round(geo['aBot'])}/{geo['vh']})")
         else:
             ok(geo["kR"] <= geo["cL"] + 1 and pg.locator("#faixa .flt").count() >= 20, "computador: controles à ESQUERDA, foto grande à direita e faixa de filtros embaixo")
         ok(geo["sx"] <= 0, f"sem estouro horizontal ({geo['sx']})")
         # aba AJUSTES: mexer num controle de baixo NÃO tira a foto da tela
         pg.click('#abas [data-aba="ajustes"]'); pg.wait_for_timeout(300)
-        pg.evaluate("document.getElementById('ctrl').scrollTop=9999")
+        geo["cTop"] = pg.evaluate("document.getElementById('cv').getBoundingClientRect().top")   # cada ferramenta tem a altura que precisa (21/12)
+        pg.evaluate("(()=>{const c=document.getElementById('ctrl');c.scrollTop=9999;const g=c.querySelector('.grp.on');if(g)g.scrollLeft=9999})()")
         top2 = pg.evaluate("document.getElementById('cv').getBoundingClientRect().top")
         ok(abs(top2 - geo["cTop"]) < 2, "rolar os controles não move a foto")
         # AUTO + desfazer/refazer
@@ -136,10 +139,13 @@ with sync_playwright() as p:
         pg.click(f'#camLista [data-k="camSel"][data-v="{its[-1]}"]'); pg.wait_for_timeout(300)
         if largura < 900: ok(not pg.is_visible("#camPainel"), "celular: escolher a camada tira a gaveta da frente da foto")
         ok(pg.locator('#ctrl [data-k="mForma"]').count() >= 8 and pg.locator('#ctrl [data-k="aMix"]').count() >= 6, "imagem selecionada: máscaras prontas e modos de mistura")
-        ok(not pg.is_visible('#ctrl [data-k="mForma"][data-v="elipse"]') and pg.is_visible("#dobraTudo"), "MÁSCARA e MISTURA começam fechadas (seta ▸) e há o botão de abrir/fechar tudo")
-        pg.evaluate("[...document.querySelectorAll('#ctrl .c-tit.dobra')].find(e => e.textContent.includes('MÁSCARA PRONTA')).click()"); pg.wait_for_timeout(200)
-        ok(pg.is_visible('#ctrl [data-k="mForma"][data-v="elipse"]'), "tocar na seta da MÁSCARA PRONTA mostra as opções")
-        pg.evaluate("__fotos.dobrarTudo(false)"); pg.wait_for_timeout(300)
+        if largura < 900:
+            ok(pg.locator("#ctrl .grp.on").count() == 1 and pg.locator("#ctrl .grp-b").count() >= 3 and pg.locator("#dobraTudo").count() == 0, "celular: MÁSCARA e MISTURA são grupos, um aberto por vez (21/12)")
+        else:
+            ok(not pg.is_visible('#ctrl [data-k="mForma"][data-v="elipse"]') and pg.is_visible("#dobraTudo"), "MÁSCARA e MISTURA começam fechadas (seta ▸) e há o botão de abrir/fechar tudo")
+            pg.evaluate("[...document.querySelectorAll('#ctrl .c-tit.dobra')].find(e => e.textContent.includes('MÁSCARA PRONTA')).click()"); pg.wait_for_timeout(200)
+            ok(pg.is_visible('#ctrl [data-k="mForma"][data-v="elipse"]'), "tocar na seta da MÁSCARA PRONTA mostra as opções")
+            pg.evaluate("__fotos.dobrarTudo(false)"); pg.wait_for_timeout(300)
         canto = "(()=>{const c=document.getElementById('cv'),L=__fotos.lay(),a=L.ades.filter(t=>'a:'+t.id==='%s')[0];return [...c.getContext('2d').getImageData(Math.round(a.x+3),Math.round(a.y+3),1,1).data]})()" % its[-1]
         c0 = pg.evaluate(canto); pg.click('#ctrl [data-k="mForma"][data-v="elipse"]'); pg.wait_for_timeout(400); c1 = pg.evaluate(canto); m1 = pg.evaluate(meio)
         ok(c0[1] > 200 and c0[0] < 60 and not (c1[1] > 200 and c1[0] < 60) and m1[1] > 200, f"máscara CÍRCULO corta os cantos da imagem e mantém o meio {c0} → {c1}")
@@ -215,12 +221,13 @@ with sync_playwright() as p:
         pg.click('#ctrl [data-k="bEst"][data-v="praia"]'); pg.wait_for_timeout(300)
         pg.screenshot(path=f"/tmp/fotos_praia_{largura}.png")
         # setas de abrir/fechar: fecha TEMAS, recarrega o painel e continua fechada
-        tit = pg.locator('#ctrl .c-tit.dobra:has-text("TEMAS")')
-        tit.click(); pg.wait_for_timeout(150)
-        ok(pg.evaluate("document.querySelector('#ctrl .c-tit.dobra[aria-expanded=false]') && document.querySelector('#ctrl .c-tit.dobra[aria-expanded=false]').nextElementSibling.hidden"), "seta fecha a seção TEMAS")
-        pg.evaluate("__fotos.aba('foto')"); pg.evaluate("__fotos.aba('borda')"); pg.wait_for_timeout(200)
-        ok(pg.evaluate("[...document.querySelectorAll('#ctrl .c-tit.dobra')].find(e=>/TEMAS/.test(e.textContent)).getAttribute('aria-expanded')") == "false", "seção fechada continua fechada (lembrada)")
-        pg.locator('#ctrl .c-tit.dobra:has-text("TEMAS")').click(); pg.wait_for_timeout(150)
+        if largura >= 900:
+            tit = pg.locator('#ctrl .c-tit.dobra:has-text("TEMAS")')
+            tit.click(); pg.wait_for_timeout(150)
+            ok(pg.evaluate("document.querySelector('#ctrl .c-tit.dobra[aria-expanded=false]') && document.querySelector('#ctrl .c-tit.dobra[aria-expanded=false]').nextElementSibling.hidden"), "seta fecha a seção TEMAS")
+            pg.evaluate("__fotos.aba('foto')"); pg.evaluate("__fotos.aba('borda')"); pg.wait_for_timeout(200)
+            ok(pg.evaluate("[...document.querySelectorAll('#ctrl .c-tit.dobra')].find(e=>/TEMAS/.test(e.textContent)).getAttribute('aria-expanded')") == "false", "seção fechada continua fechada (lembrada)")
+            pg.locator('#ctrl .c-tit.dobra:has-text("TEMAS")').click(); pg.wait_for_timeout(150)
         pg.evaluate("document.getElementById('arqImg').dataset.para='moldura'"); pg.set_input_files("#arqImg", os.path.join(TMP, "moldura.png")); pg.wait_for_timeout(900)
         ok(pg.evaluate("__fotos.kit().molduras.length") == 1 and pg.evaluate("!!__fotos.G().borda.png"), "moldura PNG própria aplicada")
         pg.click('#ctrl [data-k="salvarBorda"]'); pg.wait_for_timeout(400)
@@ -237,7 +244,7 @@ with sync_playwright() as p:
         ok(pg.evaluate("__fotos.FOTOS[0].adesivos[0].cx") > cx0 + 0.03, "arrastar o adesivo")
         pg.fill('#ctrl input[data-k="aTam"]', "30"); pg.dispatch_event('#ctrl input[data-k="aTam"]', "input"); pg.wait_for_timeout(150)
         ok(pg.evaluate("__fotos.FOTOS[0].adesivos[0].tam") == 30, "tamanho do adesivo")
-        ok(not pg.is_visible('#ctrl [data-k="aSelo"][data-v="0"]'), "SELOS e OVERLAYS começam fechados (seta ▸)")
+        if largura >= 900: ok(not pg.is_visible('#ctrl [data-k="aSelo"][data-v="0"]'), "SELOS e OVERLAYS começam fechados (seta ▸)")
         pg.evaluate("__fotos.dobrarTudo(false)"); pg.wait_for_timeout(300)
         pg.click('#ctrl [data-k="aSelo"][data-v="0"]'); pg.wait_for_timeout(200)
         ok(any(a.get("selo") == "AO VIVO" for a in pg.evaluate("__fotos.FOTOS[0].adesivos")), "selo AO VIVO")
@@ -300,7 +307,7 @@ with sync_playwright() as p:
         ok(len(nomes) == 3 and all("parte" in n for n in nomes), f"carrossel: 3 partes {nomes}")
         pg.click('#ctrl [data-k="car"][data-v="0"]')
         # PADRÃO
-        pg.click('#ctrl [data-k="salvarPadrao"]'); pg.wait_for_timeout(400)
+        pg.evaluate("__fotos.aba('preset')"); pg.wait_for_timeout(200); pg.click('#ctrl [data-k="salvarPadrao"]'); pg.wait_for_timeout(400)
         ok(pg.evaluate("__fotos.kit().padroes.length") == 1, "GUARDAR ESTE PADRÃO")
         # MINHA MARCA
         pg.evaluate("__fotos.fechar(false)"); pg.wait_for_timeout(300)
@@ -380,7 +387,7 @@ with sync_playwright() as p:
     for aba, palavra in esperado.items():
         pg.locator(f'#abas [data-aba="{aba}"]').scroll_into_view_if_needed(); pg.tap(f'#abas [data-aba="{aba}"]'); pg.wait_for_timeout(350)
         txt = pg.inner_text("#ctrl")
-        ok(palavra.lower() in txt.lower() and abs(pg.evaluate("document.getElementById('cv').getBoundingClientRect().top") - cvtop) < 2, f"aba {aba.upper()} por toque (foto parada)")
+        ok(palavra.lower() in txt.lower() and pg.evaluate("(()=>{const c=document.getElementById('cv').getBoundingClientRect(),k=document.getElementById('ctrl').getBoundingClientRect();return c.top>=0&&c.bottom<=k.top+1&&c.height>150})()"), f"aba {aba.upper()} por toque (foto inteira à vista, acima do painel)")
     # campo de texto não dá zoom no iPhone (letra ≥ 16 px)
     pg.tap('#abas [data-aba="texto"]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("parseFloat(getComputedStyle(document.getElementById('vEvento')).fontSize)") >= 16, "campos com letra ≥ 16 px (o iPhone não amplia a tela)")
@@ -388,7 +395,7 @@ with sync_playwright() as p:
     ok(pg.evaluate("parseFloat(getComputedStyle(document.querySelector('#ctrl textarea')).fontSize)") >= 16, "caixa do texto com letra ≥ 16 px")
     # slider por toque
     pg.tap('#abas [data-aba="ajustes"]'); pg.wait_for_timeout(300)
-    sl = pg.locator('#ctrl input[data-k="aj:saturacao"]').bounding_box()
+    pg.is_visible('#ctrl input[data-k="aj:saturacao"]'); pg.locator('#ctrl input[data-k="aj:saturacao"]').scroll_into_view_if_needed(); sl = pg.locator('#ctrl input[data-k="aj:saturacao"]').bounding_box()
     pg.tap('#ctrl input[data-k="aj:saturacao"]', position={"x": sl["width"] * 0.85, "y": sl["height"] / 2}); pg.wait_for_timeout(300)
     ok(pg.evaluate("(__fotos.G().aj.saturacao||0)+(__fotos.FOTOS[0].aj.saturacao||0)") > 30, "slider responde ao toque")
     # 22/11 (dono: "a foto está estática, não dá para usar o toque"): DEDO arrasta, PINÇA estica, SEGURAR abre as opções — em qualquer aba

@@ -6,7 +6,7 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 **Arquivos principais:** fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js
 
-## Regras e erros já vividos nesta área (20)
+## Regras e erros já vividos nesta área (22)
 
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
     Editor de fotos (fotos.html) nunca envia fotos para a nuvem (vigia 7.8a).
@@ -91,6 +91,12 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
      suave). Cache do liquefazer leva junto a chave das manchas/ruído (o canvas de origem é o mesmo objeto). RAW: abre a foto pronta (JPEG) de dentro do arquivo —
      dizer na tela e no manual que NÃO é revelação; teste com RAW de mentira (TIFF + miniatura + foto grande) e, quando houver, com RAW real do dono.
      Em teste Playwright (Python) `d.default_value` é PROPRIEDADE: chamar como função derruba o tratador e o diálogo trava o teste.
+422. EDITOR DE FOTOS no celular (21/12, dono): sobra SÓ A FOTO E OS ÍCONES. Painel só existe com uma ferramenta escolhida; tocar de novo no ícone fecha
+     (fechar é do TOQUE, nunca de irAba(): SALVAR e atalhos chamam irAba na ferramenta já aberta e fechariam o painel). Cada .c-tit vira um grupo que rola para
+     o LADO (agrupar()), um por vez, nada para baixo. Teste que clica em botão de grupo fechado importa docs/testes/_grupos.py. Faixa do topo vazia em TODO iPhone.
+423. EDITOR DE FOTOS SEM AMARELO (21/12, dono): destaque branco em qualquer modo. Causas de amarelo que sobra: --bw-ambar vem do modo, e a pele global dos botões
+     (brightway.css, html.bw-foco) pinta por NOME de classe (.pr-bt, .ed-b, .pg-bt…) com !important: classe nova pode herdar moldura sem querer. Fundo branco pede
+     letra ESCURA (branco no branco sumiu em PRONTO). CSS novo vai no ÚLTIMO <style> da página: o primeiro (bwAntiMoldura) é apagado ao abrir. teste_fotos_compacto mede.
 
 ## Pendências abertas (11)
 

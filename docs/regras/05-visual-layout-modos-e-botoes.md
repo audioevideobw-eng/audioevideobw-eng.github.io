@@ -6,7 +6,7 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
 
 **Arquivos principais:** assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js
 
-## Regras e erros já vividos nesta área (66)
+## Regras e erros já vividos nesta área (67)
 
 2. Mensagem "✓ salvo" aparece DEPOIS do re-render, não antes (auto para fixos).
 11. Toda página nova carrega brightway.css + layout.js (menu lateral) — exceções: login, cadastro, baixar, privacidade, painel (auto).
@@ -323,6 +323,9 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
      da coluna em data-l quando abre); `fica` com td:nth-child(n) deixa o valor ao lado do título fechado. O mecanismo mora em assets/bw-so-titulo.js
      (o layout.js o carrega; página sem o layout — PAINEL DE INVESTIMENTOS — põe a tag direto). Achado no caminho: contas/orçamento/reserva tinham um
      <td> a mais no começo de cada linha (`<tr><td>${cel}`) e as colunas ficavam uma casa para a direita do cabeçalho.
+423. EDITOR DE FOTOS SEM AMARELO (21/12, dono): destaque branco em qualquer modo. Causas de amarelo que sobra: --bw-ambar vem do modo, e a pele global dos botões
+     (brightway.css, html.bw-foco) pinta por NOME de classe (.pr-bt, .ed-b, .pg-bt…) com !important: classe nova pode herdar moldura sem querer. Fundo branco pede
+     letra ESCURA (branco no branco sumiu em PRONTO). CSS novo vai no ÚLTIMO <style> da página: o primeiro (bwAntiMoldura) é apagado ao abrir. teste_fotos_compacto mede.
 378. ao acrescentar `:not()`/classe a um seletor COMUM (ex.: [data-seta]) a força dele sobe e passa por cima de regras das páginas — usar `:where(...)` para não mudar a especificidade, e conferir no celular as páginas que usam o atributo (blocos de galeria) antes de publicar.
 382. lançamento RECORRENTE é renovado por janela que anda com a data de hoje ("os N próximos"), nunca "N a partir do mês inicial"; a regra mora num arquivo só, carregado em toda página logada, e as telas delegam a ela. Função que grava dado da conta NÃO vai no modos.js (o vigia 7.8d recusa): vai no bw-sync.js. Laço que anda mês a mês desde o início precisa pular direto para o mês de hoje (fixo antigo estourava o limite do laço e parava calado).
 

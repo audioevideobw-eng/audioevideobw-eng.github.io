@@ -6,7 +6,7 @@ import http.server, os, socketserver, threading
 from PIL import Image
 from psd_tools import PSDImage
 from playwright.sync_api import sync_playwright
-import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _grupos, _sem_sri  # noqa
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")); PORTA = 8898; TMP = "/tmp/teste_fotos_psd"; os.makedirs(TMP, exist_ok=True)
 psd = PSDImage.new("RGB", (800, 600), color=(255, 255, 255))
 psd.create_pixel_layer(Image.new("RGB", (800, 600), (30, 60, 200)), name="Fundo azul", top=0, left=0)

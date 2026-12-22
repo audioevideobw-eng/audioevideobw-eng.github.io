@@ -201,13 +201,6 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 11/12/2026 12:20 · Claude (dono: "vamos fazer valer" — BW SMART · PRO com os US$ 200/mês de créditos da Claude API do plano Ultra): conta da Claude API criada
-  (Individual, créditos vinculados, chave "Brightway" válida até 18/12/2027 criada e colada pelo dono no Supabase como ANTHROPIC_API_KEY, digest a18aaf72…).
-  ETAPA 1 PRONTA, NÃO ATIVADA: SQL docs/sql/2026-12-11-bw-smart-pro.sql (bw_planos: só o ADM muda; bw_ia_claude_uso com custo em micro-dólares e TETO de
-  US$ 180/mês; dono já PRO) e função bw-ia com o Claude (FREE Haiku 30/dia, PRO Haiku no rápido e Sonnet no inteligente 300/dia; passou do limite/teto ou
-  falhou → Groq; o limite de 60 da Groq só conta quando ela responde; áudio e imagem seguem na Groq). Site: selo BW SMART · PRO e nome do modelo Claude na caixa
-  do assistente; cartão BW SMART · PLANOS (PRO) em Configuração (ADM). Aguarda o "sim" para rodar o SQL e publicar a função. bw-agente v30, bw-pede v5,
-  brightway.css v55, layout.js v109, sw v425.
 - 11/12/2026 12:35 · Claude (dono: "sim"): BW SMART · PRO NO AR. SQL 2026-12-11-bw-smart-pro.sql rodado (SHA conferido no editor; conferência rls true/true, 1 e 0
   regras, 1 conta PRO) e bw-ia publicada (SHA afc2348d… igual ao repo antes e depois de recarregar). 1º teste: o Claude recusou o campo `temperature`
   ("deprecated for this model") e a reserva Groq respondeu sozinha com o motivo → campo tirado e republicado. Teste no ar logado: rápido = claude-haiku-5-5,
@@ -238,3 +231,4 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
   teste_agente_mexer (0 falhas, sem IA 1280 e IA simulada 390); agente_leitor, pede, agente_arrastar, layout 0 falhas; vigia ✅. bw-agente v32, layout v118, sw v443. PENTE FINO 391.
 - 15/12/2026 09:20 · Claude (pedido do marketing, aprovado pelo Marcos): palavra VÍDEO no Reels "5 comandos para a IA criar vídeo" — aula bônus bonus-comandos-video (aberta, sem login; aviso do plano Google AI no Gemini) e regra própria do post em docs/sql/2026-12-15-ig-regra-comandos-video.sql (código reels-comandos-video, nasce DESLIGADA; a regra VÍDEO do "O mundo mudou" não muda — a regra do próprio post vence). SQL RODADO 09:20 (texto conferido por SHA-256; regra criada desligada, a do "O mundo mudou" segue ligada no Dg8JPObTUBF). Faltam o PDF da Muse e o link do Reels. academia-aulas v8, sw v478.
 - 17/12/2026 18:16 · Claude: Claude · EDITOR: v129 (dono: 'sim'): REENQUADRAR SOZINHO — take mais largo que o formato (ex.: deitado num Reels) ganha pontos de Movimento que mantêm o assunto no centro: 🙂 SEGUIR A PESSOA (cabeça, modelo de corpo do MediaPipe, no aparelho) ou ↔ SEGUIR O MOVIMENTO (o que mais se mexe, sem baixar nada); caminho suavizado, editável em Movimento; TIRAR volta como estava. Painel no PC, faixa › Reenquadrar no celular. teste_video_reenquadrar novo. Relatório docs/relatorios-area/2026-12-17-editor-v129-reenquadrar.md
+- 21/12/2026 21:16 · Claude: BW ACADEMIA: aula nova bonus-json-gemini-heygen (Dica do JSON, Gemini x HeyGen) e material json-gemini-heygen (PDF de 6 páginas), do Reels da palavra AULA. Publicada com o sim do dono.

@@ -5,7 +5,7 @@ Uso (na raiz):  python3 docs/testes/teste_fotos_camadas.py"""
 import http.server, os, socketserver, threading, sys
 from PIL import Image, ImageDraw
 from playwright.sync_api import sync_playwright
-import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa
+import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _grupos, _sem_sri  # noqa
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PORTA = 8826
@@ -62,12 +62,13 @@ with sync_playwright() as p:
         ok("borda" not in salvo and "overlay" not in salvo and salvo.get("saida", {}).get("qual") == 80, f"o aparelho guarda só as escolhas de SALVAR, não borda/overlay {list(salvo)}")
 
         # ---------- PRESETS ----------
-        ok(pg.is_visible("#ctrl .c-presets") and pg.is_visible('#ctrl [data-k="salvarPadrao"]'), "★ MEUS PRESETS à vista no alto da aba")
+        pg.evaluate("__fotos.aba('preset')"); pg.wait_for_timeout(300)
+        ok(pg.is_visible("#ctrl .pr-linha") and pg.is_visible('#ctrl [data-k="salvarPadrao"]'), "★ MEUS PRESETS na área PRESET (21/12)")
         pg.click('#ctrl [data-k="salvarPadrao"]'); pg.wait_for_timeout(600)
-        ok(pg.locator('#ctrl .c-presets [data-k="padrao"]', has_text="Preset Evento").count() == 1, "＋ SALVAR PRESET cria o chip do preset")
+        ok(pg.locator('#ctrl .pr-linha [data-k="padrao"]', has_text="Preset Evento").count() == 1, "＋ SALVAR PRESET cria o chip do preset")
         pg.evaluate("(()=>{const G=__fotos.G();G.borda.est='nenhuma';G.overlay='nenhum';G.filtro='original'})()"); pg.evaluate("__fotos.aba('ajustes')"); pg.wait_for_timeout(300)
-        ok(pg.is_visible("#ctrl .c-presets"), "a barra de PRESETS aparece também em outra aba")
-        pg.click('#ctrl .c-presets [data-k="padrao"]'); pg.wait_for_timeout(500)
+        ok(not pg.is_visible("#ctrl .pr-linha"), "a barra de PRESETS não ocupa as outras ferramentas (21/12)"); pg.evaluate("__fotos.aba('preset')"); pg.wait_for_timeout(300)
+        pg.click('#ctrl .pr-linha [data-k="padrao"]'); pg.wait_for_timeout(500)
         g = pg.evaluate("(()=>{const G=__fotos.G();return [G.borda.est,G.overlay,G.filtro]})()")
         ok(g == ["polaroid", "bokeh", "pb"], f"tocar no preset aplica tudo de volta {g}")
 
