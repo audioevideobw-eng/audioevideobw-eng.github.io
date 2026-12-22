@@ -34,15 +34,6 @@ Biblioteca única de personagens (IndexedDB bw_reels), agente que monta a ficha 
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 22/11/2026 01:20 · Claude (dono: "FAÇA ISSO / COMECE O TRABALHO", com "pode tudo"): BW SMART + CAIXA ÚNICA DO TIO CLÁUDIO. (1) Edge Function bw-ia
-  republicada pelo painel (SHA 5ff8e4f2…, conferido antes e depois): níveis RÁPIDO e INTELIGENTE, cada um com reserva automática; testada no ar logado (rápido
-  20b 3,5 s; inteligente 120b 1,6 s). (2) Página do robô: caixa de pedido abaixo das telas — ＋ anexar (leitor, fotos, Prompt IA, planilha), ⚡ atalhos (gerar
-  arte/reel/orçamento/personagem, lançar gasto/recebi/conta/lembrete, como está meu dia), chip BW Smart / Rápido / Inteligente (no aparelho), ✨ varinha
-  (melhora o pedido pelos 4Is, sem inventar, com ↺), 🎙 falar e ➤ (Enter) para o Tio Cláudio, que continua só lançando com ✓ LANÇAR. A linha embaixo diz qual
-  modelo respondeu e quando foi a reserva. Tio Cláudio manda o nível em todo pedido. (3) EDITOR DE VÍDEO (pedido do dono no meio): take arrastado em cima de
-  outro mostra ⇄ TROCAR DE LUGAR / ⬆ PARA CIMA; subir cria a camada na hora. (4) APP BW 1.9.20: a abertura VÍDEO saiu (ficam FOTO + MUNDO e MUNDO).
-  Testes: teste_pede (novo, 0 falhas × 1280/390), teste_video_arrastar (+7), ambientes, modos, layout, agente_leitor, video, video_app, video_layout, lancamentos,
-  agenda 0 falhas; vigia ✅; manual 57 p. brightway.css v34, layout.js v67, bw-agente v24, bw-pede v1, sw v171. PENTE FINO 158–159.
 - 28/11/2026 17:10 · Claude (dono: "salve e implemente esse modelo de mexer nas imagens e eixos de forma livre, assim como as janelas, em todas as
   ferramentas — fluido e livre"): novo assets/bw-livre.js em 11 ferramentas (vídeo, fotos, motion, telas, 3D, álbum, criador, reels, orçamentos,
   personagens, Prompt IA). JANELAS: todas as folhas/janelas se arrastam pela barra ⠿ ou por qualquer área livre, mudam de tamanho pelo ◢ e lembram o
@@ -84,3 +75,4 @@ Biblioteca única de personagens (IndexedDB bw_reels), agente que monta a ficha 
   ("meus apps"), academia, tutoriais, configurações, marketing, Minha empresa e Minha casa ("abre o editor de vídeo"). Itens novos entram ANTES dos
   genéricos ("foto colagem" não pode cair em "fotos"; "painel do negócio" não pode cair em "Minha empresa"). teste_agente_leitor 0 falhas; vigia ✅.
   bw-agente v29, layout.js v108, sw v424. BW SMART PRO (Claude na bw-ia, plano FREE/PRO): em preparação, aguarda a chave e o "sim".
+- 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.

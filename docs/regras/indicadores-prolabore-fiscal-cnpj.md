@@ -97,14 +97,6 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 11/12/2026 · Claude (dono: "cadastro correto e configurações fiscais para todos os usuários + link de ajustes para a contabilidade preencher"):
-  CONFIGURAÇÃO FISCAL (fiscal.html + assets/fiscal.js núcleo + assets/fiscal-pagina.js): regime, anexo, Fator R, CNAEs, alíquota (tabela do Simples
-  pela receita de 12 meses ou a efetiva da contabilidade), pró-labore + INSS, apuração COMPETÊNCIA × CAIXA, ISS retido saindo da guia (parte do ISS
-  por faixa), contabilidade e honorários; chave neg_fiscal (CHAVES). Visão COMPETÊNCIA × CAIXA do mês (notas do mês, o que caiu, a receber).
-  LINK DO CONTADOR: contador.html?t=TOKEN, público, fetch cru (regra 38) em bw_fiscal_link_ler/enviar (docs/sql/2026-12-11-config-fiscal.sql:
-  RLS por auth.uid(), anon sem acesso direto, lista branca no servidor, 30 dias, 10 envios, revogável); a resposta fica PENDENTE e só vale com
-  ✓ APROVAR E APLICAR do dono. PRÓ-LABORE começa pela configuração fiscal. layout v107, modos v19, bw-sync 20261211, bw-apps v10, sw +1.
-  Teste novo docs/testes/teste_fiscal.py 0 falhas; vigia ✓.
 - 11/12/2026 13:45 · Claude (dono: "sim" às duas coisas): EVENTOS → ✎ Editar ganhou DATA DA NOTA FISCAL (dataNota; competência usa ela) e
   "O cliente reteve o ISS nesta nota" (issRetido). Configuração fiscal ganhou VENDA DE PRODUTOS (anexoVenda, padrão I): a guia estimada separa
   serviço (anexo do serviço) e venda de produto (evento nat "p" ou a parte recProd, como nos Indicadores). Função bw_fiscal_link_enviar refeita
@@ -134,3 +126,4 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
   sem placar nem obrigação. Link vindo de outra conta só vira href depois de validado (https + domínio da rede) e sempre com rel=noopener; a IA recebe a legenda, nunca o nome de quem postou.
 - 13/12/2026 18:50 · Claude (dono: "faça o seu que eu vou fazer testes"): MURAL — fechamento do meu lado. Redes sociais: botão 📣 em cada post com link avisa as conexões pelo mural (confirm antes; mesmo BWMural.criar). Privacidade (item 5) e Segurança e seus dados (tabela de compartilhamentos) ganharam a linha do mural. Tour: novidades MURAL DAS CONEXÕES e PRESENTE DE 7 DIAS DE PRO. Texto das mudanças do dia entregue ao dono para a equipe de marketing. teste_redes (+3), tour, mural 0 falhas; vigia ✅. redes-pagina v2, bw-tour v9, sw v466. NÃO feito: escolher para quem vai o aviso (aguarda decisão do dono; pede SQL).
 - 17/12/2026 17:51 · Claude: Claude · EDITOR: v128 (dono: 'sim'): BATIDAS DA MÚSICA — na música (painel no PC, faixa › Batidas no celular): MARCAR AS BATIDAS ouve a música no aparelho e marca cada batida (pontinhos na linha do tempo, andam com o take); os takes grudam nas batidas ao arrastar e ao esticar; ENCAIXAR OS TAKES NAS BATIDAS corta os takes da camada principal para trocar a cada 1, 2 ou 4 batidas, sem buraco. teste_video_batidas novo. Relatório docs/relatorios-area/2026-12-17-editor-v128-batidas.md
+- 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.

@@ -4,8 +4,8 @@
 //   • "Lembrar a equipe na véspera": manda a cada membro (com e-mail) da equipe do evento um lembrete no dia anterior
 //     (data, montagem, local e link de confirmar presença).
 // Envio pelo Gmail da BW (Secrets GMAIL_USER / GMAIL_APP_PASSWORD — os mesmos do site de orçamentos). Grátis (limite do Gmail: 500/dia).
-// Nunca manda o mesmo aviso duas vezes (tabela bw_avisos_envio). Segurança: chamada sem login = rotina diária (idempotente);
-// se o Secret opcional BW_CRON_SECRET existir, a rotina exige o cabeçalho x-bw-cron igual a ele. Uma conta logada pode chamar {"modo":"teste"} — recebe o próprio resumo agora e vê (sem enviar) o que a equipe receberia.
+// Nunca manda o mesmo aviso duas vezes (tabela bw_avisos_envio). Segurança: a rotina diária só roda com a CHAVE DA ROTINA no cabeçalho x-bw-cron
+// (22/12/2026: a chave nasce e fica no Vault do banco — ver docs/sql/2026-12-22-avisos-chave.sql; ninguém vê nem digita). Sem ela e sem login = 401, sem fazer nada. Uma conta logada pode chamar {"modo":"teste"} — recebe o próprio resumo agora e vê (sem enviar) o que a equipe receberia.
 // Deploy: Supabase → Edge Functions → bw-avisos (Verify JWT DESLIGADO — a função confere o login/cron ela mesma).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 import { SMTPClient } from "https://deno.land/x/denomailer@1.6.0/mod.ts";
@@ -59,11 +59,10 @@ Deno.serve(async (req) => {
   const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"));
   let corpo: Linha = {};
   try { corpo = await req.json(); } catch { /* vazio */ }
-  // Rotina diária: chamada SEM login (pelo pg_cron). É segura mesmo se alguém de fora chamar: só manda o que já está devido
-  // e cada aviso sai UMA vez (bw_avisos_envio). Se o Secret BW_CRON_SECRET existir, ele passa a ser exigido.
-  const segredo = env("BW_CRON_SECRET");
-  const temLogin = /^Bearer\s+ey/i.test(req.headers.get("authorization") || "");
-  const ehCron = segredo ? req.headers.get("x-bw-cron") === segredo : !temLogin;
+  // Rotina diária: só com a chave certa (o banco confere; a chave nunca sai de lá). Qualquer outra chamada precisa de login.
+  const chaveRotina = req.headers.get("x-bw-cron") || "";
+  let ehCron = false;
+  if (/^[0-9a-f]{64}$/.test(chaveRotina)) { const { data: certa } = await admin.rpc("bw_cron_confere", { p_chave: chaveRotina }); ehCron = certa === true; }
   let soConta: string | null = null;
   if (!ehCron) {
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
@@ -73,12 +72,19 @@ Deno.serve(async (req) => {
   }
   const teste = !ehCron;
   const hoje = hojeBR();
+  // teste do próprio resumo: até 3 por dia por conta (o Gmail da BW tem limite diário para todo mundo)
+  if (teste) {
+    const { count } = await admin.from("bw_avisos_envio").select("id", { count: "exact", head: true }).eq("dono", soConta).like("chave", `teste:${hoje}:%`);
+    if ((count || 0) >= 3) return json({ erro: "Você já testou 3 vezes hoje. Tente amanhã." }, 429);
+    const { error: eT } = await admin.from("bw_avisos_envio").insert({ dono: soConta, chave: `teste:${hoje}:${(count || 0) + 1}` });
+    if (eT) return json({ erro: "Espere um instante e tente de novo." }, 429);
+  }
 
   // quem ligou os avisos
   let q = admin.from("bw_avisos_pref").select("dono,email_diario,equipe_vespera");
   if (soConta) q = q.eq("dono", soConta);
   const { data: prefs, error: ePref } = await q;
-  if (ePref) return json({ erro: ePref.message }, 500);
+  if (ePref) { console.error("bw-avisos pref:", ePref.message); return json({ erro: "não deu para ler as preferências" }, 500); }
   const lista_prefs = (prefs || []).filter((p) => teste || p.email_diario || p.equipe_vespera);
   if (teste && !lista_prefs.length) lista_prefs.push({ dono: soConta, email_diario: true, equipe_vespera: false });
 
@@ -188,9 +194,9 @@ Deno.serve(async (req) => {
       relatorio.push(r);
     }
   } catch (e) {
-    relatorio.push({ erro: String((e as Error).message || e) });
+    console.error("bw-avisos:", String((e as Error).message || e)); relatorio.push({ erro: "falhou no meio — ver o registro da função" });
   } finally {
     try { await smtp.close(); } catch { /* */ }
   }
-  return json({ ok: true, hoje, enviados, relatorio });
+  return json(teste ? { ok: true, hoje, enviados, relatorio } : { ok: true, hoje, enviados, contas: relatorio.length, erros: relatorio.filter((x) => x.erro).length });   // a rotina não devolve dado de ninguém
 });

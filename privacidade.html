@@ -25,7 +25,7 @@ a{color:#FFB547}
 <main class="pag">
   <a class="marca" href="./">BRIGHTWAY</a>
   <h1>Política de Privacidade</h1>
-  <p class="mut">Brightway / BW Hub Pro — BW Audiovisual · atualizada em 01/12/2026 · vale para o site, o app BW do computador e o app BW para Android</p>
+  <p class="mut">Brightway / BW Hub Pro — BW Audiovisual · atualizada em 22/12/2026 · vale para o site, o app BW do computador e o app BW para Android</p>
 
   <h2>1. Quem somos</h2>
   <p>A Brightway (também chamada BW Hub Pro) é a plataforma de gestão e criação da BW Audiovisual (Belo Horizonte/MG): eventos, equipe, finanças da empresa e da casa, CRM, documentos e ferramentas de foto e vídeo. Contato: <a href="mailto:brightwayhubpro@gmail.com">brightwayhubpro@gmail.com</a>.</p>
@@ -44,7 +44,7 @@ a{color:#FFB547}
   <p>Somente para fazer a plataforma funcionar: identificar você no login, guardar e sincronizar os seus dados entre celular e computador, e enviar os avisos por e-mail que você ligar. Não vendemos, não compartilhamos para publicidade, não exibimos anúncios e não usamos os seus dados para outros fins.</p>
 
   <h2>4. Inteligência artificial</h2>
-  <p>As funções de IA mandam só o necessário, só quando você toca no botão e, no caso de fotos e vídeos, só depois de confirmar: textos e áudios para transcrever vão à Groq; imagens para a Cloudflare (Workers AI) ou à Groq; uma cópia leve do vídeo para a decupagem vai ao Google Gemini. Esses serviços respondem e nada fica guardado por nós além do resultado que você salvar. Se você conectar a sua própria chave em MINHAS IAS, ela fica só no seu aparelho.</p>
+  <p>As funções de IA mandam só o necessário, só quando você toca no botão e, no caso de fotos e vídeos, só depois de confirmar: textos vão à Anthropic (Claude) ou, como reserva, à Groq; áudios para transcrever vão à Groq; imagens para a Cloudflare (Workers AI) ou à Groq; uma cópia leve do vídeo para a decupagem vai ao Google Gemini. Esses serviços respondem e nada fica guardado por nós além do resultado que você salvar. Se você conectar a sua própria chave em MINHAS IAS, ela fica guardada só no seu aparelho: quando você usa a IA, a chave passa pelo nosso servidor apenas para fazer aquele pedido e não é gravada. Evite mandar para a IA documentos, senhas e dados de saúde.</p>
 
   <h2>5. Onde ficam e quem vê</h2>
   <p>Os dados ficam no Supabase (conexão criptografada). Cada conta só enxerga os próprios dados — o isolamento é garantido por regras de segurança no banco. Documentos e fotos de eventos ficam em pastas privadas e abrem por link temporário. Senhas são guardadas com criptografia (hash) e ninguém da BW tem acesso a elas. Só fica público o que você mesmo publicar por link (galeria do cliente, press kit), e você pode tirar do ar quando quiser.</p>
@@ -53,18 +53,31 @@ a{color:#FFB547}
   <h2>6. Permissões do app no celular</h2>
   <p>O app pede <b>câmera</b> (fotografar contas e documentos), <b>microfone</b> (falar com o assistente e gravar) e acesso a <b>fotos e arquivos</b> que você escolher. Cada permissão é pedida na hora do uso e pode ser negada; o resto do app continua funcionando.</p>
 
-  <h2>7. Seus direitos (LGPD)</h2>
-  <p>Você pode pedir a qualquer momento acesso, correção ou exclusão dos seus dados e da sua conta pelo e-mail <a href="mailto:brightwayhubpro@gmail.com">brightwayhubpro@gmail.com</a>.</p>
+  <h2 id="parceiros">7. Empresas que nos ajudam a funcionar</h2>
+  <p>Para a plataforma existir, usamos serviços de outras empresas. Cada uma recebe só o que precisa para a parte dela, e algumas ficam fora do Brasil:</p>
+  <ul>
+    <li><b>Supabase</b>: guarda as contas, os dados e os arquivos.</li>
+    <li><b>GitHub (GitHub Pages)</b>: entrega as páginas do site. Como todo site, recebe o endereço de internet (IP) de quem acessa.</li>
+    <li><b>Google</b>: login com o Google, envio dos nossos e-mails pelo Gmail, letras do site (Google Fonts) e o Gemini, na análise de vídeo.</li>
+    <li><b>Anthropic, Groq e Cloudflare</b>: funções de inteligência artificial (item 4).</li>
+    <li><b>jsDelivr</b>: entrega partes prontas do programa; recebe o IP de quem acessa.</li>
+  </ul>
 
-  <h2 id="excluir">8. Baixar ou excluir a sua conta e os seus dados</h2>
+  <h2 id="incidente">8. Se acontecer um problema de segurança</h2>
+  <p>Se um incidente puder causar risco ou dano relevante a você, avisamos pelo e-mail da sua conta e comunicamos a Autoridade Nacional de Proteção de Dados (ANPD) nos prazos da lei, dizendo o que aconteceu, quais dados foram atingidos e o que fazer. Achou uma falha? Escreva para <a href="mailto:brightwayhubpro@gmail.com">brightwayhubpro@gmail.com</a> com o assunto "Segurança".</p>
+
+  <h2>9. Seus direitos (LGPD)</h2>
+  <p>Você pode pedir a qualquer momento confirmação, acesso, correção, cópia ou exclusão dos seus dados e da sua conta, e saber com quem eles foram compartilhados. Quem cuida desses pedidos é a BW Audiovisual, pelo e-mail <a href="mailto:brightwayhubpro@gmail.com">brightwayhubpro@gmail.com</a>.</p>
+
+  <h2 id="excluir">10. Baixar ou excluir a sua conta e os seus dados</h2>
   <p><b>Pelo próprio app ou site:</b> entre na sua conta e abra <b>Conta › Acesso › Minha conta e meus dados</b>. Ali você baixa uma cópia de tudo ou toca em <b>Excluir minha conta</b> e digita EXCLUIR para confirmar.</p>
   <p><b>O que é apagado:</b> a conta, todos os lançamentos, eventos, cadastros, contatos, pedidos recebidos, press kits, feedbacks e os arquivos guardados (fotos, PDFs, comprovantes). Não dá para desfazer. Nada é mantido depois da exclusão, a não ser eventuais cópias de segurança automáticas do servidor, que são substituídas com o tempo e não são usadas para mais nada.</p>
   <p><b>Sem acesso à conta?</b> Peça a exclusão pelo e-mail <a href="mailto:brightwayhubpro@gmail.com?subject=Excluir%20minha%20conta">brightwayhubpro@gmail.com</a> (assunto "Excluir minha conta"), escrevendo do e-mail cadastrado. Respondemos e excluímos em até 15 dias.</p>
 
-  <h2>9. Crianças e adolescentes</h2>
+  <h2>11. Crianças e adolescentes</h2>
   <p>A plataforma é só para maiores de 18 anos: ao criar a conta e ao entrar, a pessoa declara a maioridade e aceita os termos (guardamos a data, a hora e a versão aceita). Não coletamos dados de crianças ou adolescentes de propósito; se soubermos que uma conta é de alguém com menos de 18 anos, ela é encerrada e os dados apagados. Pais ou responsáveis podem pedir a exclusão pelo e-mail acima.</p>
 
-  <h2>10. Armazenamento e cookies</h2>
+  <h2>12. Armazenamento e cookies</h2>
   <p>Veja também os <a href="termos.html">Termos de Uso</a> e a <a href="politica.html">Política de Uso</a>. Usamos apenas o armazenamento do aparelho necessário para manter você conectado e funcionar sem internet. Não usamos cookies de propaganda nem ferramentas de rastreamento.</p>
 </main>
 </body>

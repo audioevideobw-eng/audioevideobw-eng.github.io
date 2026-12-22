@@ -440,11 +440,18 @@ async function cadastrar(email, senha, nome) {
     options: { data: { nome: nome || "", aceite: window.BWAceite ? BWAceite.registro("cadastro") : { v: "2026-12-01", em: new Date().toISOString(), maior18: true, termos: true } }, emailRedirectTo: location.origin + location.pathname + "?confirmado=1" },
   });
   if (error) throw error;
-  /* 11/12: acesso imediato — a confirmação por e-mail foi desligada no Supabase; a conta já nasce com sessão */
+  /* com a confirmação DESLIGADA no Supabase a conta já nasce com sessão; LIGADA, vem sem sessão e a tela pede para abrir o e-mail (22/12) */
   if (data && data.session && data.user) save(KEY, VER, { email: data.user.email, id: data.user.id, em: Date.now() });
   /* 13/12: conta criada vinda de um link das redes (?o=codigo) entra só na contagem, sem identificar ninguém */
   try { if (data && data.user && window.BWOrigem) BWOrigem.registrar("conta", "cadastro"); } catch (e) {}
   return data;
+}
+
+/* 22/12: manda de novo o e-mail de confirmação da conta */
+async function reenviar(email) {
+  const sb = clienteSB(); if (!sb) throw new Error("Autenticação não configurada.");
+  const { error } = await sb.auth.resend({ type: "signup", email: String(email || "").trim(), options: { emailRedirectTo: location.origin + location.pathname + "?confirmado=1" } });
+  if (error) throw error;
 }
 
 /* pedido direto (sem PKCE) para o link funcionar em qualquer navegador ou aparelho */
@@ -523,7 +530,7 @@ async function testarConexao() {
   }
 }
 
-return { cadastrar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, sessaoDoLink, conferirSenha, sairDosOutros, usuarioAtual };
+return { cadastrar, reenviar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, sessaoDoLink, conferirSenha, sairDosOutros, usuarioAtual };
 })();
 /* ===== modules/login.js ===== */
 MOD['modules/login'] = (function() {
@@ -538,6 +545,13 @@ let modo = "entrar";   // entrar | cadastrar | recuperar | trocar
 function mostrar(msg, ok = false) {
   const el = $("#lMsg"); if (!el) return;
   el.innerHTML = `<div class="note" style="color:${ok ? "var(--up)" : "var(--dn)"}">${esc(msg)}</div>`;
+}
+
+/* 22/12: conta esperando a confirmação — diz para onde foi o e-mail e deixa pedir de novo (a mesma frase serve para e-mail que já tem conta: não revela quem é cliente) */
+function mostrarConfirma(email, texto) {
+  mostrar(texto, true); const el = $("#lMsg"); if (!el) return;
+  const b = document.createElement("button"); b.type = "button"; b.id = "lReenviar"; b.className = "btn ghost"; b.style.cssText = "width:100%;min-height:44px;margin-top:8px"; b.textContent = "Mandar o e-mail de novo"; el.appendChild(b);
+  b.onclick = async () => { b.disabled = true; try { await auth.reenviar(email); mostrarConfirma(email, "E-mail enviado de novo para " + email + ". Olhe também o spam."); const n = $("#lReenviar"); if (n) { n.disabled = true; setTimeout(() => { n.disabled = false; }, 60000); } } catch (e) { mostrar(traduzErro(e)); } };
 }
 
 /* 01/12: aceite no cadastro (LGPD art. 8º §2º: guardamos quando e qual versão foi aceita; ECA Digital: só maiores de 18) */
@@ -629,8 +643,8 @@ async function agir() {
         mostrar("Conta criada! Entrando…", true);
         setTimeout(() => { location.href = window.BWVolta.url; }, 600);
       } else {
-        mostrar("Conta criada! Entre com o seu e-mail e a sua senha.", true);
-        modo = "entrar"; render();
+        modo = "entrar"; render(); const ce = $("#lEmail"); if (ce) ce.value = email;
+        mostrarConfirma(email, "Falta um passo: abra o e-mail que mandamos para " + email + " e toque no link. Já tem conta? É só entrar.");
       }
     } else if (modo === "recuperar") {
       await auth.recuperar(email);
@@ -642,7 +656,8 @@ async function agir() {
       setTimeout(() => { location.href = window.BWVolta.url; }, 900);
     }
   } catch (e) {
-    mostrar(traduzErro(e));
+    if (modo === "entrar" && /not confirmed/i.test((e && e.message) || "")) mostrarConfirma(email, "Confirme o seu e-mail para entrar: toque no link que mandamos para " + email + ".");
+    else mostrar(traduzErro(e));
   } finally {
     const g = $("#lGo"); if (g) g.disabled = false;
   }

@@ -6,7 +6,7 @@ O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças
 
 **Arquivos principais:** docs/app-android/, .github/workflows/android.yml, assets/bw-android.js, downloads/BW-Android.apk
 
-## Regras e erros já vividos nesta área (11)
+## Regras e erros já vividos nesta área (12)
 
 219. APP ANDROID (Capacitor, docs/app-android; decisão do dono 24/11 — iPhone fica como PWA): o app só ABRE o site no ar (server.url), nada do site é
      copiado para dentro dele; o .apk é montado pelo GitHub Actions (.github/workflows/android.yml → downloads/BW-Android.apk + android-versao.json),
@@ -51,6 +51,11 @@ O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 384. arquivo grande que o navegador do app precisa enviar a um site (Play) pode ir sem passar pelo PC do dono — busca na própria página e arraste simulado; zip do artefato do GitHub abre no navegador sem biblioteca.
 430. (EDITOR DE VÍDEO, 22/12, 🩺 Android: banco do editor apagado 2× depois de o app cair no render) no app Android o IndexedDB pode sumir INTEIRO depois de uma queda (o localStorage fica) e o armazenamento protegido é recusado: mídia importada no celular vai para o COFRE (OPFS, fora do banco) com uma ficha .json; ao abrir, ficha sem arquivo lê do cofre e banco vazio é refeito do cofre. Take cuja mídia falta NUNCA é tirado do projeto: vira marcador "sem arquivo" com 🔗 RELIGAR (pelo nome ou um por um). Render acima de Full HD no celular pergunta antes. O teste apaga o banco e confere (teste_video_queda).
+432. (22/12/2026, auditoria de segurança) **LOGIN, ROTINAS E PRIVACIDADE.** (a) Edge Function chamada pelo pg_cron só roda com chave que NASCE e FICA no Vault do banco
+  (conferida por função só do service_role): ninguém digita segredo; sem chave = 401 antes de ler qualquer dado, e a resposta nunca traz e-mail nem conta.
+  (b) Ligar "Confirm email" no Supabase só DEPOIS de a tela de login saber mostrar "abra o e-mail" e reenviar. (c) App Android: sessão e chaves (Local Storage do
+  WebView) fora do backup do Google; projetos (IndexedDB) continuam. (d) Empresa nova que recebe dado de usuário = entra na privacidade.html na MESMA entrega
+  (a Anthropic ficou 11 dias sem aparecer). Susto: `docs/PLANO-INCIDENTE.md`.
 
 ## Pendências abertas (14)
 

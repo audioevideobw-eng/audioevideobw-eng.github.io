@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (100)
+## Regras e erros já vividos nesta área (101)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -501,6 +501,11 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 396. medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).
 417. (EDITOR DE VÍDEO, 18/12, 🩺 Android: app fechou no render e o projeto não voltou) projeto guardado no aparelho só se grava DEPOIS de terminar de abrir o que estava guardado (um guardar() no começo grava o projeto vazio por cima). Gravação importante vai "strict" e na hora em visibilitychange/pagehide e antes do render; erro de gravação nunca fica calado (aviso + 🩺). Tudo que tira takes ao abrir (mídia sumida) guarda antes uma cópia de segurança. No celular, nenhum player da prévia fica aberto durante o render (teste_video_queda).
+432. (22/12/2026, auditoria de segurança) **LOGIN, ROTINAS E PRIVACIDADE.** (a) Edge Function chamada pelo pg_cron só roda com chave que NASCE e FICA no Vault do banco
+  (conferida por função só do service_role): ninguém digita segredo; sem chave = 401 antes de ler qualquer dado, e a resposta nunca traz e-mail nem conta.
+  (b) Ligar "Confirm email" no Supabase só DEPOIS de a tela de login saber mostrar "abra o e-mail" e reenviar. (c) App Android: sessão e chaves (Local Storage do
+  WebView) fora do backup do Google; projetos (IndexedDB) continuam. (d) Empresa nova que recebe dado de usuário = entra na privacidade.html na MESMA entrega
+  (a Anthropic ficou 11 dias sem aparecer). Susto: `docs/PLANO-INCIDENTE.md`.
 
 ## Pendências abertas (12)
 
@@ -526,14 +531,6 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 12:55 · Claude (dono: "sim" + "faça tudo o que for necessário"): MEDIÇÃO POR CÓDIGO DE ORIGEM no ar. SQL docs/sql/2026-12-13-origens.sql rodado (SHA-256 conferido no
-  editor; rls true, 0 regras): tabela bw_origens só com CONTAGEM (dia + código + evento + alvo; sem conta, e-mail, IP nem aparelho), gravada pela função bw_origem_registrar
-  (teto de 20 mil eventos e 60 códigos por dia) e lida só pelo ADM (bw_origem_resumo). Novo assets/bw-origem.js em materiais.html, academia.html e login.html: com ?o=código conta
-  a VISITA, o PLAY do vídeo, o PDF baixado e a CONTA criada (o código fica 7 dias no aparelho); sem código nada é enviado. Configuração (ADM) ganhou ORIGEM DAS VISITAS (REDES)
-  (hoje / 7 / 30 / 90 dias por código) e LINKS PRONTOS para copiar. Privacidade ganhou a linha da contagem. Teste no ar como visitante: ler e gravar a tabela = 401, resumo = 401,
-  código inválido não grava, código válido grava; linha de teste apagada (0 linhas). Vigia: bw-origem.js só chama bw_origem_registrar. materiais, academia, aceite, xss, layout
-  0 falhas. sw v454. PENTE FINO 396: medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no
-  código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).
 - 13/12/2026 14:50 · Claude (dono: "faça como achar mais viável" — fugir do ManyChat Pro): COMENTÁRIO → DIRECT PRÓPRIO, PRONTO E NÃO PUBLICADO. docs/sql/2026-12-13-ig-direct.sql (bw_ig_estado, bw_ig_regras, bw_ig_respostas; RLS; cron a cada 2 min) + função docs/supabase/functions/bw-ig-direct (posts de 7 dias, palavra inteira sem acento, 1 resposta privada por comentário com o link de Todos os materiais e o=código; regra do post vence a geral; IG_TOKEN renovado sozinho a cada 20 dias; rodada ignorada se < 50 s). Passo a passo em docs/instagram-direct/PASSO-A-PASSO.md. Falta: o dono criar o app na Meta e colar IG_TOKEN; o "sim" para rodar o SQL e publicar a função; desligar o ManyChat no dia da troca.
 - 13/12/2026 15:05 · Claude (dono: "sim"): COMENTÁRIO → DIRECT ATIVADO NO SUPABASE. SQL docs/sql/2026-12-13-ig-direct.sql rodado (SHA f81f0361 conferido no editor; rls true/true/true, 2 regras, 1 cron) e função bw-ig-direct publicada pelo painel (código puxado do raw do GitHub no navegador, SHA 5d00dbef igual ao repo antes e depois; Verify JWT desligado). No ar: ping = {pronta:false}, rodada = "falta o Secret IG_TOKEN", status sem login = 403 SO_ADM. Falta o dono criar o app na Meta e colar IG_TOKEN; depois teste com comentário de outra conta e desligar o ManyChat. Chamada à função feita da aba do painel do Supabase dá "Failed to fetch" (CORS só aceita o site) — testar sempre da aba do site.
 - 17/12/2026 21:04 · Claude: Aula nova bonus-5-prompts-muse (5 prompts para organizar seu Instagram com a Muse, carrossel do @bwhubpro, dono: 'vamos postar') na trilha Primeiros passos na prática, aberta sem login, + material prompts-muse (PDF 6 pág.) com BAIXAR. Link do direct: academia.html#a=bonus-5-prompts-muse, código carrossel-5-prompts.
@@ -541,3 +538,4 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 - 20/12/2026 22:07 · Claude: Aulas novas na trilha Primeiros passos na prática, abertas sem login (dono: 'Publicar as duas aulas'): bonus-manychat-direct (ManyChat e direct automático, palavra MANYCHAT, código sugerido reels-manychat) + material manychat-direct (PDF 26 pág.); e bonus-8-cursos-claude + material cursos-claude (PDF 6 pág.), que tinha ficado fora da main (link da palavra ACADEMY). Links do direct: academia.html#a=bonus-manychat-direct e academia.html#a=bonus-8-cursos-claude.
 - 21/12/2026 23:08 · Claude: Claude (dono: 'SIM'): LOGIN — olho para ver a senha (entrar, criar, trocar); ESQUECI A SENHA agora funciona com o link aberto em outro navegador ou aparelho; TROCAR MINHA SENHA para quem está logado (confere a atual, opção de sair dos outros aparelhos); CRIAR SENHA volta a aparecer na conta só do Google; links Termos/Privacidade visíveis no escuro. teste_login_senha novo. Achado: SMTP próprio desligado no Supabase (e-mail de senha só chega à equipe do projeto).
 - 21/12/2026 23:43 · Claude: Claude (dono: 'deu certo'): E-MAIL DE LOGIN pelo Gmail da BW ligado no Supabase (SMTP próprio, senha de app colada pelo dono); ESQUECI A SENHA testado pelo dono no Android. Receita em docs/METODOS.md.
+- 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.

@@ -30,8 +30,11 @@ def rota(r):
     except Exception: pass
     if "/auth/v1/" in u: S["log"].append([q.method, u.split("/auth/v1/")[1], corpo])
     if "/auth/v1/token" in u:
+        if S.get("confirma"): return J({"code": 400, "error_code": "email_not_confirmed", "msg": "Email not confirmed"}, 400)
         if "grant_type=password" in u and corpo.get("password") != S["senha"]: return J({"code": 400, "error_code": "invalid_credentials", "msg": "Invalid login credentials"}, 400)
         return J(ses())
+    if "/auth/v1/signup" in u: return J(user() if S.get("confirma") else ses())
+    if "/auth/v1/resend" in u: return J({})
     if "/auth/v1/recover" in u: return J({})
     if "/auth/v1/logout" in u: return r.fulfill(status=204, headers=CORS)
     if "/auth/v1/user" in u:
@@ -60,10 +63,17 @@ with sync_playwright() as p:
         cx = pg.locator(".l-olho-bt").bounding_box(); ok(cx["width"] >= 44 and cx["height"] >= 44, "olho com área de toque de 44 px"); pg.screenshot(path=f"{TMP}/olho-fechado-{larg}.png")
         pg.click(".l-olho-bt"); ok(tipo() == "text" and pg.input_value("#lSenha") == "errada123" and pg.get_attribute(".l-olho-bt", "aria-label") == "Esconder a senha", "tocar no olho mostra o que foi digitado"); pg.screenshot(path=f"{TMP}/olho-aberto-{larg}.png")
         pg.click("#lGo"); pg.wait_for_timeout(700); ok(tipo() == "password" and "incorretos" in pg.inner_text("#lMsg"), "ao enviar volta a esconder; senha errada avisa")
+        # confirmação do e-mail (22/12): ligada = pede para abrir o link e deixa reenviar; desligada = entra direto
+        def cria():
+            pg.evaluate("__lModo('cadastrar')"); pg.wait_for_timeout(200); pg.fill("#lNome", "Produtora Exemplo") if pg.locator("#lNome").count() else None; pg.fill("#lEmail", "teste@exemplo.com"); pg.fill("#lSenha", "novaconta1"); pg.check("#lMaior"); pg.check("#lTermos"); pg.click("#lGo"); pg.wait_for_timeout(900)
+        S["confirma"] = True; cria(); mm = pg.inner_text("#lMsg"); ok("teste@exemplo.com" in mm and "link" in mm and pg.is_visible("#lReenviar") and "login.html" in pg.url, "conta nova com confirmação LIGADA: diz para abrir o e-mail, sem entrar"); pg.screenshot(path=f"{TMP}/confirma-{larg}.png")
+        pg.click("#lReenviar"); pg.wait_for_timeout(500); rs = [l for l in S["log"] if l[1].startswith("resend")]; ok(len(rs) == 1 and rs[0][2].get("type") == "signup" and "de novo" in pg.inner_text("#lMsg") and pg.is_disabled("#lReenviar"), "MANDAR O E-MAIL DE NOVO pede uma vez e espera 1 minuto")
+        pg.fill("#lSenha", "novaconta1"); pg.click("#lGo"); pg.wait_for_timeout(700); ok("Confirme o seu e-mail" in pg.inner_text("#lMsg") and pg.is_visible("#lReenviar"), "entrar sem confirmar: explica e deixa reenviar"); S["confirma"] = False
         # esqueci
         pg.evaluate("__lModo('recuperar')"); pg.fill("#lEmail", "teste@exemplo.com"); pg.click("#lGo"); pg.wait_for_timeout(700)
         rc = [l for l in S["log"] if l[1].startswith("recover")][-1]; volta = urllib.parse.unquote(rc[1].split("redirect_to=")[1])
         ok("code_challenge" not in rc[2] and volta.endswith("login.html?recuperar=1") and "enviado" in pg.inner_text("#lMsg"), "ESQUECI A SENHA pede um link que vale em qualquer navegador"); ctx.close()
+        ctx, pg = nova(larg); pg.goto(BASE + "login.html"); pg.wait_for_timeout(900); cria(); pg.wait_for_timeout(900); ok("login.html" not in pg.url, "com a confirmação DESLIGADA (hoje) a conta nova entra direto, como antes"); ctx.close()
         # link em OUTRO navegador
         ctx, pg = nova(larg); pg.goto(BASE + f"login.html?recuperar=1#access_token={jwt()}&expires_in=3600&refresh_token=rt1&token_type=bearer&type=recovery"); pg.wait_for_timeout(1800)
         ok("nova senha" in pg.inner_text("#lBox h3").lower() and "teste@exemplo.com" in pg.inner_text("#lBox"), "link aberto em OUTRO navegador abre DEFINIR NOVA SENHA com a conta certa")
