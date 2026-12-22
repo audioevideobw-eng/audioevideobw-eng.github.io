@@ -556,7 +556,7 @@
   /* 08/12 MOVIMENTO (keyframes) no take de vídeo/foto: c.kf = {x|y|esc|giro|op: [{t, v}]} com t em segundos desde o começo do take.
      Entre dois pontos o valor anda suave (entra e sai devagar). comKf(c, T) devolve o take com os valores daquele instante — o desenho usa só isso. */
   var KFP = ["esc", "x", "y", "giro", "op"], KFN = {esc: "Tamanho", x: "Posição ↔", y: "Posição ↕", giro: "Giro", op: "Opacidade"};
-  function kfBase(c, k) { if (k.indexOf("g:") === 0) return c.grade && +c.grade[k.slice(2)] || 0; return k === "esc" ? (c.esc || 100) : k === "op" ? (c.op == null ? 100 : c.op) : (c[k] || 0); }
+  function kfBase(c, k) { if (k.indexOf("m:") === 0) return selVal(c, k.slice(2)); if (k.indexOf("g:") === 0) return c.grade && +c.grade[k.slice(2)] || 0; return k === "esc" ? (c.esc || 100) : k === "op" ? (c.op == null ? 100 : c.op) : (c[k] || 0); }
   /* 14/12 (dono: "aba de keyframes para cada elemento… modelos de velocidade, entradas, opacidade… e o livre"): os pontos valem para VÍDEO, FOTO, TEXTO e ELEMENTO/MOTION.
      Cada ponto pode ter `e` = como o valor CHEGA nele (KFE) e `g` = de qual pronto ele veio (e entrada · m durante · s saída; sem g = ponto livre da pessoa).
      c.kfm = {e, m, s, de, ds, vel, d} é a receita dos prontos: kfRefazer(c) troca só os pontos com g e deixa os livres; tudo() refaz quando a duração muda. */
@@ -569,9 +569,11 @@
   function comKf(c, t) { if (!c.kf) return c; var o = null, rel = t - c.ini; KFP.forEach(function (k) { var a = c.kf[k]; if (a && a.length) { o = o || Object.create(c); o[k] = kfVal(a, rel); } });
     /* 17/12 ◆ NA COR: pontos "g:<ajuste>" (exposição, temperatura…) — a cor muda ao longo do take; a cópia do grade não mexe no original */
     var gk = Object.keys(c.kf).filter(function (k) { return k.indexOf("g:") === 0 && c.kf[k] && c.kf[k].length; }); if (gk.length) { o = o || Object.create(c); var g2 = {}; Object.keys(c.grade || {}).forEach(function (k) { g2[k] = c.grade[k]; }); gk.forEach(function (k) { g2[k.slice(2)] = Math.round(kfVal(c.kf[k], rel) * 10) / 10; }); o.grade = g2; }
+    /* 22/12 ◆ NA MÁSCARA: pontos "m:<ajuste>" (posição, tamanho, giro, borda, cantos) — a máscara anda/abre ao longo do take */
+    var mk = c.selm ? Object.keys(c.kf).filter(function (k) { return k.indexOf("m:") === 0 && c.kf[k] && c.kf[k].length; }) : []; if (mk.length) { o = o || Object.create(c); var s2 = {}; Object.keys(c.selm).forEach(function (k) { s2[k] = c.selm[k]; }); mk.forEach(function (k) { s2[k.slice(2)] = Math.round(kfVal(c.kf[k], rel) * 100) / 100; }); o.selm = s2; }
     return o || c; }
   function kfCor(c) { return c.kf ? Object.keys(c.kf).filter(function (k) { return k.indexOf("g:") === 0 && c.kf[k] && c.kf[k].length; }) : []; }
-  function kfNome(k) { if (KFN[k]) return KFN[k]; var f = window.BWCor && BWCor.CAMPOS.filter(function (x) { return "g:" + x[1] === k; })[0]; return f ? f[2] : k; }
+  function kfNome(k) { if (KFN[k]) return KFN[k]; if (k.indexOf("m:") === 0) return SM_KF[k.slice(2)] || k; var f = window.BWCor && BWCor.CAMPOS.filter(function (x) { return "g:" + x[1] === k; })[0]; return f ? f[2] : k; }
   function kfTem(c, k, rel) { var a = c.kf && c.kf[k]; if (!a) return -1; for (var i = 0; i < a.length; i++) if (Math.abs(a[i].t - rel) < 0.045) return i; return -1; }
   function kfPor(c, k, rel, v) { c.kf = c.kf || {}; var a = c.kf[k] = c.kf[k] || [], i = kfTem(c, k, rel); rel = Math.round(lim(rel, 0, c.dur) * 100) / 100; if (i >= 0) { a[i].v = v; delete a[i].g; } else { a.push({t: rel, v: v}); a.sort(function (p, q) { return p.t - q.t; }); } }
   function kfTirar(c, k, rel) { var i = kfTem(c, k, rel); if (i < 0) return; c.kf[k].splice(i, 1); if (!c.kf[k].length) delete c.kf[k]; if (!Object.keys(c.kf).length) delete c.kf; }
@@ -1016,7 +1018,7 @@
     {k: "ia", f: "v", ic: "🧍", nome: "Pessoa e fundo (IA)", campos: ["ia"], tem: function (c) { return !!(c.ia && (c.ia.fundo || c.ia.frente || c.ia.contorno)); }, zera: function (o) { o.ia = null; }},
     {k: "mescla", f: "v", ic: "◑", nome: "Mistura com o que está embaixo", campos: ["mescla"], tem: function (c) { return !!c.mescla; }, zera: function (o) { o.mescla = ""; }},
     {k: "kf", f: "v", ic: "◆", nome: "Movimento (pontos)", campos: ["kf"], tem: function (c) { return !!(c.kf && Object.keys(c.kf).some(function (q) { return q !== "vol" && c.kf[q] && c.kf[q].length; })); }, zera: function (o) { o.kf = null; }},
-    {k: "selm", f: "v", ic: "▭", nome: "Máscara por seleção", campos: ["selm"], tem: function (c) { return !!c.selm; }, zera: function (o) { o.selm = null; }},
+    {k: "selm", f: "v", ic: "▭", nome: "Máscara", campos: ["selm"], tem: function (c) { return !!c.selm; }, zera: function (o) { o.selm = null; }},
     {k: "tela", f: "v", ic: "▦", nome: "Divisão de tela", campos: ["tela"], tem: function (c) { return !!c.tela; }, zera: function (o) { o.tela = null; }},
     {k: "op", f: "v", ic: "◌", nome: "Opacidade", campos: ["op"], tem: function (c) { return c.op != null && c.op < 100; }, zera: function (o) { o.op = 100; }, esc: function (o, c, t) { o.op = 100 - (100 - c.op) * t; }},
     {k: "ruido", f: "a", ic: "🔇", nome: "Reduzir ruído do som", campos: ["ruido"], tem: function (c) { return !!c.ruido; }, zera: function (o) { o.ruido = 0; }, som: 1},
@@ -1801,17 +1803,82 @@
       tudo(); aviso("✓ Pronto: o item segue " + (modo === "manual" ? "o ponto" : modo === "mao" ? "a mão" : "o corpo") + (r.achou != null && r.achou < 0.6 ? " (achado em só " + Math.round(r.achou * 100) + "% dos quadros — confira)" : "") + ". Toque em ▶ para ver."); }
     catch (e) { RASTREANDO = null; desenharProp(); var msg = String(e && e.message || e);
       aviso(/cancel/.test(msg) ? "Rastreio cancelado." : /nao_achei/.test(msg) ? "Não achei " + (modo === "mao" ? "nenhuma mão" : modo === "corpo" ? "a pessoa" : "o ponto") + " neste take. Tente outro ponto ou o 🎯 Ponto que eu escolho." : "Não consegui rastrear" + (navigator.onLine ? "" : " (sem internet: a 1ª vez precisa baixar o modelo)") + ".", true); } }
+  /* 22/12 MÁSCARA NOVA (dono: "copie o sistema do CapCut"; estudo em docs/ESTUDO-MASCARA-VIDEO-2026-12-22.md). A máscara é um OBJETO sobre o take:
+     c.selm = {forma, cx, cy, w, h (em % do take), rot (graus), raio, borda, inv, modo so|esconder|desfocar|frente, pts (só mão livre, de 0 a 1 dentro da caixa)}.
+     Nasce pronta no meio; na prévia arrasta, estica pelas bolinhas e gira; anima por ◆ (pontos "m:<ajuste>" em c.kf). Projeto antigo (pts em fração do take) é convertido ao abrir. */
   var SELDES = null, SMC = {};
-  function caminhoSel(x, sm, w, h) { var p = sm.pts; x.beginPath();
-    if ((sm.forma || "ret") === "livre") { p.forEach(function (q, i) { if (i) x.lineTo(q[0] * w, q[1] * h); else x.moveTo(q[0] * w, q[1] * h); }); x.closePath(); return; }
-    var x0 = Math.min(p[0][0], p[p.length - 1][0]) * w, y0 = Math.min(p[0][1], p[p.length - 1][1]) * h, x1 = Math.max(p[0][0], p[p.length - 1][0]) * w, y1 = Math.max(p[0][1], p[p.length - 1][1]) * h;
-    if (sm.forma === "elipse") x.ellipse((x0 + x1) / 2, (y0 + y1) / 2, Math.max(1, (x1 - x0) / 2), Math.max(1, (y1 - y0) / 2), 0, 0, Math.PI * 2); else x.rect(x0, y0, x1 - x0, y1 - y0); }
-  function compSel(fonte, fw, fh, sm, modo) { var k = Math.min(1, 1280 / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * k)), h = Math.max(2, Math.round(fh * k));
-    var b = sm.borda == null ? 20 : sm.borda, red = 1 + b / 12, mw = Math.max(2, Math.round(w / red)), mh = Math.max(2, Math.round(h / red));
-    var mc = SMC.m || (SMC.m = document.createElement("canvas")); mc.width = mw; mc.height = mh; var mx = mc.getContext("2d"); mx.clearRect(0, 0, mw, mh); mx.fillStyle = "#fff";
-    caminhoSel(mx, sm, mw, mh); mx.fill(); if (sm.inv) { mx.globalCompositeOperation = "xor"; mx.fillRect(0, 0, mw, mh); mx.globalCompositeOperation = "source-over"; }
-    var oc = SMC["o" + modo] || (SMC["o" + modo] = document.createElement("canvas")); oc.width = w; oc.height = h; var ox = oc.getContext("2d"); ox.clearRect(0, 0, w, h); ox.drawImage(fonte, 0, 0, w, h);
-    ox.globalCompositeOperation = modo === "esconder" ? "destination-out" : "destination-in"; ox.imageSmoothingEnabled = true; ox.drawImage(mc, 0, 0, w, h); ox.globalCompositeOperation = "source-over"; return oc; }
+  var SM_FORMAS = [["ret", "▭ Retângulo"], ["elipse", "◯ Círculo"], ["espelho", "▬ Faixa"], ["linha", "◐ Linha"], ["coracao", "♥ Coração"], ["estrela", "★ Estrela"], ["tri", "▲ Triângulo"], ["losango", "◆ Losango"], ["livre", "✎ Mão livre"]];
+  var SM_KF = {cx: "Máscara ↔", cy: "Máscara ↕", w: "Largura da máscara", h: "Altura da máscara", rot: "Giro da máscara", borda: "Borda suave", raio: "Cantos"};
+  function selConv(s) { var p = s.pts, livre = s.forma === "livre", xs = (livre ? p : [p[0], p[p.length - 1]]).map(function (q) { return q[0]; }), ys = (livre ? p : [p[0], p[p.length - 1]]).map(function (q) { return q[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), dw = Math.max(0.001, x1 - x0), dh = Math.max(0.001, y1 - y0);
+    s.cx = Math.round((x0 + x1) * 500) / 10; s.cy = Math.round((y0 + y1) * 500) / 10; s.w = Math.round(dw * 1000) / 10; s.h = Math.round(dh * 1000) / 10; s.rot = 0;
+    if (livre) s.pts = p.map(function (q) { return [Math.round((q[0] - x0) / dw * 1000) / 1000, Math.round((q[1] - y0) / dh * 1000) / 1000]; }); else delete s.pts; }
+  function selTem(c) { var s = c && c.selm; if (!s) return false; if (s.cx == null) { if (!s.pts || s.pts.length < 2) return false; selConv(s); } return s.forma !== "livre" || !!(s.pts && s.pts.length > 2); }
+  function selVal(c, k) { var s = c.selm || {}; return k === "borda" ? (s.borda == null ? 20 : s.borda) : (s[k] || 0); }
+  function selPor(c, k, v) { v = Math.round(v * 10) / 10; if (c.kf && c.kf["m:" + k] && c.kf["m:" + k].length) kfPor(c, "m:" + k, lim(T - c.ini, 0, c.dur), v); else c.selm[k] = v; }
+  /* o contorno da máscara numa tela onde (0,0)–(W,H) é o take */
+  function caminhoSel(x, sm, W, H) {
+    var a = Math.max(1, (sm.w || 0) / 200 * W), b = Math.max(1, (sm.h || 0) / 200 * H), f = sm.forma || "ret", G = (W + H) * 4, i;
+    x.save(); x.translate((sm.cx == null ? 50 : sm.cx) / 100 * W, (sm.cy == null ? 50 : sm.cy) / 100 * H); if (sm.rot) x.rotate(sm.rot * Math.PI / 180); x.beginPath();
+    if (f === "elipse") x.ellipse(0, 0, a, b, 0, 0, Math.PI * 2);
+    else if (f === "linha") x.rect(-G, -G, G * 2, G);
+    else if (f === "espelho") x.rect(-G, -b, G * 2, b * 2);
+    else if (f === "tri") { x.moveTo(0, -b); x.lineTo(a, b); x.lineTo(-a, b); x.closePath(); }
+    else if (f === "losango") { x.moveTo(0, -b); x.lineTo(a, 0); x.lineTo(0, b); x.lineTo(-a, 0); x.closePath(); }
+    else if (f === "estrela") { for (i = 0; i < 10; i++) { var rr = i % 2 ? 0.42 : 1, an = -Math.PI / 2 + i * Math.PI / 5; x[i ? "lineTo" : "moveTo"](Math.cos(an) * a * rr, Math.sin(an) * b * rr); } x.closePath(); }
+    else if (f === "coracao") { x.moveTo(0, b); x.bezierCurveTo(-a * 1.9, -b * 0.25, -a * 0.75, -b * 1.45, 0, -b * 0.45); x.bezierCurveTo(a * 0.75, -b * 1.45, a * 1.9, -b * 0.25, 0, b); x.closePath(); }
+    else if (f === "livre" && sm.pts && sm.pts.length > 1) { sm.pts.forEach(function (q, n) { x[n ? "lineTo" : "moveTo"](-a + q[0] * 2 * a, -b + q[1] * 2 * b); }); x.closePath(); }
+    else { var r = Math.min(a, b) * lim(sm.raio || 0, 0, 100) / 100; if (r > 0.5 && x.roundRect) x.roundRect(-a, -b, a * 2, b * 2, r); else x.rect(-a, -b, a * 2, b * 2); }
+    x.restore();
+  }
+  function smTela(n, w, h) { var c = SMC[n] || (SMC[n] = document.createElement("canvas")); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
+  var SM_FILTRO = null;
+  function smFiltro() { if (SM_FILTRO == null) { var t = document.createElement("canvas").getContext("2d"); SM_FILTRO = typeof t.filter === "string"; } return SM_FILTRO && !window.__veSemFiltro; }
+  /* a máscara pronta (branco = área), com a borda suave de verdade (desfoque) e margem para a borda não "vazar" na beirada do take.
+     Guardada enquanto nada muda: com a máscara parada não custa nada por quadro. */
+  function selMascara(sm, w, h) {
+    var k = Math.min(1, 480 / Math.max(w, h)), mw = Math.max(2, Math.round(w * k)), mh = Math.max(2, Math.round(h * k)), bd = sm.borda == null ? 20 : sm.borda, r = bd / 100 * 0.14 * Math.min(mw, mh), pad = Math.ceil(r * 2.5);
+    var chave = [sm.forma, sm.cx, sm.cy, sm.w, sm.h, sm.rot, sm.raio, bd, sm.inv ? 1 : 0, mw, mh, sm.pts ? sm.pts.length + ":" + sm.pts[0] + ":" + sm.pts[sm.pts.length - 1] : "", smFiltro() ? 1 : 0].join("|");
+    if (SMC.chave === chave && SMC.m) return {c: SMC.m, pad: pad, w: mw, h: mh};
+    var a = smTela("a", mw + pad * 2, mh + pad * 2), ax = a.getContext("2d"); ax.clearRect(0, 0, a.width, a.height); ax.save(); ax.translate(pad, pad); ax.fillStyle = "#fff"; caminhoSel(ax, sm, mw, mh); ax.fill(); ax.restore();
+    var m = smTela("m", a.width, a.height), mx = m.getContext("2d"); mx.globalCompositeOperation = "source-over"; mx.clearRect(0, 0, m.width, m.height);
+    if (r < 0.4) mx.drawImage(a, 0, 0);
+    else if (smFiltro()) { mx.filter = "blur(" + r.toFixed(2) + "px)"; mx.drawImage(a, 0, 0); mx.filter = "none"; }
+    else { var red = 1 + r * 2, t = smTela("t", Math.max(2, Math.round(a.width / red)), Math.max(2, Math.round(a.height / red))), tx = t.getContext("2d"); tx.clearRect(0, 0, t.width, t.height); tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = "high"; tx.drawImage(a, 0, 0, t.width, t.height);
+      mx.imageSmoothingEnabled = true; mx.imageSmoothingQuality = "high"; mx.drawImage(t, 0, 0, m.width, m.height); }   /* aparelho sem desfoque na tela: reduzir e ampliar */
+    if (sm.inv) { mx.globalCompositeOperation = "xor"; mx.fillStyle = "#fff"; mx.fillRect(0, 0, m.width, m.height); mx.globalCompositeOperation = "source-over"; }
+    SMC.chave = chave; return {c: m, pad: pad, w: mw, h: mh};
+  }
+  function compSel(fonte, fw, fh, sm, modo) { var k = Math.min(1, 1280 / Math.max(fw, fh)), w = Math.max(2, Math.round(fw * k)), h = Math.max(2, Math.round(fh * k)), M = selMascara(sm, w, h);
+    var oc = smTela("o" + modo, w, h), ox = oc.getContext("2d"); ox.globalCompositeOperation = "source-over"; ox.clearRect(0, 0, w, h); ox.imageSmoothingEnabled = true;
+    if (modo === "desfocar") {   /* DESFOCAR A ÁREA (rosto, placa, tela): o take inteiro + uma cópia borrada só dentro da máscara */
+      var bw = Math.max(2, Math.round(w / 4)), bh = Math.max(2, Math.round(h / 4)), bc = smTela("b", bw, bh), bx2 = bc.getContext("2d"); bx2.clearRect(0, 0, bw, bh);
+      if (smFiltro()) { bx2.filter = "blur(" + (Math.max(bw, bh) / 38).toFixed(1) + "px)"; bx2.drawImage(fonte, 0, 0, bw, bh); bx2.filter = "none"; }
+      else { var tc = smTela("b2", Math.max(2, Math.round(bw / 8)), Math.max(2, Math.round(bh / 8))), tx2 = tc.getContext("2d"); tx2.imageSmoothingEnabled = true; tx2.drawImage(fonte, 0, 0, tc.width, tc.height); bx2.imageSmoothingEnabled = true; bx2.drawImage(tc, 0, 0, bw, bh); }
+      var dc = smTela("d", w, h), dx = dc.getContext("2d"); dx.globalCompositeOperation = "source-over"; dx.clearRect(0, 0, w, h); dx.imageSmoothingEnabled = true; dx.drawImage(bc, 0, 0, w, h);
+      dx.globalCompositeOperation = "destination-in"; dx.drawImage(M.c, M.pad, M.pad, M.w, M.h, 0, 0, w, h); dx.globalCompositeOperation = "source-over";
+      ox.drawImage(fonte, 0, 0, w, h); ox.drawImage(dc, 0, 0); return oc; }
+    ox.drawImage(fonte, 0, 0, w, h);
+    ox.globalCompositeOperation = modo === "esconder" ? "destination-out" : "destination-in"; ox.drawImage(M.c, M.pad, M.pad, M.w, M.h, 0, 0, w, h); ox.globalCompositeOperation = "source-over"; return oc; }
+  /* a máscara na tela da prévia: matriz do take (posição, giro, espelho) e da própria máscara, para desenhar as alças e ler o dedo */
+  function selGeo(c0) { var c = comRastro(comKf(comCtl(c0), T), T), bx = caixaTake(c); if (!bx || !c.selm) return null; var s = c.selm;
+    var Mt = new DOMMatrix().translate(bx.x + bx.w / 2, bx.y + bx.h / 2).rotate(c.giro || 0).scale(c.fh ? -1 : 1, c.fv ? -1 : 1).translate(-bx.w / 2, -bx.h / 2);
+    var Mm = Mt.translate((s.cx == null ? 50 : s.cx) / 100 * bx.w, (s.cy == null ? 50 : s.cy) / 100 * bx.h).rotate(s.rot || 0);
+    var u = cv.width / Math.max(1, cv.getBoundingClientRect().width), a = Math.max(1, (s.w || 0) / 200 * bx.w), b = Math.max(1, (s.h || 0) / 200 * bx.h), f = s.forma || "ret";
+    var als = f === "linha" ? [] : f === "espelho" ? [["n", 0, -b], ["s", 0, b]] : [["nw", -a, -b], ["n", 0, -b], ["ne", a, -b], ["e", a, 0], ["se", a, b], ["s", 0, b], ["sw", -a, b], ["w", -a, 0]];
+    /* alça de giro em cima; se ela cair fora da prévia (ou debaixo do botão ✓), vai para baixo */
+    var topo = f === "linha" ? 0 : b, lado = -1, pg = Mm.transformPoint({x: 0, y: -topo - 34 * u}); if (pg.y < 52 * u || pg.x < 0 || pg.x > cv.width || pg.y > cv.height) { var pb = Mm.transformPoint({x: 0, y: topo + 34 * u}); if (pb.y > 0 && pb.y < cv.height && pb.x > 0 && pb.x < cv.width) lado = 1; }
+    als.push(["giro", 0, lado * (topo + 34 * u)]);
+    return {c: c, s: s, bx: bx, Mt: Mt, Mm: Mm, u: u, a: a, b: b, topo: topo * -lado, lado: lado, als: als.map(function (q) { var p = Mm.transformPoint({x: q[1], y: q[2]}); return {h: q[0], x: p.x, y: p.y}; })}; }
+  function selDesenharAlcas(cs) { var g = selGeo(cs); if (!g) return; var u = g.u, s = g.s;
+    cx.save(); cx.setTransform(g.Mt); cx.lineWidth = 2 * u; cx.setLineDash([7 * u, 5 * u]);
+    if (selTem(g.c)) { caminhoSel(cx, s, g.bx.w, g.bx.h); cx.strokeStyle = "rgba(0,0,0,.55)"; cx.lineWidth = 4 * u; cx.stroke(); cx.strokeStyle = "#fff"; cx.lineWidth = 2 * u; cx.stroke(); }
+    cx.setTransform(1, 0, 0, 1, 0, 0); cx.setLineDash([]);
+    if (selTem(g.c)) { var gi = g.als[g.als.length - 1], tp = g.Mm.transformPoint({x: 0, y: -g.topo});   /* g.topo já vem com o lado da alça */ cx.beginPath(); cx.moveTo(tp.x, tp.y); cx.lineTo(gi.x, gi.y); cx.strokeStyle = "#fff"; cx.lineWidth = 1.5 * u; cx.stroke();
+      g.als.forEach(function (q) { cx.beginPath(); cx.arc(q.x, q.y, (q.h === "giro" ? 9 : 7) * u, 0, Math.PI * 2); cx.fillStyle = q.h === "giro" ? "#111" : "#fff"; cx.fill(); cx.lineWidth = 2 * u; cx.strokeStyle = q.h === "giro" ? "#fff" : "#111"; cx.stroke();
+        if (q.h === "giro") { cx.beginPath(); cx.arc(q.x, q.y, 4 * u, -2.2, 1.4); cx.strokeStyle = "#fff"; cx.lineWidth = 1.5 * u; cx.stroke(); } }); }
+    cx.restore(); }
+
   /* onde o take está na tela (para desenhar a seleção na prévia) */
   /* 28/11 (dono: "mexer nas imagens e eixos de forma livre em todas as ferramentas"): ALÇAS nas pontas do take escolhido na prévia —
      sem tecla estica LIVRE (largura X e altura Y soltas: c.ex / c.ey), Shift mantém a proporção, Alt estica do centro (BWLivre). */
@@ -1820,7 +1887,7 @@
     if (!window.BWLivre || window.__veAlcas) return;
     window.__veAlcas = BWLivre.alcas({
       caixa: function () {
-        if (TOCANDO || GRAV || !SEL || !cv || !cv.getClientRects().length) return null; var c = P.clips.filter(function (x) { return x.id === SEL; })[0];
+        if (TOCANDO || GRAV || !SEL || SELDES || !cv || !cv.getClientRects().length) return null; var c = P.clips.filter(function (x) { return x.id === SEL; })[0];
         if (!c || c.trava || fam(c.trilha) !== "v" || !(c.tipo === "video" || c.tipo === "imagem") || !(T >= c.ini && T < c.ini + c.dur)) return null;
         var b = caixaTake(c); if (!b) return null; var r = cv.getBoundingClientRect(), sx = r.width / cv.width, sy = r.height / cv.height;
         return { x: r.left + b.x * sx, y: r.top + b.y * sy, w: b.w * sx, h: b.h * sy };
@@ -1850,7 +1917,7 @@
     if (c.grade && !SEM_CK && window.BWCor && BWCor.ativo(c.grade)) { var comCor = BWCor.aplicar(fonte, fw, fh, c.grade); if (comCor) fonte = comCor; }   /* cor do take (BWCor), depois do recorte */
     if (c.ia && window.BWMascara && BWMascara.tem(c.mid) && (mod.soPessoa || (c.ia.fundo || ""))) { var mk = BWMascara.mascara(c.mid, c.tipo === "video" ? (c.corte || 0) + (t - c.ini) * vel(c) : 0);
       if (mk) fonte = BWMascara.compor(fonte, fw, fh, mk, c.ia, !!mod.soPessoa); }   /* pessoa e fundo (IA, no aparelho) */
-    if (c.selm && c.selm.pts && c.selm.pts.length > 1 && SELDES !== c.id && (mod.soSel || (c.selm.modo && c.selm.modo !== "frente"))) fonte = compSel(fonte, fw, fh, c.selm, mod.soSel ? "so" : c.selm.modo);
+    if (selTem(c) && (mod.soSel || (c.selm.modo && c.selm.modo !== "frente"))) fonte = compSel(fonte, fw, fh, c.selm, mod.soSel ? "so" : c.selm.modo);
     var W = cv.width, H = cv.height, s = (c.encaixe === "caber" ? Math.min : Math.max)(W / fw, H / fh) * (c.esc || 100) / 100, w = fw * s * (c.ex || 100) / 100, h = fh * s * (c.ey || 100) / 100;
     var a = (c.op == null ? 100 : c.op) / 100 * fade(c, t) * (mod.a == null ? 1 : mod.a); if (a <= 0.001) return;
     var x = (W - w) / 2 + (c.x || 0) / 100 * W, y = (H - h) / 2 + (c.y || 0) / 100 * H;
@@ -2147,15 +2214,14 @@
     if (window.BWMascara) P.clips.forEach(function (c) { if (fam(c.trilha) !== "v" || !c.ia || !c.ia.frente || !(t >= c.ini && t < c.ini + c.dur) || !BWMascara.tem(c.mid)) return;
       var f = fonteDe(c, t, true); if (f) desenharMidia(f.el, f.w, f.h, c, t, {soPessoa: true}); });
     /* OBJETO NA FRENTE (máscara por seleção): a área do take é desenhada de novo por cima dos textos */
-    var frenteSel = P.clips.filter(function (c) { return fam(c.trilha) === "v" && c.selm && c.selm.pts && c.selm.pts.length > 1 && (c.selm.modo || "frente") === "frente" && SELDES !== c.id && t >= c.ini && t < c.ini + c.dur; });
+    var frenteSel = P.clips.filter(function (c) { return fam(c.trilha) === "v" && selTem(c) && (c.selm.modo || "frente") === "frente" && t >= c.ini && t < c.ini + c.dur; });
     frente.forEach(function (c) { desenharTexto(c, t, c.anima === "anel" ? "frente" : ""); });
     frenteSel.forEach(function (c) { var f = fonteDe(c, t, true); if (f) desenharMidia(f.el, f.w, f.h, c, t, {soSel: true}); });
     if (GRAV && GRAV.render && !FALTOU && emendaVazia(t)) FALTOU = 1;   /* folga de centésimos entre dois takes: segura o quadro (saía 1 quadro preto) */
     if (GRAV && GRAV.render) { if (FALTOU) { if (BKP && BKP.__ok && BKP.width === W && BKP.height === H) cx.drawImage(BKP, 0, 0); } else guardarQuadro(); }   /* 01/12: no render, take que não carregou segura o último quadro (antes saía preto) */
     if (!GRAV) { var agB = performance.now(); if (FALTOU) { if (!faltaDesde || FALTOU === 2) faltaDesde = agB; if (BKP && BKP.__ok && agB - faltaDesde < 1500) cx.drawImage(BKP, 0, 0, W, H); }   /* 03/12: a prévia muda de tamanho ao dar play no celular — o quadro guardado vale esticado (saía 1 quadro preto) */   /* procurando quadro (arrastar) = sem prazo */
       else { faltaDesde = 0; if (EMV !== 1 && (!TOCANDO || agB - bkpEm > (fimPerto(t) ? 45 : 200))) guardarQuadro(); } if (!TOCANDO && !window.__veRaspa) qPreencher(); }
-    if (SELDES && !GRAV) { var cs = P.clips.filter(function (x) { return x.id === SELDES; })[0], bx = cs && caixaTake(cs); if (bx) { cx.save(); cx.strokeStyle = "#FFD21F"; cx.lineWidth = Math.max(2, cv.width / 300); cx.setLineDash([cx.lineWidth * 4, cx.lineWidth * 3]);
-      cx.strokeRect(bx.x, bx.y, bx.w, bx.h); if (cs.selm && cs.selm.pts && cs.selm.pts.length > 1) { cx.translate(bx.x, bx.y); caminhoSel(cx, cs.selm, bx.w, bx.h); cx.fillStyle = "rgba(255,210,31,.22)"; cx.fill(); cx.setLineDash([]); cx.stroke(); } cx.restore(); } }
+    if (SELDES && !GRAV) { var cs = P.clips.filter(function (x) { return x.id === SELDES; })[0]; if (!cs || !cs.selm || SEL !== SELDES) selSair(); else if (!TOCANDO && T >= cs.ini && T < cs.ini + cs.dur) selDesenharAlcas(cs); }
     var vt = $("veTempo"), tt = fmtT(T) + " / " + fmtT(total()); if (vt.textContent !== tt) vt.textContent = tt; var ag = $("veAgulha"); if (ag) ag.style.left = (T * PPS) + "px"; if (!TOCANDO) marcarEmenda();
   }
   /* 23/11 (dono, iPhone: "o vídeo fica bugado ao dar play na linha do tempo"): o relógio do play andava sozinho enquanto o iPhone ainda estava
@@ -2696,12 +2762,17 @@
     /* 22/11 23:23 (dono: "máscara por SELEÇÃO, não só o automático nas pessoas — às vezes queremos mascarar objetos"): a pessoa desenha a área
        na prévia (retângulo, elipse ou à mão livre) e escolhe: objeto NA FRENTE dos textos, mostrar SÓ a área ou ESCONDER a área. Pontos guardados em
        fração do take (acompanham tamanho e posição dele). */
-    if (visual && c.tipo !== "texto" && c.tipo !== "elemento") { var sm = c.selm || {}, temSm = sm.pts && sm.pts.length > 1, formas = [["ret", "▭ Retângulo"], ["elipse", "◯ Elipse"], ["livre", "✎ À mão livre"]], modos = [["frente", "Objeto na frente dos textos"], ["so", "Mostrar só a área"], ["esconder", "Esconder a área"]];
-      h += g("selm", "MÁSCARA POR SELEÇÃO (OBJETOS)", '<p class="ve-nota" style="margin:0 0 6px">Para um objeto, uma placa, o palco… Escolha a forma e desenhe com o dedo/mouse na prévia.</p>' +
-        '<div class="ve-chips">' + formas.map(function (f) { return '<button type="button" data-smforma="' + f[0] + '"' + ((sm.forma || "ret") === f[0] ? ' class="on"' : "") + '>' + f[1] + '</button>'; }).join("") + '</div>' +
-        '<div class="ve-linha"><button class="ve-bt' + (SELDES === c.id ? " on" : " pri") + '" type="button" data-acao="smDesenhar">' + (SELDES === c.id ? "✓ PRONTO (parar de desenhar)" : (temSm ? "✎ DESENHAR DE NOVO" : "✎ DESENHAR NA PRÉVIA")) + '</button>' + (temSm ? '<button class="ve-bt" type="button" data-acao="smLimpar">✕ TIRAR</button>' : "") + '</div>' +
+    if (visual && c.tipo !== "texto" && c.tipo !== "elemento") { var temSm = selTem(c), sm = c.selm || {}, cK = comKf(c, T), relM = lim(T - c.ini, 0, c.dur), ajust = SELDES === c.id,
+        modos = [["so", "Mostrar só a área"], ["esconder", "Esconder a área"], ["desfocar", "Desfocar a área"], ["frente", "Na frente dos textos"]],
+        lin = function (k, rot, min, max, suf) { return '<div class="ve-kfl ve-kfcor"><button type="button" class="ve-kfb' + (kfTem(c, "m:" + k, relM) >= 0 ? " on" : "") + '" data-kf="m:' + k + '" aria-label="Ponto de ' + rot + ' na agulha" title="◆ Ponto aqui: a máscara muda de um ponto ao outro ao longo do take">◆</button>' + faixaR("sm:" + k, rot, min, max, Math.round(selVal(cK, k)), suf) + '</div>'; };
+      h += g("selm", "MÁSCARA", '<p class="ve-nota" style="margin:0 0 6px">Escolha a forma: ela aparece no meio do take. Na prévia, arraste para mover, puxe as bolinhas para esticar e a de cima para girar.</p>' +
+        '<div class="ve-chips ve-smf">' + SM_FORMAS.map(function (f) { return '<button type="button" data-smforma="' + f[0] + '"' + (c.selm && (sm.forma || "ret") === f[0] ? ' class="on"' : "") + '>' + f[1] + '</button>'; }).join("") + '</div>' +
+        '<p class="ve-sub">MEIA TELA (com a Borda suave vira passagem gradual)</p><div class="ve-chips">' + [["cima", "⬒ Em cima", 0], ["baixo", "⬓ Embaixo", 180], ["esq", "◧ Esquerda", -90], ["dir", "◨ Direita", 90]].map(function (m) { return '<button type="button" data-smmeia="' + m[2] + '"' + (c.selm && sm.forma === "linha" && (sm.rot || 0) === m[2] && sm.cx === 50 && sm.cy === 50 ? ' class="on"' : "") + '>' + m[1] + '</button>'; }).join("") + '</div>' +
+        (c.selm ? '<div class="ve-linha" style="flex-wrap:wrap"><button class="ve-bt' + (ajust ? " on" : " pri") + '" type="button" data-acao="smDesenhar">' + (ajust ? "✓ PRONTO" : "✥ AJUSTAR NA PRÉVIA") + '</button>' + (sm.forma === "livre" && temSm ? '<button class="ve-bt" type="button" data-acao="smRedesenhar">✎ DESENHAR DE NOVO</button>' : "") + '<button class="ve-bt" type="button" data-acao="smLimpar">✕ TIRAR</button></div>' : "") +
         (temSm ? '<p class="ve-sub">O QUE FAZER COM A ÁREA</p><div class="ve-chips">' + modos.map(function (m) { return '<button type="button" data-smmodo="' + m[0] + '"' + ((sm.modo || "frente") === m[0] ? ' class="on"' : "") + '>' + m[1] + '</button>'; }).join("") + '</div>' +
-          faixaR("sm:borda", "Borda suave", 0, 100, sm.borda == null ? 20 : sm.borda, "%") + '<div class="ve-chips"><button type="button" data-sminv="1"' + (sm.inv ? ' class="on"' : "") + '>⇄ Inverter a área</button></div>' : ""), !temSm && SELDES !== c.id); }
+          '<div class="ve-chips"><button type="button" data-sminv="1"' + (sm.inv ? ' class="on"' : "") + '>⇄ Inverter a área</button></div>' +
+          '<p class="ve-sub">AJUSTES (◆ marca um ponto na agulha para animar)</p><div class="ve-kft">' + lin("borda", "Borda suave", 0, 100, "%") + ((sm.forma || "ret") === "ret" ? lin("raio", "Cantos", 0, 100, "%") : "") + lin("rot", "Giro", -180, 180, "°") +
+          (sm.forma === "linha" ? "" : (sm.forma === "espelho" ? "" : lin("w", "Largura", 3, 300, "%")) + lin("h", "Altura", 3, 300, "%")) + lin("cx", "Posição ↔", -30, 130, "%") + lin("cy", "Posição ↕", -30, 130, "%") + '</div>' : ""), !c.selm && !ajust); }
     if (visual && c.tipo !== "texto" && c.tipo !== "elemento") h += g("chroma", "CHROMA KEY (TIRAR FUNDO VERDE)", '<div class="ve-chips"><button type="button" data-ck="0"' + (!c.ck ? ' class="on"' : "") + '>Desligado</button><button type="button" data-ck="1"' + (c.ck ? ' class="on"' : "") + '>Ligado</button></div>' +
       (c.ck ? '<div class="ve-chips"><button type="button" data-ckmodo="auto"' + (c.ckModo !== "manual" ? ' class="on"' : "") + '>⚡ Automático</button><button type="button" data-ckmodo="manual"' + (c.ckModo === "manual" ? ' class="on"' : "") + '>🎚 Manual</button></div>' +
         '<label class="um"><span>Cor do fundo</span><input type="color" data-p="ckCor" value="' + esc(c.ckCor || "#00d000") + '" aria-label="Cor do fundo a tirar"></label><div class="ve-linha"><button class="ve-bt" type="button" data-acao="ckPegar">🎯 ESCOLHER NA TELA</button><button class="ve-bt" type="button" data-acao="ckAuto">✦ ACHAR SOZINHO</button></div>' +
@@ -3212,7 +3283,7 @@
   $("vePropCorpo").addEventListener("input", function (e) { var mk = e.target.dataset && e.target.dataset.mo, cm = sel(); if (mk && cm) { cm.mo = cm.mo || {}; cm.mo[mk] = e.target.value; desenhar(); guardar(); marcarHist(); } });
   $("vePropCorpo").addEventListener("input", function (e) { var el = e.target, k = el.dataset.p, c = sel(); if (!k || !c) return;
     if (k.indexOf("rs:") === 0) { c.rastro = c.rastro || {}; c.rastro[k.slice(3)] = +el.value; var o4 = el.nextElementSibling; if (o4) o4.textContent = el.value + "%"; desenhar(); guardar(); marcarHist(); return; }
-    if (k.indexOf("sm:") === 0) { c.selm = c.selm || {}; c.selm[k.slice(3)] = +el.value; var o3 = el.nextElementSibling; if (o3) o3.textContent = el.value + "%"; desenhar(); guardar(); marcarHist(); return; }
+    if (k.indexOf("sm:") === 0) { if (!c.selm) return; var km = k.slice(3); selPor(c, km, +el.value); var o3 = el.nextElementSibling; if (o3) o3.textContent = el.value + (km === "rot" ? "°" : "%"); desenhar(); guardar(); marcarHist(); return; }
     if (k.indexOf("ia:") === 0) { c.ia = c.ia || {}; c.ia[k.slice(3)] = el.type === "range" ? +el.value : el.value; if (el.type === "range") { var o2 = el.nextElementSibling; if (o2) o2.textContent = el.value + "%"; } desenhar(); guardar(); marcarHist(); return; }
     if (k === "duckPct" && c.duck) { c.duck.pct = +el.value; delete c.duck.db; var od = el.nextElementSibling; if (od) od.textContent = el.value + "%"; duckGrafico(); desenhar(); guardar(); marcarHist(); return; }
     if (k === "volPt") { rapSet("vol", +el.value); var ov = el.nextElementSibling; if (ov) ov.textContent = Math.round(+el.value) + "%"; var lv = el.closest(".ve-kfl"), bv = lv && lv.querySelector(".ve-kfb"); if (bv) bv.classList.add("on"); return; }
@@ -3295,9 +3366,18 @@
     else if (b.dataset.acao === "rsParar") { var pos = rastroEm(c, T); if (pos) { c.x = Math.round(pos.x + (c.x || 0)); c.y = Math.round(pos.y + (c.y || 0)); } delete c.rastro; tudo(); aviso("O item parou de seguir (ficou onde estava)."); }
     else if (b.dataset.acao === "rsCentro") { c.x = 0; c.y = 0; tudo(); }
     else if (b.hasAttribute("data-rstam")) { c.rastro.tam = !c.rastro.tam; if (c.rastro.tam) { var a2 = P.clips.filter(function (x) { return x.id === c.rastro.alvo; })[0], p2 = a2 && BWRastreio.em(c.rastro, a2.tipo === "video" ? (a2.corte || 0) + lim(T - a2.ini, 0, a2.dur) * vel(a2) : 0, c.rastro.suave); c.rastro.s0 = p2 && p2.s || 0; if (!c.rastro.s0) aviso("Este rastreio não mede tamanho (só mão e corpo medem).", true); } tudo(); }
-    else if (b.hasAttribute("data-smforma")) { c.selm = c.selm || {}; c.selm.forma = b.dataset.smforma; SELDES = c.id; if (APP) { var fe2 = $("vaSheetOk"); if (fe2) fe2.click(); } desenharProp(); desenhar(); aviso("✎ Desenhe a área na prévia" + (c.selm.forma === "livre" ? " contornando o objeto." : " (arraste de um canto ao outro).")); }
-    else if (b.dataset.acao === "smDesenhar") { SELDES = SELDES === c.id ? null : c.id; if (SELDES && APP) { var fe = $("vaSheetOk"); if (fe) fe.click(); } if (SELDES) { c.selm = c.selm || {}; aviso("✎ Desenhe a área na prévia" + ((c.selm.forma || "ret") === "livre" ? " contornando o objeto." : " (arraste de um canto ao outro).")); } desenharProp(); desenhar(); }
-    else if (b.dataset.acao === "smLimpar") { delete c.selm; SELDES = null; tudo(); aviso("Máscara por seleção tirada."); }
+    else if (b.hasAttribute("data-smforma")) { var fm = b.dataset.smforma, novo = !c.selm || (c.selm.cx == null && !selTem(c)), s9 = c.selm = c.selm || {};
+      if (novo) { var bq = caixaTake(c), pr = bq ? bq.w / bq.h : 16 / 9, hh = 60 * pr; s9.cx = 50; s9.cy = 50; s9.w = hh > 80 ? Math.round(60 * 80 / hh) : 60; s9.h = Math.round(Math.min(80, hh)); s9.rot = 0; s9.raio = 0; s9.borda = 0; s9.modo = "so"; }
+      if (fm === "espelho" && novo) s9.h = 34; if (fm === "ret" && novo) { s9.w = 60; s9.h = 60; }
+      if (fm !== s9.forma) delete s9.pts; s9.forma = fm; selEntrar(c);
+      aviso(fm === "livre" && !selTem(c) ? "✎ Contorne o objeto na prévia com o dedo." : "Arraste para mover · bolinhas esticam · a de cima gira"); tudo(); }
+    else if (b.hasAttribute("data-smmeia")) {   /* MEIA TELA pronta: a Linha no meio, virada para o lado escolhido; a borda suave e o modo que já estavam continuam */
+      var s8 = c.selm = c.selm || {}, nv8 = s8.cx == null && !selTem(c); if (nv8) { s8.w = 60; s8.h = 60; s8.raio = 0; s8.borda = 0; s8.modo = "so"; }
+      delete s8.pts; s8.forma = "linha"; s8.cx = 50; s8.cy = 50; s8.rot = +b.dataset.smmeia; if (c.kf) ["m:cx", "m:cy", "m:rot"].forEach(function (q) { delete c.kf[q]; });
+      selEntrar(c); aviso("Meia tela pronta. Arraste para mudar a divisão; a Borda suave faz a passagem."); tudo(); }
+    else if (b.dataset.acao === "smDesenhar") { if (SELDES === c.id) selSair(); else selEntrar(c); tudo(); }
+    else if (b.dataset.acao === "smRedesenhar") { delete c.selm.pts; selEntrar(c); aviso("✎ Contorne o objeto na prévia com o dedo."); tudo(); }
+    else if (b.dataset.acao === "smLimpar") { delete c.selm; if (c.kf) { Object.keys(c.kf).forEach(function (q) { if (q.indexOf("m:") === 0) delete c.kf[q]; }); if (!Object.keys(c.kf).length) delete c.kf; } selSair(); tudo(); aviso("Máscara tirada."); }
     else if (b.hasAttribute("data-smmodo")) { c.selm.modo = b.dataset.smmodo; tudo(); }
     else if (b.hasAttribute("data-sminv")) { c.selm.inv = !c.selm.inv; tudo(); }
     else if (b.hasAttribute("data-iafrente")) { c.ia = c.ia || {}; c.ia.frente = b.dataset.iafrente === "1"; tudo(); }
@@ -3582,16 +3662,44 @@
     var cr = cv.getBoundingClientRect(), px = (e.clientX - cr.left) / cr.width * cv.width, py = (e.clientY - cr.top) / cr.height * cv.height, fx = (px - bx.x) / bx.w, fy = (py - bx.y) / bx.h;
     if (fx < 0 || fy < 0 || fx > 1 || fy > 1) { aviso("Toque DENTRO do take que o item vai seguir.", true); desenharProp(); return; }
     c.rastro = Object.assign({}, c.rastro || {}, {alvo: alvo.id, modo: "manual"}); rastrear(c, {t: alvo.tipo === "video" ? (alvo.corte || 0) + (T - alvo.ini) * vel(alvo) : 0, x: fx, y: fy}); }, true);
-  var DESENHO = null;
-  cv.addEventListener("pointerdown", function (e) { if (!SELDES) return; var c = P.clips.filter(function (x) { return x.id === SELDES; })[0], bx = c && caixaTake(c); if (!bx) return;
+  /* 22/12 MÁSCARA NA PRÉVIA: um dedo/mouse move (ou puxa uma bolinha, ou gira pela de cima); dois dedos esticam e giram; mão livre sem contorno = desenhar.
+     Toque curto NUNCA apaga a máscara (antes apagava: delete c.selm.pts). O botão ✓ MÁSCARA PRONTA sai do ajuste. */
+  var SELG = null, SELPT = {};
+  function selBotao() { var b = $("veSelOk"); if (!SELDES) { if (b) b.hidden = true; return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "veSelOk"; b.className = "ve-bt pri"; b.textContent = "✓ MÁSCARA PRONTA"; b.style.cssText = "position:absolute;right:8px;top:8px;z-index:6;padding:8px 12px;border-radius:999px;background:#fff;color:#111;border:0;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.45)";
+      var pai = cv.parentNode; if (getComputedStyle(pai).position === "static") pai.style.position = "relative"; pai.appendChild(b); b.addEventListener("click", function (e) { e.stopPropagation(); selSair(); tudo(); }); }
+    b.hidden = false; }
+  function selEntrar(c) { SELDES = c.id; SELG = null; SELPT = {}; selBotao(); if (APP) { var fe = $("vaSheetOk"); if (fe) fe.click(); } }
+  function selSair() { if (!SELDES) return; SELDES = null; SELG = null; SELPT = {}; selBotao(); }
+  function selPonto(e) { var cr = cv.getBoundingClientRect(); return {x: (e.clientX - cr.left) / cr.width * cv.width, y: (e.clientY - cr.top) / cr.height * cv.height}; }
+  cv.addEventListener("pointerdown", function (e) { if (!SELDES) return; var c = P.clips.filter(function (x) { return x.id === SELDES; })[0], g = c && !c.trava && selGeo(c); if (!g) return;
     e.stopImmediatePropagation(); e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {}
-    var pt = function (ev) { var cr = cv.getBoundingClientRect(), px = (ev.clientX - cr.left) / cr.width * cv.width, py = (ev.clientY - cr.top) / cr.height * cv.height; return [Math.round(lim((px - bx.x) / bx.w, -0.2, 1.2) * 1000) / 1000, Math.round(lim((py - bx.y) / bx.h, -0.2, 1.2) * 1000) / 1000]; };
-    c.selm = c.selm || {}; c.selm.forma = c.selm.forma || "ret"; c.selm.pts = [pt(e)]; DESENHO = {c: c, pt: pt, id: e.pointerId}; desenhar(); }, true);
-  window.addEventListener("pointermove", function (e) { if (!DESENHO || e.pointerId !== DESENHO.id) return; e.stopImmediatePropagation(); var q = DESENHO.pt(e), p = DESENHO.c.selm.pts;
-    if (DESENHO.c.selm.forma === "livre") { var u = p[p.length - 1]; if (Math.hypot(q[0] - u[0], q[1] - u[1]) > 0.006) p.push(q); } else p[1] = q; desenhar(); }, true);
-  window.addEventListener("pointerup", function (e) { if (!DESENHO || e.pointerId !== DESENHO.id) return; e.stopImmediatePropagation(); var c = DESENHO.c; DESENHO = null; var p = c.selm.pts;
-    var ok = p.length > 2 || (p.length === 2 && Math.abs(p[0][0] - p[1][0]) > 0.02 && Math.abs(p[0][1] - p[1][1]) > 0.02); if (!ok) { delete c.selm.pts; desenhar(); aviso("Área muito pequena — arraste mais.", true); return; }
-    c.selm.modo = c.selm.modo || "frente"; SELDES = null; tudo(); aviso("✓ Área marcada — o objeto fica na frente dos textos"); }, true);
+    var p = selPonto(e), s = c.selm; SELPT[e.pointerId] = p; var ids = Object.keys(SELPT);
+    if (ids.length === 2 && selTem(c)) { var q1 = SELPT[ids[0]], q2 = SELPT[ids[1]]; SELG = {tipo: "pinca", c: c, d0: Math.max(8, Math.hypot(q2.x - q1.x, q2.y - q1.y)), a0: Math.atan2(q2.y - q1.y, q2.x - q1.x), w0: selVal(g.c, "w"), h0: selVal(g.c, "h"), r0: selVal(g.c, "rot")}; return; }
+    if (ids.length > 1) return;
+    if (s.forma === "livre" && !selTem(c)) { var tk = g.Mt.inverse().transformPoint(p); SELG = {tipo: "desenho", c: c, id: e.pointerId, pts: [[tk.x / g.bx.w, tk.y / g.bx.h]], Mi: g.Mt.inverse(), bx: g.bx}; return; }
+    var raio = (e.pointerType === "mouse" ? 14 : 26) * g.u, al = null, dmin = raio; g.als.forEach(function (q) { var d = Math.hypot(q.x - p.x, q.y - p.y); if (d < dmin) { dmin = d; al = q.h; } });
+    var ctr = g.Mm.transformPoint({x: 0, y: 0});
+    if (al === "giro") SELG = {tipo: "giro", c: c, ctr: ctr, base: (g.c.giro || 0) * (g.c.fh !== g.c.fv ? -1 : 1), vira: g.c.fh !== g.c.fv ? -1 : 1, lado: g.lado};
+    else if (al) SELG = {tipo: "alca", c: c, h: al, Mi: g.Mm.inverse(), bx: g.bx};
+    else SELG = {tipo: "mover", c: c, Mi: g.Mt.inverse(), p0: g.Mt.inverse().transformPoint(p), cx0: selVal(g.c, "cx"), cy0: selVal(g.c, "cy"), bx: g.bx, andou: false};
+  }, true);
+  window.addEventListener("pointermove", function (e) { if (!SELG || !SELPT[e.pointerId]) return; e.stopImmediatePropagation(); var p = selPonto(e), G = SELG, c = G.c; SELPT[e.pointerId] = p;
+    if (G.tipo === "pinca") { var ids = Object.keys(SELPT); if (ids.length < 2) return; var q1 = SELPT[ids[0]], q2 = SELPT[ids[1]], k = Math.hypot(q2.x - q1.x, q2.y - q1.y) / G.d0, da = (Math.atan2(q2.y - q1.y, q2.x - q1.x) - G.a0) * 180 / Math.PI;
+      selPor(c, "w", lim(G.w0 * k, 3, 300)); selPor(c, "h", lim(G.h0 * k, 3, 300)); if (Math.abs(da) > 4 || G.girou) { G.girou = true; selPor(c, "rot", selAng(G.r0 + da)); } }
+    else if (G.tipo === "desenho") { var tk = G.Mi.transformPoint(p), q = [lim(tk.x / G.bx.w, -0.2, 1.2), lim(tk.y / G.bx.h, -0.2, 1.2)], u = G.pts[G.pts.length - 1]; if (Math.hypot(q[0] - u[0], q[1] - u[1]) > 0.006) G.pts.push(q);
+      if (G.pts.length > 2) { c.selm.pts = G.pts.map(function (z) { return z.slice(); }); delete c.selm.cx; selConv(c.selm); } }
+    else if (G.tipo === "mover") { var t2 = G.Mi.transformPoint(p), ddx = (t2.x - G.p0.x) / G.bx.w * 100, ddy = (t2.y - G.p0.y) / G.bx.h * 100; if (!G.andou && Math.hypot(t2.x - G.p0.x, t2.y - G.p0.y) < 3) return; G.andou = true;
+      selPor(c, "cx", lim(G.cx0 + ddx, -30, 130)); selPor(c, "cy", lim(G.cy0 + ddy, -30, 130)); }
+    else if (G.tipo === "alca") { var l = G.Mi.transformPoint(p); if (/e|w/.test(G.h) && c.selm.forma !== "espelho") selPor(c, "w", lim(Math.abs(l.x) * 2 / G.bx.w * 100, 3, 300)); if (/n|s/.test(G.h)) selPor(c, "h", lim(Math.abs(l.y) * 2 / G.bx.h * 100, 3, 300)); }
+    else if (G.tipo === "giro") { var an = (Math.atan2(p.y - G.ctr.y, p.x - G.ctr.x) * 180 / Math.PI - 90 * G.lado) * G.vira - G.base; selPor(c, "rot", selAng(an)); }
+    desenhar(); }, true);
+  function selAng(a) { a = ((a + 180) % 360 + 360) % 360 - 180; var m = Math.round(a / 45) * 45; return Math.abs(a - m) < 3 ? (m === -180 ? 180 : m) : Math.round(a); }
+  function selSoltar(e) { if (!SELPT[e.pointerId]) return; delete SELPT[e.pointerId]; var G = SELG; if (!G) return; e.stopImmediatePropagation();
+    if (G.tipo === "desenho") { SELG = null; if (G.pts.length < 8 || !selTem(G.c)) { delete G.c.selm.pts; delete G.c.selm.cx; desenhar(); aviso("Contorne o objeto arrastando o dedo em volta dele.", true); return; } G.c.selm.modo = G.c.selm.modo || "so"; tudo(); aviso("✓ Área marcada. Arraste para mover ou toque em ✓ MÁSCARA PRONTA."); return; }
+    if (Object.keys(SELPT).length) { if (G.tipo === "pinca") SELG = {tipo: "nada", c: G.c}; return; }
+    SELG = null; if (G.tipo === "mover" && !G.andou) return; if (G.tipo !== "nada" || true) tudo(); }
+  window.addEventListener("pointerup", selSoltar, true); window.addEventListener("pointercancel", selSoltar, true);
   var DEDOS = {}; cv.style.touchAction = "none";
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) { cv.addEventListener(ev, function (e) { e.preventDefault(); }, {passive: false}); });
   function pinca() { var ids = Object.keys(DEDOS); if (ids.length < 2) return null; var a = DEDOS[ids[0]], b = DEDOS[ids[1]]; return {d: Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, an: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI}; }
@@ -4529,7 +4637,7 @@
     if (i.naAg) kfTirar(c, kk3, rel); else { if (k === "vol" && !c.vol) c.vol = 100; kfPor(c, kk3, rel, Math.round(i.v)); } tudo(); return true; }
   function rapZera(k) { var c = sel(), i = rapInfo(k); if (!c || !i || c.trava) return; var kz = RAPN[k] ? k : "g:" + k; if (c.kf && c.kf[kz]) { delete c.kf[kz]; if (!Object.keys(c.kf).length) delete c.kf; }
     if (!RAPN[k]) { if (c.grade) delete c.grade[k]; } else if (k === "vol") c.vol = 100; else if (k === "op") delete c.op; else if (k === "esc") c.esc = 100; else c[k] = 0; tudo(); }
-  window.__video = {pastas: function () { var n = function (h) { return h ? h.name : null; }; return {cache: n(PASTAS.cache), exporta: n(PASTAS.export), pCache: n(PASTAP.cache), pExporta: n(PASTAP.export), gExporta: n(PASTAG.export)}; }, rap: rapInfo, rapSet: rapSet, rapKf: rapKf, rapZera: rapZera, mestre: function () { return MESTRE; }, actx: function () { return ACTX; }, srel: function () { return {on: !!SREL, pronta: !!(MIXS.buf && MIXS.chave === mixChave()), fazendo: !!MIXS.fazendo, st: SRST, pode: mixPode()}; }, mixAgendar: function () { mixAgendar(); }, desenhar: function () { desenhar(); }, somCfg: function (c) { return somCfg(c); }, abrirPadroes: function () { abrirPadroes(); }, abrirPausas: function (c) { abrirPausas(c || sel()); }, abrirTexto: function (c) { abrirTexto(c || sel()); }, TXC: TXC, padroes: function () { return PAD; }, padAplicar: function (q) { var r = padAplicar(q); tudo(); return r; }, padPerguntar: function () { return padPerguntar(); }, duckRegs: function (c) { return duckRegs(c); }, duckG: function (c, t) { return duckG(c, t); }, lufs: function (L, R, sr) { return lufsDe(L, R, sr); }, normalizarSaida: normalizarSaida, abrirLegendas: function () { abrirLegendas(); }, legGrupo: function (c) { return legGrupo(c || sel()); }, LEG_EST: LEG_EST, FONTES: FONTES, MOT: MOT, GIRO: GIRO, temProxy: function (k) { return !!(PX[k] && PX[k].url); }, urlPlay: function (k) { return MID[k] ? urlDe(MID[k]) : ""; }, pxInfo: function (k) { return PX[k] ? {comSom: PX[k].comSom, semFaixa: PX[k].semFaixa, url: PX[k].url} : null; }, mudas: function () { return MUDAS; }, movel: function () { return {cel: CEL, lento: MOTLENTO, errDec: ERRDEC, motores: Object.keys(MOT).length, px: !!(window.BWProxy && BWProxy.suporta()), fila: !!FILA, pend: PEND.length, auto: PXCFG.auto !== false}; }, mplay: function () { return {q: MPST.q, falta: MPST.falta, takes: MPST.takes, off: MPOFF}; }, motorOff: function (v) { MOTOFF = !!v; if (v) motorFechar(); }, DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, ocultarTr: function (tr) { ocultarTr(tr); }, trOculta: function (tr) { return trOculta(tr); }, travar: function () { return travar(); }, rcFazer: function (l) { return rcFazer(l); }, rcTem: function (id) { return !!RC[id]; }, rcTodos: function () { return rcTodos(); }, rcSubstituir: function (c) { return rcSubstituir(c || sel()); }, moAreas: function (id) { return MOAR[id] || 0; }, moAreaModo: function (id) { if (id !== undefined) MOAREA = id || ""; return MOAREA; }, rcRestaurar: function (c) { return rcRestaurar(c || sel()); }, rcOpaco: function (c) { return rcOpaco(c || sel()); }, usarPrev: function (v) { if (v != null) USARPREV = !!v; return USARPREV; }, rcInfo: function (id) { var r = RC[id]; return r ? {n: r.q.length, w: r.w, h: r.h, disco: !!r.disco} : null; }, moLeve: function (v) { if (v != null) MOLEVE = !!v; return MOLEVE; }, selTrava: function () { return travado(sel()); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, salvo: function () { return {t: SALVO.t, n: SALVO.n, erro: SALVO.erro, pronto: PRONTO}; }, guardarAgora: function (m) { return guardarAgora(m || "teste"); }, bkLista: function (pid) { return bkLista(pid); }, bkReg: function (f, m) { return bkReg(f, m); }, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
+  window.__video = {masc: function () { var c = SELDES && P.clips.filter(function (x) { return x.id === SELDES; })[0], g = c && selGeo(c); if (!g) return null; var r = cv.getBoundingClientRect(), o = {ajustando: true}; g.als.concat([{h: "centro", x: g.Mm.transformPoint({x: 0, y: 0}).x, y: g.Mm.transformPoint({x: 0, y: 0}).y}]).forEach(function (q) { o[q.h] = [r.left + q.x / cv.width * r.width, r.top + q.y / cv.height * r.height]; }); return o; }, pastas: function () { var n = function (h) { return h ? h.name : null; }; return {cache: n(PASTAS.cache), exporta: n(PASTAS.export), pCache: n(PASTAP.cache), pExporta: n(PASTAP.export), gExporta: n(PASTAG.export)}; }, rap: rapInfo, rapSet: rapSet, rapKf: rapKf, rapZera: rapZera, mestre: function () { return MESTRE; }, actx: function () { return ACTX; }, srel: function () { return {on: !!SREL, pronta: !!(MIXS.buf && MIXS.chave === mixChave()), fazendo: !!MIXS.fazendo, st: SRST, pode: mixPode()}; }, mixAgendar: function () { mixAgendar(); }, desenhar: function () { desenhar(); }, somCfg: function (c) { return somCfg(c); }, abrirPadroes: function () { abrirPadroes(); }, abrirPausas: function (c) { abrirPausas(c || sel()); }, abrirTexto: function (c) { abrirTexto(c || sel()); }, TXC: TXC, padroes: function () { return PAD; }, padAplicar: function (q) { var r = padAplicar(q); tudo(); return r; }, padPerguntar: function () { return padPerguntar(); }, duckRegs: function (c) { return duckRegs(c); }, duckG: function (c, t) { return duckG(c, t); }, lufs: function (L, R, sr) { return lufsDe(L, R, sr); }, normalizarSaida: normalizarSaida, abrirLegendas: function () { abrirLegendas(); }, legGrupo: function (c) { return legGrupo(c || sel()); }, LEG_EST: LEG_EST, FONTES: FONTES, MOT: MOT, GIRO: GIRO, temProxy: function (k) { return !!(PX[k] && PX[k].url); }, urlPlay: function (k) { return MID[k] ? urlDe(MID[k]) : ""; }, pxInfo: function (k) { return PX[k] ? {comSom: PX[k].comSom, semFaixa: PX[k].semFaixa, url: PX[k].url} : null; }, mudas: function () { return MUDAS; }, movel: function () { return {cel: CEL, lento: MOTLENTO, errDec: ERRDEC, motores: Object.keys(MOT).length, px: !!(window.BWProxy && BWProxy.suporta()), fila: !!FILA, pend: PEND.length, auto: PXCFG.auto !== false}; }, mplay: function () { return {q: MPST.q, falta: MPST.falta, takes: MPST.takes, off: MPOFF}; }, motorOff: function (v) { MOTOFF = !!v; if (v) motorFechar(); }, DEC: function () { return DEC; }, mutarTr: function (tr) { mutarTr(tr); }, ocultarTr: function (tr) { ocultarTr(tr); }, trOculta: function (tr) { return trOculta(tr); }, travar: function () { return travar(); }, rcFazer: function (l) { return rcFazer(l); }, rcTem: function (id) { return !!RC[id]; }, rcTodos: function () { return rcTodos(); }, rcSubstituir: function (c) { return rcSubstituir(c || sel()); }, moAreas: function (id) { return MOAR[id] || 0; }, moAreaModo: function (id) { if (id !== undefined) MOAREA = id || ""; return MOAREA; }, rcRestaurar: function (c) { return rcRestaurar(c || sel()); }, rcOpaco: function (c) { return rcOpaco(c || sel()); }, usarPrev: function (v) { if (v != null) USARPREV = !!v; return USARPREV; }, rcInfo: function (id) { var r = RC[id]; return r ? {n: r.q.length, w: r.w, h: r.h, disco: !!r.disco} : null; }, moLeve: function (v) { if (v != null) MOLEVE = !!v; return MOLEVE; }, selTrava: function () { return travado(sel()); }, trMuda: function (tr) { return trMuda(tr); }, famDe: function (tr) { return fam(tr); }, verDecup: function () { verDecup(); }, altBase: function () { var usadas = trilhas().filter(function (id) { return P.clips.some(function (c) { return c.trilha === id; }); }); return (usadas.length ? usadas : ["v1"]).reduce(function (s, id) { var a = P.alt && P.alt[id]; return s + (a ? lim(a, ALT_MIN, 160) : APP ? (fam(id) === "v" ? 48 : 30) : 52) + 4; }, 0); }, escalaAlt: function (x) { if (x === undefined) return ESC_ALT; x = Math.max(0.4, Math.min(2.2, +x || 1)); if (Math.abs(x - ESC_ALT) < 0.01) return ESC_ALT; ESC_ALT = x; desenharTL(); return ESC_ALT; }, trecho: function () { return trecho(); }, marcarES: marcarES, limparES: limparES, corAvancada: function (c) { corAvancada(c || sel()); }, NIT: NIT, GPU: GPU, gpuLer: gpuLer, gpuHtml: function () { return gpuHtml(); }, PX: PX, PASTAS: PASTAS, opDe: function () { return opDe(); }, EXP: EXP, abrirExportar: function () { abrirExportar(); }, exportar: function (o) { exportar(o); }, filaProxy: function (a, b) { return filaProxy(a, b); }, medir: function () { return medir(); }, urlDe: function (m) { return urlDe(m); }, tamReal: function () { return tamReal(); }, tamanhoReal: tamanhoReal, porMidia: porMidia, EL: EL, abrirVideo: abrirVideo, codecDe: codecDe, tudo: function () { tudo(); }, desenharLib: desenharLib, salvo: function () { return {t: SALVO.t, n: SALVO.n, erro: SALVO.erro, pronto: PRONTO}; }, guardarAgora: function (m) { return guardarAgora(m || "teste"); }, bkLista: function (pid) { return bkLista(pid); }, bkReg: function (f, m) { return bkReg(f, m); }, guardarJa: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "atual", p: JSON.parse(JSON.stringify(P))}); }); },
     trocarProjeto: function (np) { parar(); Object.keys(EL).forEach(soltarEl); P = np; SEL = null; T = 0; formato(); desenharLib(); tudo(); },
     backup: function () { return tx("estado", "readwrite", function (s) { return s.put({id: "anterior", p: JSON.parse(JSON.stringify(P))}); }); },
     anterior: function () { return new Promise(function (ok) { db().then(function (d) { var q = d.transaction("estado").objectStore("estado").get("anterior"); q.onsuccess = function () { ok(q.result && q.result.p); }; q.onerror = function () { ok(null); }; }); }); },

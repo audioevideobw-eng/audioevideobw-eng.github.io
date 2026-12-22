@@ -18,7 +18,7 @@ pedido pronto para a sessão **BW Editor de vídeo** implementar, com relatório
 | Cantos arredondados | não existe | — |
 | Animar | não existe | a máscara não entra em ◆ KEYFRAMES (posição, tamanho, giro, borda) |
 | Modo padrão | "objeto na frente dos textos" | quem só quer recortar não vê nada acontecer ao desenhar |
-| Celular | não aparece na faixa de ferramentas (`ve-app.js` não tem atalho) | só abrindo o painel inteiro |
+| Celular | já tem o atalho "Máscara" na faixa do take (correção de 22/12: a primeira leitura deste estudo dizia que não tinha) | — |
 | Seguir objeto | o item pode seguir (c.rastro), a máscara não | — |
 
 Teste que já existe e passa: `docs/testes/teste_video_selecao.py` (não cobre mover, girar, borda nem o toque curto).
@@ -60,3 +60,8 @@ Teste que já existe e passa: `docs/testes/teste_video_selecao.py` (não cobre m
     (degradê entre dentro e fora); keyframe muda a posição no arquivo exportado; projeto antigo com `pts` abre igual.
 
 Relatório em `docs/relatorios-area/AAAA-MM-DD-editor-mascara.md`, como combinado.
+
+
+## 4. Feito em 22/12 (o dono liberou a sessão da plataforma: "faça você a parte de bug e construção da máscara")
+
+Itens 1 a 6 e 10 entregues; relatório em `docs/relatorios-area/2026-12-22-editor-mascara.md`. Ficaram para depois: 7 (seguir objeto), caneta com pontos editáveis e o controle remoto (controle.html) com os gestos da máscara.

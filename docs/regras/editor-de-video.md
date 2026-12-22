@@ -6,7 +6,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 **Arquivos principais:** video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js
 
-## Regras e erros já vividos nesta área (132)
+## Regras e erros já vividos nesta área (133)
 
 82. Vídeo feito no navegador (assets/reels-celular.js): quadro = SVG foreignObject do HTML do motor → canvas → WebCodecs H.264 → MP4 montado
     no aparelho. Dentro do foreignObject NADA de fora carrega: fontes do Google embutidas em base64 (só latin, só as usadas), imagens blob
@@ -572,6 +572,10 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
      valor que é reposto a cada pedido. Medir "recomeçou N×" e "decodificou × quadros do take" (auto: docs/testes/teste_video_render_wa.py: 15 → 2 recomeços, 2677 → 985 quadros).
      Junto: relatório 🩺 enviado vai com o RESUMO INTEIRO (antes o fim do resumo era cortado na 1ª parte); take maior que Full HD não passa pela conferência de pixel na emenda em nenhum
      aparelho (488 ms no Android com .MOV 4K, mesma causa da regra 341); takes da MESMA camada com pequena sobra (< 1 s) encostam (o render desenhava os dois).
+426. EDITOR DE VÍDEO — MÁSCARA NOVA (22/12, substitui a regra 200): c.selm é um OBJETO {forma, cx, cy, w, h (% do take), rot, raio, borda, inv, modo, pts só na mão livre}.
+     Usar selTem(c) para saber se há máscara (converte projeto antigo com pts) — nunca testar c.selm.pts. Nasce pronta; na prévia move/estica/gira (selGeo dá a matriz);
+     TOQUE CURTO NUNCA APAGA (o bug antigo era delete c.selm.pts no pointerup). Borda suave = desfoque com MARGEM (sem margem a borda vaza na beirada do take na Linha/Faixa);
+     aparelho sem ctx.filter cai em reduzir/ampliar. Pontos ◆ da máscara = c.kf["m:<ajuste>"]. Testes: teste_video_selecao (pixel) e teste_video_mascara_export (ARQUIVO).
 323. preparo e pré-arranque do próximo take usam o MESMO ponto do arquivo — duas procuras seguidas no celular custam 0,2–0,4 s na emenda.
 324. tarefa de fundo (cópia, miniatura, análise) = UMA por vez, cede a vez a qualquer gesto da pessoa e à página escondida, ordena pelo que está na tela e confere espaço/bateria antes; preferência antiga que desliga um conserto novo é reposta UMA vez com um carimbo (r), nunca a cada abertura.
 325. tarefa de fundo que usa o decodificador de vídeo NÃO roda sozinha no celular (o aparelho tem poucos e o play perde) — só por escolha da pessoa; andamento de tarefa de fundo = ícone pequeno no canto, nunca aviso que aparece e some.

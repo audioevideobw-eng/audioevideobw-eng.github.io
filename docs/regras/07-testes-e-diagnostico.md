@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (160)
+## Regras e erros já vividos nesta área (161)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -842,6 +842,10 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
      guardado: a senha não salvava. O pedido vai direto em /auth/v1/recover (sem code_challenge), volta em login.html?recuperar=1 com a sessão no #, que é tirada do endereço
      antes de carregar as bibliotecas. PKCE continua ligado para Google e login. usuarioAtual() precisa devolver app_metadata/user_metadata (sem isso CRIAR SENHA do Google nunca
      aparecia). Supabase SEM SMTP próprio só manda e-mail para quem é da equipe do projeto. Teste: teste_login_senha (biblioteca real + servidor falso).
+426. EDITOR DE VÍDEO — MÁSCARA NOVA (22/12, substitui a regra 200): c.selm é um OBJETO {forma, cx, cy, w, h (% do take), rot, raio, borda, inv, modo, pts só na mão livre}.
+     Usar selTem(c) para saber se há máscara (converte projeto antigo com pts) — nunca testar c.selm.pts. Nasce pronta; na prévia move/estica/gira (selGeo dá a matriz);
+     TOQUE CURTO NUNCA APAGA (o bug antigo era delete c.selm.pts no pointerup). Borda suave = desfoque com MARGEM (sem margem a borda vaza na beirada do take na Linha/Faixa);
+     aparelho sem ctx.filter cai em reduzir/ampliar. Pontos ◆ da máscara = c.kf["m:<ajuste>"]. Testes: teste_video_selecao (pixel) e teste_video_mascara_export (ARQUIVO).
 321. retomada que repete a MESMA receita 6× não é plano — cada tentativa muda uma coisa (ritmo, modo, placa, taxa) e anota qual.
 328. posição e duração de take na MESMA precisão (centésimos) — grade diferente para o começo cria buraco/sobra em toda emenda; relatório 🩺 cortado em 23 mil letras só cobre o começo da gravação: conferir a que momento os eventos pertencem (play × render) antes de concluir.
 333. relógio certo na emenda não prova imagem certa — "tem quadro" se confere no PIXEL e o resultado vai para o 🩺.

@@ -1923,6 +1923,10 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
 425. EDITOR DE FOTOS (22/12): BARRA DESLIZANTE nunca dentro de rolagem lateral — no Android o dedo muda o valor em vez de rolar. No celular os nomes dos ajustes
      ficam numa fila (.sl-fila) e aparece UMA barra por vez fora da rolagem (fatiar()); as escondidas continuam no painel (teste/atalho: __fotos.mostrarBarra(k)).
      A FOTO só anda/estica/gira com o dedo na ferramenta CORTE (fotoSolta()); texto, adesivo e logo arrastam em qualquer uma. Miniaturas dos filtros em lotes de 12 ms.
+426. EDITOR DE VÍDEO — MÁSCARA NOVA (22/12, substitui a regra 200): c.selm é um OBJETO {forma, cx, cy, w, h (% do take), rot, raio, borda, inv, modo, pts só na mão livre}.
+     Usar selTem(c) para saber se há máscara (converte projeto antigo com pts) — nunca testar c.selm.pts. Nasce pronta; na prévia move/estica/gira (selGeo dá a matriz);
+     TOQUE CURTO NUNCA APAGA (o bug antigo era delete c.selm.pts no pointerup). Borda suave = desfoque com MARGEM (sem margem a borda vaza na beirada do take na Linha/Faixa);
+     aparelho sem ctx.filter cai em reduzir/ampliar. Pontos ◆ da máscara = c.kf["m:<ajuste>"]. Testes: teste_video_selecao (pixel) e teste_video_mascara_export (ARQUIVO).
 **Regras que estavam só no diário (recuperadas em 17/12)**
 321. retomada que repete a MESMA receita 6× não é plano — cada tentativa muda uma coisa (ritmo, modo, placa, taxa) e anota qual.
 322. "muted" no pré-arranque só onde o aparelho exige (iPhone); onde dois vídeos com som andam juntos (Android), volume zero — tirar o mudo no meio do play estala. Receita que passou no relatório real vira a 1ª tentativa.
