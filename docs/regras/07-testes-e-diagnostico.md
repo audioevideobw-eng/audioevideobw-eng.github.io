@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (165)
+## Regras e erros já vividos nesta área (166)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -876,6 +876,12 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
   antigos: ruído 1–3 = filtro simples de sempre, 4–6 = IA, para projeto antigo soar igual; (d) recorte de pessoa usa a CONFIANÇA do modelo, não a
   categoria (categoria = borda dura e auréola); na placa, o 1º quadro é comparado com o processador e, se discordar, vale o processador; (e) formato novo
   guardado no aparelho sempre continua lendo o antigo. Testes: `teste_video_voz_ia.py`, `teste_video_recorte_placa.py`.
+430. (22/12/2026, prints do dono) **EDITOR DE FOTOS: opção cortada ou empurrada para fora da tela no celular.** (a) A classe que quebra a linha do texto
+  longo (`longa`) era posta DEPOIS de o painel ser fatiado em grupos: o texto ficava numa linha só e levava os botões embora. Marcar ANTES de fatiar; dica
+  longa vai para o ⓘ e aviso de estado ("Revelado do sensor") fica curto e à vista. (b) CANVAS, TEXTAREA e o bloco de giro nunca dentro da fila que rola:
+  vão embaixo, na largura toda. (c) Botão principal vem primeiro. (d) RECORTE POR COR: na borda a foto mistura fundo e pessoa e a mistura fica longe da cor
+  escolhida (ouro com verde = fio amarelo-limão); limpar pela VIZINHANÇA do que saiu, não só pela distância da cor. (e) Conta por pixel ao arrastar barra:
+  calcular pequeno e refazer inteiro ao soltar. Teste: `teste_fotos_recorte.py` (varre todos os grupos, 390 px).
 
 ## Pendências abertas (40)
 

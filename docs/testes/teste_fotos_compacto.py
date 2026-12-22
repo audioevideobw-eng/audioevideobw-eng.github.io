@@ -83,7 +83,7 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
     pg.click('.grp-b[data-grp="COR"]'); pg.wait_for_timeout(200); ok("Temperatura" in pg.inner_text(".grp.on"), "tocar em COR troca o grupo")
     altos = {}
-    for a in ["estafoto", "preset", "filtros", "efeitos", "texto", "logo", "borda", "adesivos", "camadas", "fundo", "salvar"]:
+    for a in ["mascara", "recorte", "estafoto", "preset", "filtros", "efeitos", "texto", "logo", "borda", "adesivos", "camadas", "fundo", "salvar"]:
         pg.evaluate("document.documentElement.style.setProperty('--bw-ambar','#FFB547');document.documentElement.style.setProperty('--gold','#FFB547')")   # tema de destaque amarelo
         aba(a); tira("3-" + a); am = pg.evaluate(AMARELO); ok(not am, f"{a}: sem amarelo {am[:6]}"); altos[a] = [round(q("#ctrl")[3]), pg.evaluate("(()=>{const e=document.querySelector('.grp.on .grp-rol');return e?e.scrollHeight-e.clientHeight:0})()")]
     print("   alturas e sobra vertical:", altos)
@@ -112,12 +112,7 @@ with sync_playwright() as p:
     cor = pg.evaluate("(()=>{const c=document.getElementById('cv'),x=c.getContext('2d');return [[.1,.1],[.9,.9]].map(p=>[...x.getImageData(c.width*p[0],c.height*p[1],1,1).data].slice(0,3))})()")
     ok(all(c[0] > 150 and c[1] < 110 for c in cor), f"o corte ficou só com a parte vermelha da foto {cor}")
     pg.evaluate("document.getElementById('edDesfazer').click()"); pg.wait_for_timeout(600); ok(q("#cv")[2] > 0 and pg.evaluate("!__fotos.fotos||!__fotos.fotos()[0].rec"), "DESFAZER volta a foto inteira")
-    # mascara
-    pg.click('.grp-b[data-grp="MÁSCARA"]'); pg.click('[data-k="mForma2"][data-v="elipse"]'); pg.wait_for_timeout(600); m0 = q("#edCaixa"); tira("6-mascara")
-    ok(m0 is not None and abs(m0[2] - m0[3]) < 4, f"a BOLA nasce redonda ({m0[2]:.0f} × {m0[3]:.0f})")
-    pg.mouse.move(m0[0] + m0[2] / 2, m0[1] + m0[3] / 2); pg.mouse.down(); pg.mouse.move(m0[0] + m0[2] / 2 + 30, m0[1] + m0[3] / 2 - 40, steps=5); pg.mouse.up(); pg.wait_for_timeout(400); m1 = q("#edCaixa")
-    ok(abs(m1[0] - m0[0] - 30) < 4 and abs(m1[1] - m0[1] + 40) < 4, "a máscara anda com o dedo"); puxa("se", 30, 50); m2 = q("#edCaixa"); ok(m2[2] > m1[2] + 20 and m2[3] > m1[3] + 40, "e estica nos dois eixos")
-    canto = pg.evaluate("(()=>{const c=document.getElementById('cv');return [...c.getContext('2d').getImageData(4,c.height-6,1,1).data].slice(0,3)})()"); ok(sum(canto) < 40, f"fora da máscara a foto some {canto}"); tira("7-mascara-movida")
+    ok(pg.locator('.grp-b[data-grp="MÁSCARA"]').count() == 0 and q('#abas [data-aba="mascara"]') is not None, "a máscara saiu do CORTE e virou ferramenta própria (teste_fotos_recorte.py)")
     ok(not erros, f"sem erro de página {erros[:2]}")
     ctx.close()
     ctx = b.new_context(viewport={"width": 1366, "height": 800}, service_workers="block"); ctx.route("**/*", rota); pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))

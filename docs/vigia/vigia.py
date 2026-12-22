@@ -605,7 +605,7 @@ if _pf and "position=\"relative\"" not in _pf.replace("'", '"') and 'style.posit
 if "assets/pdf-fotos.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-fotos.js")
 # 08/12: comprimir, PDF pesquisável e tarja — só no aparelho; a tarja refaz a página como imagem e CONFERE o resultado
 # 08/12: redutor de ruído e retoque (manchas) — tudo no aparelho, código próprio
-for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js", "assets/fotos-local.js", "assets/bw-raw.js", "assets/bw-som-worklet.js"):
+for _rn in ("assets/bw-ruido.js", "assets/fotos-retoque.js", "assets/fotos-local.js", "assets/fotos-recorte.js", "assets/bw-raw.js", "assets/bw-som-worklet.js"):
     _rt = _arq(_rn)
     if not _rt or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB", _rt): problemas.append(_rn + ": falta ou passou a usar rede/conta/armazenamento (ruído e manchas são só contas no aparelho)")
 # 08/12: REVELAR RAW — LibRaw-Wasm 1.6.0 em cópia LOCAL (assets/libraw), sem alteração; só é carregada quando a pessoa toca em REVELAR

@@ -6,7 +6,7 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 **Arquivos principais:** fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js
 
-## Regras e erros já vividos nesta área (23)
+## Regras e erros já vividos nesta área (24)
 
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
     Editor de fotos (fotos.html) nunca envia fotos para a nuvem (vigia 7.8a).
@@ -100,6 +100,12 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 425. EDITOR DE FOTOS (22/12): BARRA DESLIZANTE nunca dentro de rolagem lateral — no Android o dedo muda o valor em vez de rolar. No celular os nomes dos ajustes
      ficam numa fila (.sl-fila) e aparece UMA barra por vez fora da rolagem (fatiar()); as escondidas continuam no painel (teste/atalho: __fotos.mostrarBarra(k)).
      A FOTO só anda/estica/gira com o dedo na ferramenta CORTE (fotoSolta()); texto, adesivo e logo arrastam em qualquer uma. Miniaturas dos filtros em lotes de 12 ms.
+430. (22/12/2026, prints do dono) **EDITOR DE FOTOS: opção cortada ou empurrada para fora da tela no celular.** (a) A classe que quebra a linha do texto
+  longo (`longa`) era posta DEPOIS de o painel ser fatiado em grupos: o texto ficava numa linha só e levava os botões embora. Marcar ANTES de fatiar; dica
+  longa vai para o ⓘ e aviso de estado ("Revelado do sensor") fica curto e à vista. (b) CANVAS, TEXTAREA e o bloco de giro nunca dentro da fila que rola:
+  vão embaixo, na largura toda. (c) Botão principal vem primeiro. (d) RECORTE POR COR: na borda a foto mistura fundo e pessoa e a mistura fica longe da cor
+  escolhida (ouro com verde = fio amarelo-limão); limpar pela VIZINHANÇA do que saiu, não só pela distância da cor. (e) Conta por pixel ao arrastar barra:
+  calcular pequeno e refazer inteiro ao soltar. Teste: `teste_fotos_recorte.py` (varre todos os grupos, 390 px).
 
 ## Pendências abertas (11)
 

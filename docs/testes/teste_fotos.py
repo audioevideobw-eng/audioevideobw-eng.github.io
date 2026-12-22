@@ -272,7 +272,7 @@ with sync_playwright() as p:
         pg.evaluate("""(()=>{const f=__fotos.FOTOS[0],m=document.createElement('canvas');m.width=f.prev.width;m.height=f.prev.height;const x=m.getContext('2d');x.fillStyle='#fff';
           x.beginPath();x.ellipse(m.width/2,m.height*.52,m.width*.16,m.height*.28,0,0,7);x.fill();f.mask=m;f.fundo.modo='transparente';})()""")
         pg.evaluate("__fotos.aba('fundo')"); pg.wait_for_timeout(400)
-        ok(pg.locator('#ctrl [data-k="fundoModo"]').count() == 4, "com recorte: ORIGINAL / TRANSPARENTE / COR / DESFOCADO")
+        ok(pg.locator('#ctrl [data-k="fundoModo"]').count() == 5, "com recorte: ORIGINAL / TRANSPARENTE / COR / OUTRA FOTO / DESFOCADO")
         for m in ("cor", "desfoque", "transparente"):
             pg.click(f'#ctrl [data-k="fundoModo"][data-v="{m}"]'); pg.wait_for_timeout(250)
         ok(not erros and pg.evaluate("__fotos.G().saida.fmt") == "png", "fundo transparente troca o arquivo para PNG")
