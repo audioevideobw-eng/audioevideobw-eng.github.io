@@ -51,7 +51,7 @@ with sync_playwright() as p:
     for larg in (1280, 390):
         print(f"\n=== {larg}px ===")
         ctx = b.new_context(viewport={"width": larg, "height": 900}, service_workers="block", is_mobile=larg < 500, has_touch=larg < 500); ctx.route("**/*", rota)
-        ctx.add_init_script(FIXA)
+        ctx.add_init_script("(" + FIXA + ")()")   # 22/12: sem os () a função nunca rodava e o teste só passava em novembro
         pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
         def abrir(u):
             pg.goto(BASE + "termos.html"); pg.evaluate("()=>localStorage.clear()")

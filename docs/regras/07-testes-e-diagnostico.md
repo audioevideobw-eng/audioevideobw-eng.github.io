@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (171)
+## Regras e erros já vividos nesta área (172)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -910,6 +910,12 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
   (muda: fica "DIA E HORÁRIO"). (b) A logo é um ITEM trocável (`esclogo`), guardada em `ui_colagem_logo`, só no aparelho; toda arte com logo usa esse item. (c) Texto amarelo não vai sobre fundo
   amarelo; título não encosta em antena, pontinhos nem logo: conferir na FOLHA com letras reais. (d) Drive pelo conector: consultar UMA pasta por vez (`parentId = X`); duas com "or" ou `ancestors`
   voltam vazias. Teste: teste_colagem_escolinha.py.
+437. **LANÇAMENTOS: COMPRA NO CARTÃO (22/12, dono: "tipo de lançamento de compra com data, valor, divisão em parcelas").** (a) Cada parcela é um lançamento comum
+     (casa_orcamento, neg_fluxo ou gasto do evento) na data em que a FATURA vence; a compra mora no campo `cc` {id,n,de,total,compra,desc,cartao,fecha,vence,ini}. Nenhuma chave nova:
+     os cartões saem das próprias compras, separados por ambiente. (b) Centavos: as primeiras parcelas levam a sobra e a soma dá o total. Dia 31 em mês curto = último dia.
+     (c) Alterar refaz a compra inteira, mas não traz de volta parcela excluída; se falhar no meio, volta como estava. (d) Nunca guardar número de cartão (o apelido descarta).
+     (e) Não lançar também o pagamento da fatura (conta duas vezes). (f) Teste com data fixa: função em add_init_script precisa ser CHAMADA ("(" + f + ")()"); sem isso o
+     teste_conferencia_pj só passava em novembro. `label{display:block}` vence o hidden: precisa de `label[hidden]{display:none}`. Teste: teste_lancamentos_cartao.py.
 
 ## Pendências abertas (41)
 

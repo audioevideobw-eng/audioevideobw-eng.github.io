@@ -114,16 +114,16 @@
   /* ---------- lista única ---------- */
   function itens() {
     var L = [], add = function (o) { o.uid = o.fonte + ":" + o.id; L.push(o); };
-    ler("casa_orcamento").forEach(function (x) { if (!x || x.id == null) return; var rec = x.c2 === "Receita"; add({fonte: "orc", id: x.id, dest: rec ? "casa_receita" : "casa_gasto", data: x.data || (x.c4 ? x.c4 + "-01" : ""), desc: x.c0, cat: x.c1, valor: num(x.c3), sinal: rec ? "e" : "s"}); });
+    ler("casa_orcamento").forEach(function (x) { if (!x || x.id == null) return; var rec = x.c2 === "Receita"; add({fonte: "orc", id: x.id, dest: rec ? "casa_receita" : "casa_gasto", data: x.data || (x.c4 ? x.c4 + "-01" : ""), desc: x.c0, cat: x.c1, cc: x.cc, valor: num(x.c3), sinal: rec ? "e" : "s"}); });
     ler("casa_contas").forEach(function (x) { if (!x || x.id == null) return; var pg = String(x.c3 || "").toLowerCase().indexOf("s") === 0; add({fonte: "conta", id: x.id, dest: "casa_conta", data: x.c2, desc: x.c0, valor: num(x.c1), sinal: "s", pago: pg, aberto: !pg}); });
     ler("casa_reserva").forEach(function (x) { if (!x || x.id == null) return; add({fonte: "reserva", id: x.id, dest: "reserva", data: /^\d{4}-\d{2}$/.test(x.c0 || "") ? x.c0 + "-01" : (x.c0 || ""), desc: "Guardado na reserva", valor: num(x.c1), sinal: "n"}); });
     ler("neg_fluxo").forEach(function (x) { if (!x || x.id == null) return; var id = String(x.id), ent = String(x.c1 || "").toLowerCase().indexOf("entrada") === 0;
       if (/^(gasto_|receita_)/.test(id)) return;   /* vêm do evento, logo abaixo (ev_ antigo aparece como linha comum, para poder excluir) */
       if (id.indexOf("cache_") === 0) return;   /* vem da lista de cachês, logo abaixo */
       if (id.indexOf("fixo_") === 0) { add({fonte: "auto", id: id, dest: "", nicho: "negocio", data: x.c0, desc: x.c3, valor: num(x.c2), sinal: ent ? "e" : "s", auto: ent ? "Recebimento fixo do negócio" : "Custo fixo do negócio", link: "#lcFixos", alimenta: ["Painel PJ"]}); return; }
-      add({fonte: "fluxo", id: x.id, dest: ent ? "neg_entrada" : "neg_saida", data: x.c0, desc: x.c3, valor: num(x.c2), sinal: ent ? "e" : "s", nat: ent ? (x.nat === "p" ? "p" : "s") : "", nf: ent ? (x.semNota ? "nao" : "sim") : ""}); });
+      add({fonte: "fluxo", id: x.id, dest: ent ? "neg_entrada" : "neg_saida", data: x.c0, desc: x.c3, cc: x.cc, valor: num(x.c2), sinal: ent ? "e" : "s", nat: ent ? (x.nat === "p" ? "p" : "s") : "", nf: ent ? (x.semNota ? "nao" : "sim") : ""}); });
     ler("neg_eventos").forEach(function (e) { if (!e || e.id == null) return;
-      (e.gastos || []).forEach(function (g, i) { if (String(g.id || "").indexOf("pag_") === 0) return; add({fonte: "evgasto", id: e.id + "|" + (g.id || "#" + i), dest: "ev_custo", evId: String(e.id), evNome: e.nome, gi: i, data: g.data || e.data, desc: g.desc, valor: num(g.valor), sinal: "s"}); });
+      (e.gastos || []).forEach(function (g, i) { if (String(g.id || "").indexOf("pag_") === 0) return; add({fonte: "evgasto", id: e.id + "|" + (g.id || "#" + i), dest: "ev_custo", evId: String(e.id), evNome: e.nome, gi: i, cc: g.cc, data: g.data || e.data, desc: g.desc, valor: num(g.valor), sinal: "s"}); });
       var rec = num(e.recebido), prod = Math.max(0, Math.min(num(e.recProd), rec)); if (rec > 0) add({fonte: "evrec", id: e.id, dest: "ev_receita", evId: String(e.id), evNome: e.nome, cliente: e.cliente || "", data: e.data, desc: "Pagamento do evento " + (e.nome || ""), valor: rec, sinal: "e", nat: prod <= 0 ? "s" : prod >= rec ? "p" : "m", prod: prod}); });
     var nomesEv = {}; ler("neg_eventos").forEach(function (e) { if (e && e.id != null) nomesEv[String(e.id)] = e.nome; });
     ler("neg_equipe_pagamentos").forEach(function (p) { if (!p || p.id == null) return; add({fonte: "cache", id: p.id, dest: "cache", evId: String(p.eventoId || ""), evNome: nomesEv[String(p.eventoId)] || p.evento || "", colab: p.colab || "", obs: p.obs || "", data: p.data || "", desc: "Cachê — " + (p.colab || "equipe"), valor: num(p.valor), sinal: "s", aberto: !p.pago, pago: !!p.pago}); });
@@ -133,7 +133,7 @@
     L.forEach(function (o) { var d = DEST[o.dest]; if (d) { o.nicho = d.nicho; o.alimenta = d.alimenta; } o.futuro = (o.data || "") > h; o.realizado = !o.futuro && !o.aberto && (o.sinal === "e" || o.sinal === "s"); });
     return L;
   }
-  function onde(o) { if (o.auto) return o.auto; var d = DEST[o.dest] || {rot: ""}; return d.rot + (o.evNome ? " · " + o.evNome : "") + (o.cliente ? " · cliente " + o.cliente : "") + (o.cat && o.fonte === "orc" ? " · " + o.cat : "") + (o.fonte === "inv" ? " · " + (o.cat || "") + " · " + (o.op || "") : ""); }
+  function onde(o) { if (o.auto) return o.auto; var d = DEST[o.dest] || {rot: ""}; return (o.cc ? o.cc.cartao + " · compra de " + dataBR(o.cc.compra) + (o.cc.de > 1 ? " · total " + brl(num(o.cc.total)) : "") + " · " : "") + d.rot + (o.evNome ? " · " + o.evNome : "") + (o.cliente ? " · cliente " + o.cliente : "") + (o.cat && o.fonte === "orc" ? " · " + o.cat : "") + (o.fonte === "inv" ? " · " + (o.cat || "") + " · " + (o.op || "") : ""); }
 
   /* ---------- gravar / apagar na origem ---------- */
   function eventosLista() { return ler("neg_eventos").filter(function (e) { return e && e.id != null; }).sort(function (a, b) { return String(b.data || "").localeCompare(String(a.data || "")); }); }
@@ -173,11 +173,120 @@
       gravar("neg_eventos", l); espelharEventos(); }
   }
 
+  /* ---------- COMPRA NO CARTÃO (22/12, dono: "um tipo de lançamento de compra com data, valor, divisão em parcelas") ----------
+     Cada PARCELA é um lançamento comum no lugar de sempre (casa_orcamento, neg_fluxo ou gasto do evento) com a data em que a FATURA vence: o que ainda vem é "a pagar" e
+     conta sozinho no dia. A compra inteira mora no campo cc de cada parcela {id, n, de, total, compra, desc, cartao, fecha, vence, ini}. Nenhuma chave nova: a lista de cartões
+     (apelido, fechamento, vencimento) sai das próprias compras. Nunca pedir nem guardar o número do cartão. */
+  function diaDo(ano, mes, dia) { var ult = new Date(ano, mes, 0).getDate(); return ano + "-" + p2(mes) + "-" + p2(Math.min(dia, ult)); }   /* mes 1–12; dia 31 em mês curto = último dia */
+  function somaMes(ano, mes, k) { var d = new Date(ano, mes - 1 + k, 1); return [d.getFullYear(), d.getMonth() + 1]; }
+  function ccFecha(f, v) { return f > 0 ? f : ((v - 7 - 1 + 30) % 30) + 1; }   /* sem o fechamento: 7 dias antes do vencimento, o mais comum */
+  function ccPrimeira(compra, fecha, vence) {   /* compra até a véspera do fechamento entra na fatura deste mês; do dia do fechamento em diante, na próxima */
+    var a = +compra.slice(0, 4), m = +compra.slice(5, 7), d = +compra.slice(8, 10), f = ccFecha(fecha, vence), ult = new Date(a, m, 0).getDate(), k = d < Math.min(f, ult) ? 0 : 1, q = somaMes(a, m, k + (vence > f ? 0 : 1));
+    return diaDo(q[0], q[1], vence);
+  }
+  function ccPartes(total, de) { var c = Math.round(total * 100), b = Math.floor(c / de), r = c - b * de, o = []; for (var i = 0; i < de; i++) o.push((b + (i < r ? 1 : 0)) / 100); return o; }   /* os centavos que sobram vão nas primeiras: a soma dá o total exato */
+  function ccParcelas(f) { var pr = f.primeira, a = +pr.slice(0, 4), m = +pr.slice(5, 7), dia = f.vence || +pr.slice(8, 10), v = ccPartes(f.total, f.de), o = []; for (var n = f.ini; n <= f.de; n++) { var q = somaMes(a, m, n - f.ini); o.push({n: n, valor: v[n - 1], data: n === f.ini ? pr : diaDo(q[0], q[1], dia)}); } return o; }
+  function ccLinhas(id) {   /* todas as parcelas guardadas desta compra, com quem é a dona */
+    var o = []; if (CASA) ler("casa_orcamento").forEach(function (x) { if (x && x.cc && x.cc.id === id) o.push({dest: "casa_gasto", x: x, data: x.data, valor: num(x.c3)}); });
+    else { ler("neg_fluxo").forEach(function (x) { if (x && x.cc && x.cc.id === id && !/^gasto_/.test(String(x.id))) o.push({dest: "neg_saida", x: x, data: x.c0, valor: num(x.c2)}); });
+      ler("neg_eventos").forEach(function (e) { (e && e.gastos || []).forEach(function (g) { if (g.cc && g.cc.id === id) o.push({dest: "ev_custo", x: g, evId: String(e.id), data: g.data, valor: num(g.valor)}); }); }); }
+    return o.sort(function (a, b) { return a.x.cc.n - b.x.cc.n; });
+  }
+  function ccTirar(id, desde) {   /* tira a compra (ou da parcela "desde" em diante; "só" = {so: n}) */
+    var fora = function (x) { return x && x.cc && x.cc.id === id && (desde && desde.so ? x.cc.n === desde.so : x.cc.n >= (desde || 0)); };
+    if (CASA) { gravar("casa_orcamento", ler("casa_orcamento").filter(function (x) { return !fora(x); })); return; }
+    var fl = ler("neg_fluxo"), r = fl.filter(function (x) { return !fora(x); }); if (r.length !== fl.length) gravar("neg_fluxo", r);
+    var evs = ler("neg_eventos"), mud = false; evs.forEach(function (e) { if (!e || !e.gastos) return; var g = e.gastos.filter(function (x) { return !fora(x); }); if (g.length !== e.gastos.length) { e.gastos = g; mud = true; } }); if (mud) gravar("neg_eventos", evs);
+    espelharEventos();
+  }
+  function ccCriar(dest, f, id, so) {   /* so = números das parcelas que existem (editar não traz de volta a que foi excluída) */
+    if (!DEST[dest] || DEST[dest].amb !== AMB) throw new Error("Este lançamento é de " + AMB_NOME[AMB === "pj" ? "pf" : "pj"] + ".");
+    var cid = id || novoId("cc_"), ps = ccParcelas(f).filter(function (q) { return !so || so.indexOf(q.n) >= 0; }), l, e;
+    var linha = function (q) { return {id: novoId("lc_"), cc: {id: cid, n: q.n, de: f.de, total: f.total, compra: f.compra, desc: f.desc, cartao: f.cartao, fecha: f.fecha || 0, vence: f.vence, ini: f.ini}, origem: "lancamentos"}; }, nome = function (q) { return f.desc + (f.de > 1 ? " (" + q.n + "/" + f.de + ")" : ""); };
+    if (dest === "casa_gasto") { l = ler("casa_orcamento"); ps.forEach(function (q) { l.push(Object.assign(linha(q), {c0: nome(q), c1: f.cat || "Outros", c2: "Despesa", c3: String(q.valor), c4: q.data.slice(0, 7), data: q.data})); }); gravar("casa_orcamento", l); }
+    else if (dest === "neg_saida") { l = ler("neg_fluxo"); ps.forEach(function (q) { l.push(Object.assign(linha(q), {c0: q.data, c1: "Saída", c2: String(q.valor), c3: nome(q)})); }); gravar("neg_fluxo", l); }
+    else if (dest === "ev_custo") { l = ler("neg_eventos"); e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento."); e.gastos = e.gastos || []; ps.forEach(function (q) { e.gastos.push(Object.assign(linha(q), {desc: nome(q), valor: q.valor, data: q.data})); }); gravar("neg_eventos", l); espelharEventos(); }
+    else throw new Error("Destino desconhecido.");
+    return ps;
+  }
+  function ccCartoes() {   /* cartões já usados neste ambiente; vale o fechamento e o vencimento da compra lançada por último */
+    var m = {}, ve = function (x) { var c = x && x.cc; if (!c || !c.cartao) return; var k = c.cartao.toLowerCase(), q = String(c.id); if (!m[k] || q >= m[k].q) m[k] = {nome: c.cartao, fecha: c.fecha || 0, vence: c.vence || 0, q: q}; };
+    if (CASA) ler("casa_orcamento").forEach(ve); else { ler("neg_fluxo").forEach(ve); ler("neg_eventos").forEach(function (e) { (e && e.gastos || []).forEach(ve); }); }
+    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
+  }
+  function camposCartao(v) {
+    v = v || {}; var evs = eventosLista(), cs = ccCartoes(), de = v.de || 1, op = function (n) { return '<option value="' + n + '"' + (n === de ? " selected" : "") + '>' + (n === 1 ? "À vista (1x)" : n + "x") + '</option>'; }, ns = []; for (var i = 1; i <= 24; i++) ns.push(i); [30, 36, 48].forEach(function (n) { ns.push(n); }); if (ns.indexOf(de) < 0) ns.push(de);
+    var h = '<div class="lc-form dois"><label>Valor (R$)<input id="ccValor" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(v.valorTxt || "") + '"></label>' +
+      '<label>Este valor é<select id="ccModo"><option value="total">Total da compra</option><option value="parc"' + (v.modo === "parc" ? " selected" : "") + '>De cada parcela</option></select></label>' +
+      '<label>Data da compra<input id="ccCompra" type="date" value="' + esc(v.compra || hoje()) + '"></label><label>Parcelas<select id="ccDe">' + ns.map(op).join("") + '</select></label>' +
+      '<label class="cheio">O que comprou<input id="ccDesc" maxlength="80" autocomplete="off" placeholder="ex.: Notebook, mercado, passagem" value="' + esc(v.desc || "") + '"></label>';
+    if (F.dest === "casa_gasto") h += '<label class="cheio">Categoria<select id="ccCat">' + CAT_CASA.concat(v.cat && CAT_CASA.indexOf(v.cat) < 0 ? [v.cat] : []).map(function (c) { return '<option' + (c === (v.cat || "Outros") ? " selected" : "") + '>' + esc(c) + '</option>'; }).join("") + '</select></label>';
+    if (F.dest === "ev_custo") h += '<label class="cheio">Qual evento<select id="ccEv">' + (evs.length ? '<option value="">Escolha o evento…</option>' + evs.map(function (e) { return '<option value="' + esc(e.id) + '"' + (String(e.id) === String(v.evId) ? " selected" : "") + '>' + esc((e.data ? dataBR(e.data) + " · " : "") + (e.nome || "Evento")) + '</option>'; }).join("") : '<option value="">Você ainda não tem eventos cadastrados</option>') + '</select></label>';
+    h += '</div><div class="lc-cc-cartao"><span class="lc-nat-t">Qual cartão</span>' + (cs.length ? '<div class="lc-chips" role="group" aria-label="Cartões já usados">' + cs.map(function (c) { return '<button type="button" class="lc-chip' + (v.cartao && c.nome.toLowerCase() === v.cartao.toLowerCase() ? " on" : "") + '" data-cc="' + esc(c.nome) + '" data-f="' + c.fecha + '" data-v="' + c.vence + '" style="--c:#22d3ee">💳 ' + esc(c.nome) + '</button>'; }).join("") + '</div>' : "") +
+      '<div class="lc-form tres"><label class="cheio">Apelido do cartão<input id="ccCartao" maxlength="30" autocomplete="off" placeholder="ex.: Nubank, Sicoob empresa" value="' + esc(v.cartao || "") + '"></label>' +
+      '<label>Fatura vence dia<input id="ccVence" type="number" inputmode="numeric" min="1" max="31" placeholder="ex.: 10" value="' + (v.vence || "") + '"></label><label>Fecha dia<input id="ccFecha" type="number" inputmode="numeric" min="1" max="31" placeholder="opcional" value="' + (v.fecha || "") + '"></label></div></div>' +
+      '<div class="lc-form dois"><label id="ccPriBox">1ª parcela vence em<input id="ccPri" type="date" value="' + esc(v.primeira || "") + '"' + (v.primeira ? ' data-mao="1"' : "") + '></label><label id="ccIniBox">Começar na parcela<select id="ccIni" data-q="' + (v.ini || 1) + '"></select></label></div>' +
+      '<div class="lc-resumo lc-cc-prev" id="ccPrev" aria-live="polite"></div>' +
+      '<p class="lc-nota">Cada parcela entra no mês em que a fatura vence. Não lance também o pagamento da fatura inteira, senão conta duas vezes.</p>';
+    return h;
+  }
+  function lerCartao() {
+    var g = function (id) { var e = $(id); return e ? String(e.value).trim() : ""; }, de = +g("ccDe") || 1, v = num(g("ccValor")), modo = g("ccModo"), dia = function (id) { var n = parseInt(g(id), 10) || 0; return n >= 1 && n <= 31 ? n : 0; };
+    return {valorTxt: g("ccValor"), modo: modo, total: modo === "parc" ? Math.round(v * de * 100) / 100 : v, compra: g("ccCompra"), de: de, desc: cap(g("ccDesc")), cat: g("ccCat"), evId: g("ccEv"), cartao: g("ccCartao").replace(/\d[\d\s.\-]{5,}\d/g, "").trim(), vence: dia("ccVence"), fecha: dia("ccFecha"), primeira: g("ccPri"), ini: Math.min(de, +g("ccIni") || 1)};
+  }
+  function ccAtualizar() {   /* refaz a data da 1ª parcela (se a pessoa não mexeu nela) e mostra as parcelas antes de lançar */
+    var p = $("ccPrev"); if (!p) return; var f = lerCartao(), pri = $("ccPri"), ini = $("ccIni"), q = Math.min(f.de, +ini.getAttribute("data-q") || 1);
+    if (ini.children.length !== f.de) { var o = ""; for (var i = 1; i <= f.de; i++) o += '<option value="' + i + '">' + (i === 1 ? "1 (nova)" : i + " (já paguei antes)") + '</option>'; ini.innerHTML = o; ini.value = q; f.ini = q; }
+    $("ccIniBox").hidden = f.de < 2; $("ccPriBox").firstChild.nodeValue = f.de < 2 ? "Vence em" : "Parcela " + f.ini + " vence em";
+    if (!pri.getAttribute("data-mao") && f.vence && /^\d{4}-\d{2}-\d{2}$/.test(f.compra)) { var d = ccPrimeira(f.compra, f.fecha, f.vence), k = somaMes(+d.slice(0, 4), +d.slice(5, 7), f.ini - 1); pri.value = f.primeira = diaDo(k[0], k[1], f.vence); }
+    if (!(f.total > 0) || !f.primeira) { p.innerHTML = "Preencha o valor e o dia em que a fatura vence para ver as parcelas."; return; }
+    if (!f.vence) f.vence = +f.primeira.slice(8, 10); var ps = ccParcelas(f), h = hoje(), pas = ps.filter(function (x) { return x.data <= h; }).length, ver = ps.length > 7 ? ps.slice(0, 5).concat([null], ps.slice(-1)) : ps;
+    p.innerHTML = '<b>' + (f.de < 2 ? "À vista: " + brl(f.total) : f.de + "x de " + brl(ps[0].valor) + " · total " + brl(f.total)) + '</b><ul>' + ver.map(function (x) { return x ? '<li><span>' + (f.de < 2 ? "Fatura" : x.n + "/" + f.de) + '</span><span>' + dataBR(x.data) + '</span><b>' + brl(x.valor) + '</b></li>' : '<li class="etc"><span>…</span></li>'; }).join("") + '</ul>' + (pas ? '<small>' + pas + (pas > 1 ? " parcelas já venceram e contam" : " parcela já venceu e conta") + ' como paga' + (pas > 1 ? "s" : "") + '.</small>' : "");
+  }
+  function validarCartao(dest, f) { if (!(f.total > 0)) return "Digite o valor."; if (!/^\d{4}-\d{2}-\d{2}$/.test(f.compra)) return "Diga a data da compra."; if (dest === "ev_custo" && !f.evId) return "Escolha o evento."; if (!f.cartao) return "Dê um apelido para o cartão."; if (!f.primeira) return "Diga o dia em que a fatura vence."; if (f.primeira < f.compra && f.ini === 1) return "A fatura vence antes da compra. Confira as datas."; if (!f.vence) f.vence = +f.primeira.slice(8, 10); if (!f.desc) f.desc = "Compra no cartão"; return ""; }
+  function lancarCartao(outro) {
+    var f = lerCartao(), m = validarCartao(F.dest, f); if (m) { aviso($("lcFxAviso"), m, true); return; } var ps;
+    try { ps = ccCriar(F.dest, f); } catch (e) { aviso($("lcFxAviso"), e.message || "Não consegui lançar.", true); return; }
+    var txt = "✓ Lançado no " + f.cartao + ": " + (f.de < 2 ? brl(f.total) : f.de + "x, total " + brl(f.total)) + ". " + (ps.length > 1 ? "A primeira vence em " : "Vence em ") + dataBR(ps[0].data) + "."; MES = ps[0].data.slice(0, 7);
+    if (outro) { F.guardado = {compra: f.compra, cartao: f.cartao, vence: f.vence, fecha: f.fecha, cat: f.cat, evId: f.evId, modo: f.modo}; desenhar(); desenharNovo(); aviso($("lcFxAviso"), txt + " Pode lançar a próxima."); var c = $("ccValor"); if (c) c.focus(); }
+    else { fecharFolha(); desenhar(); aviso($("lcAviso"), txt); }
+  }
+  function abrirCompra(o) {   /* ✎ numa parcela abre a COMPRA inteira */
+    var ls = ccLinhas(o.cc.id), c = o.cc, pr = ls[0]; if (!pr) return; var tot = num(c.total);
+    F = {modo: "compra", que: "cartao", o: o, dest: o.dest, guardado: {valorTxt: String(tot).replace(".", ","), modo: "total", compra: c.compra, de: c.de, desc: c.desc, cat: pr.x.c1, evId: pr.evId, cartao: c.cartao, vence: c.vence, fecha: c.fecha, primeira: pr.data, ini: pr.x.cc.n}}; if (!CASA) delete F.guardado.cat; F.guardado0 = {de: c.de, ini: pr.x.cc.n};
+    desenharCompra(); abrirFolha();
+  }
+  function desenharCompra() {
+    var o = F.o, ls = ccLinhas(o.cc.id), n = o.cc.n, dep = ls.filter(function (q) { return q.x.cc.n >= n; }).length, ops = ONDE_USO.cartao;
+    var h = (ops.length > 1 ? '<div class="lc-passo"><h4><em>↪</em>É DE ONDE?</h4><div class="lc-ops">' + ops.map(function (q) { return '<button type="button" class="lc-op' + (F.dest === q[0] ? " on" : "") + '" data-dest="' + q[0] + '" aria-pressed="' + (F.dest === q[0]) + '"><i>' + q[1] + '</i>' + q[2] + '<small>' + q[3] + '</small></button>'; }).join("") + '</div></div>' : "") +
+      '<div class="lc-passo"><h4><em>💳</em>A COMPRA INTEIRA</h4>' + camposCartao(F.guardado) + '</div><div class="lc-linha"><button type="button" class="lc-bt pri" id="ccSalvar">✓ SALVAR A COMPRA</button></div>' +
+      '<div class="lc-passo" style="margin-top:18px"><h4><em>✕</em>EXCLUIR</h4><div class="lc-linha" style="margin-top:0">' + (ls.length > 1 ? '<button type="button" class="lc-bt perigo" data-ccdel="so">SÓ A PARCELA ' + n + '/' + o.cc.de + '</button>' + (dep > 1 && dep < ls.length ? '<button type="button" class="lc-bt perigo" data-ccdel="dep">ESTA E AS ' + (dep - 1) + ' SEGUINTES</button>' : "") : "") + '<button type="button" class="lc-bt perigo" data-ccdel="tudo">A COMPRA INTEIRA</button></div></div>';
+    $("lcFxTit").textContent = "ALTERAR COMPRA NO CARTÃO"; $("lcFxCorpo").innerHTML = h; ccAtualizar();
+  }
+  function salvarCompra() {
+    var o = F.o, f = lerCartao(), m = validarCartao(F.dest, f); if (m) { aviso($("lcFxAviso"), m, true); return; }
+    var chs = CASA ? ["casa_orcamento"] : ["neg_fluxo", "neg_eventos"], foto = chs.map(function (k) { return ler(k); }), g = F.guardado0, so = f.de === g.de && f.ini === g.ini ? ccLinhas(o.cc.id).map(function (q) { return q.x.cc.n; }) : null;
+    try { ccTirar(o.cc.id); ccCriar(F.dest, f, o.cc.id, so); } catch (e) { chs.forEach(function (k, i) { gravar(k, foto[i]); }); if (!CASA) espelharEventos(); aviso($("lcFxAviso"), e.message || "Não consegui salvar.", true); return; }   /* deu errado no meio: volta tudo como estava */
+    fecharFolha(); desenhar(); aviso($("lcAviso"), "✓ Compra alterada: " + (f.de < 2 ? "à vista" : f.de + "x") + ", total " + brl(f.total) + ".");
+  }
+  function excluirCompra(o, q) {
+    var c = o.cc, txt = q === "so" ? "Excluir só a parcela " + c.n + "/" + c.de + "?" : q === "dep" ? "Excluir a parcela " + c.n + "/" + c.de + " e as seguintes?" : c.de > 1 ? "Excluir a compra inteira, com todas as parcelas?" : "Excluir esta compra?";
+    if (!confirm(txt + "\n\n" + (c.desc || o.desc) + " · " + c.cartao + " · total " + brl(num(c.total)) + "\n\nSai também dos indicadores.")) return;
+    ccTirar(c.id, q === "so" ? {so: c.n} : q === "dep" ? c.n : 0); if (F) fecharFolha(); desenhar(); aviso($("lcAviso"), q === "so" ? "Parcela excluída." : q === "dep" ? "Parcelas excluídas." : "Compra excluída.");
+  }
+  function desenharFaturas() {   /* 💳 as faturas do mês escolhido e o que já está comprometido para a frente */
+    var cx = $("lcFaturas"), corpo = $("lcFatCorpo"); if (!cx || !corpo) return; var l = TODOS.filter(function (o) { return o.cc; }); cx.hidden = !l.length; if (!l.length) return;
+    var m = {}, h = hoje(), fut = {}; l.forEach(function (o) { var k = o.cc.cartao, ym = String(o.data).slice(0, 7); m[k] = m[k] || {tot: 0, n: 0, venc: ""}; if (ym === MES) { m[k].tot += o.valor; m[k].n++; if (o.data > m[k].venc) m[k].venc = o.data; } if (ym > MES) fut[ym] = (fut[ym] || 0) + o.valor; });
+    var ks = Object.keys(m).filter(function (k) { return m[k].n; }).sort(function (a, b) { return m[b].tot - m[a].tot; }), fs = Object.keys(fut).sort(), tf = fs.reduce(function (a, k) { return a + fut[k]; }, 0);
+    corpo.innerHTML = '<div class="lc-lista">' + (ks.length ? ks.map(function (k) { var paga = m[k].venc <= h; return '<button type="button" class="lc-fat" data-fat="' + esc(k) + '"><span class="n">💳 ' + esc(k) + '<small>' + (paga ? "venceu em " : "vence em ") + dataBR(m[k].venc) + " · " + m[k].n + (m[k].n > 1 ? " compras" : " compra") + '</small></span><b>' + brl(m[k].tot) + '</b></button>'; }).join("") : '<div class="lc-vazio">Nenhuma fatura neste mês.</div>') + '</div>' +
+      (fs.length ? '<div class="lc-fat-fut"><b>PRÓXIMOS MESES · ' + brl(tf) + '</b>' + fs.slice(0, 6).map(function (k) { return '<span>' + MESES[+k.slice(5) - 1] + "/" + k.slice(2, 4) + ' <b>' + brl(fut[k]) + '</b></span>'; }).join("") + (fs.length > 6 ? '<span>até ' + MESES[+fs[fs.length - 1].slice(5) - 1] + "/" + fs[fs.length - 1].slice(2, 4) + '</span>' : "") + '</div>' : "");
+  }
+
   /* ---------- telas ---------- */
   var MES = hoje().slice(0, 7), NICHO = "", TODOS = [];
   function desenhar() {
     desenharFixos();
-    TODOS = itens();
+    TODOS = itens(); setTimeout(desenharFaturas, 0);
     /* meses do seletor: os que têm lançamento + o atual */
     var ms = {}; ms[hoje().slice(0, 7)] = 1; TODOS.forEach(function (o) { if (/^\d{4}-\d{2}/.test(o.data || "")) ms[o.data.slice(0, 7)] = 1; });
     var lista = Object.keys(ms).sort().reverse(); if (lista.indexOf(MES) < 0) MES = lista[0];
@@ -224,7 +333,7 @@
       var ab = itemAberto(o.uid);
       h += '<div class="lc-item' + (ab ? "" : " fech") + '" data-uid="' + esc(o.uid) + '" data-bw-card="' + esc(o.uid) + '" style="--c:' + cor + '"><div class="t" role="button" tabindex="0" aria-expanded="' + ab + '"><b>' + esc(o.desc || "Sem nome") + '</b><small>' + (ord === "maior" ? dataBR(o.data) + " · " : "") + esc(onde(o)) + ' — alimenta: ' + esc((o.alimenta || []).join(", ")) + '</small></div>' +
         '<div class="v ' + o.sinal + '">' + (o.sinal === "e" ? "+ " : o.sinal === "s" ? "− " : "") + brl(o.valor) + '</div><div class="a"><span class="lc-tag" style="--c:' + cor + '">' + (NICHOS[o.nicho] || ["?"])[0] + '</span>' +
-        (o.nat ? '<span class="lc-tag" data-nat-selo="' + o.nat + '" style="--c:' + (o.nat === "s" ? "#38bdf8" : "#f59e0b") + '">' + (o.nat === "p" ? "PRODUTO" : o.nat === "m" ? "SERVIÇO + PRODUTO" : "SERVIÇO") + '</span>' : "") + (o.nf === "nao" ? '<span class="lc-tag" style="--c:#94a3b8">SEM NOTA</span>' : "") + (o.auto ? '<span class="lc-tag cz">AUTOMÁTICO</span>' : "") + (o.fonte === "cache" ? '<span class="lc-tag" style="--c:' + (o.pago ? "#22c55e" : "#ef4444") + '">' + (o.pago ? "PAGO" : "NÃO PAGO") + '</span>' : o.aberto ? '<span class="lc-tag" style="--c:#FFB547">EM ABERTO</span>' : o.futuro ? '<span class="lc-tag" style="--c:#FFB547">DATA FUTURA</span>' : o.fonte === "conta" ? '<span class="lc-tag" style="--c:#22c55e">PAGA</span>' : "") + '<span style="flex:1"></span>' +
+        (o.nat ? '<span class="lc-tag" data-nat-selo="' + o.nat + '" style="--c:' + (o.nat === "s" ? "#38bdf8" : "#f59e0b") + '">' + (o.nat === "p" ? "PRODUTO" : o.nat === "m" ? "SERVIÇO + PRODUTO" : "SERVIÇO") + '</span>' : "") + (o.nf === "nao" ? '<span class="lc-tag" style="--c:#94a3b8">SEM NOTA</span>' : "") + (o.auto ? '<span class="lc-tag cz">AUTOMÁTICO</span>' : "") + (o.cc ? '<span class="lc-tag" style="--c:#22d3ee">💳 ' + esc(o.cc.cartao) + (o.cc.de > 1 ? " · " + o.cc.n + "/" + o.cc.de : "") + '</span>' : "") + (o.fonte === "cache" ? '<span class="lc-tag" style="--c:' + (o.pago ? "#22c55e" : "#ef4444") + '">' + (o.pago ? "PAGO" : "NÃO PAGO") + '</span>' : o.aberto ? '<span class="lc-tag" style="--c:#FFB547">EM ABERTO</span>' : o.futuro ? '<span class="lc-tag" style="--c:#FFB547">DATA FUTURA</span>' : o.fonte === "conta" ? '<span class="lc-tag" style="--c:#22c55e">PAGA</span>' : "") + '<span style="flex:1"></span>' +
         (o.fonte === "conta" ? '<button type="button" class="lc-bt peq" data-pg="' + esc(o.uid) + '" data-bw-status="' + (o.pago ? "volta" : "ok") + '" data-bw-msg="' + (o.pago ? "Conta voltou para em aberto" : "Conta paga!") + '" data-bw-id="' + esc(o.uid) + '">' + (o.pago ? "↺ NÃO PAGA" : "✓ MARCAR PAGA") + '</button>' : "") +
         (o.fonte === "cache" ? '<button type="button" class="lc-bt peq" data-cg="' + esc(o.uid) + '" style="' + (o.pago ? "background:#16a34a;border-color:#16a34a;color:#fff" : "color:#ff8a8a;border-color:#ef4444") + '" data-bw-status="' + (o.pago ? "volta" : "ok") + '" data-bw-msg="' + (o.pago ? "Cachê voltou para NÃO PAGO" : "Cachê pago!") + '" data-bw-id="' + esc(o.uid) + '" aria-label="' + (o.pago ? "Marcar como não pago: " : "Marcar como pago: ") + esc(o.desc) + '">' + (o.pago ? "PAGO ✓" : "NÃO PAGO") + '</button>' : "") +
         (o.auto ? '<a class="lc-bt peq" href="' + o.link + '">' + (o.link.charAt(0) === "#" ? "VER O FIXO ↓" : "ABRIR ONDE NASCEU ↗") + '</a>' : '<button type="button" class="lc-bt peq" data-ed="' + esc(o.uid) + '" aria-label="Alterar ' + esc(o.desc || "lançamento") + '">✎ ALTERAR</button><button type="button" class="lc-bt peq perigo" data-del="' + esc(o.uid) + '" aria-label="Excluir ' + esc(o.desc || "lançamento") + '">✕</button>') + '</div></div>'; });
@@ -294,13 +403,13 @@
 
   /* ---------- folha: novo e alterar ---------- */
   var F = null;   /* {modo:"novo"|"editar", que, dest, o} */
-  var QUE = [["gasto", "💸", "GASTEI", "paguei alguma coisa", "#ef4444"], ["entrada", "💰", "RECEBI", "entrou dinheiro", "#22c55e"], ["cache", "👥", "CACHÊ DA EQUIPE", "quem trabalhou no evento", "#a78bfa"], ["conta", "🧾", "CONTA A PAGAR", "tem vencimento", "#FFB547"], ["reserva", "🏦", "GUARDEI", "reserva de emergência", "#34d399"], ["invest", "📈", "INVESTI", "aplicação, resgate, rendimento", "#facc15"]];
+  var QUE = [["gasto", "💸", "GASTEI", "paguei alguma coisa", "#ef4444"], ["cartao", "💳", "COMPREI NO CARTÃO", "à vista ou parcelado", "#22d3ee"], ["entrada", "💰", "RECEBI", "entrou dinheiro", "#22c55e"], ["cache", "👥", "CACHÊ DA EQUIPE", "quem trabalhou no evento", "#a78bfa"], ["conta", "🧾", "CONTA A PAGAR", "tem vencimento", "#FFB547"], ["reserva", "🏦", "GUARDEI", "reserva de emergência", "#34d399"], ["invest", "📈", "INVESTI", "aplicação, resgate, rendimento", "#facc15"]];
   var ONDE = {gasto: [["casa_gasto", "🏠", "DA CASA", "família, mercado, lazer"], ["neg_saida", "💼", "DO NEGÓCIO", "despesa da empresa"], ["ev_custo", "🎬", "DE UM EVENTO", "custo daquele trabalho"]],
     entrada: [["casa_receita", "🏠", "DA CASA", "salário, renda da família"], ["neg_entrada", "💼", "DO NEGÓCIO", "venda, serviço avulso"], ["ev_receita", "🎬", "DE UM EVENTO", "cliente pagou o evento"]],
     conta: [["casa_conta", "🏠", "DA CASA", "luz, água, cartão…"], ["neg_saida", "💼", "DO NEGÓCIO", "sai do caixa na data"]], cache: [["cache", "", "", ""]], reserva: [["reserva", "", "", ""]], invest: [["invest", "", "", ""]]};
   /* cada ambiente só oferece os SEUS destinos: na empresa não existe "da casa" e na casa não existe "do negócio" */
-  var ONDE_AMB = {pj: {gasto: [ONDE.gasto[1], ONDE.gasto[2]], entrada: [ONDE.entrada[1], ONDE.entrada[2]], cache: ONDE.cache, conta: [ONDE.conta[1]]},
-    pf: {gasto: [ONDE.gasto[0]], entrada: [ONDE.entrada[0]], conta: [ONDE.conta[0]], reserva: ONDE.reserva, invest: ONDE.invest}};
+  var ONDE_AMB = {pj: {gasto: [ONDE.gasto[1], ONDE.gasto[2]], cartao: [ONDE.gasto[1], ONDE.gasto[2]], entrada: [ONDE.entrada[1], ONDE.entrada[2]], cache: ONDE.cache, conta: [ONDE.conta[1]]},
+    pf: {gasto: [ONDE.gasto[0]], cartao: [ONDE.gasto[0]], entrada: [ONDE.entrada[0]], conta: [ONDE.conta[0]], reserva: ONDE.reserva, invest: ONDE.invest}};
   var QUE_USO = QUE, ONDE_USO = ONDE_AMB[AMB];
   function abrirFolha() { $("lcFolha").hidden = false; document.documentElement.classList.add("lc-aberto"); aviso($("lcFxAviso"), ""); }
   function fecharFolha() { $("lcFolha").hidden = true; document.documentElement.classList.remove("lc-aberto"); F = null; }
@@ -323,12 +432,18 @@
     return h + '</div><div class="lc-resumo" id="fxResumo">Vai para <b>' + d.rot + '</b> e alimenta: ' + d.alimenta.join(", ") + '.</div>';
   }
   function lerCampos() { var g = function (id) { var e = $(id); return e ? e.value.trim() : ""; }; return {valor: g("fxValor"), data: g("fxData"), desc: g("fxDesc"), cat: g("fxCat"), evId: g("fxEv"), classe: g("fxClasse"), op: g("fxOp"), obs: g("fxObs"), pago: g("fxPago"), nat: g("fxNat"), prod: g("fxProd"), nf: $("fxNf") ? ($("fxNf").checked ? "sim" : "nao") : ""}; }
+  function guardarCampos(vai) {   /* troca de tipo ou de lugar sem perder o que já foi digitado */
+    if (!F.dest) return F.guardado; var era = F.que === "cartao", g = era ? lerCartao() : lerCampos();
+    if (era && !($("ccPri") && $("ccPri").getAttribute("data-mao"))) delete g.primeira;
+    if (era === (vai === "cartao")) return g;
+    return era ? {valor: g.total || "", data: g.compra, desc: g.desc, cat: g.cat, evId: g.evId} : {valorTxt: g.valor, compra: g.data, desc: g.desc, cat: g.cat, evId: g.evId};
+  }
   function desenharNovo() {
     var h = '<div class="lc-passo"><h4><em>1</em>O QUE É?</h4><div class="lc-ops">' + QUE_USO.map(function (q) { return '<button type="button" class="lc-op' + (F.que === q[0] ? " on" : "") + '" data-que="' + q[0] + '" style="--c:' + q[4] + '" aria-pressed="' + (F.que === q[0]) + '"><i>' + q[1] + '</i>' + q[2] + '<small>' + q[3] + '</small></button>'; }).join("") + '</div></div>';
     var ops = F.que ? ONDE_USO[F.que] : null;
     if (ops && ops.length > 1) h += '<div class="lc-passo"><h4><em>2</em>' + (F.que === "entrada" ? "DE ONDE VEIO?" : "É DE ONDE?") + '</h4><div class="lc-ops">' + ops.map(function (q) { return '<button type="button" class="lc-op' + (F.dest === q[0] ? " on" : "") + '" data-dest="' + q[0] + '" aria-pressed="' + (F.dest === q[0]) + '"><i>' + q[1] + '</i>' + q[2] + '<small>' + q[3] + '</small></button>'; }).join("") + '</div></div>';
-    if (F.dest) h += '<div class="lc-passo"><h4><em>' + (ops.length > 1 ? 3 : 2) + '</em>QUANTO E QUANDO?</h4>' + campos(F.dest, F.guardado) + '</div><div class="lc-linha"><button type="button" class="lc-bt pri" id="fxLancar">✓ LANÇAR</button><button type="button" class="lc-bt" id="fxLancarOutro">✓ LANÇAR E FAZER OUTRO</button></div>';
-    $("lcFxTit").textContent = CASA ? "NOVO LANÇAMENTO · MINHA CASA (PF)" : "NOVO LANÇAMENTO · MINHA EMPRESA (PJ)"; $("lcFxCorpo").innerHTML = h;
+    if (F.dest) h += '<div class="lc-passo"><h4><em>' + (ops.length > 1 ? 3 : 2) + '</em>' + (F.que === "cartao" ? "A COMPRA" : "QUANTO E QUANDO?") + '</h4>' + (F.que === "cartao" ? camposCartao(F.guardado) : campos(F.dest, F.guardado)) + '</div><div class="lc-linha"><button type="button" class="lc-bt pri" id="fxLancar">✓ LANÇAR</button><button type="button" class="lc-bt" id="fxLancarOutro">✓ LANÇAR E FAZER OUTRO</button></div>';
+    $("lcFxTit").textContent = CASA ? "NOVO LANÇAMENTO · MINHA CASA (PF)" : "NOVO LANÇAMENTO · MINHA EMPRESA (PJ)"; $("lcFxCorpo").innerHTML = h; ccAtualizar();
   }
   function desenharEditar() {
     var o = F.o, grupo = DEST[o.dest].grupo, podem = Object.keys(DEST).filter(function (k) { return DEST[k].grupo === grupo && DEST[k].amb === DEST[o.dest].amb; });   /* muda de lugar só DENTRO do ambiente */
@@ -337,7 +452,7 @@
     $("lcFxTit").textContent = "ALTERAR LANÇAMENTO"; $("lcFxCorpo").innerHTML = h;
   }
   function validar(dest, f) { if (!(num(f.valor) > 0)) return "Digite o valor."; if (f.nat === "m" && !(num(f.prod) > 0 && num(f.prod) < num(f.valor))) return "Diga quanto é produto (menos que o total)."; if (DEST[dest].evento && !f.evId) return "Escolha o evento."; if (dest === "cache" && !f.desc) return "Diga quem recebe o cachê."; if (!f.desc && dest !== "reserva" && dest !== "ev_receita") f.desc = f.cat || DEST[dest].rot.split("› ").pop(); return ""; }
-  function lancar(outro) {
+  function lancar(outro) { if (F.que === "cartao") { lancarCartao(outro); return; }
     var f = lerCampos(), m = validar(F.dest, f); if (m) { aviso($("lcFxAviso"), m, true); return; }
     try { criar(F.dest, f); } catch (e) { aviso($("lcFxAviso"), e.message || "Não consegui lançar.", true); return; }
     var txt = "✓ Lançado: " + brl(num(f.valor)) + " em " + DEST[F.dest].rot + ".";
@@ -371,19 +486,24 @@
     var b = e.target.closest("[data-ed],[data-del],[data-pg],[data-cg]");
     if (!b) { if (!e.target.closest("a,button")) alternarItem(e.target.closest(".lc-item")); return; }
     if (b.dataset.cg) { var cc = achar(b.dataset.cg); if (cc) pagarCache(cc.id); setTimeout(desenhar, 0); return; }
-    if (b.dataset.del) { excluir(achar(b.dataset.del)); return; }
+    if (b.dataset.del) { var od = achar(b.dataset.del); if (od && od.cc && od.cc.de > 1) abrirCompra(od); else if (od && od.cc) excluirCompra(od, "tudo"); else excluir(od); return; }
     if (b.dataset.pg) { var c = achar(b.dataset.pg); if (!c) return; var l = ler("casa_contas"), x = l.filter(function (y) { return String(y.id) === String(c.id); })[0]; if (x) { x.c3 = c.pago ? "Não" : "Sim"; gravar("casa_contas", l); } setTimeout(desenhar, 0); return; }
-    var o = achar(b.dataset.ed); if (!o) return; F = {modo: "editar", o: o, dest: o.dest, guardado: {valor: o.valor, data: /^\d{4}-\d{2}-\d{2}/.test(o.data || "") ? o.data.slice(0, 10) : hoje(), desc: o.fonte === "evrec" || o.fonte === "reserva" ? "" : o.fonte === "cache" ? o.colab : o.desc, obs: o.obs, pago: o.pago, cat: o.cat, evId: o.evId, classe: o.cat, op: o.op, nat: o.nat, prod: o.prod, nf: o.nf}}; desenharEditar(); abrirFolha();
+    var o = achar(b.dataset.ed); if (!o) return; if (o.cc) { abrirCompra(o); return; } F = {modo: "editar", o: o, dest: o.dest, guardado: {valor: o.valor, data: /^\d{4}-\d{2}-\d{2}/.test(o.data || "") ? o.data.slice(0, 10) : hoje(), desc: o.fonte === "evrec" || o.fonte === "reserva" ? "" : o.fonte === "cache" ? o.colab : o.desc, obs: o.obs, pago: o.pago, cat: o.cat, evId: o.evId, classe: o.cat, op: o.op, nat: o.nat, prod: o.prod, nf: o.nf}}; desenharEditar(); abrirFolha();
   });
   $("lcFxCorpo").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-nat],[data-que],[data-dest],#fxLancar,#fxLancarOutro,#fxSalvar,#fxExcluir"); if (!b || !F) return;
+    var b = e.target.closest("[data-nat],[data-que],[data-dest],[data-cc],[data-ccdel],#ccSalvar,#fxLancar,#fxLancarOutro,#fxSalvar,#fxExcluir"); if (!b || !F) return;
+    if (b.dataset.cc) { $("ccCartao").value = b.dataset.cc; if (+b.dataset.v) $("ccVence").value = b.dataset.v; $("ccFecha").value = +b.dataset.f || ""; $("ccPri").removeAttribute("data-mao"); [].forEach.call(b.parentNode.children, function (x) { x.classList.toggle("on", x === b); }); ccAtualizar(); return; }
+    if (b.dataset.ccdel) { excluirCompra(F.o, b.dataset.ccdel); return; }
+    if (b.id === "ccSalvar") { salvarCompra(); return; }
     if (b.dataset.nat) { $("fxNat").value = b.dataset.nat; [].forEach.call(b.parentNode.children, function (x) { var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", String(on)); }); var pb = $("fxProdBox"); if (pb) { pb.hidden = b.dataset.nat !== "m"; if (!pb.hidden) $("fxProd").focus(); } return; }
-    if (b.dataset.que) { var g = F.dest ? lerCampos() : F.guardado; F.que = b.dataset.que; F.dest = ONDE_USO[F.que].length === 1 ? ONDE_USO[F.que][0][0] : null; F.guardado = g; desenharNovo(); aviso($("lcFxAviso"), ""); return; }
-    if (b.dataset.dest) { F.guardado = F.dest ? lerCampos() : F.guardado; F.dest = b.dataset.dest; desenharNovo(); aviso($("lcFxAviso"), ""); var c = $("fxValor"); if (c && !c.value) c.focus(); return; }
+    if (b.dataset.que) { var g = guardarCampos(b.dataset.que); F.que = b.dataset.que; F.dest = ONDE_USO[F.que].length === 1 ? ONDE_USO[F.que][0][0] : null; F.guardado = g; desenharNovo(); aviso($("lcFxAviso"), ""); return; }
+    if (b.dataset.dest) { F.guardado = guardarCampos(F.que); F.dest = b.dataset.dest; if (F.modo === "compra") { desenharCompra(); return; } desenharNovo(); aviso($("lcFxAviso"), ""); var c = $("fxValor"); if (c && !c.value) c.focus(); return; }
     if (b.id === "fxLancar") lancar(false); else if (b.id === "fxLancarOutro") lancar(true); else if (b.id === "fxSalvar") { lerDest = F.dest; salvar(); } else excluir(F.o);
   });
+  $("lcFxCorpo").addEventListener("input", function (e) { if (!/^cc/.test(e.target.id || "")) return; if (e.target.id === "ccPri") e.target.setAttribute("data-mao", "1"); else if (/^cc(Vence|Fecha|Compra|Ini)$/.test(e.target.id)) $("ccPri").removeAttribute("data-mao"); if (e.target.id === "ccIni") e.target.setAttribute("data-q", e.target.value); ccAtualizar(); });
+  $("lcFatCorpo").addEventListener("click", function (e) { var b = e.target.closest("[data-fat]"); if (!b) return; $("lcBusca").value = $("lcBusca").value === b.dataset.fat ? "" : b.dataset.fat; NICHO = ""; desenhar(); var a = $("lcTitLista"); if ($("lcBusca").value && a) a.scrollIntoView({behavior: "smooth", block: "start"}); });
   $("lcFxCorpo").addEventListener("change", function (e) { if (e.target.id === "fxDest" && F && F.modo === "editar") { F.guardado = lerCampos(); F.dest = e.target.value; desenharEditar(); } });
-  $("lcFxCorpo").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT" && F) { e.preventDefault(); if (F.modo === "novo") { if (F.dest) lancar(false); } else { lerDest = F.dest; salvar(); } } });
+  $("lcFxCorpo").addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.tagName === "INPUT" && F) { e.preventDefault(); if (F.modo === "compra") salvarCompra(); else if (F.modo === "novo") { if (F.dest) lancar(false); } else { lerDest = F.dest; salvar(); } } });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("lcFolha").hidden) fecharFolha(); });
   window.addEventListener("bw-dados", function () { if ($("lcFolha").hidden) desenhar(); });   /* Assistente lançou algo → a lista atualiza */
   window.addEventListener("storage", function (e) { if (e.key && e.key.indexOf("bw_") === 0 && $("lcFolha").hidden) desenhar(); });
@@ -404,6 +524,6 @@
   desenhar();
   try { if (/[?&]novo=1/.test(location.search)) $("lcNovo").click(); } catch (e) {}
   setTimeout(function () { expandirFixos(); desenhar(); }, 1500);   /* a sincronia ao abrir pode trazer dados da conta */
-  window.__lanc = {pdfMes: pdfMes, expandirFixos: expandirFixos, itens: itens, desenhar: desenhar, criar: criar, DEST: DEST, espelhar: espelharEventos, amb: function () { return AMB; }, trocarAmb: trocarAmb};
+  window.__lanc = {ccPrimeira: ccPrimeira, ccPartes: ccPartes, ccParcelas: ccParcelas, ccCartoes: ccCartoes, pdfMes: pdfMes, expandirFixos: expandirFixos, itens: itens, desenhar: desenhar, criar: criar, DEST: DEST, espelhar: espelharEventos, amb: function () { return AMB; }, trocarAmb: trocarAmb};
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () { });
 })();

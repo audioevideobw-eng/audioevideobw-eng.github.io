@@ -108,6 +108,12 @@ html[data-conteudo="claro"] .lc-fx .lc-op.on,html[data-conteudo="claro"] .lc-fz-
 .lc-nota{margin:8px 0 0;font:500 12px/1.45 Inter,sans-serif;color:#8ea0bf}
 html.lc-aberto,html.lc-aberto body{overflow:hidden}
 @media (max-width:980px){.lc-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-kpis .lc-kpi:last-child{grid-column:1/-1}.lc-meio{grid-template-columns:minmax(0,1fr)}}
+.lc-form label[hidden]{display:none}.lc-form.dois,.lc-form.tres{align-items:end}.lc-cc-cartao{margin:12px 0 10px}.lc-cc-cartao .lc-chips{margin:0 0 8px}.lc-chip{touch-action:manipulation}
+.lc-cc-prev ul{margin:8px 0 0;padding:0;list-style:none}.lc-cc-prev li{display:grid;grid-template-columns:52px 1fr auto;gap:8px;padding:4px 0;border-top:1px solid rgba(255,181,71,.2);font-variant-numeric:tabular-nums}.lc-cc-prev li.etc{display:block}.lc-cc-prev small{display:block;margin-top:6px;opacity:.85}
+.lc-fat{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:9px 12px;border-radius:14px;border:1px solid rgba(120,160,255,.16);border-left:4px solid #22d3ee;background:rgba(255,255,255,.03);color:var(--m-texto,#F5F1EA);cursor:pointer;text-align:left;font:800 14px Montserrat,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.lc-fat .n{flex:1;min-width:0;font:700 13.5px Inter,sans-serif;overflow-wrap:anywhere}.lc-fat small{display:block;margin-top:2px;font:500 11px Inter,sans-serif;color:var(--m-texto3,#8ea0bf)}
+.lc-fat-fut{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font:600 12px Inter,sans-serif;color:var(--m-texto2,#C9D4E8);font-variant-numeric:tabular-nums}.lc-fat-fut>b{flex:1 0 100%;font:800 10.5px Inter,sans-serif;letter-spacing:.1em}
+@media (max-width:520px){.lc-form.tres,.lc-form.dois{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.lc-form{grid-template-columns:minmax(0,1fr)}.lc-ops{grid-template-columns:repeat(2,minmax(0,1fr))}.lc-kpi b{font-size:17px}}
 </style>
 <script src="assets/modos.js?v=20"></script>
@@ -147,6 +153,7 @@ html.lc-aberto,html.lc-aberto body{overflow:hidden}
     <div class="lc-cx"><h3 data-seta="lc-nichos" id="lcTitRosca">SAÍDAS DO MÊS POR NICHO</h3><div class="lc-rosca" id="lcRosca"></div></div>
     <div class="lc-cx"><h3 data-seta="lc-alimenta" id="lcTitAli">O QUE ESTES LANÇAMENTOS ALIMENTAM NA EMPRESA</h3><ul class="lc-ali" id="lcAlimenta"></ul></div>
   </div>
+  <div class="lc-cx" id="lcFaturas" hidden style="margin-bottom:14px"><h3 data-seta="lc-faturas">💳 FATURAS DO CARTÃO NO MÊS</h3><div id="lcFatCorpo"></div></div>
   <div class="lc-aviso" id="lcAviso" hidden aria-live="polite"></div>
   <div class="lc-cx">
     <h3 id="lcTitLista" data-seta="lc-lista">LANÇAMENTOS DA EMPRESA (PJ)</h3>
@@ -195,6 +202,6 @@ html.lc-aberto,html.lc-aberto body{overflow:hidden}
 <script src="assets/layout.js?v=130"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261216"></script>
-<script src="assets/lancamentos.js?v=17"></script>
+<script src="assets/lancamentos.js?v=18"></script>
 </body>
 </html>
