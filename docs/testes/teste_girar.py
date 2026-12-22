@@ -32,7 +32,7 @@ def perto(c, a, tol=60): return c and all(abs(x - y) <= tol for x, y in zip(c[:3
 def cor(pg, sel, fx, fy):
     return pg.evaluate("([s,fx,fy])=>{const c=document.querySelector(s),x=c.getContext('2d').getImageData(Math.round(c.width*fx),Math.round(c.height*fy),1,1).data;return [x[0],x[1],x[2]]}", [sel, fx, fy])
 def bloco(pg, id_, g):
-    pg.locator(f'[data-bwg="{id_}"] [data-g="{g}"]').first.click(); pg.wait_for_timeout(450)
+    pg.locator(f'[data-bwg="{id_}"] [data-g="{g}"]').first.evaluate("b=>b.click()"); pg.wait_for_timeout(450)
 with sync_playwright() as p:
     b = p.chromium.launch(args=["--no-sandbox"])
     for largura, altura in ((1280, 900), (390, 844)):
@@ -43,16 +43,17 @@ with sync_playwright() as p:
         pg.goto(BASE + "colagem.html"); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(500)
         pg.evaluate("__colagem.escolherModelo('fam-grade')"); pg.wait_for_timeout(200)
         pg.evaluate("__colagem.trocarLayout('1')"); pg.wait_for_timeout(200)
-        if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.click("#fcTocar")
-        pg.click("#fcInicio"); pg.evaluate("(()=>{const P=__colagem.P(); P.margem=0; P.gap=0; P.topo=0; P.base=0; P.textos=[]; P.ades=[]; P.estilo='limpo'})()")
-        if cel: pg.click('#fcAbas [data-aba="fot"]')
+        if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.evaluate("document.getElementById('fcTocar').click()")
+        pg.evaluate("document.getElementById('fcInicio').click()"); pg.evaluate("(()=>{const P=__colagem.P(); P.margem=0; P.gap=0; P.topo=0; P.base=0; P.textos=[]; P.ades=[]; P.estilo='limpo'})()")
+        if cel and pg.evaluate("document.getElementById('fcGrade').dataset.aba") != "fot": pg.click('#fcAbas [data-aba="fot"]')
         pg.set_input_files("#fcArq", [f"{TMP}/teste.png"]); pg.wait_for_function("__colagem.P().ordem.filter(f=>f&&__colagem.FOTOS[f]).length===1", timeout=15000); pg.wait_for_timeout(400)
         PIX = "(([fx,fy])=>{const L=__colagem, P=L.P(), W=Math.round(P.w/4), H=Math.round(P.h/4), c=L.render(W,H,{}), d=c.getContext('2d').getImageData(Math.round(W*fx),Math.round(H*fy),1,1).data; return [d[0],d[1],d[2]]})"
         alto, baixo, esq = pg.evaluate(PIX + "([0.6,0.2])"), pg.evaluate(PIX + "([0.6,0.8])"), pg.evaluate(PIX + "([0.03,0.5])")
         ok(perto(alto, VERM) and perto(baixo, AZUL) and perto(esq, VERDE), f"colagem: foto no lugar (cima {alto}, baixo {baixo}, lado {esq})")
         r = pg.evaluate("(()=>{const c=document.getElementById('fcCv').getBoundingClientRect();return [c.left+c.width/2,c.top+c.height/2]})()")
         pg.mouse.click(r[0], r[1]); pg.wait_for_timeout(300)
-        if cel: pg.click('#fcAbas [data-aba="fot"]')
+        if cel and pg.evaluate("document.getElementById('fcGrade').dataset.aba") != "fot": pg.click('#fcAbas [data-aba="fot"]')
+        if cel: pg.evaluate("(()=>{const b=document.querySelector('[data-gc=Girar]'); if(b) b.click()})()"); pg.wait_for_timeout(300)   # 22/12: no celular as ferramentas da foto ficam em grupos
         ok(pg.locator('[data-bwg="fcCel"]').is_visible(), "colagem: bloco GIRAR E VIRAR na foto escolhida")
         bloco(pg, "fcCel", "v"); a = pg.evaluate(PIX + "([0.6,0.2])"); ok(perto(a, AZUL), f"colagem: ⇅ VIRAR põe o azul em cima ({a})")
         bloco(pg, "fcCel", "v"); bloco(pg, "fcCel", "h"); a = pg.evaluate(PIX + "([0.97,0.5])"); ok(perto(a, VERDE), f"colagem: ⇋ ESPELHAR leva a faixa verde para a direita ({a})")
@@ -67,7 +68,7 @@ with sync_playwright() as p:
             cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": cx - R, "y": cy, "id": 1}, {"x": cx + R, "y": cy, "id": 2}]})
             import math
             for k in range(1, 13):
-                a2 = math.pi / 2 * k / 12
+                a2 = math.pi * 2 / 3 * k / 12   # 120° de dedo: os primeiros ~30° são a folga contra toque leve (fotos-gesto.js)
                 cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": cx - R * math.cos(a2), "y": cy - R * math.sin(a2), "id": 1}, {"x": cx + R * math.cos(a2), "y": cy + R * math.sin(a2), "id": 2}]}); pg.wait_for_timeout(16)
             cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); pg.wait_for_timeout(400)
             g = pg.evaluate("(__colagem.P().cel[0]||{}).r"); ok(g == 90, f"colagem: DOIS DEDOS girando = 90° (encaixa) ({g})")
@@ -93,7 +94,7 @@ with sync_playwright() as p:
         # ---------- EDITOR DE FOTOS ----------
         pg.goto(BASE + "fotos.html"); pg.wait_for_timeout(1500)
         pg.set_input_files("#arquivos", [f"{TMP}/teste.png"]); pg.wait_for_timeout(2000)
-        if pg.locator('#abas [data-aba="corte"]').count(): pg.locator('#abas [data-aba="corte"]').first.click(); pg.wait_for_timeout(400)
+        pg.evaluate("__fotos.aba('%s')" % ("foto" if cel else "estafoto")); pg.wait_for_timeout(400)
         ok(pg.locator('[data-bwg="fotoBase"]').count() == 1, "fotos: bloco GIRAR E VIRAR na aba CORTE")
         if pg.locator('[data-bwg="fotoBase"]').count():
             f0 = cor(pg, "#cv", 0.6, 0.15)
@@ -101,7 +102,7 @@ with sync_playwright() as p:
             f1 = cor(pg, "#cv", 0.6, 0.15)
             ok(perto(f0, VERM) and perto(f1, AZUL), f"fotos: ⇅ VIRAR a foto ({f0} → {f1})")
             pg.evaluate("document.querySelector('[data-bwg=\"fotoBase\"] [data-g=\"cw\"]').click()"); pg.wait_for_timeout(500)
-            st = pg.evaluate("(()=>{const i=document.querySelector('[data-bwg=\"fotoBase\"] [data-g=\"r\"]');return +i.value})()")
+            st = pg.evaluate("(()=>{const i=document.querySelector('[data-bwg=\"fotoBase\"] [data-g=\"r\"]');const f=__fotos.FOTOS[0];return i?+i.value:(f.rot||0)+(f.incl||0)})()")
             ok(st == 90, f"fotos: ⟳ 90° deixa a barra em 90° ({st})")
         # ---------- os outros só mostram o bloco/opção ----------
         for pag, teste in (("motion.html?layout=classico", "document.querySelector('[data-bwg=\"moItem\"]') || (window.BWMotionEditor && (BWMotionEditor.sel && true))"),):

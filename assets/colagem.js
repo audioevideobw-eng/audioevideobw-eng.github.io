@@ -254,6 +254,10 @@
   var ANO = new Date().getFullYear() + (new Date().getMonth() >= 6 ? 1 : 0), NAT = window.BWNatal || null, FN = NAT ? NAT.FUNDOS : {};
   if (NAT) { var nx = NAT.modelos({ M: M, MC: MC, T: T, A: A, ANO: ANO }); nx.layouts.forEach(function (l) { LAYOUTS.push(l); LAY[l.id] = l; }); MODELOS.splice.apply(MODELOS, [1, 0].concat(nx.modelos)); var mes = new Date().getMonth(); if (mes > 0 && mes < 10) CATS.splice(9, 0, CATS.splice(1, 1)[0], CATS.splice(1, 1)[0]);   /* de novembro a janeiro o Natal e o Ano Novo abrem a lista; no resto do ano vão para o meio */
      Object.keys(FN).forEach(function (k) { FUNDOS.push([k, FN[k].nome]); COR_FUNDO[k] = FN[k].cor; }); }
+  /* ESCOLINHA (22/12): fundos, rabiscos de giz, TV, lousa e a logo da pessoa moram em colagem-escolinha.js */
+  var ESCOLA = window.BWEscolinha || null;
+  if (ESCOLA) { var ex = ESCOLA.modelos({ M: M, MC: MC, T: T, A: A, ANO: ANO }); ex.layouts.forEach(function (l) { LAYOUTS.push(l); LAY[l.id] = l; }); MODELOS = MODELOS.concat(ex.modelos); CATS.splice(CATS[1][0] === "natal" ? 3 : 1, 0, ["escolinha", "📺 Escolinha"]);
+    Object.keys(ESCOLA.FUNDOS).forEach(function (k) { FN[k] = ESCOLA.FUNDOS[k]; FUNDOS.push([k, FN[k].nome]); COR_FUNDO[k] = FN[k].cor; }); }
   var MOD = {}; MODELOS.forEach(function (m) { MOD[m.id] = m; });
 
   /* ================= FOTOS DE EXEMPLO (desenhadas aqui — nada baixado) ================= */
@@ -966,16 +970,17 @@
   }
   var ITEM_ANT = "";
   function desenharAdesivos() {
-    var A = window.BWConviteAnim, icos = A ? Object.keys(A.ITENS).filter(function (k) { return !/^r-/.test(k) && !A.ITENS[k].natal; }) : [], nats = A ? Object.keys(A.ITENS).filter(function (k) { return A.ITENS[k].natal; }) : [];
+    var A = window.BWConviteAnim, icos = A ? Object.keys(A.ITENS).filter(function (k) { return !/^r-/.test(k) && !A.ITENS[k].natal && !A.ITENS[k].escola; }) : [], escs = A ? Object.keys(A.ITENS).filter(function (k) { return A.ITENS[k].escola; }) : [], nats = A ? Object.keys(A.ITENS).filter(function (k) { return A.ITENS[k].natal; }) : [];
     var grIco = function (l) { return '<div class="fc-icos">' + l.map(function (k) { return '<button type="button" data-novoade="' + k + '" title="' + esc(A.ITENS[k].nome) + '"><img alt="" loading="lazy" data-icomini="' + k + '"></button>'; }).join("") + "</div>"; };
     var sel = ISEL && ISEL.k === "a" ? (P.ades || [])[ISEL.i] : null;
-    $("fcAdes").innerHTML = (sel ? '<p class="fc-sub">ESCOLHIDO</p>' + '<div class="fc-linha"><button type="button" class="fc-bt mini" data-aacao="dup">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-aacao="frente">⬆ FRENTE</button><button type="button" class="fc-bt mini' + (sel.atras ? " on" : "") + '" data-aacao="atras">' + (sel.atras ? "✓ " : "") + 'ATRÁS DAS FOTOS</button><button type="button" class="fc-bt mini perigo" data-aacao="apagar">✕ APAGAR</button></div>' + faixa("Tamanho", "a.s", 0.03, Math.max(0.6, sel.s || 0), 0.005, sel.s, "") + faixa("Girar", "a.r", -180, 180, 1, sel.r || 0, "°") +
-        '<p class="fc-sub">Movimento</p>' + chips(MOVADES, sel.mov || "", "data-amov") + (sel.k === "fig" || sel.k === "ico" && ehNatal(sel) && A.ITENS[sel.e].tinta ? '<label class="um">Cor<input type="color" data-ap="cor" value="' + esc(sel.cor || (sel.k === "ico" ? A.ITENS[sel.e].tinta : "#e63973")) + '"></label>' : "") +
+    $("fcAdes").innerHTML = (sel ? '<p class="fc-sub">ESCOLHIDO</p>' + '<div class="fc-linha">' + (sel.e === "esclogo" ? '<label class="fc-bt mini pri fc-imp">' + (ESCOLA.temLogo() ? "TROCAR A LOGO" : "USAR OUTRA LOGO") + '<input type="file" accept="image/*" id="fcArqLogo"></label>' + (ESCOLA.temLogo() ? '<button type="button" class="fc-bt mini" data-aacao="logopadrao">VOLTAR A ORIGINAL</button>' : "") : "") + '<button type="button" class="fc-bt mini" data-aacao="dup">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-aacao="frente">⬆ FRENTE</button><button type="button" class="fc-bt mini' + (sel.atras ? " on" : "") + '" data-aacao="atras">' + (sel.atras ? "✓ " : "") + 'ATRÁS DAS FOTOS</button><button type="button" class="fc-bt mini perigo" data-aacao="apagar">✕ APAGAR</button></div>' + faixa("Tamanho", "a.s", 0.03, Math.max(0.6, sel.s || 0), 0.005, sel.s, "") + faixa("Girar", "a.r", -180, 180, 1, sel.r || 0, "°") +
+        '<p class="fc-sub">Movimento</p>' + chips(MOVADES, sel.mov || "", "data-amov") + (sel.k === "fig" || sel.k === "ico" && A.ITENS[sel.e] && A.ITENS[sel.e].tinta ? '<label class="um">Cor<input type="color" data-ap="cor" value="' + esc(sel.cor || (sel.k === "ico" ? A.ITENS[sel.e].tinta : "#e63973")) + '"></label>' : "") +
         (sel.k === "fig" && /^(fala|bilhete|rasgo|etiqueta)$/.test(sel.e) ? '<label class="um">Texto<input type="text" class="fc-in" data-ap="txt" maxlength="60" value="' + esc(sel.txt || "") + '"></label>' : "") +
         (sel.k === "emo" ? '<div class="fc-linha"><button type="button" class="fc-bt mini' + (sel.borda ? " on" : "") + '" data-aacao="borda">' + (sel.borda ? "✓ " : "") + "ADESIVO COM BORDA</button></div>" : "") : "") +
-      (nats.length ? '<p class="fc-sub">Natal e Ano Novo</p>' + grIco(nats) : "") + '<p class="fc-sub">Ícones animados</p>' + grIco(icos) +
+      (nats.length ? '<p class="fc-sub">Natal e Ano Novo</p>' + grIco(nats) : "") + (escs.length ? '<p class="fc-sub">Escolinha e logo</p>' + grIco(escs) : "") + '<p class="fc-sub">Ícones animados</p>' + grIco(icos) +
       '<p class="fc-sub">Figuras</p><div class="fc-icos">' + FIGURAS.map(function (f) { return '<button type="button" data-novoade="' + f[0] + '" title="' + esc(f[1]) + '"><img alt="" data-figmini="' + f[0] + '"></button>'; }).join("") + "</div>" +
       '<p class="fc-sub">Emojis</p><div class="fc-emo">' + EMOJIS.map(function (e) { return '<button type="button" data-novoade="' + e + '">' + e + "</button>"; }).join("") + "</div>";
+    var lg = $("fcArqLogo"); if (lg) lg.addEventListener("change", async function () { var f = this.files[0]; this.value = ""; if (!f) return; var r = await ESCOLA.porLogo(f); aviso(r === "ok" ? "Logo guardada neste aparelho — já vale nos modelos Escolinha" : r ? "Logo posta, mas não coube para guardar" : "Não deu para abrir essa imagem"); });
     if (CEL()) BWColCel.grupos($("fcAdes"), sel && ITEM_ANT !== sel.id ? "ESCOLHIDO" : ""); ITEM_ANT = sel ? sel.id : "";
     var ims = [].slice.call($("fcAdes").querySelectorAll("img[data-icomini]")), k = 0;
     (function prox() { var t0 = performance.now(); while (k < ims.length && performance.now() - t0 < 20) { var im = ims[k++]; try { im.src = A.mini(im.getAttribute("data-icomini"), 56); } catch (e) { } } if (k < ims.length) requestAnimationFrame(prox); })();
@@ -1028,7 +1033,7 @@
   function cel(i) { P.cel = P.cel || {}; return P.cel[i] || (P.cel[i] = {}); }
   function novoTexto() { P.textos = P.textos || []; P.textos.push({ id: uid("t"), t: "Seu texto aqui", x: 0.5, y: 0.5, s: 0.07, fonte: "Montserrat", peso: 800, cor: "#ffffff", fundo: "sombra", fcor: "#000000", al: "center", r: 0 }); ISEL = { k: "t", i: P.textos.length - 1 }; CSEL = -1; desenharTextos(); desenharSel(); mudou(); var ta = $("fcTextos").querySelector('[data-tt="' + ISEL.i + '"]'); if (ta) { ta.focus(); ta.select(); } }
   function novoAdesivo(e) { P.ades = P.ades || []; var k = /^[a-z]/.test(e) ? (window.BWConviteAnim && BWConviteAnim.ITENS[e] ? "ico" : "fig") : "emo"; P.ades.push({ id: uid("a"), k: k, e: e, x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.5 + (Math.random() - 0.5) * 0.3, s: k === "ico" ? 0.18 : CEL() ? 0.16 : 0.09, ex: 1, ey: 1, r: 0, mov: "" }); ISEL = { k: "a", i: P.ades.length - 1 }; CSEL = -1; desenharAdesivos(); desenharSel(); mudou(); }
-  function acaoItem(q) {
+  function acaoItem(q) { if (q === "logopadrao") { ESCOLA.tirarLogo(); return; }
     if (!ISEL) return; var lista = ISEL.k === "t" ? P.textos : P.ades, it = lista[ISEL.i]; if (!it) return;
     if (q === "apagar") { lista.splice(ISEL.i, 1); ISEL = null; }
     else if (q === "dup") { var c = JSON.parse(JSON.stringify(it)); c.id = uid(ISEL.k); c.x = lim(c.x + 0.04, 0, 1); c.y = lim(c.y + 0.04, 0, 1); lista.push(c); ISEL = { k: ISEL.k, i: lista.length - 1 }; }
@@ -1217,7 +1222,7 @@
     cv.addEventListener("pointerdown", function (ev) {
       if (ev.button > 0) return; if (TELA) { ev.preventDefault(); var pt = fr(ev); toqueTela(pt.fx, pt.fy); return; } if (TOCANDO || TEMPO > 0) { pararNoFim(); ver(); }
       DEDOS[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-      if (Object.keys(DEDOS).length === 2 && CSEL >= 0) { var ks = Object.keys(DEDOS), a = DEDOS[ks[0]], b = DEDOS[ks[1]]; PINCA = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cel(CSEL).z || 1, an: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, g0: giroCel(cel(CSEL)), girando: false }; ARR = null; return; }
+      if (Object.keys(DEDOS).length === 2 && CSEL >= 0) { var ks = Object.keys(DEDOS), a = DEDOS[ks[0]], b = DEDOS[ks[1]]; PINCA = { g: BWFotoGesto.dois(a, b, {}), z: cel(CSEL).z || 1, g0: giroCel(cel(CSEL)) }; ARR = null; return; }
       var p = fr(ev), it = itemEm(p.fx, p.fy); if (!it && celEm(p.fx, p.fy) < 0) it = itemEm(p.fx, p.fy, true);
       try { cv.setPointerCapture(ev.pointerId); } catch (e) { }
       if (it) { var o = (it.k === "t" ? P.textos : P.ades)[it.i]; ISEL = it; CSEL = -1; ARR = { k: "item", x0: ev.clientX, y0: ev.clientY, ox: o.x, oy: o.y, r: p.r, mexeu: false }; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); ev.preventDefault(); return; }
@@ -1228,9 +1233,8 @@
     });
     cv.addEventListener("pointermove", function (ev) {
       if (DEDOS[ev.pointerId]) DEDOS[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-      if (PINCA && CSEL >= 0) { var ks = Object.keys(DEDOS); if (ks.length >= 2) { var a = DEDOS[ks[0]], b = DEDOS[ks[1]], d = Math.hypot(a.x - b.x, a.y - b.y); cel(CSEL).z = lim(PINCA.z * d / Math.max(10, PINCA.d), 1, 4);
-        if (window.BWGirar) { var dA = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI - PINCA.an; dA = ((dA % 360) + 540) % 360 - 180; if (!PINCA.girando && Math.abs(dA) > 8) PINCA.girando = true;
-          if (PINCA.girando) { var gv = Object.assign({}, PINCA.g0), rg = BWGirar.norm(gv.r + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = BWGirar.norm(qg); gv.r = rg; porGiroCel(cel(CSEL), gv); } }
+      if (PINCA && CSEL >= 0) { var ks = Object.keys(DEDOS); if (ks.length >= 2) { var q2 = PINCA.g.mover(DEDOS[ks[0]], DEDOS[ks[1]]), e2 = PINCA.g.estado();   /* 22/12: folga antes de dar zoom ou girar (fotos-gesto.js) — um toque leve não mexe */
+        if (e2.zoom) cel(CSEL).z = lim(PINCA.z * q2.esc, 1, 4); if (e2.giro && window.BWGirar) { var gv = Object.assign({}, PINCA.g0); gv.r = BWGirar.norm(BWFotoGesto.ima(gv.r + q2.ang)); porGiroCel(cel(CSEL), gv); }
         ver(); } return; }
       if (!ARR) return; var dx = ev.clientX - ARR.x0, dy = ev.clientY - ARR.y0; if (!ARR.mexeu && Math.hypot(dx, dy) < 5) return; ARR.mexeu = true; ev.preventDefault();
       if (ARR.k === "item") { var o = (ISEL.k === "t" ? P.textos : P.ades)[ISEL.i]; if (!o) return; var nx = ARR.ox + dx / ARR.r.width, ny = ARR.oy + dy / ARR.r.height; if (ev.shiftKey) { if (Math.abs(dx) > Math.abs(dy)) ny = ARR.oy; else nx = ARR.ox; } o.x = lim(nx, -0.2, 1.2); o.y = lim(ny, -0.2, 1.2); ver(); return; }
@@ -1424,6 +1428,7 @@
     if (document.fonts) pronto().then(function () { MINIS = {}; MINI_GER++; desenharModelos(); ver(); }).catch(function () { });
     window.addEventListener("bw-conv-img", function () { ver(); });
     window.__colagem = { abrirTela: abrirTela, fecharTela: fecharTela, tela: function () { return TELA; }, abrirCartao: abrirCartao, htmlCartao: htmlCartao, reagir: reagir, vivo: function () { return { itens: Object.keys(VIVO).length, toques: TOQUES.length }; }, itemEm: itemEm, P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo, mudarSlides: mudarSlides, nSlides: function () { return nSlides(P); }, layDe: function () { return layDe(P); }, usarTrilha: usarTrilha, som: function () { return SOM; }, somDoVideo: somDoVideo, videoSlides: videoSlides, exp: function () { return EXP; } };
+    if (ESCOLA) { ESCOLA.aoMudar(function () { MINIS = {}; MINI_GER++; desenharModelos(); desenharAdesivos(); ver(); }); ESCOLA.pronta().then(function () { MINIS = {}; MINI_GER++; desenharModelos(); ver(); }); }
     window.__fcPronto = true;
   }
   var ALC = null;

@@ -399,6 +399,66 @@ body{padding-top:env(safe-area-inset-top,0px)}
 .ed-masc line{stroke:#fff;stroke-width:1.5}.ed-masc .b{fill:#fff;stroke:#111;stroke-width:2}.ed-masc .g{fill:#111;stroke:#fff;stroke-width:2}.ed-masc .gi{stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .chip.ck-cor{display:inline-flex;align-items:center;padding:6px 10px}
 #ed .bwg input[type=range]{accent-color:#fff}#ed .bwg button.on{color:#111!important;background:#fff!important;border-color:#fff!important}
+.ed-palco{touch-action:none}
+.ed-mini{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);z-index:7;display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(6,8,13,.82);border:1px solid rgba(245,241,234,.18);box-shadow:0 6px 18px rgba(0,0,0,.45)}.ed-mini[hidden]{display:none}
+.ed-mini button{width:42px;height:38px;border:0;border-radius:999px;background:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.ed-mini button.on{background:#fff;color:#111}
+.ed-mini svg,.cam-o svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bwf-menu{overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;max-height:min(66vh,520px)}body .bwf-menu button:hover,body .bwf-menu button:focus{background:rgba(255,255,255,.12)}@media (hover:none){body .bwf-menu button:hover:not(:active),body .bwf-menu button:focus:not(:active){background:transparent}.bwf-menu button{min-height:44px}}
+.cam-l .cam-n i img{width:30px;height:30px;object-fit:cover;border-radius:6px;display:block;background:#2a303c}.cam-l .cam-n i{width:30px!important}
+.cam-l.cam-solta{transform:scale(1.02);border-color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+@media (max-width:899.98px){
+  /* lista de camadas EMBAIXO, no lugar dos controles: a foto fica à vista e a mudança aparece na hora (a gaveta cobria a foto) */
+  .ed.cam-aberto .ed-cam{position:static;order:2;width:auto;height:min(38vh,320px);flex:none;box-shadow:none;border-left:0;border-top:1px solid rgba(245,241,234,.1)}
+  .ed.cam-aberto .ed-centro{order:1}.ed.cam-aberto .ed-painel{order:3}.ed.cam-aberto :is(.ed-ctrl,.ed-fotos){display:none!important}
+  .ed-cam .cam-pega{width:40px;height:46px;font-size:18px}.ed-cam .cam-l button,.ed-cam .cam-l .cam-o{min-width:40px;height:46px}.ed-cam .cam-l .cam-m{min-width:36px;font-size:12px;opacity:.85}.ed-cam .cam-l .cam-n{font-size:13px}
+  .ed-cam-top button{height:36px;min-width:40px}
+  /* ORGANIZAÇÃO (22/12, dono): 1 barra de ferramentas (ícone + nome) · 2 seções em TEXTO com risco embaixo · 3 opções em pílula lisa · 4 uma barra de ajuste. Só o escolhido fica branco. */
+  #ed .ed-top{gap:2px;padding-left:6px;padding-right:10px}
+  #ed .ed-top .ed-b:not(.pri){background:none!important;border-color:transparent!important;box-shadow:none!important;min-width:44px;width:44px;padding:0;color:#F5F1EA!important}#ed .ed-top .ed-b:not(.pri) svg{width:22px;height:22px}#ed .ed-top .ed-b.on:not(.pri){background:rgba(255,255,255,.16)!important}
+  #ed #edAuto,#ed #edComparar{display:none}#ed #edOriginal .rot,#ed #edCam .rot{display:none}
+  #ed #edSalvar{background:#fff!important;color:#111!important;border-color:#fff!important;box-shadow:none!important;border-radius:999px;padding:0 16px;margin-left:6px}#ed #edSalvar *{color:#111!important}#ed #edSalvar svg{display:none}#ed #edSalvar .rot{display:inline;font-size:13px;letter-spacing:0;text-transform:none}
+  #ed .ed-abas{gap:0;padding:4px 4px 6px}#ed .ed-abas button{flex:0 0 64px;padding:7px 0 5px;gap:4px;border-radius:12px;color:#8d95a3;box-shadow:none;background:none}#ed .ed-abas button[hidden]{display:none}#ed .ed-abas .ab-rot{display:block;font:500 10.5px var(--bw-font-texto);letter-spacing:0}
+  #ed .ed-abas button.on{color:#fff}#ed .ed-abas button.on .ab-rot{font-weight:700}#ed .ed-abas button.on svg{filter:none}#ed .ed-abas button svg{width:22px;height:22px}
+  #ed .ed-ctrl{padding:6px 14px 8px}#ed .ed-ctrl.grupado{gap:10px}
+  .grp-topo{display:flex;align-items:center;gap:8px;flex:none;min-width:0}.grp-topo .grp-barra{flex:1;min-width:0}
+  #ed .grp-barra{gap:18px}#ed .grp-b{position:relative;background:none;border-radius:0;padding:8px 0 7px;font:600 13px var(--bw-font-texto);letter-spacing:0;color:#8d95a3;border-bottom:2px solid transparent}#ed .grp-b.on{background:none;color:#fff;border-bottom-color:#fff}
+  #ed .grp-b.mexido::after{content:"";position:absolute;top:5px;right:-7px;width:5px;height:5px;border-radius:50%;background:#fff}
+  .c-acoes{display:flex;align-items:center;gap:2px;flex:none;padding-left:6px;border-left:1px solid rgba(245,241,234,.12)}.c-acoes button{height:36px;min-width:38px;border:0;border-radius:10px;background:none;color:#F5F1EA;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation}.c-acoes button:active{background:rgba(255,255,255,.16)}
+  .c-acoes svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.c-acoes .ac-esc{font:600 12px var(--bw-font-texto);padding:0 10px;background:rgba(255,255,255,.1);height:30px;border-radius:999px;white-space:nowrap}
+  #ed .ed-ctrl .chip:not(.selo){background:rgba(255,255,255,.08);border:1px solid transparent;color:#d6dae1;padding:9px 14px;font:600 12.5px var(--bw-font-texto);letter-spacing:0;box-shadow:none}#ed .ed-ctrl .chip.on:not(.selo){background:#fff;color:#111!important}#ed .ed-ctrl .chip.perigo{color:#f2a0a2}
+  #ed :is(.chip,.fm-bt,.ic-bt,.flt,.flt *){text-transform:none;letter-spacing:0}#ed .grp-rol>.grp-tit{display:none}#ed .fx-alvo>span{display:none}#ed .fx-alvo{margin:0}
+  #ed .cam-acoes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#ed .cam-acoes .chip{background:rgba(255,255,255,.08);border-color:transparent;font:600 12px var(--bw-font-texto);padding:10px 14px}
+  #ed .sl-fila{gap:4px}#ed .sl-chip,#ed .sl-chip.on{min-width:66px;border:0!important;border-radius:12px;padding:6px 10px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;background:none!important;color:#8d95a3!important;font:600 12.5px var(--bw-font-texto)}#ed .sl-chip.on{background:rgba(255,255,255,.13)!important;color:#fff!important}
+  #ed .sl-chip::after,#ed .sl-chip.mexido::after{content:attr(data-val);position:static;width:auto;height:auto;border-radius:0;background:none;font:500 11px var(--bw-font-texto);opacity:.55;font-variant-numeric:tabular-nums}#ed .sl-chip.mexido::after{opacity:1;color:#fff}
+  #ed .grp:has(.sl-fila) .grp-sl>.sl>span{display:none}#ed .grp:has(.sl-fila) .grp-sl>.sl{display:flex;align-items:center;gap:12px}#ed .grp:has(.sl-fila) .grp-sl>.sl[hidden]{display:none}#ed .grp:has(.sl-fila) .grp-sl>.sl input{flex:1;min-width:0;width:0}
+  /* 22/12 (referências do dono: Lightroom e Photoshop Express): barra de ajuste no ALTO do painel, colada na foto → seções → opções → ferramentas; painel cinza separado da foto preta */
+  #ed .ed-painel{background:#16181d;border-top:0}#ed .ed-abas{border-top:1px solid rgba(245,241,234,.1)}#ed .ed-palco{background:#07080b}
+  #ed .ed-ctrl.grupado>.grp.on{display:contents}#ed .ed-ctrl.grupado{padding-top:10px}
+  #ed .ed-ctrl.grupado .grp-sl{order:-3}#ed .ed-ctrl.grupado>.grp-antes{order:-2}#ed .ed-ctrl.grupado>:is(.grp-topo,.grp-barra){order:-1}
+  #ed .ed-ctrl .grp-sl .sl input,#ed .grp-antes .sl input{height:30px}#ed .grp-sl .sl>span,#ed .grp-antes .sl>span{font:600 12.5px var(--bw-font-texto);color:#d6dae1}
+  #ed .grp-antes:has(.sl){overflow:visible}#ed .grp-antes .sl{flex:1 1 auto!important;display:flex;align-items:center;gap:12px}#ed .grp-antes .sl input{flex:1;min-width:0;width:0}#ed .sl output{min-width:34px;text-align:right}
+  #ed .grp-barra{justify-content:safe center}#ed .grp-topo .grp-barra{justify-content:flex-start}
+  #ed .sl-chip svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:2px}#ed .sl-chip,#ed .sl-chip.on{min-width:74px;font-weight:500}#ed .sl-chip.on{font-weight:600}
+  .ac-px{font:500 11.5px var(--bw-font-texto);color:#8d95a3;white-space:nowrap;font-variant-numeric:tabular-nums;padding:0 2px 0 4px}
+  #ed .ed-abas button.on{background:rgba(255,255,255,.1)}
+  /* painel TRANSPARENTE por cima da foto (dono, 22/12) */
+  #ed .ed-painel{position:relative;z-index:20}#ed.sobre .ed-ctrl{position:absolute;left:0;right:0;bottom:100%;box-sizing:border-box;background:linear-gradient(180deg,rgba(12,14,18,.6),rgba(12,14,18,.74) 34%,rgba(12,14,18,.8));transition:background .15s}
+  #ed.sobre .ed-fotos:not(:empty)~.ed-ctrl{bottom:100%}#ed.sobre .ed-ctrl :is(.grp-b,.sl-chip,.sl>span,output){text-shadow:0 1px 3px rgba(0,0,0,.75)}#ed.sobre .ed-ctrl :is(.grp-b:not(.on),.sl-chip:not(.on)){color:#c3c8d1!important}
+  #ed.sobre .ed-ctrl .chip:not(.on):not(.selo){background:rgba(40,44,54,.78)}
+  #ed.sobre .sl input[type=range]::-webkit-slider-runnable-track{background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.35)}#ed.sobre .sl input[type=range]::-moz-range-track{background:rgba(255,255,255,.6)}
+  #ed.vendo .ed-ctrl{background:none}#ed.vendo .ed-ctrl :is(.grp-topo,.grp-barra,.grp-rol,.grp-nota,.grp-bl,.sl:not(.mexe),.c-acoes){opacity:0}#ed.vendo .ed-mini{opacity:0}#ed .ed-ctrl :is(.grp-topo,.grp-barra,.grp-rol){transition:opacity .15s}
+  #ed.vendo .sl.mexe{background:rgba(12,14,18,.62);border-radius:999px;padding:2px 14px;margin:0 -6px;width:auto!important}#ed.vendo .sl.mexe>span{display:block!important}
+  /* MESMO JEITO DO EDITOR DE VÍDEO (assets/ve-app.css): fundo #0b0c10, faixa #15171d, botões 70 px com letra 600 11 px, ‹ de voltar preso à esquerda, coluna rápida ao lado, botão principal ciano */
+  #ed,#ed .ed-palco{background:#0b0c10}#ed .ed-top{background:#0b0c10;border-bottom:0;padding-left:10px;padding-right:10px;gap:4px}#ed .ed-top .ed-b:not(.pri){width:40px;min-width:40px;height:40px;border-radius:12px;color:#E8EAEE!important}
+  #ed #edSalvar{height:36px;min-height:36px;border-radius:11px;background:#21D4E4!important;border-color:#21D4E4!important;color:#06222a!important}#ed #edSalvar *{color:#06222a!important}#ed #edSalvar .rot{font:800 14px Inter,sans-serif}
+  #ed .ed-painel{background:#15171d}#ed .ed-abas{background:#15171d;border-top:1px solid rgba(255,255,255,.06);padding:4px 8px;gap:2px;position:relative}
+  #ed .ed-abas button{flex:0 0 70px;height:62px;padding:4px;gap:5px;justify-content:center;border-radius:12px;color:#E8EAEE}#ed .ed-abas .ab-rot{font:600 11px/1.15 Inter,sans-serif}#ed .ed-abas button.on{background:#2b2e38;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}#ed .ed-abas button.perigo{color:#ff9a9a}
+  #ed .ed-abas button.volta{flex:0 0 44px;margin-right:6px;border-radius:10px;background:#22252d;position:sticky;left:0;z-index:2;box-shadow:8px 0 10px #15171d,-8px 0 0 #15171d}#ed .ed-abas button.volta .ab-rot{display:none}
+  #ed .ed-mini{left:auto;right:4px;bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column;gap:6px;padding:5px 3px;border-radius:14px;background:rgba(27,29,36,.82);border:1px solid rgba(255,255,255,.08)}#ed .ed-mini button{width:40px;height:40px;border-radius:12px;color:#E8EAEE}#ed .ed-mini button.on{background:#fff;color:#111}#ed .ed-mini .perigo{color:#ff9a9a}
+  #ed .ed-ctrl .chip:not(.selo):not(.on){background:#22252d}#ed .c-acoes .ac-esc{background:#22252d}#ed .fm-bt{background:#22252d;border-color:transparent}#ed .fm-bt.on{border-color:#fff;background:#2b2e38}
+  .ed.cam-aberto .ed-cam{background:#17191f;border-radius:18px 18px 0 0}
+  .ed.tela-curta .ed-painel{padding-bottom:0}.ed.tela-curta .ed-abas{padding-bottom:6px}
+}
 body .bwl-caixa,body .bwl-alca{border-color:#fff}   /* 22/12: camada escolhida com alças brancas (só aqui; bw-livre.js é de várias ferramentas) */
 </style>
 <script src="assets/modos.js?v=20"></script>
@@ -438,7 +498,7 @@ body .bwl-caixa,body .bwl-alca{border-color:#fff}   /* 22/12: camada escolhida c
       <div class="ed-cam-corpo" id="camCorpo"></div>
     </aside>
     <div class="ed-centro">
-      <div class="ed-palco" id="palco"><canvas id="cv" aria-label="Prévia da foto"></canvas><div class="ed-dica" id="dica"></div>
+      <div class="ed-palco" id="palco"><canvas id="cv" aria-label="Prévia da foto"></canvas><div class="ed-dica" id="dica"></div><div class="ed-mini" id="edMini" hidden role="group" aria-label="Escolhido"></div>
         <div class="ed-comp" id="compModo" hidden role="group" aria-label="Jeito de comparar"><button type="button" data-comp="div">DIVISOR</button><button type="button" data-comp="lado">LADO A LADO</button></div>
         <div class="ed-ocup" id="ocup" hidden></div></div>
       <div class="ed-faixa" id="faixa" aria-label="Filtros"></div>
@@ -473,7 +533,8 @@ body .bwl-caixa,body .bwl-alca{border-color:#fff}   /* 22/12: camada escolhida c
 <script src="assets/fotos-local.js?v=2"></script>
 <script src="assets/fotos-recorte.js?v=2"></script>
 <script src="assets/bw-heic.js?v=1"></script>
-<script src="assets/fotos.js?v=34"></script>
+<script src="assets/fotos-gesto.js?v=2"></script>
+<script src="assets/fotos.js?v=35"></script>
 <script src="assets/fotos-inicio.js?v=2"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha
 
 **Arquivos principais:** colagem.html, assets/colagem.js, assets/bw-trilhas.js
 
-## Regras e erros já vividos nesta área (10)
+## Regras e erros já vividos nesta área (12)
 
 254. FOTO COLAGEM (colagem.html + assets/colagem.js; dono: "formatos e sistemas de colagem como os do Canva, modelos prontos, visual realista, a
      colagem se montando aos poucos"): ferramenta própria em canvas 2D — modelo novo = UMA linha M(...) (grade + estilo + fundo + textos + ícones +
@@ -82,6 +82,18 @@ Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha
   BWColCel.grupos(caixa) no fim. (a) O ＋ da foto é um input de arquivo de verdade por cima do desenho, REAPROVEITADO entre os redesenhos (apagar o input com a galeria
   aberta perde a foto). (b) Trocar foto: esvaziar o lugar ANTES de importar, senão a nova entra também no 1º vazio. (c) Medir ao redimensionar usa o desenho ANTERIOR
   (GEO) com a grade nova: conferir se a célula ainda é polígono. (d) Sem texto de explicação nos painéis (dono: "tire os textos"). Teste: teste_colagem_celular.py.
+435. **EDITOR DE FOTOS no celular: gesto com folga, camada atrás da foto e faixa que muda (22/12, dono: "um toque leve e ela gira e ainda dá um zoom", "scroll travado", "use o mesmo
+  princípio do editor de vídeo").** (a) Dois dedos passam por `BWFotoGesto` (assets/fotos-gesto.js, antes do fotos.js e do colagem-cel.js): arrastar, zoom e giro só começam depois da folga e contam
+  dali; a FOTO não gira com os dedos (só em CORTE) e o giro nunca troca o formato. (b) Dedo que o iPhone não avisou que saiu vira "segundo dedo": limpar a lista de dedos quando chega um toque
+  `isPrimary`. (c) A foto tem lugar na ordem das camadas ("foto" em `f.ordem`): dá para mandar atrás dela. (d) Todo menu que rola entra na lista que deixa o touchmove passar (`.bwf-menu`).
+  (e) Dois dedos na camada aumentam sem deformar; deformar é só pelas alças (muda a 195). (f) A faixa de baixo muda com o item escolhido (`desenharAbas`), as abas fora da vez ficam `hidden`, não somem.
+  (g) Nunca `padding` inteiro no `.ed-top`: apaga a área do relógio do iPhone; mexer só nos lados. (h) Um clique da faixa = UM ouvinte: conferir DUPLICAR fazendo uma cópia só.
+  (i) Trocar de ferramenta avisa "resize", que fecha o menu: abrir o menu ~90 ms depois. Teste: teste_fotos_dedo.py.
+436. **FOTO COLAGEM: ESCOLINHA (`colagem-escolinha.js`, 22/12, dono: "crie um tipo chamado Escolinha", "use só as capas e logos, sem utilizar as pessoas").** (a) Cliente vira ASSUNTO da
+  colagem num arquivo próprio (itens, fundos, modelos), só com a logo original como arquivo e o resto desenhado; nunca foto de elenco, nem marca de emissora ou patrocinador, nem dia e horário fixo
+  (muda: fica "DIA E HORÁRIO"). (b) A logo é um ITEM trocável (`esclogo`), guardada em `ui_colagem_logo`, só no aparelho; toda arte com logo usa esse item. (c) Texto amarelo não vai sobre fundo
+  amarelo; título não encosta em antena, pontinhos nem logo: conferir na FOLHA com letras reais. (d) Drive pelo conector: consultar UMA pasta por vez (`parentId = X`); duas com "or" ou `ancestors`
+  voltam vazias. Teste: teste_colagem_escolinha.py.
 
 ## Pendências abertas (5)
 
@@ -94,7 +106,6 @@ Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 30/11/2026 23:40 · Claude (dono: "mostre mais as ferramentas em funcionamento" + "faça a locução com a propaganda do app completo"): propaganda BW APPS completa com voz (Marcio, 48 s, 1 take ~739 créditos) — docs/reels/hype.py bwapps_voz: elemento novo "uso" passa os quadros REAIS dos tutoriais no celular com o dedo tocando onde o tutorial toca (quadros.js) e o ícone do app ao lado; 8 apps (orçamento, vídeo, foto IA, colagem, PDF, CRM, painel, assistente) + "caro", "aparelhos". Tempos pelo silencedetect.
 - 11/12/2026 11:35 · Claude (dono: "ele é capaz de abrir ferramentas por voz?"): o assistente abria por voz só ~20 páginas antigas; agora abre também
   editor de vídeo, motion, telas, 3D, álbum, colagem/carrossel, press kit, personagens, Reels, Prompt IA, indicadores, pró-labore, conexões, BW Hub Pro
   ("meus apps"), academia, tutoriais, configurações, marketing, Minha empresa e Minha casa ("abre o editor de vídeo"). Itens novos entram ANTES dos
@@ -111,3 +122,4 @@ Colagens e carrosséis contínuos para Instagram em canvas: modelos em uma linha
 - 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.
 - 22/12/2026 16:51 · Claude: Claude (dono: 'Publique'): FOTO COLAGEM no celular refeita no molde do editor de fotos — colagem ocupa a tela, ferramentas só como ícone, tipos e estilos rolam para o lado, uma barra por vez, formato em ícone, sem textos de explicação; ▶ PREVIEW em tela cheia com barra da animação e VOLTAR (celular e PC); ＋ da foto abre a galeria daquele lugar e ⇄ troca a mídia; destaque branco; trocar foto não repete mais em outro lugar. colagem-cel.js e teste_colagem_celular novos. NÃO provado: iPhone real.
 - 22/12/2026 16:54 · Claude: Claude: FOTO COLAGEM — no app instalado do iPhone a barra de ícones não fica mais cortada embaixo (a tela era esticada para uma faixa que o iPhone não mostra).
+- 22/12/2026 18:37 · Claude: Claude (dono: 'após as modificações publica para os testadores no play store… e site, pc'): EDITOR DE FOTOS no celular no mesmo princípio do editor de vídeo — a faixa de baixo muda com o que está escolhido (foto × camada, texto, logo), botões rápidos ao lado, ajustes transparentes por cima da foto; dois dedos com folga (toque leve não gira nem dá zoom), a foto só gira em CORTE; camadas sobem, descem, vão para trás da foto e são arrastadas na lista; cadeado; menu rola até o fim; ajuste por camada. FOTO COLAGEM: assunto ESCOLINHA com 32 modelos (18 normais, 8 de Natal, 6 de Ano Novo) no visual das capas e com a logo original, sem pessoas; logo trocável pela da pessoa (fica no aparelho). fotos-gesto.js, colagem-escolinha.js, teste_fotos_dedo e teste_colagem_escolinha novos. NÃO provado: iPhone real.

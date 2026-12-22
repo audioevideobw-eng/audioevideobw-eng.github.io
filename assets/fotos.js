@@ -514,6 +514,9 @@
     var od = f.ordem || []; if (!od.length) return base;
     return base.map(function (it, i) { var p = od.indexOf(it.k); return { it: it, p: p < 0 ? 1e6 + i : p }; }).sort(function (a, b) { return a.p - b.p; }).map(function (z) { return z.it; });
   }
+  /* 22/12 (dono: "não consigo arrastar ela para baixo, como um take de vídeo"): a FOTO (base) também tem lugar na ordem ("foto" em f.ordem; sem ela = embaixo de tudo).
+     O que fica abaixo dela é desenhado ATRÁS — aparece onde a foto está vazada (recorte por cor, PNG, máscara). */
+  function atrasDe(f) { var od = f.ordem || [], pf = od.indexOf("foto"), r = {}; if (pf > 0) for (var i = 0; i < pf; i++) r[od[i]] = 1; return r; }
   function nomeCamada(it) {
     if (it.tipo === "l") return ["★", "Logo"];
     if (it.tipo === "t") return ["T", String(variaveis(it.o.txt, ATUAL) || "Texto").slice(0, 26)];
@@ -528,6 +531,7 @@
     gs.forEach(function (g) { ok[g.id] = g; });
     var seq = its.map(function (it, i) { var p = od.indexOf(it.k); return { k: it.k, p: p < 0 ? 1e6 + i : p }; });
     gs.forEach(function (g) { var p = od.indexOf("g:" + g.id); if (p >= 0) seq.push({ g: g.id, p: p + 0.5 }); });
+    seq.push({ k: "foto", p: od.indexOf("foto") });
     seq.sort(function (a, b) { return a.p - b.p; }); seq.reverse();
     var top = [], nos = {};
     function no(id) { if (!nos[id]) { nos[id] = { tipo: "g", id: id, g: ok[id], kids: [] }; top.push(nos[id]); } return nos[id]; }
@@ -550,14 +554,14 @@
   /* solta "ref" em relação a "alvo": onde = acima | abaixo | dentro | fundo */
   function soltarCamada(ref, alvo, onde) {
     var f = fotoAtual(); if (!f || ref === alvo) return false; var top = arvore(f), n = tirarDaArvore(top, ref); if (!n) return false;
-    if (onde === "fundo" || alvo === "foto") top.push(n);
+    if (ref === "foto" && onde === "dentro") onde = "abaixo"; if (onde === "fundo") top.push(n);
     else {
       var gi = -1, ki = -1, ti = -1;
       top.forEach(function (x, i) { if (x.tipo === "g" && alvo === "g:" + x.id) gi = i; if (x.tipo === "i" && x.k === alvo) ti = i; if (x.tipo === "g" && x.kids.indexOf(alvo) >= 0) { gi = i; ki = x.kids.indexOf(alvo); } });
       if (gi >= 0 && ki >= 0) {   /* alvo é uma camada dentro de pasta */
-        if (n.tipo === "g") top.splice(onde === "acima" ? gi : gi + 1, 0, n); else top[gi].kids.splice(onde === "acima" ? ki : ki + 1, 0, n.k);
+        if (n.tipo === "g" || ref === "foto") top.splice(onde === "acima" ? gi : gi + 1, 0, n); else top[gi].kids.splice(onde === "acima" ? ki : ki + 1, 0, n.k);
       } else if (gi >= 0) {       /* alvo é a pasta */
-        var G2 = top[gi]; if (n.tipo === "i" && (onde === "dentro" || (onde === "abaixo" && G2.g.aberto !== false && G2.kids.length))) { G2.kids.unshift(n.k); G2.g.aberto = true; }
+        var G2 = top[gi]; if (n.tipo === "i" && ref !== "foto" && (onde === "dentro" || (onde === "abaixo" && G2.g.aberto !== false && G2.kids.length))) { G2.kids.unshift(n.k); G2.g.aberto = true; }
         else top.splice(onde === "acima" ? gi : gi + 1, 0, n);
       } else if (ti >= 0) top.splice(onde === "acima" ? ti : ti + 1, 0, n);
       else top.unshift(n);
@@ -572,18 +576,21 @@
       else { if (ki < K.length - 1) { K.splice(ki + 1, 0, K.splice(ki, 1)[0]); } else { K.splice(ki, 1); top.splice(gi + 1, 0, { tipo: "i", k: k }); } }
     } else if (ti >= 0) { var n = top[ti], viz = top[ti - d];
       if (!viz) return;
-      if (n.tipo === "i" && viz.tipo === "g") { top.splice(ti, 1); if (d > 0) viz.kids.push(k); else viz.kids.unshift(k); viz.g.aberto = true; }
+      if (n.tipo === "i" && k !== "foto" && viz.tipo === "g") { top.splice(ti, 1); if (d > 0) viz.kids.push(k); else viz.kids.unshift(k); viz.g.aberto = true; }
       else { top.splice(ti, 1); top.splice(ti - d, 0, n); }
     } else return;
     gravarArvore(f, top);
   }
+  function pontaCamada(k, topo) { var f = fotoAtual(), top = arvore(f), n = tirarDaArvore(top, k); if (!n) return; if (topo) top.unshift(n); else top.push(n); gravarArvore(f, top); }
+  /* foto fechada (sem nada vazado) esconde o que foi para trás dela: dizer na hora, senão parece que a camada sumiu */
+  function avisaAtras(k) { var f = fotoAtual(); if (!f || !atrasDe(f)[k]) return; previa(); var a = LAY && LAY.alfa, v = 0; if (a) for (var i = 3; i < a.d.length; i += 4) if (a.d[i] < 128) v++; if (!a || v < a.w * a.h * 0.004) toast("Foi para trás da foto. Recorte o fundo dela para aparecer."); }
   function mascAlvo() { var f = fotoAtual(); if (!f) return null; if (CAM === "foto") return f.masc || (f.masc = { forma: "nenhuma", tracos: [], fundo: "#000000" }); var a = adsSel(); if (a && a.img) return a.masc || (a.masc = { forma: "nenhuma", tracos: [] }); return null; }
   async function addImagemCamada(arq) {
     var f = fotoAtual(); if (!f || !arq) return null;
     var im; try { var copia = arq.arrayBuffer ? new Blob([await arq.arrayBuffer()], { type: arq.type || "image/png" }) : arq; im = copia instanceof Blob ? await abrirImagem(copia, arq.name) : copia; } catch (e) { toast("Não consegui abrir essa imagem."); return null; }
     var id = uid("im"); CAM_IMG[id] = reduzir(im, 1600);
     var a = { id: uid("ad"), img: id, nome: String(arq.name || "Imagem").replace(/\.[^.]+$/, "").slice(0, 24), cx: 0.5, cy: 0.5, tam: 46, rot: 0, op: 100, sombra: false };
-    f.adesivos = (f.adesivos || []).concat([a]); ADS = a.id; CAM = "a:" + a.id; painel(); agendar(); return a;
+    f.adesivos = (f.adesivos || []).concat([a]); ADS = a.id; SEL = CAM = "a:" + a.id; if (!telaGrande() && $("ed").classList.contains("cam-aberto")) abrirPainelCamadas(false); painel(); agendar(); return a;
   }
   function desenharLogo(ox, P, lay) {
     var LG = logoAtual(); if (!LG) return;
@@ -595,6 +602,13 @@
     ox.globalAlpha = G.logo.op / 100; ox.drawImage(logoNaCor(LG, cor), lx, ly, lw, lh); ox.globalAlpha = 1;
     lay.logo = { x: lx, y: ly, w: lw, h: lh };
   }
+  /* 22/12 (dono): AJUSTES também na camada escolhida (a.aj, os mesmos nomes da foto). Ao mexer na barra calcula pequeno; ao soltar, inteiro. */
+  var AJC = {};
+  function ajustada(a, im) {
+    var g = AJC[a.id] || (AJC[a.id] = {}), lado = RAPIDO ? 700 : 1600, ch = JSON.stringify([a.img, a.ck || 0, a.aj, Math.min(lado, Math.max(im.width, im.height))]); if (g.ch === ch) return g.cv;
+    var k = Math.min(1, lado / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k)); var x = c.getContext("2d", { willReadFrequently: true }), v = { split: null }; x.drawImage(im, 0, 0, c.width, c.height);
+    AJ.forEach(function (q) { v[q[0]] = a.aj[q[0]] || 0; }); aplicarPixels(x, c.width, c.height, v); if (g.cv) g.cv.width = g.cv.height = 1; g.ch = ch; g.cv = c; return c;
+  }
   function desenharAdesivo(ctx, a, P, lay) {
     var s = Math.max(10, P.w * a.tam / 100), cx = P.x + a.cx * P.w, cy = P.y + a.cy * P.h;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate((a.rot || 0) * Math.PI / 180); if (a.esp || a.ev) ctx.scale(a.esp ? -1 : 1, a.ev ? -1 : 1); ctx.globalAlpha = (a.op == null ? 100 : a.op) / 100;
@@ -602,11 +616,12 @@
     if (a.mix && a.mix !== "source-over") ctx.globalCompositeOperation = a.mix;
     if (a.img) {
       var im = CAM_IMG[a.img]; if (!im) { ctx.restore(); return; } if (REC && REC.ativo(a.ck)) im = REC.cor(im, a.ck, true, 0, RAPIDO).j;
+      if (a.aj && Object.keys(a.aj).length) im = ajustada(a, im);
       h = s * im.height / im.width * (a.alt == null ? 100 : a.alt) / 100; var src = mascAtiva(a.masc) ? comMascara(im, a.masc, Math.round(w), Math.round(h)) : im;
       if (a.sombra) { ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = s * 0.05; ctx.shadowOffsetY = s * 0.015; }
       if (a.efs && a.efs.length && window.BWFotoFx) {   /* 24/11: EFEITOS na camada (guardados em cache; folga de 25% para rastro e brilho) */
         var W = Math.max(2, Math.round(w)), H = Math.max(2, Math.round(h)), pd = Math.round(Math.max(W, H) * 0.25), src0 = src;
-        var fx = BWFotoFx.cache(a.img + "|" + W + "x" + H + "|" + JSON.stringify(a.efs) + "|" + JSON.stringify([a.masc || null, a.ck || null]), function () {
+        var fx = BWFotoFx.cache(a.img + "|" + W + "x" + H + "|" + JSON.stringify(a.efs) + "|" + JSON.stringify([a.masc || null, a.ck || null, a.aj || null]), function () {
           var b = document.createElement("canvas"); b.width = W + pd * 2; b.height = H + pd * 2; b.getContext("2d").drawImage(src0, pd, pd, W, H); var r = BWFotoFx.aplicar(b, a.efs); if (r !== b) b.width = b.height = 1; return r; });
         ctx.drawImage(fx, -w / 2 - pd * w / W, -h / 2 - pd * h / H, fx.width * w / W, fx.height * h / H);
       } else ctx.drawImage(src, -w / 2, -h / 2, w, h);
@@ -631,7 +646,7 @@
       ctx.fillText(a.e, 0, s * 0.04);
     }
     ctx.restore();
-    if (lay) lay.ades.push({ id: a.id, x: cx - w / 2, y: cy - h / 2, w: w, h: h });
+    if (lay) lay.ades.push({ id: a.id, x: cx - w / 2, y: cy - h / 2, w: w, h: h, rot: a.rot || 0 });
   }
   function desenharOverlay(ctx, P, ov, forca) {
     if (!ov || ov === "nenhum") return;
@@ -857,7 +872,7 @@
       ["⧉ DUPLICAR", function () { var c = Object.assign({}, f, { masc: clone(f.masc || null), ck: clone(f.ck || null), aj: clone(f.aj), fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), mini: f.mini }); FOTOS.splice(i + 1, 0, c); ATUAL = i + 1; atualizarTudo("Foto duplicada"); }],
       ["◀ MOVER PARA A ESQUERDA", function () { if (i > 0) { FOTOS.splice(i - 1, 0, FOTOS.splice(i, 1)[0]); ATUAL = i - 1; atualizarTudo(); } }],
       ["MOVER PARA A DIREITA ▶", function () { if (i < FOTOS.length - 1) { FOTOS.splice(i + 1, 0, FOTOS.splice(i, 1)[0]); ATUAL = i + 1; atualizarTudo(); } }],
-      ["✦ COPIAR A EDIÇÃO DESTA PARA TODAS", function () { FOTOS.forEach(function (o) { if (o === f) return; o.aj = clone(f.aj); o.filtro = f.filtro; o.efs = clone(f.efs || []); o.zoom = f.zoom; o.adesivos = clone(f.adesivos || []); o.ia = clone(f.ia || IA0()); }); atualizarTudo("Edição copiada para todas"); if (iaAtiva(f)) iaAnalisar(true); }],
+      ["✦ COPIAR A EDIÇÃO DESTA PARA TODAS", function () { FOTOS.forEach(function (o) { if (o === f) return; o.aj = clone(f.aj); o.filtro = f.filtro; o.efs = clone(f.efs || []); o.zoom = f.zoom; o.adesivos = clone(f.adesivos || []); o.ordem = clone(f.ordem || []); o.ocultos = clone(f.ocultos || {}); o.travados = clone(f.travados || {}); o.ia = clone(f.ia || IA0()); }); atualizarTudo("Edição copiada para todas"); if (iaAtiva(f)) iaAnalisar(true); }],
       ["⇩ BAIXAR SÓ ESTA", function () { var a0 = ATUAL; ATUAL = i; exportar("uma").then(function () { ATUAL = a0; }); }],
       ["🗑 EXCLUIR DO EDITOR", function () { if (!confirm("Tirar esta foto do editor? (o arquivo no seu aparelho não é apagado)")) return; FOTOS.splice(i, 1); ATUAL = Math.min(ATUAL, FOTOS.length - 1); if (!FOTOS.length) { fecharEditor(false); desenharLista(); return; } atualizarTudo("Foto removida"); }, true]
     ]);
@@ -979,6 +994,10 @@
     if (MK && MK.modo === "desfocar") desfocarNaMasc(foto, MK);
     else if (MK) { var fxm = foto.getContext("2d"), mkc = mascaraCanvas(MK, foto.width, foto.height); fxm.globalCompositeOperation = "destination-in"; fxm.drawImage(mkc, 0, 0); fxm.globalCompositeOperation = "source-over"; mkc.width = mkc.height = 1;
       if (MK.fundo && MK.fundo !== "transp") { ox.fillStyle = MK.fundo; ox.fillRect(P.x, P.y, P.w, P.h); } else ox.clearRect(P.x, P.y, P.w, P.h); }
+    var tras = atrasDe(f), desenhaIt = function (it) { if (ocultoK(f, it.k)) return; if (it.tipo === "a") desenharAdesivo(ox, it.o, P, lay); else if (it.tipo === "t") desenharTexto(ox, it.o, P, i, lay); else desenharLogo(ox, P, lay); };
+    lay.ades = []; lay.tras = tras;
+    if (!alvo.semSobre && Object.keys(tras).length) { itensDe(f).forEach(function (it) { if (tras[it.k]) desenhaIt(it); });
+      var ma = document.createElement("canvas"); ma.width = 72; ma.height = Math.max(1, Math.round(72 * P.h / P.w)); var mac = ma.getContext("2d", { willReadFrequently: true }); mac.drawImage(foto, 0, 0, ma.width, ma.height); lay.alfa = { w: ma.width, h: ma.height, d: mac.getImageData(0, 0, ma.width, ma.height).data }; ma.width = ma.height = 1; }
     ox.drawImage(foto, P.x, P.y, P.w, P.h); ox.restore();
     if (TM && TM.depois) TM.depois(ox, W, H, P, z, B);
     foto.width = foto.height = 1;
@@ -986,11 +1005,7 @@
     if (B.est === "cantos") { var cm = Math.min(W, H), m = cm * Math.max(0.025, B.esp / 100), L = cm * 0.09; ox.strokeStyle = B.cor; ox.lineWidth = Math.max(2, cm * 0.008); ox.lineCap = "square";
       [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function (k) { ox.beginPath(); ox.moveTo(k[0], k[1] + L * k[3]); ox.lineTo(k[0], k[1]); ox.lineTo(k[0] + L * k[2], k[1]); ox.stroke(); }); }
     if (!alvo.semAjustes) desenharOverlay(ox, P, G.overlay, G.overlayForca);
-    lay.ades = [];
-    if (!alvo.semSobre) itensDe(f).forEach(function (it) {
-      if (ocultoK(f, it.k)) return;
-      if (it.tipo === "a") desenharAdesivo(ox, it.o, P, lay); else if (it.tipo === "t") desenharTexto(ox, it.o, P, i, lay); else desenharLogo(ox, P, lay);
-    });
+    if (!alvo.semSobre) itensDe(f).forEach(function (it) { if (!tras[it.k]) desenhaIt(it); });
     /* 08/12: camadas de ajuste marcadas "POR CIMA DE TUDO" valem também nos textos, adesivos, imagens e logo (só dentro da área da foto) */
     if (!alvo.semAjustes && window.BWFotoLocal && f.locais && f.locais.some(function (l) { return l.sobre; })) {
       var Ls = (fonte === f.prev ? f.locais : BWFotoLocal.limparVer(f.locais)).filter(function (l) { return l.sobre; }), pw2 = Math.max(1, Math.round(P.w)), ph2 = Math.max(1, Math.round(P.h)), tc = document.createElement("canvas"); tc.width = pw2; tc.height = ph2;
@@ -1018,8 +1033,12 @@
     marcarHist();
     gravarUi("ui_fotos_ultimo", { saida: G.saida });
   }
+  /* 22/12 (dono: "transparência por cima deixando a visualização da tela"): no celular o painel fica POR CIMA da foto e ela não encolhe ao abrir a ferramenta. Onde é preciso
+     tocar na foto inteira (corte, máscara, recorte, camada, texto, adesivo, logo) o painel continua transparente, mas a foto sobe para caber toda. */
+  function sobreFoto() { return !telaGrande() && /^(ajustes|filtros|efeitos|fundo|borda|preset)$/.test(ABA) && !$("ed").classList.contains("cam-aberto"); }
+  function ajeitar(H) { var c = $("ctrl"), cob = $("ed").classList.contains("sobre") ? c.offsetHeight : 0, ph = $("palco").clientHeight, d = cob ? Math.max(0, Math.min(cob / 2, (ph - H) / 2 - 4)) : 0; cv.style.transform = d ? "translateY(" + -Math.round(d) + "px)" : ""; if ($("compModo")) $("compModo").style.bottom = cob ? cob + 8 + "px" : ""; if ($("edMini")) $("edMini").style.top = telaGrande() ? "" : (ph - cob) / 2 + "px"; }
   function previa() {
-    if ($("ed").hidden) return;
+    if ($("ed").hidden) return; $("ed").classList.toggle("sobre", sobreFoto());
     var f = FOTOS[ATUAL], palco = $("palco");
     if (!f) { cv.width = cv.height = 1; $("dica").textContent = "Adicione fotos para começar."; return; }
     var pw = Math.max(200, palco.clientWidth - 24), ph = Math.max(160, palco.clientHeight - 24), dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -1033,7 +1052,7 @@
       xl.drawImage(a2, 0, 0, W, H); xl.drawImage(c, hz ? W + gp : 0, hz ? 0 : H + gp);
       rotulo(xl, "ANTES", 10 * dpr, 10 * dpr, "left"); rotulo(xl, "DEPOIS", (hz ? W + gp : 0) + 10 * dpr, (hz ? 0 : H + gp) + 10 * dpr, "left");
       a2.width = a2.height = 1; c.width = c.height = 1; LAY = null;
-      var sl2 = Math.min(pw / cv.width, ph / cv.height); cv.style.width = Math.round(cv.width * sl2) + "px"; cv.style.height = Math.round(cv.height * sl2) + "px"; cv.dataset.modo = "lado";
+      var sl2 = Math.min(pw / cv.width, ph / cv.height); cv.style.width = Math.round(cv.width * sl2) + "px"; cv.style.height = Math.round(cv.height * sl2) + "px"; cv.dataset.modo = "lado"; ajeitar(cv.height * sl2);
       $("dica").textContent = ""; return;
     }
     cv.dataset.modo = SEGURA ? "antes" : COMPARAR ? "div" : "";
@@ -1050,12 +1069,14 @@
     }
     if (G.car.n > 1) { x.save(); x.setLineDash([8 * dpr, 6 * dpr]); x.strokeStyle = "rgba(255,255,255,.95)"; x.lineWidth = 2 * dpr; for (var k = 1; k < G.car.n; k++) { x.beginPath(); x.moveTo(W * k / G.car.n, 0); x.lineTo(W * k / G.car.n, H); x.stroke(); } x.restore(); }
     if (PINTA && !SEGURA) { x.save(); x.strokeStyle = "#B79CFF"; x.lineWidth = 2 * dpr; x.setLineDash([8 * dpr, 5 * dpr]); var pb = PINTA.alvo === "foto" ? LAY.P : (LAY.ades || []).filter(function (t) { return "a:" + t.id === PINTA.alvo; })[0]; if (pb) x.strokeRect(pb.x, pb.y, pb.w, pb.h); x.restore(); }
-    if ((ABA === "adesivos" || ABA === "camadas") && ADS && !SEGURA) { var ab = (LAY.ades || []).filter(function (t) { return t.id === ADS; })[0]; if (ab) { contorno(x, ab.x, ab.y, ab.w, ab.h, dpr); } }
-    if (SEL && !SEGURA && !PINTA) { var sb = caixaDe(SEL); if (sb) { contorno(x, sb.x, sb.y, sb.w, sb.h, dpr); } }
+    if ((ABA === "adesivos" || ABA === "camadas") && ADS && !SEGURA) { var ab = (LAY.ades || []).filter(function (t) { return t.id === ADS; })[0]; if (ab) { contorno(x, ab.x, ab.y, ab.w, ab.h, dpr, ab.rot); } }
+    if (GUIA && !SEGURA) { x.save(); x.strokeStyle = "#fff"; x.lineWidth = 1.5 * dpr; x.shadowColor = "#000"; x.shadowBlur = 3 * dpr; x.beginPath(); if (GUIA.x) { x.moveTo(LAY.P.x + LAY.P.w / 2, LAY.P.y); x.lineTo(LAY.P.x + LAY.P.w / 2, LAY.P.y + LAY.P.h); } if (GUIA.y) { x.moveTo(LAY.P.x, LAY.P.y + LAY.P.h / 2); x.lineTo(LAY.P.x + LAY.P.w, LAY.P.y + LAY.P.h / 2); } x.stroke(); x.restore(); }
+    mini();
+    if (SEL && !SEGURA && !PINTA) { var sb = caixaDe(SEL); if (sb) { contorno(x, sb.x, sb.y, sb.w, sb.h, dpr, sb.rot); } }
     if (ABA === "texto" && TXT && !SEGURA) { var tb = LAY.textos.filter(function (t) { return t.id === TXT; })[0]; if (tb) { contorno(x, tb.x, tb.y, tb.w, tb.h, dpr); } }
     c.width = c.height = 1;
-    var s = Math.min(pw / W, ph / H); cv.style.width = Math.round(W * s) + "px"; cv.style.height = Math.round(H * s) + "px";
-    var dicas = { foto: CORTANDO ? "Puxe as bordas da caixa" : telaGrande() ? "Arraste a foto para escolher o corte · roda do mouse = zoom" : "Arraste a foto · pinça = zoom", texto: G.textos.length ? "Arraste o texto na foto para mudar de lugar" : "", logo: G.logo.on ? "Arraste a logo na foto para mudar de lugar" : "", mascara: DESENHA ? "Contorne com o dedo o que vai na máscara" : AJM ? "Arraste, estique e gire a máscara" : "", recorte: PEGACOR ? "Toque na cor que vai sair" : "" };
+    var s = Math.min(pw / W, ph / H); cv.style.width = Math.round(W * s) + "px"; cv.style.height = Math.round(H * s) + "px"; ajeitar(H * s);
+    var dicas = { foto: !telaGrande() && !CORTANDO ? "" : CORTANDO ? "Puxe as bordas da caixa" : telaGrande() ? "Arraste a foto para escolher o corte · roda do mouse = zoom" : "Arraste a foto · pinça = zoom", texto: G.textos.length ? "Arraste o texto na foto para mudar de lugar" : "", logo: G.logo.on ? "Arraste a logo na foto para mudar de lugar" : "", mascara: DESENHA ? "Contorne com o dedo o que vai na máscara" : AJM ? "Arraste, estique e gire a máscara" : "", recorte: PEGACOR ? "Toque na cor que vai sair" : "" };
     var nova = SEGURA ? "" : PINTA ? (PINTA.modo === "volta" ? "Pinte para TRAZER DE VOLTA" : "Pinte o que quer ESCONDER") : COMPARAR ? "Arraste para comparar antes e depois" : (dicas[ABA] || (FOTOS.length > 1 ? (ATUAL + 1) + " de " + FOTOS.length + " · " + f.nome : ""));
     if ($("dica").textContent !== nova) { $("dica").textContent = nova; $("dica").classList.remove("some"); clearTimeout(tDica); tDica = setTimeout(function () { $("dica").classList.add("some"); }, 3500); }
   }
@@ -1063,41 +1084,47 @@
   /* ---------- arrastar na prévia (corte, texto, logo, comparar) ---------- */
   var ptrs = {}, gesto = null;
   function noCanvas(ev) { var r = cv.getBoundingClientRect(); return { x: (ev.clientX - r.left) * cv.width / r.width, y: (ev.clientY - r.top) * cv.height / r.height, fx: (ev.clientX - r.left) / r.width, fy: (ev.clientY - r.top) / r.height, r: r }; }
-  function dentro(p, b) { return b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
+  function dentro(p, b) { if (b && b.rot) { var gr = -b.rot * Math.PI / 180, mx = b.x + b.w / 2, my = b.y + b.h / 2, ex = p.x - mx, ey = p.y - my; p = { x: mx + ex * Math.cos(gr) - ey * Math.sin(gr), y: my + ex * Math.sin(gr) + ey * Math.cos(gr) }; } return b && p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h; }
   /* 22/11 (dono: "a foto está estática, não dá para usar o toque"): o DEDO mexe em tudo, em qualquer aba — um dedo ARRASTA o item que está
      por cima (texto, adesivo, imagem, forma, logo), DOIS dedos ESTICAM (e giram, nas camadas), dois dedos fora de item = zoom da foto;
      SEGURAR 0,5 s parado abre as OPÇÕES (frente, trás, duplicar, excluir…). O segundo dedo pode cair fora da foto: ouvimos o palco inteiro. */
   var SEL = null, palcoEl = $("palco");
   /* 22/12 (dono): a FOTO só anda, estica e gira com o dedo na ferramenta CORTE (ou com a Mão/Corte do computador). Nas outras ela fica parada —
      rolar as opções e esbarrar na foto não tira mais o enquadramento do lugar. Texto, adesivo, imagem e logo continuam sendo arrastados. */
-  function fotoSolta() { var fe = window.BWFerr ? BWFerr.atual() : ""; return ABA === "foto" || fe === "h" || fe === "c"; }
-  function caixaDe(k) { if (!LAY || !k) return null; if (k === "logo") return LAY.logo; var id = k.slice(2), l = k[0] === "t" ? LAY.textos : LAY.ades; return (l || []).filter(function (b) { return b.id === id; })[0]; }
+  /* 22/12 (dono: "ao clicar sobre a foto ela é selecionada… cadeado como no editor de vídeo"): TOQUE escolhe (a camada ou a foto), arrastar e pinça só mexem no ESCOLHIDO.
+     No CORTE e na aba FOTO a foto já vale como escolhida enquanto nenhuma camada estiver. */
+  function fotoSolta() { var fe = window.BWFerr ? BWFerr.atual() : ""; if (fe === "h" || fe === "c") return true; if (SEL && SEL !== "foto") return false; return SEL === "foto" || ABA === "foto" || ABA === "estafoto"; }
+  function opaca(p) { var a = LAY && LAY.alfa; if (!a) return true; var X = Math.floor((p.x - LAY.P.x) / LAY.P.w * a.w), Y = Math.floor((p.y - LAY.P.y) / LAY.P.h * a.h); return X < 0 || Y < 0 || X >= a.w || Y >= a.h ? false : a.d[(Y * a.w + X) * 4 + 3] > 127; }
+  function caixaDe(k) { if (!LAY || !k) return null; if (k === "foto") return LAY.P; if (k === "logo") return LAY.logo; var id = k.slice(2), l = k[0] === "t" ? LAY.textos : LAY.ades; return (l || []).filter(function (b) { return b.id === id; })[0]; }
   /* 22/11 (dono: "um cadeadinho: trancada, mesmo tocando nela não mexe nem se altera"): f.travados[k] = 1 — o toque passa direto por ela,
      e a FOTO (base) trancada não arrasta nem dá zoom com os dedos. Só destrancando no 🔒 (lista de CAMADAS ou segurar o dedo). */
   function trancada(f, k) { return !!(f && f.travados && (f.travados[k] || (f.grupoDe && f.grupoDe[k] && f.travados["g:" + f.grupoDe[k]]))); }
   function ocultoK(f, k) { return !!(f && f.ocultos && (f.ocultos[k] || (f.grupoDe && f.grupoDe[k] && f.ocultos["g:" + f.grupoDe[k]]))); }
-  function itemNoPonto(p) { var f = FOTOS[ATUAL], oc = f.ocultos || {}, tr = f.travados || {}, its = itensDe(f).slice().reverse();
-    for (var i = 0; i < its.length; i++) { if (ocultoK(f, its[i].k) || trancada(f, its[i].k)) continue; if (dentro(p, caixaDe(its[i].k))) return its[i]; } return null; }
-  function selecionar(it) { SEL = it.k; var muda = false;
+  function itemNoPonto(p, comTrancadas) { var f = FOTOS[ATUAL], its = itensDe(f).slice().reverse(), tras = atrasDe(f);
+    for (var i = 0; i < its.length; i++) { var k = its[i].k; if (ocultoK(f, k) || (!comTrancadas && trancada(f, k))) continue; if (tras[k] && opaca(p)) continue; if (dentro(p, caixaDe(k))) return its[i]; } return null; }
+  function itemDe(k) { var f = FOTOS[ATUAL]; return f && k ? itensDe(f).filter(function (z) { return z.k === k; })[0] || null : null; }
+  function selecionarFoto() { if (SEL === "foto") return; var tinha = ADS || CAM !== "foto" || SEL; SEL = "foto"; CAM = "foto"; ADS = null; FX_EM = "foto"; if (tinha) { if (!telaGrande() && /^(camadas|texto|logo)$/.test(ABA)) irAba(""); else painel(); } agendar(true); }
+  function selecionar(it) { var ant = SEL; SEL = it.k; if (ant !== SEL && !telaGrande()) setTimeout(desenharAbas, 0); if (it.tipo === "a") FX_EM = it.o.img ? "cam" : "foto"; var muda = false;
     if (it.tipo === "a" && ADS !== it.o.id) { ADS = it.o.id; CAM = it.k; muda = true; } else if (it.tipo === "t" && TXT !== it.o.id) { TXT = it.o.id; muda = true; }
-    if (muda && (ABA === "mascara" || ABA === "recorte" || ABA === "camadas" || ABA === "adesivos" || ABA === "texto")) painel(); else if (muda) desenharCamadas(); }
+    if (muda && ABA && ABA !== "salvar") painel(); else if (muda) desenharCamadas(); }
   var FAIXA_TAM = { a: [3, 150], t: [2, 30], l: [4, 60] };
   /* 28/11 (dono: "mexer nas imagens e eixos de forma livre em todas as ferramentas"): ALÇAS nas pontas da camada escolhida — sem tecla estica
      LIVRE (largura e altura soltas), Shift mantém a proporção, Alt estica do centro (BWLivre, o mesmo jeito do press kit). */
   var ALC = null;
   if (window.BWLivre) window.__fotosAlcas = BWLivre.alcas({
     caixa: function () {
-      var f = FOTOS[ATUAL]; if ($("ed").hidden || !LAY || !ADS || SEGURA || COMPARAR || PINTA || !f || !(ABA === "adesivos" || ABA === "camadas")) return null;
+      var f = FOTOS[ATUAL]; if ($("ed").hidden || !LAY || !ADS || SEGURA || COMPARAR || PINTA || !f || CORTANDO || AJM || DESENHA || PEGACOR || GMEX || !(ABA === "adesivos" || ABA === "camadas" || SEL === "a:" + ADS)) return null;
       var k = "a:" + ADS; if (trancada(f, k) || ocultoK(f, k)) return null; var b = caixaDe(k); if (!b) return null;
       var r = cv.getBoundingClientRect(), sx = r.width / cv.width, sy = r.height / cv.height; return { x: r.left + b.x * sx, y: r.top + b.y * sy, w: b.w * sx, h: b.h * sy };
     },
+    giro: function () { var a = adsSel(); return a ? a.rot || 0 : 0; },
     comecar: function () { var f = FOTOS[ATUAL], a = (f.adesivos || []).filter(function (z) { return z.id === ADS; })[0]; if (!a || !LAY) { ALC = null; return; } var r = cv.getBoundingClientRect();
       ALC = { a: a, pw: LAY.P.w * r.width / cv.width, ph: LAY.P.h * r.height / cv.height, tam: a.tam, alt: a.alt == null ? 100 : a.alt, cx: a.cx, cy: a.cy }; },
     mudar: function (n, info) {   /* tudo em proporção da caixa da TELA: a prévia rápida muda o tamanho do canvas durante o arraste (regra 48) */
       if (!ALC) return; var a = ALC.a, I = info.ini, rw = n.w / I.w, rh = n.h / I.h;
       porTam({ tipo: "a", o: a }, ALC.tam * rw); var rwR = a.tam / ALC.tam;
       a.alt = Math.round(lim(ALC.alt * rh / rwR, a.forma ? 1 : 15, a.forma ? 300 : 400)); sincSlider("aAlt", a.alt);
-      a.cx = lim(ALC.cx + (n.x + n.w / 2 - (I.x + I.w / 2)) / ALC.pw, -1, 2); a.cy = lim(ALC.cy + (n.y + n.h / 2 - (I.y + I.h / 2)) / ALC.ph, -1, 2);
+      a.cx = lim(ALC.cx + info.dcx / ALC.pw, -1, 2); a.cy = lim(ALC.cy + info.dcy / ALC.ph, -1, 2);
       agendar(true);
     },
     fim: function () { ALC = null; marcarHist(); agendar(); }
@@ -1115,13 +1142,13 @@
         { icone: "⟲", rot: "Remover atributos (voltar ao original)", fn: function () { removerAtributos(); } }, "-",
         { icone: "⧉", rot: "Duplicar a foto", fn: function () { var c = Object.assign({}, f, { masc: clone(f.masc || null), ck: clone(f.ck || null), aj: clone(f.aj), fundo: clone(f.fundo), adesivos: clone(f.adesivos || []), ia: clone(f.ia || IA0()), ordem: clone(f.ordem || []), ocultos: clone(f.ocultos || {}), travados: clone(f.travados || {}), grupos: clone(f.grupos || []), grupoDe: clone(f.grupoDe || {}), efs: clone(f.efs || []), mini: f.mini }); FOTOS.splice(i0 + 1, 0, c); ATUAL = i0 + 1; atualizarTudo("Foto duplicada"); gravarHist(); } },
         { icone: "🔁", rot: "Substituir a foto (mantém a edição)", fn: function () { substituirEm = i0; $("arqTroca").click(); } },
-        FOTOS.length > 1 ? { icone: "⇉", rot: "Copiar esta edição para todas", fn: function () { FOTOS.forEach(function (o) { if (o === f) return; o.aj = clone(f.aj); o.filtro = f.filtro; o.efs = clone(f.efs || []); o.zoom = f.zoom; o.adesivos = clone(f.adesivos || []); o.ia = clone(f.ia || IA0()); }); atualizarTudo("Edição copiada para todas"); gravarHist(); } } : null,
+        FOTOS.length > 1 ? { icone: "⇉", rot: "Copiar esta edição para todas", fn: function () { FOTOS.forEach(function (o) { if (o === f) return; o.aj = clone(f.aj); o.filtro = f.filtro; o.efs = clone(f.efs || []); o.zoom = f.zoom; o.adesivos = clone(f.adesivos || []); o.ordem = clone(f.ordem || []); o.ocultos = clone(f.ocultos || {}); o.travados = clone(f.travados || {}); o.ia = clone(f.ia || IA0()); }); atualizarTudo("Edição copiada para todas"); gravarHist(); } } : null,
         { icone: trF ? "🔓" : "🔒", rot: trF ? "Destrancar a foto" : "Trancar a foto (não arrasta nem dá zoom)", fn: function () { ACOES.camTrava("foto"); } },
         { icone: "⇩", rot: "Baixar só esta", fn: function () { exportar("uma"); } }, "-",
         { icone: "↶", rot: "Desfazer", off: HPOS <= 0, fn: desfazer }, { icone: "↷", rot: "Refazer", off: HPOS >= HIST.length - 1, fn: refazer },
         { icone: "🗑", rot: "Excluir a foto do editor", perigo: true, fn: function () { if (!confirm("Tirar esta foto do editor? (o arquivo no seu aparelho não é apagado)")) return; FOTOS.splice(i0, 1); ATUAL = Math.min(ATUAL, FOTOS.length - 1); if (!FOTOS.length) { fecharEditor(false); desenharLista(); return; } atualizarTudo("Foto removida"); } }
       ].filter(Boolean), "FOTO", true); return; }
-    var k = it.k, ponta = function (topo) { var ks = itensDe(f).map(function (z) { return z.k; }).filter(function (z) { return z !== k; }); f.ordem = topo ? ks.concat([k]) : [k].concat(ks); };
+    var k = it.k, ponta = function (topo) { pontaCamada(k, topo); };
     var dup = function () { var c = clone(it.o); c.cx = lim(c.cx + 0.05, 0, 1); c.cy = lim(c.cy + 0.05, 0, 1);
       if (it.tipo === "a") { c.id = uid("ad"); f.adesivos.push(c); ADS = c.id; CAM = SEL = "a:" + c.id; } else { c.id = uid("t"); G.textos.push(c); TXT = c.id; SEL = "t:" + c.id; } fim(); };
     var apaga = function () { if (it.tipo === "a") { f.adesivos = (f.adesivos || []).filter(function (z) { return z.id !== it.o.id; }); if (ADS === it.o.id) { ADS = null; CAM = null; PINTA = null; } }
@@ -1129,7 +1156,7 @@
       SEL = null; fim(); toast("Apagado — ↶ desfaz"); };
     BWFerr.menu(x, y, [
       { icone: "⬆", rot: "Trazer para a frente", fn: function () { ponta(true); fim(); } }, { icone: "↑", rot: "Subir uma camada", fn: function () { moverCamada(k, 1); fim(); } },
-      { icone: "↓", rot: "Descer uma camada", fn: function () { moverCamada(k, -1); fim(); } }, { icone: "⬇", rot: "Mandar para trás", fn: function () { ponta(false); fim(); } }, "-",
+      { icone: "↓", rot: "Descer uma camada", fn: function () { moverCamada(k, -1); fim(); avisaAtras(k); } }, { icone: "⬇", rot: "Mandar para trás", fn: function () { ponta(false); fim(); avisaAtras(k); } }, "-",
       { icone: "＋", rot: "Maior", fn: function () { porTam(it, it.o.tam * 1.15); fim(); } }, { icone: "−", rot: "Menor", fn: function () { porTam(it, it.o.tam / 1.15); fim(); } },
       it.tipo === "a" ? { icone: "⇋", rot: "Espelhar", fn: function () { it.o.esp = !it.o.esp; fim(); } } : null,
       it.tipo === "a" ? { icone: "◑", rot: it.o.sombra ? "Tirar a sombra" : "Pôr sombra", fn: function () { it.o.sombra = !it.o.sombra; fim(); } } : null,
@@ -1137,7 +1164,7 @@
       it.tipo === "a" && it.o.alt != null && it.o.alt !== 100 && !it.o.forma ? { icone: "▭", rot: "Voltar à proporção original", fn: function () { it.o.alt = 100; sincSlider("aAlt", 100); fim(); } } : null,
       it.tipo !== "l" ? { icone: "⧉", rot: "Duplicar", fn: dup } : null,
       { icone: "👁", rot: "Esconder", fn: function () { f.ocultos = f.ocultos || {}; f.ocultos[k] = 1; SEL = null; fim(); } },
-      { icone: "🔒", rot: "Trancar (não mexe mais)", fn: function () { f.travados = f.travados || {}; f.travados[k] = 1; SEL = null; fim(); toast("🔒 Trancada — destranque no cadeado da lista de CAMADAS"); } },
+      { icone: trancada(f, k) ? "🔓" : "🔒", rot: trancada(f, k) ? "Destrancar" : "Trancar (não mexe mais)", fn: function () { f.travados = f.travados || {}; if (f.travados[k]) delete f.travados[k]; else f.travados[k] = 1; fim(); } },
       { icone: "✎", rot: "Editar", fn: function () { if (it.tipo === "t") { TXT = it.o.id; irAba("texto"); } else if (it.tipo === "l") irAba("logo"); else { ADS = it.o.id; CAM = k; irAba("camadas"); } } }, "-",
       { icone: "🗑", rot: "Excluir", perigo: true, fn: apaga }].filter(Boolean), nomeCamada(it)[1].toUpperCase(), true);
   }
@@ -1148,6 +1175,8 @@
     if (window.BWFerr && BWFerr.atual() === "i") { contaGotas(ev); return; }
     if (window.BWFerr && BWFerr.atual() === "z") { f.zoom = Math.round(lim((f.zoom || 100) * (ev.altKey ? 1 / 1.25 : 1.25), 100, 400)); sincSlider("zoom", f.zoom); agendar(true); gravarHist(); return; }
     if (PEGACOR && ABA === "recorte") { ev.preventDefault(); pegarCorEm(noCanvas(ev)); return; }
+    /* o iPhone às vezes não avisa que o dedo saiu (galeria, aviso, menu aberto no meio): o dedo "fantasma" ficava contando e um toque só virava pinça — zoom e giro sozinhos */
+    if (ev.isPrimary) { ptrs = {}; gesto = null; GMEX = false; }
     try { palcoEl.setPointerCapture(ev.pointerId); } catch (e) {} ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var p = noCanvas(ev), ids = Object.keys(ptrs);
     if (window.BWFotoLocal && ABA === "ajustes" && (BWFotoLocal.modoLiq() || BWFotoLocal.pegando())) { delete ptrs[ev.pointerId];
@@ -1157,73 +1186,58 @@
       var tl = BWFotoLocal.traco(ql, null); if (tl) { f.liq = (f.liq || []).concat([tl]); agendar(false); gravarHist(); painel(); } return; }
     if (window.BWFotoRetoque && BWFotoRetoque.modo() && ABA === "ajustes") { var Pm = LAY.P, gm = geometria(f.prev, f, Pm.w, Pm.h), mm = BWFotoRetoque.ponto(p.x - Pm.x, p.y - Pm.y, gm, f, Pm); delete ptrs[ev.pointerId]; if (mm) { f.man = (f.man || []).concat([mm]); agendar(false); gravarHist(); painel(); } return; }
     if (PINTA) { var uv = localDaPintura(p); if (uv) { var m0 = mascAlvo(); if (m0) { var tr = { m: PINTA.modo, r: PINTA.r / 100, p: [uv[0], uv[1]] }; m0.tracos = (m0.tracos || []).concat([tr]); gesto = { tipo: "pinta", t: tr }; agendar(true); } } return; }
-    if (ids.length === 2) {   /* segundo dedo: esticar o item que o primeiro dedo pegou, ou zoom da foto */
-      clearTimeout(tSegura); var a = ptrs[ids[0]], b = ptrs[ids[1]], d0 = Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), an0 = Math.atan2(b.y - a.y, b.x - a.x);
-      if (gesto && gesto.it) { var r0 = (gesto.it.o.rot || 0) * Math.PI / 180, vx = b.x - a.x, vy = b.y - a.y;
-        gesto = { tipo: "pinca-it", it: gesto.it, d0: d0, an0: an0, tam0: gesto.it.o.tam, rot0: gesto.it.o.rot || 0, alt0: gesto.it.o.alt == null ? 100 : gesto.it.o.alt,
-          lx0: Math.abs(vx * Math.cos(r0) + vy * Math.sin(r0)), ly0: Math.abs(-vx * Math.sin(r0) + vy * Math.cos(r0)), modo: null }; return; }
-      if (!COMPARAR && !trancada(f, "foto") && fotoSolta()) gesto = { tipo: "pinca", d0: d0, z0: f.zoom || 100, an0: an0, r0: window.BWGirar ? giroFoto(f).r : 0, girando: false }; return;
+    if (ids.length === 2) {   /* dois dedos: sempre no ESCOLHIDO; sem escolha, na camada que o 1º dedo pegou; senão, zoom da foto (se ela puder mexer) */
+      clearTimeout(tSegura); if (COMPARAR || (gesto && gesto.tipo === "pinta")) return; var a = ptrs[ids[0]], b = ptrs[ids[1]], it2 = SEL && SEL !== "foto" ? itemDe(SEL) : gesto && gesto.it;
+      if (it2 && !trancada(f, it2.k) && !ocultoK(f, it2.k)) { var bx2 = caixaDe(it2.k), P2 = LAY.P; gesto = { tipo: "pinca-it", it: it2, g: BWFotoGesto.dois(a, b, { giro: it2.tipo === "a" }), tam0: it2.o.tam, rot0: it2.o.rot || 0,
+          cx: it2.tipo === "l" ? (bx2.x + bx2.w / 2 - P2.x) / P2.w : it2.o.cx, cy: it2.tipo === "l" ? (bx2.y + bx2.h / 2 - P2.y) / P2.h : it2.o.cy }; return; }
+      gesto = !it2 && !trancada(f, "foto") && fotoSolta() ? { tipo: "pinca", g: BWFotoGesto.dois(a, b, { giro: false }), z0: f.zoom || 100, cx: f.cx, cy: f.cy } : null; return;   /* a foto NÃO gira com os dedos: girar virava o quadro e mudava o formato (print do dono); giro dela é no painel */
     }
     if (ids.length > 2) return;
     clearTimeout(tSegura); segura0 = { x: ev.clientX, y: ev.clientY };
     if (COMPARAR) { gesto = { tipo: "div" }; DIV = lim(p.x / cv.width, 0.02, 0.98); agendar(true); return; }
     var fe = window.BWFerr ? BWFerr.atual() : "v", it = (fe === "h" || fe === "c") ? null : itemNoPonto(p);
-    /* 22/11 (dono: "seleciono a camada na lista e quem mexe é a de baixo"): a camada ESCOLHIDA na lista manda — o dedo mexe ela mesmo
-       tocando fora dela (ou em cima de outra que a cobre); só troca de camada quem tocar numa OUTRA camada fora da escolhida. */
-    if (ABA === "camadas" && fe !== "h" && fe !== "c" && CAM && CAM !== "foto" && !ocultoK(f, CAM) && !trancada(f, CAM)) {
-      var esc0 = itensDe(f).filter(function (z) { return z.k === CAM; })[0];
-      if (esc0 && (!it || dentro(p, caixaDe(CAM)))) it = esc0;
-    }
-    tSegura = setTimeout(function () { if (Object.keys(ptrs).length !== 1) return; var g = gesto; gesto = null; menuSegurar(segura0.x, segura0.y, g && g.it); }, 500);
-    if (it) { selecionar(it); var P = LAY.P;
-      if (it.tipo === "t") gesto = { tipo: "txt", t: it.o, it: it, p0: p, cx: it.o.cx, cy: it.o.cy };
-      else if (it.tipo === "a") gesto = { tipo: "ades", a: it.o, it: it, p0: p, cx: it.o.cx, cy: it.o.cy };
-      else gesto = { tipo: "logo", it: it, p0: p, x: (LAY.logo.x + LAY.logo.w / 2 - P.x) / P.w, y: (LAY.logo.y + LAY.logo.h / 2 - P.y) / P.h };
-      agendar(true); return; }
-    if (SEL) { SEL = null; agendar(true); }
-    if (trancada(f, "foto") || !fotoSolta()) { gesto = null; return; }
-    gesto = { tipo: "pan", p0: p, cx: f.cx, cy: f.cy };
+    /* a camada ESCOLHIDA manda: o dedo mexe ela mesmo com outra por cima; na aba CAMADAS, mesmo tocando fora dela (22/11) */
+    var esc0 = fe !== "h" && fe !== "c" && SEL && SEL !== "foto" ? itemDe(SEL) : null; if (!esc0 && ABA === "camadas" && fe !== "h" && fe !== "c" && CAM && CAM !== "foto") esc0 = itemDe(CAM);
+    if (esc0 && !ocultoK(f, esc0.k) && !trancada(f, esc0.k) && (dentro(p, caixaDe(esc0.k)) || (!it && ABA === "camadas"))) it = esc0;
+    tSegura = setTimeout(function () { if (Object.keys(ptrs).length !== 1) return; var g = gesto; gesto = null; if (g && g.it) selecionar(g.it); var alvoM = (g && g.it) || itemNoPonto(p, true); menuSegurar(segura0.x, segura0.y, alvoM); }, 500);
+    /* nada mexe ainda: o dedo só "pega" o item. Passou da folga = arrasta (e escolhe); soltou antes = era um toque */
+    gesto = { tipo: "pega", it: it, p0: p, sx: ev.clientX, sy: ev.clientY, folga: BWFotoGesto.folga(ev.pointerType), livre: !it && !trancada(f, "foto") && fotoSolta() };
   });
   palcoEl.addEventListener("pointermove", function (ev) {
     if (ptrs[ev.pointerId] && segura0 && Math.abs(ev.clientX - segura0.x) + Math.abs(ev.clientY - segura0.y) > 9) clearTimeout(tSegura);
     if (!ptrs[ev.pointerId] || !gesto || SEGURA) return; ptrs[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
     var f = FOTOS[ATUAL], p = noCanvas(ev);
+    if (gesto.tipo === "pega") {
+      if (Math.hypot(ev.clientX - gesto.sx, ev.clientY - gesto.sy) < gesto.folga) return; clearTimeout(tSegura); var ip = gesto.it, Pp = LAY.P;
+      if (ip) { selecionar(ip); GMEX = true; var bp = caixaDe(ip.k) || Pp;
+        gesto = ip.tipo === "t" ? { tipo: "txt", t: ip.o, it: ip, p0: p, cx: ip.o.cx, cy: ip.o.cy } : ip.tipo === "a" ? { tipo: "ades", a: ip.o, it: ip, p0: p, cx: ip.o.cx, cy: ip.o.cy } : { tipo: "logo", it: ip, p0: p, x: (bp.x + bp.w / 2 - Pp.x) / Pp.w, y: (bp.y + bp.h / 2 - Pp.y) / Pp.h };
+      } else if (gesto.livre) gesto = { tipo: "pan", p0: p, cx: f.cx, cy: f.cy }; else { gesto = { tipo: "nada" }; return; }
+    }
+    if (gesto.tipo === "nada") return;
     if (gesto.tipo === "pinta") { var uv = localDaPintura(p), q = gesto.t.p; if (uv && (Math.abs(uv[0] - q[q.length - 2]) + Math.abs(uv[1] - q[q.length - 1]) > 0.004)) { q.push(uv[0], uv[1]); agendar(true); } return; }
-    if (gesto.tipo === "pinca" || gesto.tipo === "pinca-it") { var ids = Object.keys(ptrs); if (ids.length < 2) return; var a = ptrs[ids[0]], b = ptrs[ids[1]], esc = Math.hypot(a.x - b.x, a.y - b.y) / gesto.d0;
-      if (gesto.tipo === "pinca") { f.zoom = Math.round(lim(gesto.z0 * esc, 100, 400)); sincSlider("zoom", f.zoom);
-        if (window.BWGirar && gesto.an0 != null) { var dA = (Math.atan2(b.y - a.y, b.x - a.x) - gesto.an0) * 180 / Math.PI; dA = ((dA + 540) % 360) - 180;
-          if (!gesto.girando && Math.abs(dA) > 8) gesto.girando = true;
-          if (gesto.girando) { var rg = BWGirar.norm(gesto.r0 + dA), qg = Math.round(rg / 90) * 90; if (Math.abs(rg - qg) <= 4) rg = qg; var gv = giroFoto(f); gv.r = rg; porGiroFoto(f, gv); sincSlider("incl", f.incl); } }
-        agendar(true); return; }
-      /* 22/11 (dono: "para quem edita com os dedos é melhor esticar livre, sem manter a proporção"): nas CAMADAS/adesivos os dois dedos
-         esticam LARGURA e ALTURA separadas (no sentido do próprio item); se os dedos começarem GIRANDO, o gesto vira girar (tamanho proporcional).
-         Texto e logo continuam proporcionais (letra e marca não deformam). */
-      var dAng = (Math.atan2(b.y - a.y, b.x - a.x) - gesto.an0) * 180 / Math.PI; dAng = ((dAng + 540) % 360) - 180;
-      if (!gesto.modo && gesto.it.tipo === "a") { if (Math.abs(dAng) > 12) gesto.modo = "girar"; else if (Math.abs(esc - 1) > 0.05) gesto.modo = "esticar"; }
-      if (gesto.modo === "esticar") {
-        var rr0 = gesto.rot0 * Math.PI / 180, wx = b.x - a.x, wy = b.y - a.y, M = 30,
-          lx = Math.abs(wx * Math.cos(rr0) + wy * Math.sin(rr0)), ly = Math.abs(-wx * Math.sin(rr0) + wy * Math.cos(rr0)),
-          sx = (lx + M) / (gesto.lx0 + M), sy = (ly + M) / (gesto.ly0 + M);
-        porTam(gesto.it, gesto.tam0 * sx); var sxReal = gesto.it.o.tam / gesto.tam0;
-        gesto.it.o.alt = Math.round(lim(gesto.alt0 * sy / sxReal, gesto.it.o.forma ? 1 : 15, gesto.it.o.forma ? 300 : 400)); sincSlider("aAlt", gesto.it.o.alt);
-        agendar(true); return; }
-      porTam(gesto.it, gesto.tam0 * esc);
-      if (gesto.it.tipo === "a" && gesto.modo !== "esticar") { var r = gesto.rot0 + (Math.atan2(b.y - a.y, b.x - a.x) - gesto.an0) * 180 / Math.PI; r = ((r + 540) % 360) - 180; gesto.it.o.rot = Math.round(r); sincSlider("aRot", gesto.it.o.rot); }
-      agendar(true); return; }
+    if (gesto.tipo === "pinca" || gesto.tipo === "pinca-it") { var ids = Object.keys(ptrs); if (ids.length < 2) return; var m2 = gesto.g.mover(ptrs[ids[0]], ptrs[ids[1]]), e2 = gesto.g.estado(), kx = cv.width / p.r.width, ky = cv.height / p.r.height, PQ = LAY.P; if (!e2.zoom && !e2.giro && !e2.arrasta) return; GMEX = true;
+      if (gesto.tipo === "pinca") { f.zoom = Math.round(lim(gesto.z0 * m2.esc, 100, 400)); sincSlider("zoom", f.zoom); moverFoto(f, gesto, m2.dx * kx, m2.dy * ky, PQ); agendar(true); return; }
+      var i2 = gesto.it; if (e2.zoom) porTam(i2, gesto.tam0 * m2.esc); if (e2.giro) { i2.o.rot = BWFotoGesto.ima(gesto.rot0 + m2.ang); sincSlider("aRot", i2.o.rot); }
+      if (e2.arrasta) porLugar(i2, gesto.cx + m2.dx * kx / PQ.w, gesto.cy + m2.dy * ky / PQ.h); agendar(true); return; }
     if (gesto.tipo === "div") { DIV = lim(p.x / cv.width, 0.02, 0.98); agendar(true); return; }
     /* 16/11: o arraste mede em FRAÇÃO da tela — durante o arraste a prévia é refeita em resolução menor (mais rápida) e o
        canvas muda de tamanho; medir em pixels fazia o adesivo/texto "pular" para outro lugar */
     var dx = (p.fx - gesto.p0.fx) * cv.width, dy = (p.fy - gesto.p0.fy) * cv.height, P = LAY.P;
-    if (gesto.tipo === "ades") { gesto.a.cx = lim(gesto.cx + dx / P.w, -1, 2); gesto.a.cy = lim(gesto.cy + dy / P.h, -1, 2);   /* 22/11: pode sair da foto até sumir */ agendar(true); return; }
-    if (gesto.tipo === "txt") { gesto.t.cx = lim(gesto.cx + dx / P.w, 0, 1); gesto.t.cy = lim(gesto.cy + dy / P.h, 0, 1); agendar(true); }
-    else if (gesto.tipo === "logo") { G.logo.x = lim(gesto.x + dx / P.w, 0, 1); G.logo.y = lim(gesto.y + dy / P.h, 0, 1); agendar(true); }
-    else if (gesto.tipo === "pan") {
-      var g = geometria(f.prev, f, P.w, P.h), fx = g.dw > P.w ? (g.dw - P.w) / 2 : 0, fy = g.dh > P.h ? (g.dh - P.h) / 2 : 0;
-      if (fx) f.cx = Math.round(lim(gesto.cx - dx / fx * 100, -100, 100)); if (fy) f.cy = Math.round(lim(gesto.cy - dy / fy * 100, -100, 100));
-      if (fx || fy) agendar(true);
-    }
+    if (gesto.it) { porLugar(gesto.it, (gesto.tipo === "logo" ? gesto.x : gesto.cx) + dx / P.w, (gesto.tipo === "logo" ? gesto.y : gesto.cy) + dy / P.h); agendar(true); }
+    else if (gesto.tipo === "pan") { if (moverFoto(f, gesto, dx, dy, P)) agendar(true); }
   });
-  var tSegura = 0, segura0 = null;
+  var tSegura = 0, segura0 = null, GMEX = false, GUIA = null;
+  function moverFoto(f, g0, dx, dy, P) { var g = geometria(f.prev, f, P.w, P.h), fx = g.dw > P.w + 2 ? (g.dw - P.w) / 2 : 0, fy = g.dh > P.h + 2 ? (g.dh - P.h) / 2 : 0;   /* sobra de arredondamento não é corte: sem isto a foto inteira "ia" para a borda calada */
+    if (fx) f.cx = Math.round(lim(g0.cx - dx / fx * 100, -100, 100) * 10) / 10; if (fy) f.cy = Math.round(lim(g0.cy - dy / fy * 100, -100, 100) * 10) / 10; return fx || fy; }
+  /* põe o item no lugar, com ímã no meio (linha branca); camada de imagem pode sair da foto até sumir (22/11) */
+  function porLugar(it, cx, cy) { var r = cv.getBoundingClientRect(), tx = 6 / r.width, ty = 6 / r.height; GUIA = { x: Math.abs(cx - 0.5) < tx, y: Math.abs(cy - 0.5) < ty }; if (GUIA.x) cx = 0.5; if (GUIA.y) cy = 0.5;
+    var a = it.tipo === "a" ? -1 : 0, b = it.tipo === "a" ? 2 : 1; if (it.tipo === "l") { G.logo.x = lim(cx, a, b); G.logo.y = lim(cy, a, b); } else { it.o.cx = lim(cx, a, b); it.o.cy = lim(cy, a, b); } }
+  /* barrinha do ESCOLHIDO em cima da foto: cadeado, subir, descer e opções */
+  var SV = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>"; }, IC = { auto: SV('<path d="M5 19L15.5 8.5M13.5 6.5l4 4"/><path d="M18.5 3v4M16.5 5h4M7 4v3M5.5 5.5h3M19 14v3M17.5 15.5h3"/>'), zera: SV('<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4.5V9h4.5"/>'), tranc: SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'), solto: SV('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/>'), sobe: SV('<path d="M12 19V6M6 11l6-6 6 6"/>'), desce: SV('<path d="M12 5v13M6 13l6 6 6-6"/>'), mais: SV('<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>'), olho: SV('<path d="M2.5 12S6 6 12 6s9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/>'), semolho: SV('<path d="M4 4l16 16M9.5 6.3A9.6 9.6 0 0 1 12 6c6 0 9.5 6 9.5 6a16 16 0 0 1-3 3.5M6.3 8A16 16 0 0 0 2.5 12S6 18 12 18a9 9 0 0 0 3.6-.8"/>') };
+  function mini() { var m = $("edMini"); if (!m) return; var f = FOTOS[ATUAL], k = SEL, mostra = f && k && !SEGURA && !COMPARAR && !PINTA && !CORTANDO && !AJM && !DESENHA && !PEGACOR && !GMEX && (k === "foto" || itemDe(k)); m.hidden = !mostra; if (!mostra) return;
+    var tr = trancada(f, k), ch = k + "|" + tr; if (m.dataset.ch === ch) return; m.dataset.ch = ch; m.innerHTML = '<button type="button" data-mi="trava" class="' + (tr ? "on" : "") + '" aria-label="' + (tr ? "Destrancar" : "Trancar") + '">' + (tr ? IC.tranc : IC.solto) + '</button><button type="button" data-mi="sobe" aria-label="Subir uma camada">' + IC.sobe + '</button><button type="button" data-mi="desce" aria-label="Descer uma camada">' + IC.desce + '</button>' + (k === "foto" ? '<button type="button" data-mi="mais" aria-label="Opções">' + IC.mais + "</button>" : '<button type="button" data-mi="lixo" class="perigo" aria-label="Excluir">' + SV('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>') + "</button>"); }
+  if ($("edMini")) $("edMini").addEventListener("click", function (e) { var b = e.target.closest("[data-mi]"); if (!b || !SEL) return; var k = SEL, q = b.dataset.mi;
+    if (q === "lixo") acaoItem("excluir"); else if (q === "trava") ACOES.camTrava(k); else if (q === "sobe" || q === "desce") { moverCamada(k, q === "sobe" ? 1 : -1); painel(); agendar(); gravarHist(); if (q === "desce") avisaAtras(k); } else { var r = b.getBoundingClientRect(); menuSegurar(r.left - 120, r.top - 330, k === "foto" ? null : itemDe(k)); } });
   function localDaPintura(p) {   /* ponto do toque → posição dentro do alvo da máscara (0–1), mesmo com o elemento girado/espelhado */
     if (!LAY || !PINTA) return null; var P = LAY.P, r4 = function (v) { return Math.round(v * 10000) / 10000; };
     if (PINTA.alvo === "foto") return [r4((p.x - P.x) / P.w), r4((p.y - P.y) / P.h)];
@@ -1234,7 +1248,11 @@
   }
   var LIQ0 = null;
   function soltar(ev) { if (LIQ0 && ev.pointerId === LIQ0.id) { var f0 = FOTOS[ATUAL], l0 = LIQ0; LIQ0 = null; if (f0 && LAY && ev.type === "pointerup" && window.BWFotoLocal) { var p2 = noCanvas(ev), P2 = LAY.P, g2 = geometria(f0.prev, f0, P2.w, P2.h), q2 = BWFotoRetoque.ponto(p2.x - P2.x, p2.y - P2.y, g2, f0, P2), t2 = q2 && BWFotoLocal.traco(l0.q, q2); if (t2) { f0.liq = (f0.liq || []).concat([t2]); agendar(false); gravarHist(); painel(); } } return; }
-    delete ptrs[ev.pointerId]; if (!Object.keys(ptrs).length) { clearTimeout(tSegura); if (SEGURA) { SEGURA = false; gesto = null; previa(); return; } if (gesto) agendar(); gesto = null; } }
+    var gs = gesto; delete ptrs[ev.pointerId]; if (Object.keys(ptrs).length) { if (gs && (gs.tipo === "pinca" || gs.tipo === "pinca-it")) gesto = { tipo: "nada" }; return; }   /* saiu um dos dois dedos: o que ficou não arrasta nada (dava um tranco no fim) */
+    clearTimeout(tSegura); GMEX = false; GUIA = null; if (SEGURA) { SEGURA = false; gesto = null; previa(); return; }
+    if (gs && gs.tipo === "pega" && ev.type === "pointerup" && FOTOS[ATUAL] && LAY) {   /* TOQUE: escolhe o que está debaixo do dedo (trancada também, para poder destrancar) */
+      var pt = noCanvas(ev), al = itemNoPonto(pt, true); if (al) selecionar(al); else if (dentro(pt, LAY.P)) selecionarFoto(); else if (SEL) { SEL = null; } }
+    if (gs) agendar(); gesto = null; }
   palcoEl.addEventListener("pointerup", soltar); palcoEl.addEventListener("pointercancel", soltar);
   $("palco").addEventListener("wheel", function (ev) {
     var f = FOTOS[ATUAL]; if (!f || ABA !== "foto") return; ev.preventDefault();
@@ -1279,13 +1297,44 @@
     salvar: '<path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     camadas: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5"/><path d="m3 17 9 5 9-5"/>'
   };
-  var ABAS = [["foto", "CORTE"], ["mascara", "MÁSCARA"], ["recorte", "RECORTE"], ["estafoto", "FOTO"], ["preset", "PRESET"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "SALVAR"]];
+  /* 22/12 (dono: "layout de botões está uma bagunça, veja como Lightroom e Photoshop fazem"): no celular a barra segue a ordem do trabalho, com ícone E nome;
+     FOTO entrou no CORTE, SALVAR e CAMADAS ficam só no alto, e CAMADA aparece quando há uma camada escolhida. No computador as abas são as de sempre. */
+  var ABAS = [["foto", "CORTE"], ["mascara", "MÁSCARA"], ["recorte", "RECORTE"], ["estafoto", "FOTO"], ["preset", "PRESET"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "SALVAR"]],
+    ORDEM_CEL = ["camadas", "ajustes", "foto", "filtros", "recorte", "mascara", "texto", "adesivos", "efeitos", "fundo", "logo", "borda", "preset", "estafoto", "salvar"], NOME_CEL = { camadas: "Camada", fundo: "IA", preset: "Presets" };
+  /* "REMOVER MANCHA" → "Remover mancha" (siglas ficam) */
+  var IC_AJ = { "aj:exposicao": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>', "aj:contraste": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>', "aj:realces": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10"/>', "aj:sombras": '<path d="M19.5 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9.5 10z"/>',
+    "aj:temperatura": '<path d="M14 14.2V5.5a2 2 0 1 0-4 0v8.7a4 4 0 1 0 4 0z"/><path d="M12 9v8"/>', "aj:saturacao": '<path d="M12 3.5c3.5 4.2 6 7.3 6 10.3a6 6 0 0 1-12 0c0-3 2.5-6.1 6-10.3z"/>', "aj:desbotar": '<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M8 19L20 7M13 19l7.5-7.5M3.5 18L16.5 5"/>', "aj:vinheta": '<rect x="3.5" y="4.5" width="17" height="15" rx="2"/><ellipse cx="12" cy="12" rx="5.5" ry="4.5"/>', "aj:nitidez": '<path d="M12 4l7.5 15.5h-15z"/>' };
+  function frase(q) { if (q !== q.toUpperCase() || q.replace(/[^A-Za-zÀ-ú]/g, "").length < 3 || /_/.test(q)) return q; return q.toLowerCase().replace(/[a-zà-ú]/, function (c) { return c.toUpperCase(); }).replace(/(^|[^a-zà-ú])(ia|raw|png|jpg|psd|lut|hdr|pdf|dpi|rgb)(?![a-zà-ú])/gi, function (m, a, b) { return a + b.toUpperCase(); }).replace(/p&b/i, "P&B").replace(/youtube/i, "YouTube").replace(/instagram/i, "Instagram"); }
+  /* 22/12 (dono: "use o mesmo princípio do editor de vídeo no de foto"): a FAIXA muda conforme o que está escolhido — nada (ou a foto) = ferramentas da foto;
+     camada, texto ou logo = as ferramentas DELE, com o ‹ que volta. As abas que não estão na vez continuam na página (escondidas): atalhos e testes acham pelo data-aba. */
+  var FAIXA_ANT = "";
+  function abaBt(a, rot, fora) { var on = a === ABA || (a === "foto" && ABA === "estafoto" && !telaGrande()), n = ABAS.filter(function (x) { return x[0] === a; })[0][1]; return '<button type="button" data-aba="' + a + '"' + (fora ? " hidden" : "") + ' class="' + (on ? "on" : "") + '" aria-pressed="' + on + '" title="' + n + '" aria-label="' + (rot || n) + '"><svg viewBox="0 0 24 24">' + ICONES[a] + '</svg><span class="ab-rot">' + rot + "</span></button>"; }
   function desenharAbas() {
-    $("abas").innerHTML = ABAS.map(function (a) { return '<button type="button" data-aba="' + a[0] + '" class="' + (a[0] === ABA ? "on" : "") + '" aria-pressed="' + (a[0] === ABA) + '" title="' + a[1] + '" aria-label="' + a[1] + '"><svg viewBox="0 0 24 24">' + ICONES[a[0]] + '</svg><span class="ab-rot">' + a[1] + "</span></button>"; }).join("");
+    var nav = $("abas"); if (telaGrande()) { nav.innerHTML = ABAS.map(function (a) { return abaBt(a[0], a[1]); }).join(""); FAIXA_ANT = "pc"; return; }
+    var it = SEL && SEL !== "foto" ? itemDe(SEL) : null, f = FOTOS[ATUAL], x0 = nav.scrollLeft, ch = it ? SEL : "foto", vis, h = "";
+    if (it) { var img = it.tipo === "a" && it.o.img, tr = trancada(f, SEL), oc = ocultoK(f, SEL), ac = function (k, ic, rot, cls) { return '<button type="button" data-item="' + k + '" class="' + (cls || "") + '" aria-label="' + rot + '"><svg viewBox="0 0 24 24">' + ic + '</svg><span class="ab-rot">' + rot + "</span></button>"; };
+      vis = it.tipo === "t" ? [["texto", "Editar"]] : it.tipo === "l" ? [["logo", "Editar"]] : [["camadas", "Tamanho"]].concat(img ? [["ajustes", "Ajustes"], ["recorte", "Recorte"], ["mascara", "Máscara"], ["efeitos", "Efeitos"]] : []);
+      h = ac("volta", '<path d="M15 5l-7 7 7 7"/>', "Voltar", "volta") + vis.map(function (v) { return abaBt(v[0], v[1]); }).join("") + ac("sobe", '<path d="M12 19V6M6 11l6-6 6 6"/>', "Subir") + ac("desce", '<path d="M12 5v13M6 13l6 6 6-6"/>', "Descer") + (it.tipo !== "l" ? ac("dup", '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V4h12"/>', "Duplicar") : "") +
+        ac("trava", tr ? '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' : '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/>', tr ? "Destrancar" : "Trancar", tr ? "on" : "") + ac("olho", '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>' + (oc ? '<path d="M4 4l16 16"/>' : ""), oc ? "Mostrar" : "Esconder") + ac("mais", '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>', "Opções") + ac("excluir", '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', "Excluir", "perigo"); }
+    else vis = ORDEM_CEL.filter(function (k) { return !/^(estafoto|salvar|camadas)$/.test(k); }).map(function (k) { return [k]; });
+    var usados = {}; vis.forEach(function (v) { usados[v[0]] = 1; });
+    h += (it ? [] : vis).map(function (v) { return abaBt(v[0], NOME_CEL[v[0]] || frase(ABAS.filter(function (x) { return x[0] === v[0]; })[0][1])); }).join("") + ABAS.filter(function (a) { return !usados[a[0]]; }).map(function (a) { return abaBt(a[0], a[1], true); }).join("");
+    nav.innerHTML = h; nav.classList.toggle("item", !!it); nav.scrollLeft = ch === FAIXA_ANT ? x0 : 0; FAIXA_ANT = ch;
+    if (ch === "foto") { var on = nav.querySelector("button.on:not([hidden])"); if (on && (on.offsetLeft < nav.scrollLeft || on.offsetLeft + on.offsetWidth > nav.scrollLeft + nav.clientWidth)) nav.scrollLeft = on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2; }
   }
+  function soltarItem() { SEL = null; CAM = null; ADS = null; FX_EM = "foto"; }
+  function acaoItem(q) { var k = SEL, it = itemDe(k), f = FOTOS[ATUAL]; if (!it) return;
+    if (q === "volta") { soltarItem(); if (/^(camadas|texto|logo)$/.test(ABA)) irAba(""); else { painel(); agendar(); } return; }
+    if (q === "trava") return ACOES.camTrava(k); if (q === "olho") { ACOES.camVer(k); agendar(); return; }
+    if (q === "mais") { var pr = $("palco").getBoundingClientRect(); menuSegurar(pr.left + 60, pr.top + 20, it); return; }
+    if (q === "sobe" || q === "desce") { moverCamada(k, q === "sobe" ? 1 : -1); painel(); agendar(); gravarHist(); if (q === "desce") avisaAtras(k); return; }
+    if (q === "dup") { var c = clone(it.o); c.cx = lim(c.cx + 0.05, 0, 1); c.cy = lim(c.cy + 0.05, 0, 1); if (it.tipo === "a") { c.id = uid("ad"); f.adesivos.push(c); ADS = c.id; CAM = SEL = "a:" + c.id; } else { c.id = uid("t"); G.textos.push(c); TXT = c.id; SEL = "t:" + c.id; } }
+    if (q === "excluir") { apagarCamada(f, k); if (it.tipo === "t") TXT = null; soltarItem(); PINTA = null; if (/^(camadas|texto|logo)$/.test(ABA)) ABA = ""; toast("Apagado — ↶ desfaz"); }
+    desenharAbas(); painel(); agendar(); gravarHist(); }
   function irAba(a) {
     if (a !== ABA) { PR_USO = ""; PR_APAGA = false; }
     if (a === "salvar" && a !== ABA) delete GRUPO.salvar;   /* SALVAR abre sempre nos botões de baixar */
+    if (!telaGrande() && $("ed").classList.contains("cam-aberto")) abrirPainelCamadas(false);
     if (a !== "foto") CORTANDO = null; if (a !== "mascara") { AJM = false; DESENHA = null; } if (a !== "recorte") PEGACOR = "";
     if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); if (a !== "ajustes" && window.BWFotoLocal) BWFotoLocal.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
   function camposLivre(pre, o, titulo) {
@@ -1310,22 +1359,24 @@
   function fxAlvo() { var f = fotoAtual(), a = adsSel(); if (FX_EM === "cam" && a && a.img) return { tipo: "cam", o: a, efs: a.efs || (a.efs = []) }; return { tipo: "foto", o: f, efs: f ? (f.efs || (f.efs = [])) : [] }; }
   /* ===== PAINEL DE CAMADAS (24/11) — lista de CIMA para BAIXO, pastas, arrastar pelo ⠿ ===== */
   var GSEL = null;
+  var MINI_CAM = {};
+  function miniCam(id, im) { if (!im) return ""; if (!MINI_CAM[id]) try { var c = reduzir(im, 64); MINI_CAM[id] = c.toDataURL("image/png"); } catch (e) { return ""; } return '<img alt="" src="' + MINI_CAM[id] + '">'; }
   function linhaCamada(f, it, n, ult, em) {
-    var nm = nomeCamada(it), oc = f.ocultos && f.ocultos[it.k], tr = f.travados && f.travados[it.k];
-    return '<div class="cam-l' + (CAM === it.k ? " on" : "") + (oc ? " oculta" : "") + (em ? " dentro" : "") + '" data-cam="' + esc(it.k) + '" data-arr="' + esc(it.k) + '"' + (em ? ' data-grupo="' + esc(em) + '"' : "") + '>' +
+    var foto = it === "foto", k = foto ? "foto" : it.k, nm = foto ? ["", "Foto (base)"] : nomeCamada(it), oc = f.ocultos && f.ocultos[k], tr = f.travados && f.travados[k], ic = foto ? (f.mini ? '<img alt="" src="' + esc(f.mini) + '">' : "📷") : it.tipo === "a" && it.o.img ? miniCam(it.o.img, CAM_IMG[it.o.img]) || "🖼" : esc(nm[0]);
+    return '<div class="cam-l' + (foto ? " base" : "") + ((SEL || CAM) === k ? " on" : "") + (oc ? " oculta" : "") + (em ? " dentro" : "") + '" data-cam="' + esc(k) + '" data-arr="' + esc(k) + '"' + (em ? ' data-grupo="' + esc(em) + '"' : "") + '>' +
       '<span class="cam-pega" title="Arraste para cima ou para baixo">⠿</span>' +
-      '<button type="button" class="cam-o" data-k="camVer" data-v="' + esc(it.k) + '" aria-label="' + (oc ? "Mostrar" : "Esconder") + ' camada ' + esc(nm[1]) + '">' + (oc ? "🚫" : "👁") + '</button>' +
-      '<button type="button" class="cam-o cam-tr' + (tr ? " on" : "") + '" data-k="camTrava" data-v="' + esc(it.k) + '" aria-label="' + (tr ? "Destrancar" : "Trancar") + ' camada ' + esc(nm[1]) + '">' + (tr ? "🔒" : "🔓") + '</button>' +
-      '<button type="button" class="cam-n" data-k="camSel" data-v="' + esc(it.k) + '"><i>' + esc(nm[0]) + '</i><span>' + esc(nm[1]) + '</span></button>' +
-      '<button type="button" class="cam-m" data-k="camCima" data-v="' + esc(it.k) + '" aria-label="Subir camada ' + esc(nm[1]) + '"' + (n === 0 ? " disabled" : "") + '>▲</button>' +
-      '<button type="button" class="cam-m" data-k="camBaixo" data-v="' + esc(it.k) + '" aria-label="Descer camada ' + esc(nm[1]) + '"' + (ult ? " disabled" : "") + '>▼</button></div>';
+      '<button type="button" class="cam-n" data-k="camSel" data-v="' + esc(k) + '"><i>' + ic + '</i><span>' + esc(nm[1]) + (foto && mascAtiva(f.masc) ? " · com máscara" : "") + '</span></button>' +
+      (foto ? "" : '<button type="button" class="cam-o" data-k="camVer" data-v="' + esc(k) + '" aria-label="' + (oc ? "Mostrar" : "Esconder") + ' camada ' + esc(nm[1]) + '">' + (oc ? IC.semolho : IC.olho) + '</button>') +
+      '<button type="button" class="cam-o cam-tr' + (tr ? " on" : "") + '" data-k="camTrava" data-v="' + esc(k) + '" aria-label="' + (tr ? "Destrancar" : "Trancar") + (foto ? " a foto" : ' camada ' + esc(nm[1])) + '">' + (tr ? IC.tranc : IC.solto) + '</button>' +
+      '<button type="button" class="cam-m" data-k="camCima" data-v="' + esc(k) + '" aria-label="Subir camada ' + esc(nm[1]) + '"' + (n === 0 ? " disabled" : "") + '>▲</button>' +
+      '<button type="button" class="cam-m" data-k="camBaixo" data-v="' + esc(k) + '" aria-label="Descer camada ' + esc(nm[1]) + '"' + (ult ? " disabled" : "") + '>▼</button></div>';
   }
   function desenharCamadas() {
     var box = $("camCorpo"); if (!box) return; var f = FOTOS[ATUAL];
     $("ed").classList.toggle("cam-fechado", !!lerUi("ui_fotos_cam_fechado", 0));
     if ($("edCam")) $("edCam").classList.toggle("on", matchMedia("(min-width:900px)").matches ? !$("ed").classList.contains("cam-fechado") : $("ed").classList.contains("cam-aberto"));
     if (!f) { box.innerHTML = '<p class="c-nota">Abra uma foto.</p>'; return; }
-    f.grupos = f.grupos || []; var mapa = {}; itensDe(f).forEach(function (it) { mapa[it.k] = it; });
+    f.grupos = f.grupos || []; var mapa = {}; itensDe(f).forEach(function (it) { mapa[it.k] = it; }); mapa.foto = "foto"; if (SEL && !mapa[SEL]) SEL = null;
     if (CAM && CAM !== "foto" && !mapa[CAM]) CAM = null; if (GSEL && !f.grupos.some(function (g) { return g.id === GSEL; })) GSEL = null;
     var top = arvore(f), h = '<div class="cam-lista" id="camLista">', n = 0, total = 0;
     top.forEach(function (x) { total += 1 + (x.tipo === "g" && x.g.aberto !== false ? x.kids.length : 0); });
@@ -1335,20 +1386,19 @@
       h += '<div class="cam-l cam-g' + (GSEL === g.id ? " on" : "") + (oc ? " oculta" : "") + '" data-cam="' + esc(gk) + '" data-arr="' + esc(gk) + '">' +
         '<span class="cam-pega" title="Arraste a pasta inteira">⠿</span>' +
         '<button type="button" class="cam-o" data-k="grpAbre" data-v="' + esc(g.id) + '" aria-label="' + (ab ? "Fechar" : "Abrir") + ' a pasta ' + esc(g.nome) + '">' + (ab ? "▾" : "▸") + '</button>' +
-        '<button type="button" class="cam-o" data-k="camVer" data-v="' + esc(gk) + '" aria-label="' + (oc ? "Mostrar" : "Esconder") + ' a pasta ' + esc(g.nome) + '">' + (oc ? "🚫" : "👁") + '</button>' +
-        '<button type="button" class="cam-o cam-tr' + (tr ? " on" : "") + '" data-k="camTrava" data-v="' + esc(gk) + '" aria-label="' + (tr ? "Destrancar" : "Trancar") + ' a pasta ' + esc(g.nome) + '">' + (tr ? "🔒" : "🔓") + '</button>' +
+        '<button type="button" class="cam-o" data-k="camVer" data-v="' + esc(gk) + '" aria-label="' + (oc ? "Mostrar" : "Esconder") + ' a pasta ' + esc(g.nome) + '">' + (oc ? IC.semolho : IC.olho) + '</button>' +
+        '<button type="button" class="cam-o cam-tr' + (tr ? " on" : "") + '" data-k="camTrava" data-v="' + esc(gk) + '" aria-label="' + (tr ? "Destrancar" : "Trancar") + ' a pasta ' + esc(g.nome) + '">' + (tr ? IC.tranc : IC.solto) + '</button>' +
         '<button type="button" class="cam-n" data-k="grpSel" data-v="' + esc(g.id) + '" title="Dois toques para renomear"><i>📁</i><span>' + esc(g.nome) + '</span><small>' + x.kids.length + '</small></button>' +
         '<button type="button" class="cam-m" data-k="camCima" data-v="' + esc(gk) + '" aria-label="Subir a pasta"' + (ti === 0 ? " disabled" : "") + '>▲</button>' +
         '<button type="button" class="cam-m" data-k="camBaixo" data-v="' + esc(gk) + '" aria-label="Descer a pasta"' + (ti === top.length - 1 ? " disabled" : "") + '>▼</button></div>';
       n++;
       if (ab) x.kids.forEach(function (k, ki) { if (mapa[k]) h += linhaCamada(f, mapa[k], n, n === total - 1, g.id); n++; });
     });
-    h += '<div class="cam-l base' + (CAM === "foto" ? " on" : "") + '" data-cam="foto"><span class="cam-pega" style="visibility:hidden">⠿</span><button type="button" class="cam-o cam-tr' + (trancada(f, "foto") ? " on" : "") + '" data-k="camTrava" data-v="foto" aria-label="' + (trancada(f, "foto") ? "Destrancar" : "Trancar") + ' a foto">' + (trancada(f, "foto") ? "🔒" : "🔓") + '</button><button type="button" class="cam-n" data-k="camSel" data-v="foto"><i>📷</i><span>Foto (base)' + (mascAtiva(f.masc) ? " · com máscara" : "") + '</span></button></div></div>';
-    h += '<div class="cam-acoes"><button type="button" class="chip" data-k="grpNova">📁 NOVA PASTA</button>' +
+    h += "</div>";
+    h += '<div class="cam-acoes">' + (telaGrande() ? '<button type="button" class="chip" data-k="grpNova">📁 NOVA PASTA</button>' : "") +
       (CAM && CAM !== "foto" && mapa[CAM] ? '<button type="button" class="chip" data-k="grpAgrupar">⊕ PÔR NUMA PASTA NOVA</button>' + ((f.grupoDe || {})[CAM] ? '<button type="button" class="chip" data-k="grpTirar">⇱ TIRAR DA PASTA</button>' : "") : "") +
       (GSEL ? '<button type="button" class="chip" data-k="grpRenomear">✎ RENOMEAR</button><button type="button" class="chip" data-k="grpDesagrupar">⇲ DESFAZER A PASTA</button><button type="button" class="chip perigo" data-k="grpApagar">🗑 APAGAR A PASTA</button>' : "") +
-      '<button type="button" class="chip" data-k="camImg">＋ IMAGEM</button><button type="button" class="chip" data-k="camTxt">＋ TEXTO</button></div>' +
-      '<p class="c-nota">Arraste pelo <b>⠿</b>: solte em cima de uma 📁 pasta para pôr dentro dela. 👁 e 🔒 da pasta valem para tudo o que está dentro. A de cima cobre as de baixo.</p>';
+      '<button type="button" class="chip" data-k="camImg">＋ IMAGEM</button><button type="button" class="chip" data-k="camTxt">＋ TEXTO</button></div>'; if (ARR_CAM) return;
     box.innerHTML = h;
   }
   function apagarCamada(f, k) {
@@ -1356,7 +1406,8 @@
     else if (k.indexOf("t:") === 0) G.textos = G.textos.filter(function (t) { return "t:" + t.id !== k; });
     else if (k === "logo") G.logo.on = false;
   }
-  /* arrastar pelo ⠿ (mouse e dedo) */
+  var ARR_CAM = null, PEGAR_CAM = null;
+  /* arrastar pelo ⠿ (mouse e dedo) ou segurando a linha, como um take na linha do tempo */
   (function () {
     var cp = $("camCorpo"); if (!cp) return; var arr = null, ultAlvo = null;
     function limpa() { if (ultAlvo) ultAlvo.classList.remove("alvo-acima", "alvo-abaixo", "alvo-dentro"); ultAlvo = null; }
@@ -1365,27 +1416,26 @@
       var ref = row.dataset.cam; if (ref === arr.ref) return null;
       if (arr.ref.indexOf("g:") === 0 && row.dataset.grupo === arr.ref.slice(2)) return null;   /* pasta não entra nela mesma */
       var r = row.getBoundingClientRect(), fr = (y - r.top) / r.height, onde;
-      if (ref === "foto") onde = "fundo";
-      else if (row.classList.contains("cam-g") && arr.ref.indexOf("g:") !== 0) onde = fr < 0.28 ? "acima" : fr > 0.72 ? "abaixo" : "dentro";
+      if (row.classList.contains("cam-g") && arr.ref.indexOf("g:") !== 0 && arr.ref !== "foto") onde = fr < 0.28 ? "acima" : fr > 0.72 ? "abaixo" : "dentro";
       else onde = fr < 0.5 ? "acima" : "abaixo";
       ultAlvo = row; row.classList.add(onde === "dentro" ? "alvo-dentro" : onde === "acima" ? "alvo-acima" : "alvo-abaixo");
       return { alvo: ref, onde: onde };
     }
-    cp.addEventListener("pointerdown", function (e) {
-      var pg = e.target.closest(".cam-pega"); if (!pg) return; var row = pg.closest("[data-arr]"); if (!row) return; e.preventDefault();
+    function pegar(row, id, y) {
       var r = row.getBoundingClientRect(), fant = row.cloneNode(true); fant.classList.add("cam-fant"); fant.removeAttribute("id");
       fant.style.width = r.width + "px"; fant.style.left = r.left + "px"; fant.style.top = r.top + "px"; document.body.appendChild(fant);
-      row.classList.add("cam-arr"); arr = { ref: row.dataset.arr, fant: fant, dy: e.clientY - r.top, solta: null };
-      try { cp.setPointerCapture(e.pointerId); } catch (x) { }
-    });
+      row.classList.add("cam-arr"); arr = { ref: row.dataset.arr, fant: fant, dy: y - r.top, solta: null, id: id }; ARR_CAM = arr; try { cp.setPointerCapture(id); } catch (x) { }
+    }
+    PEGAR_CAM = pegar;
+    cp.addEventListener("pointerdown", function (e) { var pg = e.target.closest(".cam-pega"), row = pg && pg.closest("[data-arr]"); if (!row || arr) return; e.preventDefault(); pegar(row, e.pointerId, e.clientY); });
     cp.addEventListener("pointermove", function (e) {
       if (!arr) return; e.preventDefault(); arr.fant.style.top = (e.clientY - arr.dy) + "px";
       var rc = cp.getBoundingClientRect(); if (e.clientY < rc.top + 28) cp.scrollTop -= 10; else if (e.clientY > rc.bottom - 28) cp.scrollTop += 10;
       arr.solta = alvoEm(e.clientX, e.clientY);
     });
     function fim(e) {
-      if (!arr) return; var a = arr; arr = null; limpa(); a.fant.remove();
-      if (e && e.type === "pointerup" && a.solta && soltarCamada(a.ref, a.solta.alvo, a.solta.onde)) { painel(); agendar(); toast(a.solta.onde === "dentro" ? "📁 Na pasta" : "Camada movida"); }
+      if (!arr) return; var a = arr; arr = ARR_CAM = null; limpa(); a.fant.remove();
+      if (e && e.type === "pointerup" && a.solta && soltarCamada(a.ref, a.solta.alvo, a.solta.onde)) { painel(); agendar(); gravarHist(); if (a.solta.onde === "dentro") toast("📁 Na pasta"); avisaAtras(a.ref); }
       else desenharCamadas();
     }
     cp.addEventListener("pointerup", fim); cp.addEventListener("pointercancel", fim);
@@ -1436,12 +1486,13 @@
     if (sls.length < 2) return;
     var ch = ABA + "|" + nome, kDe = function (x) { return x.querySelector("input").dataset.k; }, sel = SLSEL[ch]; if (!sls.some(function (x) { return kDe(x) === sel; })) sel = kDe(sls[0]);
     var fila = document.createElement("div"); fila.className = "sl-fila";
-    fila.innerHTML = sls.map(function (x) { var k = kDe(x); x.hidden = k !== sel; return '<button type="button" class="sl-chip' + (k === sel ? " on" : "") + (x.classList.contains("mexido") ? " mexido" : "") + '" data-sl="' + esc(k) + '">' + esc(x.firstChild.textContent.replace(/\s*\(.*$/, "")) + "</button>"; }).join("");
+    fila.innerHTML = sls.map(function (x) { var k = kDe(x); x.hidden = k !== sel; return '<button type="button" class="sl-chip' + (k === sel ? " on" : "") + (x.classList.contains("mexido") ? " mexido" : "") + '" data-sl="' + esc(k) + '" data-val="' + esc((x.querySelector("output") || {}).textContent || "") + '">' + (IC_AJ[k] ? '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC_AJ[k] + "</svg>" : "") + esc(x.firstChild.textContent.replace(/\s*\(.*$/, "")) + "</button>"; }).join("");
     /* grupo que tem botões E nomes de ajuste: cada um na sua fila (antes os nomes empurravam os botões para fora da tela) */
     if (rol.querySelector("button:not(.grp-i),label,input,select")) { var f2 = document.createElement("div"); f2.className = "grp-rol grp-rol2"; f2.appendChild(fila); el.insertBefore(f2, cx); } else rol.insertBefore(fila, rol.firstChild && rol.firstChild.classList.contains("grp-tit") ? rol.firstChild.nextSibling : rol.firstChild);
     fila.addEventListener("click", function (e) { var b = e.target.closest("[data-sl]"); if (!b) return; SLSEL[ch] = b.dataset.sl;
       sls.forEach(function (x) { x.hidden = kDe(x) !== b.dataset.sl; }); [].forEach.call(fila.children, function (c) { c.classList.toggle("on", c === b); }); });
-    cx.addEventListener("input", function (e) { var l = e.target.closest(".sl"), c = l && fila.querySelector('[data-sl="' + kDe(l) + '"]'); if (c) c.classList.toggle("mexido", +e.target.value !== 0 && +e.target.min < 0); });
+    cx.addEventListener("input", function (e) { var l = e.target.closest(".sl"), c = l && fila.querySelector('[data-sl="' + kDe(l) + '"]'); if (c) { c.classList.toggle("mexido", +e.target.value !== 0 && +e.target.min < 0); setTimeout(function () { c.dataset.val = (l.querySelector("output") || {}).textContent || ""; }, 0); } });
+    fila.addEventListener("dblclick", function (e) { var b = e.target.closest("[data-sl]"), l = b && sls.filter(function (x) { return kDe(x) === b.dataset.sl; })[0], r = l && l.querySelector("input"); if (r && +r.min < 0) { r.value = 0; r.dispatchEvent(new Event("input", { bubbles: true })); } });
   }
   /* mostra a barra pedida (atalhos, testes): abre o grupo e a barra do ajuste k */
   function mostrarBarra(k) { var i = $("ctrl").querySelector('input[data-k="' + k + '"]'), l = i && i.closest(".sl"), g = l && l.closest(".grp"); if (!l || !g) return;
@@ -1457,19 +1508,24 @@
       ver(); }); }
   function agrupar() {   /* no celular: cada título (c-tit) vira um GRUPO; só o grupo escolhido aparece, e as opções rolam para o lado */
     var ctrl = $("ctrl"); ctrl.classList.remove("grupado"); if (telaGrande()) return;
+    var anda = document.createTreeWalker(ctrl, 4), nt0; while ((nt0 = anda.nextNode())) { var pa = nt0.parentElement; if (nt0.textContent.trim() && pa && pa.closest("button,label.chip") && !pa.closest(".pr-linha,.selo,.c-emoji,.bwg,.sl-chip")) nt0.textContent = frase(nt0.textContent); }
     var filhos = [].slice.call(ctrl.children), tits = filhos.filter(function (e) { return e.classList.contains("c-tit"); });
     /* ANTES de repartir: depois os textos já saíram do painel e a busca não achava nenhum (era por isso que a explicação empurrava o botão) */
     [].forEach.call(ctrl.querySelectorAll(".c-nota"), function (n) { if (n.textContent.length > 44) n.classList.add("longa"); });
     ctrl.classList.add("grupado"); requestAnimationFrame(rolagens); if (!tits.length) { var g0 = document.createElement("div"); g0.className = "grp on"; filhos.forEach(function (e) { g0.appendChild(e); }); ctrl.appendChild(g0); fatiar(g0, ""); return; }
+    var acoes = filhos.filter(function (e) { return e.classList.contains("c-acoes"); })[0]; filhos = filhos.filter(function (e) { return e !== acoes; });   /* botões fixos à direita das seções */
     var grupos = [], cur = null, antes = document.createElement("div"); antes.className = "grp-antes";
     filhos.forEach(function (e) { if (e.classList.contains("c-tit")) { cur = { nome: e.textContent.trim(), el: document.createElement("div") }; cur.el.className = "grp"; grupos.push(cur); e.classList.add("grp-tit"); cur.el.appendChild(e); } else if (cur) cur.el.appendChild(e); else antes.appendChild(e); });
     var esc1 = GRUPO[ABA]; if (!grupos.some(function (g) { return g.nome === esc1; })) esc1 = grupos[0].nome;
-    var curto = function (n) { n = n.replace(/\s*[(—].*$/, "").trim(); return ({ "MISTURA COM O QUE ESTÁ EMBAIXO": "MISTURA", "O QUE APARECE ONDE A FOTO FOI ESCONDIDA": "ONDE ESCONDEU" })[n] || (n.length > 26 ? n.slice(0, 24) + "…" : n); };
+    var curto = function (n) { n = n.replace(/\s*[(—].*$/, "").trim(); n = ({ "MISTURA COM O QUE ESTÁ EMBAIXO": "MISTURA", "O QUE APARECE ONDE A FOTO FOI ESCONDIDA": "ONDE ESCONDEU", "REMOVER MANCHA": "MANCHAS", "REDUZIR RUÍDO": "RUÍDO", "CAMADAS DE AJUSTE": "POR ÁREA", "EQUILÍBRIO DE CORES": "EQUILÍBRIO", "PRETO E BRANCO POR COR": "P&B", "MAPA DE DEGRADÊ": "DEGRADÊ", "POSTERIZAR, LIMIAR E INVERTER": "POSTERIZAR", "✨ IA: ACESSÓRIO NO ROSTO": "NO ROSTO (IA)", "CAMADA SELECIONADA": "TAMANHO E GIRO" })[n] || (n.length > 26 ? n.slice(0, 24) + "…" : n); return frase(n); };
     var barra = document.createElement("div"); barra.className = "grp-barra";
     barra.innerHTML = grupos.length > 1 ? grupos.map(function (g) { return '<button type="button" class="grp-b' + (g.nome === esc1 ? " on" : "") + '" data-grp="' + esc(g.nome) + '" title="' + esc(g.nome) + '">' + esc(curto(g.nome)) + "</button>"; }).join("") : "";
     ctrl.innerHTML = ""; if (grupos.length > 1 && grupos.length < 3 && antes.children.length === 1 && !antes.querySelector(".pr-linha")) { barra.appendChild(antes); ctrl.appendChild(barra); }
     else { if (antes.children.length) ctrl.appendChild(antes); if (grupos.length > 1) ctrl.appendChild(barra); }
+    if (acoes) { var tp = document.createElement("div"); tp.className = "grp-topo"; ctrl.insertBefore(tp, ctrl.firstChild); tp.appendChild(barra); tp.appendChild(acoes); }
     grupos.forEach(function (g) { if (g.nome === esc1) g.el.classList.add("on"); ctrl.appendChild(g.el); fatiar(g.el, g.nome); });
+    /* pontinho no grupo que já tem ajuste mexido (como no Lightroom) */
+    var pontos = function () { grupos.forEach(function (g, i) { var b = barra.children[i]; if (b && b.dataset.grp) b.classList.toggle("mexido", !!g.el.querySelector(".sl.mexido,.sl-chip.mexido")); }); }; pontos(); ctrl.oninput = function () { requestAnimationFrame(pontos); };
     barra.addEventListener("click", function (e) { var bt = e.target.closest("[data-grp]"); if (!bt) return; GRUPO[ABA] = bt.dataset.grp;
       [].forEach.call(barra.querySelectorAll(".grp-b"), function (x) { x.classList.toggle("on", x === bt); }); grupos.forEach(function (g) { g.el.classList.toggle("on", g.nome === bt.dataset.grp); }); requestAnimationFrame(rolagens); requestAnimationFrame(function () { agendar(); });
       if (bt.scrollIntoView) bt.scrollIntoView({ block: "nearest", inline: "center" }); });
@@ -1622,7 +1678,7 @@
     });
   }
   /* contorno da seleção: branco com fundo escuro, para aparecer em foto clara e escura */
-  function contorno(x, X, Y, W, H, dpr) { x.save(); x.lineWidth = 3 * dpr; x.strokeStyle = "rgba(0,0,0,.45)"; x.strokeRect(X, Y, W, H); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#fff"; x.lineWidth = 1.5 * dpr; x.strokeRect(X, Y, W, H); x.restore(); }
+  function contorno(x, X, Y, W, H, dpr, rot) { x.save(); if (rot) { x.translate(X + W / 2, Y + H / 2); x.rotate(rot * Math.PI / 180); x.translate(-X - W / 2, -Y - H / 2); } x.lineWidth = 3 * dpr; x.strokeStyle = "rgba(0,0,0,.45)"; x.strokeRect(X, Y, W, H); x.setLineDash([6 * dpr, 4 * dpr]); x.strokeStyle = "#fff"; x.lineWidth = 1.5 * dpr; x.strokeRect(X, Y, W, H); x.restore(); }
   function chips(k, lista, atual, extra) { return '<div class="c-rolar">' + lista.map(function (x) { return '<button type="button" class="chip' + (x[0] === atual ? " on" : "") + '" data-k="' + k + '" data-v="' + esc(x[0]) + '"' + (extra ? extra(x) : "") + ">" + x[1] + "</button>"; }).join("") + "</div>"; }
   function sl(k, rot, min, max, v, suf, passo) { return '<label class="sl' + (v && min < 0 ? " mexido" : "") + '"><span>' + rot + '</span><input type="range" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + (passo || 1) + '" value="' + v + '"><output>' + v + (suf || "") + "</output></label>"; }
   function sincSlider(k, v) { var el = $("ctrl").querySelector('input[data-k="' + k + '"]'); if (el) { el.value = v; el.nextElementSibling.textContent = v + (el.dataset.suf || ""); } }
@@ -1631,18 +1687,23 @@
     return '<div class="cores">' + lista.map(function (c) { return '<button type="button" data-k="' + k + '" data-v="' + c + '" style="background:' + c + '" class="' + (String(atual).toLowerCase() === c ? "on" : "") + '" aria-label="Cor ' + c + '"></button>'; }).join("") +
       (comPicker !== false ? '<input type="color" data-k="' + k + '" value="' + esc(/^#[0-9a-f]{6}$/i.test(atual) ? atual : "#ffffff") + '" aria-label="Outra cor">' : "") + "</div>";
   }
-  function escopoHtml() { return '<div class="c-linha" style="justify-content:space-between;margin-bottom:6px"><div class="escopo" role="group" aria-label="Aplicar em"><button type="button" data-k="escopo" data-v="todas" class="' + (ESCOPO === "todas" ? "on" : "") + '">TODAS AS FOTOS</button><button type="button" data-k="escopo" data-v="esta" class="' + (ESCOPO === "esta" ? "on" : "") + '">SÓ ESTA</button></div></div>'; }
+  function escopoHtml() { if (!telaGrande()) return FOTOS.length > 1 ? '<div class="c-acoes"><button type="button" class="ac-esc" data-k="escopoGira" aria-label="Onde vale">' + (ESCOPO === "esta" ? "Só esta" : "Todas") + "</button></div>" : ""; return '<div class="c-linha" style="justify-content:space-between;margin-bottom:6px"><div class="escopo" role="group" aria-label="Aplicar em"><button type="button" data-k="escopo" data-v="todas" class="' + (ESCOPO === "todas" ? "on" : "") + '">TODAS AS FOTOS</button><button type="button" data-k="escopo" data-v="esta" class="' + (ESCOPO === "esta" ? "on" : "") + '">SÓ ESTA</button>' + (camAjuste() ? '<button type="button" data-k="escopo" data-v="cam" class="' + (ESCOPO === "cam" ? "on" : "") + '">A CAMADA</button>' : "") + '</div></div>'; }
+  function camAjuste() { var a = adsSel(); return ABA === "ajustes" && a && a.img && CAM === "a:" + a.id && !trancada(fotoAtual(), CAM) ? a : null; }
+  var AJ_CAM = "";
   function painel() {
     var f = FOTOS[ATUAL], h = "";
     if (!f) { $("ctrl").innerHTML = '<p class="c-nota">Adicione fotos para começar.</p>'; return; }
-    $("ed").classList.toggle("sem-aba", !ABA);
-    if (!ABA) { $("ctrl").innerHTML = ""; desenharCamadas(); caixaMostrar(); return; }
+    if (ABA === "texto" && TXT && !telaGrande() && G.textos.some(function (q) { return q.id === TXT; })) SEL = "t:" + TXT; $("ed").classList.toggle("sem-aba", !ABA); if (!telaGrande()) desenharAbas();
+    if (!ABA) { $("ctrl").innerHTML = ""; $("ed").classList.remove("sobre"); desenharCamadas(); caixaMostrar(); return; }
     if (ABA === "foto") {
+      if (!telaGrande() && !CORTANDO) { var tz = tamanhoSaida(f, {}, razao(f)); h += sl("incl", "Endireitar", -45, 45, f.incl || 0, "°", 0.5) + '<div class="c-acoes"><span class="ac-px">' + tz.W + " × " + tz.H + "</span></div>"; }
       h += '<div class="c-tit">FORMATO</div>' + formatosIcones();
       if (G.formato === "livre" && !G.car.n) h += camposLivre("fL", G.livre, "FORMATO LIVRE (MEDIDA DA FOTO)");
       if (G.formato !== "original" && !G.car.n) h += '<div class="c-tit">ENCAIXE</div>' + chips("encaixe", [["cortar", "PREENCHER (CORTA)"], ["desfoque", "FOTO INTEIRA + FUNDO DESFOCADO"], ["cor", "FOTO INTEIRA + COR"]], G.encaixe) + (G.encaixe === "cor" ? coresHtml("encaixeCor", G.encaixeCor) : "");
       if (G.car.n) h += '<p class="c-nota">Carrossel ligado (' + G.car.n + ' partes) — mude em SALVAR.</p>';
       h += '<div class="c-tit">CORTE LIVRE</div><div class="c-linha">' + (CORTANDO ? '<button type="button" class="chip on" data-k="recOk">✓ PRONTO</button><button type="button" class="chip" data-k="recCancel">✕ CANCELAR</button><button type="button" class="chip" data-k="recTudo">⤢ FOTO INTEIRA</button>' : '<button type="button" class="chip ok" data-k="recIni">✂ CORTAR À MÃO</button>' + (f.rec ? '<button type="button" class="chip" data-k="recZerar">↺ TIRAR O CORTE</button>' : "")) + '</div><p class="c-nota">' + (CORTANDO ? "Puxe as bordas e os cantos; arraste o meio para mover." : "Corte em qualquer medida, puxando as bordas.") + "</p>";
+      if (!telaGrande() && !CORTANDO) h += '<div class="c-tit">ZOOM</div>' + sl("zoom", "Zoom", 100, 400, f.zoom, "%") + (window.BWGirar ? '<div class="c-tit">GIRAR</div>' + BWGirar.html("fotoBase", giroFoto(f), { titulo: false, semLivre: true }) : "") +
+        '<div class="c-tit">FOTO</div><div class="c-linha"><button type="button" class="chip" data-k="centro">CENTRALIZAR</button>' + (FOTOS.length > 1 ? '<button type="button" class="chip" data-k="corteTodas">CORTE EM TODAS</button>' : "") + '<button type="button" class="chip" data-k="maisFotos">＋ MAIS FOTOS</button><button type="button" class="chip" data-k="opcoesFoto">OPÇÕES</button></div>';
     } else if (ABA === "mascara") { h += painelMascara(f);
     } else if (ABA === "recorte") { h += painelRecorte(f);
     } else if (ABA === "estafoto") {
@@ -1658,11 +1719,14 @@
       h += '<div class="c-tit">AO SALVAR E ENVIAR</div>' + chips("sTam", TAMANHOS.filter(function (x) { return x[0] !== "livre"; }), S2.tam) + chips("sFmt", [["jpg", "JPG"], ["png", "PNG"]], S2.fmt) + '<label class="c-nota" for="pNome">Nome dos arquivos</label><input class="c-campo" id="pNome" data-k="sNome" value="' + esc(S2.nome) + '" placeholder="{evento}-{n}" maxlength="80">';
       h += '<div class="c-tit">CÓPIA DOS PRESETS</div><div class="c-linha"><button type="button" class="chip" data-k="marca">MINHA MARCA · EXPORTAR / IMPORTAR</button></div>';
     } else if (ABA === "ajustes") {
-      var ver = function (k) { return ESCOPO === "esta" ? (G.aj[k] || 0) + (f.aj[k] || 0) : (G.aj[k] || 0); };
+      var cAj = camAjuste(); if (AJ_CAM !== (cAj ? cAj.id : "")) { AJ_CAM = cAj ? cAj.id : ""; if (cAj) ESCOPO = "cam"; } if (ESCOPO === "cam" && !cAj) ESCOPO = "todas";
+      var ver = function (k) { return ESCOPO === "cam" ? ((cAj.aj || {})[k] || 0) : ESCOPO === "esta" ? (G.aj[k] || 0) + (f.aj[k] || 0) : (G.aj[k] || 0); };
       h += rawHtml(f);
-      h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button><button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button><button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>';
+      if (telaGrande()) {h += escopoHtml() + '<div class="c-linha" style="margin-bottom:6px"><button type="button" class="chip ok" data-k="auto1">✦ AUTO NESTA</button>' + (cAj && ESCOPO === "cam" ? "" : '<button type="button" class="chip ok" data-k="autoTodas">✦ AUTO EM TODAS</button>') + '<button type="button" class="chip" data-k="zerarAj">ZERAR</button></div>'; }
+      else h += '<div class="c-acoes">' + (FOTOS.length > 1 || cAj ? '<button type="button" class="ac-esc" data-k="escopoGira" aria-label="Onde vale o ajuste">' + ({ todas: "Todas", esta: "Só esta", cam: "Camada" })[ESCOPO] + "</button>" : "") + '<button type="button" data-k="' + (ESCOPO === "todas" && FOTOS.length > 1 ? "autoTodas" : "auto1") + '" aria-label="Automático">' + IC.auto + '</button><button type="button" data-k="zerarAj" aria-label="Zerar os ajustes">' + IC.zera + "</button></div>";
       var grupo = { exposicao: "LUZ", temperatura: "COR", desbotar: "EFEITOS" };
       h += AJ.map(function (a) { return (grupo[a[0]] ? '<div class="c-tit">' + grupo[a[0]] + "</div>" : "") + sl("aj:" + a[0], a[1], a[2], a[3], ver(a[0])); }).join("");
+      if (ESCOPO === "cam") { $("ctrl").innerHTML = h; agrupar(); caixaMostrar(); desenharCamadas(); return; }   /* retoque, liquefazer e cor avançada são da foto */
       if (window.BWFotoRetoque) h += BWFotoRetoque.html(f, sl);
       if (window.BWFotoLocal) h += BWFotoLocal.html(f, sl);
       if (window.BWFotoCor) h += '<p class="c-nota" style="margin-top:10px">▾ COR AVANÇADA — vale para <b>esta foto</b> (use ⇉ para levar às outras).</p>' + BWFotoCor.html(f, sl);
@@ -1671,7 +1735,7 @@
       var FX = window.BWFotoFx, alvo = fxAlvo(), lst = alvo.efs || [];
       if (!FX) h += '<p class="c-nota">Os efeitos ainda estão carregando…</p>';
       else {
-        h += '<div class="fx-alvo"><span>EFEITOS EM:</span><button type="button" class="chip' + (alvo.tipo === "foto" ? " on" : "") + '" data-k="fxEm" data-v="foto">📷 FOTO</button>' +
+        if (telaGrande() || (adsSel() && adsSel().img)) h += '<div class="fx-alvo"><span>EFEITOS EM:</span><button type="button" class="chip' + (alvo.tipo === "foto" ? " on" : "") + '" data-k="fxEm" data-v="foto">📷 FOTO</button>' +
           (adsSel() && adsSel().img ? '<button type="button" class="chip' + (alvo.tipo === "cam" ? " on" : "") + '" data-k="fxEm" data-v="cam">🖼 CAMADA ESCOLHIDA</button>' : '<span class="c-nota" style="margin:0">(escolha uma camada de imagem em CAMADAS para pôr efeito nela)</span>') + '</div>';
         h += '<div class="c-tit">⚡ AUTOMÁTICOS (UM TOQUE)</div><div class="c-rolar fx-auto">' + FX.AUTO.map(function (z, i) { return '<button type="button" class="chip" data-k="fxAuto" data-v="' + i + '">' + esc(z[0]) + "</button>"; }).join("") + '</div>';
         h += '<div class="c-linha"><button type="button" class="chip ok" data-k="fxSorte">🎲 SURPRESA</button>' + (lst.length ? '<button type="button" class="chip perigo" data-k="fxLimpar">SEM EFEITOS</button>' : "") + '</div>';
@@ -1741,7 +1805,7 @@
     } else if (ABA === "camadas") {
       var its = itensDe(f).slice().reverse(), selA = adsSel();
       if (CAM && CAM !== "foto" && !its.some(function (x) { return x.k === CAM; })) CAM = null;
-      h += '<div class="c-tit">CAMADAS</div><p class="c-nota" style="margin-top:0">A lista fica no <b>painel CAMADAS</b> ao lado da foto (no celular, botão <b>CAMADAS</b> no alto): arraste pelo ⠿ para cima e para baixo e use 📁 PASTAS para montar grupos.</p><div class="c-linha cam-abre-cel"><button type="button" class="chip on" data-k="camPainel">▤ ABRIR O PAINEL DE CAMADAS</button></div>';
+      if (!selA) h += '<div class="c-tit">CAMADAS</div><div class="c-linha cam-abre-cel"><button type="button" class="chip on" data-k="camPainel">▤ LISTA DE CAMADAS</button></div>';
       h += '<div class="c-tit">ACRESCENTAR</div><div class="c-linha"><button type="button" class="chip" data-k="camImg">＋ IMAGEM</button><button type="button" class="chip" data-k="camTxt">＋ TEXTO</button><button type="button" class="chip" data-k="camAds">＋ ADESIVO</button></div>' + chips("camForma", FORMAS, null);
       if (selA && CAM === "a:" + selA.id && trancada(f, CAM)) h += '<div class="c-tit">CAMADA SELECIONADA</div><p class="cam-trancada">🔒 Trancada — não mexe nem com o dedo nem com os controles. Toque no cadeado da lista para destrancar.</p>';
       else if (selA && CAM === "a:" + selA.id) {
@@ -1844,6 +1908,7 @@
   function fotoAtual() { return FOTOS[ATUAL]; }
   var ACOES = {
     escopo: function (v) { ESCOPO = v; painel(); },
+    escopoGira: function () { var l = (FOTOS.length > 1 ? ["todas", "esta"] : ["esta"]).concat(camAjuste() ? ["cam"] : []); ESCOPO = l[(l.indexOf(ESCOPO) + 1) % l.length]; painel(); toast(ESCOPO === "cam" ? "Ajustando a camada" : ESCOPO === "esta" ? "Ajustando só esta foto" : "Ajustando todas as fotos"); },
     formato: function (v) { G.formato = v; G.car.n = 0; FOTOS.forEach(function (f) { f.cx = f.cy = 0; }); painel(); },
     encaixe: function (v) { G.encaixe = v; painel(); },
     encaixeCor: function (v) { G.encaixeCor = v; },
@@ -1858,21 +1923,24 @@
     aTam: function (v) { var a = adsSel(); if (a) a.tam = +v; }, aRot: function (v) { var a = adsSel(); if (a) a.rot = +v; }, aOp: function (v) { var a = adsSel(); if (a) a.op = +v; },
     aEsp: function () { var a = adsSel(); if (a) a.esp = !a.esp; }, aSombra: function () { var a = adsSel(); if (a) a.sombra = !a.sombra; painel(); },
     aDup: function () { var a = adsSel(); if (!a) return; var c = clone(a); c.id = uid("ad"); c.cx = lim(c.cx + 0.06, 0, 1); c.cy = lim(c.cy + 0.06, 0, 1); fotoAtual().adesivos.push(c); ADS = c.id; painel(); },
-    aFrente: function () { var f = fotoAtual(), a = adsSel(); if (!a) return; f.adesivos = f.adesivos.filter(function (x) { return x !== a; }).concat([a]); },
+    aFrente: function () { var a = adsSel(); if (!a) return; pontaCamada("a:" + a.id, true); painel(); },
     aTodas: function () { var a = adsSel(); if (!a) return; FOTOS.forEach(function (o) { if (o === fotoAtual()) return; var c = clone(a); c.id = uid("ad"); o.adesivos = (o.adesivos || []).concat([c]); }); toast("Adesivo colocado em todas as fotos"); },
     aAlt: function (v) { var a = adsSel(); if (a) a.alt = +v; }, aCor: function (v) { var a = adsSel(); if (a) a.cor = v; }, aVazado: function () { var a = adsSel(); if (a) { a.vazado = !a.vazado; painel(); } },
     aMix: function (v) { var a = adsSel(); if (a) a.mix = v; },
-    camSel: function (v) { PINTA = null; if (!matchMedia("(min-width:900px)").matches && $("ed").classList.contains("cam-aberto")) { $("ed").classList.remove("cam-aberto"); if ($("edCam")) $("edCam").classList.remove("on"); }   /* celular: escolheu a camada → a gaveta sai da frente da foto */ if (v === "foto") { CAM = "foto"; ADS = null; painel(); return; } if (v === "logo") { irAba("logo"); return; } if (v.indexOf("t:") === 0) { TXT = v.slice(2); irAba("texto"); return; } CAM = v; ADS = v.slice(2); painel(); },
-    camTrava: function (v) { var f = fotoAtual(); f.travados = f.travados || {}; if (f.travados[v]) delete f.travados[v]; else { f.travados[v] = 1; if (SEL === v) SEL = null; }
+    /* 22/12 (dono: "ela não seleciona a que está selecionada para ajustar e reposicionar"): escolher na lista escolhe NA FOTO também (contorno, alças e dedo) e, no celular, abre os controles dela */
+    camSel: function (v) { PINTA = null; var cel = !matchMedia("(min-width:900px)").matches; if (v === "foto") { SEL = CAM = "foto"; ADS = null; if (cel && !/^(foto|estafoto|ajustes|filtros|mascara|recorte)$/.test(ABA)) irAba("foto"); else { if (cel) abrirPainelCamadas(false); painel(); } agendar(); return; }
+      SEL = v; if (v === "logo") { CAM = null; irAba("logo"); return; } if (v.indexOf("t:") === 0) { CAM = null; TXT = v.slice(2); irAba("texto"); return; }
+      CAM = v; ADS = v.slice(2); FX_EM = "cam"; if (cel && !/^(ajustes|efeitos|mascara|recorte)$/.test(ABA)) irAba("camadas"); else { if (cel) abrirPainelCamadas(false); painel(); } agendar(); },
+    camTrava: function (v) { var f = fotoAtual(); f.travados = f.travados || {}; if (f.travados[v]) delete f.travados[v]; else f.travados[v] = 1;
       toast(f.travados[v] ? "🔒 Trancada: não mexe mais até destrancar" : "🔓 Destrancada"); painel(); agendar(true); gravarHist(); },
     camVer: function (v) { var f = fotoAtual(); f.ocultos = f.ocultos || {}; if (f.ocultos[v]) delete f.ocultos[v]; else f.ocultos[v] = 1; painel(); },
-    camCima: function (v) { moverCamada(v, 1); painel(); }, camBaixo: function (v) { moverCamada(v, -1); painel(); },
+    camCima: function (v) { moverCamada(v, 1); painel(); }, camBaixo: function (v) { moverCamada(v, -1); painel(); avisaAtras(v); },
     /* 22/11 (dono: "camadas não acrescenta a foto"): no iPhone um <input type=file> SOLTO (fora da página) abre a galeria mas não avisa
        a escolha (change não dispara). O seletor fica DENTRO do editor, escondido, e só sai depois que a foto entrou. */
     camImg: function () { var velho = document.getElementById("camArq"); if (velho) velho.remove();
       var inp = document.createElement("input"); inp.type = "file"; inp.id = "camArq"; inp.accept = "image/*,.heic,.heif"; inp.setAttribute("aria-hidden", "true");
       inp.style.cssText = "position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0"; ($("ed") || document.body).appendChild(inp);
-      inp.addEventListener("change", async function () { var a = inp.files && inp.files[0]; if (a) { toast("Pondo a imagem…"); var r = await addImagemCamada(a); if (r) toast("✓ Imagem na camada — arraste na foto."); } setTimeout(function () { inp.remove(); }, 0); });
+      inp.addEventListener("change", async function () { var a = inp.files && inp.files[0]; if (a) { toast("Pondo a imagem…"); var r = await addImagemCamada(a); if (r) toast("✓ Imagem na camada"); } setTimeout(function () { inp.remove(); }, 0); });
       inp.click(); },
     camTxt: function () { ACOES.novoTxt(); irAba("texto"); }, camAds: function () { irAba("adesivos"); },
     camForma: function (v) { var f = fotoAtual(), cor = (KIT.cores && KIT.cores[0]) || "#FFB547", a = { id: uid("ad"), forma: v, cor: cor, cx: 0.5, cy: 0.5, tam: v === "linha" ? 60 : 30, alt: v === "linha" ? 3 : 100, rot: 0, op: 100 }; f.adesivos = (f.adesivos || []).concat([a]); ADS = a.id; CAM = "a:" + a.id; painel(); },
@@ -1898,9 +1966,9 @@
     corteTodas: function () { var f = fotoAtual(); FOTOS.forEach(function (o) { if (o !== f && o.rot === f.rot) { o.cx = f.cx; o.cy = f.cy; o.zoom = f.zoom; o.incl = f.incl; o.rec = f.rec ? clone(f.rec) : null; } }); toast("Corte copiado para as outras fotos (mesma orientação)."); },
     zoom: function (v) { fotoAtual().zoom = +v; },
     incl: function (v) { fotoAtual().incl = +v; },
-    auto1: function () { var f = fotoAtual(), cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; ESCOPO = "esta"; painel(); toast("✦ AUTO aplicado nesta foto (desfazer: ↶)"); },
+    auto1: function () { var ca = ESCOPO === "cam" && camAjuste(); if (ca && CAM_IMG[ca.img]) { ca.aj = autoDe({ prev: CAM_IMG[ca.img] }); delete ca.aj._cor; painel(); toast("✦ AUTO aplicado na camada"); return; } if (ESCOPO === "cam") ESCOPO = "esta"; var f = fotoAtual(), cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; ESCOPO = "esta"; painel(); toast("✦ AUTO aplicado nesta foto (desfazer: ↶)"); },
     autoTodas: function () { FOTOS.forEach(function (f) { var cx0 = f.aj._cor; f.aj = autoDe(f); if (cx0) f.aj._cor = cx0; }); painel(); toast("✦ AUTO aplicado em " + FOTOS.length + " foto(s)"); },
-    zerarAj: function () { if (ESCOPO === "esta") fotoAtual().aj = {}; else G.aj = {}; painel(); },
+    zerarAj: function () { var ca = ESCOPO === "cam" && camAjuste(); if (ca) ca.aj = {}; else if (ESCOPO === "esta") fotoAtual().aj = {}; else G.aj = {}; painel(); },
     limparFoto: function () { fotoAtual().aj = {}; painel(); },
     filtro: function (v) { if (ESCOPO === "esta") fotoAtual().filtro = v; else { G.filtro = v; FOTOS.forEach(function (f) { f.filtro = null; }); } document.querySelectorAll("#flts .flt, #faixa .flt").forEach(function (b) { b.classList.toggle("on", (b.dataset.v || b.dataset.fx) === v); }); },
     intens: function (v) { G.intens = +v; },
@@ -2043,7 +2111,7 @@
     } else if (k.indexOf("cx:") === 0) { if (window.BWFotoCor) BWFotoCor.definir(fotoAtual(), k.slice(3), v);
     } else if (k.indexOf("aj:") === 0) {
       var c = k.slice(3), f = fotoAtual();
-      if (ESCOPO === "esta") f.aj[c] = +v - (G.aj[c] || 0); else G.aj[c] = +v;
+      var ca = ESCOPO === "cam" && camAjuste(); if (ca) { ca.aj = ca.aj || {}; ca.aj[c] = +v; if (!ca.aj[c]) delete ca.aj[c]; } else if (ESCOPO === "esta") f.aj[c] = +v - (G.aj[c] || 0); else G.aj[c] = +v;
       if (!f.aj[c]) delete f.aj[c];
     } else if (k.indexOf("rw") === 0) { rawAcao(k, v); if (el.type === "range") { var o6 = el.nextElementSibling; if (o6) o6.textContent = (+v > 0 ? "+" : "") + v; } return;
     } else if (k.indexOf("cx") === 0 && window.BWFotoCor && BWFotoCor.ACOES[k]) { if (BWFotoCor.ACOES[k](v, fotoAtual(), { fotos: function () { return FOTOS; }, aviso: function (t, e) { toast(t, e); } }) === "painel") painel(); agendar(false); return;
@@ -2058,11 +2126,15 @@
     agendar(ehInput);
   }
   $("ctrl").addEventListener("click", function (ev) { var el = ev.target.closest("button[data-k]"); if (el) aplicarAcao(el, false); });
+  /* arrastando a barra: some tudo menos ela, para ver a foto inteira */
+  (function () { var c = $("ctrl"), ed = $("ed"), pega = false; c.addEventListener("pointerdown", function (e) { pega = e.target.type === "range" && !telaGrande(); }); c.addEventListener("input", function (e) { if (pega && e.target.type === "range") { var l = e.target.closest(".sl"); if (l) l.classList.add("mexe"); ed.classList.add("vendo"); } });
+    ["pointerup", "pointercancel", "touchend", "touchcancel", "change"].forEach(function (n) { document.addEventListener(n, function () { if (!pega && !ed.classList.contains("vendo")) return; pega = false; ed.classList.remove("vendo"); [].forEach.call(c.querySelectorAll(".mexe"), function (l) { l.classList.remove("mexe"); }); }, true); }); })();
   if (window.BWFotoCor) { BWFotoCor.ligar($("ctrl"), { foto: fotoAtual, fotos: function () { return FOTOS; }, mudou: function (r) { agendar(r); }, painel: function () { painel(); }, aviso: function (t, e) { toast(t, e); } }); BWFotoCor.pronto.then(function () { if (ABA === "ajustes" && FOTOS.length) painel(); }); }
   $("ctrl").addEventListener("input", function (ev) { var el = ev.target; if (el.dataset && el.dataset.k) aplicarAcao(el, el.type === "range"); });
   $("ctrl").addEventListener("change", function (ev) { if (ev.target.type === "range") agendar(); });
   $("abas").addEventListener("click", function (ev) { var b = ev.target.closest("[data-aba]"); if (!b) return; var a = b.dataset.aba;
     irAba(a === ABA && !telaGrande() ? "" : a); });   /* 21/12 (dono): tocar de novo no ícone fecha (só o TOQUE; o código que chama irAba nunca fecha) */
+  $("abas").addEventListener("click", function (e) { var b = e.target.closest("[data-item]"); if (b) acaoItem(b.dataset.item); });
   $("edFotos").addEventListener("click", function (ev) {
     if (ev.target.closest("#maisFotos")) { $("arquivos").click(); return; }
     var b = ev.target.closest("[data-i]"); if (!b) return;
@@ -2333,16 +2405,16 @@
   document.addEventListener("touchmove", function (ev) {
     if ($("ed").hidden || !$("mk").hidden) return;
     if (ev.touches && ev.touches.length > 1 && !ev.target.closest("#palco")) { ev.preventDefault(); return; }
-    if (!ev.target.closest("#ctrl, #abas, #edFotos, #palco, #camCorpo, .c-rolar, textarea")) ev.preventDefault();   // fora das áreas que rolam, nada se mexe
+    if (!ev.target.closest("#ctrl, #abas, #edFotos, #palco, #camCorpo, .c-rolar, textarea, .bwf-menu, .bwf-ajuda, .ed-folha")) ev.preventDefault();   // fora das áreas que rolam, nada se mexe (22/12: o MENU de opções estava fora da lista e não rolava)
   }, { passive: false });
   /* Safari do iPhone (fora do app instalado): o topo da tela tem o efeito de vidro do navegador, que embaçava a barra do
      editor (dono, 17/11) → a barra desce para fora dele e o topo do Safari é pintado com a cor da barra. */
   /* 21/12 (dono, print do iPhone): o embaçado do topo aparece também com a página instalada → faixa livre em todo iPhone/iPad */
   var SAFARI_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   function corDoTopo(cor) { var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute("content", cor); }
-  /* 22/12 (print do dono): no app instalado do iPhone a tela "útil" vem menor que a de verdade (falta a altura do relógio) e sobrava uma faixa preta
-     no pé do editor. Só ali, em pé e com a sobra do tamanho do relógio, o editor usa a altura real da tela. */
-  function alturaTela() { var ed = $("ed"), f = navigator.standalone === true && innerHeight > innerWidth ? Math.max(screen.width, screen.height) - innerHeight : 0, usa = f >= 20 && f <= 70; ed.style.height = usa ? (innerHeight + f) + "px" : ""; ed.style.bottom = usa ? "auto" : ""; }
+  /* app instalado no iPhone: a janela vem ~47 px menor que a tela e o que passa dela NÃO aparece — esticar o editor até a altura do aparelho cortava a barra de ícones
+     (prints do dono, 22/12). Nunca passar da janela; quando sobra essa faixa, a barra dispensa a folga do risquinho de baixo. */
+  function alturaTela() { var f = navigator.standalone === true && innerHeight > innerWidth ? Math.max(screen.width, screen.height) - innerHeight : 0; $("ed").classList.toggle("tela-curta", f >= 20 && f <= 70); }
   window.addEventListener("resize", function () { if (!$("ed").hidden) { alturaTela(); if (!telaGrande()) requestAnimationFrame(rolagens); } });
   function abrirEditor() {
     if (!FOTOS.length) return; alturaTela();
@@ -2369,15 +2441,17 @@
   (function segurarNaLista() {
     var ctrl = $("camCorpo"), t = 0, p0 = null, engole = false; if (!ctrl) return;   /* 24/11: a lista mora no painel CAMADAS ao lado */
     function abrirMenuLinha(l, x, y) { var k = l.dataset.cam, f = fotoAtual(); if (!f || !k || k.indexOf("g:") === 0) return false;
-      if (k === "foto") { CAM = "foto"; menuSegurar(x, y, null); return true; }
-      var it = itensDe(f).filter(function (z) { return z.k === k; })[0]; if (it) { if (it.tipo === "a") { CAM = k; ADS = it.o.id; } menuSegurar(x, y, it); return true; } return false; }
+      if (k === "foto") { selecionarFoto(); setTimeout(function () { menuSegurar(x, y, null); }, 90); return true; }   /* 22/12: trocar as ferramentas avisa "resize", que fecharia o menu */
+      var it = itensDe(f).filter(function (z) { return z.k === k; })[0]; if (it) { selecionar(it); menuSegurar(x, y, it); return true; } return false; }
+    var linha = null, levantou = false;
     ctrl.addEventListener("pointerdown", function (e) { var l = e.target.closest(".cam-l"); if (!l || e.target.closest(".cam-o,.cam-m,.cam-pega") || e.button > 0) return;
-      p0 = { x: e.clientX, y: e.clientY }; clearTimeout(t);
-      t = setTimeout(function () { var k = l.dataset.cam, f = fotoAtual(); if (!f) return; engole = true;
-        if (k === "foto") { CAM = "foto"; menuSegurar(p0.x, p0.y, null); return; }
-        var it = itensDe(f).filter(function (z) { return z.k === k; })[0]; if (it) { if (it.tipo === "a") { CAM = k; ADS = it.o.id; } menuSegurar(p0.x, p0.y, it); } }, 500); });
-    ctrl.addEventListener("pointermove", function (e) { if (p0 && Math.hypot(e.clientX - p0.x, e.clientY - p0.y) > 8) { clearTimeout(t); p0 = null; } });
-    ["pointerup", "pointercancel"].forEach(function (n) { ctrl.addEventListener(n, function () { clearTimeout(t); p0 = null; }); });
+      p0 = { x: e.clientX, y: e.clientY, id: e.pointerId }; linha = l; levantou = false; clearTimeout(t);
+      t = setTimeout(function () { if (!p0) return; levantou = engole = true; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} if (linha.isConnected) linha.classList.add("cam-solta"); }, 380); });
+    ctrl.addEventListener("pointermove", function (e) { if (!p0 || e.pointerId !== p0.id || Math.hypot(e.clientX - p0.x, e.clientY - p0.y) <= 8) return; clearTimeout(t); if (levantou && linha && linha.isConnected && linha.dataset.arr && PEGAR_CAM) { linha.classList.remove("cam-solta"); PEGAR_CAM(linha, e.pointerId, p0.y); levantou = false; } p0 = null; });
+    /* depois de "levantar" a linha o dedo não pode mais rolar a lista (senão o navegador cancela o arraste) */
+    ctrl.addEventListener("touchmove", function (e) { if (levantou || ARR_CAM) e.preventDefault(); }, { passive: false });
+    ctrl.addEventListener("pointerup", function (e) { clearTimeout(t); if (linha) linha.classList.remove("cam-solta"); if (levantou && p0) abrirMenuLinha(linha, p0.x, p0.y); levantou = false; p0 = null; setTimeout(function () { engole = false; }, 60); });
+    ctrl.addEventListener("pointercancel", function () { clearTimeout(t); if (linha) linha.classList.remove("cam-solta"); levantou = false; p0 = null; });
     ctrl.addEventListener("click", function (e) { if (engole && e.target.closest(".cam-l")) { engole = false; e.stopPropagation(); e.preventDefault(); } }, true);
     ctrl.addEventListener("contextmenu", function (e) { var l = e.target.closest(".cam-l"); if (!l) return; e.preventDefault(); if (e.isTrusted && !p0) abrirMenuLinha(l, e.clientX, e.clientY); });
   })();
@@ -2388,9 +2462,10 @@
   $("edComparar").onclick = function () { COMPARAR = !COMPARAR; DIV = 0.5; PINTA = null; this.classList.toggle("on", COMPARAR); botoesComp(); agendar(); };
   if ($("compModo")) $("compModo").addEventListener("click", function (ev) { var b = ev.target.closest("[data-comp]"); if (!b) return; MODO_COMP = b.dataset.comp; gravarUi("ui_fotos_comp", MODO_COMP); botoesComp(); agendar(); });
   /* 22/12 (dono): SEGURAR mostra a foto original; soltar volta com as mudanças */
-  (function () { var b = $("edOriginal"); if (!b) return;
-    var liga = function (v) { if (SEGURA === v || !FOTOS[ATUAL]) return; SEGURA = v; b.classList.toggle("on", v); previa(); };
-    b.addEventListener("pointerdown", function (e) { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} liga(true); });
+  (function () { var b = $("edOriginal"), t0 = 0; if (!b) return;
+    var liga = function (v) { if (SEGURA === v || !FOTOS[ATUAL]) return; SEGURA = v; b.classList.toggle("on", v || (COMPARAR && !telaGrande())); previa(); };
+    b.addEventListener("pointerdown", function (e) { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} if (telaGrande()) return liga(true); t0 = setTimeout(function () { t0 = 0; liga(true); }, 220); });
+    b.addEventListener("pointerup", function () { if (t0) { clearTimeout(t0); t0 = 0; $("edComparar").click(); b.classList.toggle("on", COMPARAR); } });
     ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(function (n) { b.addEventListener(n, function () { liga(false); }); });
     b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     b.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); liga(true); } });

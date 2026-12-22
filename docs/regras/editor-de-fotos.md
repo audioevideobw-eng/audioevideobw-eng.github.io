@@ -6,7 +6,7 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 **Arquivos principais:** fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js
 
-## Regras e erros já vividos nesta área (25)
+## Regras e erros já vividos nesta área (26)
 
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
     Editor de fotos (fotos.html) nunca envia fotos para a nuvem (vigia 7.8a).
@@ -111,6 +111,13 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
   BWColCel.grupos(caixa) no fim. (a) O ＋ da foto é um input de arquivo de verdade por cima do desenho, REAPROVEITADO entre os redesenhos (apagar o input com a galeria
   aberta perde a foto). (b) Trocar foto: esvaziar o lugar ANTES de importar, senão a nova entra também no 1º vazio. (c) Medir ao redimensionar usa o desenho ANTERIOR
   (GEO) com a grade nova: conferir se a célula ainda é polígono. (d) Sem texto de explicação nos painéis (dono: "tire os textos"). Teste: teste_colagem_celular.py.
+435. **EDITOR DE FOTOS no celular: gesto com folga, camada atrás da foto e faixa que muda (22/12, dono: "um toque leve e ela gira e ainda dá um zoom", "scroll travado", "use o mesmo
+  princípio do editor de vídeo").** (a) Dois dedos passam por `BWFotoGesto` (assets/fotos-gesto.js, antes do fotos.js e do colagem-cel.js): arrastar, zoom e giro só começam depois da folga e contam
+  dali; a FOTO não gira com os dedos (só em CORTE) e o giro nunca troca o formato. (b) Dedo que o iPhone não avisou que saiu vira "segundo dedo": limpar a lista de dedos quando chega um toque
+  `isPrimary`. (c) A foto tem lugar na ordem das camadas ("foto" em `f.ordem`): dá para mandar atrás dela. (d) Todo menu que rola entra na lista que deixa o touchmove passar (`.bwf-menu`).
+  (e) Dois dedos na camada aumentam sem deformar; deformar é só pelas alças (muda a 195). (f) A faixa de baixo muda com o item escolhido (`desenharAbas`), as abas fora da vez ficam `hidden`, não somem.
+  (g) Nunca `padding` inteiro no `.ed-top`: apaga a área do relógio do iPhone; mexer só nos lados. (h) Um clique da faixa = UM ouvinte: conferir DUPLICAR fazendo uma cópia só.
+  (i) Trocar de ferramenta avisa "resize", que fecha o menu: abrir o menu ~90 ms depois. Teste: teste_fotos_dedo.py.
 
 ## Pendências abertas (11)
 
@@ -141,7 +148,6 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 08/12/2026 18:30 · Claude (dono: "analise primeiro este plugin… tratamento de ruído profissional… como implantar no editor de fotos e de vídeo" — Neat Video v6): estudo pelo guia oficial em docs/ESTUDO-NEAT-VIDEO-2026-12-08.md (perfil de ruído por canal e faixa, filtro temporal, espacial, nitidez pelo perfil) + plano em 4 fases com código nosso (assets/bw-ruido.js). Nada do plugin copiado; a pasta do dono (só Presets e Profiles) não foi aberta. Nada alterado no site.
 - 08/12/2026 23:10 · Claude (dono: "pode fazer tudo primeiro"): 2ª leva antes do teste — REDUZIR RUÍDO DA IMAGEM ganhou o filtro ENTRE OS QUADROS (o que está parado fica
   mais limpo; no play e no vídeo exportado), SOM ganhou REVERBERAÇÃO (sala pequena, sala, salão), IGUALAR protege o tom de pele, nó novo CORES POR FAIXA e 🔎 BUSCA
   de take pelo nome na linha do tempo (PC). Manual 92 → 93 p. ("Limpar a fala, tirar o ruído da imagem e dar movimento"). cor_nos, cor_nos2, som, video_fala, video_app,
@@ -161,3 +167,4 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 - 22/12/2026 00:23 · Claude: Claude (dono: 'Sim'): EDITOR DE FOTOS — no celular os ajustes viram fila de nomes com UMA barra por vez (rolagem não muda mais valor); filtros rolam sem trocar; a foto só anda/estica/gira na ferramenta CORTE; botão 👁 ORIGINAL (segurar mostra a foto original) ao lado do ANTES; miniaturas dos filtros aos poucos. Estudo e pedido da MÁSCARA DO VÍDEO (CapCut, Kdenlive, Shotcut) em docs/ESTUDO-MASCARA-VIDEO-2026-12-22.md para o projeto do Editor. NÃO provado: aparelho real.
 - 22/12/2026 15:26 · Claude: Claude (dono: 'sim'): EDITOR DE FOTOS — MÁSCARA no modelo da do vídeo (9 formas, meia tela, arrastar/esticar/girar na foto, só a área/esconder/desfocar, borda suave; na foto e nas camadas); RECORTE POR COR (tocar na cor ou AUTOMÁTICO, até 6 cores, PNG NA EDIÇÃO vira camada, baixar PNG, outra foto no fundo; fotos-recorte.js novo, tudo no aparelho); opções que apareciam cortadas no celular consertadas (texto longo no ⓘ, CURVAS inteira, botão principal primeiro); alças da camada brancas. teste_fotos_recorte novo. NÃO provado: iPhone real.
 - 22/12/2026 16:51 · Claude: Claude (dono: 'Publique'): FOTO COLAGEM no celular refeita no molde do editor de fotos — colagem ocupa a tela, ferramentas só como ícone, tipos e estilos rolam para o lado, uma barra por vez, formato em ícone, sem textos de explicação; ▶ PREVIEW em tela cheia com barra da animação e VOLTAR (celular e PC); ＋ da foto abre a galeria daquele lugar e ⇄ troca a mídia; destaque branco; trocar foto não repete mais em outro lugar. colagem-cel.js e teste_colagem_celular novos. NÃO provado: iPhone real.
+- 22/12/2026 18:37 · Claude: Claude (dono: 'após as modificações publica para os testadores no play store… e site, pc'): EDITOR DE FOTOS no celular no mesmo princípio do editor de vídeo — a faixa de baixo muda com o que está escolhido (foto × camada, texto, logo), botões rápidos ao lado, ajustes transparentes por cima da foto; dois dedos com folga (toque leve não gira nem dá zoom), a foto só gira em CORTE; camadas sobem, descem, vão para trás da foto e são arrastadas na lista; cadeado; menu rola até o fim; ajuste por camada. FOTO COLAGEM: assunto ESCOLINHA com 32 modelos (18 normais, 8 de Natal, 6 de Ano Novo) no visual das capas e com a logo original, sem pessoas; logo trocável pela da pessoa (fica no aparelho). fotos-gesto.js, colagem-escolinha.js, teste_fotos_dedo e teste_colagem_escolinha novos. NÃO provado: iPhone real.

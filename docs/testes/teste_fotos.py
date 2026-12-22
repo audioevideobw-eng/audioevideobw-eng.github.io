@@ -162,6 +162,7 @@ with sync_playwright() as p:
         # máscara na FOTO (base) + exporta PNG transparente
         pg.evaluate("__fotos.acao('camPainel')"); pg.wait_for_timeout(300)
         pg.click('#camLista [data-k="camSel"][data-v="foto"]'); pg.wait_for_timeout(300)
+        if largura < 900: pg.evaluate("__fotos.aba('camadas')"); pg.wait_for_timeout(250)   # 22/12: escolher a FOTO volta às ferramentas da foto
         pg.click('#ctrl [data-k="mForma"][data-v="coracao"]'); pg.wait_for_timeout(400)
         cf = pg.evaluate("(()=>{const c=document.getElementById('cv'),L=__fotos.lay();return [...c.getContext('2d').getImageData(Math.round(L.P.x+2),Math.round(L.P.y+L.P.h-3),1,1).data]})()")
         ok(cf[0] + cf[1] + cf[2] < 12, f"máscara CORAÇÃO na foto: o canto fica com o fundo preto {cf}")
@@ -363,7 +364,7 @@ with sync_playwright() as p:
     pg.set_input_files("#arquivos", FOTOS); pg.wait_for_timeout(1500)
     ok(pg.evaluate("document.documentElement.classList.contains('ed-aberto') && getComputedStyle(document.querySelector('.bw-shell')).display==='none' && getComputedStyle(document.querySelector('.bw-abas')||document.body).display!=='flex'"),
        "editor aberto: página de trás escondida e travada")
-    cob = pg.evaluate("""(()=>{const r=[];['edFechar','edDesfazer','edRefazer','edAuto','edComparar','edSalvar'].forEach(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();
+    cob = pg.evaluate("""(()=>{const r=[];['edFechar','edDesfazer','edRefazer','edCam','edSalvar'].forEach(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();
       if(b.top<0||b.bottom>innerHeight)r.push(id+' fora da tela');const el=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);if(!el||!e.contains(el))r.push(id+' coberto por '+(el&&(el.className||el.tagName)))});return r})()""")
     ok(not cob, f"botões do topo visíveis e livres {cob}")
     # toque em cada botão do topo
@@ -383,11 +384,11 @@ with sync_playwright() as p:
     ok(abs(top1 - top0) < 1 and pg.evaluate("window.scrollY") == 0, f"página não rola por trás ({top0}→{top1}, scrollY={pg.evaluate('window.scrollY')})")
     # cada aba por toque: o painel muda e a foto continua no mesmo lugar
     cvtop = pg.evaluate("document.getElementById('cv').getBoundingClientRect().top")
-    esperado = {"foto": "FORMATO", "ajustes": "Exposição", "filtros": "Intensidade", "texto": "ADICIONAR", "logo": "SUAS LOGOS", "borda": "ESTILO", "adesivos": "ACESSÓRIOS", "fundo": "REMOVER FUNDO", "salvar": "TAMANHO"}
+    esperado = {"foto": "FORMATO", "ajustes": "Exposição", "filtros": "Intensidade", "texto": "ADICIONAR", "logo": "Minha marca", "borda": "ESTILO", "adesivos": "ACESSÓRIOS", "fundo": "REMOVER FUNDO", "salvar": "TAMANHO"}
     for aba, palavra in esperado.items():
-        pg.locator(f'#abas [data-aba="{aba}"]').scroll_into_view_if_needed(); pg.tap(f'#abas [data-aba="{aba}"]'); pg.wait_for_timeout(350)
+        pg.locator(f'#abas [data-aba="{aba}"]').is_visible() and pg.locator(f'#abas [data-aba="{aba}"]').scroll_into_view_if_needed(); pg.tap(f'#abas [data-aba="{aba}"]'); pg.wait_for_timeout(350)
         txt = pg.inner_text("#ctrl")
-        ok(palavra.lower() in txt.lower() and pg.evaluate("(()=>{const c=document.getElementById('cv').getBoundingClientRect(),k=document.getElementById('ctrl').getBoundingClientRect();return c.top>=0&&c.bottom<=k.top+1&&c.height>150})()"), f"aba {aba.upper()} por toque (foto inteira à vista, acima do painel)")
+        ok(palavra.lower() in txt.lower() and pg.evaluate("(()=>{const c=document.getElementById('cv').getBoundingClientRect(),k=document.getElementById('ctrl').getBoundingClientRect();const sobre=document.getElementById('ed').classList.contains('sobre');return c.top>=0&&(sobre?k.top-c.top>c.height*.55:c.bottom<=k.top+1)&&c.height>150})()"), f"aba {aba.upper()} por toque (foto à vista; painel transparente pode cobrir a beirada de baixo)")
     # campo de texto não dá zoom no iPhone (letra ≥ 16 px)
     pg.tap('#abas [data-aba="texto"]'); pg.wait_for_timeout(300)
     ok(pg.evaluate("parseFloat(getComputedStyle(document.getElementById('vEvento')).fontSize)") >= 16, "campos com letra ≥ 16 px (o iPhone não amplia a tela)")
@@ -410,7 +411,7 @@ with sync_playwright() as p:
     x1, y1, cx1, tam1, _ = centroTxt()
     ok(cx1 < cx0 - 0.02, f"um dedo ARRASTA o texto mesmo na aba AJUSTES ({cx0:.3f} → {cx1:.3f})")
     toque("touchStart", [(x1, y1)]); pg.wait_for_timeout(40); toque("touchStart", [(x1, y1), (x1 + 30, y1)]); pg.wait_for_timeout(40)
-    for k in range(1, 6): toque("touchMove", [(x1 - 6 * k, y1), (x1 + 30 + 6 * k, y1)]); pg.wait_for_timeout(30)
+    for k in range(1, 6): toque("touchMove", [(x1 - 14 * k, y1), (x1 + 30 + 14 * k, y1)]); pg.wait_for_timeout(30)
     toque("touchEnd", []); pg.wait_for_timeout(400)
     _, _, _, tam2, _ = centroTxt()
     ok(tam2 > tam1 * 1.3, f"dois dedos ESTICAM o texto ({tam1} → {tam2})")
@@ -428,7 +429,7 @@ with sync_playwright() as p:
     for k in range(1, 7): toque("touchMove", [(ax - 15 - 9 * k, ay), (ax + 15 + 9 * k, ay)]); pg.wait_for_timeout(30)
     toque("touchEnd", []); pg.wait_for_timeout(400)
     _, _, _, _, at1, al1 = ades()
-    ok(at1 > at0 * 1.4 and al1 < 80, f"dois dedos abrindo na HORIZONTAL esticam só a largura — sai da proporção ({at0}→{at1}, altura {al0}→{al1}%)")
+    ok(at1 > at0 * 1.4 and al1 == al0, f"dois dedos abrindo aumentam SEM deformar (22/12: deformar é só pelas alças) ({at0}→{at1}, altura {al0}→{al1}%)")
     lb = pg.locator("#cv").bounding_box(); ax, ay, _, _, _, _ = ades()
     toque("touchStart", [(ax, ay)])
     for k in range(1, 16): toque("touchMove", [(ax, min(ay + 40 * k, lb["y"] + lb["height"] + 200))]); pg.wait_for_timeout(25)

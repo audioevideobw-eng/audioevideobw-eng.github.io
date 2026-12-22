@@ -144,8 +144,8 @@ with sync_playwright() as p:
             ok(not pg.is_visible("#camPainel"), "celular: o painel de camadas começa fechado")
             pg.click("#edCam"); pg.wait_for_timeout(400)
             ok(pg.is_visible("#camPainel"), "botão CAMADAS no alto abre o painel")
-            pb = pg.locator("#camPainel").bounding_box(); cb = pg.locator("#ctrl").bounding_box()
-            ok(pb["y"] + pb["height"] <= cb["y"] + 2, "a gaveta cobre só a foto: os controles continuam à mão")
+            pb = pg.locator("#camPainel").bounding_box(); cb = pg.locator("#cv").bounding_box()
+            ok(cb["y"] + cb["height"] <= pb["y"] + 2, "a lista abre embaixo e a foto continua inteira à vista (22/12)")
         else:
             cv = pg.locator("#cv").bounding_box(); pb = pg.locator("#camPainel").bounding_box()
             ok(pg.is_visible("#camPainel") and pb["x"] >= cv["x"] + cv["width"] - 2, "computador: painel de CAMADAS sempre ao lado direito da foto")
@@ -165,7 +165,7 @@ with sync_playwright() as p:
         px = pg.evaluate(MEIO)
         ok(topo == ["a:v", "a:r"] and px[1] > 200 and px[0] < 60, f"ARRASTAR o verde para cima: ele passa a cobrir {topo} {px}")
         # pasta
-        pg.click('#camCorpo [data-k="grpNova"]'); pg.wait_for_timeout(400)
+        pg.locator('#camPainel [data-k="grpNova"]').first.click(); pg.wait_for_timeout(400)
         gs = pg.evaluate("__fotos.FOTOS[0].grupos"); gid = gs[0]["id"] if gs else ""
         ok(len(gs) == 1 and pg.locator(f'#camLista .cam-g[data-cam="g:{gid}"]').count() == 1, "📁 NOVA PASTA aparece na lista")
         arrastar("a:v", f"g:{gid}", 0.5)
