@@ -1920,6 +1920,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
      guardado: a senha não salvava. O pedido vai direto em /auth/v1/recover (sem code_challenge), volta em login.html?recuperar=1 com a sessão no #, que é tirada do endereço
      antes de carregar as bibliotecas. PKCE continua ligado para Google e login. usuarioAtual() precisa devolver app_metadata/user_metadata (sem isso CRIAR SENHA do Google nunca
      aparecia). Supabase SEM SMTP próprio só manda e-mail para quem é da equipe do projeto. Teste: teste_login_senha (biblioteca real + servidor falso).
+425. EDITOR DE FOTOS (22/12): BARRA DESLIZANTE nunca dentro de rolagem lateral — no Android o dedo muda o valor em vez de rolar. No celular os nomes dos ajustes
+     ficam numa fila (.sl-fila) e aparece UMA barra por vez fora da rolagem (fatiar()); as escondidas continuam no painel (teste/atalho: __fotos.mostrarBarra(k)).
+     A FOTO só anda/estica/gira com o dedo na ferramenta CORTE (fotoSolta()); texto, adesivo e logo arrastam em qualquer uma. Miniaturas dos filtros em lotes de 12 ms.
 **Regras que estavam só no diário (recuperadas em 17/12)**
 321. retomada que repete a MESMA receita 6× não é plano — cada tentativa muda uma coisa (ritmo, modo, placa, taxa) e anota qual.
 322. "muted" no pré-arranque só onde o aparelho exige (iPhone); onde dois vídeos com som andam juntos (Android), volume zero — tirar o mudo no meio do play estala. Receita que passou no relatório real vira a 1ª tentativa.

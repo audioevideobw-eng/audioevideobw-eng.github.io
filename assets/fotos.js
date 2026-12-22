@@ -1056,6 +1056,9 @@
      por cima (texto, adesivo, imagem, forma, logo), DOIS dedos ESTICAM (e giram, nas camadas), dois dedos fora de item = zoom da foto;
      SEGURAR 0,5 s parado abre as OPÇÕES (frente, trás, duplicar, excluir…). O segundo dedo pode cair fora da foto: ouvimos o palco inteiro. */
   var SEL = null, palcoEl = $("palco");
+  /* 22/12 (dono): a FOTO só anda, estica e gira com o dedo na ferramenta CORTE (ou com a Mão/Corte do computador). Nas outras ela fica parada —
+     rolar as opções e esbarrar na foto não tira mais o enquadramento do lugar. Texto, adesivo, imagem e logo continuam sendo arrastados. */
+  function fotoSolta() { var fe = window.BWFerr ? BWFerr.atual() : ""; return ABA === "foto" || fe === "h" || fe === "c"; }
   function caixaDe(k) { if (!LAY || !k) return null; if (k === "logo") return LAY.logo; var id = k.slice(2), l = k[0] === "t" ? LAY.textos : LAY.ades; return (l || []).filter(function (b) { return b.id === id; })[0]; }
   /* 22/11 (dono: "um cadeadinho: trancada, mesmo tocando nela não mexe nem se altera"): f.travados[k] = 1 — o toque passa direto por ela,
      e a FOTO (base) trancada não arrasta nem dá zoom com os dedos. Só destrancando no 🔒 (lista de CAMADAS ou segurar o dedo). */
@@ -1146,7 +1149,7 @@
       if (gesto && gesto.it) { var r0 = (gesto.it.o.rot || 0) * Math.PI / 180, vx = b.x - a.x, vy = b.y - a.y;
         gesto = { tipo: "pinca-it", it: gesto.it, d0: d0, an0: an0, tam0: gesto.it.o.tam, rot0: gesto.it.o.rot || 0, alt0: gesto.it.o.alt == null ? 100 : gesto.it.o.alt,
           lx0: Math.abs(vx * Math.cos(r0) + vy * Math.sin(r0)), ly0: Math.abs(-vx * Math.sin(r0) + vy * Math.cos(r0)), modo: null }; return; }
-      if (!COMPARAR && !trancada(f, "foto")) gesto = { tipo: "pinca", d0: d0, z0: f.zoom || 100, an0: an0, r0: window.BWGirar ? giroFoto(f).r : 0, girando: false }; return;
+      if (!COMPARAR && !trancada(f, "foto") && fotoSolta()) gesto = { tipo: "pinca", d0: d0, z0: f.zoom || 100, an0: an0, r0: window.BWGirar ? giroFoto(f).r : 0, girando: false }; return;
     }
     if (ids.length > 2) return;
     clearTimeout(tSegura); segura0 = { x: ev.clientX, y: ev.clientY };
@@ -1165,7 +1168,7 @@
       else gesto = { tipo: "logo", it: it, p0: p, x: (LAY.logo.x + LAY.logo.w / 2 - P.x) / P.w, y: (LAY.logo.y + LAY.logo.h / 2 - P.y) / P.h };
       agendar(true); return; }
     if (SEL) { SEL = null; agendar(true); }
-    if (trancada(f, "foto")) { gesto = null; return; }
+    if (trancada(f, "foto") || !fotoSolta()) { gesto = null; return; }
     gesto = { tipo: "pan", p0: p, cx: f.cx, cy: f.cy };
   });
   palcoEl.addEventListener("pointermove", function (ev) {
@@ -1398,10 +1401,32 @@
     return '<div class="c-rolar fm-ic">' + FORMATOS.map(function (x) { var r = x[2], w = 26, hh = 26; if (r) { if (r >= 1) hh = 26 / r; else w = 26 * r; }
       var tr = r ? "" : ";border-style:dashed;width:20px;height:26px"; return '<button type="button" class="fm-bt' + (x[0] === at ? " on" : "") + '" data-k="formato" data-v="' + x[0] + '" aria-label="Formato ' + x[1] + '"><b class="fm-q" style="width:' + Math.round(w) + "px;height:" + Math.round(hh) + "px" + tr + '"></b>' + (FM_CURTO[x[0]] || x[1]) + "</button>"; }).join("") + "</div>";
   }
+  /* 22/12 (dono: rolagem ruim no celular): dentro do grupo, o que rola para o lado fica numa faixa (.grp-rol) e as BARRAS de ajuste saem dela —
+     barra deslizante dentro de rolagem lateral disputa o dedo (no Android o valor mudava ao tentar rolar). Padrão dos apps de foto: fila de nomes,
+     UMA barra por vez embaixo, na largura toda. As barras escondidas continuam no painel (sincSlider e os testes acham pelo data-k). */
+  var SLSEL = {};
+  function fatiar(el, nome) {
+    var rol = document.createElement("div"); rol.className = "grp-rol"; var sls = [];
+    [].slice.call(el.children).forEach(function (c) { if (c.tagName === "LABEL" && c.classList.contains("sl")) sls.push(c); else rol.appendChild(c); });
+    el.appendChild(rol); if (!sls.length) return;
+    var cx = document.createElement("div"); cx.className = "grp-sl"; el.appendChild(cx); sls.forEach(function (x) { cx.appendChild(x); });
+    if (sls.length < 2) return;
+    var ch = ABA + "|" + nome, kDe = function (x) { return x.querySelector("input").dataset.k; }, sel = SLSEL[ch]; if (!sls.some(function (x) { return kDe(x) === sel; })) sel = kDe(sls[0]);
+    var fila = document.createElement("div"); fila.className = "sl-fila";
+    fila.innerHTML = sls.map(function (x) { var k = kDe(x); x.hidden = k !== sel; return '<button type="button" class="sl-chip' + (k === sel ? " on" : "") + (x.classList.contains("mexido") ? " mexido" : "") + '" data-sl="' + esc(k) + '">' + esc(x.firstChild.textContent.replace(/\s*\(.*$/, "")) + "</button>"; }).join("");
+    rol.insertBefore(fila, rol.firstChild && rol.firstChild.classList.contains("grp-tit") ? rol.firstChild.nextSibling : rol.firstChild);
+    fila.addEventListener("click", function (e) { var b = e.target.closest("[data-sl]"); if (!b) return; SLSEL[ch] = b.dataset.sl;
+      sls.forEach(function (x) { x.hidden = kDe(x) !== b.dataset.sl; }); [].forEach.call(fila.children, function (c) { c.classList.toggle("on", c === b); }); });
+    cx.addEventListener("input", function (e) { var l = e.target.closest(".sl"), c = l && fila.querySelector('[data-sl="' + kDe(l) + '"]'); if (c) c.classList.toggle("mexido", +e.target.value !== 0 && +e.target.min < 0); });
+  }
+  /* mostra a barra pedida (atalhos, testes): abre o grupo e a barra do ajuste k */
+  function mostrarBarra(k) { var i = $("ctrl").querySelector('input[data-k="' + k + '"]'), l = i && i.closest(".sl"), g = l && l.closest(".grp"); if (!l || !g) return;
+    if (!g.classList.contains("on")) { var b = [].filter.call($("ctrl").querySelectorAll(".grp-b"), function (x) { return x.dataset.grp === ((g.querySelector(".grp-tit") || {}).textContent || "").trim(); })[0]; if (b) b.click(); }
+    var c = g.querySelector('.sl-chip[data-sl="' + k + '"]'); if (c && l.hidden) c.click(); }
   function agrupar() {   /* no celular: cada título (c-tit) vira um GRUPO; só o grupo escolhido aparece, e as opções rolam para o lado */
     var ctrl = $("ctrl"); ctrl.classList.remove("grupado"); if (telaGrande()) return;
     var filhos = [].slice.call(ctrl.children), tits = filhos.filter(function (e) { return e.classList.contains("c-tit"); });
-    ctrl.classList.add("grupado"); if (!tits.length) { var g0 = document.createElement("div"); g0.className = "grp on"; filhos.forEach(function (e) { g0.appendChild(e); }); ctrl.appendChild(g0); return; }
+    ctrl.classList.add("grupado"); if (!tits.length) { var g0 = document.createElement("div"); g0.className = "grp on"; filhos.forEach(function (e) { g0.appendChild(e); }); ctrl.appendChild(g0); fatiar(g0, ""); return; }
     var grupos = [], cur = null, antes = document.createElement("div"); antes.className = "grp-antes";
     filhos.forEach(function (e) { if (e.classList.contains("c-tit")) { cur = { nome: e.textContent.trim(), el: document.createElement("div") }; cur.el.className = "grp"; grupos.push(cur); e.classList.add("grp-tit"); cur.el.appendChild(e); } else if (cur) cur.el.appendChild(e); else antes.appendChild(e); });
     var esc1 = GRUPO[ABA]; if (!grupos.some(function (g) { return g.nome === esc1; })) esc1 = grupos[0].nome;
@@ -1411,9 +1436,9 @@
     [].forEach.call(ctrl.querySelectorAll(".c-nota"), function (n) { if (n.textContent.length > 44) n.classList.add("longa"); });   /* explicação vai para o fim da fila; rótulo curto fica na frente do que ele nomeia */
     ctrl.innerHTML = ""; if (grupos.length > 1 && grupos.length < 3 && antes.children.length === 1 && !antes.querySelector(".pr-linha")) { barra.appendChild(antes); ctrl.appendChild(barra); }
     else { if (antes.children.length) ctrl.appendChild(antes); if (grupos.length > 1) ctrl.appendChild(barra); }
-    grupos.forEach(function (g) { if (g.nome === esc1) g.el.classList.add("on"); ctrl.appendChild(g.el); });
+    grupos.forEach(function (g) { if (g.nome === esc1) g.el.classList.add("on"); ctrl.appendChild(g.el); fatiar(g.el, g.nome); });
     barra.addEventListener("click", function (e) { var bt = e.target.closest("[data-grp]"); if (!bt) return; GRUPO[ABA] = bt.dataset.grp;
-      [].forEach.call(barra.querySelectorAll(".grp-b"), function (x) { x.classList.toggle("on", x === bt); }); grupos.forEach(function (g) { g.el.classList.toggle("on", g.nome === bt.dataset.grp); g.el.scrollLeft = 0; });
+      [].forEach.call(barra.querySelectorAll(".grp-b"), function (x) { x.classList.toggle("on", x === bt); }); grupos.forEach(function (g) { g.el.classList.toggle("on", g.nome === bt.dataset.grp); var rl = g.el.querySelector(".grp-rol"); if (rl) rl.scrollLeft = 0; });
       if (bt.scrollIntoView) bt.scrollIntoView({ block: "nearest", inline: "center" }); });
   }
   function caixaMostrar() {
@@ -1664,15 +1689,20 @@
     });
     var tits = box.querySelectorAll(".c-tit.dobra"); if (tits.length > 2) { var algum = [].some.call(tits, function (t) { return t.getAttribute("aria-expanded") === "true"; }), bt = document.createElement("button"); bt.type = "button"; bt.className = "chip c-dobra-tudo"; bt.id = "dobraTudo"; bt.textContent = algum ? "▸ FECHAR TUDO" : "▾ ABRIR TUDO"; bt.onclick = function () { dobrarTudo(algum); }; box.insertBefore(bt, box.firstChild); }
   }
-  function prevFiltros() {
+  var PF_VEZ = 0;
+  function prevFiltros() {   /* 22/12: miniaturas feitas aos poucos (12 ms por quadro) — antes as ~30 eram feitas de uma vez e a aba FILTROS demorava a abrir no celular */
     var f = FOTOS[ATUAL]; if (!f || !($("flts") || ($("faixa") && $("faixa").firstChild))) return;
-    var mini = reduzir(f.prev, 150), s = Math.min(mini.width, mini.height);
-    document.querySelectorAll("#flts canvas[data-f], #faixa canvas[data-f]").forEach(function (c) {
-      c.width = c.height = s; var x = c.getContext("2d", { willReadFrequently: true });
-      x.drawImage(mini, (mini.width - s) / 2, (mini.height - s) / 2, s, s, 0, 0, s, s);
-      var flt = FILTROS[c.dataset.f], a = {}; AJ.forEach(function (q) { a[q[0]] = (flt.p[q[0]] || 0); }); a.split = flt.split || null;
-      aplicarPixels(x, s, s, a);
-    });
+    var mini = reduzir(f.prev, 150), s = Math.min(mini.width, mini.height), vez = ++PF_VEZ;
+    var fila = [].slice.call(document.querySelectorAll("#flts canvas[data-f], #faixa canvas[data-f]"));
+    (function lote() {
+      if (vez !== PF_VEZ) return; var t0 = performance.now();
+      while (fila.length && performance.now() - t0 < 12) { var c = fila.shift(); if (!c.isConnected) continue;
+        c.width = c.height = s; var x = c.getContext("2d", { willReadFrequently: true });
+        x.drawImage(mini, (mini.width - s) / 2, (mini.height - s) / 2, s, s, 0, 0, s, s);
+        var flt = FILTROS[c.dataset.f], a = {}; AJ.forEach(function (q) { a[q[0]] = (flt.p[q[0]] || 0); }); a.split = flt.split || null;
+        aplicarPixels(x, s, s, a); }
+      if (fila.length) requestAnimationFrame(lote);
+    })();
   }
 
   /* ---------- ações dos controles ---------- */
@@ -2205,6 +2235,15 @@
   function botoesComp() { var b = $("compModo"); if (!b) return; b.hidden = !COMPARAR; b.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.dataset.comp === MODO_COMP); x.setAttribute("aria-pressed", x.dataset.comp === MODO_COMP); }); }
   $("edComparar").onclick = function () { COMPARAR = !COMPARAR; DIV = 0.5; PINTA = null; this.classList.toggle("on", COMPARAR); botoesComp(); agendar(); };
   if ($("compModo")) $("compModo").addEventListener("click", function (ev) { var b = ev.target.closest("[data-comp]"); if (!b) return; MODO_COMP = b.dataset.comp; gravarUi("ui_fotos_comp", MODO_COMP); botoesComp(); agendar(); });
+  /* 22/12 (dono): SEGURAR mostra a foto original; soltar volta com as mudanças */
+  (function () { var b = $("edOriginal"); if (!b) return;
+    var liga = function (v) { if (SEGURA === v || !FOTOS[ATUAL]) return; SEGURA = v; b.classList.toggle("on", v); previa(); };
+    b.addEventListener("pointerdown", function (e) { if (e.button > 0) return; e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) {} liga(true); });
+    ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach(function (n) { b.addEventListener(n, function () { liga(false); }); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    b.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); liga(true); } });
+    b.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") liga(false); });
+  })();
   $("edSalvar").onclick = function () { if (ABA !== "salvar") irAba("salvar"); else exportar("uma"); };
   $("abrirEd").onclick = abrirEditor;
   $("abrirMarca").onclick = abrirMarca;
@@ -2290,7 +2329,7 @@
     desfazer: desfazer, refazer: refazer, gravarHist: gravarHist, hist: function () { return { n: HIST.length, pos: HPOS }; }, acao: function (k, v) { ACOES[k](v); agendar(); },
     kit: function () { return KIT; }, gravarKit: gravarKit, carregarImgs: carregarImgs, LOGOS: LOGOS, exportar: exportar, nomeArquivo: nomeArquivo, mascaraDe: mascaraDe, tirarFundoLogo: tirarFundoLogo,
     lay: function () { return LAY; }, opcoesFoto: opcoesFoto, adsSel: function () { return adsSel(); }, comparar: function (v, modo) { COMPARAR = !!v; if (modo) MODO_COMP = modo; botoesComp(); agendar(); },
-    addImagemCamada: addImagemCamada, dobrarTudo: dobrarTudo, itens: function () { return itensDe(fotoAtual()).map(function (x) { return x.k; }); }, mascaraCanvas: mascaraCanvas, cam: function () { return { CAM: CAM, PINTA: PINTA, SEGURA: SEGURA, modo: MODO_COMP }; }, previa: previa
+    addImagemCamada: addImagemCamada, dobrarTudo: dobrarTudo, mostrarBarra: mostrarBarra, itens: function () { return itensDe(fotoAtual()).map(function (x) { return x.k; }); }, mascaraCanvas: mascaraCanvas, cam: function () { return { CAM: CAM, PINTA: PINTA, SEGURA: SEGURA, modo: MODO_COMP }; }, previa: previa
   };
   /* 21/11 — PAINÉIS LIVRES no computador: esconder (✕ / ＋ PAINEL), descolar (⇱ janela solta, arrasta pela ⠿ e estica pelo canto, ⇲ ou
      dois toques encaixa), esticar (beirada da foto) e recolher os filtros (▾). Preferência só deste aparelho (ui_fotos_paineis). */

@@ -44,16 +44,48 @@ with sync_playwright() as p:
     ok(q("#ctrl") is not None and q('[data-k="formato"][data-v="4:5"]') is not None and q("#ctrl .pr-linha") is None, "CORTE abre os formatos em ícone, sem o bloco de presets")
     ok(q("#ctrl")[3] <= 150, f"o painel do corte é baixinho ({q('#ctrl')[3]:.0f} px)")
     aba("foto"); ok(q("#ctrl") is None, "tocar no mesmo ícone fecha o painel")
-    aba("ajustes"); tira("2-ajustes")
+    aba("ajustes")
     g = pg.evaluate("[...document.querySelectorAll('.grp-b')].map(x=>x.textContent)")
-    r = pg.evaluate("(()=>{const e=document.querySelector('.grp.on');return [e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight]})()")
-    ok("LUZ" in g and "COR" in g and pg.evaluate("document.querySelectorAll('.grp.on').length") == 1, f"AJUSTES em grupos, um aberto por vez: {g[:5]}")
-    ok(r[0] > r[1] and r[2] <= r[3] + 2, f"as opções rolam para o lado e não para baixo ({r})")
+    vis = pg.evaluate("[...document.querySelectorAll('.grp.on .grp-sl .sl')].filter(e=>e.getClientRects().length).map(e=>e.querySelector('input').dataset.k)")
+    ok(len(vis) == 1 and pg.locator(".grp.on .sl-chip").count() >= 4, f"LUZ: nomes em fila e UMA barra por vez, fora da rolagem {vis}")
+    lb = q(".grp.on .grp-sl .sl input"); ok(lb[2] > 200 and pg.evaluate("!document.querySelector('.grp.on .grp-sl').closest('.grp-rol')"), f"a barra usa a largura toda ({lb[2]:.0f} px)")
+    pg.click('.sl-chip[data-sl="aj:contraste"]'); pg.wait_for_timeout(150); ok(q('#ctrl input[data-k="aj:contraste"]') is not None and q('#ctrl input[data-k="aj:exposicao"]') is None, "tocar no nome troca a barra"); ok(pg.evaluate("getComputedStyle(document.querySelector('.sl-chip.on')).color") == "rgb(17, 17, 17)", "nome escolhido legível (letra escura no branco)")
+    pg.evaluate("(()=>{const i=document.querySelector('#ctrl input[data-k=\"aj:contraste\"]');i.value=30;i.dispatchEvent(new Event('input',{bubbles:true}))})()"); pg.wait_for_timeout(200)
+    ok(pg.evaluate("document.querySelector('.sl-chip[data-sl=\"aj:contraste\"]').classList.contains('mexido')"), "o nome do ajuste mexido ganha o pontinho"); tira("2-ajustes")
+    pg.evaluate("(()=>{const i=document.querySelector('#ctrl input[data-k=\"aj:contraste\"]');i.value=0;i.dispatchEvent(new Event('input',{bubbles:true}))})()")
+    # a FOTO só anda no CORTE (22/12): com zoom, arrastar na foto em AJUSTES não mexe; no CORTE mexe
+    pg.evaluate("__fotos.FOTOS[0].zoom=200;__fotos.FOTOS[0].cx=0;__fotos.aba('ajustes')"); pg.wait_for_timeout(400); cvb = q("#cv")
+    def arrasta():
+        x, y = cvb[0] + cvb[2] / 2, cvb[1] + cvb[3] / 2; pg.mouse.move(x, y); pg.mouse.down(); pg.mouse.move(x - 80, y, steps=6); pg.mouse.up(); pg.wait_for_timeout(250); return pg.evaluate("__fotos.FOTOS[0].cx")
+    ok(arrasta() == 0, "em AJUSTES a foto fica parada ao arrastar")
+    cdp = ctx.new_cdp_session(pg)
+    def toque(tipo, pts): cdp.send("Input.dispatchTouchEvent", {"type": tipo, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
+    cx0, cy0 = cvb[0] + cvb[2] / 2, cvb[1] + cvb[3] / 2
+    toque("touchStart", [(cx0 - 20, cy0)]); toque("touchStart", [(cx0 - 20, cy0), (cx0 + 20, cy0)])
+    for k in range(1, 6): toque("touchMove", [(cx0 - 20 - 9 * k, cy0), (cx0 + 20 + 9 * k, cy0)]); pg.wait_for_timeout(30)
+    toque("touchEnd", []); pg.wait_for_timeout(300); ok(pg.evaluate("__fotos.FOTOS[0].zoom") == 200, "pinça em AJUSTES não muda o zoom")
+    pg.evaluate("__fotos.aba('foto')"); pg.wait_for_timeout(400); cvb = q("#cv"); ok(arrasta() != 0, "no CORTE a foto anda com o dedo"); pg.evaluate("__fotos.FOTOS[0].zoom=100;__fotos.FOTOS[0].cx=0")
+    # SEGURAR PARA VER O ORIGINAL
+    pg.evaluate("__fotos.G().filtro='pb';__fotos.aba('filtros')"); pg.wait_for_timeout(600); px = "(()=>{const c=document.getElementById('cv');const d=c.getContext('2d').getImageData(c.width*.25|0,c.height*.25|0,1,1).data;return Math.max(d[0],d[1],d[2])-Math.min(d[0],d[1],d[2])})()"
+    ob = q("#edOriginal"); cmp_ = q("#edComparar"); ok(ob is not None and abs(ob[0] + ob[2] - cmp_[0]) < 12, "botão ORIGINAL ao lado do ANTES")
+    ok(pg.evaluate(px) < 12, "com o filtro P&B a foto está sem cor"); pg.mouse.move(ob[0] + ob[2] / 2, ob[1] + ob[3] / 2); pg.mouse.down(); pg.wait_for_timeout(300); tira("5b-original")
+    ok(pg.evaluate(px) > 60 and pg.evaluate("document.getElementById('cv').dataset.modo") == "antes", "SEGURAR mostra a foto original (colorida)"); pg.mouse.up(); pg.wait_for_timeout(300)
+    ok(pg.evaluate(px) < 12 and pg.evaluate("document.getElementById('cv').dataset.modo") == "", "SOLTAR volta com as mudanças")
+    # rolar os FILTROS com o dedo: a fila anda e NÃO troca o filtro
+    fl = q("#flts"); rl = "document.querySelector('.grp.on .grp-rol').scrollLeft"; y0 = fl[1] + 30
+    toque("touchStart", [(300, y0)])
+    for k in range(1, 9): toque("touchMove", [(300 - 25 * k, y0)]); pg.wait_for_timeout(20)
+    toque("touchEnd", []); pg.wait_for_timeout(500)
+    ok(pg.evaluate(rl) > 100 and pg.evaluate("__fotos.G().filtro") == "pb", f"deslizar nos FILTROS rola a fila ({pg.evaluate(rl)} px) sem trocar o filtro")
+    r0 = pg.evaluate(rl); pg.tap("#flts .flt >> nth=4"); pg.wait_for_timeout(400); ok(pg.evaluate("__fotos.G().filtro") != "pb" and abs(pg.evaluate(rl) - r0) < 3, "tocar num filtro aplica e a fila fica onde estava")
+    pg.evaluate("__fotos.G().filtro='original';__fotos.aba('ajustes')"); pg.wait_for_timeout(300)
+    for larg in (360, 390): pg.set_viewport_size({"width": larg, "height": 780}); pg.wait_for_timeout(200); sb = q("#edSalvar"); ok(sb[0] + sb[2] <= larg - 4 and q("#edFechar")[0] >= 4, f"barra de cima cabe em {larg} px (SALVAR até {sb[0] + sb[2]:.0f})")
+    pg.set_viewport_size({"width": 390, "height": 844}); pg.wait_for_timeout(300)
     pg.click('.grp-b[data-grp="COR"]'); pg.wait_for_timeout(200); ok("Temperatura" in pg.inner_text(".grp.on"), "tocar em COR troca o grupo")
     altos = {}
     for a in ["estafoto", "preset", "filtros", "efeitos", "texto", "logo", "borda", "adesivos", "camadas", "fundo", "salvar"]:
         pg.evaluate("document.documentElement.style.setProperty('--bw-ambar','#FFB547');document.documentElement.style.setProperty('--gold','#FFB547')")   # tema de destaque amarelo
-        aba(a); tira("3-" + a); am = pg.evaluate(AMARELO); ok(not am, f"{a}: sem amarelo {am[:6]}"); altos[a] = [round(q("#ctrl")[3]), pg.evaluate("(()=>{const e=document.querySelector('.grp.on');return e?e.scrollHeight-e.clientHeight:0})()")]
+        aba(a); tira("3-" + a); am = pg.evaluate(AMARELO); ok(not am, f"{a}: sem amarelo {am[:6]}"); altos[a] = [round(q("#ctrl")[3]), pg.evaluate("(()=>{const e=document.querySelector('.grp.on .grp-rol');return e?e.scrollHeight-e.clientHeight:0})()")]
     print("   alturas e sobra vertical:", altos)
     ok(all(v[1] <= 2 for v in altos.values()), "nenhuma ferramenta corta opção para baixo")
     aba("estafoto"); ok(pg.evaluate("[...document.querySelectorAll('.ic-bt')].map(x=>x.dataset.k).join()") == "centro,corteTodas,maisFotos,opcoesFoto", "FOTO tem Centralizar, Corte em todas, Mais fotos e Opções")
