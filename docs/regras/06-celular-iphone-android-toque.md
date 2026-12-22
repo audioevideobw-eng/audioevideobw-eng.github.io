@@ -612,7 +612,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 400. engajamento entre contas NUNCA é feito pelo app (curtir, comentar, seguir): o app avisa, sugere o texto e abre o post; o último toque é da pessoa dentro da rede, sem placar nem obrigação. Link vindo de outra conta só vira href depois de validado (https + domínio da rede) e sempre com rel=noopener; a IA recebe a legenda, nunca o nome de quem postou.
 410. relatório de diagnóstico traz os AGREGADOS prontos no alto (máximos, medianas, contagem por origem) — contar à mão no texto cortado em partes esconde a causa; "tela parada" separa em uso × app ocioso sem toque.
 
-## Pendências abertas (50)
+## Pendências abertas (51)
 
 - [ ] (15/12 23:55) Android: ↻ ATUALIZAR (versão 120), mesmo projeto, 🩺 ligado uns 3–5 min (play, parar, arrastar), PARAR E ENVIAR; dizer o que mais deu problema fora do editor de vídeo. As 5 paradas de 8–28 s do relatório: dizer o que estava fazendo (seletor de arquivos? outro app?).
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.
@@ -674,6 +674,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
       17/11 00:10: SOM confirmado pelo dono em PC, Android e iPhone (no iPhone só com o silencioso desligado). Voz masculina nos celulares:
       depende da voz do aparelho (iPhone: baixar "Felipe"; Android: voz padrão) ou da voz neural (não feita, aguarda o dono).
 - [x] (22/12) MÁSCARA DO VÍDEO no modelo CapCut: FEITA pela plataforma (liberação do dono); relatório docs/relatorios-area/2026-12-22-editor-mascara.md. Próximos passos em docs/ESTUDO-MASCARA-USABILIDADE-2026-12-22.md §5 (seguir objeto, alça da borda, opacidade, caneta). Estudo antigo: docs/ESTUDO-MASCARA-VIDEO-2026-12-22.md — o dono leva ao projeto BW Editor de Vídeo (bug: toque curto apaga a máscara).
+- [ ] (22/12, Claude · EDITOR) LIMPEZA DE VOZ COM IA e RECORTE SEM AURÉOLA: provar em Android e iPhone de verdade e com fala e vídeo reais de evento (até aqui: PC, voz sintética e retrato público).
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 

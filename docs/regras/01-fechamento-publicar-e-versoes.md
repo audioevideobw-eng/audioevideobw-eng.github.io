@@ -6,7 +6,7 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
 
 **Arquivos principais:** sw.js, docs/vigia/vigia.py, AGENTS.md, todas as *.html (links ?v=)
 
-## Regras e erros já vividos nesta área (60)
+## Regras e erros já vividos nesta área (61)
 
 12. Mesma versão `?v=` de CSS/JS em todas as páginas + `CACHE` do sw.js subido (auto).
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
@@ -341,13 +341,20 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
      bw-agente.js). Caixa de pedido da página principal aceita 12 mil letras (era 1.500 e cortava o relatório calada). Conta pura testada no Node (/docs/testes/teste_redes.py + conta à mão).
 375. toda função nova é pensada para VÁRIOS USUÁRIOS com realidades diferentes de negócio (serviço, comércio, os dois; com e sem eventos; um dono ou sócios) — o caso do dono vira o PADRÃO, nunca a única opção: escolha em botões, editável depois, e dado antigo sem a marca cai no padrão sem quebrar.
 382. lançamento RECORRENTE é renovado por janela que anda com a data de hoje ("os N próximos"), nunca "N a partir do mês inicial"; a regra mora num arquivo só, carregado em toda página logada, e as telas delegam a ela. Função que grava dado da conta NÃO vai no modos.js (o vigia 7.8d recusa): vai no bw-sync.js. Laço que anda mês a mês desde o início precisa pular direto para o mês de hoje (fixo antigo estourava o limite do laço e parava calado).
+429. EDITOR DE VÍDEO — PEÇA DE IA QUE RODA NO APARELHO (22/12): (a) o arquivo da peça (.wasm) é lido SÓ pelo módulo dela (`ve-voz-worklet.js` →
+  `BWVoz.baixar()`), com um pedido de leitura ao próprio site; `video-editor.js` continua sem `fetch` (vigia); (b) efeito com ATRASO próprio (a limpeza de
+  voz atrasa 34,5 ms) adianta a fonte na mesma conta no arquivo exportado, e o teste mede o atraso no ARQUIVO; (c) nível novo não muda o número dos
+  antigos: ruído 1–3 = filtro simples de sempre, 4–6 = IA, para projeto antigo soar igual; (d) recorte de pessoa usa a CONFIANÇA do modelo, não a
+  categoria (categoria = borda dura e auréola); na placa, o 1º quadro é comparado com o processador e, se discordar, vale o processador; (e) formato novo
+  guardado no aparelho sempre continua lendo o antigo. Testes: `teste_video_voz_ia.py`, `teste_video_recorte_placa.py`.
 
-## Pendências abertas (1)
+## Pendências abertas (2)
 
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o
       arquivo CNAME + ligar HTTPS no GitHub Pages (Settings → Pages; precisa do dono logado), trocar Site URL do Supabase, origem do Google OAuth, server.url do Android, SITE das funções
       (links de e-mail), security.txt, textos do site e manifestos; avisar os usuários (entrar de novo; o que é só do aparelho não acompanha → Backup no aparelho). Dono: ativar o token de
       2 etapas no Registro.br. BW Produções passa a bwhubpro.com.br/bw-producoes até ter domínio próprio.
+- [ ] (22/12, Claude · EDITOR → PLATAFORMA) vigia: incluir a guarda de `assets/ve-voz-worklet.js` (só pode LER `assets/ve-voz-gtcrn.wasm` do próprio site; sem conta, envio ou endereço de fora).
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 

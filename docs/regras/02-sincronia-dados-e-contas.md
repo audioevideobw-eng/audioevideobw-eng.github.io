@@ -6,7 +6,7 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 
 **Arquivos principais:** assets/bw-sync.js, assets/modos.js (__bwNum, __bwFluxoPJ), tabela user_data
 
-## Regras e erros já vividos nesta área (53)
+## Regras e erros já vividos nesta área (54)
 
 1. Salvar → recarregar → o item continua lá E chegou na nuvem (`user_data`). Lista colapsável abre sozinha ao adicionar (auto).
 3. Apagar algo que gerou itens (fixo → contas/lançamentos) apaga também os futuros gerados (auto).
@@ -221,6 +221,7 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 382. lançamento RECORRENTE é renovado por janela que anda com a data de hoje ("os N próximos"), nunca "N a partir do mês inicial"; a regra mora num arquivo só, carregado em toda página logada, e as telas delegam a ela. Função que grava dado da conta NÃO vai no modos.js (o vigia 7.8d recusa): vai no bw-sync.js. Laço que anda mês a mês desde o início precisa pular direto para o mês de hoje (fixo antigo estourava o limite do laço e parava calado).
 385. dado que existe nos DOIS lados (empresa paga, pessoa lança) nunca é sincronizado por cima: cada lado é dono do seu registro e a ligação é só um aviso + uma ação de um toque (atualizar, manter, tirar, ligar); o lado de quem paga só recebe a CONFIRMAÇÃO (recebi / não recebi), nunca o controle pessoal de quem recebe.
 396. medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).
+430. (EDITOR DE VÍDEO, 22/12, 🩺 Android: banco do editor apagado 2× depois de o app cair no render) no app Android o IndexedDB pode sumir INTEIRO depois de uma queda (o localStorage fica) e o armazenamento protegido é recusado: mídia importada no celular vai para o COFRE (OPFS, fora do banco) com uma ficha .json; ao abrir, ficha sem arquivo lê do cofre e banco vazio é refeito do cofre. Take cuja mídia falta NUNCA é tirado do projeto: vira marcador "sem arquivo" com 🔗 RELIGAR (pelo nome ou um por um). Render acima de Full HD no celular pergunta antes. O teste apaga o banco e confere (teste_video_queda).
 
 ## Pendências abertas (2)
 
@@ -229,12 +230,6 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 01/12/2026 16:50 · Claude (dono: "varredura em segurança e ataques mais comuns… CSS injection… backup automático… peça as permissões"): AUDITORIA — os 14
-  ataques e os 20 requisitos dos vídeos conferidos um a um (docs/SEGURANCA-AUDITORIA-2026-12-01.md). No ar, como visitante: 0 linhas lidas em 17 tabelas
-  privadas e 0 arquivos listados em 5 pastas. Banco: 22 tabelas, todas com RLS; funções definer com search_path. Teste novo teste_seguranca_xss (73 páginas ×
-  2 larguras, 0 achados). Corrigido no site: senha nova com 8+ caracteres, letras e números; nome sem HTML na mensagem do cadastro público. PRONTO, NÃO
-  RODADO: docs/sql/2026-12-01-backup-automatico.sql (backup diário de user_data, 30 dias + mensal por 12 meses, restaurar os próprios dados, limite de
-  tipo/tamanho nas pastas de eventos). sw v342. PENTE FINO 292.
 - 01/12/2026 16:40 · Claude (dono: "atualize a segurança nos dados para os usuários terem as informações, na área de segurança"): página SEGURANÇA E SEUS DADOS
   ganhou SUA CONTA E SUA SENHA (senha 8+ com letras e números no servidor, login de uso único, 18+ e aceite registrado, exclusão completa) e BACKUP E
   RECUPERAÇÃO (todo dia, 30 dias + 1 por mês por 1 ano, restaurar em Meus backups com a cópia "antes", só a pessoa vê, o que fica de fora, teste de
@@ -290,3 +285,4 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
   Achado: o evento do painel Sicoob está com data 02/12 e sem data de nota, então a tela COMPETÊNCIA × CAIXA o põe em DEZ; pela
   competência ele é de NOV (NF-e de 24/11) — falta preencher a data da nota no evento (não mexido sem o ok do dono). A guia estimada
   aplica 6% também à venda (anexo I = 4%): segundo anexo ainda não existe na configuração.
+- 22/12/2026 14:33 · Claude: Claude · EDITOR: v138 (🩺 Android 22/12: render em 4K derrubou o app e, de novo, o banco do editor voltou vazio — sobrou só a música): TAKE SEM ARQUIVO NÃO SOME MAIS (fica marcado e o 🔗 RELIGAR da biblioteca põe o vídeo de volta, pelo nome ou um por um; P.mi guarda nome/tamanho/duração); COFRE no Android: vídeos importados e cópias leves vão para os arquivos do site (OPFS), fora do banco — se o banco sumir, biblioteca e takes voltam sozinhos; render acima de Full HD no celular pergunta antes (OK = Full HD); 🩺 com espaço do site, cofre, mídias sem arquivo e a queda no render (notas do começo não se perdem mais); o religar da v133 agora grava a mídia. teste_video_queda ampliado. Relatório docs/relatorios-area/2026-12-22-editor-v138-cofre-religar.md
