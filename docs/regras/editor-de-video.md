@@ -6,7 +6,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 **Arquivos principais:** video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js
 
-## Regras e erros já vividos nesta área (137)
+## Regras e erros já vividos nesta área (138)
 
 82. Vídeo feito no navegador (assets/reels-celular.js): quadro = SVG foreignObject do HTML do motor → canvas → WebCodecs H.264 → MP4 montado
     no aparelho. Dentro do foreignObject NADA de fora carrega: fontes do Google embutidas em base64 (só latin, só as usadas), imagens blob
@@ -620,6 +620,11 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
   antigos: ruído 1–3 = filtro simples de sempre, 4–6 = IA, para projeto antigo soar igual; (d) recorte de pessoa usa a CONFIANÇA do modelo, não a
   categoria (categoria = borda dura e auréola); na placa, o 1º quadro é comparado com o processador e, se discordar, vale o processador; (e) formato novo
   guardado no aparelho sempre continua lendo o antigo. Testes: `teste_video_voz_ia.py`, `teste_video_recorte_placa.py`.
+434. (22/12/2026, 🩺 Android v138: IMG_3694.MOV do iPhone saiu virado na vertical só no arquivo, sem nada no registro) **CONFERÊNCIA NÃO PODE DESISTIR CALADA.** (a) Toda rede de
+  segurança que compara imagens tem TRÊS respostas: certo, errado e "não sei"; "não sei" tenta outra prova e vai para o 🩺 (antes "não sei" virava "está certo"). (b) Comparar sem depender do
+  brilho (tirar a média e dividir pela variação): HDR do iPhone × cópia comum e cena escura enganavam a régua fixa. (c) Conferir o quadro pelo MESMO caminho do render (canvas do tamanho real),
+  não só pelo canvas pequeno de leitura. (d) O resultado vale por ARQUIVO: cópia nova do take confere de novo. (e) Provas do render: original em 3 instantes → capa da importação → a própria
+  cópia. Pergunta de tamanho no 4K do celular foi TIRADA pelo dono: o tamanho escolhido é o que sai. Teste: `teste_video_virado_iphone.py`.
 
 ## Pendências abertas (67)
 

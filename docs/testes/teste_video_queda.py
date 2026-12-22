@@ -93,10 +93,11 @@ with sync_playwright() as p:
         else:
             ok(pg.evaluate("__veReligar.lista().length") == 0 and pg.evaluate("(()=>{const m=__video.MID[__video.P().clips[0].mid];return !m.off&&!m.ruim})()"), "7) Android: banco apagado — o vídeo voltou do COFRE, sem religar nada")
         ok("Armazenamento protegido:" in pg.evaluate("(VEDiag.iniciar(),VEDiag.relatorio(false))"), "7) o 🩺 mostra se o armazenamento está protegido")
-        if nome == "Android":   # 8) 4K no celular
-            pg.evaluate("window.__ve4kTeste=1; window.confirm=()=>true; window.__veSaida=null; __video.P().fmt='4k-v'; __video.tudo(); __video.sel(null); __video.exportar({fps:30, mime:'video/mp4'})")
+        if nome == "Android":   # 8) 4K no celular: sai no tamanho escolhido, sem pergunta (dono, 22/12)
+            pg.evaluate("window.__pergs=[]; window.confirm=(m)=>{__pergs.push(m);return true}; window.__veSaida=null; __video.P().fmt='4k-v'; __video.tudo(); __video.sel(null); __video.exportar({fps:30, mime:'video/mp4'})")
             pg.wait_for_function("window.__veSaida && window.__veSaida.bytes > 0", timeout=240000)
-            ok(pg.evaluate("JSON.stringify(__veSaida.op.saida)") == "[1080,1920]", f"8) 4K no celular: perguntou e saiu em Full HD {pg.evaluate('JSON.stringify(__veSaida.op.saida)')}")
+            tam = pg.evaluate("(()=>new Promise(ok=>{const v=document.createElement('video');v.onloadedmetadata=()=>ok([v.videoWidth,v.videoHeight]);v.src=URL.createObjectURL(__veSaida.blob)}))()")
+            ok(tam == [2160, 3840] and not any("Full HD" in x for x in pg.evaluate("__pergs")), f"8) 4K no celular: saiu em 4K, sem perguntar ({tam})")
         ok(not er, f"sem erro de JS {er[:2]}")
         cx.close()
     b.close()

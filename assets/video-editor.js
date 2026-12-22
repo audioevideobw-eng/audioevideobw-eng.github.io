@@ -2133,7 +2133,7 @@
     if (!MOT[k]) { MOT[k] = 1; VEMotor.abrir(k, bl, RENDER ? {max: Math.max(cv.width, cv.height), lote: 1} : null).then(function (i) { if (!i) { MOT[k] = 3; return; }
       /* 13/12 (feedback de usuário: vídeo salvo de CABEÇA PARA BAIXO, prévia certa): antes de valer, o quadro do motor é conferido com o ORIGINAL como o
          navegador mostra (o mesmo que a pessoa viu na prévia); se só bate girado, o motor passa a girar aquele take (cópia nativa / leitura do giro do aparelho). */
-      conferirGiro(k, m).then(function () { if (MOT[k] === 1) MOT[k] = 2; if (!TOCANDO && !GRAV) desenhar(); }); }); }
+      conferirGiro(k, m, bl).then(function () { if (MOT[k] === 1) MOT[k] = 2; if (!TOCANDO && !GRAV) desenhar(); }); }); }
     return MOT[k] === 2 ? k : (soPronto ? null : MOT[k] === 1 ? "?" + k : null); }
   /* 02/12 (dono: "o principal é deixar ele rodando bem com o motor funcionando do jeito certo"): PLAY PELO MOTOR. Tocando, a IMAGEM do take vem do motor
      (decodificada fora da página, já no tamanho da prévia) e o SOM vem de um player só de som do mesmo arquivo, que é o relógio. O <video> não decodifica
@@ -2148,7 +2148,7 @@
   if (window.VEMotor) { var motRaf = 0; VEMotor.aoQuadro(function () { if (TOCANDO || GRAV || motRaf) return; motRaf = requestAnimationFrame(function () { motRaf = 0; if (!TOCANDO && !GRAV) desenhar(); }); }); }
   window.addEventListener("bw-conv-img", function () { if (!TOCANDO && !GRAV && !RENDER) desenhar(); });   /* 13/12: foto de objeto realista chegou — a prévia mostra na hora */
   /* ---- conferência de ORIENTAÇÃO do motor (13/12) ---- */
-  var GIRO = {}, GIROCV = {};
+  var GIRO = {}, GIROBL = {}, GIROCV = {};
   function dormir(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function quadroVideo(blob, t) { return new Promise(function (ok) { var v = document.createElement("video"), url = URL.createObjectURL(blob), fim = false;
     function sair(r) { if (fim) return; fim = true; try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} try { URL.revokeObjectURL(url); } catch (e) {} try { v.remove(); } catch (e) {} ok(r); }
@@ -2163,20 +2163,35 @@
   function cinzas(img, iw, ih, rot, w, h, fv) { var c2 = document.createElement("canvas"); c2.width = w; c2.height = h; var g = c2.getContext("2d"); g.save(); g.translate(w / 2, h / 2); g.rotate(rot * Math.PI / 180); if (fv) g.scale(1, -1);
     var dw = (rot === 90 || rot === 270) ? h : w, dh = (rot === 90 || rot === 270) ? w : h; g.drawImage(img, -dw / 2, -dh / 2, dw, dh); g.restore();
     var d = g.getImageData(0, 0, w, h).data, o = new Float32Array(w * h); for (var i = 0; i < o.length; i++) o[i] = d[i * 4] * 0.3 + d[i * 4 + 1] * 0.59 + d[i * 4 + 2] * 0.11; return o; }
-  function melhorGiro(img, iw, ih, ref) { var w = ref.width, h = ref.height, R = cinzas(ref, w, h, 0, w, h), arRef = w / h, arM = iw / ih, res = {};
-    /* 17/12 (dono, app Android: takes saíam de cabeça para baixo ESPELHADOS — virada na vertical, que não é giro de 180°): confere também as 4 posições viradas ("v") */
-    [0, 90, 180, 270].forEach(function (r) { var ar = (r === 90 || r === 270) ? 1 / arM : arM; if (Math.abs(ar - arRef) / arRef > 0.12) return; [0, 1].forEach(function (fv) { var M = cinzas(img, iw, ih, r, w, h, fv), e = 0; for (var i = 0; i < R.length; i++) e += Math.abs(M[i] - R[i]); res[r + (fv ? "v" : "")] = Math.round(e / R.length * 10) / 10; }); });
-    var ks = Object.keys(res); if (!ks.length) return {giro: 0, res: res}; ks.sort(function (a, b) { return res[a] - res[b]; }); var b = ks[0];
-    if (b === "0") return {giro: 0, res: res};
-    if (res["0"] != null) { if (res["0"] < 10 || res[b] > res["0"] * 0.6) return {giro: 0, res: res}; }   /* imagem lisa ou diferença pequena: não mexe */
+  /* 22/12 (🩺 Android v138: IMG_3694.MOV do iPhone saiu de CABEÇA PARA BAIXO e espelhado só no arquivo, e NADA no registro): a conferência desistia calada.
+     Agora (a) a comparação não depende do brilho (HDR × cópia SDR, cena escura) e diz "não sei" quando a referência vem preta/lisa ou não bate com nada;
+     (b) o quadro é lido depois de passar por um canvas do tamanho real, como no render — o canvas pequeno de leitura não usa o mesmo caminho da placa. */
+  function semBrilho(a) { var n = a.length, m = 0, d = 0, i; for (i = 0; i < n; i++) m += a[i]; m /= n; for (i = 0; i < n; i++) d += Math.abs(a[i] - m); d /= n; if (d < 1.5) return null; var o = new Float32Array(n); for (i = 0; i < n; i++) o[i] = (a[i] - m) / d; return o; }
+  function comoNoRender(q) { var c2 = document.createElement("canvas"); c2.width = q.w; c2.height = q.h; c2.getContext("2d").drawImage(q.el, 0, 0, q.w, q.h); return c2; }
+  /* em que posição o quadro bate com a referência: {giro, fv, res} ou null = não dá para saber. "v" = virado na vertical (17/12: não é giro de 180°) */
+  function melhorGiro(img, iw, ih, ref) { var w = ref.width, h = ref.height, R = semBrilho(cinzas(ref, w, h, 0, w, h)), arRef = w / h, arM = iw / ih, res = {}; if (!R) return null;
+    [0, 90, 180, 270].forEach(function (r) { var ar = (r === 90 || r === 270) ? 1 / arM : arM; if (Math.abs(ar - arRef) / arRef > 0.12) return; [0, 1].forEach(function (fv) { var M = semBrilho(cinzas(img, iw, ih, r, w, h, fv)), e = 0; if (!M) return; for (var i = 0; i < R.length; i++) e += Math.abs(M[i] - R[i]); res[r + (fv ? "v" : "")] = Math.round(e / R.length * 100) / 100; }); });
+    var ks = Object.keys(res); if (!ks.length) return null; ks.sort(function (a, b) { return res[a] - res[b]; }); var b = ks[0], e0 = res["0"];
+    if (res[b] > 0.75) return null;   /* nenhuma posição parece com a referência: é outra imagem (o quadro certo ainda não chegou) */
+    if (b === "0" || (e0 != null && res[b] > e0 * 0.6)) return e0 < 0.5 ? {giro: 0, fv: 0, res: res} : null;   /* já bate como veio, ou a diferença é pequena: não mexe */
     return {giro: parseInt(b, 10) || 0, fv: /v$/.test(b) ? 1 : 0, res: res}; }
-  async function conferirGiro(k, m) { if (GIRO[k] != null) return; GIRO[k] = 0;
-    try { if (!m || !m.blob || !m.blob.size) return; var d = m.dur || 1, t = Math.max(0, Math.min(Math.max(0.2, d * 0.35), d - 0.2));
-      var q = await Promise.race([VEMotor.exato(k, t, 4000), dormir(4500)]); if (!q || !q.el) return;
-      var tq = (q.ts != null ? q.ts : t) + 0.001, ref = await quadroVideo(m.blob, tq); if (!ref) { var xp = PX[m.id]; if (xp && xp.blob && k.slice(-2) !== "#o") ref = await quadroVideo(xp.blob, tq); }   /* original que o aparelho não abre (.MOV HEVC no Android): confere com a cópia leve tocada pelo navegador, que é o que a prévia mostra */ if (!ref) return;
-      var r = melhorGiro(q.el, q.w, q.h, ref);
-      if (r.giro || r.fv) { GIRO[k] = {g: r.giro, fv: r.fv}; try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "motor: " + (m.nome || k) + " saía " + (r.fv ? "VIRADO na vertical" + (r.giro ? " e girado " + r.giro + "°" : "") : "girado " + r.giro + "°") + " em relação à prévia — corrigido (" + JSON.stringify(r.res) + ")", 2); } catch (e) {} }
-    } catch (e) {} }
+  function capaRef(m) { return new Promise(function (ok) { if (!m.capa) return ok(null); var im = new Image(); im.onerror = function () { ok(null); };
+    im.onload = function () { var w = im.naturalWidth, h = im.naturalHeight, L = 32, c2 = document.createElement("canvas"); c2.width = w >= h ? L : Math.max(4, Math.round(L * w / h)); c2.height = w >= h ? Math.max(4, Math.round(L * h / w)) : L; try { c2.getContext("2d").drawImage(im, 0, 0, c2.width, c2.height); ok(c2); } catch (e) { ok(null); } }; im.src = m.capa; }); }
+  /* referências, da mais forte para a mais fraca: o ORIGINAL como o navegador mostra (até 3 instantes) → a CAPA tirada na importação → a própria cópia tocada
+     pelo navegador (.MOV HEVC que o aparelho não abre). O resultado, até o "não deu para conferir", vai para o 🩺. Vale por ARQUIVO: cópia nova confere de novo. */
+  async function conferirGiro(k, m, bl) { if (GIRO[k] != null && GIROBL[k] === bl) return; GIRO[k] = 0; GIROBL[k] = bl; var t0 = performance.now(), r = null, por = "", viu = [];
+    var nota = function (s, p) { try { if (window.VEDiag && VEDiag.nota) VEDiag.nota("render", "motor: " + (m && m.nome || k) + " " + s, p); } catch (e) {} };
+    try { if (!m || !m.blob || !m.blob.size) return; var d = m.dur || 1, no = function (f) { return Math.max(0, Math.min(Math.max(0.2, d * f), d - 0.2)); }, tC = Math.min(0.3, d / 2);
+      var provas = [["original", m.blob, no(0.35)], ["original", m.blob, no(0.7)], ["original", m.blob, no(0.1)], ["capa", null, tC]], cop = bl && bl !== m.blob ? bl : (PX[m.id] && PX[m.id].blob && k.slice(-2) !== "#o" ? PX[m.id].blob : null); if (cop) provas.push(["cópia", cop, no(0.35)], ["cópia", cop, no(0.7)]);
+      var morta = {}; for (var i = 0; i < provas.length && !r && performance.now() - t0 < 9000; i++) { var pv = provas[i]; if (morta[pv[0]]) continue;
+        var q = await Promise.race([VEMotor.exato(k, pv[2], 4000), dormir(4500)]); if (!q || !q.el) { viu.push(pv[0] + ": sem quadro do motor"); continue; }
+        var tela = comoNoRender(q), ref = pv[1] ? await quadroVideo(pv[1], (q.ts != null ? q.ts : pv[2]) + 0.001) : await capaRef(m); if (!ref) { morta[pv[0]] = 1; viu.push(pv[0] + ": não abriu"); continue; }
+        r = melhorGiro(tela, tela.width, tela.height, ref); tela.width = tela.height = 0; if (r) por = pv[0]; else { viu.push(pv[0] + ": sem certeza"); if (!RENDER) break; } }   /* na prévia, uma prova só: a imagem não pode esperar (no render confere até ter certeza) */
+      if (GIROBL[k] !== bl) return;
+      if (!r) { if (RENDER) nota("sem conferir a posição (" + viu.join("; ") + ")", 2); }
+      else if (r.giro || r.fv) { GIRO[k] = {g: r.giro, fv: r.fv}; nota("saía " + (r.fv ? "VIRADO na vertical" + (r.giro ? " e girado " + r.giro + "°" : "") : "girado " + r.giro + "°") + " em relação à prévia — corrigido (" + por + " " + JSON.stringify(r.res) + ")", 2); }
+      else if (RENDER) nota("posição conferida, em pé (" + por + ")", 0);
+    } catch (e) { nota("conferência de posição falhou: " + (e && e.message || e), 2); } }
   function girarQ(k, q) { var G = GIRO[k]; if (!G || !q || !q.el) return q; var g = G.g || 0, dt = g === 90 || g === 270, w = dt ? q.h : q.w, h = dt ? q.w : q.h, c2 = GIROCV[k] || (GIROCV[k] = document.createElement("canvas"));
     if (c2.width !== w || c2.height !== h) { c2.width = w; c2.height = h; } var g2 = c2.getContext("2d"); g2.save(); g2.clearRect(0, 0, w, h); g2.translate(w / 2, h / 2); g2.rotate(g * Math.PI / 180); if (G.fv) g2.scale(1, -1); g2.drawImage(q.el, -q.w / 2, -q.h / 2, q.w, q.h); g2.restore();
     return {el: c2, w: w, h: h, ts: q.ts, motor: true}; }
@@ -3017,10 +3032,6 @@
   function exportar(op) { if (P.clips.some(function (c) { return c.mid && MID[c.mid] && MID[c.mid].falta; })) { aviso(Object.keys(MID).some(function (k) { return MID[k].off; }) ? "Há takes sem o arquivo. Toque em 🔗 RELIGAR na biblioteca." : "Há takes do HD sem acesso. Toque em 🔓 LIBERAR na biblioteca.", true); return; }
     op = op || {};
     if (!P.clips.length) { aviso("A linha do tempo está vazia.", true); return; }
-    /* 22/12 (🩺 Android: projeto 4K vertical, o app fechou no render): no celular, saída acima de Full HD pergunta antes — 4K é 4× mais quadro para
-       desenhar e codificar na memória do aparelho. OK = Full HD (mesmo formato), Cancelar = tenta em 4K. */
-    if (CEL && !op.audio && !op.saida4k && (!navigator.webdriver || window.__ve4kTeste)) { var sq = op.saida || tamReal(); if (sq[0] * sq[1] > 2073600 * 1.1) { var k4 = Math.sqrt(2073600 / (sq[0] * sq[1]));
-        op = Object.assign({}, op, {saida4k: 1}); if (confirm("Vídeo em " + sq[0] + "×" + sq[1] + " no celular pesa muito e pode fechar o app no meio do render.\n\nOK = exportar em Full HD (mais seguro)\nCancelar = tentar no tamanho cheio")) op.saida = [Math.round(sq[0] * k4 / 2) * 2, Math.round(sq[1] * k4 / 2) * 2]; } }
     /* 13/12 (feedback: "os elementos que inseri não foram salvos"): objetos realistas dos elementos (cv:r-…) carregam a foto da internet só quando
        aparecem; o vídeo final não pode começar antes de as fotos estarem prontas (prazo de 8 s; sem internet, segue e avisa). */
     if (!op.__elsOk && window.BWConviteAnim && BWConviteAnim.pronto) { var rr = P.clips.filter(function (c) { return !fora(c) && c.tipo === "elemento" && String(c.el || "").indexOf("cv:r-") === 0; }).map(function (c) { return c.el.slice(3); });

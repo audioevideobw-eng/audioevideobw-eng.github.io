@@ -6,7 +6,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 **Arquivos principais:** assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js
 
-## Regras e erros já vividos nesta área (124)
+## Regras e erros já vividos nesta área (125)
 
 45. Tela cheia por cima da página (editor, folhas): no celular a página de trás precisa SUMIR e TRAVAR (html.ed-aberto: body fixo,
     .bw-shell/.bw-abas escondidos, touchmove e pinça bloqueados fora das áreas que rolam) — no iPhone o topo do editor ficava "travado".
@@ -617,6 +617,11 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
   (fogo em cima do rosto estragava a foto). (c) Item `atras: true` (árvore, placa, guirlanda) nunca pode ganhar o toque da foto: só é escolhido fora dela.
   (d) Desenho denso (pinheiro) = carimbos prontos repetidos, não traço por traço (7 s → 2 s com o processador 4× mais lento). (e) Reação ao toque só anima enquanto dura.
   (f) Conferir os modelos na FOLHA com as LETRAS REAIS (@fontsource pelo npm): no teste as fontes são trocadas e a largura muda. Teste: `teste_colagem_natal.py`.
+434. (22/12/2026, 🩺 Android v138: IMG_3694.MOV do iPhone saiu virado na vertical só no arquivo, sem nada no registro) **CONFERÊNCIA NÃO PODE DESISTIR CALADA.** (a) Toda rede de
+  segurança que compara imagens tem TRÊS respostas: certo, errado e "não sei"; "não sei" tenta outra prova e vai para o 🩺 (antes "não sei" virava "está certo"). (b) Comparar sem depender do
+  brilho (tirar a média e dividir pela variação): HDR do iPhone × cópia comum e cena escura enganavam a régua fixa. (c) Conferir o quadro pelo MESMO caminho do render (canvas do tamanho real),
+  não só pelo canvas pequeno de leitura. (d) O resultado vale por ARQUIVO: cópia nova do take confere de novo. (e) Provas do render: original em 3 instantes → capa da importação → a própria
+  cópia. Pergunta de tamanho no 4K do celular foi TIRADA pelo dono: o tamanho escolhido é o que sai. Teste: `teste_video_virado_iphone.py`.
 
 ## Pendências abertas (51)
 
@@ -684,14 +689,6 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 09:10 · Claude (dono: "os PDFs ficam a cargo da equipe de produção do marketing; construa o ambiente de acesso junto à plataforma de ensino e a página de
-  visitantes das redes; material sem enrolação, depois a propaganda do app e o convite para novos conteúdos"): página pública materiais.html?m=ID (assets/materiais.js) —
-  1º o material (BAIXAR O PDF em um toque, sem conta nem e-mail; ABRIR AQUI; VER A AULA), depois mais materiais, o app (8 telas reais, CRIAR MINHA CONTA, BAIXAR O APP) e o
-  convite (Instagram @bwhubpro, YouTube, BW Academia, "comente AULA"); PDF ainda não entregue = abre a aula e avisa "chega em breve" (o link da DM já vale). Lista
-  assets/academia-materiais.js (começa vazia; PDFs em materiais/<id>.pdf); aula mostra MATERIAL DESTA AULA e o índice ganha 📄 MATERIAIS EM PDF quando houver.
-  Guia de entrega para o time: docs/academia/materiais-pdf.md (também no projeto). Teste novo teste_materiais (0 falhas × 1280/390); academia, rolagem 0; vigia ✅.
-  academia.js v9, sw v449. PENTE FINO 394.
-- 13/12/2026 13:05 · Claude (dono passou o link do YouTube): aula "Conheça a BW" (bw-comece) com a vídeo-aula https://youtu.be/wcF24ZvC0so (miniatura + player no toque); as outras duas da série seguem com "vídeo chega em breve". teste_academia ajustado, materiais 0 falhas; vigia ✅. academia-aulas v5, sw v455.
 - 13/12/2026 17:55 · Claude (dono: "unir as redes sociais de quem faz parte do ecossistema… cada um curte e comenta o que o outro postou"; depois de conversar: o app NÃO curte nem
   comenta por ninguém — escreve a sugestão e abre o post; "o local onde a pessoa adiciona perfis a se conectar ou monitorar, os da plataforma como recomendados"; "a pessoa pode não
   querer ninguém da BW, mas tem uma amiga de fora"): MURAL DAS CONEXÕES (aba MURAL em Conexões + assets/bw-mural.js). ＋ AVISAR UM POST MEU (link + legenda) → aparece para as conexões
@@ -709,3 +706,5 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 - 22/12/2026 08:32 · Claude: Claude · PLATAFORMA no EDITOR (liberação do dono: 'faça você a parte de bug e construção da máscara'; publicar: 'sim'): v134 MÁSCARA NOVA no modelo CapCut — a forma nasce pronta no meio; na prévia arrasta, estica pelas bolinhas e gira (pinça e dois dedos no celular); 9 formas (retângulo com cantos, círculo, faixa, linha, coração, estrela, triângulo, losango, mão livre) + 4 atalhos de MEIA TELA; borda suave de verdade; ◆ keyframes na máscara; modo DESFOCAR A ÁREA; toque curto não apaga mais. Projeto antigo abre igual. teste_video_selecao reescrito, teste_video_mascara_export novo. Relatório docs/relatorios-area/2026-12-22-editor-mascara.md; estudo de usabilidade docs/ESTUDO-MASCARA-USABILIDADE-2026-12-22.md. NÃO provado: aparelho real.
 - 22/12/2026 15:26 · Claude: Claude (dono: 'sim'): EDITOR DE FOTOS — MÁSCARA no modelo da do vídeo (9 formas, meia tela, arrastar/esticar/girar na foto, só a área/esconder/desfocar, borda suave; na foto e nas camadas); RECORTE POR COR (tocar na cor ou AUTOMÁTICO, até 6 cores, PNG NA EDIÇÃO vira camada, baixar PNG, outra foto no fundo; fotos-recorte.js novo, tudo no aparelho); opções que apareciam cortadas no celular consertadas (texto longo no ⓘ, CURVAS inteira, botão principal primeiro); alças da camada brancas. teste_fotos_recorte novo. NÃO provado: iPhone real.
 - 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.
+- 22/12/2026 16:51 · Claude: Claude (dono: 'Publique'): FOTO COLAGEM no celular refeita no molde do editor de fotos — colagem ocupa a tela, ferramentas só como ícone, tipos e estilos rolam para o lado, uma barra por vez, formato em ícone, sem textos de explicação; ▶ PREVIEW em tela cheia com barra da animação e VOLTAR (celular e PC); ＋ da foto abre a galeria daquele lugar e ⇄ troca a mídia; destaque branco; trocar foto não repete mais em outro lugar. colagem-cel.js e teste_colagem_celular novos. NÃO provado: iPhone real.
+- 22/12/2026 16:54 · Claude: Claude: FOTO COLAGEM — no app instalado do iPhone a barra de ícones não fica mais cortada embaixo (a tela era esticada para uma faixa que o iPhone não mostra).
