@@ -1,23 +1,23 @@
 {
- "versao": "1.9.92",
- "data": "14/12/2026",
+ "versao": "1.9.93",
+ "data": "22/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "891747d104372eb2490852e074ceab159e7268dc7beaae51b59b68d0306a7ffa",
- "bytes": 87220133,
+ "sha256": "f11abcb899092426ddf7c26fb93ec876f7fbcda93529414becf41ead1e73dfa9",
+ "bytes": 87625033,
  "novidades": [
   {
-   "titulo": "Movimento e keyframes em tudo",
-   "texto": "No editor de vídeo, todo item (vídeo, foto, texto, elemento e motion) tem a aba Movimento: entradas, saídas e movimentos prontos, velocidade com a curva desenhada e pontos livres para criar o seu.",
-   "abrir": "video"
+   "titulo": "Foto colagem: Natal, Ano Novo e Escolinha",
+   "texto": "84 modelos novos: 52 de Natal e Ano Novo, com personagens que reagem ao toque e cartão interativo, e o assunto Escolinha com 32 modelos.",
+   "abrir": "colagem"
   },
   {
-   "titulo": "BW REDES no seu computador",
-   "texto": "Redes sociais ganhou cartão e ícone próprio: seguidores, alcance e o que mais funciona no Instagram, YouTube, TikTok e Facebook, mês a mês.",
-   "abrir": "redes"
+   "titulo": "Editor de fotos com máscara e recorte por cor",
+   "texto": "Máscaras com 9 formas, recorte tocando na cor, camadas que vão para trás da foto e ajustes em cada camada.",
+   "abrir": "fotos"
   },
   {
-   "titulo": "Áreas de mídia mais certas",
-   "texto": "Nos motions, barras e degraus não pedem mais foto, e o cartão da pilha 3D mostra a sua foto limpa, sem enfeite por cima.",
+   "titulo": "Editor de vídeo mais completo",
+   "texto": "Máscara que segue o objeto, limpar a voz com IA, estabilizar, reenquadrar sozinho, batidas da música, curva de velocidade e reverso.",
    "abrir": "video"
   }
  ]
