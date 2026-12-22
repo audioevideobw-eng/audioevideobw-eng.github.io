@@ -15,6 +15,10 @@ for nome, cor in (("azul", "0x1e3cdc"), ("verde", "0x18b43c")):
     if not os.path.exists(f"{TMP}/{nome}.webm"):
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", f"color=c={cor}:size=360x640:rate=25:duration=6", "-f", "lavfi", "-i", "sine=f=440:d=6",
                         "-c:v", "libvpx", "-b:v", "300k", "-c:a", "libvorbis", "-shortest", f"{TMP}/{nome}.webm"], check=True)
+os.makedirs("/tmp/teste_rastreio", exist_ok=True)   # 22/12: o vídeo do teste não era gerado aqui (o teste só passava em quem já tinha o arquivo)
+if not os.path.exists("/tmp/teste_rastreio/move.webm"):
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i", "color=c=0x1e3cdc:size=360x640:rate=25:duration=6", "-f", "lavfi", "-i", "testsrc2=size=48x48:rate=25:duration=6",
+                    "-filter_complex", "[0][1]overlay=x='40+60*t':y=296", "-c:v", "libvpx", "-b:v", "900k", "-g", "5", "/tmp/teste_rastreio/move.webm"], check=True)
 STUB = "window.supabase={createClient:function(){return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from(){const q={select(){return q},eq(){return q},then(r){return Promise.resolve({data:[],error:null}).then(r)}};return q},rpc:async()=>({data:null,error:null}),storage:{from(){return {}}}}}};"
 class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

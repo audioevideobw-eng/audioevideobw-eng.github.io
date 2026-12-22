@@ -71,6 +71,71 @@
     busca(Math.round(px), Math.round(py), raio, passo); if (passo > 1) busca(bx, by, passo, 1);
     return {x: bx, y: by, nota: melhor}; }
   var SOMA = new WeakMap(); function somaMod(m) { var s = SOMA.get(m); if (s == null) { s = 0; for (var i = 0; i < m.length; i++) s += m[i]; SOMA.set(m, s); } return s; }
+  /* ---- 22/12 RASTREIO DE ÁREA (dono: "o rastreio deve funcionar profissionalmente, use projetos validados como base") ----
+     Método publicado e usado há anos, reescrito aqui em JS puro (nada baixado, nada enviado):
+       · Lucas–Kanade em PIRÂMIDE (Bouguet 2000; é o calcOpticalFlowPyrLK do OpenCV): acha para onde cada pontinho da imagem foi, do grosso para o fino.
+       · MEDIAN FLOW (Kalal, Mikolajczyk, Matas, ICPR 2010; TrackerMedianFlow do OpenCV): uma GRADE de pontos dentro da área; cada ponto vai e VOLTA
+         (erro ida-e-volta); a metade pior é jogada fora; o movimento da área é a MEDIANA dos que sobraram, o tamanho é a mediana da razão das
+         distâncias entre pares e o giro é a mediana da diferença de ângulo entre pares. Erro mediano alto ou poucos pontos = PERDEU (não inventa).
+       · Perdeu (algo passou na frente, saiu do quadro): procura de novo pelo "retrato" da área (correlação normalizada) e retoma quando acha.
+     É o mesmo desenho do rastreio de máscara dos editores de mesa: a máscara segue posição, tamanho e giro da ÁREA, não um ponto só. */
+  function piramide(im, niveis) { var out = [im]; for (var L = 1; L < niveis; L++) { var a = out[L - 1], w = a.w >> 1, h = a.h >> 1; if (w < 16 || h < 16) break; var g = new Float32Array(w * h);
+      for (var y = 0; y < h; y++) { var b0 = 2 * y * a.w, b1 = b0 + a.w; for (var x = 0; x < w; x++) g[y * w + x] = (a.g[b0 + 2 * x] + a.g[b0 + 2 * x + 1] + a.g[b1 + 2 * x] + a.g[b1 + 2 * x + 1]) * 0.25; }
+      out.push({g: g, w: w, h: h}); } return out; }
+  function amostra(im, x, y) { var w = im.w, h = im.h; if (x < 0) x = 0; else if (x > w - 1.001) x = w - 1.001; if (y < 0) y = 0; else if (y > h - 1.001) y = h - 1.001;
+    var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i = y0 * w + x0, g = im.g; return (g[i] * (1 - fx) + g[i + 1] * fx) * (1 - fy) + (g[i + w] * (1 - fx) + g[i + w + 1] * fx) * fy; }
+  var LK_R = 5, LK_N = (2 * LK_R + 1) * (2 * LK_R + 1), LK_I = new Float32Array(LK_N), LK_X = new Float32Array(LK_N), LK_Y = new Float32Array(LK_N);
+  /* um ponto de A para B: devolve [x, y, ok] (ok = 0 quando a janela não tem textura ou o ponto saiu da imagem) */
+  function lkPonto(A, B, x, y) { var gx = 0, gy = 0, bom = 1;
+    for (var L = A.length - 1; L >= 0; L--) { var a = A[L], b = B[L], k = 1 / (1 << L), px = x * k, py = y * k, n = 0, gxx = 0, gxy = 0, gyy = 0;
+      for (var dy = -LK_R; dy <= LK_R; dy++) for (var dx = -LK_R; dx <= LK_R; dx++) { var ix = (amostra(a, px + dx + 1, py + dy) - amostra(a, px + dx - 1, py + dy)) * 0.5, iy = (amostra(a, px + dx, py + dy + 1) - amostra(a, px + dx, py + dy - 1)) * 0.5;
+        LK_I[n] = amostra(a, px + dx, py + dy); LK_X[n] = ix; LK_Y[n] = iy; gxx += ix * ix; gxy += ix * iy; gyy += iy * iy; n++; }
+      var det = gxx * gyy - gxy * gxy, eig = ((gxx + gyy) - Math.sqrt((gxx - gyy) * (gxx - gyy) + 4 * gxy * gxy)) / (2 * LK_N);
+      if (eig < 0.4 || det < 1e-6) { if (L === 0) bom = 0; } else for (var it = 0; it < 12; it++) { var bx = 0, by = 0; n = 0;
+        for (var dy2 = -LK_R; dy2 <= LK_R; dy2++) for (var dx2 = -LK_R; dx2 <= LK_R; dx2++) { var df = LK_I[n] - amostra(b, px + dx2 + gx, py + dy2 + gy); bx += df * LK_X[n]; by += df * LK_Y[n]; n++; }
+        var vx = (gyy * bx - gxy * by) / det, vy = (gxx * by - gxy * bx) / det; gx += vx; gy += vy; if (vx * vx + vy * vy < 0.0009) break; }
+      if (L > 0) { gx *= 2; gy *= 2; } }
+    var nx = x + gx, ny = y + gy; if (!(nx >= 0 && ny >= 0 && nx <= A[0].w - 1 && ny <= A[0].h - 1)) bom = 0; return [nx, ny, bom]; }
+  function mediana(v) { if (!v.length) return 0; var a = Array.prototype.slice.call(v).sort(function (p, q) { return p - q; }), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; }
+  /* um passo do Median Flow: a caixa {cx, cy, w, h} (px) do quadro A no quadro B → {dx, dy, s, a, fb, n} ou null (perdeu) */
+  function passoArea(A, B, cx, cy, w, h) { var G = 12, P = [], W = A[0].w, H = A[0].h;
+    for (var j = 0; j < G; j++) for (var i = 0; i < G; i++) { var x = cx + (i / (G - 1) - 0.5) * w * 0.9, y = cy + (j / (G - 1) - 0.5) * h * 0.9; if (x > 2 && y > 2 && x < W - 3 && y < H - 3) P.push([x, y]); }
+    var bons = []; P.forEach(function (p) { var f = lkPonto(A, B, p[0], p[1]); if (!f[2]) return; var v = lkPonto(B, A, f[0], f[1]); if (!v[2]) return; bons.push({p: p, q: f, fb: Math.hypot(v[0] - p[0], v[1] - p[1])}); });
+    if (bons.length < 8) return null; var fbM = mediana(bons.map(function (o) { return o.fb; })); if (fbM > Math.max(W, H) / 48) return null;   /* 10 px em 480: o limite do Median Flow */
+    var fica = bons.filter(function (o) { return o.fb <= fbM + 1e-6; }); if (fica.length < 5) return null;
+    var dx = mediana(fica.map(function (o) { return o.q[0] - o.p[0]; })), dy = mediana(fica.map(function (o) { return o.q[1] - o.p[1]; }));
+    fica = fica.filter(function (o) { return Math.hypot(o.q[0] - o.p[0] - dx, o.q[1] - o.p[1] - dy) < Math.max(3, Math.max(w, h) * 0.15); });   /* quem andou muito diferente da mediana é fundo */
+    if (fica.length < 5) return null; var rz = [], an = [], salto = Math.max(1, Math.floor(fica.length / 40));
+    for (var a = 0; a < fica.length; a += salto) for (var b = a + salto; b < fica.length; b += salto) { var p0 = fica[a].p, p1 = fica[b].p, q0 = fica[a].q, q1 = fica[b].q, d0 = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]); if (d0 < 6) continue;
+      rz.push(Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / d0); var da = Math.atan2(q1[1] - q0[1], q1[0] - q0[0]) - Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); while (da > Math.PI) da -= 2 * Math.PI; while (da < -Math.PI) da += 2 * Math.PI; an.push(da); }
+    return {dx: dx, dy: dy, s: rz.length > 3 ? lim(mediana(rz), 0.8, 1.25) : 1, a: an.length > 3 ? lim(mediana(an), -0.35, 0.35) : 0, fb: fbM, n: fica.length}; }
+  /* RETRATO da área: o que está dentro da caixa (com o tamanho e o giro dela) reduzido a 16×16 e normalizado — é o "patch" de 15×15 com NCC do TLD
+     (Kalal 2012). Serve para CONFERIR se a caixa ainda está em cima do mesmo objeto e para ACHAR o objeto de novo depois que algo passou na frente. */
+  var RT = 16;
+  function retrato(P, cx, cy, w, h, R) { var passo = Math.max(w, h) / RT, L = 0; while (L < P.length - 1 && passo > (2 << L)) L++; var im = P[L], k = 1 / (1 << L), c = Math.cos(R), s = Math.sin(R), o = new Float32Array(RT * RT), m = 0, v = 0, n = 0;
+    for (var j = 0; j < RT; j++) for (var i = 0; i < RT; i++) { var u = ((i + 0.5) / RT - 0.5) * w, t = ((j + 0.5) / RT - 0.5) * h, g = amostra(im, (cx + u * c - t * s) * k, (cy + u * s + t * c) * k); o[n++] = g; m += g; v += g * g; }
+    m /= n; var dp = Math.sqrt(Math.max(0, v / n - m * m)); if (dp < 2.5) return null; for (var q = 0; q < n; q++) o[q] = (o[q] - m) / dp; return o; }   /* área lisa demais = sem retrato (não dá para conferir) */
+  function parecido(a, b) { if (!a || !b) return null; var s = 0; for (var i = 0; i < a.length; i++) s += a[i] * b[i]; return s / a.length; }
+  async function rastrearArea(k) { var LADO = 480, n = k.n, pts = k.pts, ini = k.inicio, i0 = lim(Math.round((ini.t || 0) * k.fps), 0, n - 1), feitos = 1;
+    await k.irQuadro(i0); var P0 = piramide(cinza(quadro(k.v, k.fw, k.fh, LADO)), 3), W = P0[0].w, H = P0[0].h, w0 = lim((ini.w || 0.2) * W, 14, W), h0 = lim((ini.h || 0.2) * H, 14, H);
+    var mod0 = retrato(P0, ini.x * W, ini.y * H, w0, h0, 0); pts[i0] = [ini.x, ini.y, 1, 1, 0];
+    for (var sent = 1; sent >= -1; sent -= 2) { var cx = ini.x * W, cy = ini.y * H, S = 1, R = 0, ant = P0, perdido = false, mod = mod0 && Float32Array.from(mod0), vx = 0, vy = 0, baixo = 0, hist = [], sumido = 0;
+      for (var i = i0 + sent; i >= 0 && i < n; i += sent) { if (CANCELAR) throw new Error("cancelado");
+        await k.irQuadro(i); var cur = piramide(cinza(quadro(k.v, k.fw, k.fh, LADO)), 3);
+        if (!perdido) { var st = passoArea(ant, cur, cx, cy, w0 * S, h0 * S), nx = st && cx + st.dx, ny = st && cy + st.dy, fora = st && (nx < -w0 * S * 0.3 || ny < -h0 * S * 0.3 || nx > W + w0 * S * 0.3 || ny > H + h0 * S * 0.3);
+          var nS = st && lim(S * st.s, 0.15, 6), nR = st && R + st.a, sem = st && !fora ? parecido(mod, retrato(cur, nx, ny, w0 * nS, h0 * nS, nR)) : null;
+          baixo = sem != null && sem < 0.5 ? baixo + 1 : 0;
+          if (st && !fora && !(sem != null && sem < 0.3) && baixo < 3) { if (!baixo) { hist.push([st.dx, st.dy]); if (hist.length > 12) hist.shift(); } cx = nx; cy = ny; S = nS; R = nR; pts[i] = [cx / W, cy / H, S, 1, R];
+            if (mod && sem != null && sem > 0.8) { var novo = retrato(cur, cx, cy, w0 * S, h0 * S, R); if (novo) for (var q = 0; q < mod.length; q++) mod[q] = mod[q] * 0.92 + novo[q] * 0.08; } }   /* o retrato se atualiza devagar (luz e ângulo mudam), só quando a caixa está firme */
+          else { perdido = true; sumido = 0; pts[i] = null; vx = mediana(hist.map(function (q) { return q[0]; })); vy = mediana(hist.map(function (q) { return q[1]; }));
+            for (var z = 1; z <= baixo && z < 4; z++) { var iz = i - sent * z, pz = iz !== i0 && pts[iz]; if (pz) { cx -= 0; pts[iz] = null; } }   /* os quadros em que a caixa já vinha "desconfiada" não contam (ela estava sendo arrastada pelo que entrou na frente) */
+            var ib = i - sent * (Math.min(baixo, 3) + 1), pb = pts[ib]; if (pb) { var nb = Math.min(baixo, 3) + 1; cx = pb[0] * W + vx * nb; cy = pb[1] * H + vy * nb; S = pb[2]; R = pb[4] || 0; } baixo = 0; } }
+        if (perdido) { sumido++; cx = lim(cx + vx, 0, W); cy = lim(cy + vy, 0, H); vx *= 0.99; vy *= 0.99;   /* enquanto não vê: segue na velocidade que vinha (some atrás de algo e sai do outro lado) */
+          if (mod) { var raio = Math.max(w0 * S * 0.9, 40), passo = Math.max(2, w0 * S / 10), melhor = 0.72, bx = 0, by = 0, bs = 1, achei = false, escs = sumido > 8 ? [1, 0.9, 1.1] : [1];
+            for (var e = 0; e < escs.length; e++) for (var dy = -raio; dy <= raio; dy += passo) for (var dx = -raio; dx <= raio; dx += passo) { var pr = parecido(mod, retrato(cur, cx + dx, cy + dy, w0 * S * escs[e], h0 * S * escs[e], R)); if (pr != null && pr > melhor) { melhor = pr; bx = dx; by = dy; bs = escs[e]; achei = true; } }
+            if (achei) { for (var d2 = -passo; d2 <= passo; d2 += 1) for (var d1 = -passo; d1 <= passo; d1 += 1) { var p2 = parecido(mod, retrato(cur, cx + bx + d1, cy + by + d2, w0 * S * bs, h0 * S * bs, R)); if (p2 != null && p2 > melhor) { melhor = p2; bx += d1; by += d2; d1 = d2 = -passo; } }
+              cx += bx; cy += by; S = lim(S * bs, 0.15, 6); perdido = false; pts[i] = [cx / W, cy / H, S, 1, R]; } } }
+        ant = cur; k.aoAndar(++feitos / n); if (feitos % 3 === 0) await new Promise(function (ok) { setTimeout(ok, 0); }); } } }
   /* ---- ANALISAR o take: um quadro a cada 1/fps segundos ---- */
   async function analisar(m, o) {
     o = o || {}; CANCELAR = false; var modo = o.modo || "mao", aoAndar = o.aoAndar || function () {};
@@ -79,7 +144,7 @@
       var p0 = modo === "manual" ? [o.inicio.x, o.inicio.y, 0] : detectar(await tarefa(modo), modo, quadro(img, img.naturalWidth, img.naturalHeight), o, null);
       if (!p0) throw new Error("nao_achei"); aoAndar(1); return {fps: 0, fw: img.naturalWidth, fh: img.naturalHeight, pts: [[r3(p0[0]), r3(p0[1]), r3(p0[2]), 1]], modo: modo};
     }
-    var fps = o.fps || (m.dur > 60 ? 10 : 15), v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.src = m.url;
+    var fps = o.fps || (modo === "area" ? (m.dur > 90 ? 15 : m.dur > 40 ? 20 : 30) : m.dur > 60 ? 10 : 15), v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.crossOrigin = "anonymous"; v.src = m.url;
     try {
       await esperar(v, "loadeddata", 15000); if (!v.videoWidth) throw new Error("nao_abriu");
       var dur = m.dur || v.duration || 1, n = Math.max(1, Math.ceil(dur * fps)), pts = new Array(n), fw = v.videoWidth, fh = v.videoHeight;
@@ -95,6 +160,7 @@
               if (a.nota > 0.75) { var novo = recorte(im, x, y, r); for (var k = 0; k < mod.length; k++) mod[k] = mod[k] * 0.85 + novo[k] * 0.15; SOMA.delete(mod); } }   /* o modelo se atualiza devagar (luz e ângulo mudam) */
             else pts[i] = null;
             aoAndar(++feitos / n); if (feitos % 4 === 0) await new Promise(function (ok) { setTimeout(ok, 0); }); } }
+      } else if (modo === "area") { await rastrearArea({v: v, fw: fw, fh: fh, n: n, fps: fps, pts: pts, inicio: o.inicio, irQuadro: irQuadro, aoAndar: aoAndar});
       } else {
         var tf = await tarefa(modo), ant = null; TS += 1000;
         for (var j = 0; j < n; j++) { if (CANCELAR) throw new Error("cancelado");
@@ -108,15 +174,15 @@
   function r3(v) { return Math.round(v * 1000) / 1000; }
   /* buraco (quadro sem a mão) = reta entre os vizinhos; pontas = o mais perto */
   function preencher(pts) { var n = pts.length, out = new Array(n), ult = -1;
-    for (var i = 0; i < n; i++) if (pts[i]) { if (ult < 0) for (var k = 0; k < i; k++) out[k] = [pts[i][0], pts[i][1], pts[i][2], 0];
-      else for (var k2 = ult + 1; k2 < i; k2++) { var f = (k2 - ult) / (i - ult); out[k2] = [pts[ult][0] + (pts[i][0] - pts[ult][0]) * f, pts[ult][1] + (pts[i][1] - pts[ult][1]) * f, pts[ult][2] + (pts[i][2] - pts[ult][2]) * f, 0]; }
+    for (var i = 0; i < n; i++) if (pts[i]) { if (ult < 0) for (var k = 0; k < i; k++) out[k] = [pts[i][0], pts[i][1], pts[i][2], 0, pts[i][4] || 0];
+      else for (var k2 = ult + 1; k2 < i; k2++) { var f = (k2 - ult) / (i - ult); out[k2] = [pts[ult][0] + (pts[i][0] - pts[ult][0]) * f, pts[ult][1] + (pts[i][1] - pts[ult][1]) * f, pts[ult][2] + (pts[i][2] - pts[ult][2]) * f, 0, (pts[ult][4] || 0) + ((pts[i][4] || 0) - (pts[ult][4] || 0)) * f]; }
       out[i] = pts[i]; ult = i; }
-    for (var j = ult + 1; j < n; j++) out[j] = [pts[ult][0], pts[ult][1], pts[ult][2], 0];
-    return out.map(function (p) { return [r3(p[0]), r3(p[1]), r3(p[2]), p[3] ? 1 : 0]; }); }
+    for (var j = ult + 1; j < n; j++) out[j] = [pts[ult][0], pts[ult][1], pts[ult][2], 0, pts[ult][4] || 0];
+    return out.map(function (p) { var o = [r3(p[0]), r3(p[1]), r3(p[2]), p[3] ? 1 : 0]; if (p[4]) o.push(Math.round(p[4] * 1e4) / 1e4); return o; }); }
   /* posição no tempo da mídia, com suavização (0–100: média de até ±5 quadros) */
-  function em(r, tm, suave) { if (!r || !r.pts || !r.pts.length) return null; if (!r.fps) return {x: r.pts[0][0], y: r.pts[0][1], s: r.pts[0][2]};
+  function em(r, tm, suave) { if (!r || !r.pts || !r.pts.length) return null; if (!r.fps) return {x: r.pts[0][0], y: r.pts[0][1], s: r.pts[0][2], r: r.pts[0][4] || 0};
     var f = lim(tm * r.fps, 0, r.pts.length - 1), k = Math.round(lim(suave == null ? 30 : suave, 0, 100) / 20), i0 = Math.floor(f), a = f - i0;
-    var at = function (i) { if (!k) return r.pts[lim(i, 0, r.pts.length - 1)]; var x = 0, y = 0, s = 0, w = 0; for (var d = -k; d <= k; d++) { var q = r.pts[lim(i + d, 0, r.pts.length - 1)], p = k + 1 - Math.abs(d); x += q[0] * p; y += q[1] * p; s += q[2] * p; w += p; } return [x / w, y / w, s / w]; };
-    var A = at(i0), B = at(i0 + 1); return {x: A[0] + (B[0] - A[0]) * a, y: A[1] + (B[1] - A[1]) * a, s: A[2] + (B[2] - A[2]) * a}; }
+    var at = function (i) { if (!k) { var z = r.pts[lim(i, 0, r.pts.length - 1)]; return [z[0], z[1], z[2], z[4] || 0]; } var x = 0, y = 0, s = 0, g = 0, w = 0; for (var d = -k; d <= k; d++) { var q = r.pts[lim(i + d, 0, r.pts.length - 1)], p = k + 1 - Math.abs(d); x += q[0] * p; y += q[1] * p; s += q[2] * p; g += (q[4] || 0) * p; w += p; } return [x / w, y / w, s / w, g / w]; };
+    var A = at(i0), B = at(i0 + 1); return {x: A[0] + (B[0] - A[0]) * a, y: A[1] + (B[1] - A[1]) * a, s: A[2] + (B[2] - A[2]) * a, r: A[3] + (B[3] - A[3]) * a}; }
   window.BWRastreio = {analisar: analisar, em: em, PONTOS: PONTOS, cancelar: function () { CANCELAR = true; }};
 })();

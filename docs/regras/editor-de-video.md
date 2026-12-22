@@ -6,7 +6,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 **Arquivos principais:** video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js
 
-## Regras e erros já vividos nesta área (133)
+## Regras e erros já vividos nesta área (134)
 
 82. Vídeo feito no navegador (assets/reels-celular.js): quadro = SVG foreignObject do HTML do motor → canvas → WebCodecs H.264 → MP4 montado
     no aparelho. Dentro do foreignObject NADA de fora carrega: fontes do Google embutidas em base64 (só latin, só as usadas), imagens blob
@@ -599,8 +599,16 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 415. (EDITOR DE VÍDEO, 17/12, auditoria) toda ação que MUDA A DURAÇÃO de um take (velocidade, congelar, cortar) mexe nos takes seguintes do mesmo jeito — sem sobrepor e sem buraco (antes 0,5× ficava por baixo do take seguinte e 2× deixava preto). O teste mede a PRÉVIA no meio do trecho E o ARQUIVO exportado (teste_video_auditoria).
 416. (EDITOR DE VÍDEO, 17/12) no celular cada ação de edição aparece num lugar só e com um nome só em todo o editor (barra ao lado da prévia: Dividir, Cortar o começo, Cortar o fim, Apagar, Trancar; faixa e menu Mais não repetem). Mudou um nome: procurar nos testes quem clica pelo texto antigo. Elemento que nasce com 'entra suave' não pode nascer invisível na agulha: escolhido e parado, aparece inteiro.
 417. (EDITOR DE VÍDEO, 18/12, 🩺 Android: app fechou no render e o projeto não voltou) projeto guardado no aparelho só se grava DEPOIS de terminar de abrir o que estava guardado (um guardar() no começo grava o projeto vazio por cima). Gravação importante vai "strict" e na hora em visibilitychange/pagehide e antes do render; erro de gravação nunca fica calado (aviso + 🩺). Tudo que tira takes ao abrir (mídia sumida) guarda antes uma cópia de segurança. No celular, nenhum player da prévia fica aberto durante o render (teste_video_queda).
+427. EDITOR DE VÍDEO — MÁSCARA QUE SEGUE O OBJETO (22/12): o rastreio da máscara é de ÁREA (`BWRastreio.analisar(m, {modo: "area", inicio: {t, x, y, w, h}})`:
+  Lucas–Kanade em pirâmide + Median Flow + retrato 16×16), não o de ponto. Lições: (a) Median Flow puro GRUDA no que entra na frente (os pontos do
+  obstáculo parado viram maioria e a mediana vai a zero) — sempre conferir a caixa contra o retrato do objeto e declarar PERDIDO; (b) perdido não é
+  "fica parado": segue na velocidade mediana dos últimos quadros bons e procura o retrato em volta; (c) quadro perdido vai como `null` e o `preencher`
+  liga os vizinhos — nunca gravar posição inventada com `ok = 1`; (d) com o rastreio ligado, todo gesto na prévia começa por `selRebase(c)` (senão o
+  tamanho/giro do rastreio entra duas vezes e a máscara salta); (e) `pts` tem 5 valores só no modo área ([x, y, tamanho, achou, giro]); o de ponto
+  continua com 4 — quem lê usa `BWRastreio.em()`; (f) teste de rastreio usa VÍDEO DE VERDADE com valor conhecido (posição, tamanho, giro) e clica no
+  ÚLTIMO item da biblioteca (o primeiro é o vídeo do cenário anterior). Teste: `teste_video_mascara_rastreio.py`.
 
-## Pendências abertas (66)
+## Pendências abertas (67)
 
 - [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. (17/12 12:09, dono: o som fora do lugar e os takes sobrepostos foram movimento dele na linha do tempo — não é defeito.)
 - [ ] (16/12 01:00) FAIXA NOVA e NOVO PROJETO: dono fechar e abrir o app (versão 122), tocar num take e num áudio — AJUSTAR, Volume com ◆, Opacidade — e criar um projeto pelo ＋ NOVO PROJETO; dizer o que falta no índice (e se quer ◆ também na cor).
@@ -691,6 +699,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 - [ ] (18/11) APLICATIVO 1.1: os arquivos novos foram para a pasta do PC; dono abrir pelo ícone BW Reels e conferir PERSONAGENS e EDITOR DE VÍDEO.
 - [ ] (18/11 09:02–09:07, pedidos do dono na fila) EDITOR DE FOTOS: FEITO 10:10 (dono testar no celular: pintar máscara com o dedo e segurar para
       ver o antes) · ÁREA DE PERSONAGENS: FEITA 10:50 (dono testar logado com a IA real) · EDITOR DE VÍDEO: FEITO 11:30 (dono testar com vídeos reais do celular e exportar) · CARA NOVA: FEITA 12:10 nas galerias e no aplicativo (dono dizer se quer a cor também em menus/topo).
+- [ ] (22/12) MÁSCARA QUE SEGUE: provar em aparelho de verdade e em vídeo real de evento; depois: rastreio em perspectiva (4 cantos), trechos perdidos na linha do tempo, rastrear só um trecho.
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 

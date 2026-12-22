@@ -1980,4 +1980,11 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   Um createClient "anônimo" dentro de uma página logada herda o login e dá falso alarme (aconteceu em 14/11).
 - Arquivo de teste no Storage só sai pela API (o SQL é bloqueado): registre o evento de teste, apague pela API, depois apague o registro no SQL.
 - Criar um item de TESTE, recarregar, conferir na nuvem, apagar o item de teste. Nunca mexer em dados reais do dono sem pedir.
-
+427. EDITOR DE VÍDEO — MÁSCARA QUE SEGUE O OBJETO (22/12): o rastreio da máscara é de ÁREA (`BWRastreio.analisar(m, {modo: "area", inicio: {t, x, y, w, h}})`:
+  Lucas–Kanade em pirâmide + Median Flow + retrato 16×16), não o de ponto. Lições: (a) Median Flow puro GRUDA no que entra na frente (os pontos do
+  obstáculo parado viram maioria e a mediana vai a zero) — sempre conferir a caixa contra o retrato do objeto e declarar PERDIDO; (b) perdido não é
+  "fica parado": segue na velocidade mediana dos últimos quadros bons e procura o retrato em volta; (c) quadro perdido vai como `null` e o `preencher`
+  liga os vizinhos — nunca gravar posição inventada com `ok = 1`; (d) com o rastreio ligado, todo gesto na prévia começa por `selRebase(c)` (senão o
+  tamanho/giro do rastreio entra duas vezes e a máscara salta); (e) `pts` tem 5 valores só no modo área ([x, y, tamanho, achou, giro]); o de ponto
+  continua com 4 — quem lê usa `BWRastreio.em()`; (f) teste de rastreio usa VÍDEO DE VERDADE com valor conhecido (posição, tamanho, giro) e clica no
+  ÚLTIMO item da biblioteca (o primeiro é o vídeo do cenário anterior). Teste: `teste_video_mascara_rastreio.py`.

@@ -70,7 +70,7 @@ Todo concorrente resolve esses 4; o que muda é QUANTOS passos custa e quanto co
 | Inverter | "tudo menos isto" | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** |
 | Animar (keyframes) | revelar e acompanhar | ✓ | ✓ | ✓ | ✓ | ✓ | **✓** (posição, tamanho, giro, borda, cantos) |
 | Efeito só na área | desfocar placa/rosto, cor local | por camada | ✓ qualquer efeito | ✓ cor | ✓ | ✓ sanduíche | **desfocar** (cor local ainda não) |
-| Seguir objeto | o assunto se mexe | — | ✓ | ✓ | — | manual | **não** (o rastreio existe para itens; falta ligar na máscara) |
+| Seguir objeto | o assunto se mexe | — | ✓ | ✓ | — | manual | **sim (22/12)**: área, rosto ou mão; posição, tamanho e giro; avisa quando perde e retoma |
 | Expandir/encolher | corrigir sem redesenhar | — | ✓ | — | raio | — | **parcial** (Largura/Altura; na mão livre estica o contorno) |
 | Opacidade da máscara | dosar o efeito | — | ✓ | — | ✓ | — | **não** |
 | Várias máscaras / somar e subtrair | formas compostas | — | ✓ | ✓ | ✓ | ✓ | **não** (uma por take) |
@@ -83,7 +83,7 @@ Todo concorrente resolve esses 4; o que muda é QUANTOS passos custa e quanto co
 - Giro com trava de 45 em 45° (linha reta fácil) e alça de giro que muda de lado quando sairia da tela.
 
 ## 5. O que vale fazer depois (por ganho para o usuário)
-1. **Máscara seguir o objeto** (ligar no rastreio que já existe) — é a maior diferença para Premiere/Resolve e o CapCut não tem.
+1. ~~**Máscara seguir o objeto**~~ — **FEITO em 22/12** (relatório `docs/relatorios-area/2026-12-22-editor-mascara-rastreio.md`).
 2. **Alça da borda suave na prévia** (a seta do CapCut) — tira uma ida ao painel.
 3. **Opacidade da máscara** e **cor só na área** (clarear/escurecer um pedaço) — baratos, usam o que já existe.
 4. **Caneta com pontos editáveis** (corrigir o contorno sem refazer) e **expandir/encolher** a mão livre.
