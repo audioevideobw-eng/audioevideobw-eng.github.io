@@ -1173,3 +1173,8 @@ Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/
 - Conserto: o dono entra e clica Confirmar conta → Continuar → código por e-mail (o Claude abre e pede o código; quem digita é o dono).
 - Depois: configadm.html → INSTAGRAM · COMENTÁRIO → DIRECT. A chave de usuário do sistema SOBREVIVEU (não precisou trocar o IG_TOKEN);
   a fila de comentários de até 7 dias saiu sozinha na rodada seguinte. Falha "#-1 O comentário…" = comentário apagado ou já respondido.
+
+## E-mail de login do Supabase pelo Gmail da BW (21/12/2026)
+Authentication → Emails → SMTP Settings: smtp.gmail.com, porta 465, usuário = Gmail da BW, nome Brightway; senha = SENHA DE APP própria ("Supabase login"), criada e colada pelo dono.
+Sem isso o Supabase só manda e-mail a quem é da equipe do projeto (2/hora); com isso, qualquer conta (30/hora). Trocar a senha da conta Google cancela as senhas de app: criar outra e colar de novo.
+Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada (dono: "deu certo").

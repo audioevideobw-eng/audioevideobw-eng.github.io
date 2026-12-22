@@ -112,7 +112,7 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - [ ] (01/12) BACKUP NO APARELHO: dono fazer um backup com senha no PC (pasta num HD/pen drive) e outro no iPhone; restaurar num navegador limpo para conferir.
 - [ ] (01/12) GOOGLE DRIVE/DROPBOX para o backup: só depois do domínio próprio (o Google pede página inicial e política no domínio verificado) + aprovação do app.
 - [~] (01/12) PLANO DE RECUPERAÇÃO DO SISTEMA (docs/PLANO-RECUPERACAO.md): chave Android no Drive FEITO; dono pôr a senha dela no gerenciador de senhas e um pen drive, ligar 2 fatores nas contas e decidir a cópia do banco fora do Supabase.
-- [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (hoje 2 e-mails de
+- [ ] (01/12) SEGURANÇA — decidir: cópia do backup FORA do Supabase (repositório privado + 2 segredos, ou plano Pro), SMTP próprio (✓ FEITO 21/12: Gmail da BW, 30/hora, testado pelo dono; antes 2 e-mails de
       cadastro por hora), 2 fatores (MFA), plano Pro antes de vender. Dono: abrir Minha conta → Meus backups e conferir que a cópia de hoje aparece.
 - [ ] (01/12) RENDER SEM TOCAR: dono fazer ↻ ATUALIZAR no iPhone e exportar o mesmo projeto; dizer se saiu inteiro, com som, e quanto tempo levou.
 - [ ] (01/12) EXPORTAR: dono exportar de novo o mesmo projeto no PC e no iPhone (depois de ↻ ATUALIZAR) e conferir se o vídeo saiu inteiro, sem preto; no iPhone, SALVAR VÍDEO → "Salvar vídeo".
