@@ -38,14 +38,16 @@ with sync_playwright() as p:
         pg.wait_for_timeout(2200); f3 = pg.evaluate(foto); pg.wait_for_timeout(300); ok(pg.evaluate("__colagem.vivo().itens") == 0 and f3 == pg.evaluate(foto), "depois da reação a tela descansa (não fica gastando bateria)")
         pg.evaluate("__colagem.escolherModelo('an-fogos')"); pg.wait_for_timeout(300); parar(); toca(.12, .06); pg.wait_for_timeout(250); ok(pg.evaluate("__colagem.vivo().toques") == 1, "tocar no céu solta um fogo ali"); pg.wait_for_timeout(1900)
         # item atrás não rouba o toque
-        pg.evaluate("__colagem.escolherModelo('nt-arvore-14')"); pg.wait_for_timeout(300); parar(); g = pg.evaluate("(()=>{const c=__colagem.geo().cels[5];return [c.cx,c.cy]})()"); toca(*g); pg.wait_for_timeout(300); ok(pg.evaluate("__colagem.sel().cel") == 5, "tocar na foto escolhe a FOTO, não o pinheiro que está atrás"); pg.keyboard.press("Escape")
+        pg.evaluate("__colagem.escolherModelo('nt-arvore-14')"); pg.wait_for_timeout(300); parar(); g = pg.evaluate("(()=>{const c=__colagem.geo().cels[5];return [c.cx-c.w*.36,c.cy-c.h*.36]})()"); toca(*g); pg.wait_for_timeout(300); ok(pg.evaluate("__colagem.sel().cel") == 5, "tocar na foto escolhe a FOTO, não o pinheiro que está atrás"); pg.keyboard.press("Escape")
         # ano feito de fotos
         cores = pg.evaluate("(()=>{__colagem.escolherModelo('an-ano-fotos');return __colagem.P().textos.length})()"); parar(); d = pg.evaluate("(()=>{const L=__colagem,P=L.P(),W=400,H=500,x=L.render(W,H,{}).getContext('2d'),p=(a,b)=>[...x.getImageData(a,b,1,1).data].slice(0,3);return [p(60,275),p(330,275)]})()"); ok(ANO != 2027 or sum(d[0]) != sum(d[1]), f"o ano ({ANO}) aparece recortado nas fotos"); ok(str(ANO) in pg.evaluate("JSON.stringify(__colagem.MODELOS.filter(m=>m.cat==='anonovo'))"), f"textos com o ano certo ({ANO})")
         # acena sozinho no vídeo
         pg.evaluate("__colagem.escolherModelo('nt-casal-noel')"); parar(); s = pg.evaluate("""()=>{const L=__colagem,P=L.P(),T=L.tempos(P),W=400,H=500;let n=0;const o=BWConviteAnim.ITENS.papainoel,f=o.f;o.f=(x,t,r,c)=>{if(r>0)n++;f(x,t,r,c)};for(let t=0;t<T.dur;t+=.2)L.render(W,H,{t});o.f=f;return n}"""); ok(s >= 5, f"no vídeo o Papai Noel acena sozinho ({s} quadros)")
         # cartão em tela cheia
+        if cel: pg.click("#fcPrev"); pg.wait_for_timeout(200)
         ok(pg.is_visible("#fcVivo"), "botão ✋ INTERATIVO à vista"); pg.click("#fcVivo"); pg.wait_for_selector(".fc-vivo canvas"); pg.wait_for_timeout(500); q = pg.evaluate("(()=>{const r=document.querySelector('.fc-vivo canvas').getBoundingClientRect(),b=document.querySelector('.fc-vbar').getBoundingClientRect();return [r.left,r.right,r.top,b.bottom,innerWidth,innerHeight]})()"); ok(q[0] >= 0 and q[1] <= q[4] + 1 and q[2] >= 0 and q[3] <= q[5], f"cartão e botões cabem na tela ({[round(v) for v in q]})"); pg.screenshot(path=f"{TMP2}/{largura}-cartao.png"); pg.click('.fc-vbar [data-v="som"]'); pg.wait_for_timeout(200); pg.click('.fc-vbar [data-v="x"]'); ok(pg.locator(".fc-vivo").count() == 0, "✕ fecha o cartão")
         # arquivo .html que abre sozinho
+        if cel: pg.click("#fcVoltar")
         pg.click("#fcBaixar"); pg.wait_for_timeout(250); pg.locator("#fcVivoHtml").scroll_into_view_if_needed()
         with pg.expect_download() as dl: pg.click("#fcVivoHtml")
         arq = f"{TMP2}/cartao-{largura}.html"; dl.value.save_as(arq); kb = os.path.getsize(arq) // 1024; ok(dl.value.suggested_filename.endswith("-interativo.html") and kb < 6000, f"baixa o cartão interativo ({kb} KB)")

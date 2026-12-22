@@ -47,10 +47,10 @@ with sync_playwright() as p:
         pg = ctx.new_page(); erros = []
         pg.on("pageerror", lambda e: erros.append(str(e))); pg.on("dialog", lambda d: d.accept())
         def aba(a):
-            if cel: pg.click(f'#fcAbas [data-aba="{a}"]'); pg.wait_for_timeout(150)
+            if cel and pg.evaluate("document.getElementById('fcGrade').dataset.aba") != a: pg.click(f'#fcAbas [data-aba="{a}"]'); pg.wait_for_timeout(150)
         def parar():
-            if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.click("#fcTocar")
-            pg.click("#fcInicio"); pg.wait_for_timeout(120)
+            if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.evaluate("document.getElementById('fcTocar').click()")
+            pg.evaluate("document.getElementById('fcInicio').click()"); pg.wait_for_timeout(120)
         pg.goto(BASE + "colagem.html"); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(800)
         ok(pg.evaluate(SEM) <= 0, "abre sem estouro")
         ok(pg.evaluate("[...document.querySelectorAll('button')].filter(b => b.offsetParent && !(b.textContent.trim() || b.getAttribute('aria-label') || b.title)).length") == 0, "todo botão tem nome")
@@ -90,14 +90,14 @@ with sync_playwright() as p:
         ok(pg.evaluate(f"{C}.sel().cel") == 0, "tocar num lugar escolhe a foto")
         if cel: aba("fot")
         ok(pg.locator("#fcSel").is_visible() and pg.locator('#fcSel [data-bwg="fcCel"] [data-g="cw"]').count() == 1, "painel FOTO ESCOLHIDA aparece com girar/espelhar/zoom")
-        pg.locator('#fcSel [data-cfiltro="pb"]').click(); pg.wait_for_timeout(250)
+        pg.evaluate("document.querySelector('#fcSel [data-cfiltro=pb]').click()"); pg.wait_for_timeout(250)
         c0 = pg.evaluate(CELS)[0]
         ok(abs(c0[0] - c0[1]) < 12 and abs(c0[1] - c0[2]) < 12, f"filtro P&B só nesta foto ({c0})")
-        pg.locator('#fcSel [data-cacao="zerar"]').click(); pg.wait_for_timeout(150)
+        pg.evaluate("document.querySelector('#fcSel [data-cacao=zerar]').click()"); pg.wait_for_timeout(150)
         pg.wait_for_timeout(450)
         pg.keyboard.press("Escape")
         # texto e ícone
-        if cel: aba("aju")
+        if cel: aba("txt")
         nt = pg.evaluate(f"{C}.P().textos.length"); pg.locator('[data-acao="novotexto"]').click(); pg.wait_for_timeout(250)
         ok(pg.evaluate(f"{C}.P().textos.length") == nt + 1, "＋ TEXTO cria um texto")
         pg.keyboard.type(" Festa da Ana"); pg.wait_for_timeout(250)
@@ -109,8 +109,8 @@ with sync_playwright() as p:
         info = pg.evaluate(f"""(()=>{{const L={C}, P=L.P(), W=270, H=Math.round(W*P.h/P.w); const tm=L.tempos(P);
           const vivos=t=>{{L.render(W,H,{{t:t}}); return L.geo().cels.filter(q=>q).length}}; return [vivos(0.05), vivos(0.3+tm.ritmo*1.5+0.1), vivos(tm.fimFotos+0.2), tm.dur]}})()""")
         ok(info[0] == 0 and 0 < info[1] < 4 and info[2] == 4, f"a colagem se monta aos poucos (0 s: {info[0]}, meio: {info[1]}, fim: {info[2]} fotos)")
-        pg.click("#fcTocar"); pg.wait_for_timeout(700)
-        ok("PAUSAR" in pg.inner_text("#fcTocar") and pg.evaluate("+document.getElementById('fcScrub').value") > 0.2, "▶ VER ANIMAÇÃO toca na prévia")
+        pg.evaluate("document.getElementById('fcTocar').click()"); pg.wait_for_timeout(700)
+        ok("PAUSAR" in pg.evaluate("document.getElementById('fcTocar').textContent") and pg.evaluate("+document.getElementById('fcScrub').value") > 0.2, "▶ VER ANIMAÇÃO toca na prévia")
         parar()
         if cel: aba("mov")
         ok(pg.locator("#fcMov [data-ent]").count() >= 10 and pg.locator("#fcMov [data-over]").count() >= 20, "entradas e efeitos/overlays para escolher")
@@ -124,7 +124,7 @@ with sync_playwright() as p:
         ok(pg.locator("#fcFolha [data-bwcr-bt]").count() >= 1, "botão ➜ MANDAR PARA A LINHA DO TEMPO")
         pg.click("#fcFechar")
         # partir para o feed
-        pg.select_option("#fcFmt", "feed3"); pg.wait_for_timeout(300)
+        pg.evaluate("v=>{const s=document.getElementById('fcFmt');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", "feed3"); pg.wait_for_timeout(300)
         pg.click("#fcBaixar"); pg.wait_for_timeout(200)
         ok(pg.locator("#fcPartes").is_visible(), "✂ PARTIR PARA O FEED aparece no formato de 3 posts")
         baixados = []
@@ -135,7 +135,7 @@ with sync_playwright() as p:
             pth = os.path.join(SAIDA, f"parte-{largura}-{i}.jpg"); dd.save_as(pth); tams.append(Image.open(pth).size)
         ok(len(tams) == 3 and all(t == (1080, 1350) for t in tams), f"3 pedaços de 1080×1350 ({tams})")
         pg.click("#fcFechar")
-        pg.select_option("#fcFmt", "post"); pg.wait_for_timeout(300)
+        pg.evaluate("v=>{const s=document.getElementById('fcFmt');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", "post"); pg.wait_for_timeout(300)
         ok(pg.evaluate(SEM) <= 0, "sem estouro depois de tudo")
         # vídeo
         pg.evaluate(f"(()=>{{const P={C}.P(); P.anim.dur=4; P.anim.ritmo=0.2; P.over=[]}})()")

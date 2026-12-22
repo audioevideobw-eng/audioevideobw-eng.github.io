@@ -115,33 +115,83 @@
 .fc-folha select{width:100%}
 .fc-msg{min-height:18px;font:600 12px/1.4 Inter,sans-serif;color:#9af0c4;margin:8px 0 0}
 .fc-abas{display:none}
-@media (max-width:1100px){
-  .fc-grade{grid-template-columns:minmax(0,1fr)}
-  .fc-palco{order:-1;position:sticky;top:0;z-index:5;background:#0b0d12;padding:6px 0;border-radius:0 0 14px 14px}
-  .fc-lado{max-height:none}
-  .fc-abas{display:flex;gap:6px;margin:4px 0 8px}
-  .fc-abas button{flex:1;min-height:40px;border-radius:12px;border:1px solid rgba(245,241,234,.16);background:transparent;color:#B9C0CC;font:800 10.5px Inter,sans-serif;letter-spacing:.04em;touch-action:manipulation;padding:0 4px}
-  .fc-abas button.on{background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.03));color:#FFC46B;border-color:rgba(255,181,71,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 12px rgba(255,181,71,.28)}
-  .fc-grade[data-aba="mod"] #fcDir,.fc-grade[data-aba="fot"] #fcEsq,.fc-grade[data-aba="aju"] #fcEsq,.fc-grade[data-aba="mov"] #fcEsq{display:none}
-  .fc-grade[data-aba="fot"] #fcAju,.fc-grade[data-aba="fot"] #fcMovCx,.fc-grade[data-aba="aju"] #fcFot,.fc-grade[data-aba="aju"] #fcMovCx,.fc-grade[data-aba="mov"] #fcFot,.fc-grade[data-aba="mov"] #fcAju{display:none}
-  .fc-mods{grid-template-columns:repeat(3,minmax(0,1fr))}
-  /* ROLETA (padrão do dono, 29/11): modelos numa faixa para o lado; o do meio já entra na tela, que fica à vista */
-  .fc-mods.bw-roleta{margin:0 -12px}
-  .fc-mods.bw-roleta .fc-md{width:clamp(88px,24vw,140px)}
-  .fc-mods.bw-roleta{padding-top:4px!important;padding-bottom:6px!important}
-  .fc-grade[data-aba="mod"] #fcEsq .fc-dica{margin:0;font-size:11px}
-  .fc-mods.bw-roleta .fc-md.rl-meio{border-color:#FFB547;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 2px rgba(255,181,71,.3)}
-  .fc-cats{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;padding-bottom:2px}
-  .fc-cats::-webkit-scrollbar,.fc-lays::-webkit-scrollbar{display:none}
-  .fc-cats button{flex:none}.fc-tipos{flex:none;flex-basis:auto;margin:0}.fc-tipos button{flex:none}
-  .fc-lays{display:flex;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain;gap:6px}
-  .fc-lays .fc-lay{flex:none;width:68px}
-  .fc-dica .so-pc{display:none}.fc-dica .so-cel{display:inline}
-  .fc-grade[data-aba="mod"] .fc-info{display:none}
-  .fc-grade[data-aba="mod"] .fc-palco{gap:4px}
-  .fc-in.nome{width:120px}
+/* 22/12 (dono): CELULAR no molde do editor de fotos — colagem grande, um painel baixo que rola para o lado, ferramentas só como ícone */
+.so-cel,.so-tela{display:none!important}.fc-gt{display:none}
+.fc-som{display:block;font:600 11.5px Inter,sans-serif;color:#B9C0CC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fc-mais{position:absolute;pointer-events:none;z-index:4}.fc-mais[hidden],.fc-mais label[hidden]{display:none}
+.fc-mais label{position:absolute;pointer-events:auto;border-radius:50%;overflow:hidden;cursor:pointer;touch-action:manipulation}
+.fc-mais input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}.fc-mais i{display:none}
+.fc-mais .tem i{display:flex;align-items:center;justify-content:center;position:absolute;inset:0;border-radius:50%;background:rgba(11,14,20,.78);border:1.5px solid #fff;box-sizing:border-box;color:#fff;font:700 17px/1 Inter,sans-serif}
+.fc-mais label:focus-within{outline:2px solid #fff}
+html.fc-cel,html.fc-cel body{overflow:hidden!important;height:100%}
+html.fc-cel .so-cel{display:inline-flex!important}html.fc-cel div.so-cel{display:none!important}
+html.fc-cel .bw-foco-barra,html.fc-cel .bwg-fab,html.fc-cel .bwf-opcp,html.fc-cel .bwf-vz,html.fc-cel #fcFmt,html.fc-cel .fc-info,html.fc-cel .fc-topo h1,html.fc-cel .fc-topo .rot,html.fc-cel:not(.fc-tela) .fc-play,html.fc-cel .fc-g>h4{display:none!important}
+html.fc-cel .wrap{position:fixed;inset:0;z-index:80;max-width:none;margin:0;padding:env(safe-area-inset-top) 0 0;background:#0b0d12;display:flex!important;flex-direction:column;box-sizing:border-box}
+html.fc-cel .fc-topo{order:0!important;flex:none;flex-wrap:nowrap;gap:6px;margin:0;padding:5px 8px;justify-content:flex-start}
+html.fc-cel .fc-topo .fc-bt{min-height:38px;min-width:40px;padding:0 9px;border-radius:12px;font-size:15px}
+html.fc-cel #fcPrev{margin-left:auto;font-size:11px;padding:0 12px}html.fc-cel #fcSair{font-size:22px;border-color:transparent;background:none}
+html.fc-cel .fc-grade{display:contents!important}
+html.fc-cel .fc-palco{order:1!important;position:relative!important;flex:1 1 0;min-height:0;padding:4px 6px;gap:0;justify-content:center;overflow:hidden;background:none;border-radius:0;box-sizing:border-box;width:100%}
+html.fc-cel .fc-palco canvas{border-radius:4px;box-shadow:0 8px 26px rgba(0,0,0,.5);flex:none}
+html.fc-cel .fc-lado{order:2!important;flex:none;display:none!important;width:100%;min-height:0;max-height:44vh!important;overflow:hidden auto!important;padding:8px 0 4px;border:0;border-top:1px solid rgba(245,241,234,.07);border-radius:0;box-sizing:border-box}
+html.fc-cel .fc-grade:is([data-aba="mod"],[data-aba="lay"]) #fcEsq,html.fc-cel .fc-grade:not([data-aba="mod"],[data-aba="lay"],[data-aba=""]) #fcDir{display:block!important}
+html.fc-cel .fc-g{margin:0;padding:0 10px}html.fc-cel [data-cx]{display:none!important}
+html.fc-cel .fc-g>h4+*:not(#z){display:block!important;height:auto!important;max-height:none!important;opacity:1!important;overflow:visible!important}
+html.fc-cel .fc-grade[data-aba="mod"] [data-cx="mod"],html.fc-cel .fc-grade[data-aba="fot"] [data-cx="fot"],html.fc-cel .fc-grade[data-aba="lay"] [data-cx="lay"],html.fc-cel .fc-grade[data-aba="fmt"] [data-cx="fmt"],html.fc-cel .fc-grade[data-aba="aju"] [data-cx="aju"],html.fc-cel .fc-grade[data-aba="fun"] [data-cx="fun"],html.fc-cel .fc-grade[data-aba="txt"] [data-cx="txt"],html.fc-cel .fc-grade[data-aba="ade"] [data-cx="ade"],html.fc-cel .fc-grade[data-aba="mov"] [data-cx="mov"],html.fc-cel .fc-grade[data-aba="pro"] [data-cx="pro"]{display:block!important}
+html.fc-cel .fc-abas{order:3!important;flex:none;display:flex;gap:2px;margin:0;overflow-x:auto;scrollbar-width:none;padding:5px 6px calc(6px + env(safe-area-inset-bottom)*.6);border-top:1px solid rgba(245,241,234,.07)}
+html.fc-cel .fc-abas button{flex:1 0 50px;height:44px;display:flex;align-items:center;justify-content:center;border:0;background:none;border-radius:14px;color:#8d95a3;padding:0;cursor:pointer;touch-action:manipulation}
+html.fc-cel .fc-abas svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.fc-cel .fc-abas button.on{color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+html.fc-cel :is(.fc-abas,.gc-barra,.gc-rol,.fc-cats,.fc-lays,.fc-lista,.fc-fmts)::-webkit-scrollbar{display:none}
+html.fc-cel :is(.gc-barra,.gc-rol,.fc-cats,.fc-lays,.fc-lista,.fc-fmts,.fc-fmtc){display:flex!important;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;margin:0 -10px;padding:0 10px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+html.fc-cel :is(.gc-barra,.gc-rol,.fc-cats,.fc-lays,.fc-lista,.fc-fmts)>*{flex:none}
+html.fc-cel .mais-d{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+html.fc-cel .mais-e{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 34px),transparent)}
+html.fc-cel .mais-d.mais-e{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+html.fc-cel .gc-barra{margin-bottom:7px}html.fc-cel .gc-barra button{border:0;border-radius:999px;background:rgba(255,255,255,.05);color:#8d95a3;padding:8px 12px;font:700 10px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+html.fc-cel .gc-barra button.on{background:rgba(255,255,255,.2);color:#F5F1EA}
+html.fc-cel .gc{display:none}html.fc-cel .gc.on{display:flex;flex-direction:column;gap:7px;min-width:0}
+html.fc-cel :is(.fc-cats,.fc-chips) button{min-height:36px;padding:0 13px;font-size:11px;white-space:nowrap}
+html.fc-cel .fc-linha,html.fc-cel .fc-prop2{margin:0;flex-wrap:nowrap;align-items:center}html.fc-cel .gc-rol .fc-linha{overflow:visible}html.fc-cel .gc-rol .fc-bt.mini{min-height:38px;padding:0 12px;flex:none}
+html.fc-cel .gc-rol label.fc-bt{font:800 10.5px Inter,sans-serif;letter-spacing:.06em}html.fc-cel .gc-rol label.um{display:flex;align-items:center;gap:8px;margin:0;white-space:nowrap;flex:none!important}
+html.fc-cel .gc-nomes button{border:0;border-bottom:2px solid transparent;background:none;color:#8d95a3;padding:7px 6px;font:700 11.5px Inter,sans-serif;white-space:nowrap}html.fc-cel .gc-nomes button.on{color:#fff;border-color:#fff}
+html.fc-cel label.gc-sl{margin:0;min-height:36px;display:flex;gap:0;font-size:0}html.fc-cel label.gc-sl[hidden]{display:none}html.fc-cel label.gc-sl input{flex:1 1 0;width:0;touch-action:pan-y;height:32px}html.fc-cel label.gc-sl output{flex:0 0 50px;font-size:12px}
+html.fc-cel .bwg{margin:0;padding:0;border:0;background:none}html.fc-cel .bwg-t{display:none}html.fc-cel .bwg .bwg-l{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}html.fc-cel .bwg .bwg-l button{flex:1 0 auto;min-width:0;padding:0 9px;font-size:11px}
+html.fc-cel .gc-rol.fc-icos,html.fc-cel .gc-rol.fc-emo{display:grid!important;grid-auto-flow:column;grid-template-columns:none;grid-template-rows:repeat(2,46px);grid-auto-columns:46px;gap:6px}
+html.fc-cel .gc-rol.fc-efs{grid-template-rows:84px;grid-auto-columns:68px}
+html.fc-cel .gc-rol.fc-trilhas>*{width:auto;gap:8px}html.fc-cel .fc-tr span{white-space:nowrap}
+html.fc-cel .fc-lays .fc-lay{width:64px}html.fc-cel .fc-lista{margin-top:8px}html.fc-cel .fc-lista:empty{display:none!important}html.fc-cel .fc-ft{width:58px;height:58px;touch-action:pan-x}
+html.fc-cel #fcSel:not([hidden]){margin-top:9px}html.fc-cel #fcFot .fc-imp.pri{flex:1 1 auto!important}
+html.fc-cel .fc-fotb{display:flex;gap:6px}html.fc-cel #fcFot:has(#fcSel:not([hidden])) .fc-fotb{display:none}html.fc-cel #fcFot:has(#fcSel:not([hidden])) .fc-lista{margin-top:0}html.fc-cel .fc-fotb>:first-child{flex:1}html.fc-cel .fc-fotb .rot{display:none}html.fc-cel .fc-fotb .fc-bt.mini{min-height:42px;min-width:46px;font-size:16px}
+html.fc-cel .fc-tx{margin:8px 0 0;padding:0;border:0;background:none}html.fc-cel .fc-tx textarea{height:44px;resize:none;margin-bottom:7px;display:block}
+html.fc-cel .fc-tg select{display:none}html.fc-cel .gc-novo{background:#fff!important;color:#111!important}
+html.fc-cel .fc-cats{margin-bottom:6px}html.fc-cel .fc-tipos{flex:none;flex-basis:auto;margin:0}html.fc-cel .fc-tipos button{flex:none}
+html.fc-cel .fc-mods.bw-roleta{margin:0 -10px;padding-top:2px!important;padding-bottom:4px!important}html.fc-cel .fc-mods.bw-roleta .fc-md{width:clamp(76px,21vw,120px)}
+html.fc-cel .fc-mods .rl-bloco{margin:0 2px}
+.fc-fmts button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:66px;height:62px;padding:6px 8px;border-radius:12px;border:1px solid rgba(245,241,234,.12);background:rgba(255,255,255,.03);color:#8d95a3;font:600 10px Inter,sans-serif;white-space:nowrap}
+.fc-fmts i{display:grid;gap:2px}.fc-fmts b{border:1.6px solid currentColor;border-radius:2px;box-sizing:border-box}.fc-fmts b.tr{border-style:dashed}.fc-fmts button.on{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.1)}
+html.fc-cel .fc-fmtc{margin-top:8px}html.fc-cel .fc-in.nome{flex:1 1 130px;width:auto}
+html.fc-cel #fcProjetos{max-height:30vh;overflow:auto}html.fc-cel #fcProjetos .fc-linha{margin-bottom:6px!important}
+@media (orientation:landscape) and (max-height:560px){
+  html.fc-cel .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  html.fc-cel .fc-topo{grid-column:2;grid-row:1}html.fc-cel .fc-palco{grid-column:1;grid-row:1/4}html.fc-cel .fc-lado{grid-column:2;grid-row:2;max-height:none!important}html.fc-cel .fc-abas{grid-column:2;grid-row:3}
 }
-@media (max-width:600px){ .fc-topo{gap:6px;margin-bottom:6px} .fc-topo h1{display:none} .fc-in.nome{flex:1 1 120px;width:auto} .fc-topo .fc-bt{min-height:38px;padding:0 10px} .fc-topo .fc-sel{max-width:150px} .fc-play .fc-bt{min-height:36px;padding:0 10px} }
+/* PREVIEW em tela cheia (celular e PC) */
+html.fc-tela .fc-palco,html.fc-cel.fc-tela .fc-palco{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:9700!important;background:#05070b!important;border-radius:0;outline:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px!important;padding:calc(6px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box;margin:0!important}
+html.fc-tela body{overflow:hidden}html.fc-tela .fc-info,html.fc-tela .bwf-opcp,html.fc-tela .bwg-fab,html.fc-tela .fc-play .rot,html.fc-tela .bw-foco-barra{display:none!important}
+html.fc-tela .wrap{z-index:9700!important}html.fc-tela .so-tela{display:inline-flex!important}
+html.fc-tela .fc-play{max-width:720px;padding:0 8px;box-sizing:border-box;gap:8px}html.fc-tela .fc-play .fc-bt{min-height:44px;min-width:46px}
+html.fc-tela .fc-play input[type=range]{order:-2;flex:1 1 calc(100% - 120px);height:34px}html.fc-tela .fc-tempo{order:-1}html.fc-tela #fcVoltar{margin-right:auto}
+@media (max-height:560px){html.fc-tela .fc-play{flex-wrap:nowrap}html.fc-tela .fc-play input[type=range]{order:0;flex:1 1 0}html.fc-tela .fc-tempo{order:0}html.fc-tela #fcVoltar{margin-right:0}}
+html.fc-tela .bwf-puxa,html.fc-tela .bwf-volta,html.fc-tela .bwf-sotela{display:none!important}
+/* destaque BRANCO (padrão do dono, 21/12) */
+.fc-bt.on,.fc-lay.on,.fc-md.on,.fc-tx.on,.fc-tr.on,.fc-efs button.on,.fc-mods.bw-roleta .fc-md.rl-meio{border-color:#fff!important}.fc-bt.on,.fc-lay.on{color:#fff!important}.fc-lay.on svg{fill:#fff}
+.fc-md.on,.fc-efs button.on,.fc-mods.bw-roleta .fc-md.rl-meio{box-shadow:0 0 0 1px rgba(255,255,255,.4)!important}
+.fc-cats button.on,.fc-chips button.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.7);color:#fff;box-shadow:none}.fc-cats button:hover,.fc-chips button:hover{border-color:rgba(255,255,255,.6);box-shadow:none}
+html .fc-bt.pri:not(#z){background:#fff!important;color:#111!important;border-color:#fff!important;box-shadow:none!important}
+.fc-play input[type=range],.fc-prop input[type=range],.fc-tx input[type=range],.fc-folha progress{accent-color:#fff}
+.fc-md i,.fc-mods .rl-bloco,.fc-folha h3{color:#fff!important}.fc-mods .rl-bloco{border-color:rgba(255,255,255,.25)!important}.fc-ft.usada{border-color:#fff}.fc-ft i{background:#fff}.fc-palco.sobre{outline-color:#fff}.fc-fant.ok{border-color:#fff}
+body .bwl-caixa,body .bwl-alca{border-color:#fff}
 .fc-vivo{position:fixed;inset:0;z-index:9900;background:#07090e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .fc-vivo canvas{display:block;touch-action:manipulation;cursor:pointer}.fc-vbar{display:flex;gap:8px}.fc-vbar .fc-bt{min-height:44px}
 </style>
@@ -158,51 +208,52 @@
     <span class="fc-livre" id="fcLivre" hidden><input class="fc-in" id="fcLarg" type="number" min="200" max="6000" step="2" aria-label="Largura em pixels"><b>×</b><input class="fc-in" id="fcAlt" type="number" min="200" max="6000" step="2" aria-label="Altura em pixels"></span>
     <button class="fc-bt" id="fcDesfazer" type="button" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
     <button class="fc-bt" id="fcRefazer" type="button" title="Refazer (Ctrl+Y)" aria-label="Refazer">↷</button>
-    <button class="fc-bt" id="fcSorte" type="button" title="Escolher um modelo qualquer">🎲 SURPRESA</button>
-    <button class="fc-bt pri" id="fcBaixar" type="button">⬇ BAIXAR</button>
+    <button class="fc-bt" id="fcSorte" type="button" title="Escolher um modelo qualquer" aria-label="Surpresa: um modelo qualquer">🎲 <span class="rot">SURPRESA</span></button>
+    <button class="fc-bt" id="fcPrev" type="button" title="Ver em tela cheia, com a animação">▶ PREVIEW</button>
+    <button class="fc-bt pri" id="fcBaixar" type="button" aria-label="Baixar">⬇<span class="rot"> BAIXAR</span></button>
   </div>
-  <div class="fc-abas" id="fcAbas"><button type="button" data-aba="mod" class="on">MODELOS</button><button type="button" data-aba="fot">＋ FOTOS</button><button type="button" data-aba="aju">AJUSTES</button><button type="button" data-aba="mov">MOVIMENTO</button></div>
+  <div class="fc-abas" id="fcAbas"></div>
   <div class="fc-grade" id="fcGrade" data-aba="mod">
     <aside class="fc-cx fc-lado" id="fcEsq" data-bwf-nome="MODELOS">
-      <div class="fc-g"><h4 data-seta="fc_modelos">MODELOS PRONTOS <span id="fcQtd" style="color:#8d95a3;font-weight:700"></span></h4><div>
+      <div class="fc-g" data-cx="mod"><h4 data-seta="fc_modelos">MODELOS PRONTOS <span id="fcQtd" style="color:#8d95a3;font-weight:700"></span></h4><div>
         <div class="fc-cats" id="fcCats"></div>
-        <div class="fc-mods" id="fcMods"></div>
-        <p class="fc-dica"><span class="so-pc">Toque num modelo: ele já entra com as SUAS fotos. Os ▶ se montam com animação.</span><span class="so-cel">Passe para o lado: o modelo do meio já entra na tela com as SUAS fotos.</span></p></div></div>
-      <div class="fc-g"><h4 data-seta="fc_layouts">GRADES E FORMAS</h4><div><div class="fc-lays" id="fcLayouts"></div></div></div>
+        <div class="fc-mods" id="fcMods"></div></div></div>
+      <div class="fc-g" data-cx="lay"><h4 data-seta="fc_layouts">GRADES E FORMAS</h4><div><div class="fc-lays" id="fcLayouts"></div></div></div>
     </aside>
     <section class="fc-palco">
       <canvas id="fcCv" width="432" height="540" aria-label="Prévia da colagem"></canvas>
+      <div class="fc-mais" id="fcMais"></div>
       <div class="fc-play">
+        <button class="fc-bt so-tela" id="fcVoltar" type="button">✕ VOLTAR</button>
         <button class="fc-bt" id="fcInicio" type="button" title="Ver a colagem pronta" aria-label="Ver a colagem pronta">⏮</button>
         <button class="fc-bt" id="fcTocar" type="button">▶ VER ANIMAÇÃO</button>
         <input type="range" id="fcScrub" min="0" max="10" step="0.01" value="0" aria-label="Tempo da animação">
-        <button class="fc-bt" id="fcVivo" type="button" hidden title="Abrir em tela cheia e tocar nos personagens">✋ INTERATIVO</button>
+        <button class="fc-bt" id="fcVivo" type="button" hidden title="Abrir em tela cheia e tocar nos personagens">✋<span class="rot"> INTERATIVO</span></button>
         <span class="fc-tempo" id="fcTempo">0,0 / 0,0 s</span>
       </div>
       <p class="fc-info" id="fcInfo"></p>
     </section>
     <aside class="fc-cx fc-lado" id="fcDir" data-bwf-nome="FOTOS E AJUSTES">
+      <div class="fc-g so-cel" data-cx="fmt"><div class="fc-fmts" id="fcFmts"></div><div class="fc-fmtc" id="fcFmtCampos"></div></div>
       <div id="fcFot">
-        <div class="fc-g"><h4 data-seta="fc_fotos">SUAS FOTOS</h4><div>
-          <div class="fc-linha" style="margin-top:0"><label class="fc-bt pri fc-imp" style="flex:1 1 100%">＋ PÔR FOTOS E VÍDEOS<input type="file" id="fcArq" accept="image/*,video/*,.heic,.heif" multiple></label></div>
-          <div class="fc-linha"><button type="button" class="fc-bt mini" data-acao="encher">⤓ ENCHER OS VAZIOS</button><button type="button" class="fc-bt mini" data-acao="embaralhar">🔀 EMBARALHAR</button></div>
-          <div class="fc-lista" id="fcLista"></div>
-          <p class="fc-dica">Toque numa foto para pôr no lugar escolhido, ou arraste até a colagem. Na colagem, arraste uma foto até outra para trocar.</p></div></div>
-        <div class="fc-g fc-prop"><div id="fcSel" hidden></div></div>
+        <div class="fc-g" data-cx="fot"><h4 data-seta="fc_fotos">SUAS FOTOS</h4><div>
+          <div class="fc-fotb"><div class="fc-linha" style="margin-top:0"><label class="fc-bt pri fc-imp" style="flex:1 1 100%">＋ PÔR FOTOS E VÍDEOS<input type="file" id="fcArq" accept="image/*,video/*,.heic,.heif" multiple></label></div>
+          <div class="fc-linha"><button type="button" class="fc-bt mini" data-acao="encher" aria-label="Encher os vazios">⤓<span class="rot"> ENCHER OS VAZIOS</span></button><button type="button" class="fc-bt mini" data-acao="embaralhar" aria-label="Embaralhar">🔀<span class="rot"> EMBARALHAR</span></button></div></div>
+          <div class="fc-lista" id="fcLista"></div></div></div>
+        <div class="fc-g fc-prop" data-cx="fot"><div id="fcSel" hidden></div></div>
       </div>
       <div id="fcAju">
-        <div class="fc-g fc-prop"><h4 data-seta="fc_estilo">ESTILO E ESPAÇOS</h4><div id="fcEstilo"></div></div>
-        <div class="fc-g fc-prop"><h4 data-seta="fc_fundo">FUNDO</h4><div id="fcFundo"></div></div>
-        <div class="fc-g fc-prop"><h4 data-seta="fc_textos">TEXTOS</h4><div id="fcTextos"></div></div>
-        <div class="fc-g fc-prop"><h4 data-seta="fc_ades">ÍCONES E ADESIVOS</h4><div id="fcAdes"></div></div>
+        <div class="fc-g fc-prop" data-cx="aju"><h4 data-seta="fc_estilo">ESTILO E ESPAÇOS</h4><div id="fcEstilo"></div></div>
+        <div class="fc-g fc-prop" data-cx="fun"><h4 data-seta="fc_fundo">FUNDO</h4><div id="fcFundo"></div></div>
+        <div class="fc-g fc-prop" data-cx="txt"><h4 data-seta="fc_textos">TEXTOS</h4><div id="fcTextos"></div></div>
+        <div class="fc-g fc-prop" data-cx="ade"><h4 data-seta="fc_ades">ÍCONES E ADESIVOS</h4><div id="fcAdes"></div></div>
       </div>
       <div id="fcMovCx">
-        <div class="fc-g fc-prop"><h4 data-seta="fc_mov">MOVIMENTO, EFEITOS E OVERLAYS</h4><div id="fcMov"></div></div>
-        <div class="fc-g"><h4 data-seta="fc_proj" data-seta-padrao="fechada">MINHAS COLAGENS</h4><div id="fcProjetos"></div></div>
+        <div class="fc-g fc-prop" data-cx="mov"><h4 data-seta="fc_mov">MOVIMENTO, EFEITOS E OVERLAYS</h4><div id="fcMov"></div></div>
+        <div class="fc-g" data-cx="pro"><h4 data-seta="fc_proj" data-seta-padrao="fechada">MINHAS COLAGENS</h4><div id="fcProjetos"></div></div>
       </div>
     </aside>
   </div>
-  <p class="fc-nota">Tudo fica neste aparelho: as fotos, os vídeos e a música não sobem para lugar nenhum. A imagem e o vídeo são feitos pelo próprio navegador.</p>
 </div>
 
 <div class="fc-folha" id="fcFolha" hidden><div class="jan">
@@ -216,7 +267,7 @@
   <div class="fc-linha"><button class="fc-bt pri" id="fcGerarVid" type="button">🎬 GERAR VÍDEO</button></div>
   <div id="fcVidProg" hidden><p id="fcVidTxt">Preparando…</p><progress id="fcVidBarra" max="100" value="0"></progress><div class="fc-linha"><button class="fc-bt" id="fcVidCancelar" type="button">CANCELAR</button></div></div>
   <div id="fcVidPronto" hidden><video id="fcVideo" controls playsinline loop></video><div class="fc-linha" id="fcVidLista" hidden></div><div class="fc-linha"><a class="fc-bt pri" id="fcVidBaixar" download="foto-colagem.mp4">⬇ SALVAR VÍDEO</a><button class="fc-bt" id="fcVidCompart" type="button">COMPARTILHAR</button></div></div>
-  <div id="fcVivoCx" hidden><h3>CARTÃO INTERATIVO</h3><p class="fc-dica">Os personagens acenam, a neve cai e os fogos estouram no toque. O arquivo abre no navegador do computador ou do celular, sem internet.</p><div class="fc-linha"><button class="fc-bt pri" id="fcVivoVer" type="button">✋ VER EM TELA CHEIA</button><button class="fc-bt" id="fcVivoHtml" type="button">⬇ ARQUIVO INTERATIVO</button></div></div>
+  <div id="fcVivoCx" hidden><h3>CARTÃO INTERATIVO</h3><div class="fc-linha"><button class="fc-bt pri" id="fcVivoVer" type="button">✋ VER EM TELA CHEIA</button><button class="fc-bt" id="fcVivoHtml" type="button">⬇ ARQUIVO INTERATIVO</button></div></div>
   <div class="fc-linha"><button class="fc-bt" id="fcFechar" type="button">FECHAR</button></div>
 </div></div>
 
@@ -234,6 +285,7 @@
 <script src="assets/bw-proxy.js?v=11"></script>
 <script src="assets/bw-video-iphone.js?v=1"></script>
 <script src="assets/bw-trilhas.js?v=1"></script>
-<script src="assets/colagem.js?v=18"></script>
+<script src="assets/colagem-cel.js?v=2"></script>
+<script src="assets/colagem.js?v=19"></script>
 </body>
 </html>

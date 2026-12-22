@@ -641,6 +641,8 @@ if "assets/bw-trilhas.js" not in todos.get("colagem.html", ""): problemas.append
 _cn = _arq("assets/colagem-natal.js")
 if not _cn or re.search(r"fetch\(|XMLHttpRequest|https?://|BWSync|supabase|localStorage|indexedDB|sendBeacon", _cn): problemas.append("assets/colagem-natal.js: falta ou passou a usar rede/conta/armazenamento")
 _ch = todos.get("colagem.html", "")
+if not (0 < _ch.find("assets/colagem-cel.js") < _ch.find("assets/colagem.js?")): problemas.append("colagem.html: assets/colagem-cel.js (layout do celular) vem antes do colagem.js")
+if "data-mais" not in _arq("assets/colagem.js"): problemas.append("assets/colagem.js: o ＋ da foto precisa do input de arquivo por cima (iPhone, regra 433)")
 if not (0 < _ch.find("assets/convite-anim.js") < _ch.find("assets/colagem-natal.js") < _ch.find("assets/colagem.js?")): problemas.append("colagem.html: a ordem é convite-anim → colagem-natal → colagem")
 # 7.8u FOTO COLAGEM: figura própria não pode ter o nome de um ícone do convite-anim (A() escolhe o ícone e o balão virava um balão de festa)
 _ca = _arq("assets/convite-anim.js") or ""

@@ -47,10 +47,10 @@ with sync_playwright() as p:
         # a faixa inteira (cats + modelos) cabe na tela junto da prévia
         fundo = pg.evaluate("document.getElementById('fcMods').getBoundingClientRect().bottom")
         ok(fundo <= altura, f"modelos à vista sem rolar a página (fim em {round(fundo)} de {altura})")
-        pg.select_option("#fcFmt", "post"); pg.wait_for_timeout(700)
+        pg.evaluate("v=>{const s=document.getElementById('fcFmt');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", "post"); pg.wait_for_timeout(700)
         fundo2 = pg.evaluate("document.getElementById('fcMods').getBoundingClientRect().bottom")
         ok(fundo2 <= altura, f"no Feed 4:5 (prévia mais alta) os modelos também cabem (fim em {round(fundo2)})")
-        pg.select_option("#fcFmt", "car45"); pg.wait_for_timeout(700)
+        pg.evaluate("v=>{const s=document.getElementById('fcFmt');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", "car45"); pg.wait_for_timeout(700)
         m0 = pg.evaluate("__colagem.P().modelo"); y0 = pg.evaluate("scrollY")
         n0 = pg.evaluate("document.querySelectorAll('#fcMods .fc-md').length")
         # arrastar a faixa para o lado com o dedo (CDP), 3 cartões

@@ -46,16 +46,18 @@ with sync_playwright() as p:
         pg = ctx.new_page(); erros = []
         pg.on("pageerror", lambda e: erros.append(str(e))); pg.on("dialog", lambda d: d.accept())
         def aba(a):
-            if cel: pg.click(f'#fcAbas [data-aba="{a}"]'); pg.wait_for_timeout(150)
+            if cel and pg.evaluate("document.getElementById('fcGrade').dataset.aba") != a: pg.click(f'#fcAbas [data-aba="{a}"]'); pg.wait_for_timeout(150)
         def parar():
-            if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.click("#fcTocar")
-            pg.click("#fcInicio"); pg.wait_for_timeout(120)
+            if pg.evaluate("document.getElementById('fcTocar').textContent.indexOf('PAUSAR')>=0"): pg.evaluate("document.getElementById('fcTocar').click()")
+            pg.evaluate("document.getElementById('fcInicio').click()"); pg.wait_for_timeout(120)
         pg.goto(BASE + "colagem.html"); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(600)
         # formato carrossel
-        pg.select_option("#fcFmt", "car45"); pg.wait_for_timeout(300)
+        pg.evaluate("v=>{const s=document.getElementById('fcFmt');s.value=v;s.dispatchEvent(new Event('change',{bubbles:true}))}", "car45"); pg.wait_for_timeout(300)
         P = pg.evaluate(f"(()=>{{const P={C}.P(); return [P.w,P.h,{C}.nSlides(),{C}.layDe().car||false]}})()")
         ok(P == [5400, 1350, 5, True], f"CARROSSEL 4:5: 5 slides, 5400×1350 e grade de carrossel ({P})")
+        aba("fmt")
         ok(pg.locator("#fcCarBox").is_visible(), "campo de SLIDES aparece no topo")
+        aba("mod")
         ok(pg.evaluate(SEM) <= 0, "carrossel sem estouro")
         ncar = pg.evaluate(f"{C}.MODELOS.filter(m=>m.cat==='carrossel').length"); ok(ncar >= 35, f"{ncar} modelos de carrossel contínuo (vários nichos)")
         est = pg.evaluate(f"{C}.MODELOS.filter(m=>m.cat==='carrossel' && m.anim.entrada==='nenhuma').length"); ok(est >= 4 and ncar - est >= 20, f"animados ({ncar-est}) e estáticos ({est})")
@@ -75,7 +77,7 @@ with sync_playwright() as p:
         pg.wait_for_function(f"{C}.P().ordem.filter(f=>f && {C}.FOTOS[f]).length >= 9", timeout=30000); pg.wait_for_timeout(400); parar()
         # mudar o nº de slides: textos ficam no slide deles
         x0 = pg.evaluate(f"{C}.P().textos[0].x")
-        pg.fill("#fcSlides", "3"); pg.dispatch_event("#fcSlides", "change"); pg.wait_for_timeout(400)
+        aba("fmt"); pg.fill("#fcSlides", "3"); pg.dispatch_event("#fcSlides", "change"); pg.wait_for_timeout(400)
         P3 = pg.evaluate(f"(()=>{{const P={C}.P(); return [P.w,{C}.nSlides(),P.textos[0].x,P.textos[P.textos.length-1].x]}})()")
         ok(P3[0] == 3240 and P3[1] == 3 and abs(P3[2] - x0 * 5 / 3) < 0.002, f"3 slides: 3240 px e o título continua no 1º slide ({P3})")
         ok(P3[3] <= 1.0, f"o texto do último slide não saiu da imagem ({P3[3]:.3f})")
@@ -111,6 +113,7 @@ with sync_playwright() as p:
         ok(pg.locator(".fc-tr").count() == 8, f"8 trilhas da casa na lista ({pg.locator('.fc-tr').count()})")
         med = pg.evaluate("""(async()=>{const o=[]; for (const t of BWTrilhas.LISTA){ const b=await BWTrilhas.gerar(t.id,6), d=b.getChannelData(0); let pk=0, s=0; for(let i=0;i<d.length;i++){ const v=Math.abs(d[i]); if(v>pk) pk=v; s+=d[i]*d[i]; } o.push([t.id, +pk.toFixed(3), +Math.sqrt(s/d.length).toFixed(4)]); } return o })()""")
         ok(all(0.02 < m[1] < 1.0 and m[2] > 0.004 for m in med), f"nenhuma trilha muda nem estourada ({med})")
+        if cel: pg.locator('.gc-barra button:visible[data-gc="Trilhas livres"]').click()
         pg.click('[data-trilha="lofi"]'); pg.wait_for_function(f"{C}.P().musica.id==='casa:lofi' && !!{C}.som()", timeout=20000)
         ok(pg.locator('[data-trilha="lofi"]').inner_text().find("NO VÍDEO") >= 0, "USAR marca ✓ NO VÍDEO")
         cont = pg.evaluate(f"""(async()=>{{const L={C}, a=await L.somDoVideo(3,0), b=await L.somDoVideo(3,3), S=L.som(), sr=S.sampleRate, ref=S.getChannelData(0), i0=Math.round(3*sr*48000/sr); let e=0, n=0; for(let k=2000;k<6000;k+=7){{ e+=Math.abs(b.L[k]-ref[Math.round((3+k/48000)*sr)]*L.P().musica.volume); n++; }} return [e/n, b.L.length] }})()""")

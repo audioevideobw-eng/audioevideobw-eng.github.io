@@ -557,7 +557,7 @@
       var ph = desenharCel(x, p, estC, ce, foto, cel, CW, CH, m, cant, formaPadrao, i, kz, kdx, kdy, X, Y, cs);
       if (tr.flash > 0) { x.fillStyle = "rgba(255,255,255," + tr.flash + ")"; x.fillRect(-CW * 0.05, -CH * 0.05, CW * 1.1, CH * 1.1); }
       /* contorno de escolha (só na prévia) */
-      if (opt.previa && i === CSEL) { x.globalAlpha = 1; x.setLineDash([m * 0.012, m * 0.008]); x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(2, m * 0.005); x.strokeRect(ph.x, ph.y, ph.w, ph.h); x.setLineDash([]); }
+      if (opt.previa && i === CSEL) { x.globalAlpha = 1; x.setLineDash([m * 0.012, m * 0.008]); x.strokeStyle = "#fff"; x.lineWidth = Math.max(2, m * 0.005); x.strokeRect(ph.x, ph.y, ph.w, ph.h); x.setLineDash([]); }
       if (opt.previa && foto && foto.vazia && !opt.miniatura) { x.globalAlpha = 1; var bt = Math.min(ph.w, ph.h) * 0.22; x.fillStyle = "rgba(11,18,34,.62)"; x.beginPath(); x.arc(ph.x + ph.w / 2, ph.y + ph.h / 2, bt / 2, 0, TAU); x.fill(); x.fillStyle = "#fff"; x.font = "700 " + Math.round(bt * 0.62) + "px Inter, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("+", ph.x + ph.w / 2, ph.y + ph.h / 2 + bt * 0.03); }
       x.restore();
       geo.push({ x: (X + ph.x) / W, y: (Y + ph.y) / H, w: ph.w / W, h: ph.h / H, cx: (X + CW / 2) / W, cy: (Y + CH / 2) / H, r: rot, fw: ph.w, fh: ph.h, poly: ce.poly ? true : false, vazia: !foto || foto.vazia });
@@ -739,7 +739,7 @@
     else { x.font = Math.round(s) + "px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.shadowColor = "rgba(0,0,0,.25)"; x.shadowBlur = s * 0.08; x.shadowOffsetY = s * 0.04; x.fillText(a.e, 0, 0); }
     x.restore();
     var itN = a.k === "ico" && window.BWConviteAnim && BWConviteAnim.ITENS[a.e], w = s * ex * 1.1, hh = s * ey * 1.1 * (itN && itN.asp || 1);
-    if (marcado) { x.save(); x.setLineDash([m * 0.01, m * 0.007]); x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(1.5, m * 0.003); x.strokeRect(a.x * W - w / 2, a.y * H - hh / 2, w, hh); x.restore(); }
+    if (marcado) { x.save(); x.setLineDash([m * 0.01, m * 0.007]); x.strokeStyle = "#fff"; x.lineWidth = Math.max(1.5, m * 0.003); x.strokeRect(a.x * W - w / 2, a.y * H - hh / 2, w, hh); x.restore(); }
     return { x: a.x - w / 2 / W, y: a.y - hh / 2 / H, w: w / W, h: hh / H };
   }
   function tintaOuro(x, x0, y0, x1, y1) { var g = x.createLinearGradient(x0, y0, x0 + (x1 - x0) * 0.35, y1); [[0, "#fff1bd"], [0.35, "#efca6a"], [0.55, "#d8a440"], [0.7, "#f8df92"], [1, "#d09c38"]].forEach(function (q) { g.addColorStop(q[0], q[1]); }); return g; }
@@ -760,7 +760,7 @@
     texto.forEach(function (l, k) { var yy = -th / 2 + lh * (k + 0.5); if (tx.fundo === "contorno") { x.lineJoin = "round"; x.lineWidth = fs * 0.14; x.strokeStyle = tx.fcor || "#000"; x.strokeText(l, ox, yy); } x.fillStyle = tx.ouro ? tintaOuro(x, -lw / 2, yy - fs * 0.5, lw / 2, yy + fs * 0.5) : tx.cor || "#fff"; x.fillText(l, ox, yy); });
     x.restore();
     var bw = lw + 2 * px, bh = th + 2 * py;
-    if (marcado) { x.save(); x.setLineDash([m * 0.01, m * 0.007]); x.strokeStyle = "#E8B54A"; x.lineWidth = Math.max(1.5, m * 0.003); x.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); x.restore(); }
+    if (marcado) { x.save(); x.setLineDash([m * 0.01, m * 0.007]); x.strokeStyle = "#fff"; x.lineWidth = Math.max(1.5, m * 0.003); x.strokeRect(cx - bw / 2, cy - bh / 2, bw, bh); x.restore(); }
     return { x: (cx - bw / 2) / W, y: (cy - bh / 2) / H, w: bw / W, h: bh / H };
   }
   /* carrossel: número do slide, "deslize →", linha contínua e (só na prévia) as emendas entre os slides */
@@ -802,15 +802,37 @@
     if (!P) return; var tp = tamanhoPrevia(); if (cv.width !== tp.w || cv.height !== tp.h) { cv.width = tp.w; cv.height = tp.h; medir(); }
     var c = render(tp.w, tp.h, { previa: !TOCANDO, t: TOCANDO || TEMPO > 0 ? TEMPO : undefined, vivo: VIVO_T0 ? (performance.now() - VIVO_T0) / 1000 + 0.6 : undefined });
     var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(c, 0, 0); c.width = c.height = 1;
-    if (window.__fcAlcas) __fcAlcas.atualizar();
+    if (window.__fcAlcas) __fcAlcas.atualizar(); botoesMais();
   }
+  function CEL() { return !!(window.BWColCel && BWColCel.ligado()); }
+  var TELA = false;   /* PREVIEW em tela cheia */
   function medir() {
     var pal = document.querySelector(".fc-palco"); if (!pal || !cv) return;
-    var cel = innerWidth <= 1100, emMod = cel && $("fcGrade") && $("fcGrade").getAttribute("data-aba") === "mod", maxW = pal.clientWidth - 8,
-      maxH = cel ? Math.min(innerHeight * (emMod ? (innerHeight < 720 ? 0.24 : 0.27) : 0.34), 520) : Math.max(260, pal.clientHeight - 80);   /* 29/11: na aba MODELOS a prévia encolhe um pouco para a roleta caber junto, sem rolar a página */
-    var k = Math.min(maxW / P.w, maxH / P.h); cv.style.width = Math.round(P.w * k) + "px"; cv.style.height = Math.round(P.h * k) + "px";
+    var pl = pal.querySelector(".fc-play"), hp = pl && pl.offsetHeight ? pl.offsetHeight + 10 : 0, cs = getComputedStyle(pal), px = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), py = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom),
+      maxW = CEL() || TELA ? pal.clientWidth - px : pal.clientWidth - 8, maxH = CEL() || TELA ? Math.max(90, pal.clientHeight - py - hp) : Math.max(260, pal.clientHeight - 80);
+    var k = Math.min(maxW / P.w, maxH / P.h), w = Math.round(P.w * k) + "px", h = Math.round(P.h * k) + "px"; if (cv.style.width !== w) cv.style.width = w; if (cv.style.height !== h) cv.style.height = h; botoesMais();
   }
-  function relogio() { var d = tempos(P).dur; $("fcTempo").textContent = fmtS(TEMPO) + " / " + fmtS(d) + " s"; $("fcScrub").max = d; $("fcScrub").value = TEMPO; $("fcTocar").textContent = TOCANDO ? "❚❚ PAUSAR" : "▶ VER ANIMAÇÃO"; }
+  /* PREVIEW (22/12, dono): a mesma colagem na tela inteira, com a barra da animação e o VOLTAR. Personagens e fundo continuam reagindo ao toque. */
+  function abrirTela() { if (TELA) return; pararNoFim(); CSEL = -1; ISEL = null; desenharSel(); desenharTextos(); desenharAdesivos(); TELA = true; document.documentElement.classList.add("fc-tela"); medir(); relogio(); if (P.anim.entrada !== "nenhuma" || (P.over || []).length || P.anim.mov) tocar(); else ver(); $("fcVoltar").focus({ preventScroll: true }); }
+  function fecharTela() { if (!TELA) return; TELA = false; document.documentElement.classList.remove("fc-tela"); pararNoFim(); medir(); ver(); }
+  function toqueTela(fx, fy) { var it = itemEm(fx, fy) || itemEm(fx, fy, true), a = it && it.k === "a" && P.ades[it.i], v = a && ehNatal(a) && BWConviteAnim.ITENS[a.e].vivo, fundo = !it && celEm(fx, fy) < 0 && (P.over || []).some(function (o) { return o === "fogosgrandes" || o === "nevefofa"; });
+    if (v || fundo) { pararNoFim(); if (v) reagir(a); else toqueFundo(fx, fy); } else tocar(); }
+  /* O ＋ DA FOTO (22/12, dono): input de arquivo de verdade por cima do ＋ (iPhone só abre a galeria assim, regra 203); a foto sua já escolhida ganha o ⇄ no canto.
+     Os botões são REAPROVEITADOS, nunca apagados: com a galeria aberta, apagar o input perderia a foto escolhida. */
+  var MAIS = [];
+  function botoesMais() {
+    var cx = $("fcMais"); if (!cx || !cv || !P) return; var some = TOCANDO || TEMPO > 0 || TELA || !!ARR && ARR.mexeu, W = cv.offsetWidth, H = cv.offsetHeight, rep = layDe(P).repete, gs = GEO.cels || [];
+    cx.style.cssText = "left:" + cv.offsetLeft + "px;top:" + cv.offsetTop + "px;width:" + W + "px;height:" + H + "px"; cx.hidden = some; if (some) return;
+    for (var i = 0; i < Math.max(gs.length, MAIS.length); i++) {
+      var g = gs[i], own = g && !g.vazia, vale = g && (own ? i === CSEL && !rep : celEm(g.cx, g.cy) === i && !itemEm(g.cx, g.cy)), b = MAIS[i]; if (!vale && !b) continue;
+      if (!b) { b = MAIS[i] = document.createElement("label"); b.innerHTML = '<i aria-hidden="true">⇄</i><input type="file" accept="image/*,video/*,.heic,.heif" data-mais="' + i + '">'; cx.appendChild(b); }
+      b.hidden = !vale; if (!vale) continue;
+      var lado = Math.min(g.w * W, g.h * H), t = own ? 40 : Math.min(Math.max(44, lado * 0.26), lado * 0.95), x = own ? lim((g.x + g.w) * W - 26, 22, W - 22) : g.cx * W, y = own ? lim((g.y + g.h) * H - 26, 22, H - 22) : g.cy * H, inp = b.lastChild;
+      b.className = own ? "tem" : ""; b.style.cssText = "width:" + t + "px;height:" + t + "px;left:" + (x - t / 2) + "px;top:" + (y - t / 2) + "px"; inp.multiple = !own; inp.setAttribute("aria-label", (own ? "Trocar a foto " : "Pôr foto no lugar ") + (i + 1));
+    }
+  }
+  async function daGaleria(i, arqs) { if (layDe(P).repete) return importar(arqs); await trocarFotoDa(i, arqs[0]); if (arqs.length > 1) { CSEL = -1; await importar(arqs.slice(1)); } }
+  function relogio() { var d = tempos(P).dur; $("fcTempo").textContent = fmtS(TEMPO) + " / " + fmtS(d) + " s"; $("fcScrub").max = d; $("fcScrub").value = TEMPO; $("fcTocar").innerHTML = TOCANDO ? "❚❚<span class=\"rot\"> PAUSAR</span>" : "▶<span class=\"rot\"> VER ANIMAÇÃO</span>"; }
   function fmtS(s) { return (Math.round(s * 10) / 10).toFixed(1).replace(".", ","); }
   function vidsEmUso() { var o = []; (P.ordem || []).forEach(function (f) { var F = FOTOS[f]; if (F && F.vid && o.indexOf(F) < 0) o.push(F); }); return o; }
   function vidsTocar(sim) { vidsEmUso().forEach(function (F) { try { if (sim) { F.vid.currentTime = F.dur ? TEMPO % F.dur : 0; var pr = F.vid.play(); if (pr && pr.catch) pr.catch(function () { }); } else F.vid.pause(); } catch (e) { } }); }
@@ -895,25 +917,25 @@
   function chips(lista, atual, attr) { return '<div class="fc-chips">' + lista.map(function (c) { return '<button type="button" ' + attr + '="' + esc(c[0]) + '" class="' + (String(c[0]) === String(atual) ? "on" : "") + '">' + esc(c[1]) + "</button>"; }).join("") + "</div>"; }
   function faixa(rot, id, min, max, passo, v, un) { return '<label>' + rot + '<input type="range" data-p="' + id + '" min="' + min + '" max="' + max + '" step="' + passo + '" value="' + v + '"><output>' + v + (un || "") + "</output></label>"; }
   function desenharEstilo() {
-    $("fcEstilo").innerHTML = '<p class="fc-sub">Estilo</p>' + chips(ESTILOS, P.estilo, "data-est") +
+    $("fcEstilo").innerHTML = '<p class="fc-sub">Estilo</p>' + chips(ESTILOS, P.estilo, "data-est") + '<p class="fc-gt">Espaços</p>' +
       faixa("Espaço entre", "gap", 0, 6, 0.1, P.gap, "%") + faixa("Margem", "margem", 0, 14, 0.5, P.margem, "%") + faixa("Cantos", "cantos", 0, 12, 0.5, P.cantos, "%") +
       faixa("Inclinação", "giro", 0, 14, 1, P.giro || 0, "°") + faixa("Espaço p/ título em cima", "topo", 0, 30, 1, P.topo || 0, "%") + faixa("Espaço p/ texto embaixo", "base", 0, 30, 1, P.base || 0, "%") +
       '<p class="fc-sub">Forma das fotos</p>' + chips(FORMAS, P.forma, "data-forma") +
-      '<label class="um">Cor do cartão / moldura<input type="color" data-p="cor" value="' + esc(P.cor || "#FBFAF6") + '"></label>' +
+      '<p class="fc-gt">Moldura e sombra</p><label class="um">Cor do cartão / moldura<input type="color" data-p="cor" value="' + esc(P.cor || "#FBFAF6") + '"></label>' +
       '<div class="fc-linha"><button type="button" class="fc-bt mini' + (P.sombra !== false ? " on" : "") + '" data-acao="sombra">' + (P.sombra !== false ? "✓ SOMBRA" : "SEM SOMBRA") + '</button><button type="button" class="fc-bt mini" data-acao="semente" title="Muda a inclinação das fotos soltas">🎲 OUTRO JEITO</button></div>' +
       '<p class="fc-sub">Filtro em todas as fotos</p>' + chips(FILTROS, P.filtro || "", "data-filtro") +
-      (ehCar(P) ? '<p class="fc-sub">Carrossel</p><div class="fc-linha">' + [["num", "Nº DO SLIDE"], ["deslize", "DESLIZE →"], ["linha", "LINHA CONTÍNUA"]].map(function (q) { var on = (P.car || {})[q[0]]; return '<button type="button" class="fc-bt mini' + (on ? " on" : "") + '" data-car="' + q[0] + '">' + (on ? "✓ " : "") + q[1] + "</button>"; }).join("") + '</div><p class="fc-dica">As linhas tracejadas na prévia mostram onde cada slide começa. Elas não saem no arquivo.</p>' : "");
+      (ehCar(P) ? '<p class="fc-sub">Carrossel</p><div class="fc-linha">' + [["num", "Nº DO SLIDE"], ["deslize", "DESLIZE →"], ["linha", "LINHA CONTÍNUA"]].map(function (q) { var on = (P.car || {})[q[0]]; return '<button type="button" class="fc-bt mini' + (on ? " on" : "") + '" data-car="' + q[0] + '">' + (on ? "✓ " : "") + q[1] + "</button>"; }).join("") + '</div>' : "");
+    if (CEL()) BWColCel.grupos($("fcEstilo"));
   }
   function desenharFundo() {
     $("fcFundo").innerHTML = chips(FUNDOS, P.fundo.t, "data-fundo") +
-      '<div class="fc-linha"><label class="um" style="flex:1">Cor 1<input type="color" data-fc="c1" value="' + esc(P.fundo.c1 || "#ffffff") + '"></label><label class="um" style="flex:1">Cor 2<input type="color" data-fc="c2" value="' + esc(P.fundo.c2 || "#eeeeee") + '"></label></div>';
+      '<div class="fc-linha"><label class="um" style="flex:1">Cor 1<input type="color" data-fc="c1" value="' + esc(P.fundo.c1 || "#ffffff") + '"></label><label class="um" style="flex:1">Cor 2<input type="color" data-fc="c2" value="' + esc(P.fundo.c2 || "#eeeeee") + '"></label></div>'; if (CEL()) BWColCel.grupos($("fcFundo"));
   }
   function desenharFotos() {
     var ids = (P.fotos || []).filter(function (f) { return FOTOS[f]; }), usados = {}; (P.ordem || []).forEach(function (f) { if (f) usados[f] = (usados[f] || 0) + 1; });
-    $("fcLista").innerHTML = ids.map(function (f) { return '<div class="fc-ft' + (usados[f] ? " usada" : "") + '" data-foto="' + f + '" title="Toque para pôr na foto escolhida · arraste até a colagem"><img alt="" src="' + FOTOS[f].mini + '">' + (FOTOS[f].video ? '<b class="fc-vid">▶</b>' : "") + (usados[f] ? "<i>✓</i>" : "") + '<button type="button" data-tirarfoto="' + f + '" aria-label="Tirar da biblioteca">✕</button></div>'; }).join("") ||
-      '<p class="fc-dica">Ainda sem fotos: a colagem mostra fotos de EXEMPLO para você ver como fica.</p>';
+    $("fcLista").innerHTML = ids.map(function (f) { return '<div class="fc-ft' + (usados[f] ? " usada" : "") + '" data-foto="' + f + '" title="Toque para pôr na foto escolhida · arraste até a colagem"><img alt="" src="' + FOTOS[f].mini + '">' + (FOTOS[f].video ? '<b class="fc-vid">▶</b>' : "") + (usados[f] ? "<i>✓</i>" : "") + '<button type="button" data-tirarfoto="' + f + '" aria-label="Tirar da biblioteca">✕</button></div>'; }).join("") || "";
     var vazias = 0, n = nCels(); for (var i = 0; i < n; i++) if (!FOTOS[(P.ordem || [])[i]]) vazias++;
-    $("fcInfo").innerHTML = "<b>" + layDe(P).nome + "</b>" + (ehCar(P) ? " · " + nSlides(P) + " slides" : "") + " · " + (layDe(P).repete ? "as fotos se repetem para formar o desenho" : n + " lugares" + (vazias ? " · " + vazias + " com foto de exemplo (toque e troque)" : " · tudo com as suas fotos ✓"));
+    $("fcInfo").innerHTML = "<b>" + layDe(P).nome + "</b>" + (ehCar(P) ? " · " + nSlides(P) + " slides" : "") + " · " + (layDe(P).repete ? "as fotos se repetem para formar o desenho" : n + " lugares" + (vazias ? " · " + vazias + " de exemplo" : " · tudo com as suas fotos ✓"));
   }
   function desenharSel() {
     var box = $("fcSel");
@@ -921,37 +943,40 @@
       var cel = (P.cel && P.cel[CSEL]) || {}, aj = cel.aj || {}, temF = !!FOTOS[(P.ordem || [])[CSEL]];
       box.innerHTML = '<p class="fc-sub">FOTO ' + (CSEL + 1) + (temF ? "" : " (exemplo)") + '</p>' +
         '<div class="fc-linha"><label class="fc-bt mini pri fc-imp">＋ ' + (temF ? "TROCAR" : "PÔR") + ' FOTO<input type="file" accept="image/*,video/*,.heic,.heif" data-trocar="' + CSEL + '"></label>' + (temF ? '<button type="button" class="fc-bt mini" data-cacao="tirar">TIRAR</button>' : "") +
-        '<button type="button" class="fc-bt mini" data-cacao="centro" title="Centralizar">⊕ CENTRO</button></div>' + (window.BWGirar ? BWGirar.html("fcCel", giroCel(cel), { titulo: "Girar e virar a foto" }) : "") +
-        faixa("Zoom", "c.z", 1, 4, 0.05, cel.z || 1, "×") + faixa("Brilho", "a.b", -60, 60, 1, aj.b || 0) + faixa("Contraste", "a.c", -60, 60, 1, aj.c || 0) + faixa("Saturação", "a.s", -100, 80, 1, aj.s || 0) + faixa("Temperatura", "a.t", -50, 50, 1, aj.t || 0) +
-        '<p class="fc-sub">Filtro só nesta</p>' + chips([["*", "Igual às outras"]].concat(FILTROS), cel.f == null ? "*" : cel.f, "data-cfiltro") +
-        '<div class="fc-linha"><button type="button" class="fc-bt mini" data-cacao="todas">⇉ AJUSTES EM TODAS</button><button type="button" class="fc-bt mini" data-cacao="zerar">↺ ZERAR</button><button type="button" class="fc-bt mini" data-cacao="soltar">✓ PRONTO</button></div>' +
-        '<p class="fc-dica">Arraste a foto escolhida para enquadrar · rodinha ou dois dedos dão zoom · arraste uma foto até outra para trocar de lugar.</p>';
+        '<button type="button" class="fc-bt mini" data-cacao="centro" title="Centralizar">⊕ CENTRO</button><button type="button" class="fc-bt mini" data-cacao="soltar">✓ PRONTO</button></div><p class="fc-gt">Girar</p>' + (window.BWGirar ? BWGirar.html("fcCel", giroCel(cel), { titulo: "Girar e virar a foto" }) : "") +
+        '<p class="fc-gt">Ajustes</p>' + faixa("Zoom", "c.z", 1, 4, 0.05, cel.z || 1, "×") + faixa("Brilho", "a.b", -60, 60, 1, aj.b || 0) + faixa("Contraste", "a.c", -60, 60, 1, aj.c || 0) + faixa("Saturação", "a.s", -100, 80, 1, aj.s || 0) + faixa("Temperatura", "a.t", -50, 50, 1, aj.t || 0) +
+        '<div class="fc-linha"><button type="button" class="fc-bt mini" data-cacao="todas">⇉ AJUSTES EM TODAS</button><button type="button" class="fc-bt mini" data-cacao="zerar">↺ ZERAR</button></div>' +
+        '<p class="fc-sub">Filtro só nesta</p>' + chips([["*", "Igual às outras"]].concat(FILTROS), cel.f == null ? "*" : cel.f, "data-cfiltro");
+      if (CEL()) BWColCel.grupos(box);
       box.hidden = false;
-    } else box.hidden = true;
+    } else { box.hidden = true; box.innerHTML = ""; }
   }
   function desenharTextos() {
-    $("fcTextos").innerHTML = (P.textos || []).map(function (t, i) {
-      var on = ISEL && ISEL.k === "t" && ISEL.i === i;
+    var cel = CEL();
+    $("fcTextos").innerHTML = (cel ? '<div class="fc-chips gc-rol"><button type="button" class="gc-novo" data-acao="novotexto">＋ TEXTO</button>' + (P.textos || []).map(function (t, i) { return '<button type="button" data-tsel="' + i + '" class="' + (ISEL && ISEL.k === "t" && ISEL.i === i ? "on" : "") + '">' + esc(String(t.t).replace(/\s+/g, " ").slice(0, 18) || "vazio") + "</button>"; }).join("") + "</div>" : "") + (P.textos || []).map(function (t, i) {
+      var on = ISEL && ISEL.k === "t" && ISEL.i === i; if (cel && !on) return "";
       return '<div class="fc-tx' + (on ? " on" : "") + '" data-ti="' + i + '"><textarea data-tt="' + i + '" rows="' + Math.min(3, String(t.t).split("\n").length) + '" maxlength="140" aria-label="Texto ' + (i + 1) + '">' + esc(t.t) + "</textarea>" +
-        (on ? '<div class="fc-prop2"><select data-tp="fonte" data-i="' + i + '">' + FONTES.map(function (f) { return '<option value="' + f[0] + '"' + (f[0] === t.fonte ? " selected" : "") + ' style="font-family:\'' + f[0] + '\'">' + f[0] + "</option>"; }).join("") + '</select><input type="color" data-tp="cor" data-i="' + i + '" value="' + esc(t.cor) + '" aria-label="Cor"></div>' +
-          '<label>Tamanho<input type="range" data-tp="s" data-i="' + i + '" min="0.02" max="0.2" step="0.002" value="' + t.s + '"><output>' + Math.round(t.s * 1000) / 10 + '</output></label>' +
+        (on ? '<div class="fc-tg" data-gcid="fcTx">' + (cel ? '<p class="fc-gt">Letra</p><div class="fc-chips">' + FONTES.map(function (f) { return '<button type="button" data-tfi="' + i + '" data-tfo="' + f[0] + '" class="' + (f[0] === t.fonte ? "on" : "") + '" style="font-family:\'' + f[0] + '\'">' + f[0] + "</button>"; }).join("") + "</div>" : "") + '<div class="fc-prop2"><select data-tp="fonte" data-i="' + i + '">' + FONTES.map(function (f) { return '<option value="' + f[0] + '"' + (f[0] === t.fonte ? " selected" : "") + ' style="font-family:\'' + f[0] + '\'">' + f[0] + "</option>"; }).join("") + '</select><input type="color" data-tp="cor" data-i="' + i + '" value="' + esc(t.cor) + '" aria-label="Cor"></div>' +
+          '<p class="fc-gt">Tamanho e giro</p><label>Tamanho<input type="range" data-tp="s" data-i="' + i + '" min="0.02" max="0.2" step="0.002" value="' + t.s + '"><output>' + Math.round(t.s * 1000) / 10 + '</output></label>' +
           '<label>Inclinar<input type="range" data-tp="r" data-i="' + i + '" min="-30" max="30" step="1" value="' + (t.r || 0) + '"><output>' + (t.r || 0) + '°</output></label>' +
-          chips(TFUNDOS, t.fundo || "", 'data-tf="' + i + '" data-tfv') + (t.fundo && t.fundo !== "sombra" ? '<label class="um">Cor do fundo<input type="color" data-tp="fcor" data-i="' + i + '" value="' + esc((t.fcor || "#ffffff").slice(0, 7)) + '"></label>' : "") +
-          '<div class="fc-linha"><button type="button" class="fc-bt mini" data-tacao="dup" data-i="' + i + '">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-tacao="centro" data-i="' + i + '">⊕ CENTRO</button><button type="button" class="fc-bt mini perigo" data-tacao="apagar" data-i="' + i + '">✕ APAGAR</button></div>' : "") + "</div>";
-    }).join("") + '<div class="fc-linha"><button type="button" class="fc-bt mini pri" data-acao="novotexto">＋ TEXTO</button></div>';
+          '<p class="fc-gt">Fundo do texto</p>' + chips(TFUNDOS, t.fundo || "", 'data-tf="' + i + '" data-tfv') + (t.fundo && t.fundo !== "sombra" ? '<label class="um">Cor do fundo<input type="color" data-tp="fcor" data-i="' + i + '" value="' + esc((t.fcor || "#ffffff").slice(0, 7)) + '"></label>' : "") +
+          '<p class="fc-gt">Mais</p><div class="fc-linha"><button type="button" class="fc-bt mini" data-tacao="dup" data-i="' + i + '">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-tacao="centro" data-i="' + i + '">⊕ CENTRO</button><button type="button" class="fc-bt mini perigo" data-tacao="apagar" data-i="' + i + '">✕ APAGAR</button></div></div>' : "") + "</div>";
+    }).join("") + (cel ? "" : '<div class="fc-linha"><button type="button" class="fc-bt mini pri" data-acao="novotexto">＋ TEXTO</button></div>');
+    if (cel) { BWColCel.grupos($("fcTextos").querySelector(".fc-tg")); BWColCel.rolagens(); }
   }
+  var ITEM_ANT = "";
   function desenharAdesivos() {
     var A = window.BWConviteAnim, icos = A ? Object.keys(A.ITENS).filter(function (k) { return !/^r-/.test(k) && !A.ITENS[k].natal; }) : [], nats = A ? Object.keys(A.ITENS).filter(function (k) { return A.ITENS[k].natal; }) : [];
     var grIco = function (l) { return '<div class="fc-icos">' + l.map(function (k) { return '<button type="button" data-novoade="' + k + '" title="' + esc(A.ITENS[k].nome) + '"><img alt="" loading="lazy" data-icomini="' + k + '"></button>'; }).join("") + "</div>"; };
     var sel = ISEL && ISEL.k === "a" ? (P.ades || [])[ISEL.i] : null;
-    $("fcAdes").innerHTML = (sel ? '<p class="fc-sub">ESCOLHIDO</p>' + faixa("Tamanho", "a.s", 0.03, Math.max(0.6, sel.s || 0), 0.005, sel.s, "") + faixa("Girar", "a.r", -180, 180, 1, sel.r || 0, "°") +
+    $("fcAdes").innerHTML = (sel ? '<p class="fc-sub">ESCOLHIDO</p>' + '<div class="fc-linha"><button type="button" class="fc-bt mini" data-aacao="dup">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-aacao="frente">⬆ FRENTE</button><button type="button" class="fc-bt mini' + (sel.atras ? " on" : "") + '" data-aacao="atras">' + (sel.atras ? "✓ " : "") + 'ATRÁS DAS FOTOS</button><button type="button" class="fc-bt mini perigo" data-aacao="apagar">✕ APAGAR</button></div>' + faixa("Tamanho", "a.s", 0.03, Math.max(0.6, sel.s || 0), 0.005, sel.s, "") + faixa("Girar", "a.r", -180, 180, 1, sel.r || 0, "°") +
         '<p class="fc-sub">Movimento</p>' + chips(MOVADES, sel.mov || "", "data-amov") + (sel.k === "fig" || sel.k === "ico" && ehNatal(sel) && A.ITENS[sel.e].tinta ? '<label class="um">Cor<input type="color" data-ap="cor" value="' + esc(sel.cor || (sel.k === "ico" ? A.ITENS[sel.e].tinta : "#e63973")) + '"></label>' : "") +
         (sel.k === "fig" && /^(fala|bilhete|rasgo|etiqueta)$/.test(sel.e) ? '<label class="um">Texto<input type="text" class="fc-in" data-ap="txt" maxlength="60" value="' + esc(sel.txt || "") + '"></label>' : "") +
-        (sel.k === "emo" ? '<div class="fc-linha"><button type="button" class="fc-bt mini' + (sel.borda ? " on" : "") + '" data-aacao="borda">' + (sel.borda ? "✓ " : "") + "ADESIVO COM BORDA</button></div>" : "") +
-        '<div class="fc-linha"><button type="button" class="fc-bt mini" data-aacao="dup">⧉ DUPLICAR</button><button type="button" class="fc-bt mini" data-aacao="frente">⬆ FRENTE</button><button type="button" class="fc-bt mini' + (sel.atras ? " on" : "") + '" data-aacao="atras">' + (sel.atras ? "✓ " : "") + 'ATRÁS DAS FOTOS</button><button type="button" class="fc-bt mini perigo" data-aacao="apagar">✕ APAGAR</button></div>' : "") +
+        (sel.k === "emo" ? '<div class="fc-linha"><button type="button" class="fc-bt mini' + (sel.borda ? " on" : "") + '" data-aacao="borda">' + (sel.borda ? "✓ " : "") + "ADESIVO COM BORDA</button></div>" : "") : "") +
       (nats.length ? '<p class="fc-sub">Natal e Ano Novo</p>' + grIco(nats) : "") + '<p class="fc-sub">Ícones animados</p>' + grIco(icos) +
       '<p class="fc-sub">Figuras</p><div class="fc-icos">' + FIGURAS.map(function (f) { return '<button type="button" data-novoade="' + f[0] + '" title="' + esc(f[1]) + '"><img alt="" data-figmini="' + f[0] + '"></button>'; }).join("") + "</div>" +
       '<p class="fc-sub">Emojis</p><div class="fc-emo">' + EMOJIS.map(function (e) { return '<button type="button" data-novoade="' + e + '">' + e + "</button>"; }).join("") + "</div>";
+    if (CEL()) BWColCel.grupos($("fcAdes"), sel && ITEM_ANT !== sel.id ? "ESCOLHIDO" : ""); ITEM_ANT = sel ? sel.id : "";
     var ims = [].slice.call($("fcAdes").querySelectorAll("img[data-icomini]")), k = 0;
     (function prox() { var t0 = performance.now(); while (k < ims.length && performance.now() - t0 < 20) { var im = ims[k++]; try { im.src = A.mini(im.getAttribute("data-icomini"), 56); } catch (e) { } } if (k < ims.length) requestAnimationFrame(prox); })();
     [].forEach.call($("fcAdes").querySelectorAll("img[data-figmini]"), function (im) { var c = document.createElement("canvas"); c.width = c.height = 56; var x = c.getContext("2d"); x.translate(28, 28); figura(x, im.getAttribute("data-figmini"), 34); im.src = c.toDataURL(); });
@@ -961,16 +986,13 @@
     $("fcMov").innerHTML = '<p class="fc-sub">Como as fotos entram</p>' + chips(ENTRADAS, P.anim.entrada, "data-ent") +
       '<p class="fc-sub">Ordem</p>' + chips(ORDENS, P.anim.ordem || "ordem", "data-ord") +
       faixa("Ritmo (s entre fotos)", "anim.ritmo", 0.1, 1.5, 0.05, P.anim.ritmo, "") + faixa("Duração do vídeo", "anim.dur", 4, 30, 0.5, P.anim.dur, " s") +
-      '<p class="fc-dica">Com este ritmo a colagem fica pronta em ' + fmtS(tm.fimTudo) + ' s; o vídeo tem ' + fmtS(tm.dur) + " s.</p>" +
       '<p class="fc-sub">Depois de montada</p>' + chips(MOVS, P.anim.mov, "data-mov") +
       '<p class="fc-sub">Textos entram</p>' + chips(TXTENT, P.anim.texto || "subir", "data-tent") +
       '<p class="fc-sub">Efeitos e overlays</p><div class="fc-icos fc-efs">' + efs.map(function (k) { return '<button type="button" data-over="' + k + '" class="' + ((P.over || []).indexOf(k) >= 0 ? "on" : "") + '" title="' + esc(A.EFEITOS[k].nome) + '"><img alt="" loading="lazy" data-efmini="' + k + '"><span>' + esc(A.EFEITOS[k].nome) + "</span></button>"; }).join("") + "</div>" +
-      '<p class="fc-sub">Música do vídeo (opcional)</p>' + (P.musica && P.musica.id ? '<p class="fc-dica">♫ ' + esc(P.musica.nome) + "</p>" + faixa("Volume", "musica.volume", 0, 1, 0.05, P.musica.volume, "") : "") +
-      '<p class="fc-sub">Trilhas da casa — livres para usar</p><div class="fc-trilhas">' + (window.BWTrilhas ? BWTrilhas.LISTA : []).map(function (q) { var usando = P.musica && P.musica.id === "casa:" + q.id;
-        return '<div class="fc-tr' + (usando ? " on" : "") + '"><button type="button" class="fc-bt mini" data-ouvir="' + q.id + '" aria-label="Ouvir ' + esc(q.nome) + '">' + (OUVIR.id === q.id ? "■" : "▶") + '</button><span><b>' + esc(q.nome) + "</b>" + esc(q.desc) + '</span><button type="button" class="fc-bt mini' + (usando ? " on" : "") + '" data-trilha="' + q.id + '">' + (usando ? "✓ NO VÍDEO" : "USAR") + "</button></div>"; }).join("") + "</div>" +
-      '<p class="fc-dica">As trilhas da casa são compostas pela própria plataforma, no seu aparelho: pode usar em posts, anúncios e vídeos de clientes, sem pagar nem dar crédito.</p>' +
-      '<div class="fc-linha"><label class="fc-bt mini fc-imp">♪ ' + (P.musica && P.musica.id && !ehCasa(P.musica) ? "TROCAR A MINHA MÚSICA" : "USAR UMA MÚSICA MINHA") + '<input type="file" accept="audio/*" id="fcArqSom"></label>' + (P.musica && P.musica.id ? '<button type="button" class="fc-bt mini perigo" data-acao="semsom">SEM MÚSICA</button>' : "") + "</div>" +
-      '<p class="fc-dica">Música sua: use só a que você pode usar (sua, comprada ou livre). Ela fica no aparelho e só entra no vídeo.</p>';
+      '<p class="fc-sub">Minha música</p>' + (P.musica && P.musica.id ? '<span class="fc-som">♫ ' + esc(P.musica.nome) + "</span>" + faixa("Volume", "musica.volume", 0, 1, 0.05, P.musica.volume, "") : "") +
+'<div class="fc-linha"><label class="fc-bt mini fc-imp">♪ ' + (P.musica && P.musica.id && !ehCasa(P.musica) ? "TROCAR A MINHA MÚSICA" : "USAR UMA MÚSICA MINHA") + '<input type="file" accept="audio/*" id="fcArqSom"></label>' + (P.musica && P.musica.id ? '<button type="button" class="fc-bt mini perigo" data-acao="semsom">SEM MÚSICA</button>' : "") + "</div>" +
+      '<p class="fc-sub">Trilhas livres</p><div class="fc-trilhas">' + (window.BWTrilhas ? BWTrilhas.LISTA : []).map(function (q) { var usando = P.musica && P.musica.id === "casa:" + q.id;
+        return '<div class="fc-tr' + (usando ? " on" : "") + '" title="' + esc(q.desc) + '"><button type="button" class="fc-bt mini" data-ouvir="' + q.id + '" aria-label="Ouvir ' + esc(q.nome) + '">' + (OUVIR.id === q.id ? "■" : "▶") + '</button><span><b>' + esc(q.nome) + "</b>" + '</span><button type="button" class="fc-bt mini' + (usando ? " on" : "") + '" data-trilha="' + q.id + '">' + (usando ? "✓ NO VÍDEO" : "USAR") + "</button></div>"; }).join("") + "</div>"; if (CEL()) BWColCel.grupos($("fcMov"));
     var ims = [].slice.call($("fcMov").querySelectorAll("img[data-efmini]")), k = 0;
     (function prox() { var t0 = performance.now(); while (k < ims.length && performance.now() - t0 < 20) { var im = ims[k++]; try { im.src = A.miniEfeito(im.getAttribute("data-efmini"), 64); } catch (e) { } } if (k < ims.length) requestAnimationFrame(prox); })();
     var as = $("fcArqSom"); if (as) as.addEventListener("change", function () { if (this.files[0]) abrirMusica(this.files[0]); this.value = ""; });
@@ -983,7 +1005,7 @@
     }).join("");
   }
   function temVivo() { return podeCartao() && ((P.ades || []).some(function (a) { return a.k === "ico" && ehNatal(a) && BWConviteAnim.ITENS[a.e].vivo; }) || (P.over || []).some(function (o) { return NAT.EFEITOS[o]; })); }
-  function desenharTopo() { $("fcVivo").hidden = !temVivo(); $("fcVivoCx").hidden = !podeCartao(); $("fcNome").value = P.nome || ""; $("fcFmt").value = P.formato; $("fcLivre").hidden = P.formato !== "livre"; if (P.formato === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } $("fcCarBox").hidden = !ehCar(P); if (ehCar(P)) $("fcSlides").value = nSlides(P); }
+  function desenharTopo() { if (window.BWColCel) setTimeout(BWColCel.formatos, 0); $("fcVivo").hidden = !temVivo(); $("fcVivoCx").hidden = !podeCartao(); $("fcNome").value = P.nome || ""; $("fcFmt").value = P.formato; $("fcLivre").hidden = P.formato !== "livre"; if (P.formato === "livre") { $("fcLarg").value = P.w; $("fcAlt").value = P.h; } $("fcCarBox").hidden = !ehCar(P); if (ehCar(P)) $("fcSlides").value = nSlides(P); }
   /* mudar o número de slides ou entrar/sair do carrossel: textos e ícones ficam no MESMO lugar dentro do slide deles */
   function reposicionar(velho, novoN) {
     if (velho === novoN) return; var f = function (o) { if (novoN === 1 && velho > 1) o.x = (o.x * velho) % 1; else o.x = lim(o.x * velho / novoN, 0, 1); };
@@ -1005,7 +1027,7 @@
   function trocarCels(a, b) { if (a === b) return; P.ordem = P.ordem || []; var t = P.ordem[a]; P.ordem[a] = P.ordem[b]; P.ordem[b] = t; P.cel = P.cel || {}; var c = P.cel[a]; P.cel[a] = P.cel[b]; P.cel[b] = c; if (!P.cel[a]) delete P.cel[a]; if (!P.cel[b]) delete P.cel[b]; }
   function cel(i) { P.cel = P.cel || {}; return P.cel[i] || (P.cel[i] = {}); }
   function novoTexto() { P.textos = P.textos || []; P.textos.push({ id: uid("t"), t: "Seu texto aqui", x: 0.5, y: 0.5, s: 0.07, fonte: "Montserrat", peso: 800, cor: "#ffffff", fundo: "sombra", fcor: "#000000", al: "center", r: 0 }); ISEL = { k: "t", i: P.textos.length - 1 }; CSEL = -1; desenharTextos(); desenharSel(); mudou(); var ta = $("fcTextos").querySelector('[data-tt="' + ISEL.i + '"]'); if (ta) { ta.focus(); ta.select(); } }
-  function novoAdesivo(e) { P.ades = P.ades || []; var k = /^[a-z]/.test(e) ? (window.BWConviteAnim && BWConviteAnim.ITENS[e] ? "ico" : "fig") : "emo"; P.ades.push({ id: uid("a"), k: k, e: e, x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.5 + (Math.random() - 0.5) * 0.3, s: k === "ico" ? 0.18 : 0.09, ex: 1, ey: 1, r: 0, mov: "" }); ISEL = { k: "a", i: P.ades.length - 1 }; CSEL = -1; desenharAdesivos(); desenharSel(); mudou(); aviso("Arraste na colagem para pôr no lugar."); }
+  function novoAdesivo(e) { P.ades = P.ades || []; var k = /^[a-z]/.test(e) ? (window.BWConviteAnim && BWConviteAnim.ITENS[e] ? "ico" : "fig") : "emo"; P.ades.push({ id: uid("a"), k: k, e: e, x: 0.5 + (Math.random() - 0.5) * 0.3, y: 0.5 + (Math.random() - 0.5) * 0.3, s: k === "ico" ? 0.18 : CEL() ? 0.16 : 0.09, ex: 1, ey: 1, r: 0, mov: "" }); ISEL = { k: "a", i: P.ades.length - 1 }; CSEL = -1; desenharAdesivos(); desenharSel(); mudou(); }
   function acaoItem(q) {
     if (!ISEL) return; var lista = ISEL.k === "t" ? P.textos : P.ades, it = lista[ISEL.i]; if (!it) return;
     if (q === "apagar") { lista.splice(ISEL.i, 1); ISEL = null; }
@@ -1026,7 +1048,7 @@
     else if (q === "soltar") { CSEL = -1; }
     desenharSel(); desenharFotos(); mudou();
   }
-  async function trocarFotoDa(i, arq) { CSEL = i; var antes = (P.fotos || []).length; await importar([arq]); var novo = (P.fotos || [])[(P.fotos || []).length - 1]; if ((P.fotos || []).length > antes && novo) { P.ordem = P.ordem || []; P.ordem[i] = novo; delete (P.cel || {})[i]; CSEL = i; desenharFotos(); desenharSel(); mudou(); } }
+  async function trocarFotoDa(i, arq) { CSEL = i; var velha = (P.ordem || [])[i]; P.ordem = P.ordem || []; P.ordem[i] = null; /* lugar vago antes de trazer: senão a foto nova entrava TAMBÉM no primeiro lugar vazio */ var antes = (P.fotos || []).length; await importar([arq]); var novo = (P.fotos || [])[(P.fotos || []).length - 1]; if ((P.fotos || []).length > antes && novo) { P.ordem = P.ordem || []; P.ordem[i] = novo; delete (P.cel || {})[i]; CSEL = i; desenharFotos(); desenharSel(); mudou(); } else if (velha) { P.ordem[i] = velha; ver(); } }
 
   if (window.BWGirar) BWGirar.ao("fcCel", { ler: function () { return CSEL >= 0 ? giroCel(cel(CSEL)) : null; },
     mudar: function (v, passo) { if (CSEL < 0) return; porGiroCel(cel(CSEL), v); if (passo) { mudou(true); gravarHist(); } else mudou(true); }, fim: function () { gravarHist(); } });
@@ -1034,7 +1056,7 @@
   /* ================= MÚSICA (só no aparelho) ================= */
   var SOM = null;
   async function abrirMusica(arq) {
-    try { var b = new Blob([await arq.arrayBuffer()], { type: arq.type || "audio/mpeg" }), id = uid("m"); await op("fotos", "readwrite", function (s) { return s.put({ id: id, nome: arq.name, blob: b, musica: true }); }); P.musica = { id: id, nome: arq.name, volume: (P.musica && P.musica.volume) || 0.8 }; await carregarSom(b); desenharMov(); mudou(); aviso("✓ Música pronta para o vídeo."); }
+    try { var b = new Blob([await arq.arrayBuffer()], { type: arq.type || "audio/mpeg" }), id = uid("m"); await op("fotos", "readwrite", function (s) { return s.put({ id: id, nome: arq.name, blob: b, musica: true }); }); P.musica = { id: id, nome: arq.name, volume: (P.musica && P.musica.volume) || 0.8 }; await carregarSom(b); desenharMov(); mudou(); aviso("✓ Música pronta. Use só música que você tem direito de usar."); }
     catch (e) { aviso("Não deu para abrir essa música.", true); }
   }
   async function carregarSom(b) { try { var ac = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2, 48000, 48000); SOM = await ac.decodeAudioData(await b.arrayBuffer()); } catch (e) { SOM = null; } }
@@ -1173,7 +1195,7 @@
   function celEm(fx, fy) {
     for (var i = GEO.cels.length - 1; i >= 0; i--) { var g = GEO.cels[i]; if (!g) continue;
       var dx = fx * GEO.W - g.cx * GEO.W, dy = fy * GEO.H - g.cy * GEO.H, c = Math.cos(-g.r), s = Math.sin(-g.r), lx = dx * c - dy * s, ly = dx * s + dy * c, hw = g.w * GEO.W / 2 + 4, hh = g.h * GEO.H / 2 + 4;
-      if (g.poly) { if (dentro(g, fx, fy)) { var lay = layDe(P), ce = lay.cels[i]; if (pontoNoPoly(lay, ce, fx, fy)) return i; } continue; }
+      if (g.poly) { if (dentro(g, fx, fy)) { var lay = layDe(P), ce = lay.cels[i]; if (ce && ce.poly && pontoNoPoly(lay, ce, fx, fy)) return i; } continue; }
       if (Math.abs(lx) <= hw && Math.abs(ly) <= hh) return i; }
     return -1;
   }
@@ -1193,7 +1215,7 @@
   var ARR = null, DEDOS = {}, PINCA = null, FANT = null;
   function ligarToque() {
     cv.addEventListener("pointerdown", function (ev) {
-      if (ev.button > 0) return; if (TOCANDO || TEMPO > 0) { pararNoFim(); ver(); }
+      if (ev.button > 0) return; if (TELA) { ev.preventDefault(); var pt = fr(ev); toqueTela(pt.fx, pt.fy); return; } if (TOCANDO || TEMPO > 0) { pararNoFim(); ver(); }
       DEDOS[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
       if (Object.keys(DEDOS).length === 2 && CSEL >= 0) { var ks = Object.keys(DEDOS), a = DEDOS[ks[0]], b = DEDOS[ks[1]]; PINCA = { d: Math.hypot(a.x - b.x, a.y - b.y), z: cel(CSEL).z || 1, an: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI, g0: giroCel(cel(CSEL)), girando: false }; ARR = null; return; }
       var p = fr(ev), it = itemEm(p.fx, p.fy); if (!it && celEm(p.fx, p.fy) < 0) it = itemEm(p.fx, p.fy, true);
@@ -1223,20 +1245,19 @@
     function soltar(ev) {
       delete DEDOS[ev.pointerId]; if (PINCA) { if (Object.keys(DEDOS).length < 2) { PINCA = null; desenharSel(); mudou(); } return; }
       if (!ARR) return; var A0 = ARR; ARR = null; if (FANT) { FANT.remove(); FANT = null; }
-      if (A0.k === "item") { if (A0.mexeu) mudou(); else if (ISEL && ISEL.k === "a") { var av = P.ades[ISEL.i]; if (!reagir(av) && av && av.atras) toqueFundo(av.x, av.y); } return; }
+      if (A0.k === "item") { if (ISEL && !A0.mexeu) abrirAba(ISEL.k === "t" ? "txt" : "ade"); if (A0.mexeu) mudou(); else if (ISEL && ISEL.k === "a") { var av = P.ades[ISEL.i]; if (!reagir(av) && av && av.atras) toqueFundo(av.x, av.y); } return; }
       if (A0.k === "pan") { if (A0.mexeu) { mudou(); return; } return; }
       if (A0.k === "troca") {
         if (A0.mexeu) { if (A0.alvo >= 0 && A0.alvo !== A0.i) { trocarCels(A0.i, A0.alvo); CSEL = A0.alvo; desenharFotos(); desenharSel(); mudou(); aviso("↔ Fotos trocadas de lugar."); } else ver(); return; }
-        CSEL = A0.i; ISEL = null; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); abrirAba("aju");
-        if (!FOTOS[(P.ordem || [])[CSEL]]) aviso("Toque em ＋ PÔR FOTO ou numa foto da lista.");
+        CSEL = A0.i; ISEL = null; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); abrirAba("fot");
       }
     }
     cv.addEventListener("pointerup", soltar); cv.addEventListener("pointercancel", soltar);
     cv.addEventListener("touchmove", function (ev) { if (ARR || PINCA) ev.preventDefault(); }, { passive: false });
     cv.addEventListener("wheel", function (ev) { if (CSEL < 0) return; var p = fr(ev); if (celEm(p.fx, p.fy) !== CSEL) return; ev.preventDefault(); var c = cel(CSEL); c.z = lim((c.z || 1) * (ev.deltaY < 0 ? 1.08 : 1 / 1.08), 1, 4); ver(); clearTimeout(ligarToque.tz); ligarToque.tz = setTimeout(function () { desenharSel(); mudou(); }, 300); }, { passive: false });
-    cv.addEventListener("dblclick", function (ev) { var p = fr(ev), it = itemEm(p.fx, p.fy); if (it && it.k === "t") { abrirAba("aju"); var ta = $("fcTextos").querySelector('[data-tt="' + it.i + '"]'); if (ta) { abrirSecao(ta); ta.focus(); ta.select(); } } });
+    cv.addEventListener("dblclick", function (ev) { if (TELA) return; var p = fr(ev), it = itemEm(p.fx, p.fy); if (it && it.k === "t") { abrirAba("txt"); var ta = $("fcTextos").querySelector('[data-tt="' + it.i + '"]'); if (ta) { abrirSecao(ta); ta.focus(); ta.select(); } } });
     cv.addEventListener("contextmenu", function (ev) {
-      if (!window.BWFerr) return; var p = fr(ev), it = itemEm(p.fx, p.fy), ci = it ? -1 : celEm(p.fx, p.fy); if (!it && ci < 0) it = itemEm(p.fx, p.fy, true); if (!it && ci < 0) return; ev.preventDefault(); var toque = !ev.isTrusted || ev.pointerType === "touch";
+      if (TELA) return ev.preventDefault(); if (!window.BWFerr) return; var p = fr(ev), it = itemEm(p.fx, p.fy), ci = it ? -1 : celEm(p.fx, p.fy); if (!it && ci < 0) it = itemEm(p.fx, p.fy, true); if (!it && ci < 0) return; ev.preventDefault(); var toque = !ev.isTrusted || ev.pointerType === "touch";
       if (it) { ISEL = it; CSEL = -1; desenharTextos(); desenharAdesivos(); desenharSel(); ver();
         BWFerr.menu(ev.clientX, ev.clientY, [{ icone: "⧉", rot: "Duplicar", tecla: "Ctrl+D", fn: function () { acaoItem("dup"); } }, { icone: "⬆", rot: "Trazer para a frente", fn: function () { acaoItem("frente"); } }, { icone: "⬇", rot: "Mandar para trás", fn: function () { acaoItem("tras"); } },
           { icone: "⊕", rot: "Centralizar", fn: function () { acaoItem("centro"); } }, "-", { icone: "🗑", rot: "Apagar", tecla: "Delete", perigo: true, fn: function () { acaoItem("apagar"); } }], it.k === "t" ? "TEXTO" : "ÍCONE", toque); return; }
@@ -1262,7 +1283,7 @@
       if (alvo < 0) return aviso("Escolha um lugar na colagem e toque na foto para trocar.");
       P.ordem = P.ordem || []; P.ordem[alvo] = A0.id; delete (P.cel || {})[alvo]; desenharFotos(); desenharSel(); mudou(); });
   }
-  function abrirAba(a) { var g = $("fcGrade"); if (!g || innerWidth > 1100) return; g.setAttribute("data-aba", a); [].forEach.call($("fcAbas").children, function (b) { b.classList.toggle("on", b.getAttribute("data-aba") === a); }); medir(); ver(); }
+  function abrirAba(a) { var g = $("fcGrade"); if (!g || !CEL()) return; g.setAttribute("data-aba", a); [].forEach.call($("fcAbas").children, function (b) { var on = b.getAttribute("data-aba") === a; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); if (on && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }); BWColCel.rolagens(); medir(); ver(); }
   function abrirSecao(el) { var s = el.closest(".bw-dob, [data-seta-corpo]"); if (s && window.BWDobras && BWDobras.abrir) try { BWDobras.abrir(s); } catch (e) { } }
 
   /* ================= EVENTOS DOS PAINÉIS ================= */
@@ -1283,6 +1304,8 @@
       if ((v = b.getAttribute("data-fundo"))) { P.fundo.t = v; if (COR_FUNDO[v]) { P.fundo.c1 = COR_FUNDO[v][0]; P.fundo.c2 = COR_FUNDO[v][1]; } desenharFundo(); mudou(); return; }
       if (b.hasAttribute("data-cfiltro")) { if (CSEL < 0) return; v = b.getAttribute("data-cfiltro"); if (v === "*") delete cel(CSEL).f; else cel(CSEL).f = v; desenharSel(); mudou(); return; }
       if ((v = b.getAttribute("data-cacao"))) { acaoCel(v); return; }
+      if ((v = b.getAttribute("data-tsel"))) { v = +v; CSEL = -1; ISEL = ISEL && ISEL.k === "t" && ISEL.i === v ? null : { k: "t", i: v }; desenharTextos(); desenharSel(); desenharAdesivos(); ver(); return; }
+      if ((v = b.getAttribute("data-tfo"))) { var tf = P.textos[+b.getAttribute("data-tfi")], fo = FONTES.filter(function (q) { return q[0] === v; })[0]; if (!tf) return; tf.fonte = v; tf.peso = fo ? fo[1] : 700; if (document.fonts) document.fonts.load(tf.peso + " 40px '" + v + "'").then(ver).catch(function () { }); desenharTextos(); mudou(); return; }
       if ((v = b.getAttribute("data-tacao"))) { ISEL = { k: "t", i: +b.getAttribute("data-i") }; acaoItem(v === "apagar" ? "apagar" : v); return; }
       if ((v = b.getAttribute("data-aacao"))) { acaoItem(v); return; }
       if (b.hasAttribute("data-tfv")) { var ti = +b.getAttribute("data-tf"); P.textos[ti].fundo = b.getAttribute("data-tfv"); desenharTextos(); mudou(); return; }
@@ -1329,6 +1352,7 @@
     document.addEventListener("change", function (ev) {
       var el = ev.target; if (el.type !== "file") return;
       if (el.id === "fcArq") { if (el.files.length) importar([].slice.call(el.files)); el.value = ""; return; }
+      var ma = el.getAttribute("data-mais"); if (ma != null) { var fs = [].slice.call(el.files); el.value = ""; if (fs.length) daGaleria(+ma, fs); return; }
       var tc = el.getAttribute("data-trocar"); if (tc != null && el.files[0]) { trocarFotoDa(+tc, el.files[0]); el.value = ""; }
     });
     $("fcFmt").addEventListener("change", function () { var velho = nSlides(P), eraCar = ehCar(P), f = fmtDe(this.value); P.formato = f[0]; if (ehCar(P) && !P.slides) P.slides = 5; ajustarTam(P); reposicionar(velho, nSlides(P));
@@ -1350,8 +1374,9 @@
     $("fcGerarVid").onclick = video; $("fcVidCancelar").onclick = function () { EXP.parar = true; };
     $("fcVidCompart").onclick = async function () { var fs = EXP.arquivos || (EXP.arquivo ? [EXP.arquivo] : []); if (!fs.length) return; if (navigator.canShare && navigator.canShare({ files: fs })) { try { await navigator.share({ files: fs, title: "Foto colagem" }); return; } catch (e) { if (e && e.name === "AbortError") return; } } fs.forEach(function (f, k) { setTimeout(function () { baixar(f, f.name); }, k * 400); }); };
     if (window.BWCriacoes) BWCriacoes.aoLado("fcPng", { ferramenta: "colagem", tipo: "imagem", arquivo: function () { return blobFinal("image/png"); }, nome: function () { return P.nome; }, projeto: function () { return P.id; } });
-    $("fcAbas").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) abrirAba(b.getAttribute("data-aba")); });
+    $("fcAbas").addEventListener("click", function (e) { var b = e.target.closest("[data-aba]"); if (b) { var q = b.getAttribute("data-aba"); abrirAba(q === $("fcGrade").getAttribute("data-aba") ? "" : q); } });
     addEventListener("resize", function () { medir(); });
+    $("fcPrev").onclick = abrirTela; $("fcVoltar").onclick = fecharTela;
   }
   async function abrirProjetoId(id) {
     var r = await op("projetos", "readonly", function (s) { return s.get(id); }).catch(function () { return null; }); if (!r) return;
@@ -1373,7 +1398,8 @@
     P.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, P.anim || {});
     if (q.get("m") && MOD[q.get("m")]) aplicarEm(P, MOD[q.get("m")]);
     HIST = [foto()]; FUT = [];
-    ligarToque(); ligarLista(); ligarPaineis(); desenharTudo();
+    if (window.BWColCel) BWColCel.ligar({ aoMedir: medir, aoMudar: function () { $("fcFmts").innerHTML = ""; desenharTudo(); abrirAba($("fcGrade").getAttribute("data-aba") || "mod"); } });
+    ligarToque(); ligarLista(); ligarPaineis(); desenharTudo(); abrirAba("mod");
     if (window.BWFerr) {
       if (BWFerr.telaFixa) BWFerr.telaFixa({ wrap: document.querySelector(".wrap"), grade: $("fcGrade"), palco: document.querySelector(".fc-palco"), rola: [],
         painelLer: function () { try { return JSON.parse(localStorage.getItem("ui_colagem_paineis") || "{}"); } catch (e) { return {}; } },
@@ -1382,7 +1408,7 @@
         api: { tocar: function () { if (!TOCANDO) tocar(); }, parar: function () { if (TOCANDO) tocar(); }, tocando: function () { return TOCANDO; }, irPara: function (t) { if (TOCANDO) tocar(); TEMPO = t; relogio(); ver(); }, T: function () { return TEMPO; }, total: function () { return tempos(P).dur; }, desfazer: desfazer, refazer: refazer },
         extras: function () { return [{ icone: "🎲", rot: "Outro modelo (surpresa)", fn: function () { $("fcSorte").click(); } }, { icone: "＋", rot: "Novo texto", fn: novoTexto }]; } });
       if (BWFerr.atalhos) BWFerr.atalhos({ "espaco": function () { tocar(); }, "ctrl+z": desfazer, "ctrl+shift+z, ctrl+y": refazer, "ctrl+s": function () { salvarJa(); aviso("✓ Salvo neste aparelho."); }, "ctrl+e, ctrl+m": function () { $("fcBaixar").click(); },
-        "delete, backspace": function () { if (ISEL) acaoItem("apagar"); else if (CSEL >= 0) acaoCel("tirar"); }, "ctrl+d": function () { if (ISEL) acaoItem("dup"); }, "escape": function () { if (ISEL || CSEL >= 0) { ISEL = null; CSEL = -1; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); } }, "t": novoTexto });
+        "delete, backspace": function () { if (ISEL) acaoItem("apagar"); else if (CSEL >= 0) acaoCel("tirar"); }, "ctrl+d": function () { if (ISEL) acaoItem("dup"); }, "escape": function () { if (TELA) return fecharTela(); if (ISEL || CSEL >= 0) { ISEL = null; CSEL = -1; desenharSel(); desenharTextos(); desenharAdesivos(); ver(); } }, "t": novoTexto });
       if (BWFerr.ajuda) BWFerr.ajuda("ATALHOS DA FOTO COLAGEM", [["#", "COLAGEM"], ["Arrastar uma foto até outra", "trocar de lugar"], ["Tocar na foto escolhida e arrastar", "enquadrar"], ["Rodinha / dois dedos", "zoom na foto escolhida"], ["Botão direito / dois toques", "opções"], ["#", "TECLAS"], ["Espaço", "ver a animação"], ["T", "novo texto"], ["Delete", "apagar o escolhido"], ["Ctrl+D", "duplicar texto/ícone"], ["Ctrl+Z / Ctrl+Y", "desfazer / refazer"], ["Ctrl+S", "salvar"], ["Ctrl+E", "baixar"], ["?", "esta lista"]]);
       if (BWFerr.toqueDuplo) try { BWFerr.toqueDuplo({ so: "", alvo: cv }); } catch (e) { }
     }
@@ -1397,7 +1423,7 @@
       fim: function () { ALC = null; desenharTextos(); desenharAdesivos(); mudou(); } });
     if (document.fonts) pronto().then(function () { MINIS = {}; MINI_GER++; desenharModelos(); ver(); }).catch(function () { });
     window.addEventListener("bw-conv-img", function () { ver(); });
-    window.__colagem = { abrirCartao: abrirCartao, htmlCartao: htmlCartao, reagir: reagir, vivo: function () { return { itens: Object.keys(VIVO).length, toques: TOQUES.length }; }, itemEm: itemEm, P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo, mudarSlides: mudarSlides, nSlides: function () { return nSlides(P); }, layDe: function () { return layDe(P); }, usarTrilha: usarTrilha, som: function () { return SOM; }, somDoVideo: somDoVideo, videoSlides: videoSlides, exp: function () { return EXP; } };
+    window.__colagem = { abrirTela: abrirTela, fecharTela: fecharTela, tela: function () { return TELA; }, abrirCartao: abrirCartao, htmlCartao: htmlCartao, reagir: reagir, vivo: function () { return { itens: Object.keys(VIVO).length, toques: TOQUES.length }; }, itemEm: itemEm, P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo, mudarSlides: mudarSlides, nSlides: function () { return nSlides(P); }, layDe: function () { return layDe(P); }, usarTrilha: usarTrilha, som: function () { return SOM; }, somDoVideo: somDoVideo, videoSlides: videoSlides, exp: function () { return EXP; } };
     window.__fcPronto = true;
   }
   var ALC = null;
