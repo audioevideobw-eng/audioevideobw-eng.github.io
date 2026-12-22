@@ -6,7 +6,7 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
 
 **Arquivos principais:** assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js
 
-## Regras e erros já vividos nesta área (67)
+## Regras e erros já vividos nesta área (68)
 
 2. Mensagem "✓ salvo" aparece DEPOIS do re-render, não antes (auto para fixos).
 11. Toda página nova carrega brightway.css + layout.js (menu lateral) — exceções: login, cadastro, baixar, privacidade, painel (auto).
@@ -328,6 +328,12 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
      letra ESCURA (branco no branco sumiu em PRONTO). CSS novo vai no ÚLTIMO <style> da página: o primeiro (bwAntiMoldura) é apagado ao abrir. teste_fotos_compacto mede.
 378. ao acrescentar `:not()`/classe a um seletor COMUM (ex.: [data-seta]) a força dele sobe e passa por cima de regras das páginas — usar `:where(...)` para não mudar a especificidade, e conferir no celular as páginas que usam o atributo (blocos de galeria) antes de publicar.
 382. lançamento RECORRENTE é renovado por janela que anda com a data de hoje ("os N próximos"), nunca "N a partir do mês inicial"; a regra mora num arquivo só, carregado em toda página logada, e as telas delegam a ela. Função que grava dado da conta NÃO vai no modos.js (o vigia 7.8d recusa): vai no bw-sync.js. Laço que anda mês a mês desde o início precisa pular direto para o mês de hoje (fixo antigo estourava o limite do laço e parava calado).
+428. EDITOR DE VÍDEO — ROSTO E MÃO NO RASTREIO (22/12): (a) o Hand Landmarker do MediaPipe devolve `visibility = 0` em TODOS os pontos (só o de corpo
+  preenche) — filtrar a mão por visibilidade fazia ela NUNCA ser achada, e o teste não via porque o detector falso respondia 1; (b) detector falso de
+  teste imita o FORMATO REAL da biblioteca (mesmos campos e valores) e traz sempre DUAS pessoas, a errada primeiro; (c) a máscara passa `inicio` e segue
+  a pessoa/mão mais perto dela, da agulha para a frente e para trás; longe demais do último lugar = perdeu, não pula para outra pessoa; (d) tamanho do
+  rosto não se mede pelos ombros (somem atrás de púlpito, livro ou fora do quadro): orelhas e olhos-boca; (e) distância entre pontos em fração da
+  imagem sempre corrige largura/altura. Modelo novo de IA só é "provado" rodando o modelo de verdade. Teste: `teste_video_mascara_rosto_mao.py`.
 
 ## Pendências abertas (6)
 

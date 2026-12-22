@@ -28,15 +28,16 @@
   function lim(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function tela(nome, w, h) { var c = TMP[nome]; if (!c) c = TMP[nome] = document.createElement("canvas"); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c; }
   function esperar(el, ev, ms) { return new Promise(function (ok) { var feito = false, f = function () { if (feito) return; feito = true; el.removeEventListener(ev, f); ok(); }; el.addEventListener(ev, f); setTimeout(f, ms); }); }
-  function tarefa(modo) {
-    if (window.__BWRastreioTeste) return Promise.resolve({teste: true});
-    if (TAREFA[modo]) return Promise.resolve(TAREFA[modo]);
+  /* varios = a máscara escolheu UMA pessoa/mão entre várias: o modelo precisa enxergar todas (uma só = mais rápido, para textos e elementos) */
+  function tarefa(modo, varios) {
+    if (window.__BWRastreioTeste) return Promise.resolve({teste: true}); var ch = modo + (varios ? "+" : "");
+    if (TAREFA[ch]) return Promise.resolve(TAREFA[ch]);
     if (!BASE) BASE = import(MP + "/vision_bundle.mjs").then(function (v) { return v.FilesetResolver.forVisionTasks(MP + "/wasm").then(function (fs) { return {v: v, fs: fs}; }); }).catch(function (e) { BASE = null; throw e; });
     return BASE.then(function (b) {
       var op = {baseOptions: {modelAssetPath: MOD[modo], delegate: "CPU"}, runningMode: "VIDEO"};   /* CPU: no iPhone a GPU dá resultado diferente (PENTE FINO 49) */
-      return modo === "mao" ? b.v.HandLandmarker.createFromOptions(b.fs, Object.assign(op, {numHands: 2, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.4}))
-        : b.v.PoseLandmarker.createFromOptions(b.fs, Object.assign(op, {numPoses: 1}));
-    }).then(function (t) { TAREFA[modo] = t; return t; });
+      return modo === "mao" ? b.v.HandLandmarker.createFromOptions(b.fs, Object.assign(op, {numHands: varios ? 4 : 2, minHandDetectionConfidence: 0.4, minTrackingConfidence: 0.4}))
+        : b.v.PoseLandmarker.createFromOptions(b.fs, Object.assign(op, {numPoses: varios ? 4 : 1}));
+    }).then(function (t) { TAREFA[ch] = t; return t; });
   }
   /* um quadro → o ponto pedido (fração da imagem) ou null */
   function detectar(t, modo, img, o, ant) {
@@ -48,15 +49,19 @@
       lista = lista.filter(function (h) { var cx = media(h.l, [0, 9]).x; return o.mao === "e" ? cx < 0.5 || lista.length === 1 : cx >= 0.5 || lista.length === 1; });
       if (lista.length > 1) lista.sort(function (a, b) { return o.mao === "e" ? media(a.l, [9]).x - media(b.l, [9]).x : media(b.l, [9]).x - media(a.l, [9]).x; });
     }
-    var def = PONTOS[modo][o.ponto] || PONTOS[modo][modo === "mao" ? "palma" : "cabeca"];
+    var def = PONTOS[modo][o.ponto] || PONTOS[modo][modo === "mao" ? "palma" : "cabeca"], mao = modo === "mao", ra = img.width / img.height;
     var melhor = null, dist = Infinity;
-    lista.forEach(function (h) { var p = media(h.l, def.i); if (!p) return; var d = ant ? Math.hypot(p.x - ant[0], p.y - ant[1]) : 0; if (d < dist) { dist = d; melhor = {p: p, l: h.l}; } });   /* várias mãos: a mais perto da anterior (continuidade) */
-    if (!melhor) return null;
-    var s = modo === "mao" ? dist2(melhor.l, 0, 9) : dist2(melhor.l, 11, 12);
-    return [melhor.p.x, melhor.p.y, s || 0];
+    lista.forEach(function (h) { var p = media(h.l, def.i, mao); if (!p) return; var d = ant ? Math.hypot((p.x - ant[0]) * ra, p.y - ant[1]) : 0; if (d < dist) { dist = d; melhor = {p: p, l: h.l}; } });   /* várias mãos/pessoas: a mais perto da anterior (continuidade) */
+    if (!melhor || (ant && ant[3] && dist > ant[3])) return null;   /* longe demais do último lugar = é OUTRA pessoa/mão: melhor dizer que perdeu do que pular para ela */
+    return [melhor.p.x, melhor.p.y, tamanho(melhor.l, mao, def === PONTOS.corpo.cabeca, ra) || 0];
   }
-  function media(l, idx) { var x = 0, y = 0, n = 0; idx.forEach(function (i) { var q = l[i]; if (q && (q.visibility == null || q.visibility > 0.3)) { x += q.x; y += q.y; n++; } }); return n ? {x: x / n, y: y / n} : null; }
-  function dist2(l, a, b) { return l[a] && l[b] ? Math.hypot(l[a].x - l[b].x, l[a].y - l[b].y) : 0; }
+  /* MÃO: o Hand Landmarker devolve visibility = 0 em TODOS os pontos (só o de corpo preenche) — filtrar por ela fazia a mão nunca ser achada (22/12) */
+  function media(l, idx, semVis) { var x = 0, y = 0, n = 0; idx.forEach(function (i) { var q = l[i]; if (q && (semVis || q.visibility == null || q.visibility > 0.3)) { x += q.x; y += q.y; n++; } }); return n ? {x: x / n, y: y / n} : null; }
+  function dist2(a, b, ra) { return a && b ? Math.hypot((a.x - b.x) * ra, a.y - b.y) : 0; }   /* ra = largura/altura: sem isso girar a mão num vídeo em pé mudava o "tamanho" */
+  /* tamanho: mão = pulso → base do dedo médio; cabeça = o maior entre orelha a orelha e olhos → boca (de lado ou olhando para baixo um deles encurta, o
+     outro não; os ombros somem atrás de um livro, de um púlpito ou fora do quadro e a máscara encolhia até 1/4); resto do corpo = ombros */
+  function tamanho(l, mao, cabeca, ra) { if (mao) return dist2(l[0], l[9], ra); if (!cabeca || !l[7] || !l[8]) return dist2(l[11], l[12], ra);
+    return Math.max(dist2(l[7], l[8], ra), 2.1 * dist2(media(l, [2, 5], true), media(l, [9, 10], true), ra)); }
   function quadro(fonte, fw, fh, lado) { var k = Math.min(1, (lado || 512) / Math.max(fw, fh)), c = tela("q" + (lado || 512), Math.max(8, Math.round(fw * k)), Math.max(8, Math.round(fh * k))); c.getContext("2d", {willReadFrequently: true}).drawImage(fonte, 0, 0, c.width, c.height); return c; }
   /* ---- rastreador de PONTO ESCOLHIDO: correlação normalizada em tons de cinza, com busca em volta da posição anterior ---- */
   function cinza(c) { var d = c.getContext("2d", {willReadFrequently: true}).getImageData(0, 0, c.width, c.height).data, g = new Float32Array(c.width * c.height); for (var i = 0; i < g.length; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114; return {g: g, w: c.width, h: c.height}; }
@@ -162,15 +167,22 @@
             aoAndar(++feitos / n); if (feitos % 4 === 0) await new Promise(function (ok) { setTimeout(ok, 0); }); } }
       } else if (modo === "area") { await rastrearArea({v: v, fw: fw, fh: fh, n: n, fps: fps, pts: pts, inicio: o.inicio, irQuadro: irQuadro, aoAndar: aoAndar});
       } else {
-        var tf = await tarefa(modo), ant = null; TS += 1000;
-        for (var j = 0; j < n; j++) { if (CANCELAR) throw new Error("cancelado");
-          await irQuadro(j); var p = detectar(tf, modo, quadro(v, fw, fh, 512), o, ant); if (p) { ant = p; pts[j] = [p[0], p[1], p[2], 1]; } else pts[j] = null;
-          aoAndar((j + 1) / n); if (j % 3 === 2) await new Promise(function (ok) { setTimeout(ok, 0); }); }
+        /* o.inicio (máscara): começa no quadro da agulha pela pessoa/mão mais PERTO da máscara e segue a mesma para a frente e para trás.
+           Sem inicio (textos e elementos): do começo ao fim, como sempre foi. */
+        var tf = await tarefa(modo, !!o.inicio), alvo = o.inicio && [o.inicio.x, o.inicio.y], j0 = alvo ? lim(Math.round((o.inicio.t || 0) * fps), 0, n - 1) : 0, prontos = 0, noInicio = null;
+        for (var sen = 1; sen >= (alvo ? -1 : 1); sen -= 2) { var ant = sen < 0 && noInicio || alvo || null, sumiu = 0; TS += 1000;
+          for (var j = sen > 0 ? j0 : j0 - 1; j >= 0 && j < n; j += sen) { if (CANCELAR) throw new Error("cancelado");
+            await irQuadro(j); var p = detectar(tf, modo, quadro(v, fw, fh, 512), o, ant);
+            if (p) { sumiu = 0; pts[j] = [p[0], p[1], p[2], 1]; ant = alvo ? [p[0], p[1], p[2], alcance(p[2], 0)] : p; if (!noInicio) noInicio = ant; }
+            else { pts[j] = null; sumiu++; if (ant && ant[3]) ant[3] = alcance(ant[2], sumiu); }
+            aoAndar(++prontos / n); if (prontos % 3 === 2) await new Promise(function (ok) { setTimeout(ok, 0); }); } }
       }
       var achados = pts.filter(Boolean).length; if (!achados) throw new Error("nao_achei");
       return {fps: fps, fw: fw, fh: fh, pts: preencher(pts), modo: modo, achou: achados / n};
     } finally { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} }   /* solta o player (PENTE FINO 180) */
   }
+  /* até onde a mesma pessoa/mão pode ter ido desde o último quadro em que apareceu (em alturas da imagem) */
+  function alcance(s, sumiu) { return Math.max(0.06, s * Math.min(2.2, 1.2 + sumiu * 0.08)); }
   function r3(v) { return Math.round(v * 1000) / 1000; }
   /* buraco (quadro sem a mão) = reta entre os vizinhos; pontas = o mais perto */
   function preencher(pts) { var n = pts.length, out = new Array(n), ult = -1;

@@ -5,7 +5,7 @@ que rola para o lado); nada estoura; tocar num take troca a faixa para as ferram
 FOLHA só com aquele ajuste e o ajuste vale; ✓ fecha; tocar no vazio volta às ferramentas do projeto; Áudio/Texto abrem submenu com ‹ voltar;
 MÍDIA abre a biblioteca e um toque põe o take; FORMATO troca o formato; rolar a linha do tempo anda no vídeo e tocar faz ela andar sozinha;
 segurar o dedo no take abre as opções; EXPORTAR chama a exportação; desfazer; no PC (1280) continua o layout antigo e ?layout=app liga o novo.
-Uso (na raiz): python3 docs/testes/teste_video_app.py"""
+Uso (na raiz): python3 docs/testes/teste_video_rastreio.py"""
 import http.server, os, socketserver, subprocess, threading
 from playwright.sync_api import sync_playwright
 import os as _o, sys as _s; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import _sem_sri  # noqa: selo SRI fora só no servidor de teste (23/11)
@@ -50,6 +50,8 @@ with sync_playwright() as p:
         pg.set_input_files("#veArq", ["/tmp/teste_rastreio/move.webm"]); pg.wait_for_function("Object.keys(__video.MID).length>=1", timeout=15000); pg.wait_for_timeout(400)
         pg.evaluate("document.querySelector('#veLib [data-mid]').click()"); pg.wait_for_timeout(600)
         vid = pg.evaluate(f"{CL}.find(c=>c.tipo==='video').id")
+        # 22/12: depois de pôr um take a agulha vai para o FIM dele, e o elemento nasce na agulha → voltar ao começo para o fogo ficar POR CIMA do take
+        pg.evaluate("__video.irPara(0)"); pg.wait_for_timeout(400)
         el = pg.evaluate("__video.addElemento('fogo').id"); pg.wait_for_timeout(300)
         c = pg.evaluate(f"{CL}.find(c=>c.id==='{el}')"); ok(c["tipo"] == "elemento" and c["trilha"] != "v1", f"🔥 ELEMENTO entra numa camada por cima ({c['trilha']})")
         pg.evaluate("__video.irPara(1)"); pg.wait_for_timeout(500)

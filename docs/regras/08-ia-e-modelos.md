@@ -6,7 +6,7 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
 
 **Arquivos principais:** docs/supabase/functions/bw-ia*, assets/fotos-nuvem.js, assets/minhas-ias.js
 
-## Regras e erros já vividos nesta área (34)
+## Regras e erros já vividos nesta área (35)
 
 24. Ferramentas de IA/PDF (assistente.html, transcricao.html, pdf.html; categoria MARKETING = marketing.html): a IA e os PDFs rodam NO APARELHO
     (Chrome Gemini Nano / Transformers.js / pdf-lib). Nunca colocar chave de API de IA no site; IA na nuvem só por Edge Function do Supabase
@@ -182,6 +182,12 @@ A IA da plataforma passa sempre por Edge Functions (chave só no Supabase): bw-i
      bw-agente.js). Caixa de pedido da página principal aceita 12 mil letras (era 1.500 e cortava o relatório calada). Conta pura testada no Node (/docs/testes/teste_redes.py + conta à mão).
 379. parâmetro de API de modelo novo se confere no 1º pedido real — a resposta da função leva o `motivo` da queda para a reserva, senão o erro fica escondido atrás de uma resposta que "funciona".
 414. preferência que pode ser do COMPUTADOR ou do PROJETO tem três peças — a global, a do projeto e a que VALE (projeto || global), recalculada num lugar só (pastasAplicar) a cada troca de projeto e no abrir do editor; quem lê usa só a que vale. Atalho de pasta (handle) nunca entra no JSON do projeto: fica num registro à parte com o id do projeto. Neste Chrome de teste, ler de volta do IndexedDB uma pasta do OPFS derruba o navegador — teste de "guardar pasta" usa pasta de mentira (só o nome).
+428. EDITOR DE VÍDEO — ROSTO E MÃO NO RASTREIO (22/12): (a) o Hand Landmarker do MediaPipe devolve `visibility = 0` em TODOS os pontos (só o de corpo
+  preenche) — filtrar a mão por visibilidade fazia ela NUNCA ser achada, e o teste não via porque o detector falso respondia 1; (b) detector falso de
+  teste imita o FORMATO REAL da biblioteca (mesmos campos e valores) e traz sempre DUAS pessoas, a errada primeiro; (c) a máscara passa `inicio` e segue
+  a pessoa/mão mais perto dela, da agulha para a frente e para trás; longe demais do último lugar = perdeu, não pula para outra pessoa; (d) tamanho do
+  rosto não se mede pelos ombros (somem atrás de púlpito, livro ou fora do quadro): orelhas e olhos-boca; (e) distância entre pontos em fração da
+  imagem sempre corrige largura/altura. Modelo novo de IA só é "provado" rodando o modelo de verdade. Teste: `teste_video_mascara_rosto_mao.py`.
 
 ## Pendências abertas (10)
 

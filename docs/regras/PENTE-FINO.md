@@ -1988,3 +1988,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   tamanho/giro do rastreio entra duas vezes e a máscara salta); (e) `pts` tem 5 valores só no modo área ([x, y, tamanho, achou, giro]); o de ponto
   continua com 4 — quem lê usa `BWRastreio.em()`; (f) teste de rastreio usa VÍDEO DE VERDADE com valor conhecido (posição, tamanho, giro) e clica no
   ÚLTIMO item da biblioteca (o primeiro é o vídeo do cenário anterior). Teste: `teste_video_mascara_rastreio.py`.
+428. EDITOR DE VÍDEO — ROSTO E MÃO NO RASTREIO (22/12): (a) o Hand Landmarker do MediaPipe devolve `visibility = 0` em TODOS os pontos (só o de corpo
+  preenche) — filtrar a mão por visibilidade fazia ela NUNCA ser achada, e o teste não via porque o detector falso respondia 1; (b) detector falso de
+  teste imita o FORMATO REAL da biblioteca (mesmos campos e valores) e traz sempre DUAS pessoas, a errada primeiro; (c) a máscara passa `inicio` e segue
+  a pessoa/mão mais perto dela, da agulha para a frente e para trás; longe demais do último lugar = perdeu, não pula para outra pessoa; (d) tamanho do
+  rosto não se mede pelos ombros (somem atrás de púlpito, livro ou fora do quadro): orelhas e olhos-boca; (e) distância entre pontos em fração da
+  imagem sempre corrige largura/altura. Modelo novo de IA só é "provado" rodando o modelo de verdade. Teste: `teste_video_mascara_rosto_mao.py`.
