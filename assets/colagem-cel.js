@@ -68,8 +68,9 @@
   /* os campos de nome, slides e medida moram na barra de cima no PC e no painel FORMATO no celular (o mesmo campo, sem duplicar id) */
   function mudarCasa() { var c = ligado(), cx = $("fcFmtCampos"), an = $("fcDesfazer"); if (!cx || !an) return; ["fcNome", "fcCarBox", "fcLivre"].forEach(function (i) { var e = $(i); if (c) cx.appendChild(e); else if (i === "fcNome") $("fcFmt").before(e); else an.before(e); }); }
 
-  /* iPhone, app instalado: sobra uma faixa embaixo (mesma conta do editor de fotos) */
-  function altura() { var w = document.querySelector(".wrap"); if (!w) return; if (!ligado()) { if (w.__cel) { w.__cel = 0; w.style.height = ""; w.style.bottom = ""; } return; } w.__cel = 1; var f = navigator.standalone === true && innerHeight > innerWidth ? Math.max(screen.width, screen.height) - innerHeight : 0, usa = f >= 20 && f <= 70; w.style.height = usa ? innerHeight + f + "px" : ""; w.style.bottom = usa ? "auto" : ""; }
+  /* iPhone, app instalado: a janela vem ~47 px menor que a tela e o que passa dela NÃO aparece (print do dono, 22/12: a barra de ícones ficou cortada quando a tela
+     era esticada até a altura do aparelho). Então: nunca passar de innerHeight; quando sobra essa faixa, a barra dispensa a folga do risquinho de baixo. */
+  function altura() { var f = navigator.standalone === true && innerHeight > innerWidth ? Math.max(screen.width, screen.height) - innerHeight : 0; H.classList.toggle("tela-curta", f >= 20 && f <= 70); }
   function aplicar() { H.classList.toggle("fc-cel", ligado()); mudarCasa(); altura(); }
   function ligar(o) {
     AO_MUDAR = o.aoMudar; abas(); aplicar();

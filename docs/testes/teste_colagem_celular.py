@@ -58,6 +58,9 @@ with sync_playwright() as p:
         if cel:
             pg.set_viewport_size({"width": 1280, "height": 900}); pg.wait_for_timeout(500); ok(pg.is_visible("#fcFmt") and not pg.locator(".gc-barra").count() and pg.is_visible("#fcDir"), "tela larga: volta ao layout do PC")
         ok(not erros, f"sem erro de página ({erros[:2]})"); ctx.close()
+    # iPhone com o app instalado: janela 47 px menor que a tela — a barra de ícones tem de ficar DENTRO da janela (print do dono, 22/12)
+    ctx = b.new_context(viewport={"width": 390, "height": 797}, screen={"width": 390, "height": 844}, service_workers="block", has_touch=True); ctx.route("**/*", rota); pg = ctx.new_page(); pg.add_init_script("Object.defineProperty(navigator,'standalone',{value:true})")
+    pg.goto(BASE + "colagem.html"); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(500); q = pg.evaluate("[...document.querySelectorAll('#fcAbas button')].map(b=>b.getBoundingClientRect().bottom)"); ok(max(q) <= 797 and max(q) > 770, f"app instalado no iPhone: ícones inteiros dentro da janela ({max(q)} de 797)"); ctx.close()
     b.close()
 srv.shutdown()
 print("\n" + ("✅ 0 falhas" if not falhas else f"❌ {len(falhas)} falha(s)")); raise SystemExit(1 if falhas else 0)
