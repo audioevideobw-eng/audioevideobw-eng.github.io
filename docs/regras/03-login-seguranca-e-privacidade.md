@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (99)
+## Regras e erros já vividos nesta área (100)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -492,6 +492,10 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 423. EDITOR DE FOTOS SEM AMARELO (21/12, dono): destaque branco em qualquer modo. Causas de amarelo que sobra: --bw-ambar vem do modo, e a pele global dos botões
      (brightway.css, html.bw-foco) pinta por NOME de classe (.pr-bt, .ed-b, .pg-bt…) com !important: classe nova pode herdar moldura sem querer. Fundo branco pede
      letra ESCURA (branco no branco sumiu em PRONTO). CSS novo vai no ÚLTIMO <style> da página: o primeiro (bwAntiMoldura) é apagado ao abrir. teste_fotos_compacto mede.
+424. LOGIN E SENHA (21/12): link de "esqueci a senha" NÃO pode usar PKCE — o e-mail abre em outro navegador (app do iPhone → Safari) e lá não existe o código
+     guardado: a senha não salvava. O pedido vai direto em /auth/v1/recover (sem code_challenge), volta em login.html?recuperar=1 com a sessão no #, que é tirada do endereço
+     antes de carregar as bibliotecas. PKCE continua ligado para Google e login. usuarioAtual() precisa devolver app_metadata/user_metadata (sem isso CRIAR SENHA do Google nunca
+     aparecia). Supabase SEM SMTP próprio só manda e-mail para quem é da equipe do projeto. Teste: teste_login_senha (biblioteca real + servidor falso).
 338. lista compartilhada entre projetos (mídia) é filtrada pelo projeto em TODO lugar que lista ou trabalha em cima dela (biblioteca, preparo, cópia, decupagem) — filtrar só a tela deixa o trabalho de fundo rodando na mídia dos outros. Trocar de projeto redesenha a biblioteca (regra 140).
 380. antes de tirar um jeito de entrar, CONTAR no banco quem só entra por ele (auth.users → providers + senha vazia) e dar a ponte (entrar uma vez → criar senha).
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.

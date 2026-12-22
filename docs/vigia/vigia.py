@@ -119,6 +119,8 @@ if lg and "signUp(" in lg and "emailRedirectTo" not in lg:
     problemas.append("login.html: signUp sem emailRedirectTo (confirmação de e-mail volta para o Site URL/localhost)")
 if lg and "?google=1" not in lg:
     problemas.append("login.html: volta do Google sem ?google=1 (não vai direto ao painel)")
+if lg and ("resetPasswordForEmail" in lg or "/auth/v1/recover" not in lg):
+    problemas.append("login.html: esqueci a senha com PKCE (link não funciona em outro navegador)")
 if 'flowType: "pkce"' not in sync:
     problemas.append("assets/bw-sync.js: login PKCE desligado (flowType pkce)")
 # 7.3 ícones do app: quadrados e do tamanho declarado

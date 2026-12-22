@@ -219,10 +219,15 @@ footer b{color:var(--gold)}
 #evDossie>.bw-card:first-child{grid-column:1/-1}
 @media(max-width:899px){#evDossie{grid-template-columns:1fr}}
 @media(max-width:899px){#loginGrid{grid-template-columns:1fr!important;min-height:0!important;margin-top:20px!important;gap:24px!important}}
+.l-olho{position:relative;display:block;width:100%}.l-olho>input{width:100%!important;box-sizing:border-box;padding-right:48px!important}
+.l-olho>input::-ms-reveal,.l-olho>input::-ms-clear{display:none}
+.l-olho-bt{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border:0;background:none;color:var(--m-texto2,#9aa0ab);cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.l-olho-bt svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.l-olho-bt.on{color:var(--m-texto,#fff)}.l-olho-bt.on .risco{display:none}
+.l-olho-bt:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .l-aceites{display:grid;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid var(--m-linha,rgba(255,255,255,.14));border-radius:12px}
 .l-aceite{display:flex!important;gap:10px;align-items:flex-start;text-transform:none!important;letter-spacing:0!important;font:500 14px/1.45 Inter,sans-serif!important;color:var(--m-texto,#E6ECF7)!important;cursor:pointer}
 .l-aceite input{width:20px!important;height:20px;flex:0 0 20px;margin:1px 0 0!important;accent-color:#E8B54A}
-.l-aceite a,.l-aviso18 a{color:var(--m-dest,#E8B54A)}
+.l-aceite a,.l-aviso18 a{color:var(--m-texto,#E6ECF7);text-decoration:underline}
 .l-google{margin-top:14px;padding-top:12px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));font:500 12.5px/1.45 Inter,sans-serif;color:var(--m-texto2,#9aa0ab);display:grid;gap:2px}
 .l-google a{color:var(--m-texto,#E6ECF7);text-decoration:underline}
 .l-aviso18{margin-top:10px;font:500 12.5px/1.45 Inter,sans-serif;color:var(--m-texto2,#9aa0ab)}
@@ -234,6 +239,15 @@ footer b{color:var(--gold)}
 <script>
 /* 29/11 (dono): APP INDEPENDENTE — ?app=ID&volta=PAGINA: a mesma Conta BW, com o nome do app; depois de entrar volta para o app.
    Só aceita volta para uma página deste site (sem "//", sem ":"). */
+/* 21/12: link "esqueci a senha". O e-mail costuma abrir em OUTRO navegador (app do iPhone → Safari), e o código do PKCE só vale no navegador que pediu.
+   Por isso esse link vem com a sessão no # (fluxo implícito): guardamos só na memória e limpamos o endereço antes de carregar qualquer coisa. */
+(function () {
+  var h = new URLSearchParams(location.hash.replace(/^#/, "")), q = new URLSearchParams(location.search);
+  if (h.get("access_token") && h.get("refresh_token") && h.get("type") === "recovery") {
+    window.__bwRec = { access_token: h.get("access_token"), refresh_token: h.get("refresh_token") };
+    history.replaceState(null, "", location.pathname + "?recuperar=1");
+  } else if (q.has("recuperar") && (h.get("error") || h.get("error_code"))) { window.__bwRecErro = 1; history.replaceState(null, "", location.pathname + "?recuperar=1"); }
+})();
 window.BWVolta = (function () {
   var q = new URLSearchParams(location.search), v = q.get("volta") || "", app = q.get("app") || "";
   if (!/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(v)) v = "";
@@ -404,7 +418,7 @@ async function sessao() {
 async function usuarioAtual() {
   const s = await sessao();
   if (!s) return null;
-  return { email: s.user.email, id: s.user.id, criado: s.user.created_at };
+  return { email: s.user.email, id: s.user.id, criado: s.user.created_at, app_metadata: s.user.app_metadata, user_metadata: s.user.user_metadata };
 }
 
 function sessaoLocal() { return load(KEY, VER, null); }
@@ -433,12 +447,34 @@ async function cadastrar(email, senha, nome) {
   return data;
 }
 
+/* pedido direto (sem PKCE) para o link funcionar em qualquer navegador ou aparelho */
 async function recuperar(email) {
-  const sb = clienteSB(); if (!sb) throw new Error("Autenticação não configurada.");
-  const { error } = await sb.auth.resetPasswordForEmail(email, {
-    redirectTo: location.origin + location.pathname + "#recuperar",
-  });
-  if (error) throw error;
+  const c = credenciais(); if (!c.url || !c.anon) throw new Error("Autenticação não configurada.");
+  email = String(email || "").trim(); if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error("Digite o e-mail da sua conta.");
+  const volta = location.origin + location.pathname + "?recuperar=1";
+  const r = await fetch(c.url.replace(/\/+$/, "") + "/auth/v1/recover?redirect_to=" + encodeURIComponent(volta), {
+    method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+  if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.msg || e.message || e.error_description || "Não deu para enviar agora."); }
+}
+
+/* chegou pelo link do e-mail: liga a sessão que veio no link */
+async function sessaoDoLink() {
+  const k = window.__bwRec; if (!k) return null; window.__bwRec = null;
+  const sb = clienteSB(); if (!sb) return null;
+  if (sb.auth.initialize) { try { await sb.auth.initialize(); } catch (e) { } }
+  const { data, error } = await sb.auth.setSession(k);
+  if (error || !data || !data.session) return null;
+  save(KEY, VER, { email: data.session.user.email, id: data.session.user.id, em: Date.now() });
+  return data.session.user;
+}
+
+/* confere a senha de hoje sem mexer na sessão aberta */
+async function conferirSenha(email, senha) {
+  const c = credenciais(), base = c.url.replace(/\/+$/, "") + "/auth/v1/", h = { apikey: c.anon, "Content-Type": "application/json" };
+  const r = await fetch(base + "token?grant_type=password", { method: "POST", headers: h, body: JSON.stringify({ email, password: senha }) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 429 ? "rate limit" : r.status === 400 ? "A senha atual não confere." : (d.msg || "Não deu para conferir agora."));
+  try { await fetch(base + "logout?scope=local", { method: "POST", headers: Object.assign({}, h, { Authorization: "Bearer " + d.access_token }) }); } catch (e) { }
 }
 
 /* login social (OAuth): redireciona para o Google e volta para o painel.
@@ -455,9 +491,11 @@ async function entrarComGoogle() {
 
 async function trocarSenha(novaSenha) {
   const sb = clienteSB(); if (!sb) throw new Error("Autenticação não configurada.");
-  const { error } = await sb.auth.updateUser({ password: novaSenha });
+  const { error } = await sb.auth.updateUser({ password: novaSenha, data: { senha_criada: true } });
   if (error) throw error;
 }
+
+async function sairDosOutros() { const sb = clienteSB(); const r = await sb.auth.signOut({ scope: "others" }); if (r && r.error) throw r.error; }
 
 async function sair() {
   const sb = clienteSB();
@@ -485,7 +523,7 @@ async function testarConexao() {
   }
 }
 
-return { cadastrar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, usuarioAtual };
+return { cadastrar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, sessaoDoLink, conferirSenha, sairDosOutros, usuarioAtual };
 })();
 /* ===== modules/login.js ===== */
 MOD['modules/login'] = (function() {
@@ -509,20 +547,37 @@ function aceiteHtml() {
 }
 function aceiteOk() { return !!(($("#lMaior") || {}).checked && ($("#lTermos") || {}).checked); }
 
+/* 21/12 (dono): OLHO na senha — mostra e esconde o que foi digitado; volta a esconder sozinho ao enviar */
+const OLHO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="risco" d="M4 4l16 16"/></svg>';
+function ligarOlhos(raiz) {
+  (raiz || document).querySelectorAll('input[type="password"]:not([data-olho])').forEach(i => {
+    i.setAttribute("data-olho", "1"); i.setAttribute("autocapitalize", "none"); i.setAttribute("autocorrect", "off"); i.spellcheck = false;
+    const cx = document.createElement("div"); cx.className = "l-olho"; if (i.style.flex) { cx.style.flex = i.style.flex; cx.style.minWidth = i.style.minWidth; }
+    i.parentNode.insertBefore(cx, i); cx.appendChild(i);
+    const b = document.createElement("button"); b.type = "button"; b.className = "l-olho-bt"; b.innerHTML = OLHO; cx.appendChild(b);
+    const por = v => { i.type = v ? "text" : "password"; b.classList.toggle("on", v); b.setAttribute("aria-pressed", v); b.setAttribute("aria-label", v ? "Esconder a senha" : "Mostrar a senha"); b.title = v ? "Esconder a senha" : "Mostrar a senha"; };
+    por(false); b.onmousedown = e => e.preventDefault();   /* não tira o foco (nem fecha o teclado do celular) */
+    b.onclick = () => { const p = i.selectionStart; por(i.type === "password"); try { if (document.activeElement === i && p != null) i.setSelectionRange(p, p); } catch (e) { } };
+    i.__esconder = () => por(false);
+  });
+}
+function esconderSenhas() { document.querySelectorAll("[data-olho]").forEach(i => i.__esconder && i.__esconder()); }
+function senhaFraca(v) { return v.length < 8 || !/[A-Za-zÀ-ÿ]/.test(v) || !/\d/.test(v); }
+
 function render() {
   const box = $("#lBox"); if (!box) return;
   const t = {
     entrar: { h: "Entrar", sub: "Use o e-mail e a senha da sua conta BW.", btn: "Entrar",
-      campos: `<div><label>E-mail</label><input id="lEmail" type="email" placeholder="voce@email.com"></div>
-               <div><label>Senha</label><input id="lSenha" type="password" placeholder="••••••••"></div>` },
+      campos: `<div><label>E-mail</label><input id="lEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="voce@email.com"></div>
+               <div><label>Senha</label><input id="lSenha" type="password" autocomplete="current-password" placeholder="••••••••"></div>` },
     cadastrar: { h: "Criar conta", sub: "Crie com e-mail e senha e já entre — sem esperar liberação.", btn: "Criar minha conta e entrar",
       campos: `<div><label>Seu nome</label><input id="lNome" type="text" placeholder="Nome completo"></div>
-               <div><label>E-mail</label><input id="lEmail" type="email" placeholder="voce@email.com"></div>
-               <div><label>Senha (mín. 8, com letras e números)</label><input id="lSenha" type="password" placeholder="mínimo 8"></div>` },
+               <div><label>E-mail</label><input id="lEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="voce@email.com"></div>
+               <div><label>Senha (mín. 8, com letras e números)</label><input id="lSenha" type="password" autocomplete="new-password" placeholder="mínimo 8"></div>` },
     recuperar: { h: "Recuperar senha", sub: "Enviamos um link de redefinição para o seu e-mail.", btn: "Enviar link",
-      campos: `<div><label>E-mail</label><input id="lEmail" type="email" placeholder="voce@email.com"></div>` },
-    trocar: { h: "Definir nova senha", sub: "Chegou pelo link do e-mail? Defina a nova senha aqui.", btn: "Salvar nova senha",
-      campos: `<div><label>Nova senha (mín. 8, com letras e números)</label><input id="lSenha" type="password" placeholder="mínimo 8"></div>` },
+      campos: `<div><label>E-mail</label><input id="lEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="voce@email.com"></div>` },
+    trocar: { h: "Definir nova senha", sub: window.__bwRecConta ? "Conta: " + esc(window.__bwRecConta) : "Defina a nova senha da sua conta.", btn: "Salvar nova senha",
+      campos: `<div><label>Nova senha (mín. 8, com letras e números)</label><input id="lSenha" type="password" autocomplete="new-password" placeholder="mínimo 8"></div>` },
   }[modo];
 
   box.classList.add("bw-auth");
@@ -539,6 +594,7 @@ function render() {
         : `<a href="#login" onclick="window.__lModo('entrar');return false">← Voltar para entrar</a>`}
     </div>
     ${modo === "entrar" ? `<div class="l-google"><a href="#login" id="lGoogle">Minha conta foi criada com o Google</a><span>Entre por aqui uma vez e crie a sua senha.</span></div>` : ""}`;
+  ligarOlhos(box);
   box.querySelectorAll("input").forEach(i => i.onkeydown = ev => { if (ev.key === "Enter") agir(); });
   $("#lGo").onclick = agir;
   const gg = $("#lGoogle");
@@ -560,7 +616,7 @@ async function agir() {
   const email = ($("#lEmail") || {}).value || "", senha = ($("#lSenha") || {}).value || "";
   const nome = ($("#lNome") || {}).value || "";
   try {
-    $("#lGo").disabled = true;
+    $("#lGo").disabled = true; esconderSenhas();
     if (modo === "entrar") {
       await auth.entrar(email, senha);
       mostrar("Entrou! Voltando ao painel…", true);
@@ -582,8 +638,8 @@ async function agir() {
     } else if (modo === "trocar") {
       if (senha.length < 8 || !/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha)) throw new Error("A senha precisa de pelo menos 8 caracteres, com letras e números.");
       await auth.trocarSenha(senha);
-      mostrar("Senha alterada! Entre com a nova.", true);
-      modo = "entrar"; render();
+      mostrar("✓ Senha alterada! Entrando…", true);
+      setTimeout(() => { location.href = window.BWVolta.url; }, 900);
     }
   } catch (e) {
     mostrar(traduzErro(e));
@@ -597,7 +653,12 @@ function traduzErro(e) {
   if (/Invalid login/i.test(m)) return "E-mail ou senha incorretos.";
   if (/not confirmed/i.test(m)) return "Esta conta ainda está sem liberação. Toque em Esqueci a senha para liberar pelo e-mail, ou fale com a gente.";
   if (/already registered/i.test(m)) return "Este e-mail já tem conta — use Entrar.";
-  if (/rate limit/i.test(m)) return "Muitas tentativas. Aguarde um minuto.";
+  if (/rate limit|only request this after/i.test(m)) return "Muitas tentativas. Aguarde um minuto.";
+  if (/different from the old|same.password/i.test(m)) return "A nova senha precisa ser diferente da atual.";
+  if (/weak|at least|should contain/i.test(m)) return "Senha fraca: use pelo menos 8 caracteres, com letras e números.";
+  if (/session missing|session_not_found|jwt expired/i.test(m)) return "O link venceu ou já foi usado. Peça um novo em Esqueci a senha.";
+  if (/not authorized/i.test(m)) return "O envio de e-mail ainda não está liberado para este endereço. Fale com a gente.";
+  if (/failed to fetch|networkerror|load failed/i.test(m)) return "Sem conexão com o servidor. Confira a internet e tente de novo.";
   if (/não configurada/i.test(m)) return "A autenticação ainda não foi configurada — veja o passo a passo abaixo.";
   return m;
 }
@@ -637,10 +698,7 @@ function init() {
   render();
   initConfig();
 
-  /* link do e-mail de recuperação volta com hash #recuperar + token na URL */
-  if (location.hash.startsWith("#recuperar") || /type=recovery/.test(location.hash)) {
-    modo = "trocar"; render();
-  }
+  /* 21/12: o formulário de nova senha só abre com a sessão do link confirmada (boot) — antes abria sem sessão e dava erro ao salvar */
 }
 
 /* estado para o main: logado ou não */
@@ -650,7 +708,7 @@ async function estado() {
   return u ? { modo: "logado", usuario: u } : { modo: "deslogado" };
 }
 
-return { estado, init, initConfig };
+return { estado, init, initConfig, ligarOlhos, esconderSenhas, senhaFraca, traduzErro };
 })();
 /* ===== login_main.js ===== */
 MOD['login_main'] = (function() {
@@ -662,6 +720,18 @@ const login = MOD['modules/login'];
 
 async function boot() {
   login.init();
+  new MutationObserver(() => login.ligarOlhos()).observe(document.body, { childList: true, subtree: true });
+  const pediu = new URLSearchParams(location.search).has("recuperar") || location.hash.startsWith("#recuperar");
+  if (pediu) {
+    let dono = null;
+    try { dono = await auth.sessaoDoLink(); } catch (e) { }
+    if (dono) { window.__bwRecConta = dono.email; window.__lModo("trocar"); const g = $("#loginGrid"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center" }); return; }
+    /* link antigo (com código, no mesmo navegador que pediu) ainda funciona */
+    if (/[?&]code=/.test(location.search)) { const v = await auth.usuarioAtual(); if (v) { window.__bwRecConta = v.email; history.replaceState(null, "", location.pathname + "?recuperar=1"); window.__lModo("trocar"); return; } }
+    window.__lModo("recuperar");
+    $("#lMsg").innerHTML = '<div class="note" style="color:var(--dn)">O link venceu ou já foi usado. Peça um novo aqui.</div>';
+    history.replaceState(null, "", location.pathname); return;
+  }
   const top = $("#lTop");
   if (!top) return;
   try {
@@ -707,6 +777,16 @@ async function boot() {
               <button class="bw-btn bw-btn--vidro" id="lExportar">Baixar meus dados</button>
               <button class="bw-btn bw-btn--vidro" id="lExcluir" style="color:var(--dn);border-color:rgba(242,104,107,.4)">Excluir minha conta</button>
             </div>
+            ${semSenha ? "" : `<div id="lTrocaBox" style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px">
+              <div style="font-weight:700;font-size:13px;letter-spacing:.04em">TROCAR MINHA SENHA</div>
+              <div style="display:grid;gap:8px;margin-top:8px;max-width:420px">
+                <input id="lSenhaAtual" type="password" autocomplete="current-password" placeholder="Senha atual" style="font-size:16px">
+                <input id="lSenhaNova" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8, letras e números)" style="font-size:16px">
+                <label class="l-aceite"><input type="checkbox" id="lSairOutros"> <span>Sair da conta nos outros aparelhos</span></label>
+                <button class="bw-btn bw-btn--vidro" id="lTrocar" style="justify-self:start">Salvar nova senha</button>
+              </div>
+              <div class="note" id="lTrocaMsg" style="margin-top:8px"></div>
+            </div>`}
             <div class="note" id="lContaMsg" style="margin-top:8px">Seus dados são só seus: baixe uma cópia quando quiser ou apague a conta e tudo o que está nela (LGPD).</div>
             <div style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px">
               <div style="font-weight:700;font-size:13px;letter-spacing:.04em">MEUS BACKUPS</div>
@@ -719,18 +799,34 @@ async function boot() {
         </div>`;
       const s = $("#lSair");
       if (s) s.onclick = async () => { await auth.sair(); location.reload(); };
+      const tr = $("#lTrocar");
+      if (tr) tr.onclick = async () => {
+        const at = $("#lSenhaAtual").value, nv = $("#lSenhaNova").value, m = $("#lTrocaMsg");
+        const diz = (t, ok) => { m.textContent = t; m.style.color = ok ? "var(--up)" : "var(--dn)"; };
+        if (!at) return diz("Digite a senha atual.");
+        if (login.senhaFraca(nv)) return diz("A nova senha precisa de pelo menos 8 caracteres, com letras e números.");
+        if (at === nv) return diz("A nova senha precisa ser diferente da atual.");
+        login.esconderSenhas(); tr.disabled = true; diz("Salvando…", true);
+        try {
+          await auth.conferirSenha(u.email, at);
+          await auth.trocarSenha(nv);
+          let fim = "✓ Senha trocada. Use a nova no próximo acesso.";
+          if ($("#lSairOutros").checked) { try { await auth.sairDosOutros(); fim = "✓ Senha trocada, e os outros aparelhos saíram da conta."; } catch (e) { fim = "✓ Senha trocada, mas não deu para sair dos outros aparelhos."; } }
+          $("#lSenhaAtual").value = $("#lSenhaNova").value = ""; diz(fim, true);
+        } catch (e) { diz(login.traduzErro(e)); }
+        finally { tr.disabled = false; }
+      };
       const cs = $("#lCriarSenha");
       if (cs) cs.onclick = async () => {
         const v = ($("#lNovaSenha") || {}).value || "", m = $("#lCriarSenhaMsg");
         const diz = (t, ok) => { if (m) { m.textContent = t; m.style.color = ok ? "var(--up)" : "var(--dn)"; } };
-        if (v.length < 8 || !/[A-Za-zÀ-ÿ]/.test(v) || !/\d/.test(v)) return diz("A senha precisa de pelo menos 8 caracteres, com letras e números.");
+        if (login.senhaFraca(v)) return diz("A senha precisa de pelo menos 8 caracteres, com letras e números.");
         try {
           cs.disabled = true;
           await auth.trocarSenha(v);
-          try { await auth.clienteSB().auth.updateUser({ data: { senha_criada: true } }); } catch (e) { }
           $("#lNovaSenha").value = "";
           diz("✓ Senha criada. Agora você entra com " + u.email + " e essa senha.", true);
-        } catch (e) { diz((e && e.message) || "Não deu para salvar a senha agora."); }
+        } catch (e) { diz(login.traduzErro(e)); }
         finally { cs.disabled = false; }
       };
       ligarConta(u);
