@@ -94,10 +94,21 @@
     if (!a.texto && !a.erro) return '<div class="bwg-ac"><h4>' + tit + '</h4><div class="bwg-resp"><span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Procurando: ' + esc(a.pergunta || "") + "</div></div>";
     if (a.erro) return '<div class="bwg-ac"><h4>' + tit + '</h4><div class="bwg-resp">' + esc(a.erro) + '</div><div class="bwg-acs"><button type="button" class="bwg-b ok" data-g="pesq" data-i="' + i + '" data-m="' + esc(a.modo) + '">↺ TENTAR DE NOVO</button></div></div>';
     var li = function (f) { return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(String(f.n)) + "</b><span>" + esc(f.titulo) + "<small>" + esc(f.info || "") + "</small></span></a></li>"; }, us = (a.fontes || []).filter(function (f) { return f.usada; }), re = (a.fontes || []).filter(function (f) { return !f.usada; });
-    return '<div class="bwg-ac feito"><h4>' + tit + '</h4><div class="bwg-resp">' + esc(a.texto).replace(/\n+/g, "<br><br>").replace(/\[(\d+(?:, \d+)*)\]/g, '<sup class="bwg-n">$1</sup>') + "</div>" + (us.length ? '<ul class="bwg-fontes">' + us.map(li).join("") + "</ul>" : "") +
+    return '<div class="bwg-ac feito bwg-pub"><h4>' + tit + '</h4><div class="bwg-resp">' + esc(a.texto).replace(/\n+/g, "<br><br>").replace(/\[(\d+(?:, \d+)*)\]/g, '<sup class="bwg-n">$1</sup>') + "</div>" + (us.length ? '<ul class="bwg-fontes">' + us.map(li).join("") + "</ul>" : "") +
       (re.length ? '<details class="bwg-mais"><summary>' + (us.length ? "Outros achados (" : "O que apareceu na busca (") + re.length + ')</summary><ul class="bwg-fontes">' + re.map(li).join("") + "</ul></details>" : "") + (a.modo === "ciencia" ? '<div class="bwg-sub">Resumo feito por IA a partir dos resumos dos artigos. Antes de decidir algo importante, abra o estudo.</div>' : "") +
-      '<div class="bwg-acs"><button type="button" class="bwg-b" data-g="copiarPesq" data-i="' + i + '">⧉ COPIAR</button>' + outro + "</div></div>";
+      '<div class="bwg-acs"><button type="button" class="bwg-b" data-g="copiarPesq" data-i="' + i + '">⧉ COPIAR</button>' + BT_PDF(i) + outro + "</div></div>";
   }
+  /* ===== PDF (22/12, dono: "faça uma pesquisa e gere um arquivo de texto pdf"): botão na resposta e pedido falado ("… e gera um PDF", "transforma em PDF") ===== */
+  var RE_PDF = /[ ,.;]*(?:(?:e|depois|aí|ai)[ ,]+)?(?:(?:me |já )?(?:ger[ae]r?|cri[ae]r?|faz|fa[çc]a|fazer|mont[ae]r?|mand[ae]r?|salv[ae]r?|coloc[ao]r?|coloque|transform[ae]r?|export[ae]r?|baix[ae]r?|entreg(?:a|ue|ar)|quero|pass[ae])[^.!?]{0,40}?\bpdf\b(?: (?:com|disso|para mim|pra mim|por favor)[^.!?]{0,30})?|em (?:um )?(?:arquivo )?(?:de texto )?(?:em )?pdf)[ .!?]*$/i;
+  function querPdf(texto) { return /\bpdf\b/i.test(texto) && !/lembr|tarefa|agend|avis|tenho que/i.test(texto) && RE_PDF.test(texto); }
+  function pdfAtual(i) { var a = i != null ? ESTADO.acoes[i] : (ESTADO.acoes || []).filter(function (x) { return x.texto && !x.erro && /^(pesquisar|responder)$/.test(x.tipo); }).slice(-1)[0]; return a || (i == null ? ESTADO.ultResp : null); }
+  function abrirPdf(a) {
+    if (!a || !a.texto) return Promise.resolve("Ainda não tenho resposta para pôr no PDF. Peça a pesquisa primeiro."); status("Montando o PDF…");
+    var lib = window.BWRespostaPDF ? Promise.resolve() : new Promise(function (ok, erro) { var s = document.createElement("script"); s.src = "assets/bw-resposta-pdf.js?v=1"; s.onload = ok; s.onerror = function () { s.remove(); erro(new Error("Sem internet para montar o PDF.")); }; document.head.appendChild(s); });
+    return lib.then(function () { return a._pdf || BWRespostaPDF.gerar({ titulo: a.pergunta || a.perg || "Resposta", texto: a.texto, fontes: a.fontes, modo: a.tipo === "pesquisar" ? a.modo : "", tipo: a.tipo === "pesquisar" ? (a.modo === "ciencia" ? "Pesquisa em estudos científicos" : "Pesquisa na internet") : "Resposta do assistente" }); })
+      .then(function (r) { a._pdf = r; return BWRespostaPDF.entregar(r); }).then(function (m) { return m === "toque" ? "PDF pronto. Toque em 📄 PDF para guardar ou enviar." : m === "cancelado" ? "O PDF está pronto. Toque em 📄 PDF quando quiser." : "✓ PDF pronto."; }, function (e) { return e && e.message || "Não consegui montar o PDF agora."; });
+  }
+  var BT_PDF = function (i) { return '<button type="button" class="bwg-b" data-g="pdfResp" data-i="' + i + '">📄 PDF</button>'; };
   function textoPesquisa(a) { return a.pergunta + "\n\n" + a.texto + "\n\nFontes:\n" + (a.fontes || []).filter(function (f) { return f.usada; }).map(function (f) { return "[" + f.n + "] " + f.titulo + (f.info ? " (" + f.info + ")" : "") + " " + f.url; }).join("\n"); }
 
   /* ================= COMPRA NO CARTÃO (22/12): "comprei uma TV de 2 mil em 10x no Nubank" — as contas são as de bw-cartao.js, as mesmas dos LANÇAMENTOS ================= */
@@ -526,7 +537,7 @@
     var hist = (ESTADO.hist || []).slice(-4).map(function (h) { return "Pessoa: " + h.q + "\nAssistente: " + h.r; }).join("\n");
     try {
       var r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": PUB },
-        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se a pessoa pedir para lançar, apagar, concluir, mudar ou abrir algo, NUNCA diga que não consegue: diga que é só pedir assim, ex. \"apaga a reunião de quinta\". Se não souber ou se a informação muda com o tempo, não chute: diga para pedir \"pesquisa ...\", que você procura na internet ou nos estudos científicos. Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
+        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se a pessoa pedir para lançar, apagar, concluir, mudar ou abrir algo, NUNCA diga que não consegue: diga que é só pedir assim, ex. \"apaga a reunião de quinta\". Se não souber ou se a informação muda com o tempo, não chute: diga para pedir \"pesquisa ...\", que você procura na internet ou nos estudos científicos. Você também entrega a resposta em PDF: é só pedir \"... e gera um PDF\". Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
       var j = await r.json().catch(function () { return {}; }); marcarErro(r, j); anotar(j); return r.ok && j.texto ? String(j.texto).replace(/[*#_`]/g, "").trim().slice(0, 600) : "";
     } catch (e) { return ""; }
   }
@@ -1010,7 +1021,7 @@
   }
   function fechar() { parar(); calar(); painel.hidden = true; fab.classList.remove("ouvindo"); }
   function status(html) { var s = painel.querySelector(".bwg-st"); if (s) s.innerHTML = html; }
-  var EXEMPLOS = ["Como está meu dia?", "Lance 30 reais de lanche", "Me lembra de ligar pro cliente amanhã às 10", "Conta de luz de 250 que vence dia 20", "Comprei uma TV de 2 mil em 10x no Nubank", "O que os estudos dizem sobre dormir pouco?", "Pesquisa as regras do MEI", "O que eu tenho amanhã?", "Conta uma piada"];
+  var EXEMPLOS = ["Como está meu dia?", "Lance 30 reais de lanche", "Me lembra de ligar pro cliente amanhã às 10", "Conta de luz de 250 que vence dia 20", "Comprei uma TV de 2 mil em 10x no Nubank", "O que os estudos dizem sobre dormir pouco?", "Pesquisa as regras do MEI e gera um PDF", "O que eu tenho amanhã?", "Conta uma piada"];
   function desenhar() {
     var semVoz = !SR && !(navigator.mediaDevices && window.MediaRecorder);
     painel.innerHTML = '<div class="bwg-cab">' + avatar(32) + '<b>' + esc((window.BWAssistente ? BWAssistente.nome() : "Assistente").toUpperCase()) + '</b><button type="button" class="aj" data-g="ajustes" aria-label="Ajustes do agente" title="Ajustes">⚙</button><button type="button" class="x" data-g="fechar" aria-label="Fechar">✕</button></div>' +
@@ -1115,8 +1126,11 @@
       if (window.BWRedesPagina) { try { fechar(); } catch (e) { } BWRedesPagina.colar(txt); return; }
       try { sessionStorage.setItem("bw_redes_colado", txt); } catch (e) { }
       setTimeout(function () { location.href = "redes.html?colar=1"; }, 700); return; }
+    /* 22/12 PDF: "… e gera um PDF" = responde/pesquisa e já monta; "transforma em PDF" sozinho = a última resposta */
+    var pdf = querPdf(txt), pedido = pdf ? txt.replace(RE_PDF, "").trim() : txt, antes = pdf ? pdfAtual() : null;
+    if (pdf && (pedido.length < 4 || /^(ent[aã]o|agora|ok|isso|essa resposta|a resposta|a pesquisa|essa pesquisa|por favor)$/i.test(pedido))) { var mp0 = await abrirPdf(antes); status(mp0); lembrar(txt, mp0); falar(mp0, ESTADO.porVoz ? continuar : null); return; }
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
-    var r = await entender(txt);
+    var r = await entender(pdf ? pedido : txt);
     ESTADO.acoes = r.acoes; ESTADO.via = r.via; ESTADO.pq = (ESTADO.pq || 0) + 1;
     var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao|mexer|evento|cache|contato/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "compra_cartao" || (a.cartao && a.vence && (a.onde !== "evento" || a.eventoId))) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
     desenharAcoes(r.resposta);
@@ -1147,6 +1161,8 @@
     if (pend && !auto) status("Entendido (" + esc(r.via) + "). Confira e toque em ✓ " + (ESTADO.acoes.some(function (a) { return a.tipo === "mexer"; }) ? "FAZER" : "LANÇAR") + (ESTADO.porVoz && SR ? " — ou diga “sim”." : "."));
     if (pend) { var rs = resumo(ESTADO.acoes.filter(function (a) { return !a.feito; })); histR.push(rs); falas.push(rs); }
     lembrar(txt, histR.join(" "));
+    r.acoes.forEach(function (a) { if (/^(pesquisar|responder)$/.test(a.tipo) && a.texto && !a.erro) { a.perg = pedido; ESTADO.ultResp = a; } });
+    if (pdf) { var alvoPdf = r.acoes.filter(function (a) { return a === ESTADO.ultResp; })[0]; if (alvoPdf) { var mp1 = await abrirPdf(alvoPdf); status(mp1); falas.push(mp1.replace(/^✓ /, "")); } }
     var lanc = ESTADO.acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao/.test(a.tipo); }); if (lanc.length) ESTADO.anteriores = lanc;   /* "mexer" não entra: o "muda para…" seguinte é sobre um item novo */
     if (encerra) { status("Até mais! Toque no robô quando precisar."); falar(falas.join(" ")); return; }
     if (auto && pend) { lancarTodas(ESTADO.porVoz ? continuar : null); return; }
@@ -1197,7 +1213,7 @@
     box.innerHTML = ESTADO.acoes.map(function (a, i) {
       if (a.tipo === "resumo_dia") return '<div class="bwg-ac feito"><h4>☀️ SEU DIA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "fim" || a.tipo === "ajustar") return '<div class="bwg-ac feito"><h4>' + (a.tipo === "fim" ? "👋 ATÉ MAIS" : "✎ AJUSTADO") + '</h4><div class="bwg-resp">' + esc(a.texto || "") + "</div></div>";
-      if (a.tipo === "responder") return '<div class="bwg-ac feito"><h4>💬 RESPOSTA</h4><div class="bwg-resp">' + esc(a.texto || resposta || "") + "</div></div>";
+      if (a.tipo === "responder") return '<div class="bwg-ac feito"><h4>💬 RESPOSTA</h4><div class="bwg-resp">' + esc(a.texto || resposta || "") + "</div>" + (String(a.texto || "").length > 120 ? '<div class="bwg-acs">' + BT_PDF(i) + "</div>" : "") + "</div>";
       if (a.tipo === "pesquisar") return htmlPesquisa(a, i);
       if (a.tipo === "consulta") return '<div class="bwg-ac feito"><h4>📊 RESPOSTA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "abrir") return '<div class="bwg-ac feito"><h4>↗ ABRIR</h4><div class="bwg-resp">' + (PAGINAS[a.pagina] ? '<a href="' + PAGINAS[a.pagina][0] + '" style="color:#E8C26A">' + esc(PAGINAS[a.pagina][1]) + "</a>" : "Página não encontrada.") + "</div></div>";
@@ -1268,7 +1284,8 @@
     if (g === "enviar") { var inp = painel.querySelector("#bwgTxt"); if (inp.value.trim()) { processar(inp.value.trim()); inp.value = ""; } return; }
     if (g === "ex") return processar(b.textContent);
     if (g === "cartao") { var ac = ESTADO.acoes[i]; if (ac) { ac.cartao = b.dataset.c; ac._cart = null; arrumarCompra(ac); desenharAcoes(); } return; }
-    if (g === "pesq") { var ap = ESTADO.acoes[i]; if (ap) { var np = { tipo: "pesquisar", modo: b.dataset.m, pergunta: ap.pergunta }; ESTADO.acoes = [np]; ESTADO.porVoz = false; var mp = ESTADO.pq = (ESTADO.pq || 0) + 1; desenharAcoes(); status(np.modo === "ciencia" ? "Lendo estudos científicos…" : "Pesquisando na internet…"); pesquisar(np).then(function () { if (mp !== ESTADO.pq) return; np.feito = true; desenharAcoes(); status(np.erro ? "Não consegui pesquisar." : "Pesquisa pronta. Toque nas fontes para abrir."); lembrar(np.pergunta, falaPesquisa(np)); }); } return; }
+    if (g === "pesq") { var ap = ESTADO.acoes[i]; if (ap) { var np = { tipo: "pesquisar", modo: b.dataset.m, pergunta: ap.pergunta }; ESTADO.acoes = [np]; ESTADO.porVoz = false; var mp = ESTADO.pq = (ESTADO.pq || 0) + 1; desenharAcoes(); status(np.modo === "ciencia" ? "Lendo estudos científicos…" : "Pesquisando na internet…"); pesquisar(np).then(function () { if (mp !== ESTADO.pq) return; np.feito = true; desenharAcoes(); status(np.erro ? "Não consegui pesquisar." : "Pesquisa pronta. Toque nas fontes para abrir."); if (np.texto) ESTADO.ultResp = np; lembrar(np.pergunta, falaPesquisa(np)); }); } return; }
+    if (g === "pdfResp") { abrirPdf(pdfAtual(i)).then(function (m) { status(m); }); return; }
     if (g === "copiarPesq") { var aq = ESTADO.acoes[i]; if (aq && navigator.clipboard) navigator.clipboard.writeText(textoPesquisa(aq)).then(function () { status("✓ Copiado, com as fontes."); }, function () { status("Não deu para copiar neste aparelho."); }); return; }
     if (g === "tirar") { ESTADO.acoes.splice(i, 1); desenharAcoes(); return; }
     if (g === "lancar") { if (lancar(i)) { desenharAcoes(); comemorar(); var a = ESTADO.acoes[i]; status(a.tipo === "mexer" ? "✓ Feito: " + esc(a.onde || "") + "." : "✓ Lançado em " + esc(a.onde || "") + "."); falar(a.tipo === "mexer" ? "Pronto, feito." : "Pronto, lançado."); } return; }

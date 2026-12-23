@@ -769,7 +769,7 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   if (!window.BWCartao && !document.querySelector('script[src*="bw-cartao.js"]')) { var c = document.createElement("script"); c.src = "assets/bw-cartao.js?v=1"; c.defer = true; document.head.appendChild(c); }   /* parcelas do cartão: o assistente usa as mesmas contas dos LANÇAMENTOS */
   if (window.BWLanca || document.querySelector('script[src*="bw-agente.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=36"; s.defer = true; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=38"; s.defer = true; document.head.appendChild(s);
 })();
 
 /* 18/11: SETAS de abrir/fechar seções (data-seta). Fechada por padrão com data-seta-padrao="fechada"; a escolha fica em ui_dobras. */
@@ -870,7 +870,7 @@ window.BWAssistente = window.BWAssistente || {
 
 /* ===== 30/11 OLHO DE PRIVACIDADE (dono: "botão de privacidade, olho, como os apps de banco, para omitir quando não quiser mostrar") =====
    Liga/desliga em html.bw-oculto (escolha do APARELHO: ui_ocultar). Quando ligado, todo texto "R$ 1.234,56" da página vira "R$ •••••"
-   (o número continua no DOM, só não aparece) e os gráficos das telas de dinheiro ficam desfocados. Desligado, não mexe em nada. */
+   (o número continua no DOM, só não aparece; .bwg-pub = preço público achado na pesquisa do assistente, não é dinheiro da pessoa) e os gráficos das telas de dinheiro ficam desfocados. Desligado, não mexe em nada. */
 (function () {
   var CH = "ui_ocultar", RE = /(R\$|US\$|€)\s?-?\s?[\d.,]+/;
   var FIN = /(lancamentos|financeiro-painel|indicadores|prolabore|fiscal|investimentos-painel|negocio|casa|orcamento|contas|reserva|fluxo|custos|equipe|eventos|invest|recs|resultados|crm|captacao|propostas)\.html/;
@@ -882,7 +882,7 @@ window.BWAssistente = window.BWAssistente || {
     while ((n = w.nextNode())) {
       var pai = n.parentNode; if (!pai || !RE.test(n.nodeValue)) continue;
       var tag = (pai.nodeName || "").toLowerCase();
-      if (tag === "script" || tag === "style" || tag === "textarea" || tag === "option" || (pai.closest && pai.closest(".bw-din,[contenteditable]"))) continue;
+      if (tag === "script" || tag === "style" || tag === "textarea" || tag === "option" || (pai.closest && pai.closest(".bw-din,.bwg-pub,[contenteditable]"))) continue;
       nos.push(n);
     }
     nos.forEach(function (n) {

@@ -25,6 +25,9 @@ def rota_de(logado):
         u = r.request.url
         if "functions/v1/bw-pesquisa" in u: PQ["pedidos"].append(json.loads(r.request.post_data or "{}")); return r.fulfill(status=PQ["status"], content_type="application/json", body=json.dumps(PQ["r"]))
         if "functions/v1/bw-ia" in u: PQ["ia"] += 1; PQ["sis"] = json.loads(r.request.post_data or "{}").get("sistema", ""); return r.fulfill(status=200, content_type="application/json", body=json.dumps({"texto": json.dumps(IA["r"] or {"acoes": [{"tipo": "nada"}]}), "modelo": "simulado"}))
+        if "pdfmake@" in u:   # o de verdade, se existir (npm i pdfmake@0.2.20 em /tmp/pm); senão um de mentira que devolve a definição
+            arq = "/tmp/pm/node_modules/pdfmake/build/" + u.split("/")[-1]
+            return r.fulfill(body=open(arq, encoding="utf-8").read() if os.path.exists(arq) else "window.pdfMake=window.pdfMake||{createPdf:d=>({getBuffer:c=>c(new TextEncoder().encode('%PDF-'+JSON.stringify(d)))})};pdfMake.vfs={};", content_type="application/javascript")
         if "127.0.0.1" in u or u.startswith(("blob:", "data:", "about:")): return r.continue_()
         if "supabase-js" in u: return r.fulfill(body=stub(logado), content_type="application/javascript")
         return r.abort()
@@ -74,6 +77,18 @@ with sync_playwright() as p:
             ok("<b>restriction</b>" in pg.inner_text(".bwg-fontes") and pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth") <= 0, "título de fora entra como texto; sem rolagem lateral"); pg.screenshot(path=f"/tmp/ag_pesq_{larg}.png")
             pg.click('[data-g="pesq"]'); pg.wait_for_timeout(500); ok(PQ["pedidos"][-1]["modo"] == "web", "o botão troca para a internet")
             IA["r"] = {"acoes": [{"tipo": "pesquisar", "modo": "web", "pergunta": "Qual o limite do MEI?"}]}; pg.evaluate("BWAgente.processar('qual o limite do MEI hoje?')"); pg.wait_for_timeout(900); ok(PQ["pedidos"][-1]["pergunta"] == "Qual o limite do MEI?", "pergunta que muda com o tempo: a IA manda pesquisar (conta FREE)")
+            # PDF: botão, pedido junto e "transforma em pdf"; e o olho de privacidade não esconde preço público
+            PQ["r"] = dict(RESP, texto=RESP["texto"] + " Custa R$ 81,50 e α ≥ 2.\n\nSegundo parágrafo com acentuação: ação, já, você.")
+            with pg.expect_download() as dl: pg.evaluate("BWAgente.processar('o que os estudos dizem sobre dormir pouco e gera um PDF')")
+            arq = f"/tmp/ag_{larg}.pdf"; dl.value.save_as(arq); cab = open(arq, "rb").read(5); ok(cab == b"%PDF-" and dl.value.suggested_filename == "o-que-os-estudos-dizem-sobre-dormir-pouco.pdf" and PQ["pedidos"][-1]["pergunta"] == "O que os estudos dizem sobre dormir pouco", f"pesquisa e já entrega o PDF ({dl.value.suggested_filename}); a palavra PDF não vai na busca"); pg.wait_for_timeout(300)
+            n1 = len(PQ["pedidos"])
+            with pg.expect_download() as d2: pg.click('[data-g="pdfResp"]')
+            with pg.expect_download() as d3: pg.evaluate("BWAgente.processar('transforma em pdf')")
+            ok(d2.value.suggested_filename == d3.value.suggested_filename and len(PQ["pedidos"]) == n1, "botão 📄 PDF e “transforma em pdf” usam a mesma resposta, sem pesquisar de novo")
+            ok(pg.evaluate("BWAgente.entenderLocal('me lembra de mandar o pdf amanhã às 10')[0].tipo") == "tarefa", "“me lembra de mandar o pdf” continua tarefa")
+            pg.evaluate("localStorage.setItem('ui_ocultar','1')"); pg.reload(); pg.wait_for_function("window.BWAgente&&window.BWCartao", timeout=15000); pg.wait_for_timeout(700)
+            ok(pg.evaluate("document.documentElement.classList.contains('bw-oculto')"), "olho ligado"); pg.evaluate("BWAgente.processar('pesquisa quanto custa')"); pg.wait_for_timeout(900)
+            ok("R$ 81,50" in pg.inner_text(".bwg-resp") and pg.locator(".bwg-pub .bw-din").count() == 0, "com o olho ligado, o preço da pesquisa continua à vista")
             PQ["status"] = 429; PQ["r"] = {"erro": "limite"}; pg.evaluate("BWAgente.processar('pesquisa preço de led')"); pg.wait_for_timeout(700); ok("pesquisas de hoje" in pg.inner_text("#bwgAc") and pg.locator('[data-g="pesq"]').count() == 1, "limite do dia: diz o motivo e deixa tentar de novo"); PQ["status"] = 200
         ok(not erros, f"sem erro de JS {erros[:2]}"); PQ["pedidos"] = []; cx.close()
     b.close()

@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (105)
+## Regras e erros já vividos nesta área (106)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -528,6 +528,10 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
   (muda: fica "DIA E HORÁRIO"). (b) A logo é um ITEM trocável (`esclogo`), guardada em `ui_colagem_logo`, só no aparelho; toda arte com logo usa esse item. (c) Texto amarelo não vai sobre fundo
   amarelo; título não encosta em antena, pontinhos nem logo: conferir na FOLHA com letras reais. (d) Drive pelo conector: consultar UMA pasta por vez (`parentId = X`); duas com "or" ou `ancestors`
   voltam vazias. Teste: teste_colagem_escolinha.py.
+439. **RESPOSTA DO ASSISTENTE EM PDF e OLHO × PREÇO PÚBLICO (22/12, dono: "faça uma pesquisa e gere um arquivo de texto pdf").** (a) `assets/bw-resposta-pdf.js` (pdfMake, carregado só na hora, tudo no
+     aparelho): botão 📄 PDF, "… e gera um PDF" e "transforma em PDF" (a última resposta, sem pesquisar de novo). A palavra PDF sai do pedido antes da busca; "me lembra de mandar o pdf" continua tarefa.
+     (b) iPhone: navigator.share depois de uma espera longa dá NotAllowedError → o arquivo fica guardado e o próximo toque compartilha na hora. (c) O olho de privacidade tapava os R$ da PESQUISA:
+     conteúdo público leva a classe `bwg-pub` (layout.js não mexe). (d) O fechar.py NÃO sobe o ?v= de script carregado por outro .js (bw-agente no layout.js): conferir à mão. Teste: teste_agente_pesquisa_cartao.py.
 
 ## Pendências abertas (12)
 
@@ -553,7 +557,6 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 17/12/2026 21:04 · Claude: Aula nova bonus-5-prompts-muse (5 prompts para organizar seu Instagram com a Muse, carrossel do @bwhubpro, dono: 'vamos postar') na trilha Primeiros passos na prática, aberta sem login, + material prompts-muse (PDF 6 pág.) com BAIXAR. Link do direct: academia.html#a=bonus-5-prompts-muse, código carrossel-5-prompts.
 - 18/12/2026 21:12 · Claude: Claude · EDITOR: v133 (🩺 Android 18/12: app fechou no render e Projetos e Mídia voltaram vazios — o banco do editor sumiu; dono: 'SIM'): GUARDAR À PROVA DE QUEDA — grava só depois de abrir o guardado, strict, na hora antes do render e ao sair da frente, erro vira aviso + 🩺; CÓPIAS DE SEGURANÇA automáticas em Projetos › 🛟 (a cada 2 min, antes do render, antes de abrir sem mídia); 2ª cópia do projeto fora do banco (localStorage) que volta sozinha se o banco sumir, e o mesmo vídeo reimportado volta para os takes; pede armazenamento protegido (storage.persist); queda no render detectada ao reabrir (🩺 RENDER_CAIU/BANCO_APAGADO); Android fecha os players da prévia antes do render. teste_video_queda novo. Relatório docs/relatorios-area/2026-12-18-editor-v133-salvar.md
 - 20/12/2026 22:07 · Claude: Aulas novas na trilha Primeiros passos na prática, abertas sem login (dono: 'Publicar as duas aulas'): bonus-manychat-direct (ManyChat e direct automático, palavra MANYCHAT, código sugerido reels-manychat) + material manychat-direct (PDF 26 pág.); e bonus-8-cursos-claude + material cursos-claude (PDF 6 pág.), que tinha ficado fora da main (link da palavra ACADEMY). Links do direct: academia.html#a=bonus-manychat-direct e academia.html#a=bonus-8-cursos-claude.
 - 21/12/2026 23:08 · Claude: Claude (dono: 'SIM'): LOGIN — olho para ver a senha (entrar, criar, trocar); ESQUECI A SENHA agora funciona com o link aberto em outro navegador ou aparelho; TROCAR MINHA SENHA para quem está logado (confere a atual, opção de sair dos outros aparelhos); CRIAR SENHA volta a aparecer na conta só do Google; links Termos/Privacidade visíveis no escuro. teste_login_senha novo. Achado: SMTP próprio desligado no Supabase (e-mail de senha só chega à equipe do projeto).
@@ -561,3 +564,4 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 - 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.
 - 22/12/2026 16:13 · Claude: Claude (dono: 'Sim'): SEGURANÇA (auditoria do relatório da Muse) — rotina dos avisos por e-mail só roda com chave guardada no Vault do banco, resposta sem dado de ninguém e teste limitado a 3 por dia; CONFIRMAÇÃO DE E-MAIL na conta nova, com MANDAR DE NOVO na tela de login; app Android sem a sessão e as chaves de IA no backup do Google; privacidade com todas as empresas que recebem dados (Anthropic faltava) e aviso de incidente; docs/PLANO-INCIDENTE.md. NÃO provado: backup do Android no aparelho.
 - 22/12/2026 16:18 · Claude: Claude (dono: 'Sim'): e-mails de login do Supabase em português (Confirme o seu e-mail na Brightway / Crie uma senha nova na Brightway), cópia em docs/supabase/emails. NÃO provado: recebimento em caixa de entrada real com o texto novo.
+- 22/12/2026 23:07 · Claude: Claude (dono: 'sim'): ASSISTENTE — PESQUISA com fontes (estudos científicos e internet, FREE e PRO, função bw-pesquisa nova) e COMPRA NO CARTÃO por voz ou texto (parcelas iguais às dos Lançamentos, bw-cartao.js novo); privacidade atualizada. teste_agente_pesquisa_cartao e teste_bw_pesquisa novos. NÃO provado: iPhone real.
