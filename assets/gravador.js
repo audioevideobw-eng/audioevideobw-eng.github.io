@@ -77,6 +77,7 @@
     $("gvTela").checked = false; $("gvTela").closest("label").hidden = true; $("gvSom").closest("label").hidden = true; $("gvQual").closest("label").hidden = true; $("gvMic").checked = true; $("gvDica").hidden = true;
     $("gvSem").hidden = false; $("gvSem").innerHTML = "<b>No celular, a página não consegue filmar a tela</b> (o navegador não deixa). Aqui você grava o <b>áudio do microfone</b>, do aparelho ou externo. Para filmar a tela, use o gravador do próprio aparelho: no Android, deslize o painel de cima e toque em <b>Gravador de tela</b>; no iPhone, abra a Central de Controle e toque em <b>Gravação de Tela</b>. Depois, edite o vídeo no BW.";
     $("gvGravar").textContent = "● GRAVAR ÁUDIO"; }
+  else if (window.BW_APP) $("gvDica").innerHTML = "No app BW a gravação pega a <b>tela inteira</b> onde a janela do BW está, já com o <b>som do computador</b>.";
   if (!TEM_REC || !TEM_MIC) { $("gvGravar").disabled = !TEM_REC; if (!TEM_REC) { $("gvSem").hidden = false; $("gvSem").textContent = "Este navegador não tem gravação. Abra pelo Chrome ou pelo Edge."; } }
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", microfones); microfones();
   window.__gravador = {gravando: false, ultimo: null, parar: parar, blob: function () { return BLOB; }, formato: formato};
