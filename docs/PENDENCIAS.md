@@ -265,3 +265,11 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - [ ] (22/12, Claude · EDITOR → PLATAFORMA) vigia: incluir a guarda de `assets/ve-voz-worklet.js` (só pode LER `assets/ve-voz-gtcrn.wasm` do próprio site; sem conta, envio ou endereço de fora).
 - [ ] (22/12, Claude · EDITOR) TESTES: no Windows falham `teste_video_virado`, `_vivo`, `_takes` (selo HEVC) e, às vezes, `teste_mascara` (espaços do modelo não voltam ao recarregar) — já falhavam na v136; ver se é o teste ou o editor.
 - [ ] (22/12, Claude · EDITOR) APP ANDROID (.apk), da PLATAFORMA: no onRenderProcessGone (BwClient.java), antes do recreate(), guardar o motivo da queda (detail.didCrash() e detail.rendererPriorityAtExit(); falta de memória = didCrash false) e entregar à página (ex.: localStorage via evaluateJavascript na volta, chave ui_ve_queda_nativa) para o 🩺 do editor dizer se foi memória ou falha. Pedido vindo do 🩺 de 22/12 (render 4K no Android, banco do editor apagado de novo).
+
+## REC BW — pedidos do dono em 23/12 à noite (ainda NÃO feitos)
+- Trocar câmera traseira ↔ frontal NO MEIO da gravação (gravar por um quadro de desenho, para o arquivo não parar).
+- Duas câmeras juntas, uma em PIP da outra (como reunião on-line) — depende de o aparelho abrir as duas ao mesmo tempo; medir no aparelho do dono.
+- Transmissão ao vivo pela rede (celular vira câmera Wi-Fi para o OBS): estudar WebRTC/WHIP, MediaMTX e VDO.Ninja (código aberto) e escolher; precisa de sinalização (Supabase Realtime = "sim" do dono se pedir mudança no painel).
+- Controle remoto do REC (outro aparelho ajusta e dispara), no modelo do controle do editor de vídeo.
+- Saída limpa por cabo de verdade (segunda tela só com a imagem) = parte nativa; no site só existe o modo "Saída limpa" que esconde as ferramentas.
+- Câmera nativa (Camera2) no REC BW (BETA) se o ISO/obturador não responderem pela página no aparelho do dono; som 24/32 bits real de interface USB.
