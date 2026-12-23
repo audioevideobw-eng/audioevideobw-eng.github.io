@@ -8,7 +8,7 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 54 | 40 KB |
 | docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 106 | 85 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 32 | 28 KB |
-| docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 69 | 56 KB |
+| docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 69 | 55 KB |
 | docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 127 | 107 KB |
 | docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 174 | 149 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 36 | 36 KB |
