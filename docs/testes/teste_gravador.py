@@ -73,5 +73,8 @@ with sync_playwright() as p:
     ok(pg.evaluate("__nat[2]") == "iniciar:true", "app Android: com o microfone marcado, pede a gravação com microfone")
     pg.evaluate("dispatchEvent(new CustomEvent('bw-tela',{detail:{estado:'negado',nome:'',motivo:'tela'}}))"); pg.wait_for_timeout(300)
     ok(pg.evaluate("__gravador.gravando===false && !document.getElementById('gvGravar').hidden"), "app Android: permissão negada volta a tela ao normal")
+    ctx.add_init_script("window.BWTelaNativa.gravando=()=>true"); pg.goto(URL); pg.wait_for_timeout(900)
+    ok(pg.evaluate("__gravador.gravando===true && !document.getElementById('gvParar').hidden && document.getElementById('gvGravar').hidden") and pg.inner_text("#gvTempo") == "gravando", "app Android: voltou à página com a gravação em andamento — mostra PARAR")
+    pg.tap("#gvParar"); pg.wait_for_function("__gravador.ultimo && __gravador.ultimo.nativa", timeout=5000); ok(pg.evaluate("__nat[0]") == "parar", "app Android: e o PARAR encerra a gravação")
     ok(not erros, f"app Android: sem erro de JS {erros[:2]}"); ctx.close(); nav.close()
 print("\nFALHAS: %d" % falhas if falhas else "\n✅ 0 falhas"); raise SystemExit(1 if falhas else 0)
