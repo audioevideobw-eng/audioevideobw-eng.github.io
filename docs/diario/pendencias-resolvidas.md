@@ -90,3 +90,4 @@
 - [x] (22/11 14:30, Claude) Galeria do cliente: fotos em pasta privada + função bw-galeria (só com o link secreto). Testado no ar.
 - [x] (25/11 08:10, dono: "vamos retirar") Google Analytics TIRADO do site da BW Produções (código, ID, CSP, privacidade e README).
 - [x] (25/11 08:22) BW-Setup.exe 1.9.46 gerado pelo dono e publicado (9,2 MB, versão conferida dentro do .exe).
+- [x] (23/12, Claude · EDITOR) TAKE DO iPHONE VIRADO: causa achada na v140 (cor/chroma viravam o quadro do motor); dono exportar de novo no app Android o projeto com o IMG_3694.MOV e confirmar. **RESOLVIDO 23/12 01:58: dono confirmou no Android ("Problema resolvido"), exportação 4K de 31,9 s em 40,5 s.**

@@ -3,6 +3,7 @@
 Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 
 - [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. (17/12 12:09, dono: o som fora do lugar e os takes sobrepostos foram movimento dele na linha do tempo — não é defeito.)
+- [ ] (23/12) FECHAMENTO DO DIA: levar a v140 do editor (e o que mais for aprovado hoje) no .aab dos testadores do Play e no pacote + BW-Setup.exe do PC.
 - [ ] (16/12 13:20) SÓ O TÍTULO: dono conferir no celular (Funil → agente de vendas, Tutoriais, Notícias, Redes, Gestão de pessoas → equipes, Lançamentos → fixos) e dizer
       quais outras listas quer no mesmo padrão (tabelas de colaboradores/clientes/contas/investimentos ficaram como estavam).
 - [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS
@@ -256,4 +257,3 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - [ ] (22/12, Claude · EDITOR → PLATAFORMA) vigia: incluir a guarda de `assets/ve-voz-worklet.js` (só pode LER `assets/ve-voz-gtcrn.wasm` do próprio site; sem conta, envio ou endereço de fora).
 - [ ] (22/12, Claude · EDITOR) TESTES: no Windows falham `teste_video_virado`, `_vivo`, `_takes` (selo HEVC) e, às vezes, `teste_mascara` (espaços do modelo não voltam ao recarregar) — já falhavam na v136; ver se é o teste ou o editor.
 - [ ] (22/12, Claude · EDITOR) APP ANDROID (.apk), da PLATAFORMA: no onRenderProcessGone (BwClient.java), antes do recreate(), guardar o motivo da queda (detail.didCrash() e detail.rendererPriorityAtExit(); falta de memória = didCrash false) e entregar à página (ex.: localStorage via evaluateJavascript na volta, chave ui_ve_queda_nativa) para o 🩺 do editor dizer se foi memória ou falha. Pedido vindo do 🩺 de 22/12 (render 4K no Android, banco do editor apagado de novo).
-- [ ] (23/12, Claude · EDITOR) TAKE DO iPHONE VIRADO: causa achada na v140 (cor/chroma viravam o quadro do motor); dono exportar de novo no app Android o projeto com o IMG_3694.MOV e confirmar.

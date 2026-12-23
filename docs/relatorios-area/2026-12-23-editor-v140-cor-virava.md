@@ -33,3 +33,4 @@
 
 ---
 CONFERIDO PELA PLATAFORMA: ok (23/12). Causa confirmada no código (o WebGL ignora o UNPACK_FLIP_Y quando a fonte é ImageBitmap); só arquivos do editor mudaram; vigia, teste_video_cor_virada, _virado_iphone e _render ✅. Falta: Android real do dono, com o projeto real, e o peso em 4K no celular.
+PROVADO NO ANDROID DO DONO (23/12, 01:58, "Problema resolvido"): o 🩺 mostrou o IMG_3694.MOV com cor; 4K, 957 quadros em 40,5 s (desenho 1,8 s; o resto é quase todo o codificador do aparelho). iPhone real continua sem prova.
