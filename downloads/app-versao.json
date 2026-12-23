@@ -1,24 +1,19 @@
 {
- "versao": "1.9.93",
- "data": "22/12/2026",
+ "versao": "1.9.94",
+ "data": "23/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "f11abcb899092426ddf7c26fb93ec876f7fbcda93529414becf41ead1e73dfa9",
- "bytes": 87625033,
+ "sha256": "f5ac1fbac5d00c52bd81e6af91544dc8f767e8f7b817c7bd1ede52ca19f7ed7e",
+ "bytes": 87608320,
  "novidades": [
   {
-   "titulo": "Foto colagem: Natal, Ano Novo e Escolinha",
-   "texto": "84 modelos novos: 52 de Natal e Ano Novo, com personagens que reagem ao toque e cartão interativo, e o assunto Escolinha com 32 modelos.",
-   "abrir": "colagem"
+   "titulo": "Assistente que pesquisa e entrega em PDF",
+   "texto": "Peça uma pesquisa em estudos científicos ou na internet: a resposta vem com as fontes e pode virar PDF.",
+   "abrir": "plataforma"
   },
   {
-   "titulo": "Editor de fotos com máscara e recorte por cor",
-   "texto": "Máscaras com 9 formas, recorte tocando na cor, camadas que vão para trás da foto e ajustes em cada camada.",
-   "abrir": "fotos"
-  },
-  {
-   "titulo": "Editor de vídeo mais completo",
-   "texto": "Máscara que segue o objeto, limpar a voz com IA, estabilizar, reenquadrar sozinho, batidas da música, curva de velocidade e reverso.",
-   "abrir": "video"
+   "titulo": "Compra no cartão de crédito",
+   "texto": "Lance a compra com data, valor e parcelas. Cada parcela entra no mês em que a fatura vence, e você vê as faturas de cada cartão.",
+   "abrir": "lancamentos"
   }
  ]
 }

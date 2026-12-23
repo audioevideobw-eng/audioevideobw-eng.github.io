@@ -32,8 +32,11 @@ quando a tarefa é daquela área. Visão geral do projeto inteiro: `docs/BACKUP-
   Cor só por variável do modo (`--m-*`). Nunca escrever "Tio Cláudio" (é "o assistente").
 - **Aparelhos:** bug que só acontece no aparelho do dono → medir com o 🩺 / relatório antes de consertar. O que vale para um aparelho
   vai para todos (PC, Android, iPhone), adaptado a cada um. Toda função nova pensa em vários tipos de negócio (o caso do dono = padrão).
-- **Entregas:** tutoriais e manual só depois de o dono testar e APROVAR. App do PC (pacote + BW-Setup.exe) só no fim do dia
+- **Entregas:** tutoriais e manual só depois de o dono testar e APROVAR. App do PC (pacote + BW-Setup.exe) no fim do dia
   (o Claude tem permissão de gerar o .exe sozinho no PC do dono).
+- **Site, Android e PC andam JUNTOS (23/12, dono: "deixe como regra fazer sempre isso"):** aprovada e publicada uma atualização no site, no fechamento do dia o
+  Claude também envia o .aab novo aos testadores do Play (teste fechado Alpha) e faz o pacote + BW-Setup.exe do PC, sem perguntar de novo. Vale só para o que o
+  dono já aprovou no site; produção no Play, preço, ficha e termos continuam com "sim" próprio.
 
 ## Divisão de tarefas
 - Só o Claude da plataforma faz commit/push, roda SQL e mexe em painéis. MAESTRO (Adapta), Muse e as outras sessões só CRIAM material
@@ -122,7 +125,6 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 
 ## 10 últimas mudanças (histórico completo em docs/diario/)
 <!-- ULTIMAS -->
-- 22/12/2026 16:18 · Claude: Claude (dono: 'Sim'): e-mails de login do Supabase em português (Confirme o seu e-mail na Brightway / Crie uma senha nova na Brightway), cópia em docs/supabase/emails. NÃO provado: recebimento em caixa de entrada real com o texto novo.
 - 22/12/2026 16:51 · Claude: Claude (dono: 'Publique'): FOTO COLAGEM no celular refeita no molde do editor de fotos — colagem ocupa a tela, ferramentas só como ícone, tipos e estilos rolam para o lado, uma barra por vez, formato em ícone, sem textos de explicação; ▶ PREVIEW em tela cheia com barra da animação e VOLTAR (celular e PC); ＋ da foto abre a galeria daquele lugar e ⇄ troca a mídia; destaque branco; trocar foto não repete mais em outro lugar. colagem-cel.js e teste_colagem_celular novos. NÃO provado: iPhone real.
 - 22/12/2026 16:54 · Claude: Claude: FOTO COLAGEM — no app instalado do iPhone a barra de ícones não fica mais cortada embaixo (a tela era esticada para uma faixa que o iPhone não mostra).
 - 22/12/2026 17:51 · Claude: Claude · EDITOR: v139 (dono, 🩺 Android 22/12: take .MOV do iPhone saiu de cabeça para baixo só no arquivo): a conferência de posição do render não desiste mais calada — compara sem depender do brilho, tenta o original em 3 instantes, a capa e a cópia, confere pelo mesmo caminho do render, confere de novo quando a cópia muda e escreve o resultado no 🩺; TIRADA a pergunta de exportar em Full HD no celular (sai no tamanho escolhido). teste_video_virado_iphone novo. NÃO provado: Android do dono com o arquivo real. Relatório docs/relatorios-area/2026-12-22-editor-v139-iphone-virado.md
@@ -132,4 +134,5 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 - 22/12/2026 20:55 · Claude: Claude (dono: 'Sim'): LANÇAMENTOS — novo tipo COMPREI NO CARTÃO (empresa, evento e casa): valor total ou da parcela, data da compra, parcelas, cartão com vencimento e fechamento lembrados, começar da parcela N; cada parcela entra no mês em que a fatura vence; alterar a compra inteira, excluir uma, as seguintes ou tudo; quadro FATURAS DO CARTÃO NO MÊS com os próximos meses. teste_lancamentos_cartao novo; teste_conferencia_pj voltou a fixar a data. NÃO provado: iPhone real.
 - 22/12/2026 23:07 · Claude: Claude (dono: 'sim'): ASSISTENTE — PESQUISA com fontes (estudos científicos e internet, FREE e PRO, função bw-pesquisa nova) e COMPRA NO CARTÃO por voz ou texto (parcelas iguais às dos Lançamentos, bw-cartao.js novo); privacidade atualizada. teste_agente_pesquisa_cartao e teste_bw_pesquisa novos. NÃO provado: iPhone real.
 - 22/12/2026 23:41 · Claude: Claude (dono: 'sim'): ASSISTENTE — resposta em PDF (botão 📄 PDF, 'faça uma pesquisa e gere um PDF', 'transforma em PDF'; A4 com fontes clicáveis; compartilhar no celular, baixar no PC), bw-resposta-pdf.js novo; o olho de privacidade não esconde mais o preço público achado na pesquisa. Pesquisa conferida no ar com perguntas reais (estudos e internet). NÃO provado: iPhone real.
+- 23/12/2026 00:05 · Claude: Claude (dono: 'sim. deixe como regra fazer sempre isso'): APP BW 1.9.94 a partir do pacote PUBLICADO 1.9.93 — cópia sem internet com o site de hoje (assistente que pesquisa e entrega em PDF, compra no cartão), novidades; teste-app ✓; pacote 87,6 MB. REGRA NOVA no AGENTS.md: site, Android dos testadores e PC andam juntos.
 <!-- /ULTIMAS -->

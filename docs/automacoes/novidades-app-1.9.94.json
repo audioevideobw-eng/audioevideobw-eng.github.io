@@ -1,0 +1,4 @@
+[
+ {"titulo": "Assistente que pesquisa e entrega em PDF", "texto": "Peça uma pesquisa em estudos científicos ou na internet: a resposta vem com as fontes e pode virar PDF.", "abrir": "plataforma"},
+ {"titulo": "Compra no cartão de crédito", "texto": "Lance a compra com data, valor e parcelas. Cada parcela entra no mês em que a fatura vence, e você vê as faturas de cada cartão.", "abrir": "lancamentos"}
+]
