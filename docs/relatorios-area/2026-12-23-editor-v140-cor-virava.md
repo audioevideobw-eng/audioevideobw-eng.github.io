@@ -32,4 +32,4 @@
 - 440 — WebGL × ImageBitmap.
 
 ---
-CONFERIDO PELA PLATAFORMA:
+CONFERIDO PELA PLATAFORMA: ok (23/12). Causa confirmada no código (o WebGL ignora o UNPACK_FLIP_Y quando a fonte é ImageBitmap); só arquivos do editor mudaram; vigia, teste_video_cor_virada, _virado_iphone e _render ✅. Falta: Android real do dono, com o projeto real, e o peso em 4K no celular.
