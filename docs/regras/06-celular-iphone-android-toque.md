@@ -6,7 +6,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 **Arquivos principais:** assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js
 
-## Regras e erros já vividos nesta área (128)
+## Regras e erros já vividos nesta área (129)
 
 45. Tela cheia por cima da página (editor, folhas): no celular a página de trás precisa SUMIR e TRAVAR (html.ed-aberto: body fixo,
     .bw-shell/.bw-abas escondidos, touchmove e pinça bloqueados fora das áreas que rolam) — no iPhone o topo do editor ficava "travado".
@@ -638,9 +638,17 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
   `texImage2D` de fonte externa no editor passa por `semBitmap()` (bw-cor, bw-cor-nos, bw-chroma). (b) Imagem errada só num take: olhar primeiro o que ele TEM de diferente (cor, chroma, máscara),
   antes de culpar o arquivo, o codec ou o aparelho; o 🩺 agora escreve isso na linha do take. (c) Teste de cor, efeito ou máscara usa take SEM simetria e confere a posição parado, tocando e no
   ARQUIVO. A v139 (regra 434) mexeu na conferência do motor, que não era a causa. Teste: `teste_video_cor_virada.py`.
+442. (23/12/2026, dono: "crie uma regra de testes com aplicações de efeitos, cor e etc nos takes e áudio para tentar identificar anomalias deste tipo") **EDITOR DE VÍDEO — MATRIZ DE FERRAMENTAS ×
+  TAKES × ÁUDIO.** `docs/testes/teste_video_matriz.py` liga cada ferramenta num take sem simetria e compara o mesmo instante TOCANDO, PARADO e no ARQUIVO; no som, compara o play com o arquivo.
+  (a) Toda entrega do editor que mexe em imagem ou som roda `--rapido`; mudou motor, cor, transição, som ou render = matriz inteira. Entra no fechamento junto com `teste_video.py`. (b) Ferramenta
+  nova (efeito, cor, forma, transição, som) = caso novo na matriz NO MESMO DIA, sozinha e combinada com cor. (c) Vermelho não se resolve afrouxando a régua: primeiro ver o quadro dos três lugares; só
+  é falso alarme com a causa escrita ao lado do ajuste. (d) Teste novo para um bug só vale depois de REPROVAR no código velho (`git worktree` da versão anterior + `RAIZ_TESTE=<pasta>`). (e) Ela não
+  substitui celular de verdade nem cobre iPhone, HEVC, foto como take, tela dividida, transição entre camadas, recorte por IA, textos e motions: dizer isso no relatório. (f) Primeiro achado (v141): take que SAI na transição
+  tem player só de som no PC e ficava PRETO com a agulha parada — quem desenha take fora da vez pede o quadro ao motor (`quadroSaida`), nunca só ao player.
 
-## Pendências abertas (51)
+## Pendências abertas (52)
 
+- [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (15/12 23:55) Android: ↻ ATUALIZAR (versão 120), mesmo projeto, 🩺 ligado uns 3–5 min (play, parar, arrastar), PARAR E ENVIAR; dizer o que mais deu problema fora do editor de vídeo. As 5 paradas de 8–28 s do relatório: dizer o que estava fazendo (seletor de arquivos? outro app?).
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.
 - [ ] (14/12) iPhone: fechar e abrir o app, testar Motion (Itens, Efeitos, Biblioteca, Motions prontos, Projeto). TRANSIÇÕES: dono dizer o que acontece (trava, pisca, som) e em qual transição; mandar novo 🩺 (agora lista a transição).
@@ -705,7 +713,6 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 22/12/2026 16:54 · Claude: Claude: FOTO COLAGEM — no app instalado do iPhone a barra de ícones não fica mais cortada embaixo (a tela era esticada para uma faixa que o iPhone não mostra).
 - 22/12/2026 17:51 · Claude: Claude · EDITOR: v139 (dono, 🩺 Android 22/12: take .MOV do iPhone saiu de cabeça para baixo só no arquivo): a conferência de posição do render não desiste mais calada — compara sem depender do brilho, tenta o original em 3 instantes, a capa e a cópia, confere pelo mesmo caminho do render, confere de novo quando a cópia muda e escreve o resultado no 🩺; TIRADA a pergunta de exportar em Full HD no celular (sai no tamanho escolhido). teste_video_virado_iphone novo. NÃO provado: Android do dono com o arquivo real. Relatório docs/relatorios-area/2026-12-22-editor-v139-iphone-virado.md
 - 22/12/2026 18:37 · Claude: Claude (dono: 'após as modificações publica para os testadores no play store… e site, pc'): EDITOR DE FOTOS no celular no mesmo princípio do editor de vídeo — a faixa de baixo muda com o que está escolhido (foto × camada, texto, logo), botões rápidos ao lado, ajustes transparentes por cima da foto; dois dedos com folga (toque leve não gira nem dá zoom), a foto só gira em CORTE; camadas sobem, descem, vão para trás da foto e são arrastadas na lista; cadeado; menu rola até o fim; ajuste por camada. FOTO COLAGEM: assunto ESCOLINHA com 32 modelos (18 normais, 8 de Natal, 6 de Ano Novo) no visual das capas e com a logo original, sem pessoas; logo trocável pela da pessoa (fica no aparelho). fotos-gesto.js, colagem-escolinha.js, teste_fotos_dedo e teste_colagem_escolinha novos. NÃO provado: iPhone real.
 - 22/12/2026 20:55 · Claude: Claude (dono: 'Sim'): LANÇAMENTOS — novo tipo COMPREI NO CARTÃO (empresa, evento e casa): valor total ou da parcela, data da compra, parcelas, cartão com vencimento e fechamento lembrados, começar da parcela N; cada parcela entra no mês em que a fatura vence; alterar a compra inteira, excluir uma, as seguintes ou tudo; quadro FATURAS DO CARTÃO NO MÊS com os próximos meses. teste_lancamentos_cartao novo; teste_conferencia_pj voltou a fixar a data. NÃO provado: iPhone real.
@@ -713,3 +720,4 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 - 22/12/2026 23:41 · Claude: Claude (dono: 'sim'): ASSISTENTE — resposta em PDF (botão 📄 PDF, 'faça uma pesquisa e gere um PDF', 'transforma em PDF'; A4 com fontes clicáveis; compartilhar no celular, baixar no PC), bw-resposta-pdf.js novo; o olho de privacidade não esconde mais o preço público achado na pesquisa. Pesquisa conferida no ar com perguntas reais (estudos e internet). NÃO provado: iPhone real.
 - 23/12/2026 01:39 · Claude: Claude · EDITOR: v140 (dono, 🩺 Android 23/12: take do iPhone vira e desvira na linha do tempo e sai de cabeça para baixo): CAUSA ACHADA — take com Cor, Cor avançada ou Chroma key era virado na vertical quando o quadro vinha do motor (o WebGL ignora o giro nesse tipo de quadro); consertado na prévia e no arquivo, no PC e no celular; o 🩺 diz quais takes têm cor, chroma ou máscara. teste_video_cor_virada novo. NÃO provado: Android do dono com o arquivo real. Relatório docs/relatorios-area/2026-12-23-editor-v140-cor-virava.md
 - 23/12/2026 02:10 · Claude: Claude (dono: 'a tela não é gravada na edição de fotos… Sim'): 🩺 DIAGNÓSTICO GERAL em qualquer ferramenta (bw-diag.js novo) — liga pelo ENVIAR FEEDBACK ou ?diag=1; grava em texto cada toque com o nome do botão, a resposta da tela, tela parada, erros, avisos do app, página que caiu, memória e tamanho das imagens abertas; 📌 MARCAR o momento; continua ao trocar de página; nunca grava foto, nome de arquivo nem o que foi digitado; no editor de vídeo vale o 🩺 dele. teste_diag_geral novo. NÃO provado: aparelho real; filmar a tela em vídeo ficou de fora (celular não deixa pela página).
+- 23/12/2026 02:25 · Claude: Claude (dono: 'passei raiva tentando abrir um PDF… faça tudo'): BW PDF ganhou a aba 📖 LER — leitor no aparelho: rolar, zoom (botões e pinça), ir para a página, buscar no texto com a ocorrência marcada, tela cheia (no celular já abre assim), compartilhar, PDF com senha e volta à página onde parou; PDF grande não pesa (só desenha as páginas de perto). App instalado no computador passa a aparecer no 'Abrir com' de PDF (manifest file_handlers). pdf-ler.js e teste_pdf_ler novos. NÃO provado: aparelho real; pinça só no dedo de verdade.

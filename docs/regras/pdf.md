@@ -47,8 +47,9 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
 358. AVISO DE UMA FERRAMENTA DE CLICAR NA IMAGEM nunca fica POR CIMA da imagem (PDF, recorte livre: a barra "Toque no 4º canto" cobria os cantos de baixo da página) —
      vai para a barra de título/fora da área de toque; o teste confere com elementFromPoint que os 4 cantos da imagem recebem o toque.
 
-## Pendências abertas (6)
+## Pendências abertas (7)
 
+- [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS
       também devem ficar só com o título.
 - [ ] TUTORIAIS A REFAZER (só depois de o dono testar e aprovar — regra 279): editor de vídeo (som, controle de ajustes, cor avançada), editor de fotos
@@ -62,12 +63,6 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 30/11/2026 15:00 · Claude (dono: "FERRAMENTA PDF APROVADA. FAZER O TUTORIAL MOSTRANDO AS FUNÇÕES"): TUTORIAIS → Ferramentas: TRANSFORMAR FOTOS EM PDF
-  refeito com 8 passos (folha A4 fixa, mexer a foto dentro da folha com zoom/caber/preencher/centralizar, cortar as bordas, deixar o texto nítido, montar
-  páginas, gerar), JUNTAR com as páginas à vista, e 2 tutoriais novos — SEPARAR PÁGINAS DE UM PDF e MARCA D'ÁGUA NO PDF (marca pronta repetida e a logo da
-  Produtora Exemplo embaixo à direita, PDF de verdade no fim). Telas reais, narração na voz do dono (14 MP3). Botão da marca virou "LOGO OU IMAGEM" (a voz
-  lia a barra). Captura: toque num <select> que o scroll deixa atrás da barra de abas do celular cai na aba e troca de página → "rolar" antes de tocar.
-  teste_tutoriais, pdf_visor, pdf_fotos 0 falhas; vigia ✅. Manual 87 p. sw v321.
 - 02/12/2026 22:50 · Claude (dono: "a mídia precisa girar livre e não só em 90… círculo de giro que você segura e gira… o corte precisa cortar e não
   redimensionar, a mídia fica parada e o corte vem; quando corta outro eixo, não altera"): FOTOS E DOCUMENTOS → PDF — barra ⟳ GIRAR LIVRE (−180…180) + ↺ 0°
   e CÍRCULO DE GIRO na prévia (segurar e girar; encaixa em 0/90/180; Shift = 15°; dois dedos também giram); o corte das bordas virou MÁSCARA: a mídia não
@@ -90,3 +85,4 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
   corta mais em janela estreita. teste_lancamentos_setas (novo) 0 falhas × 1280/390; lancamentos, servico_produto, fiscal_nota, ambientes, layout, fixos_pagina, apps_gestao, atalhos 0
   falhas (conferencia_pj: as 6 antigas). NÃO testado em aparelho real. Tutoriais que passam pelos Lançamentos ficam para refazer (regra 279). layout.js v127, brightway.css v59,
   lancamentos.js v17, sw v487. PENTE FINO 416–417.
+- 23/12/2026 02:25 · Claude: Claude (dono: 'passei raiva tentando abrir um PDF… faça tudo'): BW PDF ganhou a aba 📖 LER — leitor no aparelho: rolar, zoom (botões e pinça), ir para a página, buscar no texto com a ocorrência marcada, tela cheia (no celular já abre assim), compartilhar, PDF com senha e volta à página onde parou; PDF grande não pesa (só desenha as páginas de perto). App instalado no computador passa a aparecer no 'Abrir com' de PDF (manifest file_handlers). pdf-ler.js e teste_pdf_ler novos. NÃO provado: aparelho real; pinça só no dedo de verdade.

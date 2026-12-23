@@ -2195,6 +2195,14 @@
   function girarQ(k, q) { var G = GIRO[k]; if (!G || !q || !q.el) return q; var g = G.g || 0, dt = g === 90 || g === 270, w = dt ? q.h : q.w, h = dt ? q.w : q.h, c2 = GIROCV[k] || (GIROCV[k] = document.createElement("canvas"));
     if (c2.width !== w || c2.height !== h) { c2.width = w; c2.height = h; } var g2 = c2.getContext("2d"); g2.save(); g2.clearRect(0, 0, w, h); g2.translate(w / 2, h / 2); g2.rotate(g * Math.PI / 180); if (G.fv) g2.scale(1, -1); g2.drawImage(q.el, -q.w / 2, -q.h / 2, q.w, q.h); g2.restore();
     return {el: c2, w: w, h: h, ts: q.ts, motor: true}; }
+  /* 23/12 (achado pela matriz de testes, regra 442): no PC o take que SAI numa transição, depois de ter tocado pelo motor, fica com o player só de som e não tinha
+     imagem — parado no meio da transição a prévia mostrava PRETO no lugar dele, e no play ele não se mexia (empurrar, zoom, girar); o arquivo saía certo. Agora o
+     último quadro dele vem do motor e fica guardado (uma cópia por take), sem pedir de novo a cada quadro da tela. */
+  var QSAI = {};
+  function quadroSaida(c, alvo) { var ch = c.mid + "|" + Math.round(alvo * 1000), g = QSAI[c.id]; if (g && g.ch === ch) return g.q;
+    var mk = motorDe(c, true); if (!mk || mk.charAt(0) === "?") return null; if (!TOCANDO) VEMotor.pedir(mk, alvo, {n: 1});
+    var q = VEMotor.quadro(mk, alvo), certo = !!q; if (!q) q = VEMotor.quadro(mk, alvo, 0.35); if (!q) return null; q = girarQ(mk, q); if (!certo && !TOCANDO) return q;
+    try { var cp = document.createElement("canvas"); cp.width = q.w; cp.height = q.h; cp.getContext("2d").drawImage(q.el, 0, 0, q.w, q.h); var ks = Object.keys(QSAI); if (ks.length > 3) delete QSAI[ks[0]]; QSAI[c.id] = {ch: ch, q: {el: cp, w: q.w, h: q.h}}; return QSAI[c.id].q; } catch (e) { return q; } }
   function fonteDe(c, t, ativo) { if (c.tipo === "imagem") { var m = MID[c.mid]; if (m && m.imgL && !RENDER && !GRAV && !ORIGINAL) return {el: m.imgL, w: m.imgL.width, h: m.imgL.height}; return m && m.img ? {el: m.img, w: m.img.naturalWidth, h: m.img.naturalHeight} : null; }
     var alvoM = (c.corte || 0) + (t - c.ini) * vel(c), mk = c.tipo === "video" && ativo ? motorDe(c) : null;
     if (mk && RENDER) {   /* render: o quadro exato vem do motor; se ainda não chegou, o laço do render espera por ele e desenha de novo */
@@ -2215,6 +2223,7 @@
         FALTOU = 2; return null; }
       else if (o && (o.e.seeking || o.e.readyState < 2 || !o.vivo || !o.e.videoWidth)) { var qe = VEMotor.quadro(mk, alvoM, 0.6); if (qe) return girarQ(mk, qe); } }   /* tocando: enquanto o take ainda não anda (emenda), a tela mostra o quadro já pronto */
     if (o && c.tipo === "video" && !TOCANDO && ativo && (o.e.seeking || o.e.readyState < 2)) { var qq = qPerto(c.mid, (c.corte || 0) + (t - c.ini) * vel(c)); if (qq) return qq; }   /* 01/12: arrastando, mostra o quadro guardado mais perto do ponto (tempo real) */
+    if (o && o.soSom && !ativo && c.tipo === "video") { var qa = quadroSaida(c, alvoM); if (qa) return qa; }
     if (o && o.soSom) { if (ativo) FALTOU = 2; return null; }
     /* 03/12 (relatório do iPhone v75: telas paradas de ~1,0 s sempre junto de uma procura de quadro, parado numa emenda): no iPhone, desenhar um <video>
        que ainda PROCURA o quadro prende a página até 1 s. Enquanto procura, vale o quadro guardado mais perto ou o último quadro bom; o "seeked" redesenha. */

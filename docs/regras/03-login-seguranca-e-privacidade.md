@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (107)
+## Regras e erros já vividos nesta área (108)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -539,9 +539,17 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
      (d) PDF grande: desenhar só as páginas perto da tela e SOLTAR as distantes (canvas.width = 0), senão o celular derruba a página; (e) folha deitada no
      meio do documento: a largura da tela vale para a 1ª página e o quadro rola para o lado (com centro por flex a parte esquerda ficava inalcançável);
      (f) a senha do PDF é usada na hora e o campo é limpo — nunca guardar. PDF de fora entra por `__pdfLer.abrir(arquivo)` (auto: teste_pdf_ler.py, vigia 7.8y2).
+442. (23/12/2026, dono: "crie uma regra de testes com aplicações de efeitos, cor e etc nos takes e áudio para tentar identificar anomalias deste tipo") **EDITOR DE VÍDEO — MATRIZ DE FERRAMENTAS ×
+  TAKES × ÁUDIO.** `docs/testes/teste_video_matriz.py` liga cada ferramenta num take sem simetria e compara o mesmo instante TOCANDO, PARADO e no ARQUIVO; no som, compara o play com o arquivo.
+  (a) Toda entrega do editor que mexe em imagem ou som roda `--rapido`; mudou motor, cor, transição, som ou render = matriz inteira. Entra no fechamento junto com `teste_video.py`. (b) Ferramenta
+  nova (efeito, cor, forma, transição, som) = caso novo na matriz NO MESMO DIA, sozinha e combinada com cor. (c) Vermelho não se resolve afrouxando a régua: primeiro ver o quadro dos três lugares; só
+  é falso alarme com a causa escrita ao lado do ajuste. (d) Teste novo para um bug só vale depois de REPROVAR no código velho (`git worktree` da versão anterior + `RAIZ_TESTE=<pasta>`). (e) Ela não
+  substitui celular de verdade nem cobre iPhone, HEVC, foto como take, tela dividida, transição entre camadas, recorte por IA, textos e motions: dizer isso no relatório. (f) Primeiro achado (v141): take que SAI na transição
+  tem player só de som no PC e ficava PRETO com a agulha parada — quem desenha take fora da vez pede o quadro ao motor (`quadroSaida`), nunca só ao player.
 
-## Pendências abertas (12)
+## Pendências abertas (13)
 
+- [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (11/12) APP ANDROID: instalar o .apk novo (pode pedir login 1 vez) e, na próxima atualização, conferir que continua logado.
 - [ ] (11/12) DOMÍNIO bwhubpro.com.br — FASE 2 (virada): (a) Claude: app do PC 1.9.87 aceitando os dois endereços (pacote de hoje) e esperar 2–3 dias os apps se atualizarem; (b) criar o
       arquivo CNAME + ligar HTTPS no GitHub Pages (Settings → Pages; precisa do dono logado), trocar Site URL do Supabase, origem do Google OAuth, server.url do Android, SITE das funções
@@ -564,7 +572,6 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 20/12/2026 22:07 · Claude: Aulas novas na trilha Primeiros passos na prática, abertas sem login (dono: 'Publicar as duas aulas'): bonus-manychat-direct (ManyChat e direct automático, palavra MANYCHAT, código sugerido reels-manychat) + material manychat-direct (PDF 26 pág.); e bonus-8-cursos-claude + material cursos-claude (PDF 6 pág.), que tinha ficado fora da main (link da palavra ACADEMY). Links do direct: academia.html#a=bonus-manychat-direct e academia.html#a=bonus-8-cursos-claude.
 - 21/12/2026 23:08 · Claude: Claude (dono: 'SIM'): LOGIN — olho para ver a senha (entrar, criar, trocar); ESQUECI A SENHA agora funciona com o link aberto em outro navegador ou aparelho; TROCAR MINHA SENHA para quem está logado (confere a atual, opção de sair dos outros aparelhos); CRIAR SENHA volta a aparecer na conta só do Google; links Termos/Privacidade visíveis no escuro. teste_login_senha novo. Achado: SMTP próprio desligado no Supabase (e-mail de senha só chega à equipe do projeto).
 - 21/12/2026 23:43 · Claude: Claude (dono: 'deu certo'): E-MAIL DE LOGIN pelo Gmail da BW ligado no Supabase (SMTP próprio, senha de app colada pelo dono); ESQUECI A SENHA testado pelo dono no Android. Receita em docs/METODOS.md.
 - 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.
@@ -572,3 +579,4 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 - 22/12/2026 16:18 · Claude: Claude (dono: 'Sim'): e-mails de login do Supabase em português (Confirme o seu e-mail na Brightway / Crie uma senha nova na Brightway), cópia em docs/supabase/emails. NÃO provado: recebimento em caixa de entrada real com o texto novo.
 - 22/12/2026 23:07 · Claude: Claude (dono: 'sim'): ASSISTENTE — PESQUISA com fontes (estudos científicos e internet, FREE e PRO, função bw-pesquisa nova) e COMPRA NO CARTÃO por voz ou texto (parcelas iguais às dos Lançamentos, bw-cartao.js novo); privacidade atualizada. teste_agente_pesquisa_cartao e teste_bw_pesquisa novos. NÃO provado: iPhone real.
 - 22/12/2026 23:41 · Claude: Claude (dono: 'sim'): ASSISTENTE — resposta em PDF (botão 📄 PDF, 'faça uma pesquisa e gere um PDF', 'transforma em PDF'; A4 com fontes clicáveis; compartilhar no celular, baixar no PC), bw-resposta-pdf.js novo; o olho de privacidade não esconde mais o preço público achado na pesquisa. Pesquisa conferida no ar com perguntas reais (estudos e internet). NÃO provado: iPhone real.
+- 23/12/2026 02:25 · Claude: Claude (dono: 'passei raiva tentando abrir um PDF… faça tudo'): BW PDF ganhou a aba 📖 LER — leitor no aparelho: rolar, zoom (botões e pinça), ir para a página, buscar no texto com a ocorrência marcada, tela cheia (no celular já abre assim), compartilhar, PDF com senha e volta à página onde parou; PDF grande não pesa (só desenha as páginas de perto). App instalado no computador passa a aparecer no 'Abrir com' de PDF (manifest file_handlers). pdf-ler.js e teste_pdf_ler novos. NÃO provado: aparelho real; pinça só no dedo de verdade.
