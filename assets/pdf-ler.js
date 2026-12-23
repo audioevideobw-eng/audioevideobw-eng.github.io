@@ -137,6 +137,11 @@
   box.addEventListener("touchend", function (e) { if (e.touches.length < 2) pin = null; }, {passive: true});
   /* PDF que chega de fora: app instalado no computador ("Abrir com"), colado ou solto em qualquer lugar da página */
   try { if (window.launchQueue) launchQueue.setConsumer(async function (lp) { if (lp && lp.files && lp.files.length) { var f = await lp.files[0].getFile(); abrirDeFora(f); } }); } catch (e) {}
-  window.__pdfLer = {abrir: abrirDeFora, fechar: fechar, estado: function () { return {aberto: !!DOC, paginas: PGS.length, atual: ATUAL, zoom: ZOOM, achados: ACH.length, achado: ACHI, desenhadas: PGS.filter(function (p) { return !!p.cv; }).length, cheia: S.classList.contains("pl-cheia")}; }, ir: irPara, zoom: zoom, buscar: buscar};
+  /* APP ANDROID: PDF que chegou pelo "Abrir com" / "Compartilhar" (BwAbrir.java entrega em pedaços de 1 MB) */
+  async function doAndroid() { var N = window.BWAbrirNativo; if (!N || !N.nome) return false; var nome = "", tam = 0; try { nome = N.nome(); tam = +N.tamanho() || 0; } catch (e) { return false; } if (!nome || tam < 5) return false;
+    try { F.aviso("Abrindo o PDF…"); var partes = [], PED = 1048576; for (var o = 0; o < tam; o += PED) { var b = atob(N.pedaco(o, PED)); if (!b.length) throw new Error("vazio"); var u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); partes.push(u); if (o) await new Promise(function (ok) { setTimeout(ok, 0); }); }
+      try { N.limpar(); } catch (e) {} return abrirDeFora(new File(partes, nome, {type: "application/pdf"})); } catch (e) { F.aviso("Não consegui abrir o PDF que chegou. Escolha o arquivo aqui."); return false; } }
+  doAndroid();
+  window.__pdfLer = {abrir: abrirDeFora, doAndroid: doAndroid, fechar: fechar, estado: function () { return {aberto: !!DOC, paginas: PGS.length, atual: ATUAL, zoom: ZOOM, achados: ACH.length, achado: ACHI, desenhadas: PGS.filter(function (p) { return !!p.cv; }).length, cheia: S.classList.contains("pl-cheia")}; }, ir: irPara, zoom: zoom, buscar: buscar};
   try { if (window.BWDiag && BWDiag.estado) BWDiag.estado(function () { return DOC ? "Leitor de PDF: " + PGS.length + " página(s) · na " + ATUAL + " · zoom " + Math.round(ZOOM * 100) + "% · desenhadas " + PGS.filter(function (p) { return !!p.cv; }).length : ""; }); } catch (e) {}
 })();

@@ -87,6 +87,9 @@ with sync_playwright() as p:
         dados = base64.b64encode(open(tmp + "/contrato.pdf", "rb").read()).decode()
         pg.evaluate("(b)=>{const u=Uint8Array.from(atob(b),c=>c.charCodeAt(0));return __pdfLer.abrir(new File([u],'de-fora.pdf',{type:'application/pdf'}))}", dados); pg.wait_for_timeout(900)
         ok(E_(pg)["aberto"] and pg.evaluate("document.querySelector('#abas .ativo').dataset.aba==='ler'"), f"{n}: PDF que chega de fora troca para a aba LER e abre")
+        # app Android: a ponte nativa entrega o arquivo em pedaços
+        pg.evaluate("__pdfLer.fechar()"); pg.evaluate("(b)=>{const u=atob(b);let limpo=0;window.BWAbrirNativo={nome:()=>limpo?'':'do-android.pdf',tamanho:()=>u.length,pedaco:(o,n)=>btoa(u.slice(o,o+n)),limpar:()=>{limpo=1}};window.__limpou=()=>limpo}", dados)
+        pg.evaluate("__pdfLer.doAndroid()"); pg.wait_for_function("__pdfLer.estado().aberto", timeout=15000); ok(E_(pg)["paginas"] == 60 and pg.evaluate("__limpou()") == 1 and pg.inner_text("#lNome") == "do-android.pdf", f"{n}: PDF vindo do app Android abre inteiro (60 páginas) e a cópia temporária é apagada")
         ok(not erros, f"{n}: sem erro de JS {erros[:2]}"); ctx.close()
     nav.close()
 print("\nFALHAS: %d" % falhas if falhas else "\n✅ 0 falhas"); raise SystemExit(1 if falhas else 0)

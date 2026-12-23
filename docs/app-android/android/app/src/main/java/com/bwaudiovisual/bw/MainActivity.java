@@ -1,5 +1,6 @@
 package com.bwaudiovisual.bw;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.webkit.WebSettings;
@@ -17,6 +18,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     private BwFala fala;
     private BwCopia copia;
+    private BwAbrir abrir;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -45,7 +47,27 @@ public class MainActivity extends BridgeActivity {
         try { wv.addJavascriptInterface(new BwGaleria(this), "BWGaleriaNativa"); } catch (Throwable e) { }
         /* 11/12/2026: cofre da sessão do login (BwCofre.java) — atualizar o app não pede login de novo. */
         try { wv.addJavascriptInterface(new BwCofre(this, wv), "BWCofreNativo"); } catch (Throwable e) { }
-        wv.post(() -> { wv.stopLoading(); wv.loadUrl(getBridge().getAppUrl()); });
+        /* 23/12/2026: PDF aberto pelo "Abrir com" ou pelo "Compartilhar" (BwAbrir.java). O load() roda DENTRO do onCreate do Capacitor, por isso o Intent é lido aqui. */
+        boolean chegou = false;
+        try { if (abrir == null) abrir = new BwAbrir(this); wv.addJavascriptInterface(abrir, "BWAbrirNativo"); chegou = abrir.receber(getIntent()); } catch (Throwable e) { chegou = false; }
+        final boolean pdf = chegou;
+        wv.post(() -> { wv.stopLoading(); wv.loadUrl(pdf ? urlDoLeitor() : getBridge().getAppUrl()); });
+    }
+
+    /* o endereço do leitor de PDF, na mesma pasta da primeira página do app */
+    private String urlDoLeitor() {
+        String u = getBridge().getAppUrl();
+        try { int i = u.lastIndexOf('/'); if (i > 8) return u.substring(0, i + 1) + "pdf.html#ler"; } catch (Throwable e) { }
+        return u;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        try {
+            if (abrir == null || getBridge() == null) return;
+            if (abrir.receber(intent)) { WebView wv = getBridge().getWebView(); if (wv != null) wv.post(() -> wv.loadUrl(urlDoLeitor())); }
+        } catch (Throwable e) { }
     }
 
     @Override
