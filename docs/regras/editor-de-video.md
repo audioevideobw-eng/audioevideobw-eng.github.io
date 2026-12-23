@@ -6,7 +6,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 
 **Arquivos principais:** video.html, assets/video-editor.js, ve-app.js/css, ve-motor.js, ve-motor-worker.js, ve-diag.js, bw-proxy.js, bw-cor*.js, bw-chroma.js, bw-mascara.js, bw-rastreio.js, ve-motions.js, ve-modelos.js, ve-sons*.js, bw-legendas.js, bw-decupar.js, bw-avchd.js, bw-video-iphone.js
 
-## Regras e erros já vividos nesta área (139)
+## Regras e erros já vividos nesta área (140)
 
 82. Vídeo feito no navegador (assets/reels-celular.js): quadro = SVG foreignObject do HTML do motor → canvas → WebCodecs H.264 → MP4 montado
     no aparelho. Dentro do foreignObject NADA de fora carrega: fontes do Google embutidas em base64 (só latin, só as usadas), imagens blob
@@ -632,8 +632,13 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
   (e) Dois dedos na camada aumentam sem deformar; deformar é só pelas alças (muda a 195). (f) A faixa de baixo muda com o item escolhido (`desenharAbas`), as abas fora da vez ficam `hidden`, não somem.
   (g) Nunca `padding` inteiro no `.ed-top`: apaga a área do relógio do iPhone; mexer só nos lados. (h) Um clique da faixa = UM ouvinte: conferir DUPLICAR fazendo uma cópia só.
   (i) Trocar de ferramenta avisa "resize", que fecha o menu: abrir o menu ~90 ms depois. Teste: teste_fotos_dedo.py.
+440. (23/12/2026, dono no app Android: take do iPhone virava e desvirava na linha do tempo e saía de cabeça para baixo no arquivo, com o 🩺 dizendo "em pé") **WEBGL × ImageBitmap: O `UNPACK_FLIP_Y`
+  É IGNORADO.** Quadro do motor (ImageBitmap) em `texImage2D` entra virado na vertical; `<video>`, foto e canvas entram certos — por isso o mesmo take vira parado e desvira tocando. (a) Todo
+  `texImage2D` de fonte externa no editor passa por `semBitmap()` (bw-cor, bw-cor-nos, bw-chroma). (b) Imagem errada só num take: olhar primeiro o que ele TEM de diferente (cor, chroma, máscara),
+  antes de culpar o arquivo, o codec ou o aparelho; o 🩺 agora escreve isso na linha do take. (c) Teste de cor, efeito ou máscara usa take SEM simetria e confere a posição parado, tocando e no
+  ARQUIVO. A v139 (regra 434) mexeu na conferência do motor, que não era a causa. Teste: `teste_video_cor_virada.py`.
 
-## Pendências abertas (67)
+## Pendências abertas (68)
 
 - [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. (17/12 12:09, dono: o som fora do lugar e os takes sobrepostos foram movimento dele na linha do tempo — não é defeito.)
 - [ ] (16/12 01:00) FAIXA NOVA e NOVO PROJETO: dono fechar e abrir o app (versão 122), tocar num take e num áudio — AJUSTAR, Volume com ◆, Opacidade — e criar um projeto pelo ＋ NOVO PROJETO; dizer o que falta no índice (e se quer ◆ também na cor).
@@ -725,6 +730,7 @@ A ferramenta mais trabalhada. Linha do tempo com camadas, cor avançada por nós
 - [ ] (18/11 09:02–09:07, pedidos do dono na fila) EDITOR DE FOTOS: FEITO 10:10 (dono testar no celular: pintar máscara com o dedo e segurar para
       ver o antes) · ÁREA DE PERSONAGENS: FEITA 10:50 (dono testar logado com a IA real) · EDITOR DE VÍDEO: FEITO 11:30 (dono testar com vídeos reais do celular e exportar) · CARA NOVA: FEITA 12:10 nas galerias e no aplicativo (dono dizer se quer a cor também em menus/topo).
 - [ ] (22/12) MÁSCARA QUE SEGUE: Rosto e Mão conferidos com a IA de verdade no navegador (22/12); falta provar em aparelho de verdade e em vídeo real de evento; depois: rastreio em perspectiva (4 cantos), trechos perdidos na linha do tempo, rastrear só um trecho.
+- [ ] (23/12, Claude · EDITOR) TAKE DO iPHONE VIRADO: causa achada na v140 (cor/chroma viravam o quadro do motor); dono exportar de novo no app Android o projeto com o IMG_3694.MOV e confirmar.
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 

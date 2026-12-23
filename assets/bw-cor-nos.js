@@ -175,6 +175,11 @@
   };
   function medida(fw, fh, mx) { var k = Math.min(1, mx / Math.max(fw, fh)); return [Math.max(2, Math.round(fw * k)), Math.max(2, Math.round(fh * k))]; }
 
+  /* 23/12 (dono, Android: take do iPhone com cor virava na linha do tempo e saía de cabeça para baixo no arquivo): o WebGL IGNORA o UNPACK_FLIP_Y quando a
+     fonte é ImageBitmap (o quadro que vem do motor). Esse quadro passa antes por um canvas; <video>, foto e canvas seguem direto. */
+  var CVB = null;
+  function semBitmap(f) { if (typeof ImageBitmap === "undefined" || !(f instanceof ImageBitmap)) return f; if (!CVB) CVB = document.createElement("canvas"); if (CVB.width !== f.width || CVB.height !== f.height) { CVB.width = f.width; CVB.height = f.height; }
+    var x = CVB.getContext("2d"); x.globalCompositeOperation = "copy"; x.drawImage(f, 0, 0); return CVB; }
   function Motor() {
     var CV = null, GL = null, FALHOU = false, PR = {}, FB = [], W = 0, H = 0, TS = null, TA = {}, MEIO = false, GL2 = false, HIST = {}, USO = 0;
     function iniciar() {
@@ -245,7 +250,7 @@
       if (!lista.length && !op.sempre) return null; if (!iniciar()) return null;
       try {
         var d = op.exato ? [fw, fh] : medida(fw, fh, op.max || 2560), w = d[0], h = d[1]; alvos(w, h); GL.disable(GL.BLEND);
-        GL.bindTexture(GL.TEXTURE_2D, TS); GL.pixelStorei(GL.UNPACK_FLIP_Y_WEBGL, true); GL.pixelStorei(GL.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, GL.RGBA, GL.UNSIGNED_BYTE, fonte);
+        GL.bindTexture(GL.TEXTURE_2D, TS); GL.pixelStorei(GL.UNPACK_FLIP_Y_WEBGL, true); GL.pixelStorei(GL.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, GL.RGBA, GL.UNSIGNED_BYTE, semBitmap(fonte));
         var origem = TS; if (!lista.length) passe("copia", null, origem, null, w, h);
         for (var i = 0; i < lista.length; i++) { var ult = i === lista.length - 1, no = lista[i];
           if (no === temT) { var hk = String(op.chave), hi = HIST[hk], dt = hi ? op.tempo - hi.tempo : -1, vale = hi && hi.w === w && hi.h === h && dt > -0.0005 && dt <= 0.25;

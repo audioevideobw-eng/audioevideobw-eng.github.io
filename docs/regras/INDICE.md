@@ -9,16 +9,16 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 106 | 85 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 32 | 28 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 69 | 55 KB |
-| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 127 | 107 KB |
-| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 174 | 149 KB |
+| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 128 | 107 KB |
+| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 175 | 149 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 36 | 36 KB |
 | docs/regras/09-app-pc-electron-e-instalador.md | App BW do PC (Electron, motor, atualização, BW-Setup.exe) | 31 | 37 KB |
-| docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 12 | 20 KB |
+| docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 13 | 21 KB |
 | docs/regras/11-marketing-instagram-e-direct.md | Marketing, Instagram, direct automático e medição | 8 | 12 KB |
 | docs/regras/12-tutoriais-manual-e-academia.md | Tutoriais, manual do usuário, Academia e materiais | 18 | 26 KB |
 | docs/regras/13-reels-de-propaganda-e-reciclagem.md | Reels de propaganda dos apps e RECICLAGEM de locuções | 5 | 11 KB |
 | docs/regras/14-dominio-proprio.md | Domínio próprio bwhubpro.com.br (virada em duas fases) | 3 | 5 KB |
-| docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 139 | 116 KB |
+| docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 140 | 117 KB |
 | docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 26 | 24 KB |
 | docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 12 | 19 KB |
 | docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 14 | 21 KB |

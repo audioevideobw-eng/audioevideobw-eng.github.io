@@ -65,9 +65,14 @@
       return true;
     } catch (e) { GL = null; FALHOU = true; return false; }
   }
+  /* 23/12 (dono, Android: take do iPhone com cor virava na linha do tempo e saía de cabeça para baixo no arquivo): o WebGL IGNORA o UNPACK_FLIP_Y quando a
+     fonte é ImageBitmap (o quadro que vem do motor). Esse quadro passa antes por um canvas; <video>, foto e canvas seguem direto. */
+  var CVB = null;
+  function semBitmap(f) { if (typeof ImageBitmap === "undefined" || !(f instanceof ImageBitmap)) return f; if (!CVB) CVB = document.createElement("canvas"); if (CVB.width !== f.width || CVB.height !== f.height) { CVB.width = f.width; CVB.height = f.height; }
+    var x = CVB.getContext("2d"); x.globalCompositeOperation = "copy"; x.drawImage(f, 0, 0); return CVB; }
   function porGL(fonte, w, h, g) {
     if (CV.width !== w || CV.height !== h) { CV.width = w; CV.height = h; } GL.viewport(0, 0, w, h);
-    GL.bindTexture(GL.TEXTURE_2D, TEX); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, GL.RGBA, GL.UNSIGNED_BYTE, fonte);
+    GL.bindTexture(GL.TEXTURE_2D, TEX); GL.texImage2D(GL.TEXTURE_2D, 0, GL.RGBA, GL.RGBA, GL.UNSIGNED_BYTE, semBitmap(fonte));
     NOMES.forEach(function (k) { GL.uniform1f(U[k], num(g, k)); }); GL.uniform2f(U.px, 1 / w, 1 / h);
     GL.clearColor(0, 0, 0, 0); GL.clear(GL.COLOR_BUFFER_BIT); GL.drawArrays(GL.TRIANGLE_STRIP, 0, 4); return CV;
   }
