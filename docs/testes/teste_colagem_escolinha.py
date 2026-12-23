@@ -16,20 +16,17 @@ with sync_playwright() as p:
         ids = pg.evaluate("__colagem.MODELOS.filter(m=>m.cat==='escolinha').map(m=>m.id)")
         ok(len(ids) >= 30 and sum(i.startswith("es-nt") for i in ids) >= 7 and sum(i.startswith("es-an") for i in ids) >= 6, f"assunto ESCOLINHA com {len(ids)} modelos (normais, Natal e Ano Novo)")
         ok(pg.locator('#fcCats [data-cat="escolinha"]').count() == 1, "ESCOLINHA aparece na lista de assuntos")
-        ruim = pg.evaluate("""()=>{const L=__colagem,o=[];L.MODELOS.filter(m=>m.cat==='escolinha').forEach(m=>{L.escolherModelo(m.id);const P=L.P();if(!L.LAYOUTS.some(l=>l.id===P.layout))o.push('grade '+m.id);(P.ades||[]).forEach(a=>{if(a.k==='ico'&&!BWConviteAnim.ITENS[a.e])o.push(m.id+' item '+a.e)});if(!(P.ades||[]).some(a=>a.e==='esclogo'))o.push('sem logo '+m.id);
+        ruim = pg.evaluate("""()=>{const L=__colagem,o=[];L.MODELOS.filter(m=>m.cat==='escolinha').forEach(m=>{L.escolherModelo(m.id);const P=L.P();if(!L.LAYOUTS.some(l=>l.id===P.layout))o.push('grade '+m.id);(P.ades||[]).forEach(a=>{if(a.k==='ico'&&!BWConviteAnim.ITENS[a.e])o.push(m.id+' item '+a.e)});if((P.ades||[]).some(a=>a.e==='esclogo'))o.push('tem logo '+m.id);if(/escolinha/i.test(m.nome+JSON.stringify(P.textos||'')))o.push('nome de terceiro '+m.id);
           const c=L.render(200,Math.round(200*P.h/P.w),{}),d=c.getContext('2d').getImageData(0,0,200,20).data,s=new Set();for(let i=0;i<d.length;i+=40)s.add(d[i]+','+d[i+1]+','+d[i+2]);if(s.size<4)o.push('vazio '+m.id)});return o}""")
-        ok(not ruim, f"todos desenham, com logo, grade e itens certos {ruim[:4]}")
-        # a logo: original → a da pessoa → recarrega → original
+        ok(not ruim, f"todos desenham, SEM logo nem nome de terceiros, com grade e itens certos {ruim[:4]}")
+        # 23/12 (dono): sem a logo da Escolinha; a pessoa põe a DELA (só no aparelho; entra nos modelos ao reabrir) e tira quando quiser
         pg.evaluate("__colagem.escolherModelo('es-fita')"); pg.wait_for_timeout(300); a0 = pg.evaluate("window.BWEscolinha.temLogo()"); m0 = pg.evaluate(MAG)
-        pg.evaluate("""async()=>{const b=await (await fetch('data:image/png;base64,'+'%s')).blob();return BWEscolinha.porLogo(b)}""" % __import__("base64").b64encode(open(TMP2 + "/logo.png", "rb").read()).decode()); pg.wait_for_timeout(500); m1 = pg.evaluate(MAG)
-        ok(not a0 and m0 < 50 and m1 > 2000, f"trocar a logo põe a da pessoa nos modelos ({m0} → {m1})")
-        pg.reload(); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(700); pg.evaluate("__colagem.escolherModelo('es-fita')"); m2 = pg.evaluate(MAG); ok(m2 > 2000, "a logo da pessoa continua depois de recarregar")
-        pg.evaluate("BWEscolinha.tirarLogo()"); pg.wait_for_timeout(600); m3 = pg.evaluate(MAG); ok(m3 < 50, "VOLTAR A ORIGINAL devolve a logo da Escolinha")
-        # tocar na logo mostra o botão de trocar; a TV atrás não rouba o toque da foto
-        pg.evaluate("document.getElementById('fcCv').scrollIntoView({block:'center'})"); pg.wait_for_timeout(9000 if not cel else 1200)   # espera a prévia da animação parar
+        pg.evaluate("""async()=>{const b=await (await fetch('data:image/png;base64,'+'%s')).blob();return BWEscolinha.porLogo(b)}""" % __import__("base64").b64encode(open(TMP2 + "/logo.png", "rb").read()).decode())
+        pg.reload(); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(700); pg.evaluate("__colagem.escolherModelo('es-fita')"); m2 = pg.evaluate(MAG); ok(not a0 and m0 < 50 and m2 > 2000, f"a logo da PESSOA entra nos modelos ao reabrir ({m0} → {m2})")
+        pg.evaluate("document.getElementById('fcCv').scrollIntoView({block:'center'})"); pg.wait_for_timeout(9000)   # espera a prévia da animação parar
         i = pg.evaluate("__colagem.P().ades.findIndex(a=>a.e==='esclogo')"); r = pg.evaluate("(i)=>{const a=__colagem.P().ades[i],c=document.getElementById('fcCv').getBoundingClientRect();return [c.left+a.x*c.width,c.top+a.y*c.height]}", i); pg.mouse.click(*r); pg.wait_for_timeout(500)
-        ok(pg.locator("#fcArqLogo").count() == 1, "tocar na logo mostra USAR OUTRA LOGO")
-        pg.set_input_files("#fcArqLogo", TMP2 + "/logo.png"); pg.wait_for_timeout(600); ok(pg.evaluate(MAG) > 2000 and pg.locator('[data-aacao="logopadrao"]').count() == 1, "o arquivo escolhido no botão vale na hora"); pg.evaluate("BWEscolinha.tirarLogo()"); pg.wait_for_timeout(300)
+        ok(pg.locator("#fcArqLogo").count() == 1 and pg.locator('[data-aacao="logopadrao"]').count() == 1, "tocar na logo mostra TROCAR e TIRAR A LOGO")
+        pg.evaluate("BWEscolinha.tirarLogo()"); pg.reload(); pg.wait_for_function("window.__fcPronto", timeout=15000); pg.wait_for_timeout(700); pg.evaluate("__colagem.escolherModelo('es-fita')"); ok(pg.evaluate(MAG) < 50, "TIRAR A LOGO volta ao desenho de escola")
         pg.evaluate("__colagem.escolherModelo('es-tv')"); pg.wait_for_timeout(200); it = pg.evaluate("__colagem.itemEm(.4,.53)"); ok(not it, "a TV fica atrás: o toque na tela é da foto")
         ok(pg.evaluate("document.documentElement.scrollWidth-innerWidth") <= 0 and not erros and not [u for u in FORA if "trends/amostras" not in u and "fonts." not in u], f"sem estouro, sem erro e sem rede {erros[:2]}")
         ctx.close()

@@ -19,7 +19,7 @@ import java.util.ArrayList;
 /**
  * GRAVADOR DE TELA do BW no Android (23/12/2026) — ponte da página (window.BWTelaNativa) com o serviço BwTelaServico.
  * A página pede iniciar(comMicrofone); o Android mostra a pergunta dele ("começar a gravar a tela?") e, com o sim, o serviço grava a
- * tela (e o microfone, se pedido) direto num vídeo MP4 da galeria (Movies/Brightway). Nada sai do aparelho.
+ * tela (e o microfone, se pedido) direto num vídeo MP4 da galeria (Movies/Minhas Gravações). Nada sai do aparelho.
  * A página fica sabendo pelo evento "bw-tela" (detail: {estado: gravando | pronto | erro | negado, nome, motivo}).
  * Precisa do Android 10+ (API 29). Só existe na montagem "tela" do app.
  */
@@ -30,6 +30,7 @@ public class BwTela {
     private final ActivityResultLauncher<Intent> pedirTela;
     private final ActivityResultLauncher<String[]> pedirPermissoes;
     private boolean comMic = false;
+    private int maior = 1920;   // lado maior do vídeo: 3840 (4K), 1920 (Full HD) ou 1280 (HD); nunca aumenta a tela
 
     public BwTela(ComponentActivity a, WebView w) {
         tela = a; wv = w; atual = new WeakReference<>(this);
@@ -37,7 +38,7 @@ public class BwTela {
             if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { avisar("negado", "", "tela"); return; }
             try {
                 Intent i = new Intent(tela, BwTelaServico.class).setAction(BwTelaServico.INICIAR)
-                    .putExtra("codigo", r.getResultCode()).putExtra("dados", r.getData()).putExtra("mic", comMic);
+                    .putExtra("codigo", r.getResultCode()).putExtra("dados", r.getData()).putExtra("mic", comMic).putExtra("maior", maior);
                 ContextCompat.startForegroundService(tela, i);
             } catch (Throwable e) { avisar("erro", "", "servico"); }
         });
@@ -47,9 +48,12 @@ public class BwTela {
         });
     }
 
-    @JavascriptInterface public int versao() { return 1; }
+    @JavascriptInterface public int versao() { return 2; }
     @JavascriptInterface public boolean disponivel() { return Build.VERSION.SDK_INT >= 29; }
     @JavascriptInterface public boolean gravando() { return BwTelaServico.gravando; }
+
+    @JavascriptInterface
+    public void iniciarCom(final boolean microfone, final int ladoMaior) { maior = Math.max(640, Math.min(3840, ladoMaior)); iniciar(microfone); }
 
     @JavascriptInterface
     public void iniciar(final boolean microfone) {

@@ -30,7 +30,7 @@ import java.util.Locale;
 
 /**
  * Serviço em primeiro plano que grava a tela (23/12/2026). Enquanto grava, fica o aviso "BW está gravando a tela" com o botão PARAR.
- * O vídeo vai direto para a galeria (Movies/Brightway/gravacao-AAAA-MM-DD-HHMM.mp4), H.264 + AAC (microfone, se pedido).
+ * O vídeo vai direto para a galeria (Movies/Minhas Gravações/gravacao-AAAA-MM-DD-HHMM.mp4), H.264 + AAC (microfone, se pedido).
  * Som interno do aparelho ainda NÃO entra (fica para a segunda etapa, depois do teste em aparelho).
  */
 public class BwTelaServico extends Service {
@@ -60,12 +60,12 @@ public class BwTelaServico extends Service {
             int tipo = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION;
             if (mic && Build.VERSION.SDK_INT >= 30) tipo |= ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE;
             startForeground(AVISO, aviso(), tipo);   // ANTES de pegar a tela (o Android 10+ exige)
-            comecar(i.getIntExtra("codigo", 0), (Intent) i.getParcelableExtra("dados"), mic);
+            comecar(i.getIntExtra("codigo", 0), (Intent) i.getParcelableExtra("dados"), mic, i.getIntExtra("maior", 1920));
         } catch (Throwable e) { terminar(false, "inicio"); }
         return START_NOT_STICKY;
     }
 
-    private void comecar(int codigo, Intent dados, boolean mic) throws Exception {
+    private void comecar(int codigo, Intent dados, boolean mic, int limite) throws Exception {
         MediaProjectionManager m = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
         projecao = m.getMediaProjection(codigo, dados);
         if (projecao == null) throw new IllegalStateException("sem tela");
@@ -74,20 +74,34 @@ public class BwTelaServico extends Service {
 
         DisplayMetrics dm = new DisplayMetrics();
         ((WindowManager) getSystemService(Context.WINDOW_SERVICE)).getDefaultDisplay().getRealMetrics(dm);
-        int w = dm.widthPixels, h = dm.heightPixels, maior = Math.max(w, h);
-        if (maior > 1920) { double f = 1920.0 / maior; w = (int) Math.round(w * f); h = (int) Math.round(h * f); }
-        w -= w % 2; h -= h % 2;
-
         nome = "gravacao-" + new SimpleDateFormat("yyyy-MM-dd-HHmmss", Locale.US).format(new Date()) + ".mp4";
         ContentValues v = new ContentValues();
         v.put(MediaStore.MediaColumns.DISPLAY_NAME, nome);
         v.put(MediaStore.MediaColumns.MIME_TYPE, "video/mp4");
-        v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Brightway");
+        v.put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/Minhas Gravações");
         v.put(MediaStore.MediaColumns.IS_PENDING, 1);
         destino = getContentResolver().insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v);
         if (destino == null) throw new IllegalStateException("sem galeria");
         arquivo = getContentResolver().openFileDescriptor(destino, "rw");
 
+        int[] m2;
+        try { m2 = preparar(dm.widthPixels, dm.heightPixels, limite, mic); }
+        catch (Throwable e) {   // aparelho que não grava no tamanho pedido: cai para Full HD
+            try { gravador.reset(); gravador.release(); } catch (Throwable x) { }
+            m2 = preparar(dm.widthPixels, dm.heightPixels, Math.min(limite, 1920), mic);
+        }
+        int w = m2[0], h = m2[1];
+        espelho = projecao.createVirtualDisplay("BW-tela", w, h, dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, gravador.getSurface(), null, null);
+        gravador.start();
+        gravando = true;
+        BwTela.avisar("gravando", nome, "");
+    }
+
+    /* deixa o gravador pronto no tamanho pedido (só diminui, nunca aumenta) e devolve largura e altura */
+    private int[] preparar(int w, int h, int limite, boolean mic) throws Exception {
+        int maior = Math.max(w, h);
+        if (maior > limite) { double f = (double) limite / maior; w = (int) Math.round(w * f); h = (int) Math.round(h * f); }
+        w -= w % 2; h -= h % 2;
         gravador = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
         if (mic) gravador.setAudioSource(MediaRecorder.AudioSource.MIC);
         gravador.setVideoSource(MediaRecorder.VideoSource.SURFACE);
@@ -96,14 +110,11 @@ public class BwTelaServico extends Service {
         if (mic) { gravador.setAudioEncoder(MediaRecorder.AudioEncoder.AAC); gravador.setAudioEncodingBitRate(160000); gravador.setAudioSamplingRate(44100); gravador.setAudioChannels(1); }
         gravador.setVideoSize(w, h);
         gravador.setVideoFrameRate(30);
-        gravador.setVideoEncodingBitRate(8000000);
+        gravador.setVideoEncodingBitRate(limite > 1920 ? 20000000 : limite > 1280 ? 10000000 : 6000000);
         gravador.setOutputFile(arquivo.getFileDescriptor());
         gravador.setOnErrorListener((r, o, x) -> principal.post(() -> terminar(true, "gravador")));
         gravador.prepare();
-        espelho = projecao.createVirtualDisplay("BW-tela", w, h, dm.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, gravador.getSurface(), null, null);
-        gravador.start();
-        gravando = true;
-        BwTela.avisar("gravando", nome, "");
+        return new int[] { w, h };
     }
 
     /* fecha tudo na ordem; salvar = tentar fechar o vídeo e deixar na galeria */

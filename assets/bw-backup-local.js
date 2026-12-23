@@ -10,7 +10,7 @@
   var FORA_DB = { bw_cert: 1, bw_backup_local: 1, bw_teste_diag: 1, bw_video_render: 1 };
   var FORA_LS = /^(sb-|supabase|bwsync_|ui_minhas_ias)/;
   var CONHECIDOS = ["bw_video", "bw_reels", "bw_criacoes", "bw_fotos_marca", "bw_fotos_rec", "bw_ponte", "bw_motion", "bw_telas", "bw_3d",
-    "bw_album", "bw_colagem", "bw_mascaras", "bw_luts", "bw_presskit"];
+    "bw_album", "bw_colagem", "bw_mascaras", "bw_luts", "bw_presskit", "bw_gravacoes"];
   var enc = new TextEncoder(), dec = new TextDecoder();
 
   function req(r) { return new Promise(function (ok, no) { r.onsuccess = function () { ok(r.result); }; r.onerror = function () { no(r.error); }; }); }

@@ -53,7 +53,7 @@ AMBIENTES = {
                        ("emp-crm", "CRM · CLIENTES", [cartao("captacao.html"), cartao("captacao.html#agente"), cartao("captacao.html#colar"),
                                                      cartao("captacao.html#link"), cartao("resultados.html")], False),
                        ("emp-mkt", "MARKETING", [cartao(h) for h in ["reels.html", "promptia.html", "personagens.html", "video.html", "motion.html", "telas.html", "album3d.html", "3d.html", "criador.html", "presskit.html",
-                                                                  "fotos.html", "transcricao.html", "assistente.html#legenda", "assistente.html#ideias", "assistente.html#email"]], False),
+                                                                  "fotos.html", "gravador.html", "transcricao.html", "assistente.html#legenda", "assistente.html#ideias", "assistente.html#email"]], False),
                        ("emp-ferr", "FERRAMENTAS DA EMPRESA", [cartao("pdf.html"), cartao("assistente.html"), cartao("dados.html"), cartao("configadm.html", adm=True)], True)]),
     "pf": dict(arquivo="casa.html", titulo="Minha casa — Brightway", h1="MINHA <b>CASA</b>", selo="PF · PESSOA FÍSICA", outro="pj", outro_href="negocio.html",
                outro_nome="IR PARA MINHA EMPRESA", outro_ico=I_EMP, lanc="LANÇAMENTOS PF",

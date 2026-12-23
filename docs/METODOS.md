@@ -1208,3 +1208,7 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - Para testar o programa aqui: `npm install` no pacote, `node node_modules/electron/install.js`, trocar `node_modules/playwright-core` pelo link de
   `/opt/npm-tools/node_modules/playwright-core`, `xvfb-run -a node motor/teste-….mjs`; apagar `node_modules` e `projetos/m*` antes de publicar.
 
+## Gravar só uma área e avisar REC sem sair no vídeo (23/12/2026)
+- Área: `MediaStreamTrackProcessor` → `new VideoFrame(f, {visibleRect})` → `MediaStreamTrackGenerator`. Não usa canvas nem relógio, então não para com a página escondida. Tela parada quase não manda quadros: repetir o último (clone com timestamp novo). Largura, altura, x e y sempre pares.
+- Borda/REC: na página só quando `displaySurface` não é `monitor`. No app do PC é uma janela transparente com `setContentProtection(true)` (fora da captura no Windows 10 2004+), desenhada do lado de fora da área; a página compara a imagem capturada antes e depois e tira a borda se ela aparecer.
+- Minhas Gravações: pedaços do MediaRecorder gravados no IndexedDB enquanto grava; página fechada no meio = recupera ao abrir (item "gravando" sem sinal há 15 s).

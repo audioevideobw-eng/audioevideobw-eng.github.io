@@ -28,6 +28,25 @@
 .gv-niv{flex:1 1 140px;max-width:260px;height:8px;border-radius:99px;background:var(--m-linha,rgba(255,255,255,.14));overflow:hidden}.gv-niv i{display:block;height:100%;width:0;background:var(--up,#2FD08A)}
 #gvVer{display:block;width:100%;max-height:62vh;border-radius:12px;background:#000;margin:12px 0}
 .gv-nota{font-size:13px;line-height:1.5;color:var(--m-texto,#E6ECF7);opacity:.85;margin:8px 0}
+.gv-area{position:relative;max-width:100%;margin:10px 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;line-height:0}
+.gv-area canvas{width:100%;height:auto;border-radius:10px;display:block;background:#000}
+.gv-sel{position:absolute;box-sizing:border-box;border:2px solid #ff3b3b;box-shadow:0 0 0 9999px rgba(0,0,0,.5);cursor:move}
+.gv-sel i{position:absolute;width:18px;height:18px;border-radius:50%;background:#ff3b3b;border:2px solid #fff;box-sizing:border-box;transform:translate(-50%,-50%)}
+.gv-corta{overflow:hidden;border-radius:10px}
+.gv-borda{position:fixed;inset:0;z-index:99990;pointer-events:none;border:5px solid #ff2d2d;animation:gvp 1.2s infinite}
+.gv-selo{position:fixed;top:14px;right:14px;z-index:99991;pointer-events:none;display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#c81e1e;color:#fff;font:800 14px Inter,sans-serif}
+.gv-selo i{width:11px;height:11px;border-radius:50%;background:#fff;animation:gvp 1s infinite}
+@media (prefers-reduced-motion:reduce){.gv-borda,.gv-selo i{animation:none}}
+.gv-topo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 14px}
+.gv-topo select,.gv-item select,.gv-item input,.gv-topo input{height:40px;min-width:0;padding:0 10px;border-radius:8px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:var(--m-fundo,#0B1222);color:var(--m-texto,#E6ECF7);font:600 14px Inter,sans-serif}
+.gv-topo select{flex:1 1 180px;max-width:340px}
+.gv-lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.gv-item{border:1px solid var(--m-linha,rgba(255,255,255,.14));background:var(--m-cartao,rgba(255,255,255,.04));color:var(--m-texto,#E6ECF7);border-radius:12px;padding:10px;min-width:0}
+.gv-mini{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000 center/contain no-repeat;color:#fff;font-size:30px;cursor:pointer;padding:0;text-shadow:0 1px 6px #000}
+.gv-item b{display:block;margin:8px 0 2px;font:700 14px Inter,sans-serif;overflow-wrap:anywhere}
+.gv-item small{opacity:.8;font:500 12.5px Inter,sans-serif}
+.gv-bts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gv-bts button{min-height:40px;padding:0 10px;font-size:12px}
+.gv-edita{display:grid;gap:6px;margin-top:8px}
 </style>
 <script src="assets/modos.js?v=20"></script>
 </head>
@@ -42,7 +61,9 @@
       <label><input type="checkbox" id="gvTela" checked> 🖥 Tela</label>
       <label><input type="checkbox" id="gvSom" checked> 🔊 Som do computador</label>
       <label><input type="checkbox" id="gvMic"> 🎙 <select id="gvMicQual" aria-label="Microfone"><option value="">Microfone padrão</option></select></label>
-      <label>Qualidade <select id="gvQual" aria-label="Qualidade"><option value="1080">Full HD</option><option value="720">HD (arquivo menor)</option><option value="0">Do tamanho da tela</option></select></label>
+      <label>Qualidade <select id="gvQual" aria-label="Qualidade"><option value="2160">4K</option><option value="1080" selected>Full HD</option><option value="720">HD (arquivo menor)</option></select></label>
+      <label>Área <select id="gvArea" aria-label="Área gravada"><option value="">Tela toda</option><option value="area">Escolher a área</option></select></label>
+      <label>Projeto <select id="gvProj" aria-label="Projeto da gravação"></select></label>
     </div>
     <div class="gv-est"><span class="gv-rec"><i></i><span id="gvTempo">00:00</span></span><span id="gvTam"></span><span class="gv-niv" title="Volume do que está sendo gravado"><i id="gvNiv"></i></span></div>
     <div class="tf-acoes">
@@ -51,6 +72,13 @@
       <button class="bw-btn" id="gvParar" type="button" hidden>■ PARAR</button>
     </div>
     <p class="gv-nota" id="gvDica">Para gravar o som do computador, escolha <b>Tela inteira</b> ou uma <b>guia</b> e deixe marcado <b>Compartilhar áudio</b> na janela que o navegador abre.</p>
+    <div id="gvEsc" hidden>
+      <p class="gv-nota"><b>Marque a área que vai ser gravada:</b> arraste na imagem. Puxe os cantos para ajustar e o meio para mover.</p>
+      <div class="tf-acoes" id="gvProp"><button class="bw-btn" type="button" data-prop="">Livre</button><button class="bw-btn" type="button" data-prop="1.7778">16:9</button><button class="bw-btn" type="button" data-prop="0.5625">9:16</button><button class="bw-btn" type="button" data-prop="1">1:1</button><button class="bw-btn" type="button" id="gvFoto">↻ NOVA IMAGEM EM 5 s</button></div>
+      <div class="gv-corta"><div class="gv-area" id="gvQuadro"><canvas id="gvImg"></canvas><div class="gv-sel" id="gvSel"><i data-c="nw" style="left:0;top:0"></i><i data-c="ne" style="left:100%;top:0"></i><i data-c="sw" style="left:0;top:100%"></i><i data-c="se" style="left:100%;top:100%"></i></div></div></div>
+      <p class="gv-nota" id="gvMed"></p>
+      <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="gvUsar" type="button">● GRAVAR ESTA ÁREA</button><button class="bw-btn" id="gvSair" type="button">CANCELAR</button></div>
+    </div>
     <div id="gvFim" hidden>
       <video id="gvVer" controls playsinline></video>
       <audio id="gvOuvir" controls hidden style="width:100%;margin:12px 0"></audio>
@@ -58,10 +86,18 @@
       <p class="gv-nota" id="gvInfo"></p>
     </div>
   </div>
+  <div class="tf-card" id="gvMinhas">
+    <h3>Minhas Gravações</h3>
+    <div class="gv-topo"><select id="gvFiltro" aria-label="Mostrar o projeto"></select><button class="bw-btn" id="gvNovoProj" type="button">＋ PROJETO</button><button class="bw-btn" id="gvRenProj" type="button" hidden>RENOMEAR</button><button class="bw-btn" id="gvApProj" type="button" hidden>EXCLUIR PROJETO</button></div>
+    <div class="gv-topo" id="gvCxProj" hidden><input id="gvNomeProj" maxlength="60" placeholder="Nome do projeto" aria-label="Nome do projeto"><button class="bw-btn bw-btn--primario" id="gvOkProj" type="button">SALVAR</button><button class="bw-btn" id="gvNaoProj" type="button">CANCELAR</button></div>
+    <div class="gv-lista" id="gvLista"></div>
+    <p class="gv-nota" id="gvEspaco"></p>
+  </div>
 </div>
 <script src="assets/layout.js?v=134"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261216"></script>
-<script src="assets/gravador.js?v=5"></script>
+<script src="assets/gravador-projetos.js?v=2"></script>
+<script src="assets/gravador.js?v=6"></script>
 </body>
 </html>

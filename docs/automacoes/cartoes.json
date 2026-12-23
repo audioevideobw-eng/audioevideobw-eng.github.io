@@ -352,5 +352,11 @@
   "title": "Montagens e colagens de fotos com modelos prontos — grades, mosaico, polaroids, scrapbook, filme, coração — e a colagem se montando com movimento, ícones e efeitos.",
   "ico": "<span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"10\" height=\"11\" rx=\"1.2\"/><rect x=\"15\" y=\"3\" width=\"6\" height=\"5\" rx=\"1\"/><rect x=\"15\" y=\"10\" width=\"6\" height=\"4\" rx=\"1\"/><rect x=\"3\" y=\"16\" width=\"7\" height=\"5\" rx=\"1\"/><rect x=\"12\" y=\"16\" width=\"9\" height=\"5\" rx=\"1\"/></svg></span>",
   "de": "index.html"
+ },
+ "gravador.html": {
+  "nome": "GRAVADOR DE TELA",
+  "title": "Grava a tela com o som do computador e o microfone, ou só o áudio. Tudo fica no aparelho, em Minhas Gravações.",
+  "ico": "<span class=\"ico\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"13\" rx=\"2\"/><circle cx=\"12\" cy=\"10.5\" r=\"3\"/><path d=\"M8 21h8M12 17v4\"/></svg></span>",
+  "de": "marketing.html"
  }
 }
