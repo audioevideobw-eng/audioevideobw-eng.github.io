@@ -46,6 +46,7 @@
 #rcPro{position:fixed;inset:0;z-index:100000;background:#05070c;color:#fff;font:400 13px Inter,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;--rp:#ffb020}
 #rcPro[hidden]{display:none}html.rc-aberta,html.rc-aberta body{overflow:hidden}
 #rcVer,#rcOver{position:absolute;inset:0;width:100%;height:100%}#rcVer{object-fit:contain}#rcOver{pointer-events:none}.rc-esp{transform:scaleX(-1)}
+#rcVer2{position:absolute;z-index:1;object-fit:cover;border:1.5px solid #fff;border-radius:10px;background:#000}#rcVer2[hidden]{display:none}.rp-limpa #rcVer2{border-color:#fff}
 #rcPro button{border:0;color:#fff;font:400 13px Inter,sans-serif;background:none}
 .rp-topo{position:absolute;left:0;right:0;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:calc(2px + env(safe-area-inset-top)) calc(6px + env(safe-area-inset-right)) 0 calc(6px + env(safe-area-inset-left));background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.35))}
 .rp-topo button{min-width:44px;height:44px;font-size:18px!important}.rp-esp{flex:1}.rp-livre{font-size:11px;opacity:.8}
@@ -146,7 +147,7 @@
   </div>
 </div>
 <div id="rcPro" hidden>
-  <video id="rcVer" muted playsinline></video><canvas id="rcOver"></canvas>
+  <video id="rcVer" muted playsinline></video><canvas id="rcOver"></canvas><video id="rcVer2" muted playsinline hidden aria-label="Segunda câmera: toque para trocar"></video>
   <div class="rp-topo">
     <button type="button" id="rcDesl" aria-label="Fechar a câmera">✕</button>
     <span class="rp-selo" id="rcFmt"></span><b class="rp-tc" id="rcTempo">00:00:00</b>
@@ -165,6 +166,7 @@
     <h4>Câmera</h4>
     <div class="gv-op">
       <label>Lente <select id="rcLente" aria-label="Lente"><option value="environment">Traseira</option><option value="user">Frontal</option></select></label>
+      <label>Câmeras <select id="rcModo" aria-label="Modo das câmeras"><option value="">Uma (qualidade máxima)</option><option value="troca">Trocar gravando</option><option value="pip">Duas juntas (PIP)</option></select></label>
       <label>Sem cintilação em <select id="rcHz" aria-label="Rede elétrica"><option value="60" selected>60 Hz (Brasil)</option><option value="50">50 Hz</option></select></label>
       <label>Predefinição <select id="rcPerf" aria-label="Perfil"></select></label>
     </div>
@@ -207,6 +209,6 @@
 <script src="assets/gravador-projetos.js?v=3"></script>
 <script src="assets/gravador.js?v=7"></script>
 <script src="assets/rec-bw.js?v=2"></script>
-<script src="assets/rec-camera.js?v=3"></script>
+<script src="assets/rec-camera.js?v=4"></script>
 </body>
 </html>
