@@ -1,19 +1,24 @@
 {
- "versao": "1.9.94",
+ "versao": "1.9.95",
  "data": "23/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "f5ac1fbac5d00c52bd81e6af91544dc8f767e8f7b817c7bd1ede52ca19f7ed7e",
- "bytes": 87608320,
+ "sha256": "4ead8f7f9b063620cc19d1bd7e1f149ae98ecc657f5c82d4a71590919684cf0c",
+ "bytes": 87669539,
  "novidades": [
   {
-   "titulo": "Assistente que pesquisa e entrega em PDF",
-   "texto": "Peça uma pesquisa em estudos científicos ou na internet: a resposta vem com as fontes e pode virar PDF.",
+   "titulo": "Leitor de PDF e \"Abrir com o BW\"",
+   "texto": "O BW PDF ganhou a aba LER: rolar, zoom, buscar no texto e tela cheia. Instalando pelo BW-Setup novo, o BW aparece no \"Abrir com\" dos arquivos PDF do Windows.",
+   "abrir": "pdf"
+  },
+  {
+   "titulo": "Gravador de tela",
+   "texto": "Marketing → GRAVADOR DE TELA: grava a tela com o som do computador e o microfone (do aparelho ou externo) num arquivo só. Tudo fica no seu computador.",
    "abrir": "plataforma"
   },
   {
-   "titulo": "Compra no cartão de crédito",
-   "texto": "Lance a compra com data, valor e parcelas. Cada parcela entra no mês em que a fatura vence, e você vê as faturas de cada cartão.",
-   "abrir": "lancamentos"
+   "titulo": "Diagnóstico em qualquer ferramenta",
+   "texto": "Em ENVIAR FEEDBACK, toque em GRAVAR DIAGNÓSTICO DESTA TELA para registrar travamentos e erros em texto, sem gravar fotos nem o que você digita.",
+   "abrir": "plataforma"
   }
  ]
 }

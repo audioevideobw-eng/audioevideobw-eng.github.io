@@ -1,0 +1,5 @@
+[
+ {"titulo": "Leitor de PDF e \"Abrir com o BW\"", "texto": "O BW PDF ganhou a aba LER: rolar, zoom, buscar no texto e tela cheia. Instalando pelo BW-Setup novo, o BW aparece no \"Abrir com\" dos arquivos PDF do Windows.", "abrir": "pdf"},
+ {"titulo": "Gravador de tela", "texto": "Marketing → GRAVADOR DE TELA: grava a tela com o som do computador e o microfone (do aparelho ou externo) num arquivo só. Tudo fica no seu computador.", "abrir": "plataforma"},
+ {"titulo": "Diagnóstico em qualquer ferramenta", "texto": "Em ENVIAR FEEDBACK, toque em GRAVAR DIAGNÓSTICO DESTA TELA para registrar travamentos e erros em texto, sem gravar fotos nem o que você digita.", "abrir": "plataforma"}
+]
