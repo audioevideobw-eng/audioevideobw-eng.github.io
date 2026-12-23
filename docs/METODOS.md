@@ -1212,3 +1212,8 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - Área: `MediaStreamTrackProcessor` → `new VideoFrame(f, {visibleRect})` → `MediaStreamTrackGenerator`. Não usa canvas nem relógio, então não para com a página escondida. Tela parada quase não manda quadros: repetir o último (clone com timestamp novo). Largura, altura, x e y sempre pares.
 - Borda/REC: na página só quando `displaySurface` não é `monitor`. No app do PC é uma janela transparente com `setContentProtection(true)` (fora da captura no Windows 10 2004+), desenhada do lado de fora da área; a página compara a imagem capturada antes e depois e tira a borda se ela aparecer.
 - Minhas Gravações: pedaços do MediaRecorder gravados no IndexedDB enquanto grava; página fechada no meio = recupera ao abrir (item "gravando" sem sinal há 15 s).
+
+## REC BW: câmera com ajustes manuais e WAV 32 bits pela página (23/12/2026)
+- Câmera: `track.getCapabilities()` diz o que o aparelho libera; ajustes por `applyConstraints({advanced:[{exposureMode:"manual", exposureTime, iso…}]})`. `exposureTime` vem em unidades de 100 µs (1/60 = 166,67). Obturador quebrado (1/60,3) = casar com a frequência do painel de LED. Só o Chrome do Android libera; iPhone não.
+- Som sem compressão: `getUserMedia` com eco/ruído/ganho automático DESLIGADOS → AudioWorklet manda blocos Float32 → guardados crus no IndexedDB → o cabeçalho WAV (formato 3 = float, 1 = PCM 24) é montado na hora de baixar (gravação interrompida também abre). Limite de 4 GB por WAV.
+- Teste: Chromium com câmera e microfone de mentira; para os ajustes manuais, imitar `getCapabilities/getSettings/applyConstraints` no `add_init_script`. Conferir o arquivo com ffprobe (`pcm_f32le`, `pcm_s24le`).

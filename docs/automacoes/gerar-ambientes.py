@@ -1,3 +1,4 @@
+import os
 #!/usr/bin/env python3
 """Gera as páginas dos dois ECOSSISTEMAS (decisão do dono, 20/11/2026): negocio.html = MINHA EMPRESA (PJ, azul) e casa.html = MINHA CASA (PF, verde).
 As duas saem do MESMO molde: números do mês (assets/ambiente.js), os botões LANÇAMENTOS e PAINEL FINANCEIRO do ambiente, a AGENDA própria
@@ -7,6 +8,11 @@ import html, json, os
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.abspath(os.path.join(AQUI, "..", ".."))
 CART = json.load(open(os.path.join(AQUI, "cartoes.json"), encoding="utf8"))
 V_CSS, V_LAYOUT, V_AGENDA, V_AMB = 62, 130, 7, 3   # 23/11: estavam velhos (36, 75, 1) — conferir com o index.html antes de gerar
+import re as _re   # 23/12: o ?v= do layout e do css vem do index.html (o número fixo ficava velho e o vigia reclamava)
+try:
+    _ix = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "index.html"), encoding="utf-8").read()
+    V_LAYOUT = int(_re.search(r"assets/layout\.js\?v=(\d+)", _ix).group(1)); V_CSS = int(_re.search(r"assets/brightway\.css\?v=(\d+)", _ix).group(1))
+except Exception: pass
 
 I_EMP = '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>'
 I_CASA = '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/>'

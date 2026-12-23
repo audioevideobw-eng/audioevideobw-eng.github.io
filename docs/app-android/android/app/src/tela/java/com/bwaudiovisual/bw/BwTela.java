@@ -33,6 +33,7 @@ public class BwTela {
     private int maior = 1920;   // lado maior do vídeo: 3840 (4K), 1920 (Full HD) ou 1280 (HD); nunca aumenta a tela
 
     public BwTela(ComponentActivity a, WebView w) {
+        try { w.addJavascriptInterface(new BwCameraInfo(a), "BWCameraNativa"); } catch (Throwable e) { }
         tela = a; wv = w; atual = new WeakReference<>(this);
         pedirTela = a.registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
             if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { avisar("negado", "", "tela"); return; }

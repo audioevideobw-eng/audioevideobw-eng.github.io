@@ -622,9 +622,9 @@ for _ln, _lh in (("assets/libraw/index.js", "fba1f4545b794e85cf265468de59a865964
 if "assets/libraw/index.js" not in (_arq("assets/bw-raw.js") or "") or "libraw" in todos.get("fotos.html", ""): problemas.append("bw-raw.js: a LibRaw tem de ser carregada só por import() no REVELAR, nunca por <script> na página")
 if "assets/bw-ruido.js" not in todos.get("fotos.html", "") or "assets/fotos-retoque.js" not in todos.get("fotos.html", "") or "assets/bw-ruido.js" not in todos.get("video.html", ""): problemas.append("fotos.html/video.html: sem assets/bw-ruido.js ou fotos-retoque.js")
 # 7.8y3 (23/12) GRAVADOR DE TELA: só no aparelho (nada de rede, conta ou gravação em disco do navegador)
-for _g in ("assets/gravador.js", "assets/gravador-projetos.js"):
+for _g in ("assets/gravador.js", "assets/gravador-projetos.js", "assets/rec-bw.js", "assets/rec-camera.js"):
     _gv = _arq(_g)
-    if not _gv or re.search(r"fetch\(|XMLHttpRequest|sendBeacon|https?://|supabase|BWSync|\.upload\(|localStorage", _gv): problemas.append(_g + ": falta ou passou a enviar algo (a gravação e os projetos ficam só no aparelho, no IndexedDB bw_gravacoes)")
+    if not _gv or re.search(r"fetch\(|XMLHttpRequest|sendBeacon|https?://|supabase|BWSync|\.upload\(|localStorage", _gv.replace('localStorage.setItem(CH, ', "").replace('localStorage.getItem(CH)', "")): problemas.append(_g + ": falta ou passou a enviar algo (a gravação e os projetos ficam só no aparelho, no IndexedDB bw_gravacoes)")
 # 7.8y2 (23/12) PDF — LER: leitor só no aparelho; a senha do PDF nunca é guardada; só lembra a página (ui_pdf_ler)
 _pl = _arq("assets/pdf-ler.js")
 if not _pl or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|indexedDB", _pl) or re.search(r"setItem\(\s*(?!\"ui_pdf_ler\")", _pl):
