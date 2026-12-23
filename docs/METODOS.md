@@ -1191,3 +1191,20 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - Som do computador só vem se a pessoa escolher Tela inteira ou uma guia E marcar "Compartilhar áudio"; sem isso a trilha de áudio da tela chega vazia (a página avisa).
 - Teste sem tela de verdade: Chromium com `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --auto-select-desktop-capture-source="Entire screen"`; conferir o ARQUIVO com ffprobe (vídeo + áudio, pacotes de áudio > 0). O Chromium do teste não tem MP4 (sai WebM); o Chrome de verdade escolhe MP4.
 
+## Levar o .aab do GitHub para o Play Console sem baixar no PC (receita completa, 23/12/2026)
+1. `gh run list --workflow android.yml` → run com sucesso; `gh api repos/<dono>/<repo>/actions/runs/<id>/artifacts` → id do `BW-Android-aab`.
+2. Link assinado (vale ~10 min): `curl -s -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $(gh auth token)" https://api.github.com/repos/<dono>/<repo>/actions/artifacts/<id>/zip`.
+3. Navegador do app (aba do Play Console já logada): faixa → Criar novo lançamento (`…/releases/N/prepare`). Pelo javascript da página: `fetch(link)` → ler o
+   diretório central do .zip → pedaço do `app-release.aab` → `DecompressionStream('deflate-raw')` → `new File` → `DataTransfer` → `input[type=file][accept=".aab"]`
+   + evento `change`. Conferir o tamanho descompactado e esperar aparecer "NNN (1.0.NNN)".
+4. Notas: clicar no campo "Notas de lançamento", Ctrl+A, digitar `<pt-BR>…</pt-BR>` → Seguinte → conferir que o único aviso é o do arquivo de desocultação e a
+   implementação está em 100 → Guardar → Aceder à vista geral → Enviar 1 alteração para revisão → confirmar. O texto final diz "Alterações em revisão".
+
+## "Abrir com o BW" no Windows e tela para a página no app do PC (23/12/2026)
+- PDF: o instalador registra `BW.PDF` em HKCU\Software\Classes (OpenWithProgids de .pdf; não vira padrão). O `main.mjs` acha o .pdf no argv (primeira abertura e
+  `second-instance`), abre `pdf.html#ler` e o `preload.cjs` expõe `BWAbrirNativo` (nome, tamanho, pedaco, limpar por `sendSync`) — a MESMA ponte do app Android,
+  então a página não muda. Só a janela que recebeu o arquivo, só o quadro principal de uma tela do BW; `limpar` só esquece (nunca apaga o arquivo da pessoa).
+- Tela: `session.setDisplayMediaRequestHandler` + `desktopCapturer` (tela onde a janela está; `audio: 'loopback'` no Windows). Teste: `motor/teste-abrir-pdf.mjs`.
+- Para testar o programa aqui: `npm install` no pacote, `node node_modules/electron/install.js`, trocar `node_modules/playwright-core` pelo link de
+  `/opt/npm-tools/node_modules/playwright-core`, `xvfb-run -a node motor/teste-….mjs`; apagar `node_modules` e `projetos/m*` antes de publicar.
+

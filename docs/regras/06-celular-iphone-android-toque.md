@@ -646,8 +646,9 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
   substitui celular de verdade nem cobre iPhone, HEVC, foto como take, tela dividida, transição entre camadas, recorte por IA, textos e motions: dizer isso no relatório. (f) Primeiro achado (v141): take que SAI na transição
   tem player só de som no PC e ficava PRETO com a agulha parada — quem desenha take fora da vez pede o quadro ao motor (`quadroSaida`), nunca só ao player.
 
-## Pendências abertas (52)
+## Pendências abertas (53)
 
+- [ ] (23/12) GRAVADOR DE TELA DENTRO DO APP ANDROID (não feito, de propósito): falta (1) parte nativa — MediaProjection + serviço em primeiro plano (tipo mediaProjection) + MediaRecorder/MediaMuxer, som interno por AudioPlaybackCapture (Android 10+, só de apps que permitem) e microfone; (2) permissões no manifesto (FOREGROUND_SERVICE_MEDIA_PROJECTION, RECORD_AUDIO, POST_NOTIFICATIONS); (3) DECLARAÇÃO no Play Console do uso do serviço em primeiro plano, com vídeo de demonstração — precisa do "sim" do dono; (4) teste em aparelho real (não dá para provar aqui). iPhone: não existe pela página nem por PWA.
 - [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (15/12 23:55) Android: ↻ ATUALIZAR (versão 120), mesmo projeto, 🩺 ligado uns 3–5 min (play, parar, arrastar), PARAR E ENVIAR; dizer o que mais deu problema fora do editor de vídeo. As 5 paradas de 8–28 s do relatório: dizer o que estava fazendo (seletor de arquivos? outro app?).
 - [ ] (14/12 15:10) iPhone: fechar e abrir o app (versão 117), 🩺 ligado, PLAY pelas emendas até ouvir o som errado, PARAR E ENVIAR (linhas "som na emenda…"); se der, mandar também uma gravação de tela COM SOM.

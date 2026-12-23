@@ -47,8 +47,9 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
 358. AVISO DE UMA FERRAMENTA DE CLICAR NA IMAGEM nunca fica POR CIMA da imagem (PDF, recorte livre: a barra "Toque no 4º canto" cobria os cantos de baixo da página) —
      vai para a barra de título/fora da área de toque; o teste confere com elementFromPoint que os 4 cantos da imagem recebem o toque.
 
-## Pendências abertas (7)
+## Pendências abertas (8)
 
+- [ ] (23/12) APP DO PC 1.9.95 — dono instalar pelo BW-Setup.exe novo e testar: botão direito num PDF → Abrir com → BW (abre no leitor); Marketing → GRAVADOR DE TELA dentro do app (tela + som do computador + microfone). O "Abrir com" só aparece para quem instalar pelo BW-Setup novo (quem só tocar em ATUALIZAR ganha o resto, não o registro no Windows).
 - [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (16/12 12:50) LANÇAMENTOS e SETAS LATERAIS: dono conferir no celular (itens fechados, dias, filtros) e no PC (seta › nas abas do BW PDF e no acesso rápido); dizer se os FIXOS
       também devem ficar só com o título.
