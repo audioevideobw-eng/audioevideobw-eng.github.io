@@ -1,24 +1,19 @@
 {
- "versao": "1.9.95",
+ "versao": "1.9.96",
  "data": "23/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "4ead8f7f9b063620cc19d1bd7e1f149ae98ecc657f5c82d4a71590919684cf0c",
- "bytes": 87669539,
+ "sha256": "a368a947e0941cbe105acb07b1ece9b6b0f84e67895ad06a4fc9b668fcfbecfc",
+ "bytes": 87582625,
  "novidades": [
   {
-   "titulo": "Leitor de PDF e \"Abrir com o BW\"",
-   "texto": "O BW PDF ganhou a aba LER: rolar, zoom, buscar no texto e tela cheia. Instalando pelo BW-Setup novo, o BW aparece no \"Abrir com\" dos arquivos PDF do Windows.",
-   "abrir": "pdf"
-  },
-  {
-   "titulo": "Gravador de tela",
-   "texto": "Marketing → GRAVADOR DE TELA: grava a tela com o som do computador e o microfone (do aparelho ou externo) num arquivo só. Tudo fica no seu computador.",
+   "titulo": "Gravador de tela com área, REC e Minhas Gravações",
+   "texto": "Marketing → GRAVADOR DE TELA: escolha a área da tela, grave em 4K, Full HD ou HD e veja a borda vermelha com REC enquanto grava (ela não sai no vídeo). As gravações ficam em Minhas Gravações, organizadas por projeto.",
    "abrir": "plataforma"
   },
   {
-   "titulo": "Diagnóstico em qualquer ferramenta",
-   "texto": "Em ENVIAR FEEDBACK, toque em GRAVAR DIAGNÓSTICO DESTA TELA para registrar travamentos e erros em texto, sem gravar fotos nem o que você digita.",
-   "abrir": "plataforma"
+   "titulo": "Foto colagem: modelos de Escola",
+   "texto": "Os modelos de escola agora vêm sem logo de terceiros. Quem quiser coloca a própria logo, que fica só no aparelho.",
+   "abrir": "colagem"
   }
  ]
 }
