@@ -10,6 +10,16 @@
   var CEL = /Android|iPhone|iPad/.test(navigator.userAgent);
   var REC = null, PARTES = [], BLOB = null, TIPO = "", fluxos = [], ctx = null, t0 = 0, pausado = 0, tPausa = 0, bytes = 0, iv = 0, anal = null, soAudio = false;
 
+  /* App Android de teste (montagem "tela"): a tela é gravada pelo próprio Android (BwTela.java) e o vídeo vai direto para a galeria. */
+  var NATIVA = null, natOn = false; try { if (window.BWTelaNativa && BWTelaNativa.disponivel()) NATIVA = window.BWTelaNativa; } catch (e) { NATIVA = null; }
+  function natTela(on) { natOn = on; tela(on); $("gvPausar").hidden = true; clearInterval(iv); iv = 0; window.__gravador.gravando = on;
+    if (on) { t0 = performance.now(); pausado = 0; tPausa = 0; $("gvTam").textContent = ""; iv = setInterval(function () { $("gvTempo").textContent = hhmm(decorrido()); }, 500); } }
+  addEventListener("bw-tela", function (e) { var d = (e && e.detail) || {};
+    if (d.estado === "gravando") { natTela(true); aviso("Gravando a tela. Para terminar, toque em PARAR aqui ou no aviso."); }
+    else if (d.estado === "pronto") { natTela(false); soltarBlob(); $("gvVer").hidden = $("gvOuvir").hidden = true; [].forEach.call(document.querySelectorAll("#gvFim .tf-acoes button"), function (b) { b.hidden = b.id !== "gvNova"; });
+      $("gvInfo").textContent = "Vídeo salvo na galeria do aparelho, na pasta Movies/Brightway" + (d.nome ? " (" + d.nome + ")" : "") + "."; $("gvFim").hidden = false; window.__gravador.ultimo = {nativa: true, nome: d.nome || ""}; aviso("Gravação salva na galeria."); }
+    else if (d.estado === "negado") { natTela(false); aviso(d.motivo === "microfone" ? "Sem permissão do microfone: desmarque o microfone ou permita." : "Gravação cancelada: a permissão não foi dada.", true); }
+    else if (d.estado === "erro") { natTela(false); aviso(d.motivo === "antigo" ? "Gravar a tela precisa do Android 10 ou mais novo." : "Não deu para gravar a tela neste aparelho.", true); } });
   (function ligarTopo() { var v = $("btnVoltar"); if (v) v.onclick = function () { if (history.length > 1) history.back(); else location.href = "marketing.html"; }; })();
   function formato(audio) { var l = audio ? ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/webm", "audio/mp4"] : ["video/mp4;codecs=avc1.640028,mp4a.40.2", "video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
     for (var i = 0; i < l.length; i++) if (MediaRecorder.isTypeSupported(l[i])) return l[i]; return ""; }
@@ -25,6 +35,7 @@
   function tela(gravando) { $("gvCaixa").classList.toggle("gv-on", gravando); $("gvGravar").hidden = gravando; $("gvPausar").hidden = $("gvParar").hidden = !gravando; [].forEach.call(document.querySelectorAll("#gvOp input,#gvOp select"), function (x) { x.disabled = gravando; }); if (!gravando) { $("gvNiv").style.width = "0"; $("gvPausar").textContent = "❚❚ PAUSAR"; } }
 
   async function gravar() {
+    if (NATIVA && $("gvTela").checked) { if (natOn) return; $("gvFim").hidden = true; try { NATIVA.iniciar(!!$("gvMic").checked); } catch (e) { aviso("Não deu para gravar a tela neste aparelho.", true); } return; }
     if (REC) return; var querTela = TEM_TELA && !CEL && $("gvTela").checked, querSom = querTela && $("gvSom").checked, querMic = $("gvMic").checked || !querTela;
     if (!TEM_REC) { aviso("Este navegador não grava. Use o Chrome ou o Edge.", true); return; }
     soAudio = !querTela; var fTela = null, fMic = null; $("gvFim").hidden = true; soltarBlob();
@@ -55,7 +66,7 @@
     window.__gravador.gravando = true;
   }
   function pausar() { if (!REC) return; if (REC.state === "recording") { REC.pause(); tPausa = performance.now(); $("gvPausar").textContent = "▶ CONTINUAR"; } else if (REC.state === "paused") { REC.resume(); pausado += performance.now() - tPausa; tPausa = 0; $("gvPausar").textContent = "❚❚ PAUSAR"; } }
-  function parar() { if (!REC) return; if (tPausa) { pausado += performance.now() - tPausa; tPausa = 0; } var r = REC; if (r.state !== "inactive") { try { r.stop(); } catch (e) { pronto(); } } }
+  function parar() { if (natOn) { try { NATIVA.parar(); } catch (e) {} return; } if (!REC) return; if (tPausa) { pausado += performance.now() - tPausa; tPausa = 0; } var r = REC; if (r.state !== "inactive") { try { r.stop(); } catch (e) { pronto(); } } }
   function soltarBlob() { [$("gvVer"), $("gvOuvir")].forEach(function (m) { if (m.src) { URL.revokeObjectURL(m.src); m.removeAttribute("src"); m.load(); } }); BLOB = null; }
   function pronto() {
     if (!REC) return; var dur = decorrido(); REC = null; limparFluxos(); tela(false); window.__gravador.gravando = false;
@@ -69,16 +80,18 @@
   async function enviar() { if (!BLOB) return; try { var f = new File([BLOB], nomeArq(), {type: BLOB.type}); if (navigator.canShare && navigator.canShare({files: [f]})) { await navigator.share({files: [f], title: "Gravação"}); return; } } catch (e) { if (e && e.name === "AbortError") return; } baixar(); }
 
   $("gvGravar").onclick = gravar; $("gvPausar").onclick = pausar; $("gvParar").onclick = parar; $("gvBaixar").onclick = baixar; $("gvEnviar").onclick = enviar;
-  $("gvNova").onclick = function () { soltarBlob(); $("gvFim").hidden = true; };
-  $("gvTela").onchange = function () { $("gvSom").disabled = !this.checked; if (!this.checked) $("gvMic").checked = true; };
+  $("gvNova").onclick = function () { soltarBlob(); $("gvFim").hidden = true; [].forEach.call(document.querySelectorAll("#gvFim .tf-acoes button"), function (b) { b.hidden = false; }); };
+  $("gvTela").onchange = function () { $("gvSom").disabled = !this.checked; if (!this.checked) $("gvMic").checked = true; if (NATIVA) $("gvGravar").textContent = this.checked ? "● GRAVAR TELA" : "● GRAVAR ÁUDIO"; };
   $("gvMicQual").onchange = function () { $("gvMic").checked = true; };
   addEventListener("beforeunload", function (e) { if (REC || (BLOB && !window.__gravador.semAviso)) { e.preventDefault(); e.returnValue = ""; } });
   if (!TEM_TELA || CEL) { /* celular: só áudio */
     $("gvTela").checked = false; $("gvTela").closest("label").hidden = true; $("gvSom").closest("label").hidden = true; $("gvQual").closest("label").hidden = true; $("gvMic").checked = true; $("gvDica").hidden = true;
     $("gvSem").hidden = false; $("gvSem").innerHTML = "<b>No celular, a página não consegue filmar a tela</b> (o navegador não deixa). Aqui você grava o <b>áudio do microfone</b>, do aparelho ou externo. Para filmar a tela, use o gravador do próprio aparelho: no Android, deslize o painel de cima e toque em <b>Gravador de tela</b>; no iPhone, abra a Central de Controle e toque em <b>Gravação de Tela</b>. Depois, edite o vídeo no BW.";
-    $("gvGravar").textContent = "● GRAVAR ÁUDIO"; }
+    $("gvGravar").textContent = "● GRAVAR ÁUDIO";
+    if (NATIVA) { $("gvTela").closest("label").hidden = false; $("gvTela").checked = true; $("gvMic").checked = false; $("gvGravar").textContent = "● GRAVAR TELA";
+      $("gvSem").innerHTML = "Este app grava a <b>tela do aparelho</b>: o Android pergunta se pode começar e o vídeo vai direto para a galeria (Movies/Brightway). Marque o microfone para gravar também a sua voz. O som interno do aparelho ainda não entra."; } }
   else if (window.BW_APP) $("gvDica").innerHTML = "No app BW a gravação pega a <b>tela inteira</b> onde a janela do BW está, já com o <b>som do computador</b>.";
-  if (!TEM_REC || !TEM_MIC) { $("gvGravar").disabled = !TEM_REC; if (!TEM_REC) { $("gvSem").hidden = false; $("gvSem").textContent = "Este navegador não tem gravação. Abra pelo Chrome ou pelo Edge."; } }
+  if (!NATIVA && (!TEM_REC || !TEM_MIC)) { $("gvGravar").disabled = !TEM_REC; if (!TEM_REC) { $("gvSem").hidden = false; $("gvSem").textContent = "Este navegador não tem gravação. Abra pelo Chrome ou pelo Edge."; } }
   if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", microfones); microfones();
   window.__gravador = {gravando: false, ultimo: null, parar: parar, blob: function () { return BLOB; }, formato: formato};
   try { if (window.BWDiag && BWDiag.estado) BWDiag.estado(function () { return "Gravador: " + (REC ? "gravando " + hhmm(decorrido()) + " · " + mb(bytes) : BLOB ? "gravação pronta de " + mb(BLOB.size) : "parado"); }); } catch (e) {}

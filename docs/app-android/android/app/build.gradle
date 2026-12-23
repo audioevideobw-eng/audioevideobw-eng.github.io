@@ -39,6 +39,14 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
+        // 23/12/2026: montagem de TESTE com o gravador de tela nativo (src/tela). Fora do Google Play: instala AO LADO do BW da loja
+        // (outro id) e só é gerada por "assembleTela". A versão da loja (release) não leva o serviço nem as permissões dele.
+        tela {
+            initWith release
+            matchingFallbacks = ['release']
+            applicationIdSuffix ".tela"
+            versionNameSuffix "-tela"
+        }
     }
 }
 

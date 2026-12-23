@@ -38,11 +38,25 @@ jobs:
         if: env.BW_KEYSTORE != ''
         uses: actions/upload-artifact@v4
         with: { name: "BW-Android-aab", path: docs/app-android/android/app/build/outputs/bundle/release/app-release.aab, retention-days: 30 }
+      - name: Apk de TESTE com o gravador de tela (fora do Play; se falhar, o resto segue)
+        if: env.BW_KEYSTORE != ''
+        continue-on-error: true
+        working-directory: docs/app-android/android
+        env: { BW_KEYSTORE_SENHA: "${{ secrets.BW_KEYSTORE_SENHA }}" }
+        run: ./gradlew --no-daemon assembleTela && ls -l app/build/outputs/apk/tela/
+      - name: Guardar o apk de teste do gravador de tela
+        if: env.BW_KEYSTORE != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with: { name: "BW-Android-tela-apk", path: docs/app-android/android/app/build/outputs/apk/tela/*.apk, retention-days: 30, if-no-files-found: warn }
       - name: Publicar em downloads/
         run: |
           R=docs/app-android/android/app/build/outputs/apk
           if [ -f $R/release/app-release.apk ]; then cp $R/release/app-release.apk downloads/BW-Android.apk; else cp $R/debug/app-debug.apk downloads/BW-Android.apk; fi
           ls -l downloads/BW-Android.apk
+          # apk de teste do gravador de tela: só vai para o site quando ainda não existe ou quando o commit pede ([tela] na mensagem)
+          T=$(ls $R/tela/*.apk 2>/dev/null | head -1 || true)
+          if [ -n "$T" ] && { [ ! -f downloads/BW-Android-tela.apk ] || git log -1 --pretty=%s | grep -q '\[tela\]'; }; then cp "$T" downloads/BW-Android-tela.apk; git add -f downloads/BW-Android-tela.apk; fi
           printf '{"versao":"1.0.%s","data":"%s","tamanho":%s}\n' "$GITHUB_RUN_NUMBER" "$(date -u +%Y-%m-%dT%H:%MZ)" "$(stat -c%s downloads/BW-Android.apk)" > downloads/android-versao.json
           git config user.name "Brightway (automação)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -47,6 +47,9 @@ public class MainActivity extends BridgeActivity {
         try { wv.addJavascriptInterface(new BwGaleria(this), "BWGaleriaNativa"); } catch (Throwable e) { }
         /* 11/12/2026: cofre da sessão do login (BwCofre.java) — atualizar o app não pede login de novo. */
         try { wv.addJavascriptInterface(new BwCofre(this, wv), "BWCofreNativo"); } catch (Throwable e) { }
+        /* 23/12/2026: gravador de tela nativo — a classe só existe na montagem "tela" (apk de teste); na versão da loja este passo não acha nada. */
+        try { Object tl = Class.forName("com.bwaudiovisual.bw.BwTela").getConstructor(androidx.activity.ComponentActivity.class, WebView.class).newInstance(this, wv);
+              wv.addJavascriptInterface(tl, "BWTelaNativa"); } catch (Throwable e) { }
         /* 23/12/2026: PDF aberto pelo "Abrir com" ou pelo "Compartilhar" (BwAbrir.java). O load() roda DENTRO do onCreate do Capacitor, por isso o Intent é lido aqui. */
         boolean chegou = false;
         try { if (abrir == null) abrir = new BwAbrir(this); wv.addJavascriptInterface(abrir, "BWAbrirNativo"); chegou = abrir.receber(getIntent()); } catch (Throwable e) { chegou = false; }
