@@ -1186,3 +1186,8 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - Ferramenta que quiser contar o próprio estado: `BWDiag.estado(function () { return "texto curto sem dado da pessoa"; })`. Fotos e colagem já saem prontas (lê `__fotos` / `__colagem`).
 - Ler os relatórios: `bw_feedback`, texto começando em `[DIAGNÓSTICO GERAL]`. Teste: `docs/testes/teste_diag_geral.py`.
 
+## Gravar a tela com som pela página (23/12/2026)
+- `gravador.html` + `assets/gravador.js`: `getDisplayMedia` (tela + som do computador) e `getUserMedia` (microfone, com escolha do aparelho) misturados num `AudioContext` → `MediaRecorder` (MP4 quando o navegador tem, senão WebM). Só existe no computador: Chrome/Edge do Android e iPhone NÃO têm `getDisplayMedia`; lá a página grava só o áudio e ensina o gravador do aparelho.
+- Som do computador só vem se a pessoa escolher Tela inteira ou uma guia E marcar "Compartilhar áudio"; sem isso a trilha de áudio da tela chega vazia (a página avisa).
+- Teste sem tela de verdade: Chromium com `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream --auto-select-desktop-capture-source="Entire screen"`; conferir o ARQUIVO com ffprobe (vídeo + áudio, pacotes de áudio > 0). O Chromium do teste não tem MP4 (sai WebM); o Chrome de verdade escolhe MP4.
+

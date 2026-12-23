@@ -3,6 +3,7 @@
 Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 
 - [ ] (17/12) Android: fechar e abrir o app (versão 124), mesmo projeto, 🩺 ligado: parar em cima de um take do WhatsApp (ver se está em pé), EXPORTAR e mandar o relatório + o vídeo. (17/12 12:09, dono: o som fora do lugar e os takes sobrepostos foram movimento dele na linha do tempo — não é defeito.)
+- [ ] (23/12) GRAVADOR DE TELA (Marketing → GRAVADOR DE TELA): dono gravar no PC pelo Chrome (tela inteira + "Compartilhar áudio" + microfone externo), conferir o som do computador e o do microfone no arquivo; no celular, gravar o áudio. FALTA: gravador de tela DENTRO do app Android (parte nativa + declaração no Google Play, precisa do "sim") e aparecer no BW Hub Pro como app.
 - [ ] (23/12) BW PDF → 📖 LER: dono abrir um PDF de verdade no celular e no PC (rolar, pinça, buscar uma palavra, tela cheia, PDF com senha) e dizer o que falta para virar o leitor do dia a dia.
 - [ ] (23/12) 🩺 DIAGNÓSTICO GERAL: dono ligar no celular (☰ → Enviar feedback → 🩺 GRAVAR DIAGNÓSTICO DESTA TELA) no editor de fotos ou na colagem, usar, tocar em 📌 MARCAR e PARAR E ENVIAR; dizer se a pílula atrapalha algum botão e se quer a filmagem da tela no PC. Pedido ao projeto do editor de vídeo (conferir o quadro FINAL depois da cor no 🩺 dele) entregue ao dono para colar lá.
 - [ ] (23/12) FECHAMENTO DO DIA: levar a v140 do editor (e o que mais for aprovado hoje) no .aab dos testadores do Play e no pacote + BW-Setup.exe do PC.
