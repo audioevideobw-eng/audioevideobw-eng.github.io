@@ -2060,3 +2060,10 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   `texImage2D` de fonte externa no editor passa por `semBitmap()` (bw-cor, bw-cor-nos, bw-chroma). (b) Imagem errada só num take: olhar primeiro o que ele TEM de diferente (cor, chroma, máscara),
   antes de culpar o arquivo, o codec ou o aparelho; o 🩺 agora escreve isso na linha do take. (c) Teste de cor, efeito ou máscara usa take SEM simetria e confere a posição parado, tocando e no
   ARQUIVO. A v139 (regra 434) mexeu na conferência do motor, que não era a causa. Teste: `teste_video_cor_virada.py`.
+441. LEITOR DE PDF (23/12, dono: "o nosso sistema consegue servir de leitor padrão?"; assets/pdf-ler.js, aba 📖 LER): (a) barra GRUDADA no topo cobre o que o
+     scrollIntoView acabou de mostrar (a ocorrência da busca ficava escondida embaixo dela) — depois de rolar, descontar a altura da barra e, na busca,
+     centralizar a MARCA, não a página; (b) pdf.js 4 não tem mais `convertToViewportRectangle` (usar `convertToViewportPoint` nos dois cantos) — o erro
+     só aparecia ao buscar; (c) no celular o cartão da página deixa a folha com 70% da tela: leitor abre em TELA CHEIA quando a tela tem menos de 700 px;
+     (d) PDF grande: desenhar só as páginas perto da tela e SOLTAR as distantes (canvas.width = 0), senão o celular derruba a página; (e) folha deitada no
+     meio do documento: a largura da tela vale para a 1ª página e o quadro rola para o lado (com centro por flex a parte esquerda ficava inalcançável);
+     (f) a senha do PDF é usada na hora e o campo é limpo — nunca guardar. PDF de fora entra por `__pdfLer.abrir(arquivo)` (auto: teste_pdf_ler.py, vigia 7.8y2).

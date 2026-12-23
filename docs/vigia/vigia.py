@@ -621,6 +621,11 @@ for _ln, _lh in (("assets/libraw/index.js", "fba1f4545b794e85cf265468de59a865964
     except Exception: problemas.append(_ln + ": falta (REVELAR O RAW depende dele)")
 if "assets/libraw/index.js" not in (_arq("assets/bw-raw.js") or "") or "libraw" in todos.get("fotos.html", ""): problemas.append("bw-raw.js: a LibRaw tem de ser carregada só por import() no REVELAR, nunca por <script> na página")
 if "assets/bw-ruido.js" not in todos.get("fotos.html", "") or "assets/fotos-retoque.js" not in todos.get("fotos.html", "") or "assets/bw-ruido.js" not in todos.get("video.html", ""): problemas.append("fotos.html/video.html: sem assets/bw-ruido.js ou fotos-retoque.js")
+# 7.8y2 (23/12) PDF — LER: leitor só no aparelho; a senha do PDF nunca é guardada; só lembra a página (ui_pdf_ler)
+_pl = _arq("assets/pdf-ler.js")
+if not _pl or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|\.upload\(|indexedDB", _pl) or re.search(r"setItem\(\s*(?!\"ui_pdf_ler\")", _pl):
+    problemas.append("assets/pdf-ler.js: falta ou passou a enviar/guardar algo (o leitor é só no aparelho e só lembra a página em ui_pdf_ler)")
+if "assets/pdf-ler.js" not in todos.get("pdf.html", ""): problemas.append("pdf.html: sem assets/pdf-ler.js (aba LER)")
 _pm = _arq("assets/pdf-mais.js")
 if not _pm or re.search(r"fetch\(|XMLHttpRequest|supabase|BWSync|localStorage", _pm):
     problemas.append("assets/pdf-mais.js: falta ou passou a enviar/guardar algo (comprimir, pesquisável e tarja são só no aparelho)")

@@ -4,13 +4,13 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 
 | Arquivo | Área | Regras | Tamanho |
 |---|---|---|---|
-| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 63 | 53 KB |
+| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 64 | 54 KB |
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 54 | 40 KB |
-| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 106 | 85 KB |
+| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 107 | 86 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 32 | 28 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 69 | 55 KB |
 | docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 128 | 107 KB |
-| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 175 | 149 KB |
+| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 176 | 151 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 36 | 36 KB |
 | docs/regras/09-app-pc-electron-e-instalador.md | App BW do PC (Electron, motor, atualização, BW-Setup.exe) | 31 | 37 KB |
 | docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 13 | 21 KB |
@@ -19,8 +19,8 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/13-reels-de-propaganda-e-reciclagem.md | Reels de propaganda dos apps e RECICLAGEM de locuções | 5 | 11 KB |
 | docs/regras/14-dominio-proprio.md | Domínio próprio bwhubpro.com.br (virada em duas fases) | 3 | 5 KB |
 | docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 140 | 117 KB |
-| docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 26 | 24 KB |
-| docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 12 | 19 KB |
+| docs/regras/editor-de-fotos.md | Editor de fotos (BW FOTOS) | 26 | 25 KB |
+| docs/regras/foto-colagem-e-carrossel.md | Foto colagem e carrossel (BW COLAGEM) | 12 | 20 KB |
 | docs/regras/criador-ia-convites.md | Criador IA — convites, posts, flyers (BW IMAGEM) | 14 | 21 KB |
 | docs/regras/estudio-de-motion.md | Estúdio de motion e Motions com prompt (BW MOTION) | 9 | 16 KB |
 | docs/regras/telas-em-movimento.md | Telas em movimento (BW TELAS) | 10 | 17 KB |

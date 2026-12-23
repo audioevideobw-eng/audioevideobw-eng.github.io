@@ -170,8 +170,9 @@ O app do PC é um programa Electron (BW.exe) que abre a plataforma com login e f
      peça. Teste do defeito = simular o aparelho errado (quadro virado no VEMotor) e conferir o ARQUIVO (auto: teste_video_giro.py).
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 
-## Pendências abertas (35)
+## Pendências abertas (36)
 
+- [ ] (23/12) FECHAMENTO DO DIA: levar a v140 do editor (e o que mais for aprovado hoje) no .aab dos testadores do Play e no pacote + BW-Setup.exe do PC.
 - [ ] (16/12 08:40) PC: dono testar o ◆ do volume no painel SOM e criar um projeto escolhendo a pasta dos vídeos prontos (exportar e conferir que caiu nela; abrir outro projeto e ver que não herdou). Entra no pacote do app do PC de hoje.
 - [ ] (14/12) EDITOR: dono testar no PC — cadeado, olho, USAR NO EDITOR de um motion, ⚡ RENDERIZAR e se ficou mais leve. Decidir: item renderizado virar MP4 no projeto; letra/cor por campo do motion. Entra no app do PC de hoje.
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.

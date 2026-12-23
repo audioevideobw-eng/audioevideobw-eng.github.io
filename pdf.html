@@ -126,8 +126,9 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 <div class="wrap">
   <div class="tf-card" style="margin-top:0">
     <h3>Ferramentas de PDF</h3>
-    <p class="tf-sub">Junte, separe, assine, marque, comprima, tarje e deixe PDFs pesquisáveis, ou transforme fotos em PDF. Tudo acontece no seu aparelho: o arquivo não é enviado para nenhum servidor.</p>
+    <p class="tf-sub">Leia, junte, separe, assine, marque, comprima, tarje e deixe PDFs pesquisáveis, ou transforme fotos em PDF. Tudo acontece no seu aparelho: o arquivo não é enviado para nenhum servidor.</p>
     <div class="tf-abas" id="abas">
+      <button type="button" data-aba="ler">📖 Ler</button>
       <button type="button" data-aba="juntar">Juntar</button>
       <button type="button" data-aba="separar">Separar páginas</button>
       <button type="button" data-aba="assinar">Assinar</button>
@@ -139,6 +140,9 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
       <button type="button" data-aba="tarja">▮ Tarja</button>
       <button type="button" data-aba="comparar">Comparar</button>
     </div>
+
+    <!-- LER (assets/pdf-ler.js) -->
+    <section data-painel="ler" hidden></section>
 
     <!-- JUNTAR -->
     <section data-painel="juntar">
@@ -582,5 +586,6 @@ html.pf-aberto,html.pf-aberto body{overflow:hidden}
 </script>
 <script src="assets/pdf-fotos.js?v=6"></script>
 <script src="assets/pdf-mais.js?v=3"></script>
+<script src="assets/pdf-ler.js?v=2"></script>
 </body>
 </html>
