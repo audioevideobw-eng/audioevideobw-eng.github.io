@@ -1217,3 +1217,8 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - Câmera: `track.getCapabilities()` diz o que o aparelho libera; ajustes por `applyConstraints({advanced:[{exposureMode:"manual", exposureTime, iso…}]})`. `exposureTime` vem em unidades de 100 µs (1/60 = 166,67). Obturador quebrado (1/60,3) = casar com a frequência do painel de LED. Só o Chrome do Android libera; iPhone não.
 - Som sem compressão: `getUserMedia` com eco/ruído/ganho automático DESLIGADOS → AudioWorklet manda blocos Float32 → guardados crus no IndexedDB → o cabeçalho WAV (formato 3 = float, 1 = PCM 24) é montado na hora de baixar (gravação interrompida também abre). Limite de 4 GB por WAV.
 - Teste: Chromium com câmera e microfone de mentira; para os ajustes manuais, imitar `getCapabilities/getSettings/applyConstraints` no `add_init_script`. Conferir o arquivo com ffprobe (`pcm_f32le`, `pcm_s24le`).
+
+## REC BW — AO VIVO, celular como câmera Wi-Fi (23/12)
+- `assets/rec-ao-vivo.js`: WebRTC ponto a ponto SEM servidor de fora (iceServers vazio → só mesma rede); os apertos de mão vão pelo canal de avisos `bwr-<código>` (mesmo mecanismo do controle do editor, `bwc-`). Até 4 recebendo. Trocar de câmera = `replaceTrack`.
+- Receber: `rec-ver.html#CODIGO` (sem menu; parado 3 s some tudo). No OBS: Fonte de navegador com o link de "COPIAR O LINK PARA O OBS" (`?som=1#CODIGO`).
+- Teste: o canal é imitado com BroadcastChannel (`window.__BWAoVivoCliente`), a ligação de vídeo entre as duas páginas é de verdade. Página em segundo plano não anda o vídeo: `bring_to_front()` antes de medir.

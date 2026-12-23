@@ -273,3 +273,8 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - Controle remoto do REC (outro aparelho ajusta e dispara), no modelo do controle do editor de vídeo.
 - Saída limpa por cabo de verdade (segunda tela só com a imagem) = parte nativa; no site só existe o modo "Saída limpa" que esconde as ferramentas.
 - Câmera nativa (Camera2) no REC BW (BETA) se o ISO/obturador não responderem pela página no aparelho do dono; som 24/32 bits real de interface USB.
+
+## "Nosso OBS" (dono, 23/12: projeto grande, por etapas; por enquanto o motor é o OBS dele)
+- Etapa 1 FEITA no site (celular → rec-ver.html → fonte de navegador do OBS). NÃO provado: celular e PC reais, canal de avisos de verdade, OBS de verdade, redes que isolam aparelhos (Wi-Fi de evento/hotel) — aí precisa de servidor de passagem (STUN/TURN), decisão do dono.
+- Etapa 2: controle remoto (PC ajusta ISO/obturador/WB e dispara o REC de cada celular). Etapa 3: mesa BW (cenas, várias câmeras, corte, logo/GC). Etapa 4: saída ao vivo (RTMP precisa do app do PC).
+- Ao vivo manda a câmera principal; o PIP montado ainda não vai na transmissão.

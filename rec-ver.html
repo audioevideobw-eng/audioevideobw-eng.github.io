@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: https://cdn.jsdelivr.net https://cdn.sheetjs.com; worker-src 'self' blob: https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://zdtnetplvdonogmdvarx.supabase.co wss://zdtnetplvdonogmdvarx.supabase.co https://cdn.jsdelivr.net https://cdn.sheetjs.com https://open.er-api.com https://olinda.bcb.gov.br https://raw.githubusercontent.com https://storage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://tessdata.projectnaptha.com https://fonts.googleapis.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net; frame-src 'self' blob: data: https://docs.google.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style id="bwAntiMoldura">html{display:none!important}</style><script>(function(){var ok=self===top;if(!ok){try{ok=top.location.origin===location.origin}catch(e){ok=false}}if(ok){var s=document.getElementById("bwAntiMoldura");if(s)s.parentNode.removeChild(s)}else{try{top.location.href=location.href}catch(e){}}})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REC BW — receber a câmera — Brightway</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<script src="assets/modos.js?v=20"></script>
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#000;color:#F5F1EA;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+#rvVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#rvCx{position:fixed;inset:0;display:grid;place-content:center;gap:12px;padding:20px;text-align:center;background:#0b0c10}#rvCx[hidden]{display:none}
+h1{margin:0;font:800 15px Inter,sans-serif;letter-spacing:.14em}p{margin:0;max-width:440px;color:#9aa3b2;font-size:13.5px;line-height:1.5}
+.cod{display:flex;gap:8px;justify-content:center}.cod input{width:210px;min-height:52px;border-radius:14px;border:1px solid rgba(245,241,234,.2);background:#0b0e14;color:#fff;font:800 24px Inter,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.bt{min-height:52px;padding:0 18px;border-radius:14px;border:1px solid #FFB547;background:#FFB547;color:#17120a;font:800 13px Inter,sans-serif;letter-spacing:.08em;cursor:pointer}
+#rvBarra{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px;background:linear-gradient(transparent,rgba(0,0,0,.7));font-size:13px;transition:opacity .3s}#rvBarra[hidden]{display:none}
+#rvBarra button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(20,22,28,.7);color:#fff;font:600 12px Inter,sans-serif;cursor:pointer}
+body.rv-limpo #rvBarra{opacity:0}body.rv-limpo{cursor:none}
+</style>
+</head>
+<body>
+<video id="rvVideo" autoplay playsinline muted></video>
+<div id="rvCx">
+  <h1>REC BW · RECEBER A CÂMERA</h1>
+  <p>No celular: REC BW › câmera › ⚙ › TRANSMITIR. Digite aqui o código que aparecer lá. Os dois aparelhos na mesma rede Wi-Fi.</p>
+  <form class="cod" id="rvForm"><input id="rvCod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código da câmera" placeholder="······"><button class="bt" type="submit">LIGAR</button></form>
+  <p id="rvMsg" role="status"></p>
+</div>
+<div id="rvBarra" hidden><span id="rvEst"></span><button type="button" id="rvSom">🔇 LIGAR O SOM</button><button type="button" id="rvCheia">⛶ TELA CHEIA</button><button type="button" id="rvLink">COPIAR O LINK PARA O OBS</button><button type="button" id="rvSair">SAIR</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="assets/bw-sync.js?v=20261216"></script>
+<script src="assets/rec-ao-vivo.js?v=2"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (i) { return document.getElementById(i); }, V = $("rvVideo"), L = null, COD = "", tl = 0;
+  var TXT = {esperando: "Esperando o celular…", ligando: "Ligando…", ligado: "", caiu: "A ligação caiu. Tentando de novo…", fim: "O celular parou de transmitir.", erro: "Não consegui ligar. Confira a internet e o código."};
+  function est(e) { $("rvEst").textContent = TXT[e] != null ? TXT[e] : e; document.body.dataset.estado = e; if (e === "ligado") mexeu(); else { clearTimeout(tl); document.body.classList.remove("rv-limpo"); } }
+  /* parado 3 s com a câmera ligada: some tudo, fica só a imagem (é assim que o OBS vê) */
+  function mexeu() { document.body.classList.remove("rv-limpo"); clearTimeout(tl); if (document.body.dataset.estado === "ligado") tl = setTimeout(function () { document.body.classList.add("rv-limpo"); }, 3000); }
+  addEventListener("mousemove", mexeu); addEventListener("touchstart", mexeu);
+  function ligar(c) { c = BWAoVivo.limpo(c); if (c.length !== 6) { $("rvMsg").textContent = "O código tem 6 letras e números."; return; } if (L) L.parar(); L = BWAoVivo.receber(c, function (f) { if (V.srcObject !== f) V.srcObject = f; V.play().catch(function () {}); }, est);
+    if (!L) { $("rvMsg").textContent = "Este navegador não recebe a câmera."; return; } COD = c; $("rvCx").hidden = true; $("rvBarra").hidden = false; est("esperando"); try { history.replaceState(null, "", "#" + c); } catch (e) {}
+    if (/[?&]som=1/.test(location.search)) { V.muted = false; V.play().catch(function () { V.muted = true; V.play().catch(function () {}); }); } }
+  $("rvForm").onsubmit = function (e) { e.preventDefault(); ligar($("rvCod").value); };
+  $("rvSom").onclick = function () { V.muted = !V.muted; this.textContent = V.muted ? "🔇 LIGAR O SOM" : "🔊 SOM LIGADO"; V.play().catch(function () {}); };
+  $("rvCheia").onclick = function () { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(function () {}); };
+  $("rvLink").onclick = function () { var u = location.origin + location.pathname + "?som=1#" + COD, b = this; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = "LINK COPIADO"; }, function () { prompt("Copie o link:", u); }); };
+  $("rvSair").onclick = function () { if (L) L.parar(); L = null; V.srcObject = null; $("rvBarra").hidden = true; $("rvCx").hidden = false; try { history.replaceState(null, "", location.pathname); } catch (e) {} };
+  addEventListener("pagehide", function () { if (L) L.parar(); });
+  window.__recVer = {estado: function () { return document.body.dataset.estado; }};
+  var h = BWAoVivo.limpo(location.hash); if (h.length === 6) ligar(h);
+})();
+</script>
+</body>
+</html>
