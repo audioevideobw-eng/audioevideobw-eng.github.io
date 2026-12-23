@@ -387,6 +387,11 @@ window.BWAssistente = window.BWAssistente || {
    Grava em public.bw_feedback (RLS: cada um só o seu; ADM vê todos). Sem login → convida a entrar. */
 (function () {
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"}[c]; }); }
+  /* 23/12 — 🩺 DIAGNÓSTICO GERAL (assets/bw-diag.js): só é baixado quando a pessoa liga, quando há gravação em andamento ou com ?diag=1.
+     No editor de vídeo vale o diagnóstico dele (ve-diag.js). Versão do arquivo: subir AQUI à mão (o fechar.py não vê script carregado por outro .js). */
+  function diagCarregar(cb) { if (window.BWDiag) { if (cb) cb(); return; } var s = document.createElement("script"); s.src = "assets/bw-diag.js?v=1"; s.onload = function () { if (cb) cb(); }; document.head.appendChild(s); }
+  window.bwDiagLigar = function () { if (window.VEDiag) { VEDiag.iniciar(); return; } diagCarregar(function () { BWDiag.iniciar(); if (window.BWAviso) BWAviso("🩺 Gravando. Repita o que fazia e toque em PARAR E ENVIAR."); }); };
+  try { if (!/(^|\/)video\.html$/.test(location.pathname) && ((JSON.parse(localStorage.getItem("ui_bw_diag") || "null") || {}).ativo || /[?&]diag=1/.test(location.search))) diagCarregar(); } catch (e) {}
   window.bwFeedback = function () {
     var velho = document.getElementById("bwFb"); if (velho) velho.remove();
     var pag = (location.pathname.split("/").pop() || "index.html") + location.hash;
@@ -397,6 +402,7 @@ window.BWAssistente = window.BWAssistente || {
       '<div class="bw-fb-tipos">' + ["Problema", "Sugestão", "Elogio", "Dúvida"].map(function (t, i) { return '<button type="button" data-t="' + t + '"' + (i === 1 ? ' class="ativo"' : "") + '>' + t + '</button>'; }).join("") + '</div>' +
       '<textarea id="bwFbTxt" maxlength="4000" placeholder="Ex.: na página de Eventos, ao tocar em salvar, nada acontece…"></textarea>' +
       '<div class="bw-fb-pag">Página: <b>' + esc(pag) + '</b></div>' +
+      '<div class="bw-fb-pag" style="margin-top:8px"><button type="button" id="bwFbDiag" class="bw-btn" style="width:100%">🩺 GRAVAR DIAGNÓSTICO DESTA TELA</button><span style="display:block;margin-top:5px">Travou ou deu erro? Ligue, repita o que fazia e toque em PARAR E ENVIAR. Grava só nomes de botões e números, nunca fotos nem o que você digita.</span></div>' +
       '<div class="bw-fb-acoes"><button type="button" class="bw-btn bw-btn--primario" id="bwFbEnviar">ENVIAR</button><span id="bwFbMsg"></span></div></div>';
     document.body.appendChild(d);
     var tipo = "Sugestão";
@@ -405,6 +411,7 @@ window.BWAssistente = window.BWAssistente || {
     document.addEventListener("keydown", tecla);
     d.addEventListener("click", function (e) { if (e.target === d) fechar(); });
     d.querySelector(".bw-fb-x").onclick = fechar;
+    document.getElementById("bwFbDiag").onclick = function () { fechar(); window.bwDiagLigar(); };
     [].forEach.call(d.querySelectorAll(".bw-fb-tipos button"), function (b) {
       b.onclick = function () { tipo = b.dataset.t; [].forEach.call(d.querySelectorAll(".bw-fb-tipos button"), function (x) { x.classList.toggle("ativo", x === b); }); };
     });

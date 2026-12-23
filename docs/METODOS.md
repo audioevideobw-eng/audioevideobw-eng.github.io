@@ -1178,3 +1178,11 @@ Relatório completo: `docs/RELATORIO-EDITOR-VIDEO-2026-12-16.md`. Estudo: `docs/
 Authentication → Emails → SMTP Settings: smtp.gmail.com, porta 465, usuário = Gmail da BW, nome Brightway; senha = SENHA DE APP própria ("Supabase login"), criada e colada pelo dono.
 Sem isso o Supabase só manda e-mail a quem é da equipe do projeto (2/hora); com isso, qualquer conta (30/hora). Trocar a senha da conta Google cancela as senhas de app: criar outra e colar de novo.
 Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada (dono: "deu certo").
+
+## 🩺 Diagnóstico geral em qualquer ferramenta (23/12/2026)
+- `assets/bw-diag.js` (plataforma) grava um filme EM TEXTO da sessão em qualquer página: toque com o nome do botão, resposta da tela, tela parada, tarefa longa, erro, aviso do app, página que caiu, memória e tamanho dos canvas. Nunca imagem, nome de arquivo nem valor digitado.
+- É baixado pelo `layout.js` só quando precisa (botão no ENVIAR FEEDBACK → `bwDiagLigar()`, gravação em andamento em `ui_bw_diag`, ou `?diag=1`). A versão `?v=` dele fica no layout.js e sobe À MÃO.
+- No `video.html` não entra: lá vale o `ve-diag.js`. Cuidado: o layout.js roda ANTES da tag do ve-diag, então "tem a tag?" não serve; decide pelo nome da página.
+- Ferramenta que quiser contar o próprio estado: `BWDiag.estado(function () { return "texto curto sem dado da pessoa"; })`. Fotos e colagem já saem prontas (lê `__fotos` / `__colagem`).
+- Ler os relatórios: `bw_feedback`, texto começando em `[DIAGNÓSTICO GERAL]`. Teste: `docs/testes/teste_diag_geral.py`.
+
