@@ -1,0 +1,20 @@
+// Ajudantes da função bw-pesquisa (22/12): formatos das bases, repetidos, retratados, marcas [n] e fontes do Claude. Uso: node --experimental-strip-types docs/testes/teste_bw_pesquisa.mjs
+import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { pathToFileURL } from "node:url";
+const s = fs.readFileSync("docs/supabase/functions/bw-pesquisa/index.ts", "utf8"), a = s.indexOf("// ===== ajudantes puros"), b = s.indexOf("// ===== fim dos ajudantes puros");
+const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "bwp-")), "m.ts"); fs.writeFileSync(f, s.slice(a, b) + "\nexport {deEuropePMC,deOpenAlex,deCrossref,deWikipedia,juntar,marcar,doClaudeWeb,jsonDe,urlOk};");
+const m = await import(pathToFileURL(f)); let falhas = 0; const ok = (c, t) => { console.log((c ? "  ✓ " : "  ✗ ") + t); if (!c) falhas++; };
+const eu = m.deEuropePMC({ resultList: { result: [{ id: "1", source: "MED", doi: "10.1/A", title: "Hearing loss in <i>engineers</i>.", authorString: "Silva J, Souza M.", pubYear: "2023", abstractText: "<h4>Aim</h4>Noise.", citedByCount: 9, journalInfo: { journal: { title: "J Audio" } }, pubTypeList: { pubType: ["Review"] } }, { id: "2", source: "MED", title: "Ruim", pubTypeList: { pubType: ["Retracted Publication"] } }, { id: "3", source: "MED", title: "Sem doi", pubYear: "2001" }] } });
+ok(eu.length === 2 && eu[0].url === "https://doi.org/10.1/a" && eu[0].titulo === "Hearing loss in engineers ." || eu[0].titulo.startsWith("Hearing loss in engineers"), "Europe PMC: tira retratado e etiquetas");
+ok(eu[1].url === "https://europepmc.org/article/MED/3" && eu[0].info === "Silva J · J Audio · 2023 · 9 citações", "Europe PMC: link e dados do artigo");
+const oa = m.deOpenAlex({ results: [{ id: "https://openalex.org/W1", doi: "https://doi.org/10.1/a", display_name: "Hearing loss in engineers", publication_year: 2023, cited_by_count: 3, abstract_inverted_index: { mundo: [1], Olá: [0] } }, { id: "https://openalex.org/W2", display_name: "X", is_retracted: true }] });
+ok(oa.length === 1 && oa[0].resumo === "Olá mundo", "OpenAlex: remonta o resumo e tira retratado");
+const cr = m.deCrossref({ message: { items: [{ DOI: "10.9/z", title: ["LED Display"], issued: { "date-parts": [[2015]] }, "container-title": ["Handbook"], author: [{ family: "Thielemans" }] }, { DOI: "10.9/y", title: ["Retraction: bad"] }] } });
+ok(cr.length === 1 && cr[0].info === "Thielemans · Handbook · 2015", "Crossref");
+const j = m.juntar([eu, oa, cr], 9); ok(j.length === 3 && j[0].doi === "10.1/a", "o mesmo artigo em duas bases aparece uma vez, o melhor primeiro");
+const k = m.marcar("**Faz mal** [1]. Outro [2, 7]. Falso [9]. Veja https://mentira.com/x agora", j);
+ok(k.texto === "Faz mal [1]. Outro [2]. Falso. Veja agora" && k.fontes.map((x) => x.usada).join() === "true,true,false", "marca que não existe e link escrito pela IA são tirados");
+const w = m.doClaudeWeb([{ type: "text", text: "Vou procurar." }, { type: "server_tool_use" }, { type: "web_search_tool_result", content: [] }, { type: "text", text: "O salário é X", citations: [{ url: "https://www.gov.br/a", title: "Gov" }, { url: "javascript:alert(1)", title: "mau" }] }, { type: "text", text: "." }]);
+ok(w.texto === "O salário é X [1]." && w.fontes.length === 1 && w.fontes[0].info === "gov.br", "internet: só o texto final, com a fonte citada e sem link perigoso");
+ok(m.jsonDe('ok {"en":"noise"} fim').en === "noise" && m.jsonDe("nada") === null, "json");
+const wk = m.deWikipedia({ query: { pages: { 5: { index: 2, title: "B", fullurl: "https://pt.wikipedia.org/wiki/B", extract: "b" }, 1: { index: 1, title: "A", fullurl: "https://pt.wikipedia.org/wiki/A", extract: "a" } } } }, "pt"); ok(wk[0].titulo === "A" && wk.length === 2, "Wikipédia na ordem");
+console.log(falhas ? `❌ ${falhas} falha(s)` : "✅ tudo certo"); process.exit(falhas ? 1 : 0);

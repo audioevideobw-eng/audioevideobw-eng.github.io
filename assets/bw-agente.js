@@ -63,6 +63,82 @@
   function anotar(j) { if (j && j.modelo) { ULTIMO = { modelo: j.modelo, nivel: j.nivel || "", reserva: !!j.reserva, plano: j.plano || "", motor: j.motor || "" }; try { window.dispatchEvent(new CustomEvent("bw-ia-modelo", { detail: ULTIMO })); } catch (e) { } } }
   window.BWIA = { niveis: NIVEIS, nivel: nivelEscolhido, escolher: function (n) { if (NIVEIS[n]) { uiSet("nivel", n); try { window.dispatchEvent(new CustomEvent("bw-ia-nivel", { detail: n })); } catch (e) { } } }, para: nivelPara, ultimo: function () { return ULTIMO; } };
 
+  /* ================= PESQUISA (22/12, dono: "pesquisas científicas", "aumente a capacidade dele de obter informações", "libere tudo") =================
+     A função bw-pesquisa procura em bases científicas ou na internet e devolve a resposta COM as fontes. Só a pergunta sai daqui (nada da agenda nem das contas).
+     Vale para FREE e PRO (o limite por dia é da função). Sem fonte = o assistente diz que não achou, nunca inventa. */
+  var FNP = FN.replace(/bw-ia$/, "bw-pesquisa");
+  function pesquisaDe(texto) {   /* pedido claro de pesquisa: vai direto, sem gastar uma chamada da IA para entender */
+    var t = " " + sa(texto).replace(/[!?;,.]/g, " ").replace(/\s+/g, " ").trim() + " "; if (/ lembr| tarefa| agend| me avis| tenho que | preciso /.test(t) || / as \d{1,2}(h|:| horas)/.test(t)) return null;
+    var cie = /cientific|cientista|pubmed|artigos? academic| (a ciencia|os estudos|as pesquisas) (diz|dizem|mostra|mostram|fala|falam)|(tem|existe|existem|ha) (algum |alguns )?(estudos?|pesquisas?) (sobre|que|de|provando)|comprovad[oa] pela ciencia|evidencias? (de|que|sobre)/.test(t);
+    var web = /^ (pesquis(a|e|ar)|faz uma pesquisa|faca uma pesquisa|da uma pesquisada) /.test(t) || /(procur|busc|pesquis|olh|ve|veja)[a-z]* .*(na|pela) (internet|web)|(no|pelo) google /.test(t) || /^ (quais (sao )?(as )?|me (conta|fala|diz) (as )?)?(ultimas )?noticias (de|do|da|dos|das|sobre) /.test(t);
+    if (!cie && !web) return null;
+    var q = String(texto).trim().replace(/^(por favor,? )?(pesquis(a|e|ar)|procur(a|e|ar)|busc(a|ar)|busque|fa(z|ça) uma pesquisa|dá uma pesquisada)( cient[ií]fica)?( aí| pra mim| para mim)?( na internet| na web| no google)?( sobre| se| por)?[ :,]+/i, "").trim();
+    return { tipo: "pesquisar", modo: cie ? "ciencia" : "web", pergunta: q.length > 2 ? cap(q) : String(texto).trim() };
+  }
+  async function pesquisar(a) {
+    var s = await sessao(); if (!s) { a.erro = "Entre na sua conta para eu pesquisar."; return a; }
+    try {
+      var ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 75000);
+      var r = await fetch(FNP, { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": PUB }, body: JSON.stringify({ pergunta: String(a.pergunta || "").slice(0, 500), modo: a.modo === "ciencia" ? "ciencia" : "web" }) });
+      clearTimeout(tm); var j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.texto) { a.texto = String(j.texto); a.fontes = (Array.isArray(j.fontes) ? j.fontes : []).filter(function (f) { return f && /^https?:\/\//i.test(f.url || ""); }); a.bases = j.bases || []; a.erro = ""; return a; }
+      a.erro = j.erro === "limite" ? "Você já usou as pesquisas de hoje. Amanhã libera de novo." : r.status === 404 ? "A pesquisa ainda não está ligada na plataforma." : j.erro === "bases" ? "Os sites de pesquisa não responderam agora. Tente daqui a pouco." : "A pesquisa falhou agora. Tente de novo.";
+    } catch (e) { a.erro = e && e.name === "AbortError" ? "A pesquisa demorou demais. Tente uma pergunta mais curta." : "Estou sem internet para pesquisar agora."; }
+    return a;
+  }
+  function falaPesquisa(a) {   /* na voz: só o começo; o resto e as fontes ficam na tela */
+    if (a.erro) return a.erro; var t = String(a.texto || "").replace(/ ?\[[\d, ]+\]/g, ""), fs = t.match(/[^.!?]+[.!?]+/g) || [t], o = ""; for (var i = 0; i < fs.length && (o + fs[i]).length < 320; i++) o += fs[i]; return (o || t.slice(0, 300)).trim() + (a.fontes && a.fontes.length ? " As fontes estão na tela." : "");
+  }
+  function htmlPesquisa(a, i) {
+    var tit = a.modo === "ciencia" ? "🔬 ESTUDOS CIENTÍFICOS" : "🌐 PESQUISA NA INTERNET", outro = '<button type="button" class="bwg-b" data-g="pesq" data-i="' + i + '" data-m="' + (a.modo === "ciencia" ? "web" : "ciencia") + '">' + (a.modo === "ciencia" ? "🌐 NA INTERNET" : "🔬 NOS ESTUDOS") + "</button>";
+    if (!a.texto && !a.erro) return '<div class="bwg-ac"><h4>' + tit + '</h4><div class="bwg-resp"><span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Procurando: ' + esc(a.pergunta || "") + "</div></div>";
+    if (a.erro) return '<div class="bwg-ac"><h4>' + tit + '</h4><div class="bwg-resp">' + esc(a.erro) + '</div><div class="bwg-acs"><button type="button" class="bwg-b ok" data-g="pesq" data-i="' + i + '" data-m="' + esc(a.modo) + '">↺ TENTAR DE NOVO</button></div></div>';
+    var li = function (f) { return '<li><a href="' + esc(f.url) + '" target="_blank" rel="noopener noreferrer"><b>' + esc(String(f.n)) + "</b><span>" + esc(f.titulo) + "<small>" + esc(f.info || "") + "</small></span></a></li>"; }, us = (a.fontes || []).filter(function (f) { return f.usada; }), re = (a.fontes || []).filter(function (f) { return !f.usada; });
+    return '<div class="bwg-ac feito"><h4>' + tit + '</h4><div class="bwg-resp">' + esc(a.texto).replace(/\n+/g, "<br><br>").replace(/\[(\d+(?:, \d+)*)\]/g, '<sup class="bwg-n">$1</sup>') + "</div>" + (us.length ? '<ul class="bwg-fontes">' + us.map(li).join("") + "</ul>" : "") +
+      (re.length ? '<details class="bwg-mais"><summary>' + (us.length ? "Outros achados (" : "O que apareceu na busca (") + re.length + ')</summary><ul class="bwg-fontes">' + re.map(li).join("") + "</ul></details>" : "") + (a.modo === "ciencia" ? '<div class="bwg-sub">Resumo feito por IA a partir dos resumos dos artigos. Antes de decidir algo importante, abra o estudo.</div>' : "") +
+      '<div class="bwg-acs"><button type="button" class="bwg-b" data-g="copiarPesq" data-i="' + i + '">⧉ COPIAR</button>' + outro + "</div></div>";
+  }
+  function textoPesquisa(a) { return a.pergunta + "\n\n" + a.texto + "\n\nFontes:\n" + (a.fontes || []).filter(function (f) { return f.usada; }).map(function (f) { return "[" + f.n + "] " + f.titulo + (f.info ? " (" + f.info + ")" : "") + " " + f.url; }).join("\n"); }
+
+  /* ================= COMPRA NO CARTÃO (22/12): "comprei uma TV de 2 mil em 10x no Nubank" — as contas são as de bw-cartao.js, as mesmas dos LANÇAMENTOS ================= */
+  function compraDe(texto) {   /* sem IA: devolve a ação ou null */
+    var t = " " + extenso(sa(texto).replace(/(^| )uma?(?= (?!mil|reais|real))/g, "$1").replace(/(\d+(?:[.,]\d+)?) mil\b(?: e (\d+))?/g, function (m0, n, r) { return String(num(String(n).replace(".", ",")) * 1000 + (r ? +r * (+r < 10 ? 100 : 1) : 0)); })).replace(/[!?;]/g, " ").replace(/\s+/g, " ") + " ", m, de = 1, parc = 0, v = 0;
+    if (/ fatura| vence | boleto| lembr| recebi/.test(t) || !/ (comprei|compra|compramos|gastei|paguei|passei|parcelei|lanc[a-z]*) /.test(t)) return null;
+    var cart = /no cartao|no credito|cartao de credito|parcel|nubank|itaucard/.test(t);
+    if ((m = t.match(/ (?:em |de |por )?(\d{1,2}) ?(?:x|vezes|parcelas)(?: iguais)?(?: de (?:r\$ ?)?([\d.]+(?:,\d{1,2})?))?/))) { de = +m[1]; parc = m[2] ? num(m[2]) : 0; } else if (!cart) return null;
+    if (de < 1 || de > 48) return null;
+    var semP = m ? t.replace(m[0], " ") : t, mv = semP.match(/r\$ ?([\d.]+(?:,\d{1,2})?)/) || semP.match(/ ([\d.]+(?:,\d{1,2})?) ?(?:reais|real|contos?|pila)/) || semP.match(/ (?:por|custou|valor|valendo) (?:r\$ ?)?([\d.]+(?:,\d{1,2})?)(?= )/) || semP.match(/ (?:de|gastei|paguei|passei) ([\d.]+(?:,\d{1,2})?)(?= )/) || semP.match(/ (\d[\d.]*(?:,\d{1,2})?)(?= )/); if (mv) v = num(mv[1]);
+    var c = { tipo: "compra_cartao", valor: parc && !v ? parc : v, modo: parc && !v ? "parcela" : "total", parcelas: de, cartao: "", descricao: "", onde: /negocio|empresa|equipamento|cliente/.test(t) ? "negocio" : / evento /.test(t) ? "evento" : "casa", data: dataDe(t) || hoje() };
+    var conh = cartoesTodos().filter(function (k) { return t.indexOf(" " + sa(k.nome) + " ") >= 0; })[0], mc = semP.match(/ (?:no|na|do|com o|pelo) (?:meu )?(?:cartao (?:de credito )?(?:do |da |de )?)?([a-z0-9]{2,}(?: (?:empresa|pj|pf|black|gold|platinum))?)(?= )/g);
+    if (conh) c.cartao = conh.nome; else (mc || []).forEach(function (x) { var n = x.replace(/^ (no|na|do|com o|pelo) (meu )?(cartao (de credito )?(do |da |de )?)?/, "").trim(); if (n && !/^(com|para|pra|de|em|por|hoje|ontem|valor|cartao|credito|mercado|supermercado|posto|shopping|negocio|empresa|evento|dia|mes|loja|farmacia|restaurante|padaria|debito)/.test(n) && / cartao| credito|nubank|itau|inter|sicoob|sicredi|bradesco|santander|caixa|bb|c6|picpay|mercado pago|will|neon|next|xp|btg|visa|master|elo|amex/.test(x + (cart ? " cartao" : ""))) c.cartao = cap(acentos(n, texto)); });
+    var evC = c.onde === "evento" ? Lanca.acharEvento(t) : null; if (evC) c.evento = evC.nome;
+    var d = semP; [mv && mv[0], c.cartao && sa(c.cartao), evC && sa(evC.nome)].forEach(function (x) { if (x) d = d.replace(x, " "); });
+    d = d.replace(/\b(comprei|compramos|compra|gastei|paguei|passei|parcelei|parcelad[oa]|parcelas?|lanc[a-z]*|uma?|uns|umas|o|a|os|as|de|do|da|no|na|em|por|para|pra|com|meu|minha|cartao|credito|reais|real|contos?|hoje|ontem|anteontem|casa|negocio|empresa|evento|total|r\$|e|dia \d{1,2})\b/g, " ").replace(/[\d.,$/]+/g, " ").replace(/\s+/g, " ").trim();
+    c.descricao = cap(acentos(d, texto)); return c;
+  }
+  function cartoesTodos() { if (!window.BWCartao) return []; var l = BWCartao.cartoes(true, ler).map(function (c) { c.amb = "casa"; return c; }).concat(BWCartao.cartoes(false, ler).map(function (c) { c.amb = "negocio"; return c; })); return l; }
+  function arrumarCompra(a) {   /* completa com o cartão já usado e calcula as parcelas para mostrar no cartão da tela */
+    a.valor = num(a.valor); a.parcelas = Math.min(48, Math.max(1, parseInt(a.parcelas, 10) || 1)); a.modo = /parc/.test(sa(a.modo)) ? "parcela" : "total"; a.onde = /neg|emp/.test(sa(a.onde)) ? "negocio" : /even/.test(sa(a.onde)) ? "evento" : "casa"; if (!a.data) a.data = hoje();
+    a.cartao = window.BWCartao ? BWCartao.apelido(a.cartao) : ""; a.descricao = cap(a.descricao || "Compra no cartão");
+    if (a.onde === "casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria(a.descricao + " " + (a.categoria || ""));
+    if (a.onde === "evento" && !a.eventoId) { var ev = Lanca.acharEvento(a.evento); a.eventoId = ev ? String(ev.id) : ""; }
+    if (a.cartao !== a._cart) { a._cart = a.cartao; var amb = a.onde === "casa" ? "casa" : "negocio", cs = cartoesTodos().filter(function (c) { return sa(c.nome) === sa(a.cartao); }), k = cs.filter(function (c) { return c.amb === amb; })[0]; if (k) { a.cartao = a._cart = k.nome; a.vence = k.vence; a.fecha = k.fecha; } }
+    a.vence = Math.min(31, Math.max(0, parseInt(a.vence, 10) || 0)); a.fecha = Math.min(31, Math.max(0, parseInt(a.fecha, 10) || 0)); return a;
+  }
+  function dadosCompra(a) { return { desc: a.descricao, total: a.modo === "parcela" ? Math.round(num(a.valor) * a.parcelas * 100) / 100 : num(a.valor), de: a.parcelas, ini: 1, compra: a.data, cartao: a.cartao, vence: a.vence, fecha: a.fecha, cat: a.categoria, primeira: BWCartao.primeira(a.data, a.fecha, a.vence) }; }
+  function resumoCompra(a) {
+    if (!window.BWCartao || !(num(a.valor) > 0)) return ""; var tot = a.modo === "parcela" ? num(a.valor) * a.parcelas : num(a.valor), v = BWCartao.partes(tot, a.parcelas)[0];
+    return (a.parcelas > 1 ? a.parcelas + "x de " + moeda(v) + ", total " + moeda(tot) : moeda(tot) + " à vista") + (a.vence ? (a.parcelas > 1 ? ". A primeira vence em " : ". Vence em ") + br(BWCartao.primeira(a.data, a.fecha, a.vence)) : "");
+  }
+  function lancarCompra(a) {
+    if (!window.BWCartao) throw new Error("a página ainda está carregando, tente de novo"); arrumarCompra(a);
+    if (!a.cartao) throw new Error("diga qual cartão"); if (!a.vence) throw new Error("diga o dia em que a fatura vence"); if (a.onde === "evento" && !a.eventoId) throw new Error("escolha o evento");
+    var dest = a.onde === "casa" ? "casa_gasto" : a.onde === "evento" ? "ev_custo" : "neg_saida", ls = BWCartao.montar(dest, dadosCompra(a), "", null, "agente"), k = dest === "casa_gasto" ? "casa_orcamento" : dest === "neg_saida" ? "neg_fluxo" : "neg_eventos", l = ler(k);
+    if (dest === "ev_custo") { var ev = l.filter(function (e) { return String(e.id) === String(a.eventoId); })[0]; if (!ev) throw new Error("evento não encontrado"); ev.gastos = (ev.gastos || []).concat(ls); } else l = l.concat(ls);
+    gravar(k, l); if (dest === "ev_custo") try { var S = window.MOD && MOD["modules/sincronia"]; if (S && S.sincronizarTudo) S.sincronizarTudo(); } catch (e) { }
+    return { id: ls[0].id, onde: "Cartão " + a.cartao + " · " + resumoCompra(a), link: "lancamentos.html?a=" + (a.onde === "casa" ? "pf" : "pj") };
+  }
+
   /* ================= categorias ================= */
   var CAT_CASA = ["Alimentação", "Combustível", "Lazer", "Saúde", "Educação", "Moradia", "Transporte", "Vestuário", "Contas (luz/água/net)", "Assinaturas", "Outros"];
   var PISTAS = [
@@ -272,6 +348,8 @@
     t = t.replace(/^ (ok |ei |oi |ola |e ai |fala )?(tio claudio|claudio|tio|agente|robo|assistente|brightway)[ ,]*/, " "); var nAss = nomeNorm(); if (nAss) t = t.replace(new RegExp("^ (ok |ei |oi |ola |e ai |fala )?" + nAss + "[ ,]*"), " ");
     var tt = t.trim();
     /* 11/12 (PRO × FREE): desfazer e perguntas do PRO também sem IA */
+    var pq = pesquisaDe(texto); if (pq) return [pq];
+    var cc0 = compraDe(texto); if (cc0) return [cc0];
     if (/^(desfaz|desfazer|desfaca|volta (o que (voce )?fez|isso|atras)|cancela o que (voce )?fez)( .*)?$/.test(tt)) return [{ tipo: "desfazer" }];
     if (/quanto (eu )?(lucrei|ganhei de lucro)|qual (foi |e )?(o )?(meu )?lucro|meu lucro/.test(tt)) return [{ tipo: "consulta", fonte: "lucro", periodo: /ano/.test(tt) ? "ano" : /passado/.test(tt) ? "mes_passado" : "mes" }];
     if (/caches? (a pagar|pendentes?|em aberto)|quanto devo (de cache|pra equipe|para a equipe)/.test(tt)) return [{ tipo: "consulta", fonte: "cache" }];
@@ -391,6 +469,8 @@
     '- conta_pagar: descricao (Energia, Água…), valor, vencimento\n' +
     '- tarefa: titulo, data, hora ("HH:MM" ou ""), categoria (tarefa, trabalho, pessoal, casa, saude, reuniao) — lembretes, compromissos, "tenho que", "preciso"\n' +
     '- custo_evento: evento (nome EXATO da lista), descricao, valor, data\n' +
+    '- compra_cartao: descricao, valor, modo (total|parcela: o valor dito é o total ou o de cada parcela), parcelas (1 = à vista), cartao (apelido, ex. "Nubank"), onde (casa|negocio|evento), evento, categoria, data (da compra) — compra no cartão de crédito ou parcelada: "comprei uma TV de 2 mil em 10x no Nubank"\n' +
+    '- pesquisar: modo (ciencia|web), pergunta (completa, entendível sozinha) — ciencia: estudos, evidência, "faz mal?", "funciona?"; web: notícia, preço, lei, imposto, prazo, quem é, produto, regra, tudo que muda com o tempo ou de que você não tem certeza. Você CONSEGUE pesquisar\n' +
     '- consulta: fonte (agenda|casa|negocio|contas|lucro|cache|clientes|eventos|indicadores), periodo (hoje|amanha|semana|proxima_semana|mes|mes_passado|ano), data (AAAA-MM-DD se for UM dia, ex. "quinta"), filtro — perguntas sobre os DADOS dele\n' +
     '- resumo_dia: dia (hoje|amanha) — SÓ quando pede o resumo do dia/agenda: "como está meu dia", "bom dia", "o que tem pra hoje"\n' +
     '- ajustar: só os campos a mudar (hora, data, valor, titulo, descricao) — corrigir o ÚLTIMO pedido desta conversa: "muda para as 15h", "na verdade foi 50"\n' +
@@ -399,7 +479,7 @@
     '- contato: nome, empresa, tel, servico, dataEvento, obs — novo cliente/contato no funil de vendas (CRM): "anota a Juliana da Cooperativa, quer transmissão em março"\n' +
     '- desfazer: — desfazer o que o assistente acabou de fazer: "desfaz", "volta o que você fez"\n' +
     '- mexer: acao (apagar|concluir|alterar), alvo (palavras que identificam o item, ex. "reunião com a Golden", "conta de luz", "dentista"), data (dia em que o item está, se a pessoa disse), novo {data, hora, titulo, valor} (só em alterar) — mexer em algo que JÁ EXISTE na agenda, nas contas, nos lançamentos ou nos eventos: "tira/apaga/cancela a reunião de quinta", "já paguei a luz", "concluí o orçamento da Golden", "passa o dentista para sexta às 10"\n' +
-    '- responder: texto — conversa, desabafo, piada, curiosidade, pergunta geral (1 a 3 frases faladas, sem emoji nem markdown)\n' +
+    '- responder: texto — conversa, desabafo, piada, conta rápida, ideia, explicação simples que não muda (1 a 3 frases faladas, sem emoji nem markdown)\n' +
     '- fim: despedida curta em "resposta" ("tchau", "só isso", "pode parar")\n- nada: peça em "resposta" o que falta\n' +
     'Regras: valor número com ponto; datas AAAA-MM-DD pelos PRÓXIMOS DIAS dados ("de manhã" 09:00, "à tarde" 14:00, "à noite" 19:00); gasto sem empresa/cliente/evento = gasto_casa; ' +
     '"recebi" de cliente = entrada_negocio; "paguei o cachê do X" = mexer concluir com alvo "cachê X"; "quanto lucrei", "ponto de equilíbrio" = consulta (lucro|indicadores); vários pedidos = várias ações; nunca invente valor nem dados dele; use a CONVERSA ANTERIOR para entender "e depois?", "muda isso". ' +
@@ -431,7 +511,7 @@
       return o;
     } catch (e) { IA_ERRO = "rede"; return null; }
   }
-  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "mexer", "evento", "cache", "contato", "desfazer", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
+  var TIPOS_OK = ["gasto_casa", "receita_casa", "gasto_negocio", "entrada_negocio", "conta_pagar", "tarefa", "custo_evento", "compra_cartao", "pesquisar", "mexer", "evento", "cache", "contato", "desfazer", "consulta", "responder", "resumo_dia", "ajustar", "fim", "abrir", "nada"];
   function achatar(a) {   /* 16/11: a IA às vezes devolve {"tarefa":{...}} ou {"acao":"tarefa"} — sem isso TODA ação virava "não entendi" */
     if (!a || typeof a !== "object") return null;
     if (a.tipo && TIPOS_OK.indexOf(a.tipo) >= 0) return a;
@@ -446,7 +526,7 @@
     var hist = (ESTADO.hist || []).slice(-4).map(function (h) { return "Pessoa: " + h.q + "\nAssistente: " + h.r; }).join("\n");
     try {
       var r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + s.access_token, "apikey": PUB },
-        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se a pessoa pedir para lançar, apagar, concluir, mudar ou abrir algo, NUNCA diga que não consegue: diga que é só pedir assim, ex. \"apaga a reunião de quinta\". Se não souber, diga que não sabe. Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
+        body: JSON.stringify({ sistema: "Você é " + (window.BWAssistente ? BWAssistente.nome() : "Assistente") + ", o assistente virtual de voz da Brightway, do Marcos (mineiro, produtora de eventos e audiovisual). Responda em português, de forma calorosa e descontraída, um toque mineiro com moderação, em 1 a 3 frases curtas para serem FALADAS (sem emoji, sem markdown, sem listas). Se a pessoa pedir para lançar, apagar, concluir, mudar ou abrir algo, NUNCA diga que não consegue: diga que é só pedir assim, ex. \"apaga a reunião de quinta\". Se não souber ou se a informação muda com o tempo, não chute: diga para pedir \"pesquisa ...\", que você procura na internet ou nos estudos científicos. Não invente dados da agenda ou das contas dele.", pedido: (hist ? hist + "\n" : "") + "Pessoa: " + String(texto).slice(0, 500), max: 300, nivel: nivelPara(texto, "papo") }) });
       var j = await r.json().catch(function () { return {}; }); marcarErro(r, j); anotar(j); return r.ok && j.texto ? String(j.texto).replace(/[*#_`]/g, "").trim().slice(0, 600) : "";
     } catch (e) { return ""; }
   }
@@ -470,6 +550,8 @@
     if (a.tipo === "gasto_casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria((a.descricao || "") + " " + (a.categoria || ""));
     if (a.tipo === "custo_evento") { var ev = Lanca.acharEvento(a.evento); a.eventoId = ev ? ev.id : ""; a.evento = ev ? ev.nome : (a.evento || ""); }
     if (a.hora && !/^\d{2}:\d{2}$/.test(a.hora)) a.hora = "";
+    if (a.tipo === "compra_cartao") arrumarCompra(a);
+    if (a.tipo === "pesquisar") { a.modo = /cien/.test(sa(a.modo)) ? "ciencia" : "web"; a.pergunta = String(a.pergunta || a.texto || a.titulo || "").trim(); delete a.texto; if (!a.pergunta) return { tipo: "nada" }; }
     if (a.tipo === "mexer") prepararMexer(a);
     if (a.tipo === "evento") { a.nome = cap(a.nome || a.titulo || a.descricao || ""); ["data", "dataFim", "montagem"].forEach(function (k) { if (a[k] && !/^\d{4}-\d{2}-\d{2}$/.test(a[k])) a[k] = ""; }); if (!a.data) a.data = hoje(); a.status = /orc/.test(sa(a.status)) ? "Orçamento" : "Confirmado";
       var eqs = ler("neg_equipe_equipes"), eqA = a.equipe ? eqs.filter(function (q) { return q && sa(q.nome).indexOf(sa(a.equipe)) >= 0; })[0] : null; a.equipeId = eqA ? String(eqA.id) : ""; }
@@ -481,6 +563,7 @@
     return a;
   }
   async function entender(texto) {
+    var dir = pesquisaDe(texto); if (dir) return { acoes: [normalizar(dir)], resposta: "", via: dir.modo === "ciencia" ? "bases científicas" : "internet" };
     var usarIA = ui("ia", true) && !/me chama(r)? de|meu nome (e|é) /i.test(texto), r = usarIA ? await entenderIA(texto) : null, via = "IA Brightway";
     if (r) { r.acoes = (r.acoes || []).map(achatar).filter(Boolean); if ((!r.acoes.length || r.acoes.every(function (a) { return a.tipo === "nada"; })) && String(r.resposta || "").length > 25) r.acoes = [{ tipo: "responder", texto: r.resposta }];   /* a IA respondeu (papo), sem ação */
       if (!r.acoes.length || r.acoes.every(function (a) { return a.tipo === "nada"; })) { var loc = entenderLocal(texto); if (loc.some(function (a) { return a.tipo !== "nada"; })) r = { acoes: loc, resposta: "" }; } }
@@ -489,7 +572,7 @@
     if (usarIA && (!r.acoes.length || r.acoes.every(function (a) { return a.tipo === "nada"; })) && !(r.resposta && String(r.resposta).length > 25)) { var pa = await papo(texto); if (pa) { r = { acoes: [{ tipo: "responder", texto: pa }], resposta: "" }; via = "IA Brightway"; } }   /* pergunta geral / papo: conversa direta */
     r.acoes = (r.acoes || []).map(normalizar).filter(function (a) { return a && a.tipo; });
     /* data dita com dia da semana/amanhã/"dia 20": o cálculo do aparelho vale (a IA errou "sexta" → domingo) */
-    var tl = " " + extenso(sa(texto)) + " ", dl = dataDe(tl), datadas = r.acoes.filter(function (a) { return /tarefa|gasto|receita|entrada|conta_pagar|custo_evento/.test(a.tipo); });
+    var tl = " " + extenso(sa(texto)) + " ", dl = dataDe(tl), datadas = r.acoes.filter(function (a) { return /tarefa|gasto|receita|entrada|conta_pagar|custo_evento|compra_cartao/.test(a.tipo); });
     r.acoes.forEach(function (a) { if (a.tipo === "resumo_dia" && dl && dl !== hoje()) a.dataEsp = dl; if (a.tipo === "consulta" && a.fonte === "agenda") { var d1 = (dl && !/semana|mes|ano/.test(tl)) ? dl : (/^\d{4}-\d{2}-\d{2}$/.test(a.data || "") ? a.data : ""); if (d1) a._ini = d1; } });
     r.acoes.forEach(function (a) { if (a.tipo === "mexer" && a.acao === "alterar" && dl && /\b(para|pra|pro)\b/.test(tl) && !(a.novo && a.novo.data)) { a.novo = a.novo || {}; a.novo.data = dl; } });
     if (dl && datadas.length === 1 && !/\d{1,2}\/\d{1,2}/.test(tl)) { var a1 = datadas[0]; if (a1.tipo === "conta_pagar") a1.vencimento = dl; else a1.data = dl; }
@@ -670,8 +753,8 @@
   }
 
   /* ================= executar ================= */
-  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI", mexer: "MUDAR", evento: "EVENTO", cache: "CACHÊ DA EQUIPE", contato: "CONTATO NO FUNIL" };
-  function precisaValor(a) { return /^(gasto_casa|receita_casa|gasto_negocio|entrada_negocio|conta_pagar|custo_evento|cache)$/.test(a.tipo); }
+  var NOMES = { gasto_casa: "GASTO DA CASA", receita_casa: "RECEITA DA CASA", gasto_negocio: "GASTO DO NEGÓCIO", entrada_negocio: "ENTRADA DO NEGÓCIO", conta_pagar: "CONTA A PAGAR", tarefa: "TAREFA", custo_evento: "CUSTO DE EVENTO", compra_cartao: "COMPRA NO CARTÃO", pesquisar: "PESQUISA", consulta: "PERGUNTA", abrir: "ABRIR", nada: "NÃO ENTENDI", mexer: "MUDAR", evento: "EVENTO", cache: "CACHÊ DA EQUIPE", contato: "CONTATO NO FUNIL" };
+  function precisaValor(a) { return /^(gasto_casa|receita_casa|gasto_negocio|entrada_negocio|conta_pagar|custo_evento|compra_cartao|cache)$/.test(a.tipo); }
   function executar(a) {
     if (precisaValor(a) && !(num(a.valor) > 0)) throw new Error("falta o valor");
     switch (a.tipo) {
@@ -682,6 +765,7 @@
       case "conta_pagar": return Lanca.contaPagar({ descricao: a.descricao, valor: a.valor, vencimento: a.vencimento || a.data });
       case "tarefa": return Lanca.tarefa({ titulo: a.titulo || a.descricao, data: a.data, hora: a.hora, categoria: a.categoria });
       case "custo_evento": if (!a.eventoId) throw new Error("escolha o evento"); return Lanca.custoEvento({ eventoId: a.eventoId, descricao: a.descricao, valor: a.valor, data: a.data });
+      case "compra_cartao": return lancarCompra(a);
       case "mexer": return mexer(a);
       case "evento": return criarEvento(a);
       case "cache": return criarCache(a);
@@ -757,7 +841,7 @@
   function calar() { falaId++; if (Date.now() - destravado < 500) return; try { if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) { } }
   function continuar() { if (ui("conversa", true) && painel && !painel.hidden && !ouvindo && SR && !srRuim) ouvir(true); }
   async function confirmarPorVoz() {   /* 16/11: depois de "…Confirma?" escuta "sim / pode lançar" ou "não / cancela" — mãos livres */
-    if (!SR || srRuim || painel.hidden || ouvindo || !ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); })) return;
+    if (!SR || srRuim || painel.hidden || ouvindo || !ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao/.test(a.tipo); })) return;
     ouvindo = true; fab.classList.add("ouvindo");
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Diga <b>"sim"</b> para lançar, <b>"não"</b> para cancelar — ou toque nos botões.');
     sessaoAudio("play-and-record"); var r = ""; try { r = sa(await ouvirNavegador(function () { })); } catch (e) { }
@@ -843,6 +927,7 @@
     ".bwg-ac{margin-top:10px;border:1px solid rgba(232,194,106,.3);border-radius:14px;padding:12px;background:rgba(232,194,106,.05)}.bwg-ac h4{margin:0 0 6px;font:800 11px Inter,sans-serif;letter-spacing:.12em;color:#E8C26A}" +
     ".bwg-ac.feito{border-color:rgba(95,224,160,.5);background:rgba(95,224,160,.07)}.bwg-ac.feito h4{color:#5FE0A0}.bwg-ac .lin{display:grid;grid-template-columns:96px 1fr;gap:6px;align-items:center;margin:4px 0}.bwg-ac .lin span{font-size:12px;color:#a8a397}" +
     ".bwg-ac input,.bwg-ac select{width:100%;min-width:0;box-sizing:border-box;padding:7px 9px;border-radius:9px;border:1px solid rgba(255,255,255,.14);background:#0a0d14;color:#fff;font-size:16px}" +
+    ".bwg-fontes{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}.bwg-fontes a{display:flex;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(95,224,160,.3);color:#e9e6dd;text-decoration:none;font-size:13px;line-height:1.35}.bwg-fontes b{color:#5FE0A0}.bwg-fontes span{min-width:0;overflow-wrap:anywhere}.bwg-fontes small{display:block;margin-top:2px;font-size:11.5px;color:#a8a397}.bwg-n{margin-left:2px;font-size:10px;font-weight:800;color:#5FE0A0}.bwg-mais{margin-top:8px;font-size:12.5px;color:#a8a397}.bwg-mais summary{cursor:pointer;padding:8px 0}" +
     ".bwg-acs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.bwg-resp{margin-top:10px;font-size:14px;color:#e9e6dd}.bwg-sub{font-size:11.5px;color:#8f8a7e;margin-top:10px}.bwg-sub a{color:#E8C26A}" +
     ".bwg-ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.bwg-ex button{padding:7px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:transparent;color:#cfcabd;font-size:12px;cursor:pointer}" +
     ".bwg-aj{margin-top:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}.bwg-aj label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px;color:#cfcabd}.bwg-aj input{width:18px;height:18px;margin-top:1px}" +
@@ -925,7 +1010,7 @@
   }
   function fechar() { parar(); calar(); painel.hidden = true; fab.classList.remove("ouvindo"); }
   function status(html) { var s = painel.querySelector(".bwg-st"); if (s) s.innerHTML = html; }
-  var EXEMPLOS = ["Como está meu dia?", "Lance 30 reais de lanche", "Me lembra de ligar pro cliente amanhã às 10", "Conta de luz de 250 que vence dia 20", "O que eu tenho amanhã?", "Conta uma piada"];
+  var EXEMPLOS = ["Como está meu dia?", "Lance 30 reais de lanche", "Me lembra de ligar pro cliente amanhã às 10", "Conta de luz de 250 que vence dia 20", "Comprei uma TV de 2 mil em 10x no Nubank", "O que os estudos dizem sobre dormir pouco?", "Pesquisa as regras do MEI", "O que eu tenho amanhã?", "Conta uma piada"];
   function desenhar() {
     var semVoz = !SR && !(navigator.mediaDevices && window.MediaRecorder);
     painel.innerHTML = '<div class="bwg-cab">' + avatar(32) + '<b>' + esc((window.BWAssistente ? BWAssistente.nome() : "Assistente").toUpperCase()) + '</b><button type="button" class="aj" data-g="ajustes" aria-label="Ajustes do agente" title="Ajustes">⚙</button><button type="button" class="x" data-g="fechar" aria-label="Fechar">✕</button></div>' +
@@ -1032,12 +1117,15 @@
       setTimeout(function () { location.href = "redes.html?colar=1"; }, 700); return; }
     status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> Entendendo…');
     var r = await entender(txt);
-    ESTADO.acoes = r.acoes; ESTADO.via = r.via;
-    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
+    ESTADO.acoes = r.acoes; ESTADO.via = r.via; ESTADO.pq = (ESTADO.pq || 0) + 1;
+    var auto = ui("auto", false) && r.acoes.every(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao|mexer|evento|cache|contato/.test(a.tipo) && (!precisaValor(a) || num(a.valor) > 0) && (a.tipo !== "custo_evento" || a.eventoId) && (a.tipo !== "compra_cartao" || (a.cartao && a.vence && (a.onde !== "evento" || a.eventoId))) && (a.tipo !== "mexer" || (a.acao !== "apagar" && a.alvoK && a.cands.length === 1)); });
     desenharAcoes(r.resposta);
     status("Entendido (" + esc(r.via) + ").");
-    var soInfo = r.acoes.filter(function (a) { return /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|^pro$/.test(a.tipo); });
-    var falas = [], encerra = false, histR = [];
+    var soInfo = r.acoes.filter(function (a) { return /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|pesquisar|^pro$/.test(a.tipo); });
+    var falas = [], encerra = false, histR = [], pqs = r.acoes.filter(function (a) { return a.tipo === "pesquisar"; });
+    if (pqs.length) { status('<span class="bwg-onda"><i></i><i></i><i></i><i></i></span> ' + (pqs[0].modo === "ciencia" ? "Lendo estudos científicos…" : "Pesquisando na internet…") + " pode levar meio minuto."); if (ESTADO.porVoz) falar("Vou pesquisar, só um instante.");
+      var meuPq = ESTADO.pq = (ESTADO.pq || 0) + 1; pqs = pqs.slice(0, 2); await Promise.all(pqs.map(pesquisar)); if (meuPq !== ESTADO.pq || ESTADO.acoes !== r.acoes) return;   /* a pessoa já pediu outra coisa */
+      pqs.forEach(function (a) { a.feito = true; falas.push(falaPesquisa(a)); histR.push(a.erro || falaPesquisa(a)); }); status(pqs[0].erro ? "Não consegui pesquisar." : "Pesquisa pronta. Toque nas fontes para abrir."); }
     soInfo.forEach(function (a) {
       if (a.tipo === "consulta") { a.feito = true; a.resposta = consultar(a); falas.push(a.resposta); histR.push("(respondi com os dados dele)"); }
       if (a.tipo === "resumo_dia") { a.feito = true; a.resposta = a.dataEsp ? consultar({ fonte: "agenda", periodo: "hoje", _ini: a.dataEsp }) : resumoDia(a.dia); falas.push(a.resposta); histR.push("(contei como está o dia dele)"); }
@@ -1055,11 +1143,11 @@
       if (ab.fazer && aqui === dest) { guardarFazer(ab.fazer); rodarPendente(); lembrar(txt, "Fiz " + ab.fazer); return; }
       if (ab.fazer) guardarFazer(ab.fazer); else if (ab.semFazer) falar("Abrir e já fazer " + ab.semFazer + " é do plano PRO. Vou só abrir.");
       falar("Abrindo " + PAGINAS[ab.pagina][1] + (ab.fazer ? " para " + ab.fazer : "")); lembrar(txt, "Abri " + PAGINAS[ab.pagina][1]); setTimeout(function () { location.href = PAGINAS[ab.pagina][0]; }, 900); return; }
-    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo); });
+    var pend = ESTADO.acoes.some(function (a) { return !a.feito && /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao|mexer|evento|cache|contato/.test(a.tipo); });
     if (pend && !auto) status("Entendido (" + esc(r.via) + "). Confira e toque em ✓ " + (ESTADO.acoes.some(function (a) { return a.tipo === "mexer"; }) ? "FAZER" : "LANÇAR") + (ESTADO.porVoz && SR ? " — ou diga “sim”." : "."));
     if (pend) { var rs = resumo(ESTADO.acoes.filter(function (a) { return !a.feito; })); histR.push(rs); falas.push(rs); }
     lembrar(txt, histR.join(" "));
-    var lanc = ESTADO.acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento/.test(a.tipo); }); if (lanc.length) ESTADO.anteriores = lanc;   /* "mexer" não entra: o "muda para…" seguinte é sobre um item novo */
+    var lanc = ESTADO.acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao/.test(a.tipo); }); if (lanc.length) ESTADO.anteriores = lanc;   /* "mexer" não entra: o "muda para…" seguinte é sobre um item novo */
     if (encerra) { status("Até mais! Toque no robô quando precisar."); falar(falas.join(" ")); return; }
     if (auto && pend) { lancarTodas(ESTADO.porVoz ? continuar : null); return; }
     falar(falas.join(" "), !ESTADO.porVoz ? null : pend ? confirmarPorVoz : continuar);
@@ -1071,6 +1159,7 @@
     var mud = [];
     ["titulo", "descricao", "data", "hora", "valor"].forEach(function (k) { if (aj[k] != null && aj[k] !== "" && !(k === "valor" && !(num(aj[k]) > 0))) { alvo[k === "data" && alvo.tipo === "conta_pagar" ? "vencimento" : k] = k === "valor" ? num(aj[k]) : aj[k]; mud.push(k === "hora" ? "às " + aj.hora.replace(":00", "h") : k === "data" ? "dia " + br(aj.data).slice(0, 5) : k === "valor" ? moeda(aj.valor) : aj[k]); } });
     if (!mud.length) return "O que você quer mudar?";
+    if (alvo.tipo === "compra_cartao") { if (alvo.feito) return "Essa compra já foi lançada. Diga desfaz e peça de novo, ou mude em Lançamentos."; arrumarCompra(alvo); }
     if (alvo.feito && alvo.idSalvo) { var ok = atualizarSalvo(alvo); return ok ? "Pronto, mudei para " + mud.join(", ") + "." : "Mudei aqui, mas não achei o item salvo. Confere na página."; }
     return "Beleza, mudei para " + mud.join(", ") + ".";
   }
@@ -1086,12 +1175,13 @@
     mapa[1](it); gravar(mapa[0], l); desenharAcoes(); return true;
   }
   function resumo(acoes) {
-    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|mexer|evento|cache|contato/.test(a.tipo); });
+    acoes = acoes.filter(function (a) { return /gasto|receita|entrada|conta_pagar|tarefa|custo_evento|compra_cartao|mexer|evento|cache|contato/.test(a.tipo); });
     return acoes.map(function (a) {
       if (a.tipo === "evento") return "Evento " + (a.nome || "") + (a.data ? ", dia " + br(a.data).slice(0, 5) : "") + (a.local ? ", em " + a.local : "") + ". Confirma?";
       if (a.tipo === "cache") return "Cachê de " + moeda(a.valor) + " para " + (a.colab || "") + (a.evento ? " no " + a.evento : "") + (a.pago ? ", já pago" : ", a pagar") + ". Confirma?";
       if (a.tipo === "contato") return "Contato " + (a.nome || "") + (a.empresa ? ", da " + a.empresa : "") + " no funil. Confirma?";
       if (a.tipo === "mexer") { var c0 = (a.cands || [])[0]; if (!c0) return "Não achei esse item. Fala de outro jeito ou com o dia."; return (a.acao === "apagar" ? "Apagar " : a.acao === "concluir" ? "Concluir " : "Mudar ") + c0.titulo + (c0.data ? ", de " + br(c0.data).slice(0, 5) : "") + ". Confirma?"; }
+      if (a.tipo === "compra_cartao") return "Compra no cartão" + (a.cartao ? " " + a.cartao : "") + ": " + (a.descricao || "") + ", " + resumoCompra(a) + (a.cartao && a.vence ? "" : ". Falta dizer " + (a.cartao ? "o dia em que a fatura vence" : "qual cartão"));
       if (a.tipo === "tarefa") return "Tarefa: " + (a.titulo || "") + (a.data ? ", " + br(a.data) : "") + (a.hora ? " às " + a.hora : "");
       return (NOMES[a.tipo] || "").toLowerCase() + ": " + (a.descricao || "") + (a.valor ? ", " + moeda(a.valor) : "");
     }).join(". ") + (acoes.length ? ". Confirma?" : "");
@@ -1101,13 +1191,14 @@
       : '<input data-i="' + i + '" data-k="' + k + '" type="' + tipo + '"' + (tipo === "number" ? ' step="0.01" min="0" inputmode="decimal"' : "") + ' value="' + esc(val == null ? "" : val) + '">';
     return '<div class="lin"><span>' + rot + "</span>" + inp + "</div>";
   }
-  var TIPOS_TROCA = [["gasto_casa", "Gasto da casa"], ["receita_casa", "Receita da casa"], ["gasto_negocio", "Gasto do negócio"], ["entrada_negocio", "Entrada do negócio"], ["conta_pagar", "Conta a pagar"], ["custo_evento", "Custo de evento"], ["tarefa", "Tarefa"]];
+  var TIPOS_TROCA = [["gasto_casa", "Gasto da casa"], ["receita_casa", "Receita da casa"], ["gasto_negocio", "Gasto do negócio"], ["entrada_negocio", "Entrada do negócio"], ["conta_pagar", "Conta a pagar"], ["custo_evento", "Custo de evento"], ["compra_cartao", "Compra no cartão"], ["tarefa", "Tarefa"]];
   function desenharAcoes(resposta) {
     var box = painel.querySelector("#bwgAc"), pend = 0;
     box.innerHTML = ESTADO.acoes.map(function (a, i) {
       if (a.tipo === "resumo_dia") return '<div class="bwg-ac feito"><h4>☀️ SEU DIA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "fim" || a.tipo === "ajustar") return '<div class="bwg-ac feito"><h4>' + (a.tipo === "fim" ? "👋 ATÉ MAIS" : "✎ AJUSTADO") + '</h4><div class="bwg-resp">' + esc(a.texto || "") + "</div></div>";
       if (a.tipo === "responder") return '<div class="bwg-ac feito"><h4>💬 RESPOSTA</h4><div class="bwg-resp">' + esc(a.texto || resposta || "") + "</div></div>";
+      if (a.tipo === "pesquisar") return htmlPesquisa(a, i);
       if (a.tipo === "consulta") return '<div class="bwg-ac feito"><h4>📊 RESPOSTA</h4><div class="bwg-resp">' + esc(a.resposta || "") + "</div></div>";
       if (a.tipo === "abrir") return '<div class="bwg-ac feito"><h4>↗ ABRIR</h4><div class="bwg-resp">' + (PAGINAS[a.pagina] ? '<a href="' + PAGINAS[a.pagina][0] + '" style="color:#E8C26A">' + esc(PAGINAS[a.pagina][1]) + "</a>" : "Página não encontrada.") + "</div></div>";
       if (a.tipo === "nada") return '<div class="bwg-ac"><h4>🤔 NÃO ENTENDI</h4><div class="bwg-resp">' + esc(resposta || 'Fale, por exemplo: "lance 30 reais de lanche" ou "conta de luz de 250 que vence dia 20".') + "</div></div>";
@@ -1139,6 +1230,14 @@
       pend++;
       var h = '<div class="bwg-ac" data-ac="' + i + '"><h4>' + esc(NOMES[a.tipo]) + "</h4>" + campo(i, "tipo", "É um(a)", "", a.tipo, TIPOS_TROCA);
       if (a.tipo === "tarefa") h += campo(i, "titulo", "O quê", "text", a.titulo) + campo(i, "data", "Dia", "date", a.data) + campo(i, "hora", "Hora", "time", a.hora);
+      else if (a.tipo === "compra_cartao") {
+        var nomesC = cartoesTodos().filter(function (c) { return (c.amb === "casa") === (a.onde === "casa"); });
+        h += campo(i, "descricao", "O que comprou", "text", a.descricao) + campo(i, "valor", "Valor (R$)", "number", a.valor || "") + campo(i, "modo", "Este valor é", "", a.modo, [["total", "Total da compra"], ["parcela", "De cada parcela"]]) + campo(i, "parcelas", "Parcelas", "", a.parcelas, Array.apply(null, { length: Math.max(24, a.parcelas) }).map(function (_x, n) { return [n + 1, n ? (n + 1) + "x" : "À vista"]; })) +
+          campo(i, "data", "Data da compra", "date", a.data) + campo(i, "onde", "É de onde", "", a.onde, [["casa", "Da casa"], ["negocio", "Do negócio"], ["evento", "De um evento"]]);
+        if (a.onde === "casa") h += campo(i, "categoria", "Categoria", "", a.categoria, CAT_CASA);
+        if (a.onde === "evento") h += campo(i, "eventoId", "Evento", "", a.eventoId, [["", "— escolha —"]].concat(Lanca.eventos().slice(0, 40).map(function (e) { return [String(e.id), e.nome + (e.data ? " · " + br(e.data) : "")]; })));
+        h += campo(i, "cartao", "Cartão", "text", a.cartao) + (nomesC.length ? '<div class="bwg-acs bwg-cc">' + nomesC.map(function (c) { return '<button type="button" class="bwg-b" data-g="cartao" data-i="' + i + '" data-c="' + esc(c.nome) + '">💳 ' + esc(c.nome) + "</button>"; }).join("") + "</div>" : "") + campo(i, "vence", "Fatura vence dia", "number", a.vence || "") + campo(i, "fecha", "Fecha dia", "number", a.fecha || "") + '<div class="bwg-resp" data-ccr="' + i + '">' + esc(resumoCompra(a)) + "</div>";
+      }
       else {
         h += campo(i, "descricao", a.tipo === "conta_pagar" ? "Conta" : "Descrição", "text", a.descricao) + campo(i, "valor", "Valor (R$)", "number", a.valor || "");
         if (a.tipo === "conta_pagar") h += campo(i, "vencimento", "Vencimento", "date", a.vencimento || a.data);
@@ -1155,7 +1254,7 @@
     catch (e) { if (!silencioso) { status("⚠️ " + esc(e.message || e) + " — complete o campo e toque em ✓ LANÇAR."); falar(e.message || ""); } return false; }
   }
   function lancarTodas(depois) {
-    var ok = 0, falhou = 0; ESTADO.acoes.forEach(function (a, i) { if (a.feito || /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|^pro$/.test(a.tipo)) return; if (lancar(i, true)) ok++; else falhou++; });
+    var ok = 0, falhou = 0; ESTADO.acoes.forEach(function (a, i) { if (a.feito || /consulta|abrir|nada|responder|resumo_dia|fim|ajustar|desfazer|pesquisar|^pro$/.test(a.tipo)) return; if (lancar(i, true)) ok++; else falhou++; });
     desenharAcoes(); if (ok) { comemorar(); status("✓ " + ok + " lançamento" + (ok > 1 ? "s" : "") + " feito" + (ok > 1 ? "s" : "") + (falhou ? " · " + falhou + " precisa(m) de ajuste" : "") + "."); falar(ok > 1 ? "Pronto, lancei " + ok + " itens." : "Pronto, lançado.", depois); }
     else if (falhou) status("Complete os campos marcados e toque em ✓ LANÇAR.");
   }
@@ -1168,6 +1267,9 @@
     if (g === "ouvir") return ouvir();
     if (g === "enviar") { var inp = painel.querySelector("#bwgTxt"); if (inp.value.trim()) { processar(inp.value.trim()); inp.value = ""; } return; }
     if (g === "ex") return processar(b.textContent);
+    if (g === "cartao") { var ac = ESTADO.acoes[i]; if (ac) { ac.cartao = b.dataset.c; ac._cart = null; arrumarCompra(ac); desenharAcoes(); } return; }
+    if (g === "pesq") { var ap = ESTADO.acoes[i]; if (ap) { var np = { tipo: "pesquisar", modo: b.dataset.m, pergunta: ap.pergunta }; ESTADO.acoes = [np]; ESTADO.porVoz = false; var mp = ESTADO.pq = (ESTADO.pq || 0) + 1; desenharAcoes(); status(np.modo === "ciencia" ? "Lendo estudos científicos…" : "Pesquisando na internet…"); pesquisar(np).then(function () { if (mp !== ESTADO.pq) return; np.feito = true; desenharAcoes(); status(np.erro ? "Não consegui pesquisar." : "Pesquisa pronta. Toque nas fontes para abrir."); lembrar(np.pergunta, falaPesquisa(np)); }); } return; }
+    if (g === "copiarPesq") { var aq = ESTADO.acoes[i]; if (aq && navigator.clipboard) navigator.clipboard.writeText(textoPesquisa(aq)).then(function () { status("✓ Copiado, com as fontes."); }, function () { status("Não deu para copiar neste aparelho."); }); return; }
     if (g === "tirar") { ESTADO.acoes.splice(i, 1); desenharAcoes(); return; }
     if (g === "lancar") { if (lancar(i)) { desenharAcoes(); comemorar(); var a = ESTADO.acoes[i]; status(a.tipo === "mexer" ? "✓ Feito: " + esc(a.onde || "") + "." : "✓ Lançado em " + esc(a.onde || "") + "."); falar(a.tipo === "mexer" ? "Pronto, feito." : "Pronto, lançado."); } return; }
     if (g === "todas") return lancarTodas();
@@ -1182,7 +1284,8 @@
     if (el.dataset.k.indexOf("novo.") === 0) { a.novo = a.novo || {}; a.novo[el.dataset.k.slice(5)] = v; return; }
     a[el.dataset.k] = v;
     if (a.tipo === "mexer" && /acao|alvoK/.test(el.dataset.k)) { if (el.dataset.k === "acao") a.cands = candidatos(a).length ? candidatos(a) : a.cands; desenharAcoes(); return; }
-    if (el.dataset.k === "tipo") { if (v === "tarefa" && !a.titulo) a.titulo = a.descricao; if (v === "conta_pagar" && !a.vencimento) a.vencimento = a.data || hoje(); if (v === "gasto_casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria(a.descricao); if (!a.data) a.data = hoje(); desenharAcoes(); }
+    if (a.tipo === "compra_cartao" && el.dataset.k !== "tipo") { arrumarCompra(a); if (/onde|cartao/.test(el.dataset.k)) desenharAcoes(); else { var rc = painel.querySelector('[data-ccr="' + (+el.dataset.i) + '"]'); if (rc) rc.textContent = resumoCompra(a); } return; }
+    if (el.dataset.k === "tipo") { if (v === "compra_cartao") arrumarCompra(a); if (v === "tarefa" && !a.titulo) a.titulo = a.descricao; if (v === "conta_pagar" && !a.vencimento) a.vencimento = a.data || hoje(); if (v === "gasto_casa" && CAT_CASA.indexOf(a.categoria) < 0) a.categoria = categoria(a.descricao); if (!a.data) a.data = hoje(); desenharAcoes(); }
   }
 
   window.BWAgente = { melhorar: melhorar, abrir: function (escutar) { montar(); abrir(!!escutar); }, processar: function (t) { montar(); abrir(false); return processar(t); }, entenderLocal: entenderLocal, entender: entender, voz: function () { var v = melhorVoz(); return v ? { nome: v.name, homem: ehHomem(v), tom: tomDe(v), obj: v, velocidade: +ui("velocidade", 1.05) || 1.05 } : null; }, consultar: consultar, executar: executar, estado: ESTADO };

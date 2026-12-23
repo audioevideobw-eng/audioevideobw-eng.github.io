@@ -177,15 +177,7 @@
      Cada PARCELA é um lançamento comum no lugar de sempre (casa_orcamento, neg_fluxo ou gasto do evento) com a data em que a FATURA vence: o que ainda vem é "a pagar" e
      conta sozinho no dia. A compra inteira mora no campo cc de cada parcela {id, n, de, total, compra, desc, cartao, fecha, vence, ini}. Nenhuma chave nova: a lista de cartões
      (apelido, fechamento, vencimento) sai das próprias compras. Nunca pedir nem guardar o número do cartão. */
-  function diaDo(ano, mes, dia) { var ult = new Date(ano, mes, 0).getDate(); return ano + "-" + p2(mes) + "-" + p2(Math.min(dia, ult)); }   /* mes 1–12; dia 31 em mês curto = último dia */
-  function somaMes(ano, mes, k) { var d = new Date(ano, mes - 1 + k, 1); return [d.getFullYear(), d.getMonth() + 1]; }
-  function ccFecha(f, v) { return f > 0 ? f : ((v - 7 - 1 + 30) % 30) + 1; }   /* sem o fechamento: 7 dias antes do vencimento, o mais comum */
-  function ccPrimeira(compra, fecha, vence) {   /* compra até a véspera do fechamento entra na fatura deste mês; do dia do fechamento em diante, na próxima */
-    var a = +compra.slice(0, 4), m = +compra.slice(5, 7), d = +compra.slice(8, 10), f = ccFecha(fecha, vence), ult = new Date(a, m, 0).getDate(), k = d < Math.min(f, ult) ? 0 : 1, q = somaMes(a, m, k + (vence > f ? 0 : 1));
-    return diaDo(q[0], q[1], vence);
-  }
-  function ccPartes(total, de) { var c = Math.round(total * 100), b = Math.floor(c / de), r = c - b * de, o = []; for (var i = 0; i < de; i++) o.push((b + (i < r ? 1 : 0)) / 100); return o; }   /* os centavos que sobram vão nas primeiras: a soma dá o total exato */
-  function ccParcelas(f) { var pr = f.primeira, a = +pr.slice(0, 4), m = +pr.slice(5, 7), dia = f.vence || +pr.slice(8, 10), v = ccPartes(f.total, f.de), o = []; for (var n = f.ini; n <= f.de; n++) { var q = somaMes(a, m, n - f.ini); o.push({n: n, valor: v[n - 1], data: n === f.ini ? pr : diaDo(q[0], q[1], dia)}); } return o; }
+  var diaDo = BWCartao.diaDo, somaMes = BWCartao.somaMes, ccPrimeira = BWCartao.primeira, ccPartes = BWCartao.partes, ccParcelas = BWCartao.parcelas;   /* as contas moram em bw-cartao.js (o assistente usa as mesmas) */
   function ccLinhas(id) {   /* todas as parcelas guardadas desta compra, com quem é a dona */
     var o = []; if (CASA) ler("casa_orcamento").forEach(function (x) { if (x && x.cc && x.cc.id === id) o.push({dest: "casa_gasto", x: x, data: x.data, valor: num(x.c3)}); });
     else { ler("neg_fluxo").forEach(function (x) { if (x && x.cc && x.cc.id === id && !/^gasto_/.test(String(x.id))) o.push({dest: "neg_saida", x: x, data: x.c0, valor: num(x.c2)}); });
@@ -201,19 +193,12 @@
   }
   function ccCriar(dest, f, id, so) {   /* so = números das parcelas que existem (editar não traz de volta a que foi excluída) */
     if (!DEST[dest] || DEST[dest].amb !== AMB) throw new Error("Este lançamento é de " + AMB_NOME[AMB === "pj" ? "pf" : "pj"] + ".");
-    var cid = id || novoId("cc_"), ps = ccParcelas(f).filter(function (q) { return !so || so.indexOf(q.n) >= 0; }), l, e;
-    var linha = function (q) { return {id: novoId("lc_"), cc: {id: cid, n: q.n, de: f.de, total: f.total, compra: f.compra, desc: f.desc, cartao: f.cartao, fecha: f.fecha || 0, vence: f.vence, ini: f.ini}, origem: "lancamentos"}; }, nome = function (q) { return f.desc + (f.de > 1 ? " (" + q.n + "/" + f.de + ")" : ""); };
-    if (dest === "casa_gasto") { l = ler("casa_orcamento"); ps.forEach(function (q) { l.push(Object.assign(linha(q), {c0: nome(q), c1: f.cat || "Outros", c2: "Despesa", c3: String(q.valor), c4: q.data.slice(0, 7), data: q.data})); }); gravar("casa_orcamento", l); }
-    else if (dest === "neg_saida") { l = ler("neg_fluxo"); ps.forEach(function (q) { l.push(Object.assign(linha(q), {c0: q.data, c1: "Saída", c2: String(q.valor), c3: nome(q)})); }); gravar("neg_fluxo", l); }
-    else if (dest === "ev_custo") { l = ler("neg_eventos"); e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento."); e.gastos = e.gastos || []; ps.forEach(function (q) { e.gastos.push(Object.assign(linha(q), {desc: nome(q), valor: q.valor, data: q.data})); }); gravar("neg_eventos", l); espelharEventos(); }
-    else throw new Error("Destino desconhecido.");
-    return ps;
+    var ps = BWCartao.montar(dest, f, id, so), k = dest === "casa_gasto" ? "casa_orcamento" : dest === "neg_saida" ? "neg_fluxo" : "neg_eventos", l = ler(k), e;
+    if (dest === "ev_custo") { e = l.filter(function (x) { return String(x.id) === String(f.evId); })[0]; if (!e) throw new Error("Escolha o evento."); e.gastos = (e.gastos || []).concat(ps); } else l = l.concat(ps);
+    gravar(k, l); if (dest === "ev_custo") espelharEventos();
+    return ps.map(function (x) { return {data: x.data || x.c0}; });
   }
-  function ccCartoes() {   /* cartões já usados neste ambiente; vale o fechamento e o vencimento da compra lançada por último */
-    var m = {}, ve = function (x) { var c = x && x.cc; if (!c || !c.cartao) return; var k = c.cartao.toLowerCase(), q = String(c.id); if (!m[k] || q >= m[k].q) m[k] = {nome: c.cartao, fecha: c.fecha || 0, vence: c.vence || 0, q: q}; };
-    if (CASA) ler("casa_orcamento").forEach(ve); else { ler("neg_fluxo").forEach(ve); ler("neg_eventos").forEach(function (e) { (e && e.gastos || []).forEach(ve); }); }
-    return Object.keys(m).map(function (k) { return m[k]; }).sort(function (a, b) { return a.nome.localeCompare(b.nome); });
-  }
+  function ccCartoes() { return BWCartao.cartoes(CASA, ler); }
   function camposCartao(v) {
     v = v || {}; var evs = eventosLista(), cs = ccCartoes(), de = v.de || 1, op = function (n) { return '<option value="' + n + '"' + (n === de ? " selected" : "") + '>' + (n === 1 ? "À vista (1x)" : n + "x") + '</option>'; }, ns = []; for (var i = 1; i <= 24; i++) ns.push(i); [30, 36, 48].forEach(function (n) { ns.push(n); }); if (ns.indexOf(de) < 0) ns.push(de);
     var h = '<div class="lc-form dois"><label>Valor (R$)<input id="ccValor" inputmode="decimal" autocomplete="off" placeholder="0,00" value="' + esc(v.valorTxt || "") + '"></label>' +
@@ -232,7 +217,7 @@
   }
   function lerCartao() {
     var g = function (id) { var e = $(id); return e ? String(e.value).trim() : ""; }, de = +g("ccDe") || 1, v = num(g("ccValor")), modo = g("ccModo"), dia = function (id) { var n = parseInt(g(id), 10) || 0; return n >= 1 && n <= 31 ? n : 0; };
-    return {valorTxt: g("ccValor"), modo: modo, total: modo === "parc" ? Math.round(v * de * 100) / 100 : v, compra: g("ccCompra"), de: de, desc: cap(g("ccDesc")), cat: g("ccCat"), evId: g("ccEv"), cartao: g("ccCartao").replace(/\d[\d\s.\-]{5,}\d/g, "").trim(), vence: dia("ccVence"), fecha: dia("ccFecha"), primeira: g("ccPri"), ini: Math.min(de, +g("ccIni") || 1)};
+    return {valorTxt: g("ccValor"), modo: modo, total: modo === "parc" ? Math.round(v * de * 100) / 100 : v, compra: g("ccCompra"), de: de, desc: cap(g("ccDesc")), cat: g("ccCat"), evId: g("ccEv"), cartao: BWCartao.apelido(g("ccCartao")), vence: dia("ccVence"), fecha: dia("ccFecha"), primeira: g("ccPri"), ini: Math.min(de, +g("ccIni") || 1)};
   }
   function ccAtualizar() {   /* refaz a data da 1ª parcela (se a pessoa não mexeu nela) e mostra as parcelas antes de lançar */
     var p = $("ccPrev"); if (!p) return; var f = lerCartao(), pri = $("ccPri"), ini = $("ccIni"), q = Math.min(f.de, +ini.getAttribute("data-q") || 1);

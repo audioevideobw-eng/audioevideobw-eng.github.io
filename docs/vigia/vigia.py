@@ -276,12 +276,17 @@ for arq in ["assets/bw-agente.js", "assets/bw-leitor.js"]:
         problemas.append(f"{arq} sumiu (agente/leitor de contas)"); continue
     js = ler(arq)
     for u in re.findall(r"https://[\w.-]+\.supabase\.co/functions/v1/[\w-]+", js):
-        if not u.endswith("/bw-ia"):
+        if not u.endswith("/bw-ia"):   # a pesquisa (bw-pesquisa) é montada a partir da FN e só recebe a PERGUNTA
             problemas.append(f"{arq}: chama {u} — o agente/leitor só pode usar a bw-ia")
     if "bw-ia-imagem" in js or "toDataURL" in js and "conferirIA" in js and "tapar(" not in js:
         problemas.append(f"{arq}: a IA do leitor recebe só texto tapado")
 if os.path.exists("assets/bw-leitor.js") and "tapar(texto)" not in ler("assets/bw-leitor.js"):
     problemas.append("assets/bw-leitor.js: conferirIA precisa mandar tapar(texto) (sem CPF/CNPJ/CEP/telefone/e-mail)")
+# 22/12: PESQUISA — a função só devolve fontes da BUSCA e o assistente manda só a pergunta; as parcelas do cartão moram num arquivo só
+if "JSON.stringify({ pergunta:" not in ler("assets/bw-agente.js") or "function marcar(" not in ler("docs/supabase/functions/bw-pesquisa/index.ts"):
+    problemas.append("PESQUISA do assistente: só a pergunta sai do aparelho e as fontes vêm da busca (marcar)")
+if "BWCartao.montar" not in ler("assets/bw-agente.js") or "BWCartao.montar" not in ler("assets/lancamentos.js"):
+    problemas.append("COMPRA NO CARTÃO: Lançamentos e assistente têm de usar as mesmas contas (assets/bw-cartao.js)")
 if "bw-agente.js" not in ler("assets/layout.js"):
     problemas.append("assets/layout.js: não carrega o agente (assets/bw-agente.js)")
 if "leitor.html" in todos and "assets/bw-leitor.js" not in todos["leitor.html"]:

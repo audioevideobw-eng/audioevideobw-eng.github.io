@@ -6,7 +6,7 @@ Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de
 
 **Arquivos principais:** lancamentos.html, assets/lancamentos.js, financeiro-painel.html, assets/ambiente.js
 
-## Regras e erros já vividos nesta área (21)
+## Regras e erros já vividos nesta área (22)
 
 19. Itens só da BW (Config ADM) levam a classe `so-admin` — somem para quem não é admin (auto). O PAINEL FINANCEIRO é de TODAS as contas (desde 14/11).
 21. PAINEL FINANCEIRO lê os lançamentos nativos (neg_fluxo + neg_eventos), conta só o realizado (data ≤ hoje, sem cachê "pendente");
@@ -89,6 +89,11 @@ Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de
      (c) Alterar refaz a compra inteira, mas não traz de volta parcela excluída; se falhar no meio, volta como estava. (d) Nunca guardar número de cartão (o apelido descarta).
      (e) Não lançar também o pagamento da fatura (conta duas vezes). (f) Teste com data fixa: função em add_init_script precisa ser CHAMADA ("(" + f + ")()"); sem isso o
      teste_conferencia_pj só passava em novembro. `label{display:block}` vence o hidden: precisa de `label[hidden]{display:none}`. Teste: teste_lancamentos_cartao.py.
+438. **ASSISTENTE QUE PESQUISA E LANÇA COMPRA NO CARTÃO (22/12, dono: "pesquisas científicas", "aumente a capacidade dele de obter informações", "libere tudo").** (a) Pesquisa = Edge Function
+     `bw-pesquisa` (ciencia: Europe PMC + OpenAlex + Crossref; web: web_search do Claude, reserva Wikipédia). As FONTES vêm sempre da busca, nunca do texto da IA; marca [n] que não existe e link
+     escrito pela IA são tirados; estudo retratado fica fora. Só a PERGUNTA sai do aparelho. (b) FREE e PRO; cada pesquisa conta 3 pedidos no limite do dia e entra no teto do mês da bw-ia.
+     (c) Bases externas só pelo servidor: o connect-src das páginas bloqueia, e é para continuar assim. (d) Compra: as contas moram em `assets/bw-cartao.js`, usadas pelos Lançamentos E pelo
+     assistente; nunca copiar. (e) `extenso()` troca "uma" por 1: tirar o artigo antes de procurar valor ("comprei UMA TV de 2 mil" virava R$ 1). Testes: teste_agente_pesquisa_cartao.py e teste_bw_pesquisa.mjs.
 
 ## Pendências abertas (10)
 
@@ -109,7 +114,6 @@ Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 11/12/2026 17:40 · Claude (dono: "vale daqui pra frente os avisos, mas o lançamento fica disponível. Também, a parte de financeiro, fica pra ele disponível certinho quanto já recebeu por mês e ano, e de quem?"): avisos de cachê pago só para o que muda depois da conexão (como estava) e o LANÇAR continua em todo cachê pago de MEUS CACHÊS. Novo bloco MEUS RECEBIMENTOS na aba Compartilhado comigo: escolha do ano, RECEBIDO e A RECEBER do ano, tabela por MÊS e DE QUEM (por empresa), contado pela data do trabalho; cachê com valor escondido entra com o valor que a pessoa digitou ao lançar (BWConexoesLancar.valor). teste_conexoes (+2) 0 falhas; vigia ✅. bw-conexoes-lancar v2, conexoes.js v6, layout.js v114, sw v437.
 - 11/12/2026 18:30 · Claude (dono: "pense em outras possibilidades de controle do usuário em forma privada e o controle da empresa que contratou, sem gerar confusão… hipóteses de conflito… soluções inteligentes e automáticas"): CONEXÕES — lançamento do cachê com a DATA DO TRABALHO (hoje, se ainda vai acontecer);
   lançamento feito À MÃO antes é achado (mesmo valor, até 25 dias) e o app pergunta "é este?" → LIGA sem duplicar (cxRef); lançar avisa a empresa "✓ confirmou o recebimento" e NÃO RECEBI/✓ RECEBI vai como resposta do cartão (a empresa vê no
   O QUE EU COMPARTILHO e no sino "fulano diz que não recebeu"; nunca vê onde nem quanto a pessoa lançou); empresa mudou o valor → ATUALIZAR MEU LANÇAMENTO / MANTER O MEU; desmarcou o pago ou tirou o cachê → TIRAR MEU LANÇAMENTO / MANTER;
@@ -145,3 +149,4 @@ Uma lista única de lançamentos por ambiente (PJ ou PF), gravando no formato de
   e mostra cada campo com o nome da coluna. Corrigida a coluna a mais nas linhas de contas/orçamento/reserva. SÓ O TÍTULO saiu do layout.js/brightway.css para
   assets/bw-so-titulo.js. teste_so_titulo (+5 listas) 0 falhas × 1280/390; layout, numeros, lancamentos_setas, concluir 0 falhas; vigia ✅. layout.js v130,
   brightway.css v62, sw v490. PENTE FINO 419. NÃO conferido em aparelho real. Reserva ficou como tabela (só 2 colunas).
+- 22/12/2026 20:55 · Claude: Claude (dono: 'Sim'): LANÇAMENTOS — novo tipo COMPREI NO CARTÃO (empresa, evento e casa): valor total ou da parcela, data da compra, parcelas, cartão com vencimento e fechamento lembrados, começar da parcela N; cada parcela entra no mês em que a fatura vence; alterar a compra inteira, excluir uma, as seguintes ou tudo; quadro FATURAS DO CARTÃO NO MÊS com os próximos meses. teste_lancamentos_cartao novo; teste_conferencia_pj voltou a fixar a data. NÃO provado: iPhone real.
