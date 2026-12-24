@@ -301,3 +301,5 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - FALTA: "Enviar para revisão" na Vista geral da publicação → só com o "sim" claro do dono (ele escreveu "publique a atualização para todos" logo depois de aprovar o desempenho; ficou ambíguo).
 - A 1.0.320 foi publicada para os testadores em 23/12. App do PC continua em 1.9.96 (fechamento do dia pendente).
 - Receita: as notas precisam de quebra de linha (`<pt-BR>` ENTER texto ENTER `</pt-BR>`), senão "etiqueta não fechada"; campo de link que não aceita o clique por ref → rolar até ele e clicar pela posição.
+
+- 24/12 00h40 (dono: "sim"): 1.0.333 + declaração do gravador de tela ENVIADAS para revisão no teste fechado Alpha — "Alterações em revisão" (verificações rápidas passaram). Conferir a resposta do Google; se pedirem vídeo do microfone, gravar um curto com o microfone marcado.
