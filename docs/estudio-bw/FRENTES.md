@@ -8,7 +8,7 @@ Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo
 | 3. Roteiro de medição | 1.7 | agente do líder | Sonnet | entregas/1.7-roteiro-de-medicao.md | fazendo |
 | 4. Termos e licenças | 5.0 | agente do líder | Sonnet | entregas/5.0-termos-e-licencas.md | fazendo |
 | 5. Estudo do Zoom | 5.6 | agente do líder | Opus | entregas/5.6-zoom-participante-separado.md | fazendo |
-| 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | fazendo |
+| 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | espera o dono escolher A ou B |
 
 ## Regras de várias frentes
 - Até 4 frentes ao mesmo tempo no total. Pesquisa, texto e desenho correm soltos; no código, no máximo 2 e nunca no mesmo módulo.
