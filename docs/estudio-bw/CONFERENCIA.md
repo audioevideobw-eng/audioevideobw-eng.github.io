@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: MAPA-DE-CONSTRUCAO.md criado a pedido do dono: tarefas individuais, modelo por tarefa e paralelos. LIBERADAS já: 1.7 e 5.0 (só pesquisa e texto). 1.4 e 1.5 com o "sim" do dono. Programar recurso, só com a etapa 1 conferida.
 - 24/12/2026: o dono pediu agentes com modelo adequado a cada tarefa. Equipe em AGENTES.md e fichas em agentes/. O construtor está autorizado a acioná-los, dentro das regras de economia de lá.
 - 24/12/2026: criado o TAREFAS.md, com responsável, dependência e prova de cada tarefa. O construtor segue por ele e atualiza a situação junto com o diário. Próxima do construtor: perguntas da 1.1 e 1.3 e, com o "sim", 1.4.
 - 24/12/2026, diário de 24/12 (commit a3f9f525): **CONFERIDO: ok** (só leitura; a etapa 1 continua aberta).

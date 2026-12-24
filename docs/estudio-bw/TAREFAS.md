@@ -34,7 +34,8 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 7. Entrega | gera instalador e código | publica e escreve o roteiro de emergência | decide quando aposentar o vMix |
 
 ## Combinados
-- Uma etapa aberta por vez. No máximo 2 tarefas "fazendo" para o construtor.
+- Detalhe de cada tarefa, modelo de IA e o que anda em paralelo: MAPA-DE-CONSTRUCAO.md.
+- Uma etapa de PROGRAMAÇÃO aberta por vez; pesquisa e desenho podem adiantar. No máximo 2 tarefas "fazendo" para o construtor.
 - Construtor atualiza a situação aqui no mesmo commit do diário. "Conferido" só o líder escreve.
 - Pedido novo do dono entra em "Ideias" abaixo; o líder encaixa na etapa certa. Não interrompe a tarefa atual.
 - Travou por mais de um dia: vai para "Preciso do líder" no diário.
