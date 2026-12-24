@@ -293,3 +293,11 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - 24/12 00h: propostas A (sw.js) e C (assistente depois da abertura) FEITAS; B feita pela causa real (o grão das 8 fotos de exemplo da colagem, não os modelos de Natal). Falta medir o Álbum 3D (2,8 s) do mesmo jeito.
 - Referências com `?v=` DENTRO de arquivos .js (layout.js → bw-agente.js?v=38 etc.) não são subidas pelo fechar.py: com o sw novo ficam no máximo uma abertura atrasadas. Melhorar o fechar.py para subir também essas.
 - Play: link do vídeo recebido (docs/app-android/PLAY-DECLARACAO-GRAVADOR-DE-TELA.md). Próximo passo: levar o gravador para a versão da loja e preencher o formulário — parar antes de enviar e pedir o "sim". Som interno ainda sem prova com mídia tocando.
+
+## Google Play — gravador de tela na versão da loja (24/12 00h30) — PARADO ANTES DE ENVIAR
+- .aab 1.0.333 (run 333, com o gravador e as permissões de serviço em primeiro plano) carregado no teste fechado Alpha como lançamento 7, 100%, notas pt-BR, GUARDADO.
+- Declaração "Autorizações do serviço em primeiro plano" preenchida e GUARDADA: projeção de multimédia + microfone ("Entrada de áudio em segundo plano"), as duas com o link
+  do vídeo do dono (youtube.com/shorts/W2kJ1PjESJQ). Risco: o vídeo não mostra o microfone em uso — o Google pode pedir outro para essa parte.
+- FALTA: "Enviar para revisão" na Vista geral da publicação → só com o "sim" claro do dono (ele escreveu "publique a atualização para todos" logo depois de aprovar o desempenho; ficou ambíguo).
+- A 1.0.320 foi publicada para os testadores em 23/12. App do PC continua em 1.9.96 (fechamento do dia pendente).
+- Receita: as notas precisam de quebra de linha (`<pt-BR>` ENTER texto ENTER `</pt-BR>`), senão "etiqueta não fechada"; campo de link que não aceita o clique por ref → rolar até ele e clicar pela posição.
