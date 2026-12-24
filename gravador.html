@@ -43,6 +43,15 @@
 .rc-linha select,.rc-sel{height:42px;padding:0 10px;border-radius:8px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:var(--m-fundo,#0B1222);color:var(--m-texto,#E6ECF7);font:600 14px Inter,sans-serif}
 .rc-mede{display:grid;grid-template-columns:1fr 86px;gap:4px 10px;align-items:center;margin:10px 0}.rc-vu{grid-column:1;height:10px;border-radius:5px;background:var(--m-linha,rgba(255,255,255,.14));overflow:hidden}.rc-vu i{display:block;height:100%;width:0}.rc-db{grid-column:2;grid-row:1/3;text-align:right;font:800 14px Inter,sans-serif;color:var(--m-texto,#E6ECF7)}
 .rc-li{display:flex;align-items:center;gap:10px;min-height:44px;font:600 13px Inter,sans-serif;color:var(--m-texto,#E6ECF7)}.rc-li>span{flex:0 0 96px}.rc-li input{flex:1;min-width:0;height:32px}.rc-li output{flex:0 0 66px;text-align:right}
+#rmPro{position:fixed;inset:0;z-index:100000;display:grid;grid-template-rows:auto 1fr auto;background:#05070c;color:#fff;font:300 13px Inter,sans-serif}#rmPro[hidden]{display:none}
+#rmPro button,#rmPro select,#rmPro input:not([type=checkbox]),.rm-arq,.rm-fb a{min-height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:10px;background:none;color:#fff;font:300 13px Inter,sans-serif;text-decoration:none}#rmPro select{background:#0b0d12}#rmPro button,.rm-arq{cursor:pointer}
+.rm-topo{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.08)}.rm-topo>b{font:500 12px Inter,sans-serif;letter-spacing:.14em}.rm-rec{display:flex;align-items:center;gap:6px;font:200 20px Inter,sans-serif;font-variant-numeric:tabular-nums}.rm-rec b{font-weight:200}.rm-rec i{width:9px;height:9px;border-radius:50%;background:#555}.rm-on .rm-rec{color:#ff5a5a}.rm-on .rm-rec i{background:#ff2d2d}.rm-gr{border-color:#e02424!important}.rm-on .rm-gr{background:#e02424!important}
+.rm-meio{display:grid;grid-template-columns:1fr 300px;min-height:0}#rmProg{width:100%;height:100%;min-height:0;object-fit:contain;background:#000}#rmProg:fullscreen{object-fit:contain;background:#000}
+.rm-lado{overflow:auto;padding:4px 12px 12px;border-left:1px solid rgba(255,255,255,.08)}.rm-lado h4{margin:12px 0 6px;font:500 10px Inter,sans-serif;letter-spacing:.14em;opacity:.65}.rm-lin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.rm-lin label{display:flex;align-items:center;gap:6px}.rm-lin input:not([type=checkbox]){width:104px;text-transform:uppercase;letter-spacing:.18em}.rm-arq{display:flex;align-items:center}.rm-txt{display:block;width:100%;margin-bottom:6px}.rm-nota{margin:10px 0 0;font-size:12px;line-height:1.45;opacity:.6}
+.rm-fontes{display:flex;gap:8px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);min-height:132px}.rm-vazio{margin:auto;opacity:.6}
+.rm-f{flex:0 0 176px;border:2px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}.rm-f.rm-ar{border-color:#e02424}.rm-ver{position:relative;display:block;width:100%;height:96px!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}.rm-ver video{width:100%;height:100%;object-fit:cover;pointer-events:none}.rm-ver b{position:absolute;left:5px;top:4px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,.6);font:500 12px Inter,sans-serif}.rm-ar .rm-ver b{background:#e02424}.rm-ver span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;background:rgba(0,0,0,.55);font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-fb{display:flex}.rm-fb>*{flex:1;display:grid;place-items:center;min-height:40px!important;padding:0!important;border:0!important;border-radius:0!important}.rm-fb [aria-pressed=false]{opacity:.35}
+@media (max-width:760px){.rm-meio{grid-template-columns:1fr;grid-template-rows:auto 1fr}#rmProg{height:auto;aspect-ratio:16/9}.rm-lado{border-left:0}#rmLimpa{display:none}}
 #rcPro{position:fixed;inset:0;z-index:100000;background:#05070c;color:#fff;font:400 13px Inter,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;--rp:#ffb020}
 #rcPro[hidden]{display:none}html.rc-aberta,html.rc-aberta body{overflow:hidden}
 #rcVer,#rcOver{position:absolute;inset:0;width:100%;height:100%}#rcVer{object-fit:contain}#rcOver{pointer-events:none}.rc-esp{transform:scaleX(-1)}
@@ -93,7 +102,7 @@
     <div class="tf-acoes" id="rcAbas"><button class="bw-btn" type="button" data-aba="camera">🎥 CÂMERA</button><button class="bw-btn" type="button" data-aba="tela">🖥 TELA</button><button class="bw-btn" type="button" data-aba="audio">🎙 ÁUDIO</button></div>
     <div id="rcCam" hidden>
       <p class="gv-nota">A câmera abre em tela cheia, com os ajustes por cima da imagem. Só aparecem os controles que este aparelho libera.</p>
-      <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="rcLigar" type="button">🎥 ABRIR A CÂMERA</button><a class="bw-btn" id="rcReceber" href="rec-ver.html">📡 RECEBER UM CELULAR</a></div>
+      <div class="tf-acoes"><button class="bw-btn bw-btn--primario" id="rcLigar" type="button">🎥 ABRIR A CÂMERA</button><a class="bw-btn" id="rcReceber" href="rec-ver.html">📡 RECEBER UM CELULAR</a><button class="bw-btn" id="rmAbrir" type="button">🎬 MESA · VÁRIAS CÂMERAS</button></div>
     </div>
     <div id="rcAud" hidden>
       <div class="gv-op" id="raOp">
@@ -148,6 +157,27 @@
     <div class="gv-lista" id="gvLista"></div>
     <p class="gv-nota" id="gvEspaco"></p>
   </div>
+</div>
+<div id="rmPro" hidden>
+  <div class="rm-topo"><button type="button" id="rmFechar" aria-label="Fechar a mesa">✕</button><b>MESA BW</b><span class="rm-rec"><i></i><b id="rmTempo">00:00:00</b></span><span class="rp-esp"></span><button type="button" id="rmLimpa">⛶ SAÍDA LIMPA</button><button type="button" id="rmGravar" class="rm-gr">● GRAVAR</button></div>
+  <div class="rm-meio"><canvas id="rmProg" aria-label="Programa: o que está no ar"></canvas>
+    <aside class="rm-lado">
+      <h4>Pôr uma fonte</h4>
+      <form id="rmForm" class="rm-lin"><input id="rmCod" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CÓDIGO" aria-label="Código do celular"><button type="submit">+ CELULAR</button></form>
+      <div class="rm-lin"><button type="button" id="rmCam">+ CÂMERA DAQUI</button><button type="button" id="rmTela">+ TELA</button></div>
+      <h4>Corte</h4>
+      <div class="rm-lin"><label>Passagem <select id="rmTrans" aria-label="Passagem entre fontes"><option value="corte">Corte seco</option><option value="fusao">Fusão</option></select></label></div>
+      <div class="rm-lin"><label>PIP <select id="rmPip" aria-label="Fonte do PIP"></select></label><select id="rmPipCanto" aria-label="Canto do PIP"><option value="0">↘</option><option value="1">↙</option><option value="2">↖</option><option value="3">↗</option></select></div>
+      <h4>Por cima</h4>
+      <div class="rm-lin"><label><input type="checkbox" id="rmLogoOn"> Logo</label><label class="rm-arq">Escolher imagem<input type="file" id="rmLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label></div>
+      <div class="rm-lin"><label><input type="checkbox" id="rmGcOn"> GC no ar</label></div>
+      <input id="rmGc1" class="rm-txt" maxlength="40" placeholder="Nome" aria-label="GC: nome"><input id="rmGc2" class="rm-txt" maxlength="60" placeholder="Cargo ou assunto" aria-label="GC: segunda linha">
+      <h4>Som e gravação</h4>
+      <div class="rm-lin"><label><input type="checkbox" id="rmSegue" checked> Som segue o corte</label></div>
+      <div class="rm-lin"><label>Projeto <select id="rmProj" aria-label="Projeto do programa"></select></label></div>
+      <p class="rm-nota">Toque numa fonte (ou tecle 1 a 6) para pôr no ar. No OBS: capture esta janela com a SAÍDA LIMPA. Deixe esta aba na frente: escondida, o navegador para o programa.</p>
+    </aside></div>
+  <div class="rm-fontes" id="rmFontes"></div>
 </div>
 <div id="rcPro" hidden>
   <video id="rcVer" muted playsinline></video><canvas id="rcOver"></canvas><video id="rcVer2" muted playsinline hidden aria-label="Segunda câmera: toque para trocar"></video>
@@ -219,5 +249,6 @@
 <script src="assets/rec-bw.js?v=2"></script>
 <script src="assets/rec-ao-vivo.js?v=3"></script>
 <script src="assets/rec-camera.js?v=6"></script>
+<script src="assets/rec-mesa.js?v=2"></script>
 </body>
 </html>
