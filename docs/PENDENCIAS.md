@@ -276,5 +276,5 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 
 ## "Nosso OBS" (dono, 23/12: projeto grande, por etapas; por enquanto o motor é o OBS dele)
 - Etapa 1 FEITA no site (celular → rec-ver.html → fonte de navegador do OBS). NÃO provado: celular e PC reais, canal de avisos de verdade, OBS de verdade, redes que isolam aparelhos (Wi-Fi de evento/hotel) — aí precisa de servidor de passagem (STUN/TURN), decisão do dono.
-- Etapa 2: controle remoto (PC ajusta ISO/obturador/WB e dispara o REC de cada celular). Etapa 3: mesa BW (cenas, várias câmeras, corte, logo/GC). Etapa 4: saída ao vivo (RTMP precisa do app do PC).
+- Etapa 2 FEITA no site (controle pelo PC e por outro celular via QR code; NÃO provado em aparelhos reais). Falta nela: várias câmeras num painel só. Etapa 3: mesa BW (cenas, várias câmeras, corte, logo/GC). Etapa 4: saída ao vivo (RTMP precisa do app do PC).
 - Ao vivo manda a câmera principal; o PIP montado ainda não vai na transmissão.
