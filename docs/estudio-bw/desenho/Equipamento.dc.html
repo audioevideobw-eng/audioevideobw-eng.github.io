@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: equipamento de hoje</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px">
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">Equipamento de hoje</h1>
+<div style="margin-right: 10px; color: #B4B8C2; font-size: 15px">Modelo: Evento com Zoom</div>
+<div role="group" aria-label="Quadros por segundo" style="display: flex; background: #11141B; border-radius: 6px">
+<sc-for list="{{ taxas }}" as="t" hint-placeholder-count="2">
+<button onClick="{{ t.usar }}" aria-pressed="{{ t.ativo }}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: {{ t.fundo }}; color: {{ t.texto }}; font-size: 14px; font-weight: 600">{{ t.nome }}</button>
+</sc-for>
+</div>
+<button onClick="{{ conferir }}" style="margin-left: auto; height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 16px; font-weight: 700">Conferir equipamento</button>
+<a href="Formatos.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 28px">
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ grupos }}" as="g" hint-placeholder-count="3">
+<section style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600; line-height: 24px">{{ g.nome }}</h2>
+<sc-for list="{{ g.papeis }}" as="p" hint-placeholder-count="3">
+<button onClick="{{ p.abrir }}" aria-pressed="{{ p.sel }}" style="height: 60px; padding: 0 18px; border: 2px solid {{ p.linha }}; border-radius: 6px; background: #11141B; color: #F5F1EA; display: grid; grid-template-columns: 230px minmax(0, 1fr) 250px; gap: 18px; align-items: center; text-align: left">
+<strong style="font-size: 16px; font-weight: 700">{{ p.nome }}</strong>
+<span style="font-size: 15px; color: {{ p.corAparelho }}">{{ p.aparelho }}</span>
+<span style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: {{ p.cor }}"><span aria-hidden="true" style="width: 12px; height: 12px; flex: none; border-radius: 50%; background: {{ p.cor }}"></span>{{ p.estado }}</span>
+</button>
+</sc-for>
+</section>
+</sc-for>
+</main>
+
+<aside style="width: 500px; flex: none; box-sizing: border-box; background: #11141B; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 20px; font-weight: 600">{{ titulo }}</h2>
+<sc-for list="{{ aparelhos }}" as="a" hint-placeholder-count="5">
+<div style="min-height: 84px; display: flex; align-items: center; gap: 14px">
+<sc-if value="{{ a.imagem }}" hint-placeholder-val="{{ true }}"><div style="width: 128px; height: 72px; flex: none"><dc-import name="Cena" tipo="{{ a.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div></sc-if>
+<sc-if value="{{ a.som }}" hint-placeholder-val="{{ false }}"><div style="width: 128px; flex: none"><div aria-hidden="true" style="height: 10px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ a.nivel }}; height: 100%; background: #7FE0B0"></div></div></div></sc-if>
+<div style="flex: 1; min-width: 0"><div style="font-size: 15px; font-weight: 600">{{ a.nome }}</div><div style="margin-top: 3px; font-size: 13px; color: #B4B8C2">{{ a.detalhe }}</div></div>
+<button onClick="{{ a.usar }}" aria-pressed="{{ a.ligado }}" aria-label="{{ a.rotulo }}" style="width: 92px; height: 44px; flex: none; border: 1px solid #FFB547; border-radius: 6px; background: {{ a.fundo }}; color: {{ a.texto }}; font-size: 14px; font-weight: 700">{{ a.acao }}</button>
+</div>
+</sc-for>
+<button onClick="{{ tirar }}" style="margin-top: auto; height: 48px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Hoje não vou usar</button>
+</aside>
+</div>
+
+<div role="status" style="flex: none; min-height: 52px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 16px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { sel: 'fundo', fps: 30, faz: { corte: 'mesa', fundo: 'placa2', tela: 'ndi', som: 'if12', reserva: '', telao: 'hdmi', sala: 'ifout', fone: 'note' }, fora: {}, aviso: 'Clique em um papel para trocar o aparelho. Cenas, cortes e rotas continuam iguais.' }; }
+renderVals() {
+const s = this.state;
+const A = {
+mesa: ['v','Mesa de corte por USB','1080p, 30 quadros','palco','ok'], placa2: ['v','Placa de captura 1','1080p, em porta USB lenta','plateia','lenta'], placa3: ['v','Placa de captura 2','1080p, 60 quadros','perto','ok'], ndi: ['v','Notebook do palco, NDI','1080p, 30 quadros','slides','ok'], web: ['v','Câmera do notebook','720p, 30 quadros','perto2','ok'],
+if12: ['a','Interface USB, canais 1 e 2','Som chegando','72%','ok'], if34: ['a','Interface USB, canais 3 e 4','Sem som agora','0%','mudo'], mic: ['a','Microfone do notebook','Som chegando','24%','ok'],
+hdmi: ['s','Saída HDMI','1920 x 1080, 60 Hz','','ok'], hdmi2: ['s','Monitor por USB-C','1920 x 1080, 60 Hz','','ok'], ifout: ['o','Interface USB, saída 1 e 2','Vai para a mesa de som','','ok'], note: ['o','Fone do notebook','Conector do computador','','ok']
+};
+const G = [['Imagem que entra',[['corte','Mesa de corte','v'],['fundo','Câmera do fundo','v'],['tela','Tela do palestrante','v']]],['Som que entra',[['som','Som da mesa','a'],['reserva','Som reserva','a']]],['O que sai',[['telao','Telão','s'],['sala','Sala','o'],['fone','Fone','o']]]];
+const P = {}; G.forEach(g => g[1].forEach(p => { P[p[0]] = p; }));
+const V = '#7FE0B0', R = '#FF8A8F', Y = '#FFB547', C = '#B4B8C2';
+const est = k => { const d = s.faz[k]; if (s.fora[k]) return ['Fora do evento de hoje', C, 'fora']; if (!d) return ['Falta escolher', R, 'falta']; const e = A[d][4]; return e === 'lenta' ? ['Troque para porta USB 3', Y, 'atencao'] : e === 'mudo' ? ['Sem som chegando', Y, 'atencao'] : [P[k][2] === 'a' ? 'Som chegando' : P[k][2] === 'v' ? 'Com imagem' : 'Pronto', V, 'ok']; };
+const dono = (id, k) => { const o = Object.keys(s.faz).find(x => x !== k && s.faz[x] === id && !s.fora[x]); return o ? P[o][1] : ''; };
+const atual = P[s.sel];
+return {
+aviso: s.aviso,
+taxas: [30, 60].map(n => ({ nome: n + ' quadros', ativo: s.fps === n, fundo: s.fps === n ? '#F5F1EA' : 'transparent', texto: s.fps === n ? '#06080D' : '#F5F1EA', usar: () => this.setState({ fps: n, aviso: 'Evento em ' + n + ' quadros por segundo.' }) })),
+grupos: G.map(g => ({ nome: g[0], papeis: g[1].map(p => { const e = est(p[0]), d = s.faz[p[0]]; return { nome: p[1], aparelho: s.fora[p[0]] ? 'Nenhum' : d ? A[d][1] : 'Nenhum aparelho', corAparelho: d && !s.fora[p[0]] ? '#F5F1EA' : C, estado: e[0], cor: e[1], sel: s.sel === p[0], linha: s.sel === p[0] ? '#F5F1EA' : '#11141B', abrir: () => this.setState({ sel: p[0] }) }; }) })),
+titulo: 'Aparelho para: ' + atual[1],
+aparelhos: Object.keys(A).filter(id => A[id][0] === atual[2]).map(id => { const a = A[id], on = s.faz[s.sel] === id && !s.fora[s.sel], q = dono(id, s.sel); return { nome: a[1], detalhe: q ? 'Em uso: ' + q : a[2], imagem: a[0] === 'v', som: a[0] === 'a', tipo: a[0] === 'v' ? a[3] : 'palco', nivel: a[0] === 'a' ? a[3] : '0%', ligado: on, acao: on ? 'Em uso' : 'Usar', rotulo: 'Usar ' + a[1] + ' como ' + atual[1], fundo: on ? Y : 'transparent', texto: on ? '#06080D' : Y, usar: () => this.setState({ faz: { ...s.faz, [s.sel]: id }, fora: { ...s.fora, [s.sel]: false }, aviso: atual[1] + ' agora é: ' + a[1] + '. Cenas, cortes e rotas continuam iguais.' }) }; }),
+tirar: () => this.setState({ fora: { ...s.fora, [s.sel]: true }, aviso: atual[1] + ' ficou fora só do evento de hoje. O modelo não mudou.' }),
+conferir: () => { const ks = Object.keys(P), r = ks.map(k => est(k)[2]), n = x => r.filter(y => y === x).length; const prob = ks.filter(k => ['falta', 'atencao'].includes(est(k)[2])).map(k => P[k][1] + ' (' + est(k)[0][0].toLowerCase() + est(k)[0].slice(1) + ')'); this.setState({ aviso: prob.length ? n('ok') + ' prontos. Resolver antes de começar: ' + prob.join(', ') + '.' : 'Tudo pronto: ' + n('ok') + ' conferidos.' }); }
+};
+}
+}
+</script>
+</body>
+</html>
