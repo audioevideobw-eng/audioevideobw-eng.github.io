@@ -308,3 +308,8 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - PEDIDO AO PROJETO DO EDITOR: em tela de 360 px a barra de cima do editor de vídeo passa da largura e o EXPORTAR sai pela direita (mesmo defeito consertado no Motion em mo-app.css: `.va-topo{min-width:0}` + botão menor até 380 px). No iPhone instalado, conferir se o topo fixo do editor soma os 12 px da faixa (--bw-ios-topo).
 - teste_colagem_celular: a espera pelo seletor de arquivos (linha do "＋ da foto", PC) falha de vez em quando (≈1 em 6) desde 23/12 à noite — o campo é refeito no instante do clique. Achar o redesenho atrasado.
 - Fileiras de modelos (álbum 3D, criador, colagem) aparecem como "fora da tela" na varredura: são carrosséis; conferir no aparelho se arrastam bem.
+
+- **Google Play — PRODUÇÃO travada pelo Google (24/12/2026, dono: "publique para todos até o Google Play"):** a faixa de produção diz "Ainda não tem acesso à produção". Exigência do Google:
+  pelo menos 12 testadores PARTICIPANDO do teste fechado (hoje 10) durante pelo menos 14 dias seguidos, e só então "Candidatar-se à produção" (formulário + análise). Falta: o dono conseguir
+  mais 2 testadores que aceitem o convite e instalem; depois dos 14 dias, a candidatura (com o "sim" dele). Até lá o público usa o site (instalável) e os testadores a 1.0.333 do teste fechado.
+- **iPhone — conferir no aparelho (24/12):** a Foto colagem abriu sem código (tela preta) depois do sw.js novo; correção publicada (regra 447) sem Safari para provar. Se repetir, pedir o 🩺.
