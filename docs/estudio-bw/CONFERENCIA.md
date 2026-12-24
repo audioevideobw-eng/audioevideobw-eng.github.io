@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026, 18h20: **1.8 medida, 30 quadros: a nossa compilação empatou com a oficial. NÃO FECHADA ainda por causa da sincronia.**
+  8 rodadas completas, 0 quadro perdido em renderização, codificação e rede nas 8 (recontei nos registros). Processador: oficial 8,7 a 12,1%, nossa 8,4 a 11,7%; longas 12,1% e 11,2%. Memória na rodada de 1 h: oficial +6 MB, nossa +10 MB (folga definida: 51 MB). Arquivos abrem sem erro.
+  O relatório diz NÃO PASSOU por um motivo só: O1 (a OFICIAL) mudou a sincronia de -49 para -6 ms. Variação parecida, menor, na nossa N2 (-41 para -20). Nas longas, 0 ms do começo ao fim nas duas.
+  Hipótese, NÃO provada: o arquivo de teste tocado pela fonte de mídia do OBS entra com um atraso diferente a cada abertura e se acerta no meio. Em -66 ms constantes no ensaio O9. Prova: entregas/1.8-kit-de-medicao/SINCRONIA.bat mede clarão a clarão. A folga e os critérios NÃO foram mexidos.
+  Falta também: 60 quadros. Resultados em entregas/1.8-resultados (registros completos ficam fora: têm dados do PC do dono).
 - 24/12/2026, 14h30: **1.6 CONFERIDO: ok.** Prova feita no PC do dono (notebw02, i5-13420H, RTX 3050 6 GB, 16 GB, Windows 11), com o "sim" dele:
   página da rodada 51621297529 lida no Chrome dele (sucesso, 12 min, hash 703a9d1c…); artefato baixado com digest fe9c4b93… igual ao do GitHub; ZIP de dentro = 703a9d1c… igual ao diário; oficial = 4d6e40e3…; comparação refeita lá: 1975 iguais, 137 diferentes, 2 `.keepme` a mais. Tudo bate com o relato. Lista em entregas/1.8-resultados/comparacao.txt.
   Achado: SEM administrador, o OBS OFICIAL também fica sem a prioridade de placa de vídeo (registro: "D3D11 GPU priority setup failed (not admin?)"). Nas condições do dono os dois rodam iguais nesse ponto; o risco do ponto 9 só existe rodando como administrador.
