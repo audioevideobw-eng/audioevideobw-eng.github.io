@@ -6,7 +6,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 
 **Arquivos principais:** docs/sql/*.sql, docs/supabase/functions/*/index.ts
 
-## Regras e erros já vividos nesta área (33)
+## Regras e erros já vividos nesta área (34)
 
 17. Contratos, NF-e e comprovantes vão para o bucket PRIVADO `eventos-docs` e abrem por link temporário (`BWSync.urlSegura`) (auto).
 22. Planilha só entra pelo PAINEL FINANCEIRO (ENVIAR PLANILHA). Nenhuma outra página tem envio de CSV/XLSX nem caixa de
@@ -153,6 +153,11 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
   quando o fim virou DEMORADO (juntar imagem + som numa thread), ela apagava o vídeo no meio. Regra: todo encerramento que passa a ser assíncrono ganha uma trava (`fechando`) no
   começo de quem encerra, e o que já foi gravado nunca é jogado fora por falha de um passo extra (não juntou → salva só a imagem). O erro mostrado ao dono leva o MOTIVO entre parênteses.
   Só a montagem não prova serviço Android: o que roda em aparelho só fica "feito" depois do teste no aparelho.
+447. **Service worker: `e.waitUntil` se pede NA HORA, e todo caminho com cache cai para a rede se falhar (24/12/2026, iPhone do dono: Foto colagem abriu só com o HTML — tela preta,
+  sem botões — depois da mudança "código do aparelho na hora").** O `sw.js` chamava `e.waitUntil(...)` de DENTRO da promessa do `respondWith`, quando já havia cópia guardada;
+  se o navegador recusa essa chamada tardia, a resposta inteira falha e NENHUM `.js/.css` com `?v=` chega à página (só na 2ª abertura, quando existe cópia). Solução: pedir a espera
+  de forma síncrona no começo do tratador (promessa que se solta depois), `try/catch` em volta, e `.catch(() => fetch(e.request))` no fim de todo `respondWith` que usa cache.
+  A causa NÃO foi vista no Safari (aqui não há WebKit): é a leitura do código que bate com o sintoma; só o aparelho confirma. Área: fechamento/versões (sw.js).
 
 ## Pendências abertas (10)
 

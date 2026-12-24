@@ -29,14 +29,14 @@ with sync_playwright() as p:
     ctx.route("**/*", lambda r, q=None: r.fulfill(body=SUPA, content_type="application/javascript") if ("supabase" in r.request.url and r.request.url.endswith(".js")) else (r.continue_() if r.request.url.startswith(BASE) else r.abort()))
     pg = ctx.new_page(); pg.goto(BASE + "index.html"); pg.evaluate("navigator.serviceWorker.register('sw.js')"); pg.wait_for_function("navigator.serviceWorker.controller!==null", timeout=20000)
     pg.goto(BASE + "index.html", wait_until="load"); pg.wait_for_timeout(1500)   # 1ª abertura com o SW: guarda
-    n = pg.evaluate("caches.open('bw-ativos-v1').then(c=>c.keys()).then(k=>k.length)"); ok(n >= 8, f"1ª abertura: o código com versão fica guardado no aparelho ({n} arquivos)")
+    n = pg.evaluate("caches.open('bw-ativos-v2').then(c=>c.keys()).then(k=>k.length)"); ok(n >= 8, f"1ª abertura: o código com versão fica guardado no aparelho ({n} arquivos)")
     EST["lento"] = 0.6; EST["pedidos"].clear(); t0 = time.time(); pg.goto(BASE + "index.html", wait_until="domcontentloaded"); t = time.time() - t0
     ok(t < 2.0, f"2ª abertura com a rede LENTA (0,6 s por arquivo): a página monta em {t:.1f} s, sem esperar o código"); pg.wait_for_timeout(1200)
     ok(any(x.startswith("/index.html") for x in EST["pedidos"]) and any("/assets/layout.js" in x for x in EST["pedidos"]), "…e mesmo assim a PÁGINA veio da rede e o código foi conferido por trás")
     EST["lento"] = 0; EST["pagina"] = "p2"; pg.goto(BASE + "index.html", wait_until="load"); ok(pg.inner_text("#pgNova") == "p2", "PÁGINA mudada aparece na hora (rede primeiro)"); EST["pagina"] = ""
     EST["marca"] = "m1"; pg.goto(BASE + "index.html", wait_until="load"); a = pg.evaluate("window.__marca||''"); pg.wait_for_timeout(1200); pg.goto(BASE + "index.html", wait_until="load"); b = pg.evaluate("window.__marca||''")
     ok(a == "" and b == "m1", f"arquivo mudado SEM subir o ?v=: a abertura seguinte já traz o novo — não gruda (antes '{a}', depois '{b}')")
-    r = pg.evaluate("(async()=>{const c=await caches.open('bw-ativos-v1');await c.put('/assets/portal.js?v=0velha',new Response('x'));const u='/assets/portal.js?v=9nova';await fetch(u);await new Promise(r=>setTimeout(r,800));const k=(await c.keys()).map(q=>new URL(q.url)).filter(q=>q.pathname.endsWith('/portal.js')).map(q=>q.search);return k})()")
+    r = pg.evaluate("(async()=>{const c=await caches.open('bw-ativos-v2');await c.put('/assets/portal.js?v=0velha',new Response('x'));const u='/assets/portal.js?v=9nova';await fetch(u);await new Promise(r=>setTimeout(r,800));const k=(await c.keys()).map(q=>new URL(q.url)).filter(q=>q.pathname.endsWith('/portal.js')).map(q=>q.search);return k})()")
     ok(r == ["?v=9nova"], f"guardar uma versão nova tira as outras versões do mesmo arquivo {r}")
     tudo = pg.evaluate("(async()=>{let l=[];for(const n of await caches.keys()){const c=await caches.open(n);l=l.concat((await c.keys()).map(k=>k.url))}return l})()")
     ok(not any("supabase.co" in u for u in tudo) and not any(u.endswith(".html") and "bw-ativos" in u for u in tudo), "nada do Supabase fica guardado")
