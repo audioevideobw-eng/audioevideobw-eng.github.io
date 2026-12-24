@@ -381,6 +381,8 @@ Tamanho > 0 e sem erro = o pdfmake montou o arquivo. Localmente (T1) confira o `
    instalador\BW-Setup.exe muda de data (device_list_dir); device_stage_files traz o arquivo; `strings -el` mostra a versão.
    PERMISSÃO (dono, 30/11): o Claude gera o .exe sozinho a cada versão, sem pedir. Antes de gerar, conferir que os arquivos da versão NOVA
    já estão no PC (senão sai o .exe da versão anterior — sha igual ao publicado = nada novo).
+   Tamanho do .exe estranho (24/12: 2,5 MB a menos)? Abrir o LZMA2 depois de `zlb\x1a` (lzma FORMAT_RAW, FILTER_LZMA2) e comparar o tamanho
+   DESCOMPRIMIDO dos dois instaladores e se o site-offline.zip e o app.mjs novos estão lá dentro; o comprimido varia sozinho.
    Arquivo maior que 25 MB (site-offline.zip) não vai por stagedPath: SendUserFile dele → fileUuid → device_commit_files com fileUuid.
 6. Tutorial em PDF: markdown → HTML → Chromium (page.pdf A4).
 

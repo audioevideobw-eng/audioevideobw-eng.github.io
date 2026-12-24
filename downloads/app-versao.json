@@ -1,18 +1,18 @@
 {
- "versao": "1.9.97",
+ "versao": "1.9.98",
  "data": "24/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "fd953f50a66f28de9d59c5828f5e9a9b5af79603de254b026a5077e23a5b5d31",
- "bytes": 87617722,
+ "sha256": "a4fda9b221986bc5e6ccf033b9ff625c043b39a6ae2af18c0e863a042480bfa5",
+ "bytes": 87498955,
  "novidades": [
   {
-   "titulo": "REC BW: câmera, tela, áudio, ao vivo e mesa",
-   "texto": "Marketing → REC BW: câmera em tela cheia com ajustes ao vivo, receber a câmera de um celular pela rede (com controle remoto) e a MESA com várias câmeras, corte, logo e GC. A gravação de tela continua com área, REC e Minhas Gravações.",
+   "titulo": "Foto colagem abre na hora",
+   "texto": "A tela aparece primeiro e as suas fotos guardadas entram depois. Os modelos não ficam mais pretos enquanto carregam.",
    "abrir": "plataforma"
   },
   {
-   "titulo": "Ferramentas abrem mais rápido",
-   "texto": "O código que não mudou passa a sair do próprio aparelho, e as telas não aparecem mais pela metade enquanto carregam.",
+   "titulo": "Álbum 3D mais leve",
+   "texto": "As fotos guardadas são preparadas uma por vez, sem travar a abertura.",
    "abrir": "plataforma"
   }
  ]
