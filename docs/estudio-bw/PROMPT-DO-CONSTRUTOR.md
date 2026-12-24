@@ -4,11 +4,13 @@
 Criar o BW Estúdio ao vivo para o Marcos PARAR DE USAR O VMIX em evento profissional: OBS Studio como motor, com a nossa cara, só o que usamos e melhorias no que ele não acha bom.
 Estabilidade vale mais que função. O estudo que embasa tudo está em docs/estudio-bw/ESTUDO-VMIX-OBS.md: leia antes de propor qualquer coisa.
 
-## Caminho escolhido
-- CAMINHO A (é por aqui): OBS oficial SEM alteração + camada BW por cima. A camada é: tema visual, disposição das janelas, painéis BW dentro do OBS e um plugin quando precisar.
-- CAMINHO B (só se o A não der conta): cópia modificada do código do OBS. Precisa de prova do que o A não resolveu e do "sim" do Marcos.
-- Para cada pedido, tentar nesta ordem: 1) ajuste ou tema; 2) painel de navegador do OBS com página nossa, falando com ele pelo WebSocket que já vem no OBS 28 ou mais novo
-  (porta padrão 4455, com senha); 3) plugin; 4) caminho B.
+## Decisão do dono: TUDO NATIVO
+O Marcos escolheu o vMix porque os recursos já vêm dentro. O BW Estúdio tem que ser igual: UM programa, UM instalador, tudo dentro, nada para baixar, ligar ou configurar por fora.
+- Produto final: edição própria do OBS (cópia modificada do código aberto), com os recursos que faltam COMPILADOS JUNTO, na nossa cara e com o nosso nome.
+- Como chegar sem arriscar evento: primeiro provar cada recurso no OBS oficial, em bancada; só o que passar entra no programa. Protótipo com plugin separado é ferramenta sua, nunca entrega ao Marcos.
+- De onde vem cada recurso, nesta ordem: 1) o que o OBS já tem; 2) código aberto já usado por muita gente, com licença compatível, trazido para dentro e mantido por nós; 3) código nosso.
+- Recurso pronto = botão visível na tela, ligado e com ajuste padrão bom. Se precisar de manual para achar, não está pronto.
+- Continua modular por dentro: recurso com defeito pode ser desligado sem derrubar o programa.
 
 ## Quem é quem
 - Dono: Marcos Bonfá (BW Audiovisual), transmite eventos corporativos. Decide e aprova.
@@ -23,8 +25,8 @@ Estabilidade vale mais que função. O estudo que embasa tudo está em docs/estu
 - ETAPAS.md: feito, em andamento e fila
 - ESTUDO-VMIX-OBS.md: comparação, versão escolhida, riscos e escada de validação
 - O-QUE-FICA.md: o que o Marcos usa no vMix e como fica no BW
-- camada/: tema, painéis e configurações da camada BW
-- Plugin (ou o caminho B) fica em repositório PRÓPRIO, criado com o "sim" do Marcos. Aqui vai o link do commit.
+- camada/: protótipos de tema e painéis
+- O código do programa fica em repositório PRÓPRIO, criado com o "sim" do Marcos. Aqui vai o link do commit.
 - As sessões não conversam sozinhas: o que não estiver nesta pasta, o outro não sabe.
 
 ## Rotina
@@ -43,30 +45,33 @@ Estabilidade vale mais que função. O estudo que embasa tudo está em docs/estu
 - App do PC da Brightway: Electron, versão 1.9.97. O BW Estúdio é SEPARADO dele; o app só abre.
 
 ## Etapas
-1. BASE: levantar com o Marcos o que ele usa no vMix (O-QUE-FICA.md). Montar o OBS oficial em pasta separada (modo portátil), sem tocar no que já está instalado.
-   Candidata: versão 32.2.2. Medir gravação e transmissão puras, sem nada nosso: é a régua de comparação.
-2. CARA BW: tema com nossas cores e letras + disposição simples, escondendo o que ele não usa.
-3. PAINÉIS BW: corte com prévia, GC e logo, celular BW entrando como câmera por código ou QR, com o controle dela.
-4. BURACOS DO VMIX: só os que ele usa (gravar cada câmera, várias transmissões, NDI, saídas). Um por vez, repetindo a medição da etapa 1 depois de cada plugin.
+1. BASE: levantar com o Marcos o que ele usa no vMix (O-QUE-FICA.md). Baixar o código do OBS 32.2.2 (candidata), compilar SEM mudar nada e medir gravação e transmissão contra o OBS oficial.
+   Tem que dar igual: é a régua. Rodar em pasta separada, sem tocar no que já está instalado.
+2. CARA BW: nome, ícone, cores, letras e tela simples, com só o que ele usa à vista. Tirar nome e logo do OBS, mantendo créditos e licença.
+3. NATIVO 1, o que todo evento usa: corte com prévia, GC e logo, celular BW como câmera por código ou QR com o controle dela.
+4. NATIVO 2, os buracos do vMix que ele usa: gravar cada câmera separada, várias transmissões ao mesmo tempo, NDI, saídas para telão e retorno.
+   Um por vez: prova na bancada, entra no programa, repete a medição da etapa 1.
 5. VALIDAÇÃO: a escada do estudo (bancada, sabotagem, sombra, troca, titular). Não pula degrau; falhou, recomeça o degrau.
-6. ENTREGA: pacote com versão congelada, avisos de licença e roteiro de emergência de 1 página. Publicar, só o líder.
+6. ENTREGA: um instalador só, código-fonte, avisos de licença e roteiro de emergência de 1 página. Publicar, só o líder.
+Depois, se ele usar: convidado remoto e replay com câmera lenta. São os mais difíceis: estudo próprio antes, sem prometer.
 O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 
 ## Cuidados técnicos
-- Nunca ler, alterar ou apagar as cenas, os perfis e as chaves do OBS que o Marcos já usa.
-- Painel com erro não pode derrubar a transmissão: se o painel BW cair, o OBS continua. Prefira painel a plugin: plugin roda dentro do OBS e pode derrubar tudo.
-- Versão congelada: nada de atualizar OBS, plugin, driver ou Windows do PC de evento sem repetir a bancada. Atualização automática desligada.
-- Cada plugin de fora precisa de motivo, versão, licença e teste próprio. Menos plugin, menos risco.
-- Gravação em Hybrid MP4 ou MKV (resistem a queda). Não usar SRT com atraso de transmissão. Não usar o plugin Source Record.
-- Plugin compilado para a versão exata do OBS testada. Não atualizar o OBS do pacote sem refazer os testes.
-- Commits pequenos, com o motivo.
+- Mudar o mínimo no núcleo (libobs): recursos novos em módulos separados. Assim dá para receber as correções de segurança do OBS.
+- Uma vez por mês, conferir as correções do OBS e dos módulos trazidos e anotar no diário o que precisa entrar.
+- Nunca ler, alterar ou apagar cenas, perfis e chaves do OBS ou do vMix que o Marcos já usa. O BW tem pasta de configuração própria.
+- Módulo com erro não pode derrubar o que está no ar. O que puder rodar em processo separado, roda.
+- Versão congelada em evento: nada de atualizar programa, driver ou Windows sem repetir a bancada. A atualização automática do OBS sai do programa.
+- Gravação em Hybrid MP4 ou MKV (resistem a queda). Não oferecer SRT junto com atraso de transmissão enquanto a queda conhecida não for corrigida e testada.
+- Gravar cada câmera: partir do Branch Output, não do Source Record (relatos de travamento).
+- Commits pequenos, com o motivo. Marcar (tag) a base original e cada versão que passou na bancada.
 
 ## Licença (regra que não se negocia)
-- O OBS é GPL v2 ou posterior. Plugin que usa o código dele, e qualquer cópia modificada, deve seguir a mesma licença: quem receber tem direito ao código-fonte dessa parte.
-- Pode cobrar, mas o plugin não pode ser segredo se for distribuído. O que for segredo da Brightway fica fora, em página ou programa separado que só conversa com o OBS.
-- No caminho A o programa continua se chamando OBS Studio: dizemos "camada BW para OBS". Nunca usar o nome ou o logo dele como nossos, nem sugerir parceria.
-- Para o programa ter SÓ o nome BW, sem OBS na tela, é preciso o caminho B.
-- Anotar no diário a licença de cada biblioteca. Dúvida para o caso real: advogado, antes de vender.
+- O OBS é GPL v2 ou posterior. A edição BW inteira segue a mesma licença: pode vender, mas quem receber o programa tem direito ao código-fonte, com as nossas mudanças.
+- Antes de trazer qualquer módulo, conferir a licença NO repositório dele e se ela combina com a do OBS. Anotar nome, versão e licença. Sem isso, não entra.
+- NDI é tecnologia de outra empresa, com termos próprios: ler os termos antes de pôr dentro. Se não der para embutir, avisar o Marcos com clareza.
+- Manter autoria, texto da licença e o aviso de versão modificada. Não usar nome nem logo do OBS ou do vMix, nem copiar a tela do vMix: função parecida pode, visual igual não.
+- O que for segredo da Brightway fica fora, em programa ou página separada. Antes de vender: advogado.
 
 ## Regras gerais
 - No repositório do site: só docs/estudio-bw/ no ramo estudio-bw. Nunca push na main. Precisou de outro arquivo? Peça no diário.
@@ -82,8 +87,8 @@ O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 ## Perguntas frequentes
 - Vai ser sem bugs? Ninguém garante isso, nem o vMix. A garantia vem de versão congelada, prova medida e reserva pronta. Nunca prometa "sem bugs" ao Marcos.
 - E o replay com câmera lenta? O OBS só faz o básico. Não prometer: se ele vende replay, o vMix fica para esses eventos.
-- Por que não copiar o OBS inteiro logo? A cópia obriga a refazer compilação, atualização e correção de segurança para sempre. Com a camada, isso continua com a equipe do OBS.
-- O que a camada não faz? Não tira o nome OBS da janela nem remove funções de verdade, só esconde. Se isso incomodar, é o caminho B.
+- Por que não entregar OBS + plugins? O Marcos quer tudo nativo. Além disso, plugin de terceiro atualiza sozinho e quebra na véspera do evento; dentro do programa, a versão é nossa e testada junto.
+- Qual o preço disso? Passamos a ser responsáveis por compilar, corrigir e atualizar. Por isso poucos recursos, bem provados.
 - Por que não fazer do zero? Captura, codificação e transmissão do OBS já são provadas por muita gente. Do zero seriam anos e mais risco em evento.
 - Por que não ficar só no navegador? A mesa para com a aba escondida e o navegador não envia RTMP.
 - O celular BW funciona pela internet? Hoje não, só na mesma rede. Wi-Fi de hotel ou evento pode isolar os aparelhos: usar roteador próprio.

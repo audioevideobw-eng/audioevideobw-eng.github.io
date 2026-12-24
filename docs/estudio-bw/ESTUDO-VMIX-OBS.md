@@ -1,18 +1,21 @@
 # Estudo: como sair do vMix (24/12/2026, líder)
 
-## Conclusão
-OBS oficial congelado numa versão + camada BW por cima + prova em paralelo com o vMix. Não reescrever motor e não copiar o OBS agora.
-"Sem bugs" ninguém garante, nem o vMix. O que dá para garantir: versão congelada, prova medida e reserva pronta.
+## Conclusão (revista em 24/12, decisão do dono: tudo nativo)
+Edição própria a partir do código do OBS, com os recursos que faltam compilados junto: um programa, um instalador. Cada recurso é provado antes na bancada com o OBS oficial.
+Motivo do dono: no vMix a maioria dos recursos é nativa, sem depender de plugin e extensão.
+Custo dessa escolha: compilar, corrigir e atualizar passa a ser nosso. "Sem bugs" ninguém garante; o que garante é versão congelada, prova medida e reserva pronta.
 
 ## Caminhos comparados
 | Caminho | A favor | Contra | Decisão |
 |---|---|---|---|
-| OBS oficial + camada BW | motor muito usado, correções vêm da equipe do OBS | nome OBS aparece; replay e ISO por plugin | ESCOLHIDO |
-| Cópia modificada do OBS | só a marca BW | compilar, atualizar e corrigir segurança para sempre | só se a camada não bastar |
+| OBS oficial + camada BW | motor muito usado, correções vêm da equipe do OBS | recursos espalhados em plugins; nome OBS aparece | só na bancada, para provar |
+| Cópia modificada do OBS | tudo nativo, só a marca BW | compilar, atualizar e corrigir segurança para sempre | ESCOLHIDO |
 | CasparCG | em produção 24/7 em TV desde 2006 (segundo o projeto) | é exibição de gráficos e vídeo, não mesa de corte pronta | opção futura para GC |
 | Motor do zero | controle total | anos de trabalho e nenhuma prova em evento | não |
 
 ## vMix × OBS no que importa em evento
+Plugin citado aqui = código de partida para trazer para dentro, não extensão para o Marcos instalar.
+
 | Função | OBS | Como cobrir | Risco |
 |---|---|---|---|
 | Prévia/programa, cenas, transições, multiview | tem | painel BW | baixo |

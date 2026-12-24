@@ -1,11 +1,11 @@
 # Etapas do BW Estúdio ao vivo
-Meta: aposentar o vMix. Caminho A: OBS oficial congelado + camada BW. Caminho B (cópia modificada) só com prova e "sim" do dono.
+Meta: aposentar o vMix com um programa só, tudo nativo (edição própria a partir do código do OBS).
 
 | Etapa | Situação | Conferida pelo líder |
 |---|---|---|
-| 1. Base: levantar o uso do vMix e medir o OBS puro | na fila (liberada) | não |
+| 1. Base: uso do vMix + compilar o OBS sem mudar nada + medir | na fila (liberada) | não |
 | 2. Cara BW | bloqueada | não |
-| 3. Painéis BW + celular como câmera | bloqueada | não |
-| 4. Buracos do vMix que ele usa | bloqueada | não |
+| 3. Nativo 1: corte, GC, logo, celular como câmera | bloqueada | não |
+| 4. Nativo 2: câmeras separadas, várias transmissões, NDI, saídas | bloqueada | não |
 | 5. Validação: bancada → sabotagem → sombra → troca → titular | bloqueada | não |
-| 6. Entrega | bloqueada | não |
+| 6. Entrega: um instalador | bloqueada | não |
