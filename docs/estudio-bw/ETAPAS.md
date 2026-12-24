@@ -1,11 +1,11 @@
 # Etapas do BW Estúdio ao vivo
-Caminho A: OBS oficial + camada BW (tema, painéis, plugin). Caminho B (cópia modificada) só com prova e "sim" do dono.
+Meta: aposentar o vMix. Caminho A: OBS oficial congelado + camada BW. Caminho B (cópia modificada) só com prova e "sim" do dono.
 
 | Etapa | Situação | Conferida pelo líder |
 |---|---|---|
-| 1. Base: OBS oficial em pasta separada | na fila (liberada) | não |
-| 2. Cara BW (tema e disposição) | bloqueada | não |
+| 1. Base: levantar o uso do vMix e medir o OBS puro | na fila (liberada) | não |
+| 2. Cara BW | bloqueada | não |
 | 3. Painéis BW + celular como câmera | bloqueada | não |
-| 4. Melhorar o que ele acha ruim | bloqueada | não |
-| 5. Prova de 2 horas | bloqueada | não |
-| 6. Entrega e decisão A ou B | bloqueada | não |
+| 4. Buracos do vMix que ele usa | bloqueada | não |
+| 5. Validação: bancada → sabotagem → sombra → troca → titular | bloqueada | não |
+| 6. Entrega | bloqueada | não |
