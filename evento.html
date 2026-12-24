@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=62">
+<link rel="stylesheet" href="assets/brightway.css?v=63">
 <style>
 :root{
   /* Identidade Brightway — paleta oficial */
@@ -76,7 +76,7 @@ h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--li
 .up{color:var(--up)} .dn{color:var(--dn)} .fl{color:var(--mut)}
 
 /* ---------- table ---------- */
-.tbox{background:var(--navy2);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tbox{background:var(--navy2);border:1px solid var(--line);border-radius:14px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}   /* 24/12: no celular a tabela é mais larga que a tela — rola de lado em vez de cortar o × e o valor */
 .tb-scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);

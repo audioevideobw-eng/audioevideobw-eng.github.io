@@ -2098,3 +2098,13 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
   (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
   60 q/s parada; estado do ao vivo 4×/s sem transmitir).
+
+446. REVISÃO DO CELULAR ANTES DA DIVULGAÇÃO (24/12/2026, dono no iPhone com o app na tela de início: "tá quebrando a parte de exportar", "ícones da parte superior cortando",
+  "faça uma revisão completa… Safari e Google"; régua nova `docs/testes/varrer_celular.py`, 84 páginas × iPhone 390 e Android 360):
+  (a) Regra de celular que muda TODA uma classe genérica (`html.fc-cel .fc-linha{flex-wrap:nowrap}`) pega também as janelas: a de BAIXAR da colagem rolava de lado e cortava os
+  botões. Regra de faixa de ferramentas se escreve com o pai da faixa; janela tem `overflow-x:hidden` e linhas que quebram.
+  (b) iPhone com o app instalado: a faixa fixa `#bwTopoIos` cobre a área do relógio + 12 px. Tela FIXA em tela cheia soma `var(--bw-ios-topo,0px)` ao `env(safe-area-inset-top)`
+  (o `body{padding-top:12px}` não vale para `position:fixed`).
+  (c) Fileira que rola de lado dentro de coluna flex precisa de largura presa (`width:100%;max-width:100%`): o ACESSO RÁPIDO ficava com 838 px numa tela de 390 e os atalhos
+  de fora eram cortados sem rolar. (d) Tabela dentro de caixa com `overflow:hidden` corta no celular: `overflow-x:auto`. (e) Barra de cima de editor mede-se em 360 px, não só 390
+  (o EXPORTAR do Motion saía da tela). (f) Aqui NÃO há Safari: o que só o WebKit faz (teclado, vídeo, tela cheia, área segura real) só o aparelho prova — dizer isso ao dono.

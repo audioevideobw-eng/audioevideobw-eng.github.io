@@ -10,6 +10,8 @@ html.mo-app .wrap.ma-escondido{position:absolute!important;left:-9999px;top:0;wi
 .ma-ic{width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;border:0;border-radius:12px;background:transparent;color:#E8EAEE;cursor:pointer;touch-action:manipulation}
 .ma-ic:active{background:rgba(255,255,255,.08)}
 .ma-chip{height:34px;padding:0 12px;border:0;border-radius:10px;background:#1b1d24;color:#F5F1EA;font:700 12.5px Inter,sans-serif;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+/* 24/12 (varredura, tela de 360): o EXPORTAR saía pela direita */
+.ma-topo{min-width:0}.ma-topo>*{min-width:0}@media (max-width:380px){.ma-topo{gap:5px;padding:0 6px}.ma-exp{padding:0 10px!important;font-size:13px!important}}
 .ma-exp{height:36px;padding:0 16px;border:0;border-radius:11px;background:#21D4E4;color:#06222a;font:800 14px Inter,sans-serif;cursor:pointer}
 .ma-tela{position:relative;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px 12px}
 .ma-ctrl{display:flex;align-items:center;gap:4px;padding:0 10px;position:relative}

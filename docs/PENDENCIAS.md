@@ -303,3 +303,8 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - Receita: as notas precisam de quebra de linha (`<pt-BR>` ENTER texto ENTER `</pt-BR>`), senão "etiqueta não fechada"; campo de link que não aceita o clique por ref → rolar até ele e clicar pela posição.
 
 - 24/12 00h40 (dono: "sim"): 1.0.333 + declaração do gravador de tela ENVIADAS para revisão no teste fechado Alpha — "Alterações em revisão" (verificações rápidas passaram). Conferir a resposta do Google; se pedirem vídeo do microfone, gravar um curto com o microfone marcado.
+
+## Revisão do celular (24/12 madrugada, dia da divulgação)
+- PEDIDO AO PROJETO DO EDITOR: em tela de 360 px a barra de cima do editor de vídeo passa da largura e o EXPORTAR sai pela direita (mesmo defeito consertado no Motion em mo-app.css: `.va-topo{min-width:0}` + botão menor até 380 px). No iPhone instalado, conferir se o topo fixo do editor soma os 12 px da faixa (--bw-ios-topo).
+- teste_colagem_celular: a espera pelo seletor de arquivos (linha do "＋ da foto", PC) falha de vez em quando (≈1 em 6) desde 23/12 à noite — o campo é refeito no instante do clique. Achar o redesenho atrasado.
+- Fileiras de modelos (álbum 3D, criador, colagem) aparecem como "fora da tela" na varredura: são carrosséis; conferir no aparelho se arrastam bem.

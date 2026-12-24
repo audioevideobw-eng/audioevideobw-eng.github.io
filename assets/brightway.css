@@ -1021,7 +1021,8 @@ html.bw-oculto.bw-fin canvas{filter:blur(9px)}
 .bw-rel-a svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--m-dest,#FFB547);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .bw-rel-a:hover,.bw-rel-a:focus-visible{border-color:var(--m-dest,#FFB547);box-shadow:0 0 0 3px rgba(255,181,71,.14),0 8px 18px -10px var(--m-dest,#FFB547);transform:translateY(-1px)}
 .note .bw-rel,.bw-msg .bw-rel{margin:10px 0 0}
-@media (max-width:600px){.bw-rel{flex-direction:column;align-items:stretch;gap:6px}.bw-rel-l{margin:0 -4px}}
+/* 24/12 (varredura do celular): a fileira ficava com a largura de TODOS os atalhos (838 px numa tela de 390) e o que passava da tela era cortado sem rolar */
+@media (max-width:600px){.bw-rel{flex-direction:column;align-items:stretch;gap:6px}.bw-rel-l{margin:0;width:100%;max-width:100%;box-sizing:border-box;align-self:stretch}}
 /* 10/12 (dono): seta que esconde os INDICADORES do mês em Minha empresa / Minha casa — a agenda fica em evidência; fechada mostra só o resultado */
 .amb-ind{margin:0 0 14px}
 .amb-ind-t{margin:0 0 10px;padding:4px 2px;font:800 10.5px Inter,sans-serif;letter-spacing:.14em;color:var(--amb-2)}
