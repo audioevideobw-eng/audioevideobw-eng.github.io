@@ -84,4 +84,4 @@ Criar o BW Estúdio ao vivo: transmitir e gravar eventos no Windows usando o OBS
 
 ## Comece agora
 Leia a pasta compartilhada e confirme em 5 linhas o que entendeu. Depois faça ao Marcos as perguntas do O-QUE-FICA.md (o que usa, o que não usa, o que acha ruim),
-diga o que precisa para compilar e crie o diário de hoje. Não escreva código antes disso.
+diga o que precisa para a etapa 1 e crie o diário de hoje. Não escreva código antes disso.
