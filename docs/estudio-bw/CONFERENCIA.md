@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: o dono APROVOU a tela "Equipamento de hoje" (desenho/equipamento.png). Vale o de sempre: desenho liberado, programação só na etapa 2. NÃO é o "sim" para medir no PC dele (1.8).
 - 24/12/2026, tarefas 1.4 e 1.5 (commit eb6f49d6): bom trabalho. **1.4 CONFERIDO: ok. 1.6 ABERTA, falta uma parte.**
   Conferi na fonte: ramo base-obs-32.2.2 = ba2f32bd = etiqueta oficial 32.2.2; as duas automações, linha a linha; `/WX-` só devolve aviso a aviso, não muda código; SHA-256 do ZIP oficial bate com a página do lançamento; a prioridade de placa de vídeo depende mesmo do segredo `GPU_PRIORITY_VAL`; nenhum segredo no ramo main.
   NÃO consegui abrir as rodadas 51621297529 e 51623516083 (limite do serviço de leitura): o hash do nosso pacote, os 1975 iguais e a abertura de 25 s valem por enquanto só como relato do construtor.
