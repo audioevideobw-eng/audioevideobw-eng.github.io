@@ -27,7 +27,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | Etapa | CONSTRUTOR | LÍDER | DONO |
 |---|---|---|---|
 | 2. Cara BW | aplica nome, cores e tela no programa | entrega a identidade visual e o desenho da tela | aprova o desenho ANTES de programar |
-| 3. Corte, GC, logo, celular, vídeos e playlist (3.6), stinger (3.7), Stream Deck e controle pelo celular (3.8) | programa os botões | ajusta o celular BW (REC BW) no site, se precisar | testa com 2 celulares |
+| 3. Corte, GC, logo, celular, vídeos e playlist (3.6), stinger (3.7), Stream Deck e controle pelo celular (3.8), rotas de som e imagem (3.9) | programa os botões | ajusta o celular BW (REC BW) no site, se precisar | testa com 2 celulares |
 | 4. Câmeras separadas, transmissões, saídas | traz e testa um recurso por vez | confere licença e medição de cada um | testa com a placa e o telão dele |
 | 5. NDI e reunião | programa NDI e reunião | confere termos do NDI e do Zoom | testa com uma reunião real, avisando os participantes |
 | 6. Validação | bancada e sabotagem | confere números, libera cada degrau | leva para os eventos (sombra, troca, titular) |

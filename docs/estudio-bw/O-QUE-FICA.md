@@ -15,7 +15,7 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 | Devolver imagem e som para a reunião | usa: transmite dentro da reunião | | câmera virtual + som sem eco |
 | Celular BW como câmera | não marcou celular como entrada hoje | | etapa 3, a confirmar com ele |
 | GC, logo, placar | usa: nome e cargo, logo do cliente, placar ou cronômetro | | painel BW |
-| Mixer de áudio | som entra por interface USB externa | | entrada da interface + volume por fonte |
+| Mixer de áudio | som entra por interface USB externa | | tela ROTAS: cada som ligado ou desligado em cada saída, sem cabo virtual (entregas/3.9) |
 | Vídeos e playlist | sempre | | lista de vídeos nativa. Não tem etapa própria no plano: ver diário |
 | Gravar o programa | usa | | nativo |
 | Gravar cada câmera separada | usa | | só dá para câmera que chega sozinha ao PC (ex.: PTZ por placa externa ou NDI). As que passam pelo ATEM chegam já cortadas, numa imagem só |

@@ -41,6 +41,9 @@ Precisa mexer no núcleo (libobs) ou na janela principal? NÃO é individual: en
 | 3.6 | Vídeos e playlist | individual | C | Sonnet | líder | 2.2 |
 | 3.7 | Vinheta animada na troca (stinger) | individual | D | Sonnet | líder | 3.1 |
 | 3.8 | Stream Deck, atalhos e controle pelo celular (obs-websocket com senha) | individual | D | Sonnet | Opus (rede) | 3.1 |
+| 3.9a | Rotas de som: provar em bancada com o OBS oficial | individual | B | Sonnet | Opus | 1.8 |
+| 3.9b | Rotas de som: cada mistura num aparelho, tela e travas | fila | | Opus | Opus | 3.9a, 2.4 |
+| 3.9c | Rotas de imagem por saída | fila | | Opus | Opus | 3.9b, 4.3 |
 | **4** | **BURACOS DO VMIX** | | | | | |
 | 4.1 | Gravar cada fonte que chega sozinha ao PC (prioridade baixa: o ATEM entrega uma imagem só) | individual | E | Opus | Opus | 3.1 |
 | 4.2 | Várias transmissões ao mesmo tempo | individual | E | Opus | Opus | 3.1 |

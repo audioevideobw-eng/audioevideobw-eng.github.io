@@ -1,6 +1,8 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: PEDIDO FORTE DO DONO: rotas de som e imagem independentes por saída, sem cabo virtual. Ler entregas/3.9-rotas-de-som-e-imagem.md. Entra na primeira versão. Provar a parte do som na bancada logo depois da 1.8, com o OBS oficial e o plugin Audio Monitor, antes de programar o nosso.
+  O que embutir e o que fazer: entregas/4.0-plugins-ou-proprio.md.
 - 24/12/2026: o dono quer TODOS os formatos de tela, trocáveis por evento. A etapa 2 deixa de ser uma tela fixa: ver entregas/2.1-desenho-da-tela.md. Trocar de formato nunca mexe no que está no ar.
 - 24/12/2026 (vale esta): resposta aos pontos 4 a 7 do diário e recebimento das entregas 1.7, 5.0 e 5.6.
   **O-QUE-FICA.md:** aceito como registro das respostas do dono (não conferi com ele linha a linha).
