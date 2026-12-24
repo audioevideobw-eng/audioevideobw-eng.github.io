@@ -30,6 +30,7 @@ public class BwTela {
     private final ActivityResultLauncher<Intent> pedirTela;
     private final ActivityResultLauncher<String[]> pedirPermissoes;
     private boolean comMic = false;
+    private int som = 0;   // 0 = sem som · 1 = microfone · 2 = som interno do aparelho (o que ele toca), sem microfone
     private int maior = 1920;   // lado maior do vídeo: 3840 (4K), 1920 (Full HD) ou 1280 (HD); nunca aumenta a tela
 
     public BwTela(ComponentActivity a, WebView w) {
@@ -39,29 +40,37 @@ public class BwTela {
             if (r.getResultCode() != Activity.RESULT_OK || r.getData() == null) { avisar("negado", "", "tela"); return; }
             try {
                 Intent i = new Intent(tela, BwTelaServico.class).setAction(BwTelaServico.INICIAR)
-                    .putExtra("codigo", r.getResultCode()).putExtra("dados", r.getData()).putExtra("mic", comMic).putExtra("maior", maior);
+                    .putExtra("codigo", r.getResultCode()).putExtra("dados", r.getData()).putExtra("mic", comMic).putExtra("som", som).putExtra("maior", maior);
                 ContextCompat.startForegroundService(tela, i);
             } catch (Throwable e) { avisar("erro", "", "servico"); }
         });
         pedirPermissoes = a.registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), r -> {
-            if (comMic && ContextCompat.checkSelfPermission(tela, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("negado", "", "microfone"); return; }
+            if (som != 0 && ContextCompat.checkSelfPermission(tela, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { avisar("negado", "", "microfone"); return; }
             abrirPergunta();   // a notificação negada não impede: o Android mostra o ícone de gravação na barra do mesmo jeito
         });
     }
 
-    @JavascriptInterface public int versao() { return 2; }
+    @JavascriptInterface public int versao() { return 3; }
     @JavascriptInterface public boolean disponivel() { return Build.VERSION.SDK_INT >= 29; }
     @JavascriptInterface public boolean gravando() { return BwTelaServico.gravando; }
 
     @JavascriptInterface
     public void iniciarCom(final boolean microfone, final int ladoMaior) { maior = Math.max(640, Math.min(3840, ladoMaior)); iniciar(microfone); }
 
+    /** modo do som: 0 sem som, 1 microfone, 2 som interno do aparelho (sem microfone). O Android pede a permissão de gravar áudio também para o som interno. */
     @JavascriptInterface
-    public void iniciar(final boolean microfone) {
+    public void iniciarSom(final int modo, final int ladoMaior) { maior = Math.max(640, Math.min(3840, ladoMaior)); comecar(modo == 2 ? 2 : modo == 1 ? 1 : 0); }
+
+    @JavascriptInterface
+    public void iniciar(final boolean microfone) { comecar(microfone ? 1 : 0); }
+
+    private void comecar(final int modo) {
+        final boolean microfone = modo != 0;
         tela.runOnUiThread(() -> {
             if (Build.VERSION.SDK_INT < 29) { avisar("erro", "", "antigo"); return; }
             if (BwTelaServico.gravando) { avisar("gravando", "", ""); return; }
-            comMic = microfone;
+            if (BwTelaServico.fechando) { avisar("erro", "", "ocupado"); return; }
+            som = modo; comMic = modo == 1;
             ArrayList<String> falta = new ArrayList<>();
             if (microfone && ContextCompat.checkSelfPermission(tela, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) falta.add(Manifest.permission.RECORD_AUDIO);
             if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(tela, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) falta.add(Manifest.permission.POST_NOTIFICATIONS);

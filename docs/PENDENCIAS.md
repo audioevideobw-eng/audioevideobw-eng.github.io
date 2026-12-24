@@ -281,3 +281,8 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - Etapa 3 (MESA) 1ª versão FEITA no site (REC BW › MESA: até 6 fontes — celulares pelo código, câmera e tela daqui —, corte seco/fusão, PIP, logo, GC, som segue o corte, gravar o programa, saída limpa). Falta: prévia antes do corte (PVW), mais de um GC/logo guardados, mixer de som com volume por fonte, cenas salvas, aba em segundo plano para o programa (levar para o app do PC). NÃO provado: PC real com celulares reais.
 - Etapa 4 (saída ao vivo RTMP para YouTube etc.) NÃO começada: precisa do app do PC (ffmpeg) — por enquanto o OBS do dono captura a SAÍDA LIMPA da mesa.
 - Fechamento do dia 23/12 (regra site+Android+PC) ainda NÃO feito para o que entrou depois das 19h (REC BW câmera nova, ao vivo, controle, mesa): PC está em 1.9.96 e Play em 1.0.320.
+
+## REC BW (BETA) — gravador de tela nativo (23/12 21h50)
+- PROVADO NO APARELHO DO DONO (Xiaomi 11T Pro, Android 14): arquivo `gravacao-2026-12-23-191635.mp4`, 63 s, H.264 864×1920, AAC mono do microfone com som de verdade, gravou enquanto ele usava o app (editor de vídeo). É o teste que faltava para a declaração no Play; falta o link do vídeo (YouTube não listado) e o "sim".
+- Em Full HD o lado maior fica em 1920 → 864 de largura numa tela 1080×2400; para a tela nativa, escolher 4K.
+- SOM INTERNO (modo 2, sem microfone) escrito e montado, NÃO provado no aparelho: conferir se o YouTube sai com som, se o arquivo junta certo e quanto demora o "juntando" em gravação longa. Microfone + som interno juntos ainda não existe.
