@@ -49,11 +49,16 @@ O Marcos escolheu o vMix porque os recursos já vêm dentro. O BW Estúdio tem q
    Tem que dar igual: é a régua. Rodar em pasta separada, sem tocar no que já está instalado.
 2. CARA BW: nome, ícone, cores, letras e tela simples, com só o que ele usa à vista. Tirar nome e logo do OBS, mantendo créditos e licença.
 3. NATIVO 1, o que todo evento usa: corte com prévia, GC e logo, celular BW como câmera por código ou QR com o controle dela.
-4. NATIVO 2, os buracos do vMix que ele usa: gravar cada câmera separada, várias transmissões ao mesmo tempo, NDI, saídas para telão e retorno.
+4. NATIVO 2, os buracos do vMix que ele usa: gravar cada câmera separada, várias transmissões ao mesmo tempo, saídas para telão e retorno.
    Um por vez: prova na bancada, entra no programa, repete a medição da etapa 1.
-5. VALIDAÇÃO: a escada do estudo (bancada, sabotagem, sombra, troca, titular). Não pula degrau; falhou, recomeça o degrau.
-6. ENTREGA: um instalador só, código-fonte, avisos de licença e roteiro de emergência de 1 página. Publicar, só o líder.
-Depois, se ele usar: convidado remoto e replay com câmera lenta. São os mais difíceis: estudo próprio antes, sem prometer.
+5. NATIVO 3, NDI E REUNIÃO (pedido do Marcos, evento híbrido). Detalhes em ESTUDO-VMIX-OBS.md:
+   a) botão ADICIONAR NDI: lista sozinho tudo que aparece na rede e no próprio PC (telas, outros computadores, câmeras, Teams), com miniatura; e o programa sai em NDI;
+   b) botão ADICIONAR REUNIÃO: Teams por NDI (cada participante, quem fala e a tela dividida, separados); Zoom, Meet e outros pela captura da janela com o som só daquele app;
+   c) DEVOLVER PARA A REUNIÃO: imagem do programa como câmera virtual e som SEM a voz de quem está na reunião (senão ele se ouve com eco);
+   d) Zoom com participante separado: estudo próprio (kit oficial do Zoom, em programa à parte). Não prometer antes.
+6. VALIDAÇÃO: a escada do estudo (bancada, sabotagem, sombra, troca, titular). Não pula degrau; falhou, recomeça o degrau.
+7. ENTREGA: um instalador só, código-fonte, avisos de licença e roteiro de emergência de 1 página. Publicar, só o líder.
+Depois, se ele usar: replay com câmera lenta. É o mais difícil: estudo próprio antes, sem prometer.
 O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 
 ## Cuidados técnicos
@@ -69,7 +74,8 @@ O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 ## Licença (regra que não se negocia)
 - O OBS é GPL v2 ou posterior. A edição BW inteira segue a mesma licença: pode vender, mas quem receber o programa tem direito ao código-fonte, com as nossas mudanças.
 - Antes de trazer qualquer módulo, conferir a licença NO repositório dele e se ela combina com a do OBS. Anotar nome, versão e licença. Sem isso, não entra.
-- NDI é tecnologia de outra empresa, com termos próprios: ler os termos antes de pôr dentro. Se não der para embutir, avisar o Marcos com clareza.
+- NDI é de outra empresa. O kit é gratuito e os termos permitem levar os arquivos dele no nosso instalador, com condições (link para ndi.video, avisos, termos de uso). Mas ele é fechado e o OBS é GPL:
+  carregar em separado (dinâmico), nunca misturar no nosso código, e confirmar com advogado antes de distribuir. O kit do Zoom também é fechado: só em programa à parte.
 - Manter autoria, texto da licença e o aviso de versão modificada. Não usar nome nem logo do OBS ou do vMix, nem copiar a tela do vMix: função parecida pode, visual igual não.
 - O que for segredo da Brightway fica fora, em programa ou página separada. Antes de vender: advogado.
 
@@ -78,7 +84,7 @@ O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 - O repositório é PÚBLICO: nada de senha, chave de transmissão, token, IP, CNPJ, dado de cliente ou e-mail. Exemplos com a "Produtora Exemplo".
 - Chave de transmissão: o Marcos digita, fica só no PC dele e nunca aparece em log ou relatório.
 - Só com "sim" do Marcos: criar repositório, instalar programa no PC, transmitir em público, gastar dinheiro ou mexer em conta.
-- Em evento de cliente, só nos degraus sombra, troca e titular da etapa 5, sempre com reserva pronta e com o "sim" do Marcos.
+- Em evento de cliente, só nos degraus sombra, troca e titular da etapa 6, sempre com reserva pronta e com o "sim" do Marcos.
 - Evento não para: gravação local junto com a transmissão, reconexão automática e aviso claro de queda.
 - Nunca dizer "pronto" sem prova. Separar: testado de verdade, simulado e não provado.
 - Erro que só acontece no aparelho do Marcos: medir antes de consertar.

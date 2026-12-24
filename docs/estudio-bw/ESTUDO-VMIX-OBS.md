@@ -22,11 +22,27 @@ Plugin citado aqui = código de partida para trazer para dentro, não extensão 
 | Telão, retorno e auxiliar | projetor em tela cheia; DeckLink para programa e prévia | placa DeckLink para o programa quando for crítico: se o OBS cai, o projetor mostra o Windows | médio |
 | Gravar cada câmera separada (ISO) | não vem | plugin Branch Output 1.1.2 (candidato). Source Record NÃO: nota 3,6 e relatos de travar ao fechar no OBS 32 | médio |
 | Várias transmissões ao mesmo tempo | não vem | Branch Output ou Aitum Multistream | médio |
-| NDI | não vem | DistroAV | médio |
+| NDI | não vem | partir do DistroAV (GPL 2) + kit NDI carregado em separado | médio |
 | SRT | tem | NÃO usar com atraso de transmissão: queda reproduzida no OBS 32.1.2 | médio |
 | GC, logo, placar | por fonte de navegador | painel BW (já temos base na MESA) | baixo |
-| Convidado remoto (vMix Call) | não vem | ferramenta de chamada por fora | a definir |
+| Convidado remoto (vMix Call, Zoom) | não vem | ver NDI e reunião, abaixo | alto |
 | Replay com câmera lenta | só básico | NÃO prometer. Se o Marcos vende replay, o vMix fica para esses eventos | alto |
+
+## NDI e reunião on-line (pedido do dono, 24/12)
+| De onde vem | O que dá para receber | Condição | Fonte |
+|---|---|---|---|
+| Teams (Windows) | cada participante, quem fala, galeria e tela dividida, um NDI para cada | administrador da conta libera; depois liga em Configurações > Permissões do aplicativo e na reunião em Transmitir por NDI; os participantes são avisados | support.microsoft.com |
+| Teams, som | junto para todos, ou isolado por pessoa (opção) | mesma liberação | techcommunity.microsoft.com |
+| Zoom | sem NDI por participante confirmado no app comum. O vMix recebe cada participante por integração própria | caminho: kit oficial (Windows Meeting SDK, dados brutos), conta paga, permissão de gravação e aviso na reunião | vmix.com/zoomhelp · devforum.zoom.us |
+| Meet e outros | a janela inteira | captura de janela + som do aplicativo | obsproject.com/kb |
+| Telas e outros PCs | a tela pela rede | ferramenta gratuita NDI Tools no outro PC | ndi.video |
+
+Cuidados:
+- Teams: usar Galeria. Modo Juntos e Galeria grande derrubam os sinais individuais; fixar a pessoa ajuda a manter estável.
+- Som só do aplicativo ainda é BETA no OBS e há relatos de falha com o Teams novo: testar em bancada; reserva = saída de som separada.
+- Muita gente em NDI pesa na rede e no PC: usar cabo, medir com 4 participantes antes de prometer mais.
+- Devolver para a reunião o programa e o som sem a própria pessoa (mix-minus). Sem isso dá eco.
+- Avisar os participantes quando houver gravação ou transmissão.
 
 ## Versão
 - Candidata a congelar: OBS 32.2.2 (14/08/2026), última da linha 32.

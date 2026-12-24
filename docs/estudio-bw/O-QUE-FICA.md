@@ -7,7 +7,9 @@ Preencher com ele na etapa 1. Nada sai sem o "sim" dele.
 |---|---|---|---|
 | Corte com prévia, transições | | | |
 | Câmeras SDI / HDMI | | | |
-| NDI | | | |
+| NDI interno: telas, outros PCs | pedido pelo dono | | entrada nativa, lista automática |
+| Reunião on-line (Teams, Zoom, Meet: qual?) | pedido pelo dono | | botão ADICIONAR REUNIÃO |
+| Devolver imagem e som para a reunião | | | câmera virtual + som sem eco |
 | Celular BW como câmera | | | |
 | GC, logo, placar | | | |
 | Mixer de áudio | | | |

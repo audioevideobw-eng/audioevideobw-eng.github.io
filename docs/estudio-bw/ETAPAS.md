@@ -6,6 +6,7 @@ Meta: aposentar o vMix com um programa só, tudo nativo (edição própria a par
 | 1. Base: uso do vMix + compilar o OBS sem mudar nada + medir | na fila (liberada) | não |
 | 2. Cara BW | bloqueada | não |
 | 3. Nativo 1: corte, GC, logo, celular como câmera | bloqueada | não |
-| 4. Nativo 2: câmeras separadas, várias transmissões, NDI, saídas | bloqueada | não |
-| 5. Validação: bancada → sabotagem → sombra → troca → titular | bloqueada | não |
-| 6. Entrega: um instalador | bloqueada | não |
+| 4. Nativo 2: câmeras separadas, várias transmissões, saídas | bloqueada | não |
+| 5. Nativo 3: NDI e reunião (Teams, Zoom, telas) | bloqueada | não |
+| 6. Validação: bancada → sabotagem → sombra → troca → titular | bloqueada | não |
+| 7. Entrega: um instalador | bloqueada | não |
