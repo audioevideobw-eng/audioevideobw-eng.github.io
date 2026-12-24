@@ -27,3 +27,7 @@ O arquivo que o dono mandou em 23/12 (63 s) mostra 2, 4 e 5; conferir se o aviso
 
 ## Declaração de permissões / Segurança dos dados
 - Áudio e tela: processados só no aparelho, não coletados nem compartilhados. Conferir a ficha "Segurança dos dados" antes de enviar.
+
+## Link do vídeo de demonstração (dono, 23/12 23h31, YouTube não listado)
+https://youtube.com/shorts/W2kJ1PjESJQ
+(É o corte de 70 s da gravação de 22h28. Conferir se abre sem login antes de colar no formulário.)

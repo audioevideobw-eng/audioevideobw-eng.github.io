@@ -6,7 +6,7 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
 
 **Arquivos principais:** assets/bw-ferramentas.js (faixaFirme, travarBorda, toqueDuplo), assets/layout.js
 
-## Regras e erros já vividos nesta área (130)
+## Regras e erros já vividos nesta área (131)
 
 45. Tela cheia por cima da página (editor, folhas): no celular a página de trás precisa SUMIR e TRAVAR (html.ed-aberto: body fixo,
     .bw-shell/.bw-abas escondidos, touchmove e pinça bloqueados fora das áreas que rolam) — no iPhone o topo do editor ficava "travado".
@@ -653,6 +653,14 @@ O que quebra no celular e não aparece no PC: seletor de arquivo que só abre co
   pode derrubar uma ligação que ainda está se formando (trava de 9 s por receptor) — sem isso, em rede lenta a ligação nunca fecha. (d) Teste com duas páginas: página em
   segundo plano não anda o vídeo nem aceita toque → `bring_to_front()` antes de medir; o canal de avisos é imitado (`__BWAoVivoCliente`), a ligação de vídeo é de verdade.
   (e) Mesa: tirar fonte acerta PGM/PIP/prévia; gravando, não tira a que está no ar nem fecha.
+445. ABERTURA DAS FERRAMENTAS (23/12/2026 22h45, dono com vídeo do Xiaomi: "carrega bugado versões antigas e depois abre a versão nova"; assets/modos.js):
+  o HTML de base de cada ferramenta aparecia cru por 2–3 s no celular (sem menu, com textos antigos) até o código da página reescrevê-lo — parecia "versão velha".
+  (a) Cortina no `modos.js` (que toda página carrega no <head>): `html.bw-abrindo body{visibility:hidden}` até o DOMContentLoaded + 1 quadro, trava de 7 s, volta do
+  histórico abre na hora. `opacity:0` + `pointer-events:none`, nunca `display` nem `visibility` (com `visibility:hidden` o navegador não baixa a fonte do texto escondido: ela chegava depois de a
+  cortina abrir, a página redesenhava atrasada e um teste de toque passou a falhar 1 em 4 — achado na mesma noite). (b) HTML de base de página nova = só o que continua valendo depois do
+  código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
+  (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
+  60 q/s parada; estado do ao vivo 4×/s sem transmitir).
 
 ## Pendências abertas (53)
 

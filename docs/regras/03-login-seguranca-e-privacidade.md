@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (108)
+## Regras e erros já vividos nesta área (109)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -546,6 +546,14 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
   é falso alarme com a causa escrita ao lado do ajuste. (d) Teste novo para um bug só vale depois de REPROVAR no código velho (`git worktree` da versão anterior + `RAIZ_TESTE=<pasta>`). (e) Ela não
   substitui celular de verdade nem cobre iPhone, HEVC, foto como take, tela dividida, transição entre camadas, recorte por IA, textos e motions: dizer isso no relatório. (f) Primeiro achado (v141): take que SAI na transição
   tem player só de som no PC e ficava PRETO com a agulha parada — quem desenha take fora da vez pede o quadro ao motor (`quadroSaida`), nunca só ao player.
+445. ABERTURA DAS FERRAMENTAS (23/12/2026 22h45, dono com vídeo do Xiaomi: "carrega bugado versões antigas e depois abre a versão nova"; assets/modos.js):
+  o HTML de base de cada ferramenta aparecia cru por 2–3 s no celular (sem menu, com textos antigos) até o código da página reescrevê-lo — parecia "versão velha".
+  (a) Cortina no `modos.js` (que toda página carrega no <head>): `html.bw-abrindo body{visibility:hidden}` até o DOMContentLoaded + 1 quadro, trava de 7 s, volta do
+  histórico abre na hora. `opacity:0` + `pointer-events:none`, nunca `display` nem `visibility` (com `visibility:hidden` o navegador não baixa a fonte do texto escondido: ela chegava depois de a
+  cortina abrir, a página redesenhava atrasada e um teste de toque passou a falhar 1 em 4 — achado na mesma noite). (b) HTML de base de página nova = só o que continua valendo depois do
+  código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
+  (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
+  60 q/s parada; estado do ao vivo 4×/s sem transmitir).
 
 ## Pendências abertas (13)
 
@@ -572,7 +580,6 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 21/12/2026 23:43 · Claude: Claude (dono: 'deu certo'): E-MAIL DE LOGIN pelo Gmail da BW ligado no Supabase (SMTP próprio, senha de app colada pelo dono); ESQUECI A SENHA testado pelo dono no Android. Receita em docs/METODOS.md.
 - 22/12/2026 16:03 · Claude: Claude (dono: 'Sim'): FOTO COLAGEM — 52 modelos novos de NATAL (35) e ANO NOVO (17), feitos a partir do formato das referências do dono, com desenho e textos próprios; 34 grades, fundos (pinheiro, luzes, noite de neve, xadrez, tricô…), 8 estilos de moldura e dezenas de peças; de novembro a janeiro abrem a lista e o ano se atualiza sozinho. PERSONAGENS VIVOS: Papai e Mamãe Noel, boneco de neve, rena, biscoito e trenó reagem ao toque e acenam no vídeo; tocar no fundo solta neve ou fogos. CARTÃO INTERATIVO em tela cheia e em arquivo .html sem internet, com música de domínio público. Item ATRÁS DAS FOTOS. colagem-natal.js novo, teste_colagem_natal novo. NÃO provado: iPhone real; no iPhone o .html aberto pelo WhatsApp pode ficar parado.
 - 22/12/2026 16:13 · Claude: Claude (dono: 'Sim'): SEGURANÇA (auditoria do relatório da Muse) — rotina dos avisos por e-mail só roda com chave guardada no Vault do banco, resposta sem dado de ninguém e teste limitado a 3 por dia; CONFIRMAÇÃO DE E-MAIL na conta nova, com MANDAR DE NOVO na tela de login; app Android sem a sessão e as chaves de IA no backup do Google; privacidade com todas as empresas que recebem dados (Anthropic faltava) e aviso de incidente; docs/PLANO-INCIDENTE.md. NÃO provado: backup do Android no aparelho.
 - 22/12/2026 16:18 · Claude: Claude (dono: 'Sim'): e-mails de login do Supabase em português (Confirme o seu e-mail na Brightway / Crie uma senha nova na Brightway), cópia em docs/supabase/emails. NÃO provado: recebimento em caixa de entrada real com o texto novo.
@@ -580,3 +587,4 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 - 22/12/2026 23:41 · Claude: Claude (dono: 'sim'): ASSISTENTE — resposta em PDF (botão 📄 PDF, 'faça uma pesquisa e gere um PDF', 'transforma em PDF'; A4 com fontes clicáveis; compartilhar no celular, baixar no PC), bw-resposta-pdf.js novo; o olho de privacidade não esconde mais o preço público achado na pesquisa. Pesquisa conferida no ar com perguntas reais (estudos e internet). NÃO provado: iPhone real.
 - 23/12/2026 02:25 · Claude: Claude (dono: 'passei raiva tentando abrir um PDF… faça tudo'): BW PDF ganhou a aba 📖 LER — leitor no aparelho: rolar, zoom (botões e pinça), ir para a página, buscar no texto com a ocorrência marcada, tela cheia (no celular já abre assim), compartilhar, PDF com senha e volta à página onde parou; PDF grande não pesa (só desenha as páginas de perto). App instalado no computador passa a aparecer no 'Abrir com' de PDF (manifest file_handlers). pdf-ler.js e teste_pdf_ler novos. NÃO provado: aparelho real; pinça só no dedo de verdade.
 - 23/12/2026 21:38 · Claude: Claude (dono: 'termine esta parte… faça seu próprio relatório e testes profissionais atrás de erros… publiquem em seguida'): REC BW MESA fechada — PRÉVIA antes do corte (toque escolhe, CORTAR/Enter põe no ar), VOLUME por fonte, 4 CENAS (fonte, PIP, GC e logo). CAÇA A ERROS: (1) segurança — o painel de controle montava HTML com o que o outro aparelho mandava; agora só ajustes de lista fixa, por texto; (2) o celular derrubava a ligação que ainda se formava a cada 'oi' repetido (trava de 9 s); (3) comandos e identificadores conferidos por formato e faixa. teste_gravador: 115 conferências, 0 falhas (comandos tortos, estado malicioso, código repetido, 7ª fonte, tirar fonte no ar, religar celular). Regra 443. Relatório docs/relatorios-area/2026-12-23-plataforma-rec-bw-ao-vivo-controle-mesa.md. NÃO provado: aparelhos, OBS e canal de avisos reais.
+- 23/12/2026 22:57 · Claude: Claude (dono, com vídeo do Xiaomi: 'carrega bugado versões antigas e depois abre a versão nova… teste de otimização do app'): ABERTURA — cortina no modos.js: o HTML de base das ferramentas não aparece mais cru (era a 'versão antiga' de 2–3 s); fica um sinal de carregando até o código da página rodar, com trava de 7 s. DESEMPENHO medido nas 84 páginas (medir_desempenho.py novo): roda da página principal parada deixa de desenhar a 60 q/s (20/s, zero escondida); relógio do ao vivo do REC BW só transmitindo. teste_abertura.py novo (10 páginas em rede lenta, 0 quadro cru). Regra 445. Relatório com achados e 3 propostas que esperam o 'sim' (sw.js cache primeiro para arquivo com ?v=, modelos da colagem sob demanda, assistente depois da abertura): docs/relatorios-area/2026-12-23-plataforma-desempenho-abertura.md. NÃO provado: aparelho do dono.

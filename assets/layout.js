@@ -776,7 +776,13 @@ window.BWAssistente = window.BWAssistente || {
 (function () {
   if (!window.BWCartao && !document.querySelector('script[src*="bw-cartao.js"]')) { var c = document.createElement("script"); c.src = "assets/bw-cartao.js?v=1"; c.defer = true; document.head.appendChild(c); }   /* parcelas do cartão: o assistente usa as mesmas contas dos LANÇAMENTOS */
   if (window.BWLanca || document.querySelector('script[src*="bw-agente.js"]')) return;
-  var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=38"; s.defer = true; document.head.appendChild(s);
+  /* 23/12 (medição de desempenho, dono: "sim"): o assistente (160 KB) entra DEPOIS que a página abriu e o aparelho ficou livre — antes disputava a abertura
+     de toda ferramenta. Quem precisar dele antes chama window.__bwAgenteJa(). */
+  var posto = false, por = function () { if (posto) return; posto = true; var s = document.createElement("script"); s.src = "assets/bw-agente.js?v=38"; s.defer = true; document.head.appendChild(s); };
+  var folga = function () { if (window.requestIdleCallback) requestIdleCallback(por, { timeout: 2500 }); else setTimeout(por, 600); };
+  window.__bwAgenteJa = por;
+  if (document.readyState === "complete") folga(); else window.addEventListener("load", folga);
+  setTimeout(por, 6000);   /* página que nunca termina de carregar (vídeo, mapa): o assistente entra assim mesmo */
 })();
 
 /* 18/11: SETAS de abrir/fechar seções (data-seta). Fechada por padrão com data-seta-padrao="fechada"; a escolha fica em ui_dobras. */

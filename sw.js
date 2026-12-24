@@ -4,7 +4,7 @@
    - fontes de dados (milhas.json): network-first, cai no cache sem rede
    - APIs externas (BCB, er-api): NUNCA cacheadas — passam direto
    Versão no nome do cache: subir CACHE a cada publicação de conteúdo. */
-const CACHE = "bw-mesa-v542";
+const CACHE = "bw-mesa-v543";
 /* 11/12/2026 (dono: "o app parece pesado e lento ao abrir"): a lista tinha 42 arquivos (2,9 MB) que o aparelho baixava de novo A CADA
    publicação do site, junto com a abertura do app. Agora só o mínimo entra na instalação; cada página visitada continua sendo
    guardada na hora (rede primeiro, abaixo) e abre sem internet depois. */
@@ -16,6 +16,15 @@ const SHELL = [
   "./icons/apple-touch-icon.png",
 ];
 
+/* 23/12/2026 (dono, com vídeo do aparelho: ferramentas demorando a abrir → "sim"): CÓDIGO COM VERSÃO (.js/.css com ?v=) sai do APARELHO na hora e é
+   conferido na rede POR TRÁS (a resposta nova fica guardada para a próxima abertura). As PÁGINAS continuam "rede primeiro" — são elas que trazem o ?v=
+   novo, então código velho não gruda: arquivo mudado com ?v= novo é outro endereço; arquivo mudado SEM subir o ?v= dura no máximo UMA abertura.
+   Este guarda-volumes não é apagado a cada publicação (senão o ganho sumia toda vez); ao guardar uma versão, as outras versões do mesmo arquivo saem. */
+const ATIVOS = "bw-ativos-v1";
+function limparVersoes(c, url) {
+  return c.keys().then(ks => Promise.all(ks.filter(k => { const u = new URL(k.url); return u.pathname === url.pathname && u.search !== url.search; }).map(k => c.delete(k)))).catch(() => {});
+}
+
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -23,7 +32,7 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil(
     caches.keys()
-      .then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x))))
+      .then(k => Promise.all(k.filter(x => x !== CACHE && x !== ATIVOS).map(x => caches.delete(x))))
       .then(() => self.clients.claim())
   );
 });
@@ -46,6 +55,21 @@ self.addEventListener("fetch", e => {
         }).catch(() => hit);
         return hit || rede;
       })
+    );
+    return;
+  }
+
+  /* código com versão: do aparelho na hora + conferência por trás (ver ATIVOS no alto) */
+  if (url.origin === location.origin && /\.(js|css)$/.test(url.pathname) && /[?&]v=[0-9a-z]/i.test(url.search)) {
+    e.respondWith(
+      caches.open(ATIVOS).then(c => c.match(e.request).then(hit => {
+        const rede = fetch(e.request, { cache: "no-cache" }).then(r => {
+          if (r && r.ok) { const cp = r.clone(); c.put(e.request, cp).then(() => limparVersoes(c, url)); }
+          return r;
+        });
+        if (hit) { e.waitUntil(rede.catch(() => {})); return hit; }
+        return rede.catch(() => caches.match(e.request, { ignoreSearch: true }).then(x => x || Response.error()));
+      }))
     );
     return;
   }

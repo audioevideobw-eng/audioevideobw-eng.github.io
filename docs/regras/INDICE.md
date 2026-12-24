@@ -6,11 +6,11 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 |---|---|---|---|
 | docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 65 | 56 KB |
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 54 | 41 KB |
-| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 108 | 88 KB |
+| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 109 | 90 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 33 | 29 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 70 | 55 KB |
-| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 130 | 112 KB |
-| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 178 | 154 KB |
+| docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 131 | 114 KB |
+| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 178 | 155 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 36 | 36 KB |
 | docs/regras/09-app-pc-electron-e-instalador.md | App BW do PC (Electron, motor, atualização, BW-Setup.exe) | 31 | 38 KB |
 | docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 14 | 20 KB |
@@ -37,7 +37,7 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | docs/regras/eventos-e-gestao-de-pessoas.md | Eventos, equipe, cadastros e presença (BW EVENTOS) | 6 | 10 KB |
 | docs/regras/crm-funil-e-agente-de-vendas.md | CRM, funil, agente de vendas e redes sociais | 7 | 11 KB |
 | docs/regras/conexoes-e-mural.md | Conexões entre contas e Mural | 2 | 11 KB |
-| docs/regras/agenda-e-pagina-principal.md | Agenda, página principal, atalhos e ambientes | 18 | 20 KB |
+| docs/regras/agenda-e-pagina-principal.md | Agenda, página principal, atalhos e ambientes | 18 | 21 KB |
 | docs/regras/assistente.md | O assistente (antes Tio Cláudio) e comandos por voz | 24 | 27 KB |
 | docs/regras/bw-hub-pro-apps-e-planos.md | BW Hub Pro (apps), apps independentes, planos PRO e vouchers | 7 | 15 KB |
 | docs/regras/investimentos-e-gestao-de-casa.md | Investimentos e gestão da casa | 8 | 15 KB |

@@ -290,3 +290,6 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 ## Desempenho (23/12 noite) — ver docs/relatorios-area/2026-12-23-plataforma-desempenho-abertura.md
 - Propostas A (sw.js cache primeiro para arquivo com ?v=), B (modelos da colagem/álbum sob demanda), C (assistente depois da abertura): esperam o "sim" do dono.
 - Laços permanentes: 3d.html, telas.html, motion.html, motions.html; bw-livre.js (alças 30×/s). Editor de vídeo/controle: pedir ao projeto do EDITOR.
+- 24/12 00h: propostas A (sw.js) e C (assistente depois da abertura) FEITAS; B feita pela causa real (o grão das 8 fotos de exemplo da colagem, não os modelos de Natal). Falta medir o Álbum 3D (2,8 s) do mesmo jeito.
+- Referências com `?v=` DENTRO de arquivos .js (layout.js → bw-agente.js?v=38 etc.) não são subidas pelo fechar.py: com o sw novo ficam no máximo uma abertura atrasadas. Melhorar o fechar.py para subir também essas.
+- Play: link do vídeo recebido (docs/app-android/PLAY-DECLARACAO-GRAVADOR-DE-TELA.md). Próximo passo: levar o gravador para a versão da loja e preencher o formulário — parar antes de enviar e pedir o "sim". Som interno ainda sem prova com mídia tocando.

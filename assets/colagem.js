@@ -297,11 +297,12 @@
       default: ceu("#1a1a2e", "#3e1f47"); for (var l = 0; l < 6; l++) { var g2 = x.createLinearGradient(W * (0.2 + l * 0.13), 0, W * 0.5, H); g2.addColorStop(0, ["rgba(120,200,255,.55)", "rgba(255,120,200,.5)", "rgba(255,230,120,.5)"][l % 3]); g2.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g2; x.beginPath(); x.moveTo(W * (0.2 + l * 0.13), 0); x.lineTo(W * (0.1 + l * 0.16), H); x.lineTo(W * (0.25 + l * 0.16), H); x.fill(); } x.fillStyle = "#0a0a12"; for (var p = 0; p < 26; p++) { x.beginPath(); x.arc(p / 26 * W + h(p) * 12, H * 0.92, W * 0.03, 0, TAU); x.fill(); x.fillRect(p / 26 * W + h(p) * 12 - W * 0.02, H * 0.92, W * 0.04, H * 0.08); }
     }
     /* grão de foto de verdade */
-    var d = x.getImageData(0, 0, W, H), a = d.data; for (var n = 0; n < a.length; n += 4) { var r = (h(n * 0.37 + i) - 0.5) * 18; a[n] += r; a[n + 1] += r; a[n + 2] += r; } x.putImageData(d, 0, 0);
+    /* 23/12 (desempenho): o grão usava um seno por ponto (480 mil por foto × 8 fotos = a maior travada ao abrir a colagem); agora é uma conta de inteiros, igual a cada vez */
+    var d = x.getImageData(0, 0, W, H), a = d.data, sg = ((i + 1) * 2654435761) >>> 0; for (var n = 0; n < a.length; n += 4) { sg = (Math.imul(sg, 1664525) + 1013904223) >>> 0; var r = ((sg >>> 24) / 255 - 0.5) * 18; a[n] += r; a[n + 1] += r; a[n + 2] += r; } x.putImageData(d, 0, 0);
     var v = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.28)"); x.fillStyle = v; x.fillRect(0, 0, W, H);
     return c;
   }
-  function amostras() { if (!AMOSTRAS) { AMOSTRAS = []; for (var i = 0; i < 8; i++) AMOSTRAS.push({ cv: cena(i, i % 3 === 1 ? 600 : 800, i % 3 === 1 ? 800 : 600), amostra: true }); } return AMOSTRAS; }
+  function amostras() { if (!AMOSTRAS) { AMOSTRAS = []; for (var i = 0; i < 8; i++) (function (i) { var o = { amostra: true }, c = null; Object.defineProperty(o, "cv", { enumerable: true, get: function () { return c || (c = cena(i, i % 3 === 1 ? 600 : 800, i % 3 === 1 ? 800 : 600)); } }); AMOSTRAS.push(o); })(i); }   /* cada foto de exemplo só é desenhada quando alguém a usa */ return AMOSTRAS; }
 
   /* ================= ESTADO ================= */
   var FOTOS = {};        // id → { cv (≤ 2400 px), w, h, mini, nome }

@@ -16,7 +16,7 @@ threading.Thread(target=srv.serve_forever, daemon=True).start(); BASE = "http://
 SUPA = "window.supabase={createClient:function(){return{auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},from:()=>({select:()=>({eq:()=>({maybeSingle:async()=>({data:null})})})}),channel:()=>({on(){return this},subscribe(){return this}}),removeChannel(){}}}}"
 # espião: a cada quadro até a página ficar pronta, anota se o conteúdo estava à vista
 ESPIA = """(()=>{window.__ab={cru:0,quadros:0,dcl:0,abriu:0};addEventListener('DOMContentLoaded',()=>{__ab.dcl=performance.now()});
- const olha=()=>{const b=document.body;if(b){const v=getComputedStyle(b).visibility!=='hidden';__ab.quadros++;if(v&&!__ab.dcl)__ab.cru++;if(v&&!__ab.abriu)__ab.abriu=performance.now()}if(!__ab.abriu||performance.now()-__ab.abriu<400)requestAnimationFrame(olha)};requestAnimationFrame(olha)})()"""
+ const olha=()=>{const b=document.body;if(b){const v=getComputedStyle(b).opacity!=='0';__ab.quadros++;if(v&&!__ab.dcl)__ab.cru++;if(v&&!__ab.abriu)__ab.abriu=performance.now()}if(!__ab.abriu||performance.now()-__ab.abriu<400)requestAnimationFrame(olha)};requestAnimationFrame(olha)})()"""
 PAGS = ["index.html", "fotos.html", "colagem.html", "marketing.html", "gravador.html", "pdf.html", "negocio.html", "ferramentas.html", "criador.html", "lancamentos.html"]
 with sync_playwright() as p:
     nav = p.chromium.launch(args=["--no-sandbox"])
@@ -30,7 +30,7 @@ with sync_playwright() as p:
             return r.continue_()
         ctx.route("**/*", rota); ctx.add_init_script(ESPIA); pg = ctx.new_page(); er = []; pg.on("pageerror", lambda e, er=er: er.append(str(e)[:70]))
         pg.goto(BASE + pag, wait_until="load", timeout=60000); pg.wait_for_timeout(700); a = pg.evaluate("__ab")
-        vis = pg.evaluate("getComputedStyle(document.body).visibility!=='hidden' && !document.documentElement.classList.contains('bw-abrindo')")
+        vis = pg.evaluate("getComputedStyle(document.body).opacity!=='0' && !document.documentElement.classList.contains('bw-abrindo')")
         ok(a["cru"] == 0 and a["dcl"] > 300 and vis and 0 < a["abriu"] - a["dcl"] < 1500, f"{pag}: nada do HTML cru aparece antes de o código rodar ({a['dcl']:.0f} ms) e a página abre {a['abriu'] - a['dcl']:.0f} ms depois")
         ctx.close()
     # arquivo travado: a cortina cai sozinha em 7 s (nunca prende a tela)
@@ -42,6 +42,6 @@ with sync_playwright() as p:
     ctx.route("**/*", rota2); pg = ctx.new_page(); t0 = time.time()
     try: pg.goto(BASE + "calc.html", wait_until="commit", timeout=20000)
     except Exception: pass
-    pg.wait_for_timeout(3000); escondida = pg.evaluate("document.documentElement.classList.contains('bw-abrindo')"); pg.wait_for_timeout(5200); aberta = pg.evaluate("!document.documentElement.classList.contains('bw-abrindo') && getComputedStyle(document.body).visibility!=='hidden'")
+    pg.wait_for_timeout(3000); escondida = pg.evaluate("document.documentElement.classList.contains('bw-abrindo')"); pg.wait_for_timeout(5200); aberta = pg.evaluate("!document.documentElement.classList.contains('bw-abrindo') && getComputedStyle(document.body).opacity!=='0'")
     ok(escondida and aberta, f"arquivo de fora travado: aos 3 s ainda espera, aos 8 s a página já apareceu sozinha ({escondida}, {aberta})"); ctx.close(); nav.close()
 print("✅ 0 falhas" if not falhas else f"FALHAS: {falhas}"); raise SystemExit(1 if falhas else 0)
