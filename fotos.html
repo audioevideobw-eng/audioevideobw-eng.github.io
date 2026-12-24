@@ -32,12 +32,12 @@ html.ed-aberto body{position:fixed;left:0;right:0;width:100%}
 html.ed-aberto .bw-shell,html.ed-aberto .bw-abas,html.ed-aberto .bw-menu{display:none!important}
 .ed button,.ed input,.ed select,.ed textarea,.mk button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .ed input,.ed textarea{-webkit-user-select:text;user-select:text}
-.ed-top{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));border-bottom:1px solid rgba(245,241,234,.07);background:#090c12}
+.ed-top{flex:none;position:relative;z-index:3;display:flex;align-items:center;gap:6px;padding:8px 10px;padding-top:max(8px,calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)));border-bottom:1px solid rgba(245,241,234,.07);background:#090c12}
 .ed-top .esp{flex:1}
-html.ed-safari .ed-top{padding-top:calc(max(12px,env(safe-area-inset-top)) + 44px);background:#090c12}
+html.ed-safari .ed-top{padding-top:calc(max(12px,calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px))) + 44px);background:#090c12}
 /* 22/11 (dono: "no iPhone ainda fica o desfoque em cima"): o Safari novo (vidro "Liquid Glass") desfoca uma faixa MAIOR que a de antes —
    a barra desce mais 48 px e a faixa de cima vira um bloco liso da mesma cor (o vidro só "desfoca" cor lisa = não aparece nada). */
-html.ed-safari .ed-top::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(max(12px,env(safe-area-inset-top)) + 44px);background:#090c12;pointer-events:none;z-index:-1}
+html.ed-safari .ed-top::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(max(12px,calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px))) + 44px);background:#090c12;pointer-events:none;z-index:-1}
 html.ed-safari .ed{background:#090c12}
 .ed-b{min-width:40px;height:40px;border-radius:12px;border:1px solid rgba(245,241,234,.14);background:rgba(255,255,255,.04);color:var(--bw-marfim);
   display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;font:600 11.5px var(--bw-font-texto);letter-spacing:.05em;cursor:pointer;white-space:nowrap}
@@ -218,7 +218,7 @@ textarea.c-campo{min-height:56px;resize:vertical}
 .ed-abas button.on svg{filter:drop-shadow(0 0 6px rgba(255,255,255,.55))}
 
 /* iPhone: com viewport-fit=cover a página começa por baixo da barra de status — a entrada desce a área segura (senão o topo fica embaçado) */
-body{padding-top:env(safe-area-inset-top,0px)}
+body{padding-top:calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px))}
 /* 22/11 — TELA DE ENTRADA com BIBLIOTECA (assets/fotos-inicio.js): a foto é o assunto — palco grande + biblioteca ao lado (embaixo no celular) */
 .fi-casca{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;min-height:calc(100vh - 70px)}
 @media (max-width:900px){.fi-casca{grid-template-columns:minmax(0,1fr);min-height:0}}
@@ -461,7 +461,7 @@ body{padding-top:env(safe-area-inset-top,0px)}
 }
 body .bwl-caixa,body .bwl-alca{border-color:#fff}   /* 22/12: camada escolhida com alças brancas (só aqui; bw-livre.js é de várias ferramentas) */
 </style>
-<script src="assets/modos.js?v=22"></script>
+<script src="assets/modos.js?v=23"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>

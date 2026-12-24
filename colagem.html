@@ -126,7 +126,7 @@
 html.fc-cel,html.fc-cel body{overflow:hidden!important;height:100%}
 html.fc-cel .so-cel{display:inline-flex!important}html.fc-cel div.so-cel{display:none!important}
 html.fc-cel .bw-foco-barra,html.fc-cel .bwg-fab,html.fc-cel .bwf-opcp,html.fc-cel .bwf-vz,html.fc-cel #fcFmt,html.fc-cel .fc-info,html.fc-cel .fc-topo h1,html.fc-cel .fc-topo .rot,html.fc-cel:not(.fc-tela) .fc-play,html.fc-cel .fc-g>h4{display:none!important}
-html.fc-cel .wrap{position:fixed;inset:0;z-index:80;max-width:none;margin:0;padding:env(safe-area-inset-top) 0 0;background:#0b0d12;display:flex!important;flex-direction:column;box-sizing:border-box}
+html.fc-cel .wrap{position:fixed;inset:0;z-index:80;max-width:none;margin:0;padding:calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)) 0 0;background:#0b0d12;display:flex!important;flex-direction:column;box-sizing:border-box}
 html.fc-cel .fc-topo{order:0!important;flex:none;flex-wrap:nowrap;gap:6px;margin:0;padding:5px 8px;justify-content:flex-start}
 html.fc-cel .fc-topo .fc-bt{min-height:38px;min-width:40px;padding:0 9px;border-radius:12px;font-size:15px}
 html.fc-cel #fcPrev{margin-left:auto;font-size:11px;padding:0 12px}html.fc-cel #fcSair{font-size:22px;border-color:transparent;background:none}
@@ -181,7 +181,7 @@ html.fc-cel #fcProjetos{max-height:30vh;overflow:auto}html.fc-cel #fcProjetos .f
   html.fc-cel .fc-topo{grid-column:2;grid-row:1}html.fc-cel .fc-palco{grid-column:1;grid-row:1/4}html.fc-cel .fc-lado{grid-column:2;grid-row:2;max-height:none!important}html.fc-cel .fc-abas{grid-column:2;grid-row:3}
 }
 /* PREVIEW em tela cheia (celular e PC) */
-html.fc-tela .fc-palco,html.fc-cel.fc-tela .fc-palco{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:9700!important;background:#05070b!important;border-radius:0;outline:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px!important;padding:calc(6px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box;margin:0!important}
+html.fc-tela .fc-palco,html.fc-cel.fc-tela .fc-palco{position:fixed!important;inset:0!important;width:auto!important;height:auto!important;z-index:9700!important;background:#05070b!important;border-radius:0;outline:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px!important;padding:calc(6px + calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px))) 6px calc(10px + env(safe-area-inset-bottom))!important;box-sizing:border-box;margin:0!important}
 html.fc-tela body{overflow:hidden}html.fc-tela .fc-info,html.fc-tela .bwf-opcp,html.fc-tela .bwg-fab,html.fc-tela .fc-play .rot,html.fc-tela .bw-foco-barra{display:none!important}
 html.fc-tela .wrap{z-index:9700!important}html.fc-tela .so-tela{display:inline-flex!important}
 html.fc-tela .fc-play{max-width:720px;padding:0 8px;box-sizing:border-box;gap:8px}html.fc-tela .fc-play .fc-bt{min-height:44px;min-width:46px}
@@ -196,10 +196,10 @@ html .fc-bt.pri:not(#z){background:#fff!important;color:#111!important;border-co
 .fc-play input[type=range],.fc-prop input[type=range],.fc-tx input[type=range],.fc-folha progress{accent-color:#fff}
 .fc-md i,.fc-mods .rl-bloco,.fc-folha h3{color:#fff!important}.fc-mods .rl-bloco{border-color:rgba(255,255,255,.25)!important}.fc-ft.usada{border-color:#fff}.fc-ft i{background:#fff}.fc-palco.sobre{outline-color:#fff}.fc-fant.ok{border-color:#fff}
 body .bwl-caixa,body .bwl-alca{border-color:#fff}
-.fc-vivo{position:fixed;inset:0;z-index:9900;background:#07090e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.fc-vivo{position:fixed;inset:0;z-index:9900;background:#07090e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)) 0 env(safe-area-inset-bottom)}
 .fc-vivo canvas{display:block;touch-action:manipulation;cursor:pointer}.fc-vbar{display:flex;gap:8px}.fc-vbar .fc-bt{min-height:44px}
 </style>
-<script src="assets/modos.js?v=22"></script>
+<script src="assets/modos.js?v=23"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>

@@ -298,6 +298,7 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
   R.classList.add("ios-app");
   var st = document.createElement("style");
   st.textContent = "#bwTopoIos{position:fixed;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 12px);z-index:2147483000;pointer-events:none;background:#0b0c10}" +
+    "html.ios-app{--bw-ios-topo:12px}" +   /* 24/12 (dono no iPhone: "abaixe os ícones da parte superior que estão cortando"): a faixa acima cobre 12 px a mais que a área do relógio; tela FIXA em tela cheia (colagem, câmera, editor de fotos) soma esta medida ao seu topo */
     "html.ios-app .va,html.ios-app .ma{padding-top:calc(env(safe-area-inset-top,0px) + 12px)}html.ios-app body{padding-top:12px}html.ios-app.bw-foco .bw-foco-barra{top:12px}";
   (document.head || R).appendChild(st);
   function cor() { var b = document.body; if (!b) return "#0b0c10"; var c = getComputedStyle(b).backgroundColor;

@@ -20,7 +20,7 @@
     ".pl-pgs{display:block;overflow-x:auto;touch-action:pan-x pan-y}.pl-p{position:relative;margin:0 auto 10px;background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden}" +
     ".pl-p canvas{display:block;width:100%;height:100%}.pl-p .pl-n{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:99px;background:rgba(0,0,0,.55);color:#fff;font:700 11px Inter,sans-serif;pointer-events:none}" +
     ".pl-m{position:absolute;background:rgba(255,196,0,.42);border-radius:2px;pointer-events:none}.pl-m.at{background:rgba(255,120,0,.55);outline:2px solid #ff7a00}" +
-    "[data-painel=ler].pl-cheia{position:fixed;inset:0;z-index:9000;overflow:auto;margin:0;padding:calc(env(safe-area-inset-top,0px) + 6px) 8px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--m-fundo,#0B1222);-webkit-overflow-scrolling:touch}" +
+    "[data-painel=ler].pl-cheia{position:fixed;inset:0;z-index:9000;overflow:auto;margin:0;padding:calc(calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)) + 6px) 8px calc(env(safe-area-inset-bottom,0px) + 12px);background:var(--m-fundo,#0B1222);-webkit-overflow-scrolling:touch}" +
     ".pl-senha{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.pl-senha input{flex:1 1 160px;height:44px;border-radius:10px;border:1px solid var(--m-linha,rgba(255,255,255,.18));background:var(--m-cartao,rgba(255,255,255,.05));color:var(--m-texto,#E6ECF7);font-size:16px;padding:0 10px}";
     document.head.appendChild(st); }
   S.innerHTML = '<label class="tf-soltar pl-arq" id="lSolta"><b>Escolha o PDF para ler</b><br>ou arraste para cá — abre na hora, sem enviar para lugar nenhum<input type="file" id="lArq" accept="application/pdf,.pdf"></label>' +

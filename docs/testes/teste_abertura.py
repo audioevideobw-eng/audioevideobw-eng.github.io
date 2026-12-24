@@ -33,6 +33,12 @@ with sync_playwright() as p:
         vis = pg.evaluate("getComputedStyle(document.body).opacity!=='0' && !document.documentElement.classList.contains('bw-abrindo')")
         ok(a["cru"] == 0 and a["dcl"] > 300 and vis and 0 < a["abriu"] - a["dcl"] < 1500, f"{pag}: nada do HTML cru aparece antes de o código rodar ({a['dcl']:.0f} ms) e a página abre {a['abriu'] - a['dcl']:.0f} ms depois")
         ctx.close()
+    # iPhone com o app instalado (?iosapp=1): a faixa fixa do topo não pode cobrir os botões de cima das telas em tela cheia (dono, 24/12: "ícones cortando")
+    ctx = nav.new_context(viewport={"width": 390, "height": 844}, service_workers="block", has_touch=True, is_mobile=True, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1")
+    ctx.route("**/*", lambda r, q=None: r.fulfill(body=SUPA, content_type="application/javascript") if ("supabase" in r.request.url and r.request.url.endswith(".js")) else (r.continue_() if r.request.url.startswith(BASE) else r.abort()))
+    pg = ctx.new_page(); pg.goto(BASE + "colagem.html?iosapp=1", wait_until="load"); pg.wait_for_timeout(1500)
+    r = pg.evaluate("(()=>{const f=document.getElementById('bwTopoIos').getBoundingClientRect().bottom,b=[...document.querySelectorAll('.fc-topo .fc-bt')].filter(e=>e.offsetParent).map(e=>e.getBoundingClientRect().top);return [f,Math.min(...b),b.length]})()")
+    ok(r[2] >= 4 and r[0] >= 11 and r[1] >= r[0], f"iPhone instalado, FOTO COLAGEM: os botões de cima começam abaixo da faixa do topo (faixa até {r[0]:.0f}, botões em {r[1]:.0f})"); ctx.close()
     # arquivo travado: a cortina cai sozinha em 7 s (nunca prende a tela)
     ctx = nav.new_context(viewport={"width": 390, "height": 800}, service_workers="block")
     def rota2(r, req=None):

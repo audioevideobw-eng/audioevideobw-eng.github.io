@@ -43,7 +43,7 @@
 .pg-vazio{grid-column:1/-1;padding:26px 16px;border:1px dashed rgba(245,241,234,.2);border-radius:18px;text-align:center;color:var(--bw-texto-2);font:500 14px/1.5 Inter,sans-serif}
 .pg-folha{position:fixed;inset:0;z-index:1300;background:rgba(4,6,10,.7);display:flex;justify-content:flex-end}
 .pg-folha[hidden]{display:none}
-.pg-cx{width:min(560px,100%);height:100%;box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#10141c;border-left:1px solid rgba(183,156,255,.35);padding:14px 16px calc(20px + env(safe-area-inset-bottom));padding-top:max(14px,env(safe-area-inset-top));color:#F5F1EA;font:500 13.5px/1.45 Inter,sans-serif}
+.pg-cx{width:min(560px,100%);height:100%;box-sizing:border-box;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#10141c;border-left:1px solid rgba(183,156,255,.35);padding:14px 16px calc(20px + env(safe-area-inset-bottom));padding-top:max(14px,calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)));color:#F5F1EA;font:500 13.5px/1.45 Inter,sans-serif}
 .pg-cab{display:flex;align-items:center;gap:8px;margin-bottom:10px}.pg-cab b{flex:1;font:800 13px Inter,sans-serif;letter-spacing:.1em}
 .pg-chat{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
 .pg-msg{max-width:88%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -113,7 +113,7 @@ html.pg-aberto,html.pg-aberto body{overflow:hidden}
 @media (max-width:480px){.pc-hero{height:290px}.pc-seta{display:none}.pc-car{margin:0 -16px}}
 
 </style>
-<script src="assets/modos.js?v=22"></script>
+<script src="assets/modos.js?v=23"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>

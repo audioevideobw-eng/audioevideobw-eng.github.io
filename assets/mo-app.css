@@ -3,7 +3,7 @@ html.mo-app,html.mo-app body{height:100%;overflow:hidden;overscroll-behavior:non
 html.mo-app body{background:#0b0c10}
 html.mo-app .bw-foco-barra,html.mo-app .bwg-fab,html.mo-app .bw-abas{display:none!important}
 html.mo-app .wrap.ma-escondido{position:absolute!important;left:-9999px;top:0;width:360px;height:1px;overflow:hidden;visibility:hidden}
-.ma{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:52px minmax(0,1fr) 46px auto 78px;background:#0b0c10;color:#F5F1EA;font-family:Inter,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ma{position:fixed;inset:0;z-index:50;display:grid;grid-template-rows:52px minmax(0,1fr) 46px auto 78px;background:#0b0c10;color:#F5F1EA;font-family:Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)) 0 env(safe-area-inset-bottom)}
 .ma svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ma-sp{flex:1}
 .ma-topo{display:flex;align-items:center;gap:8px;padding:0 10px}
@@ -79,12 +79,12 @@ html.mo-app .mo-tl-corpo .mo-vazio{position:sticky;left:0;width:max-content;max-
 .ma-sheet-corpo #moLivre[hidden]{display:none}
 .ma-faixa[data-ctx="item"] .ma-etq{background:rgba(182,255,59,.18);color:#d8ff8f}
 /* aviso por cima, sem pegar o toque */
-html.mo-app .mo-aviso{position:fixed;left:12px;right:12px;top:calc(56px + env(safe-area-inset-top));z-index:70;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;background:rgba(16,40,30,.92)}
+html.mo-app .mo-aviso{position:fixed;left:12px;right:12px;top:calc(56px + calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)));z-index:70;margin:0;box-shadow:0 8px 24px rgba(0,0,0,.5);backdrop-filter:none;background:rgba(16,40,30,.92)}
 html.mo-app .mo-folha{z-index:9000}
 /* a coluna da grade nunca cresce com a prévia (no 16:9 ela empurrava a faixa para fora da tela) */
 .ma{grid-template-columns:minmax(0,1fr)}.ma>*{min-width:0}.ma-tela{overflow:hidden}
 /* veio do editor de vídeo: o "⟵ Linha do tempo" vira um selo pequeno em cima da prévia (o texto longo some) */
-.ma #bwcrVolta{position:absolute;top:calc(56px + env(safe-area-inset-top));left:10px;right:auto;z-index:8;padding:0;border:0;background:transparent}
+.ma #bwcrVolta{position:absolute;top:calc(56px + calc(env(safe-area-inset-top, 0px) + var(--bw-ios-topo, 0px)));left:10px;right:auto;z-index:8;padding:0;border:0;background:transparent}
 .ma #bwcrVolta b{display:none}.ma #bwcrVolta a{background:rgba(20,40,80,.85);border-color:rgba(255,255,255,.28)}
 
 /* 22/11: enquanto o app não monta, a tela antiga NÃO aparece (fundo escuro com um ponto girando) */
