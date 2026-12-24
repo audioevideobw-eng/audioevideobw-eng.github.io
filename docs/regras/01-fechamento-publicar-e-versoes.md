@@ -6,7 +6,7 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
 
 **Arquivos principais:** sw.js, docs/vigia/vigia.py, AGENTS.md, todas as *.html (links ?v=)
 
-## Regras e erros já vividos nesta área (66)
+## Regras e erros já vividos nesta área (67)
 
 12. Mesma versão `?v=` de CSS/JS em todas as páginas + `CACHE` do sw.js subido (auto).
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
@@ -377,6 +377,11 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
   se o navegador recusa essa chamada tardia, a resposta inteira falha e NENHUM `.js/.css` com `?v=` chega à página (só na 2ª abertura, quando existe cópia). Solução: pedir a espera
   de forma síncrona no começo do tratador (promessa que se solta depois), `try/catch` em volta, e `.catch(() => fetch(e.request))` no fim de todo `respondWith` que usa cache.
   A causa NÃO foi vista no Safari (aqui não há WebKit): é a leitura do código que bate com o sintoma; só o aparelho confirma. Área: fechamento/versões (sw.js).
+448. **Conserto do service worker não pode depender do código que ele mesmo entrega (24/12/2026, iPhone do dono: no app INSTALADO a Foto colagem seguia preta horas depois da regra 447,
+  enquanto no Safari abria).** O app instalado tem service worker e guarda-volumes PRÓPRIOS; se o que está lá derruba os `.js/.css`, o `register("sw.js")` (que vive nesses arquivos) nunca
+  roda e o aparelho não sai do defeito. Solução: trecho `<script id="bwSocorro">` DENTRO de toda página (posto pelo `docs/automacoes/seguranca-paginas.py`, junto do CSP): pede a versão nova
+  do sw.js a cada abertura e, se um `.js/.css` com `?v=` do próprio site falhar COM internet, tira o service worker e o guarda-volumes de código (`bw-ativos*`) e recarrega (máx. 2 por sessão).
+  Teste: `teste_sw.py` registra um service worker estragado e a página tem de abrir sozinha (reprova sem o trecho). Continua sem Safari aqui: só o aparelho confirma. Área: fechamento/versões.
 
 ## Pendências abertas (2)
 
@@ -388,7 +393,6 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 13:20 · Claude (dono: "uma área onde todo o material estará lá, com nome e o PDF disponível para download" — link único do ManyChat): materiais.html?m=todos = TODOS OS MATERIAIS (cada PDF com nome, o que tem dentro e ⬇ BAIXAR / ABRIR / ▶ AULA na própria linha, sem conta); material aberto ganhou "Ver todos os materiais". teste_materiais (+3) 0 falhas; vigia ✅. materiais.js v3, sw v456.
 - 13/12/2026 13:40 · Claude (dono passou os links do YouTube): aulas "Comece pequeno com IA" (youtu.be/xQZY3YRbNT4) e "Coisas que a Muse consegue fazer" (youtu.be/3EHXiuMCRgU) com a vídeo-aula; nenhuma aula da série mostra mais "chega em breve". teste_academia (+1), materiais 0 falhas; vigia ✅. academia-aulas v6, sw v458.
 - 13/12/2026 17:05 · Claude (dono, print do celular: "ícone de redes sociais não existe"): em Marketing o atalho era um botão de texto solto no título; virou o bloco REDES SOCIAIS (1º da lista, verde) com o ícone de app dentro, igual aos outros. teste_redes 0 falhas; vigia ✅. sw v463.
 - 13/12/2026 17:20 · Claude (dono: "crie o ícone de app e disponibilize no BW Hub Pro para app separado"): app BW REDES (id redes, roxo, Pacote Gestão) no catálogo (bw-apps.js, com `desde`), ícones e manifesto (icons/apps/redes), abertura própria (app-inicio), abre sozinho (?app=redes, com o assistente) e o cartão de Marketing ganhou o ícone do app. central, app_inicio (24 apps), redes, layout, apps_gestao 0 falhas; vigia ✅. App do PC (lista.json, .ico, DESTINOS): no pacote do fim do dia. layout.js v122, bw-apps v11, bw-solo v7, app-inicio v7, sw v464.
@@ -396,3 +400,4 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
 - 17/12/2026 15:14 · Claude: Divisão de tarefas (dono: "autonomia para mexer só na parte referente ao editor de vídeo"): a sessão do projeto BW Editor de vídeo passa a alterar e publicar sozinha os arquivos do editor (lista no AGENTS.md); arquivos comuns, SQL, apps e outras páginas continuam com a plataforma; regras para conflito no sw.js e no diário.
 - 23/12/2026 22:57 · Claude: Claude (dono, com vídeo do Xiaomi: 'carrega bugado versões antigas e depois abre a versão nova… teste de otimização do app'): ABERTURA — cortina no modos.js: o HTML de base das ferramentas não aparece mais cru (era a 'versão antiga' de 2–3 s); fica um sinal de carregando até o código da página rodar, com trava de 7 s. DESEMPENHO medido nas 84 páginas (medir_desempenho.py novo): roda da página principal parada deixa de desenhar a 60 q/s (20/s, zero escondida); relógio do ao vivo do REC BW só transmitindo. teste_abertura.py novo (10 páginas em rede lenta, 0 quadro cru). Regra 445. Relatório com achados e 3 propostas que esperam o 'sim' (sw.js cache primeiro para arquivo com ?v=, modelos da colagem sob demanda, assistente depois da abertura): docs/relatorios-area/2026-12-23-plataforma-desempenho-abertura.md. NÃO provado: aparelho do dono.
 - 24/12/2026 00:07 · Claude: Claude (dono: 'sim' às 3 propostas de desempenho): (1) sw.js — código com versão (.js/.css com ?v=) sai do aparelho na hora e é conferido na rede por trás; páginas continuam rede primeiro; guarda-volumes próprio que não é apagado a cada publicação e joga fora as versões antigas do mesmo arquivo. No teste, com a rede a 0,6 s por arquivo a página principal monta em 0,1 s na 2ª abertura; arquivo mudado sem subir o ?v= aparece na abertura seguinte. (2) Foto colagem — a maior travada ao abrir era o 'grão' das 8 fotos de exemplo (um seno por ponto): virou conta de inteiros e cada foto só é desenhada quando usada (860 → 116 ms de código no celular imitado). (3) O assistente entra depois que a página abriu e o aparelho ficou livre. CORTINA corrigida: esconde com opacidade em vez de visibility (com visibility a fonte só baixava depois e a página redesenhava atrasada; um teste de toque falhava 1 em 4). teste_sw.py novo. NÃO provado: aparelho do dono.
+- 24/12/2026 01:07 · Claude: Claude (dono no iPhone, com tela: Foto colagem preta e sem botões, 'confira se está atualizada'): o site ESTAVA atualizado; o defeito era do sw.js novo (código do aparelho na hora) — a espera era pedida tarde, de dentro da resposta, e no Safari isso pode derrubar todos os .js/.css com versão na 2ª abertura. Agora a espera é pedida na hora e qualquer falha do caminho com cache cai para a rede; guarda-volumes novo (bw-ativos-v2). Regra 447. App do PC 1.9.97 (pacote) publicado. NÃO provado: Safari de verdade (a causa veio da leitura do código).

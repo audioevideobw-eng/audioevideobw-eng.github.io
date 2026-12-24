@@ -6,7 +6,7 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
 
 **Arquivos principais:** login.html, assets/bw-aceite.js, docs/automacoes/seguranca-paginas.py, docs/sql/, assets/bw-backup-local.js, seguranca.html, privacidade.html
 
-## Regras e erros já vividos nesta área (109)
+## Regras e erros já vividos nesta área (110)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 7. Nenhum segredo no site: só `sb_publishable_…`; nunca service_role, `sb_secret_`, `GOCSPX-` (auto).
@@ -554,6 +554,11 @@ Login por e-mail e senha no Supabase (Google saindo aos poucos), RLS em todas as
   código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
   (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
   60 q/s parada; estado do ao vivo 4×/s sem transmitir).
+448. **Conserto do service worker não pode depender do código que ele mesmo entrega (24/12/2026, iPhone do dono: no app INSTALADO a Foto colagem seguia preta horas depois da regra 447,
+  enquanto no Safari abria).** O app instalado tem service worker e guarda-volumes PRÓPRIOS; se o que está lá derruba os `.js/.css`, o `register("sw.js")` (que vive nesses arquivos) nunca
+  roda e o aparelho não sai do defeito. Solução: trecho `<script id="bwSocorro">` DENTRO de toda página (posto pelo `docs/automacoes/seguranca-paginas.py`, junto do CSP): pede a versão nova
+  do sw.js a cada abertura e, se um `.js/.css` com `?v=` do próprio site falhar COM internet, tira o service worker e o guarda-volumes de código (`bw-ativos*`) e recarrega (máx. 2 por sessão).
+  Teste: `teste_sw.py` registra um service worker estragado e a página tem de abrir sozinha (reprova sem o trecho). Continua sem Safari aqui: só o aparelho confirma. Área: fechamento/versões.
 
 ## Pendências abertas (13)
 

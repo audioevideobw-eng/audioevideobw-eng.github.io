@@ -8,11 +8,14 @@ def ok(c, t):
     global falhas
     print(("  ✓ " if c else "  ✗ ") + t)
     if not c: falhas += 1
-EST = {"lento": 0.0, "marca": "", "pedidos": [], "pagina": ""}
+EST = {"lento": 0.0, "marca": "", "pedidos": [], "pagina": "", "swruim": False}
+SWRUIM = b"self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));self.addEventListener('fetch',e=>{if(/\\.(js|css)\\?v=/.test(e.request.url))e.respondWith(Promise.reject(new Error('ruim')))});"
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         cam = self.path.split("?")[0]; EST["pedidos"].append(self.path)
+        if cam == "/sw.js" and EST["swruim"]:
+            self.send_response(200); self.send_header("Content-Type", "application/javascript"); self.send_header("Content-Length", str(len(SWRUIM))); self.end_headers(); self.wfile.write(SWRUIM); return
         if cam.startswith("/assets/") and cam.endswith(".js") and EST["lento"]: time.sleep(EST["lento"])
         if cam == "/assets/portal.js" and EST["marca"]:
             corpo = open(os.path.join(RAIZ, "assets/portal.js"), "rb").read() + ("\nwindow.__marca='%s';" % EST["marca"]).encode()
@@ -41,5 +44,15 @@ with sync_playwright() as p:
     tudo = pg.evaluate("(async()=>{let l=[];for(const n of await caches.keys()){const c=await caches.open(n);l=l.concat((await c.keys()).map(k=>k.url))}return l})()")
     ok(not any("supabase.co" in u for u in tudo) and not any(u.endswith(".html") and "bw-ativos" in u for u in tudo), "nada do Supabase fica guardado")
     ctx.set_offline(True); pg.goto(BASE + "index.html", wait_until="domcontentloaded"); ok(pg.evaluate("!!document.getElementById('hubPalco') && typeof window.__bwNum==='function'"), "sem internet: a página e o código abrem do aparelho"); ctx.set_offline(False)
+    # SOCORRO (24/12, iPhone do dono): um service worker ESTRAGADO no aparelho derruba todo .js/.css com versão; a página se conserta sozinha
+    c2 = nav.new_context(viewport={"width": 390, "height": 800}); c2.route("**/*", lambda r, q=None: r.fulfill(body=SUPA, content_type="application/javascript") if ("supabase" in r.request.url and r.request.url.endswith(".js")) else (r.continue_() if r.request.url.startswith(BASE) else r.abort()))
+    EST["swruim"] = True; p2 = c2.new_page(); p2.goto(BASE + "sw.js"); p2.evaluate("navigator.serviceWorker.register('sw.js')"); p2.wait_for_function("navigator.serviceWorker.controller!==null", timeout=20000)
+    ruim = p2.evaluate("fetch('assets/layout.js?v=1').then(()=>false,()=>true)"); EST["swruim"] = False
+    p2.goto(BASE + "colagem.html"); 
+    try: p2.wait_for_function("window.__fcPronto", timeout=20000); bom = True
+    except Exception: bom = False
+    ok(ruim and bom, f"service worker estragado no aparelho (derrubava o código: {ruim}): a página troca o service worker e abre sozinha ({bom})")
+    v = p2.evaluate("sessionStorage.getItem('bwSocorro')"); ok(v in ("1", "2", None), f"…com no máximo dois recarregamentos ({v})")
+    c2.close()
     ctx.close(); nav.close()
 print("✅ 0 falhas" if not falhas else f"FALHAS: {falhas}"); raise SystemExit(1 if falhas else 0)

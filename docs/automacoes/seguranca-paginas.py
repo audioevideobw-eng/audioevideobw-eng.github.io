@@ -68,12 +68,29 @@ ANTI = ('<style id="bwAntiMoldura">html{display:none!important}</style>'
         'else{try{top.location.href=location.href}catch(e){}}})();</script>')
 RE_ANTI = re.compile(r'<style id="bwAntiMoldura">.*?</script>\n?', re.S)
 
+# 5. SOCORRO (24/12/2026, iPhone do dono: no app instalado a Foto colagem abria sem código — tela preta — e NÃO se consertava sozinha): se o
+#    service worker guardado no aparelho estraga a entrega dos .js/.css, o código que pediria a versão nova dele também não chega. Este trecho
+#    vai DENTRO da página (a página vem sempre da rede): (a) pede a versão nova do sw.js a cada abertura; (b) se um .js/.css com ?v= do próprio
+#    site falhar ao carregar COM internet, tira o service worker e o guarda-volumes de código e recarrega (no máximo 2 vezes por sessão).
+SOCORRO = ('<script id="bwSocorro">(function(){try{var n=navigator.serviceWorker;if(!n)return;'
+           'try{n.getRegistration().then(function(r){if(r&&r.update)r.update()}).catch(function(){})}catch(e){}'
+           'var f=0;function s(){if(f||navigator.onLine===false)return;f=1;var t=0;try{t=+sessionStorage.getItem("bwSocorro")||0}catch(e){}'
+           'if(t>=2)return;try{sessionStorage.setItem("bwSocorro",t+1)}catch(e){}var p=[];'
+           'try{p.push(n.getRegistrations().then(function(a){return Promise.all(a.map(function(r){return r.unregister()}))}))}catch(e){}'
+           'try{p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf("bw-ativos")===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}'
+           'Promise.all(p).catch(function(){}).then(function(){location.reload()})}'
+           'addEventListener("error",function(e){var a=e&&e.target;if(!a||a===window||!a.tagName)return;var u=a.src||a.href||"";'
+           'if((a.tagName==="SCRIPT"||a.tagName==="LINK")&&u.indexOf(location.origin+"/")===0&&/\\.(js|css)\\?v=/.test(u))s()},true)'
+           '}catch(e){}})();</script>')
+RE_SOC = re.compile(r'<script id="bwSocorro">.*?</script>\n?', re.S)
+
 
 def aplicar(texto, anti=True):
     texto = RE_META.sub("", texto)
     texto = RE_REF.sub("", texto)
     texto = RE_ANTI.sub("", texto)
-    bloco = META + "\n" + REF + "\n" + (ANTI + "\n" if anti else "")
+    texto = RE_SOC.sub("", texto)
+    bloco = META + "\n" + REF + "\n" + (ANTI + "\n" if anti else "") + SOCORRO + "\n"
     return re.sub(r'(<meta charset="utf-8">\n?)', lambda m: m.group(1).rstrip("\n") + "\n" + bloco, texto, count=1, flags=re.I)
 
 
@@ -92,7 +109,7 @@ def main():
     # molde das páginas geradas (negocio.html / casa.html — regra 101)
     g = os.path.join(RAIZ, "docs", "automacoes", "gerar-ambientes.py")
     t = open(g, encoding="utf8").read(); n = aplicar(t)
-    n = n.replace(ANTI, ANTI.replace("{", "{{").replace("}", "}}"))  # o molde usa .format(): chaves dobradas
+    n = n.replace(ANTI, ANTI.replace("{", "{{").replace("}", "}}")).replace(SOCORRO, SOCORRO.replace("{", "{{").replace("}", "}}"))  # o molde usa .format(): chaves dobradas
     if n != t:
         open(g, "w", encoding="utf8").write(n); mudou += 1
     print(f"CSP, referrer e anti-moldura aplicados/atualizados em {mudou} arquivo(s).")
