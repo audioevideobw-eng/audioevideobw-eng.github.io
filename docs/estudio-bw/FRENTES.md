@@ -4,12 +4,13 @@ Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo
 | Frente | Tarefa | Quem executa | Modelo | Entrega em | Situação |
 |---|---|---|---|---|---|
 | 1. Compilação | 1.4 e 1.5 | CONSTRUTOR (BW STUDIO) | Sonnet | repositório próprio + diário | espera o "sim" do dono |
-| 2. Perguntas ao dono | 1.1 e 1.3 | CONSTRUTOR | sem agente | O-QUE-FICA.md | 1.1 pronta; 1.3 espera os modelos do ATEM e da AVerMedia |
+| 2. Perguntas ao dono | 1.1 e 1.3 | CONSTRUTOR | sem agente | O-QUE-FICA.md | prontas |
 | 3. Roteiro de medição | 1.7 | agente do líder | Sonnet | entregas/1.7-roteiro-de-medicao.md | entregue e aceito |
 | 4. Termos e licenças | 5.0 | agente do líder | Sonnet | entregas/5.0-termos-e-licencas.md | entregue e aceito como guia |
 | 5. Estudo do Zoom | 5.6 | agente do líder | Opus | entregas/5.6-zoom-participante-separado.md | entregue e aceito como estudo |
 | 7. Rotas de som e imagem | 3.9 | LÍDER | Opus | entregas/3.9-rotas-de-som-e-imagem.md | desenho APROVADO pelo dono (24/12); falta a bancada (3.9a) |
 | 8. Plugins | 4.0 | LÍDER | Opus | entregas/4.0-plugins-ou-proprio.md | lista pronta; teste depois da 1.8 |
+| 9. Equipamento de qualquer modelo | 3.10 | LÍDER | Opus | entregas/3.10-equipamento-de-qualquer-modelo.md | pesquisa pronta |
 | 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | APROVADO pelo dono (24/12) |
 
 ## Regras de várias frentes

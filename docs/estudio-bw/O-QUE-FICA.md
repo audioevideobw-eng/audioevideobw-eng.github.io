@@ -29,4 +29,4 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 
 **Ligação (dono, 24/12):** as câmeras entram no ATEM e chegam ao PC já cortadas. Às vezes usa PTZ com placa externa (entendi: placa de captura externa).
 
-**Falta confirmar:** modelos do ATEM e das placas AVerMedia · onde ele grava cada câmera hoje (no ATEM, na câmera ou no vMix).
+**Equipamento (dono, 24/12):** muda a cada evento; o programa aceita qualquer modelo (entregas/3.10).

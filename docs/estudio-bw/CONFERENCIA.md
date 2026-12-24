@@ -1,6 +1,8 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: o dono decidiu: aceitar QUALQUER equipamento. NÃO perguntar mais o modelo do ATEM nem da AVerMedia. Suportar por tipo de ligação e por PAPEL (entregas/3.10-equipamento-de-qualquer-modelo.md). 30 e 60 quadros: os dois.
+  Risco alto novo: placa USB que cai e volta. O OBS não religa o vídeo sozinho; o nosso tem de religar.
 - 24/12/2026: o dono APROVOU o desenho: seis formatos de tela e a tela Rotas. Isso libera o DESENHO, não a programação: a etapa 2 só abre com a etapa 1 conferida. Aprovação do desenho NÃO é o "sim" para criar o repositório; esse continua esperando.
 - 24/12/2026: PEDIDO FORTE DO DONO: rotas de som e imagem independentes por saída, sem cabo virtual. Ler entregas/3.9-rotas-de-som-e-imagem.md. Entra na primeira versão. Provar a parte do som na bancada logo depois da 1.8, com o OBS oficial e o plugin Audio Monitor, antes de programar o nosso.
   O que embutir e o que fazer: entregas/4.0-plugins-ou-proprio.md.

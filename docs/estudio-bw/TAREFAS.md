@@ -14,7 +14,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 |---|---|---|---|---|---|
 | 1.1 | Responder o uso do vMix (O-QUE-FICA) | DONO | perguntas do construtor | todas as linhas preenchidas | pronto (24/12, O-QUE-FICA.md) |
 | 1.2 | "Sim" para o repositório público do programa | DONO | nada | escrito na conversa do BW STUDIO | esperando |
-| 1.3 | Dizer PC de evento, placa de vídeo e placa de captura | DONO | nada | anotado no O-QUE-FICA | fazendo: faltam os modelos do ATEM e da AVerMedia |
+| 1.3 | Dizer PC de evento, placa de vídeo e placa de captura | DONO | nada | anotado no O-QUE-FICA | pronto: o dono usa equipamento diferente a cada evento; vale a entrega 3.10 |
 | 1.4 | Criar o repositório e marcar a base original (32.2.2) | CONSTRUTOR | 1.2 | link e tag no diário | a fazer |
 | 1.5 | Compilar no GitHub sem mudar nada | CONSTRUTOR | 1.4 | pacote gerado, com registro e hash | a fazer |
 | 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | a fazer |
