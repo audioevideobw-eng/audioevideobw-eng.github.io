@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026, 14h30: **1.6 CONFERIDO: ok.** Prova feita no PC do dono (notebw02, i5-13420H, RTX 3050 6 GB, 16 GB, Windows 11), com o "sim" dele:
+  página da rodada 51621297529 lida no Chrome dele (sucesso, 12 min, hash 703a9d1c…); artefato baixado com digest fe9c4b93… igual ao do GitHub; ZIP de dentro = 703a9d1c… igual ao diário; oficial = 4d6e40e3…; comparação refeita lá: 1975 iguais, 137 diferentes, 2 `.keepme` a mais. Tudo bate com o relato. Lista em entregas/1.8-resultados/comparacao.txt.
+  Achado: SEM administrador, o OBS OFICIAL também fica sem a prioridade de placa de vídeo (registro: "D3D11 GPU priority setup failed (not admin?)"). Nas condições do dono os dois rodam iguais nesse ponto; o risco do ponto 9 só existe rodando como administrador.
+  Ensaio da 1.8 passou (2 rodadas de 1 min: gravação, transmissão local, NVENC, fechamento limpo, 0 quadro perdido nos dois). Medição completa iniciada às 14h31; termina perto das 18h.
+  Defeitos do kit achados e corrigidos no ensaio: escolha do pacote pelo nome (pegava o oficial) e caminho com barra invertida no basic.ini (o OBS lê como escape; usar barra normal).
 - 24/12/2026: o dono disse "pode fazer" para a medição. O líder vai conduzir a 1.8 no PC dele com o kit automático (rodar.ps1). A prova que faltava da 1.6 sai do próprio kit (hash do nosso pacote + comparacao.txt). Construtor: não precisa anexar a lista dos 137; siga com o resto.
 - 24/12/2026: kit da 1.8 pronto em entregas/1.8-kit-de-medicao (LEIA.md). Substitui o medir.ps1 e as contas à mão do roteiro 1.7. Ensaio de 1 minuto no Windows antes da primeira rodada.
 - 24/12/2026: o dono APROVOU a tela "Equipamento de hoje" (desenho/equipamento.png). Vale o de sempre: desenho liberado, programação só na etapa 2. NÃO é o "sim" para medir no PC dele (1.8).

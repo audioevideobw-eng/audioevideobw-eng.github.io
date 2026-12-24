@@ -1,0 +1,6 @@
+﻿Windows: Microsoft Windows 11 Home Single Language 10.0.26300
+Processador: 13th Gen Intel(R) Core(TM) i5-13420H
+Memória: 16 GB
+Disco livre: 44 GB
+Vídeo: NVIDIA GeForce RTX 3050 6GB Laptop GPU, driver 32.0.16.2124
+Vídeo: Intel(R) UHD Graphics, driver 32.0.101.7095

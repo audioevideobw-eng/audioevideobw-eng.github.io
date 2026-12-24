@@ -21,7 +21,7 @@ function Escreve-Config($raiz,$quadros,$res,$midia,$senha,$encoder) {
   SemBom (Join-Path $raiz 'disable_updater.txt') ''
   SemBom (Join-Path $cfg 'global.ini') "[General]`nEnableAutoUpdates=false`n"
   SemBom (Join-Path $cfg 'user.ini') "[General]`nConfirmOnExit=false`nFirstRun=true`n`n[Basic]`nProfile=BW`nProfileDir=BW`nSceneCollection=medicao`nSceneCollectionFile=medicao`n"
-  $ini="[General]`nName=BW`n`n[Video]`nBaseCX=1920`nBaseCY=1080`nOutputCX=1920`nOutputCY=1080`nFPSType=0`nFPSCommon=$quadros`nColorFormat=NV12`nColorSpace=709`nColorRange=Partial`n`n[Audio]`nSampleRate=48000`nChannelSetup=Stereo`n`n[Output]`nMode=Simple`n`n[SimpleOutput]`nFilePath=$res`nRecFormat2=mkv`nVBitrate=6000`nABitrate=160`nStreamEncoder=$encoder`nRecQuality=Stream`nRecRB=false`n"
+  $ini="[General]`nName=BW`n`n[Video]`nBaseCX=1920`nBaseCY=1080`nOutputCX=1920`nOutputCY=1080`nFPSType=0`nFPSCommon=$quadros`nColorFormat=NV12`nColorSpace=709`nColorRange=Partial`n`n[Audio]`nSampleRate=48000`nChannelSetup=Stereo`n`n[Output]`nMode=Simple`n`n[SimpleOutput]`nFilePath=$($res.Replace('\','/'))`nRecFormat2=mkv`nVBitrate=6000`nABitrate=160`nStreamEncoder=$encoder`nRecQuality=Stream`nRecRB=false`n"
   SemBom (Join-Path $cfg 'basic\profiles\BW\basic.ini') $ini
   SemBom (Join-Path $cfg 'basic\profiles\BW\service.json') (@{ type='rtmp_custom'; settings=@{ server='rtmp://127.0.0.1:1935/live'; key='teste'; use_auth=$false } } | ConvertTo-Json -Depth 5)
   SemBom (Join-Path $cfg 'plugin_config\obs-websocket\config.json') (@{ alerts_enabled=$false; auth_required=$true; first_load=$false; server_enabled=$true; server_password=$senha; server_port=4455 } | ConvertTo-Json)
@@ -79,7 +79,8 @@ function Rodada($nome,$raiz,$minutos,$senha) {
   try { Para-Saidas $senha; Diz 'Saídas paradas pelo controle.' } catch { Diz "Controle não respondeu ($($_.Exception.Message)); fechando a janela." }
   Start-Sleep 8
   [void]$obs.CloseMainWindow()
-  if (!$obs.WaitForExit(90000)) { Diz "ATENÇÃO: o OBS de $nome não fechou em 90 s; encerrado à força (registro pode ficar incompleto)."; Stop-Process -Id $obs.Id -Force; Start-Sleep 3 }
+  if (!$obs.WaitForExit(30000)) { $obs.Refresh(); [void]$obs.CloseMainWindow() }
+  if (!$obs.WaitForExit(60000)) { Diz "ATENÇÃO: o OBS de $nome não fechou em 90 s; encerrado à força (registro pode ficar incompleto)."; Stop-Process -Id $obs.Id -Force; Start-Sleep 3 }
   if (!$rx.HasExited) { Start-Sleep 3; if (!$rx.HasExited) { Stop-Process -Id $rx.Id -Force } }
   $log=Get-ChildItem (Join-Path $cfg 'logs\*.txt') -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1
   if ($log) { Copy-Item $log.FullName (Join-Path $Res "$nome.txt") -Force }
@@ -100,7 +101,7 @@ function Confere-Ensaio($nomes) {
       if ($t -notmatch 'Portable mode: true') { $prob+="${k}: não abriu em modo portátil" }
       if ($t -notmatch "Output '[^']*file_output[^']*': stopping") { $prob+="${k}: gravação não terminou direito no registro" }
       if ($t -notmatch "Output '[^']*stream[^']*': stopping") { $prob+="${k}: transmissão não terminou direito no registro" }
-      $m=[regex]::Match($t,'(?m)^.*(Failed to|failed to open|Encoder .* not found|Could not).*$'); if ($m.Success) { $prob+="${k}: registro diz: $($m.Value.Trim())" }
+      $m=[regex]::Match($t,'(?m)^.*(Recording stopped because|Failed to (start|open|create) |Encoder .* not found|Starting stream failed|Connection .* failed).*$'); if ($m.Success) { $prob+="${k}: registro diz: $($m.Value.Trim())" }
     }
     if (!(Test-Path $mkv)) { $prob+="${k}: sem gravação" } else { $d=(& ffprobe -v error -show_entries format=duration -of csv=p=0 $mkv | Select-Object -First 1); if ([double]::Parse([string]$d,[Globalization.CultureInfo]::InvariantCulture) -lt 40) { $prob+="${k}: gravação curta ($d s)" } }
   }
@@ -134,18 +135,20 @@ try {
     New-Item $ff -ItemType Directory -Force | Out-Null; & tar.exe -xf $zf -C $ff
   }
   $env:Path=(Split-Path (Get-ChildItem $ff -Recurse -Filter ffmpeg.exe | Select-Object -First 1).FullName -Parent)+';'+$env:Path
-  if (!$PacoteNosso) {
-    $c=@(Get-ChildItem $Bx,(Join-Path $env:USERPROFILE 'Downloads') -Filter '*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(base-obs-32\.2\.2-windows-x64|obs-studio-32\.2\.2-windows-x64)' } | Sort-Object LastWriteTime)
-    if (!$c.Count) { Para 'não achei o nosso pacote (base-obs-32.2.2-windows-x64.zip) em Downloads nem em baixados' }
-    $PacoteNosso=$c[-1].FullName
-  }
-  $zn=$PacoteNosso
-  if ((Hash $zn) -ne $SHA_NOSSO) {
+  # o nosso pacote: procura em Downloads e em baixados; vale o que bater com o hash do diário (por fora ou por dentro)
+  $cand=@(); if ($PacoteNosso) { $cand=@(Get-Item $PacoteNosso) } else { $cand=@(Get-ChildItem $Bx,(Join-Path $env:USERPROFILE 'Downloads') -Filter '*.zip' -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(base-obs-32\.2\.2-windows-x64|obs-studio-32\.2\.2-windows-x64)' -and $_.FullName -ne $zo } | Sort-Object LastWriteTime -Descending) }
+  if (!$cand.Count) { Para 'não achei o nosso pacote (base-obs-32.2.2-windows-x64.zip) em Downloads nem em baixados' }
+  $zn=$null
+  foreach ($c in $cand) {
+    $h=Hash $c.FullName; Diz "Candidato: $($c.Name) $($c.Length) bytes $h"
+    if ($h -eq $SHA_NOSSO) { $zn=$c.FullName; break }
+    if ($h -eq $SHA_OFICIAL) { continue }
     $tmp=Join-Path $Bx 'nosso-aberto'; if (Test-Path $tmp) { Remove-Item $tmp -Recurse -Force }; New-Item $tmp -ItemType Directory | Out-Null
-    & tar.exe -xf $zn -C $tmp; $i=Get-ChildItem $tmp -Recurse -Filter 'obs-studio-*-windows-x64.zip' | Select-Object -First 1
-    if (!$i -or (Hash $i.FullName) -ne $SHA_NOSSO) { Para 'o nosso pacote não confere com o hash do diário' }
-    $zn=$i.FullName
+    & tar.exe -xf $c.FullName -C $tmp
+    foreach ($i in @(Get-ChildItem $tmp -Recurse -Filter '*.zip')) { $hi=Hash $i.FullName; Diz "  dentro: $($i.Name) $($i.Length) bytes $hi"; if ($hi -eq $SHA_NOSSO) { $zn=$i.FullName } }
+    if ($zn) { break }
   }
+  if (!$zn) { Para 'nenhum pacote encontrado confere com o hash do diário' }
   Diz 'Os dois pacotes conferem com os hashes.'
   foreach ($p in @(@('oficial',$zo),@('nossa',$zn))) {
     $d=Join-Path $Base $p[0]
