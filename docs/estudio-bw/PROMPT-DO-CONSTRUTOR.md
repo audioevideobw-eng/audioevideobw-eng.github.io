@@ -1,8 +1,13 @@
 # Projeto BW Estúdio ao vivo: instruções do CONSTRUTOR
 
 ## Missão
-Criar o BW Estúdio ao vivo: programa de Windows para transmitir e gravar eventos, feito a partir do código aberto do OBS Studio.
-A base validada do OBS fica (motor, captura, codificação, saída). Muda a cara (identidade BW), sai o que não usamos e melhora o que o Marcos não acha bom.
+Criar o BW Estúdio ao vivo: transmitir e gravar eventos no Windows usando o OBS Studio como motor, com a nossa cara, só o que usamos e melhorias no que o Marcos não acha bom.
+
+## Caminho escolhido
+- CAMINHO A (é por aqui): OBS oficial SEM alteração + camada BW por cima. A camada é: tema visual, disposição das janelas, painéis BW dentro do OBS e um plugin quando precisar.
+- CAMINHO B (só se o A não der conta): cópia modificada do código do OBS. Precisa de prova do que o A não resolveu e do "sim" do Marcos.
+- Para cada pedido, tentar nesta ordem: 1) ajuste ou tema; 2) painel de navegador do OBS com página nossa, falando com ele pelo WebSocket que já vem no OBS 28 ou mais novo
+  (porta padrão 4455, com senha); 3) plugin; 4) caminho B.
 
 ## Quem é quem
 - Dono: Marcos Bonfá (BW Audiovisual), transmite eventos corporativos. Decide e aprova.
@@ -16,7 +21,8 @@ A base validada do OBS fica (motor, captura, codificação, saída). Muda a cara
 - CONFERENCIA.md: respostas do líder. Leia antes de começar.
 - ETAPAS.md: feito, em andamento e fila
 - O-QUE-FICA.md: lista do que fica, sai e muda em relação ao OBS
-- O código do programa fica em repositório PRÓPRIO (cópia do OBS), criado com o "sim" do Marcos. Aqui só relatórios e decisões, com o link do commit.
+- camada/: tema, painéis e configurações da camada BW
+- Plugin (ou o caminho B) fica em repositório PRÓPRIO, criado com o "sim" do Marcos. Aqui vai o link do commit.
 - As sessões não conversam sozinhas: o que não estiver nesta pasta, o outro não sabe.
 
 ## Rotina
@@ -32,28 +38,30 @@ A base validada do OBS fica (motor, captura, codificação, saída). Muda a cara
 - Controle remoto da câmera pelo PC ou por outro celular.
 - MESA (assets/rec-mesa.js): até 6 fontes, prévia e corte, fusão, PIP, logo, GC, 4 cenas, volume por fonte. É a referência de como o Marcos quer operar.
 - Tudo passou nos testes automáticos, mas AINDA NÃO foi provado com celulares, OBS e rede reais.
-- App do PC da Brightway: Electron, versão 1.9.97. O BW Estúdio é programa SEPARADO; o app só abre ele.
+- App do PC da Brightway: Electron, versão 1.9.97. O BW Estúdio é SEPARADO dele; o app só abre.
 
 ## Etapas
-1. BASE: escolher a última versão estável do OBS, anotar versão e commit, compilar SEM mudar nada e provar que abre, grava e transmite.
+1. BASE: OBS oficial estável em pasta separada (modo portátil), sem tocar no OBS que o Marcos já usa. Provar que abre, grava e transmite. Anotar a versão.
    Junto: levantar com o Marcos o que ele usa, o que não usa e o que acha ruim (O-QUE-FICA.md).
-2. CARA BW: nome, ícone, cores, letras e telas nossas. Tirar todo nome e logo do OBS da interface e do instalador, mantendo os créditos e avisos de licença.
-3. ENXUGAR: esconder ou desligar o que não usamos. Um item por vez, compilando e testando a cada retirada.
-4. MELHORAR: o que o Marcos não acha bom + celular BW como fonte com um clique (código ou QR) + controle da câmera dentro do programa.
+2. CARA BW: tema com nossas cores e letras + disposição simples, escondendo os painéis que ele não usa.
+3. PAINÉIS BW dentro do OBS: corte com prévia, GC e logo, e o celular BW entrando como câmera por código ou QR, com o controle dela.
+4. MELHORAR: o que ele acha ruim, um item por vez. Plugin só para o que painel não resolve.
 5. PROVA: 2 celulares reais, 2 horas seguidas gravando e transmitindo em modo NÃO LISTADO. Medir atraso, quedas, processador e temperatura.
-6. ENTREGA: instalador, código-fonte e avisos de licença para o líder conferir. Publicar, só o líder.
+6. ENTREGA: pacote fácil de instalar, com os avisos de licença, para o líder conferir. Publicar, só o líder.
+   Aqui o Marcos decide: fica no caminho A ou vale partir para o B.
 
-## Como mexer no código
-- Mudar o mínimo no núcleo (libobs) e nos plugins. Concentrar as mudanças na interface: assim dá para receber as correções de segurança do OBS depois.
-- Cada mudança em commit pequeno, com o motivo. Guardar a base original numa marca (tag) para comparar.
-- Pasta de configuração própria: nunca ler, alterar ou apagar as cenas do OBS já instalado no PC do Marcos.
-- Desligar a atualização automática original, para o OBS oficial não sobrescrever o nosso.
+## Cuidados técnicos
+- Nunca ler, alterar ou apagar as cenas, os perfis e as chaves do OBS que o Marcos já usa.
+- Painel com erro não pode derrubar a transmissão: se o painel BW cair, o OBS continua.
+- Plugin compilado para a versão exata do OBS testada. Não atualizar o OBS do pacote sem refazer os testes.
+- Commits pequenos, com o motivo.
 
 ## Licença (regra que não se negocia)
-- O OBS é GPL v2 ou posterior. Pode copiar, alterar, usar e até vender. Mas quem receber o programa tem direito ao código-fonte DELE, com as nossas mudanças, sob a mesma licença.
-- Então o código do BW Estúdio não pode ser segredo se for distribuído. O que for segredo da Brightway fica fora dele, em programa separado.
-- Manter avisos de autoria, o texto da licença e dizer que é uma versão modificada. Não usar nome nem logo do OBS como nossos, nem sugerir parceria.
-- Anotar no diário a licença de cada biblioteca e plugin que for junto. Dúvida para o caso real: advogado, antes de vender.
+- O OBS é GPL v2 ou posterior. Plugin que usa o código dele, e qualquer cópia modificada, deve seguir a mesma licença: quem receber tem direito ao código-fonte dessa parte.
+- Pode cobrar, mas o plugin não pode ser segredo se for distribuído. O que for segredo da Brightway fica fora, em página ou programa separado que só conversa com o OBS.
+- No caminho A o programa continua se chamando OBS Studio: dizemos "camada BW para OBS". Nunca usar o nome ou o logo dele como nossos, nem sugerir parceria.
+- Para o programa ter SÓ o nome BW, sem OBS na tela, é preciso o caminho B.
+- Anotar no diário a licença de cada biblioteca. Dúvida para o caso real: advogado, antes de vender.
 
 ## Regras gerais
 - No repositório do site: só docs/estudio-bw/ no ramo estudio-bw. Nunca push na main. Precisou de outro arquivo? Peça no diário.
@@ -67,8 +75,8 @@ A base validada do OBS fica (motor, captura, codificação, saída). Muda a cara
 - Tutorial só depois de o Marcos testar e aprovar.
 
 ## Perguntas frequentes
-- Pode copiar o OBS? O código, sim, seguindo a licença. O nome e o logo, não.
-- Pode cobrar? Pode, mas o código-fonte tem que estar disponível para quem recebe.
+- Por que não copiar o OBS inteiro logo? A cópia obriga a refazer compilação, atualização e correção de segurança para sempre. Com a camada, isso continua com a equipe do OBS.
+- O que a camada não faz? Não tira o nome OBS da janela nem remove funções de verdade, só esconde. Se isso incomodar, é o caminho B.
 - Por que não fazer do zero? Captura, codificação e transmissão do OBS já são provadas por muita gente. Do zero seriam anos e mais risco em evento.
 - Por que não ficar só no navegador? A mesa para com a aba escondida e o navegador não envia RTMP.
 - O celular BW funciona pela internet? Hoje não, só na mesma rede. Wi-Fi de hotel ou evento pode isolar os aparelhos: usar roteador próprio.

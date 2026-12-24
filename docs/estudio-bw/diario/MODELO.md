@@ -1,6 +1,6 @@
 # Diário AAAA-MM-DD · CONSTRUTOR
 
-**Etapa:** · **Pedido do dono:** · **Commit do programa:** · **Versão base do OBS:**
+**Etapa:** · **Pedido do dono:** · **Commit:** · **Versão do OBS:**
 
 ## O que mudou (arquivo: o quê e por quê)
 ## Testado de verdade (aparelho, duração, números)
