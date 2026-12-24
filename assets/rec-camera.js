@@ -134,11 +134,13 @@
   /* ---------- AO VIVO: o celular vira câmera Wi-Fi (a ligação mora em rec-ao-vivo.js; aqui só entrega a câmera e o som) ---------- */
   var VIVO = null;
   function vivoSelo(n) { $("rcVivoSelo").hidden = !VIVO; if (VIVO) $("rcVivoSelo").textContent = "AO VIVO" + (n ? " · " + n : ""); }
-  function vivoFim() { if (VIVO) VIVO.parar(); VIVO = null; vivoSelo(); $("rcVivo").setAttribute("aria-pressed", "false"); $("rcVivo").textContent = "📡 TRANSMITIR PARA O PC"; $("rcVivoCod").textContent = ""; $("rcVivoQr").hidden = true; }
+  function vivoFim() { vRelogio(false); if (VIVO) VIVO.parar(); VIVO = null; vivoSelo(); $("rcVivo").setAttribute("aria-pressed", "false"); $("rcVivo").textContent = "📡 TRANSMITIR PARA O PC"; $("rcVivoCod").textContent = ""; $("rcVivoQr").hidden = true; }
   /* CONTROLE REMOTO: o celular conta como a câmera está e aceita só estes comandos (e só com "Deixar o PC controlar" marcado) */
   var vUlt = "", vT = 0;
   function vivoEstado() { if (!T) return null; var s = T.getSettings(); return {grav: !!G, t: G ? tc(seg()) : "", lente: (s.facingMode || $("rcLente").value) === "user" ? "Frontal" : "Traseira", pode: $("rcVivoCtl").checked, ctl: lista().map(function (c) { var g = grupoDe(c), au = ehAuto(g, c), m = manual(g, s), v = valor(c, s); return {k: c, r: CURTO[c], x: txt(c, v), p: v != null ? Math.round(paraBarra(c, v)) : 0, a: !!g.modo && !m && !au, g: g.modo && !au ? g.id : "", mudo: !!EST["_" + g.id] || (au && m && !!g.modo)}; })}; }
-  setInterval(function () { if (!VIVO || !VIVO.quantos()) { vUlt = ""; return; } var j = JSON.stringify(vivoEstado()), a = Date.now(); if (j !== vUlt || a - vT > 2000) { vUlt = j; vT = a; VIVO.estado(JSON.parse(j)); } }, 250);
+  var vIv = 0;   /* o relógio do estado só existe enquanto transmite (antes rodava 4× por segundo com a página aberta, mesmo sem câmera) */
+  function vRelogio(on) { clearInterval(vIv); vIv = 0; if (on) vIv = setInterval(vTic, 250); }
+  function vTic() { if (!VIVO || !VIVO.quantos()) { vUlt = ""; return; } var j = JSON.stringify(vivoEstado()), a = Date.now(); if (j !== vUlt || a - vT > 2000) { vUlt = j; vT = a; VIVO.estado(JSON.parse(j)); } }
   function vivoCmd(d) { if (!T || !d || !$("rcVivoCtl").checked) return; var k = String(d.k || ""), tem = lista().indexOf(k) > -1;
     if (d.c === "barra" && tem && isFinite(d.p)) por(k, daBarra(k, Math.min(1000, Math.max(0, +d.p))));
     else if (d.c === "passo" && tem) { var o = SEL; SEL = k; passo(d.d > 0 ? 1 : -1); SEL = o; }
@@ -146,7 +148,7 @@
     else if (d.c === "rec") { if (G) parar(); else gravar(); }
     else if (d.c === "lente") { var b = $("rcAj").querySelector('[data-f="lente"]'); if (b) b.click(); } }
   $("rcVivo").onclick = function () { if (VIVO) { vivoFim(); return; } if (!T) return; var A = window.BWAoVivo; VIVO = A && A.enviar(function () { return T ? new MediaStream([T].concat(SOM ? [SOM.trilha] : [])) : null; }, vivoSelo, vivoCmd);
-    if (!VIVO) { aviso("Este navegador não transmite a câmera.", true); return; } this.setAttribute("aria-pressed", "true"); this.textContent = "■ PARAR DE TRANSMITIR"; $("rcVivoCod").textContent = VIVO.codigo; vivoSelo(0); var cq = VIVO.codigo; A.qr(A.link(cq)).then(function (u) { if (u && VIVO && VIVO.codigo === cq) { $("rcVivoQr").src = u; $("rcVivoQr").hidden = false; } }); aviso("Transmitindo. No PC, digite o código " + VIVO.codigo + "."); };
+    if (!VIVO) { aviso("Este navegador não transmite a câmera.", true); return; } vRelogio(true); this.setAttribute("aria-pressed", "true"); this.textContent = "■ PARAR DE TRANSMITIR"; $("rcVivoCod").textContent = VIVO.codigo; vivoSelo(0); var cq = VIVO.codigo; A.qr(A.link(cq)).then(function (u) { if (u && VIVO && VIVO.codigo === cq) { $("rcVivoQr").src = u; $("rcVivoQr").hidden = false; } }); aviso("Transmitindo. No PC, digite o código " + VIVO.codigo + "."); };
   $("rcModo").onchange = function () { if (G) { this.value = G.modo; aviso("Pare a gravação para mudar o modo.", true); return; } if (!T) return; fechar2(); var eu = this; (eu.value === "pip" ? abrir2() : Promise.resolve()).then(function () { painel(); }); };
 
   async function lentes() { try { var ds = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === "videoinput" && d.deviceId; }), s = $("rcLente"), at = s.value; s.innerHTML = '<option value="environment">Traseira</option><option value="user">Frontal</option>' + ds.map(function (d, i) { return '<option value="' + d.deviceId + '"></option>'; }).join(""); ds.forEach(function (d, i) { s.options[i + 2].textContent = d.label || "Câmera " + (i + 1); }); s.value = at; } catch (e) {} }

@@ -6,7 +6,7 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
 
 **Arquivos principais:** assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js
 
-## Regras e erros já vividos nesta área (69)
+## Regras e erros já vividos nesta área (70)
 
 2. Mensagem "✓ salvo" aparece DEPOIS do re-render, não antes (auto para fixos).
 11. Toda página nova carrega brightway.css + layout.js (menu lateral) — exceções: login, cadastro, baixar, privacidade, painel (auto).
@@ -338,6 +338,13 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
      aparelho): botão 📄 PDF, "… e gera um PDF" e "transforma em PDF" (a última resposta, sem pesquisar de novo). A palavra PDF sai do pedido antes da busca; "me lembra de mandar o pdf" continua tarefa.
      (b) iPhone: navigator.share depois de uma espera longa dá NotAllowedError → o arquivo fica guardado e o próximo toque compartilha na hora. (c) O olho de privacidade tapava os R$ da PESQUISA:
      conteúdo público leva a classe `bwg-pub` (layout.js não mexe). (d) O fechar.py NÃO sobe o ?v= de script carregado por outro .js (bw-agente no layout.js): conferir à mão. Teste: teste_agente_pesquisa_cartao.py.
+445. ABERTURA DAS FERRAMENTAS (23/12/2026 22h45, dono com vídeo do Xiaomi: "carrega bugado versões antigas e depois abre a versão nova"; assets/modos.js):
+  o HTML de base de cada ferramenta aparecia cru por 2–3 s no celular (sem menu, com textos antigos) até o código da página reescrevê-lo — parecia "versão velha".
+  (a) Cortina no `modos.js` (que toda página carrega no <head>): `html.bw-abrindo body{visibility:hidden}` até o DOMContentLoaded + 1 quadro, trava de 7 s, volta do
+  histórico abre na hora. `visibility`, nunca `display` (as medidas das páginas continuam valendo). (b) HTML de base de página nova = só o que continua valendo depois do
+  código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
+  (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
+  60 q/s parada; estado do ao vivo 4×/s sem transmitir).
 
 ## Pendências abertas (6)
 

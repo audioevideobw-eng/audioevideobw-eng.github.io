@@ -6,7 +6,7 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
 
 **Arquivos principais:** indicadores.html, assets/indicadores.js, prolabore.html, assets/prolabore.js, fiscal.html, assets/fiscal*.js, contador.html, cnpj.html, assets/cnpj.js
 
-## Regras e erros já vividos nesta área (15)
+## Regras e erros já vividos nesta área (16)
 
 19. Itens só da BW (Config ADM) levam a classe `so-admin` — somem para quem não é admin (auto). O PAINEL FINANCEIRO é de TODAS as contas (desde 14/11).
 149. CAMADAS DINÂMICAS no editor de vídeo: id = família + número (v1, v2, v3… · tx, tx2… · a1, a2, a3…), lista calculada por trilhas() — nunca uma
@@ -82,6 +82,13 @@ Contas da empresa feitas no aparelho com funções puras testadas contra conta �
      LEITOR DE DOCUMENTO EM GRADE (cartão CNPJ): rótulo em cima e valor embaixo NA MESMA COLUNA — parar só em rótulo da mesma coluna (|x| < 12), porque há rótulos soltos
      no meio da linha seguinte (o "COMPROVANTE…" ficava entre o rótulo e o número); normalizar o rótulo ANTES de tirar parênteses e barra; valor "********" = vazio.
 374. ferramenta que mostra IMPOSTO tem as tabelas num objeto só (TAB) com ano e data da conferência, base legal na tela, aviso de estimativa e botão para mandar o resumo à contabilidade; nunca afirma a alíquota do Simples (a pessoa informa). WhatsApp do PC: o conteúdo é do msedgewebview2.exe (precisa estar liberado junto) e só rola com a tela (controle total).
+445. ABERTURA DAS FERRAMENTAS (23/12/2026 22h45, dono com vídeo do Xiaomi: "carrega bugado versões antigas e depois abre a versão nova"; assets/modos.js):
+  o HTML de base de cada ferramenta aparecia cru por 2–3 s no celular (sem menu, com textos antigos) até o código da página reescrevê-lo — parecia "versão velha".
+  (a) Cortina no `modos.js` (que toda página carrega no <head>): `html.bw-abrindo body{visibility:hidden}` até o DOMContentLoaded + 1 quadro, trava de 7 s, volta do
+  histórico abre na hora. `visibility`, nunca `display` (as medidas das páginas continuam valendo). (b) HTML de base de página nova = só o que continua valendo depois do
+  código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
+  (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
+  60 q/s parada; estado do ao vivo 4×/s sem transmitir).
 
 ## Pendências abertas (8)
 

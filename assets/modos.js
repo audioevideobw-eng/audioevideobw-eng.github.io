@@ -1,3 +1,15 @@
+/* CORTINA DE ABERTURA (23/12/2026, dono com vídeo do aparelho: "ele carrega bugado versões antigas e depois abre a versão nova em seguida").
+   Cada ferramenta tem um HTML de base que o código da página reescreve ao carregar. No celular esse HTML cru aparecia por 2–3 s (sem menu, textos antigos)
+   antes de a página ficar pronta. Agora o conteúdo fica escondido (só um sinal de carregando) até todo o código da página ter rodado; trava de 7 s para
+   nunca prender a tela se um arquivo demorar. Esconde com visibility (as medidas continuam valendo), nunca com display. */
+(function () { try { var d = document, h = d.documentElement; if (window.__bwCortina || !d.head) return; window.__bwCortina = 1;
+  var s = d.createElement("style"); s.id = "bwCortina"; s.textContent = "html.bw-abrindo body{visibility:hidden!important}html.bw-abrindo::before{content:'';position:fixed;left:50%;top:42%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid rgba(255,181,71,.25);border-top-color:#FFB547;animation:bwCortinaGira .8s linear infinite;z-index:2147483647}@keyframes bwCortinaGira{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){html.bw-abrindo::before{animation:none}}";
+  d.head.appendChild(s); h.classList.add("bw-abrindo");
+  var abriu = false, abrir = function () { if (abriu) return; abriu = true; h.classList.remove("bw-abrindo"); };
+  var pronto = function () { setTimeout(abrir, 120); try { requestAnimationFrame(function () { requestAnimationFrame(abrir); }); } catch (e) { abrir(); } };
+  if (d.readyState !== "loading") pronto(); else d.addEventListener("DOMContentLoaded", pronto);
+  setTimeout(abrir, 7000); addEventListener("pageshow", function (e) { if (e.persisted) abrir(); });
+} catch (e) { try { document.documentElement.classList.remove("bw-abrindo"); } catch (x) { } } })();
 /* 29/11: UMA leitura de número para todas as telas de dinheiro — "1.500,00" e "1.500" = 1500, "1500.5" = 1500,5, "R$ 2.300" = 2300.
    As páginas antigas faziam parseFloat(x.replace(",", ".")) e liam "1.500,00" como 1,5 (o mesmo valor dava um número em cada tela). */
 window.__bwNum = function (x) { if (typeof x === "number") return isFinite(x) ? x : 0; var s = String(x == null ? "" : x).replace(/[^\d,.-]/g, ""); if (!s) return 0;

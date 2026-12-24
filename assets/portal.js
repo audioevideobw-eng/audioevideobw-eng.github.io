@@ -26,13 +26,19 @@
       t.classList.toggle("na-frente", noFoco && perto > 0.5);
     });
   }
+  /* 23/12 (medição de desempenho): parada, a roda só "respira" — desenhar a 60 quadros por segundo o tempo todo gastava bateria na tela de abertura.
+     Agora, sem movimento pedido, desenha 1 quadro a cada 3 (20 por segundo, o balanço é lento e não se nota) e nada com a tela escondida. */
+  var pulo = 0;
   function quadro(agora) {
+    if (document.hidden) { rodando = false; return; }
+    if (Math.abs(alvo - rot) < 0.05 && saindo < 0 && (++pulo % 3)) { requestAnimationFrame(quadro); return; }
     var d = alvo - rot; rot += Math.abs(d) < 0.05 ? d : d * 0.11;
     desenhar(agora);
     if (calmo && Math.abs(alvo - rot) < 0.05 && saindo < 0) { rodando = false; return; }
     requestAnimationFrame(quadro);
   }
   function ligar() { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) ligar(); });
   function textos() {
     var t = telas[foco];
     nome.textContent = t ? t.getAttribute("data-nome") : "BRIGHTWAY · SEU SOFTWARE INTELIGENTE";

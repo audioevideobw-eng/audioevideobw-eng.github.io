@@ -286,3 +286,7 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 - PROVADO NO APARELHO DO DONO (Xiaomi 11T Pro, Android 14): arquivo `gravacao-2026-12-23-191635.mp4`, 63 s, H.264 864×1920, AAC mono do microfone com som de verdade, gravou enquanto ele usava o app (editor de vídeo). É o teste que faltava para a declaração no Play; falta o link do vídeo (YouTube não listado) e o "sim".
 - Em Full HD o lado maior fica em 1920 → 864 de largura numa tela 1080×2400; para a tela nativa, escolher 4K.
 - SOM INTERNO (modo 2, sem microfone) escrito e montado, NÃO provado no aparelho: conferir se o YouTube sai com som, se o arquivo junta certo e quanto demora o "juntando" em gravação longa. Microfone + som interno juntos ainda não existe.
+
+## Desempenho (23/12 noite) — ver docs/relatorios-area/2026-12-23-plataforma-desempenho-abertura.md
+- Propostas A (sw.js cache primeiro para arquivo com ?v=), B (modelos da colagem/álbum sob demanda), C (assistente depois da abertura): esperam o "sim" do dono.
+- Laços permanentes: 3d.html, telas.html, motion.html, motions.html; bw-livre.js (alças 30×/s). Editor de vídeo/controle: pedir ao projeto do EDITOR.
