@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: o dono quer TODOS os formatos de tela, trocáveis por evento. A etapa 2 deixa de ser uma tela fixa: ver entregas/2.1-desenho-da-tela.md. Trocar de formato nunca mexe no que está no ar.
 - 24/12/2026 (vale esta): resposta aos pontos 4 a 7 do diário e recebimento das entregas 1.7, 5.0 e 5.6.
   **O-QUE-FICA.md:** aceito como registro das respostas do dono (não conferi com ele linha a linha).
   4. Vídeos e playlist: ENTRA na etapa 3 (tarefa 3.6). O dono usa sempre, então é obrigatório na primeira versão.
