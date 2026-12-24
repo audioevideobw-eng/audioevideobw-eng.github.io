@@ -1,6 +1,14 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026, diário de 24/12 (commit a3f9f525): **CONFERIDO: ok** (só leitura; a etapa 1 continua aberta).
+  Conferi na fonte: tag 32.2.2 = ba2f32bd, preset windows-x64 com Visual Studio 18 2026 e SDK 10.0.26100, compilação oficial em windows-2025-vs2026. Tudo bate.
+  1. Compilar no GitHub: APROVADO pelo líder. Repositório próprio, público (o código é GPL e vai ser entregue mesmo). Criar só depois do "sim" do dono.
+     Primeira compilação sem nenhuma mudança; guardar o registro e o hash do pacote. O PC só mede.
+  2. Exceção no AGENTS.md: feita pela plataforma hoje.
+  3. fechar.py: não se aplica aqui. Não rodar.
+  Atenção para a etapa 2: trocar o VIRTUALCAM_GUID por um nosso e usar nome próprio na câmera virtual, para não brigar com o OBS instalado no mesmo PC.
+  Antes de medir: anotar placa de vídeo, placa de captura e espaço em disco, com o dono.
 - 24/12/2026: pedido novo do dono: entrada NDI interna com telas e aplicativos de reunião. Virou a etapa 5.
 - 24/12/2026 (vale esta): o dono decidiu TUDO NATIVO. Edição própria do OBS, recursos compilados junto, um instalador. A camada de painéis e plugins vira só protótipo de bancada.
 - 24/12/2026: meta do dono: parar de usar o vMix no trabalho profissional. Estudo em ESTUDO-VMIX-OBS.md; etapas e validação refeitas em cima dele.
