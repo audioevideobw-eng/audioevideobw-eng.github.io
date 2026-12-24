@@ -1,6 +1,10 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026, 18h50: **1.8 em 30 quadros: ACEITA. A nossa compilação empatou com a oficial.** Critérios não foram mexidos; o relatório continua dizendo NÃO PASSOU por causa da O1 (oficial), e a explicação é esta:
+  clarão a clarão, a diferença som × imagem é constante e dá UM salto, no mesmo trecho (entre 355 e 360 s), na oficial (O1, -49 para -6 ms) e na nossa (N2, -41 para -20 ms). O2, O3, N1 e N3 não saltam; OL fica em 0 ms por 1 hora. O valor inicial muda a cada abertura (0 a -66 ms) nos dois programas.
+  Conclusão: não vem da nossa compilação. A causa exata (arquivo de teste ou fonte de mídia do OBS) NÃO foi achada. Levar para a tarefa 3.6 (vídeos e playlist): vídeo tocado pode entrar com até 66 ms de diferença; medir e corrigir se for da fonte de mídia.
+  60 quadros: kit pronto (MEDIR-60.bat, resultados em resultados-60). Falta rodar.
 - 24/12/2026, 18h20: **1.8 medida, 30 quadros: a nossa compilação empatou com a oficial. NÃO FECHADA ainda por causa da sincronia.**
   8 rodadas completas, 0 quadro perdido em renderização, codificação e rede nas 8 (recontei nos registros). Processador: oficial 8,7 a 12,1%, nossa 8,4 a 11,7%; longas 12,1% e 11,2%. Memória na rodada de 1 h: oficial +6 MB, nossa +10 MB (folga definida: 51 MB). Arquivos abrem sem erro.
   O relatório diz NÃO PASSOU por um motivo só: O1 (a OFICIAL) mudou a sincronia de -49 para -6 ms. Variação parecida, menor, na nossa N2 (-41 para -20). Nas longas, 0 ms do começo ao fim nas duas.

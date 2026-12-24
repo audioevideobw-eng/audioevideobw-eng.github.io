@@ -9,7 +9,7 @@ $SHA_NOSSO='703a9d1cd7be7294fa0487765c1dec223c8c6ee214d3956424cd1bcfc5bfb370'
 $URL_OFICIAL='https://github.com/obsproject/obs-studio/releases/download/32.2.2/OBS-Studio-32.2.2-Windows-x64.zip'
 $URL_FFMPEG='https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip'
 $URL_FFSHA='https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/checksums.sha256'
-$Res=Join-Path $Base 'resultados'; $Bx=Join-Path $Base 'baixados'; $Midia=Join-Path $Base 'midia'
+$Res=Join-Path $Base $(if ($Quadros -eq 60) { 'resultados-60' } else { 'resultados' }); $Bx=Join-Path $Base 'baixados'; $Midia=Join-Path $Base 'midia'
 function Diz($t) { Write-Host ("[{0:HH:mm:ss}] {1}" -f (Get-Date),$t) }
 function Para($t) { Diz "PAROU: $t"; throw $t }
 function Hash($f) { (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() }
