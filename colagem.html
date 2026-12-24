@@ -172,6 +172,9 @@ html.fc-cel .fc-mods .rl-bloco{margin:0 2px}
 .fc-fmts button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:66px;height:62px;padding:6px 8px;border-radius:12px;border:1px solid rgba(245,241,234,.12);background:rgba(255,255,255,.03);color:#8d95a3;font:600 10px Inter,sans-serif;white-space:nowrap}
 .fc-fmts i{display:grid;gap:2px}.fc-fmts b{border:1.6px solid currentColor;border-radius:2px;box-sizing:border-box}.fc-fmts b.tr{border-style:dashed}.fc-fmts button.on{color:#fff;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.1)}
 html.fc-cel .fc-fmtc{margin-top:8px}html.fc-cel .fc-in.nome{flex:1 1 130px;width:auto}
+/* 24/12 (dono no iPhone: "tá quebrando a parte de exportar"): a regra do celular acima tira a quebra de linha de TODA .fc-linha (é para as faixas de ferramentas) e
+   pegava também a janela de BAIXAR — os botões saíam pela direita e a janela rolava de lado. Dentro da janela as linhas quebram e nada rola para o lado. */
+html.fc-cel .fc-folha .fc-linha{flex-wrap:wrap;margin-top:8px;align-items:stretch}.fc-folha .jan{overflow-x:hidden}.fc-folha .fc-linha .fc-bt{min-width:0;max-width:100%}
 html.fc-cel #fcProjetos{max-height:30vh;overflow:auto}html.fc-cel #fcProjetos .fc-linha{margin-bottom:6px!important}
 @media (orientation:landscape) and (max-height:560px){
   html.fc-cel .wrap{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto minmax(0,1fr) auto;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}

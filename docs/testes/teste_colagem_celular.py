@@ -36,6 +36,10 @@ with sync_playwright() as p:
             pg.click('#fcAbas [data-aba="fmt"]'); pg.click('[data-fmt="story"]'); pg.wait_for_timeout(250); ok(pg.evaluate("__colagem.P().h") == 1920 and pg.is_visible("#fcNome"), "formato por ícone; nome no mesmo painel"); pg.click('[data-fmt="post"]'); pg.wait_for_timeout(200); pg.click('#fcAbas [data-aba="fmt"]'); pg.wait_for_timeout(200)
         else:
             ok(pg.is_visible("#fcEsq") and pg.is_visible("#fcDir") and pg.is_visible("#fcFmt") and pg.is_visible("#fcNome") and not pg.locator(".gc-barra").count(), "PC continua com os dois painéis abertos")
+        if cel:   # janela de BAIXAR no celular: nada sai pela direita nem rola de lado (iPhone do dono, 24/12)
+            r = pg.evaluate("""()=>{const f=document.getElementById('fcFolha'),v=document.getElementById('fcVivoCx'),p=document.getElementById('fcPartes'),vp=document.getElementById('fcVidPronto'),vg=document.getElementById('fcVidProg'),h=[f.hidden,v.hidden,p.hidden,vp.hidden,vg.hidden];f.hidden=v.hidden=p.hidden=vp.hidden=vg.hidden=false;const ex=document.createElement('button');ex.className='fc-bt';ex.textContent='➜ MANDAR PARA A LINHA DO TEMPO';vp.querySelector('.fc-linha:last-child').appendChild(ex);const j=f.querySelector('.jan'),R=j.getBoundingClientRect();
+              const o=[j.scrollWidth<=j.clientWidth+1,[...j.querySelectorAll('button,a,select')].filter(e=>e.offsetParent).every(e=>{const q=e.getBoundingClientRect();return q.left>=R.left-1&&q.right<=R.right+1}),R.right<=innerWidth+1];ex.remove();f.hidden=h[0];v.hidden=h[1];p.hidden=h[2];vp.hidden=h[3];vg.hidden=h[4];return o}""")
+            ok(all(r), f"janela de BAIXAR: todos os botões dentro da janela, sem rolar para o lado {r}")
         # ＋ da foto
         g = pg.evaluate("__colagem.geo().cels.map(q=>[q.cx,q.cy])"); r = pg.evaluate(CV); X = lambda i: (r[0] + g[i][0] * r[2], r[1] + g[i][1] * r[3])
         with pg.expect_file_chooser() as fc: (pg.touchscreen.tap if cel else pg.mouse.click)(*X(1))
