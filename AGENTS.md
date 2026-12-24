@@ -61,6 +61,9 @@ quando a tarefa é daquela área. Visão geral do projeto inteiro: `docs/BACKUP-
   `CONFERIDO PELA PLATAFORMA: ok` ou o que precisa corrigir. Mesmo modelo vale para outros projetos de área que o dono criar.
   Ambas: `git pull --rebase` antes do push; conflito no `CACHE` do sw.js = ficar com o MAIOR número + 1; conflito no diário/PENTE FINO =
   manter as duas entradas (regra nova pega o próximo número livre).
+- **Exceção BW ESTÚDIO (24/12, decisão do dono):** a sessão do projeto "BW STUDIO" (construtor do programa que substitui o vMix) publica SOZINHA só no ramo
+  `estudio-bw` e só na pasta `docs/estudio-bw/`. Nunca na main. Não roda o `fechar.py`. O código do programa fica em repositório próprio. A plataforma é a LÍDER:
+  lê o diário de lá, confere na fonte e responde em `docs/estudio-bw/CONFERENCIA.md` (no mesmo ramo).
 - Exceção (15/12): o marketing pode cadastrar e ligar palavras do direct (tabela `bw_ig_regras`, só insert/update pelo SQL Editor)
   seguindo `docs/instagram-direct/COMO-LIGAR-PALAVRA-NUM-POST.md`.
 
