@@ -13,11 +13,11 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | Nº | Tarefa | Responsável | Depende de | Pronto quando | Situação |
 |---|---|---|---|---|---|
 | 1.1 | Responder o uso do vMix (O-QUE-FICA) | DONO | perguntas do construtor | todas as linhas preenchidas | pronto (24/12, O-QUE-FICA.md) |
-| 1.2 | "Sim" para o repositório público do programa | DONO | nada | escrito na conversa do BW STUDIO | esperando |
+| 1.2 | "Sim" para o repositório público do programa | DONO | nada | escrito na conversa do BW STUDIO | pronto (24/12) |
 | 1.3 | Dizer PC de evento, placa de vídeo e placa de captura | DONO | nada | anotado no O-QUE-FICA | pronto: o dono usa equipamento diferente a cada evento; vale a entrega 3.10 |
-| 1.4 | Criar o repositório e marcar a base original (32.2.2) | CONSTRUTOR | 1.2 | link e tag no diário | a fazer |
-| 1.5 | Compilar no GitHub sem mudar nada | CONSTRUTOR | 1.4 | pacote gerado, com registro e hash | a fazer |
-| 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | a fazer |
+| 1.4 | Criar o repositório e marcar a base original (32.2.2) | CONSTRUTOR | 1.2 | link e tag no diário | pronto, sem a tag: a marca é o ramo base-obs-32.2.2 (ver diário) |
+| 1.5 | Compilar no GitHub sem mudar nada | CONSTRUTOR | 1.4 | pacote gerado, com registro e hash | pronto (24/12, rodada e hash no diário) |
+| 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | esperando o líder |
 | 1.7 | Montar o roteiro de medição (o que medir e como) | LÍDER | nada | entregas/1.7-roteiro-de-medicao.md | pronto (falta ensaio no Windows) |
 | 1.8 | Medir OBS oficial × nossa compilação no PC | CONSTRUTOR, com o DONO no PC | 1.6, 1.7 | tabela com quadros perdidos, processador e som | a fazer |
 | 1.9 | Escolher os recursos da primeira versão | DONO, com proposta do LÍDER | 1.1 | lista curta fechada no O-QUE-FICA | a fazer |
