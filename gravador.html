@@ -48,8 +48,8 @@
 .rm-topo{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.08)}.rm-topo>b{font:500 12px Inter,sans-serif;letter-spacing:.14em}.rm-rec{display:flex;align-items:center;gap:6px;font:200 20px Inter,sans-serif;font-variant-numeric:tabular-nums}.rm-rec b{font-weight:200}.rm-rec i{width:9px;height:9px;border-radius:50%;background:#555}.rm-on .rm-rec{color:#ff5a5a}.rm-on .rm-rec i{background:#ff2d2d}.rm-gr{border-color:#e02424!important}.rm-on .rm-gr{background:#e02424!important}
 .rm-meio{display:grid;grid-template-columns:1fr 300px;min-height:0}#rmProg{width:100%;height:100%;min-height:0;object-fit:contain;background:#000}#rmProg:fullscreen{object-fit:contain;background:#000}
 .rm-lado{overflow:auto;padding:4px 12px 12px;border-left:1px solid rgba(255,255,255,.08)}.rm-lado h4{margin:12px 0 6px;font:500 10px Inter,sans-serif;letter-spacing:.14em;opacity:.65}.rm-lin{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}.rm-lin label{display:flex;align-items:center;gap:6px}.rm-lin input:not([type=checkbox]){width:104px;text-transform:uppercase;letter-spacing:.18em}.rm-arq{display:flex;align-items:center}.rm-txt{display:block;width:100%;margin-bottom:6px}.rm-nota{margin:10px 0 0;font-size:12px;line-height:1.45;opacity:.6}
-.rm-fontes{display:flex;gap:8px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);min-height:132px}.rm-vazio{margin:auto;opacity:.6}
-.rm-f{flex:0 0 176px;border:2px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}.rm-f.rm-ar{border-color:#e02424}.rm-ver{position:relative;display:block;width:100%;height:96px!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}.rm-ver video{width:100%;height:100%;object-fit:cover;pointer-events:none}.rm-ver b{position:absolute;left:5px;top:4px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,.6);font:500 12px Inter,sans-serif}.rm-ar .rm-ver b{background:#e02424}.rm-ver span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;background:rgba(0,0,0,.55);font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-fontes{display:flex;gap:8px;overflow-x:auto;padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.08);min-height:160px}.rm-vazio{margin:auto;opacity:.6}
+.rm-f{flex:0 0 176px;border:2px solid rgba(255,255,255,.14);border-radius:10px;overflow:hidden}.rm-f.rm-ar{border-color:#e02424}.rm-f.rm-pv{border-color:#2fbf5b}.rm-vol{display:block;width:calc(100% - 12px);height:26px;margin:0 6px;accent-color:#FFB547}.rm-vol:disabled{opacity:.3}#rmCenas button{min-width:40px}#rmCenas .rm-tem{border-color:#FFB547!important}#rmCenaG[aria-pressed=true]{background:#FFB547!important;color:#000!important}.rm-ver{position:relative;display:block;width:100%;height:96px!important;padding:0!important;border:0!important;border-radius:0!important;background:#000!important;overflow:hidden}.rm-ver video{width:100%;height:100%;object-fit:cover;pointer-events:none}.rm-ver b{position:absolute;left:5px;top:4px;padding:0 6px;border-radius:5px;background:rgba(0,0,0,.6);font:500 12px Inter,sans-serif}.rm-ar .rm-ver b{background:#e02424}.rm-ver span{position:absolute;left:0;right:0;bottom:0;padding:2px 6px;background:rgba(0,0,0,.55);font-size:11px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm-fb{display:flex}.rm-fb>*{flex:1;display:grid;place-items:center;min-height:40px!important;padding:0!important;border:0!important;border-radius:0!important}.rm-fb [aria-pressed=false]{opacity:.35}
 @media (max-width:760px){.rm-meio{grid-template-columns:1fr;grid-template-rows:auto 1fr}#rmProg{height:auto;aspect-ratio:16/9}.rm-lado{border-left:0}#rmLimpa{display:none}}
 #rcPro{position:fixed;inset:0;z-index:100000;background:#05070c;color:#fff;font:400 13px Inter,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none;--rp:#ffb020}
@@ -167,11 +167,14 @@
       <div class="rm-lin"><button type="button" id="rmCam">+ CÂMERA DAQUI</button><button type="button" id="rmTela">+ TELA</button></div>
       <h4>Corte</h4>
       <div class="rm-lin"><label>Passagem <select id="rmTrans" aria-label="Passagem entre fontes"><option value="corte">Corte seco</option><option value="fusao">Fusão</option></select></label></div>
+      <div class="rm-lin"><label><input type="checkbox" id="rmPvw"> Prévia antes do corte</label><button type="button" id="rmCortar" hidden>CORTAR ⏎</button></div>
       <div class="rm-lin"><label>PIP <select id="rmPip" aria-label="Fonte do PIP"></select></label><select id="rmPipCanto" aria-label="Canto do PIP"><option value="0">↘</option><option value="1">↙</option><option value="2">↖</option><option value="3">↗</option></select></div>
       <h4>Por cima</h4>
       <div class="rm-lin"><label><input type="checkbox" id="rmLogoOn"> Logo</label><label class="rm-arq">Escolher imagem<input type="file" id="rmLogo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden></label></div>
       <div class="rm-lin"><label><input type="checkbox" id="rmGcOn"> GC no ar</label></div>
       <input id="rmGc1" class="rm-txt" maxlength="40" placeholder="Nome" aria-label="GC: nome"><input id="rmGc2" class="rm-txt" maxlength="60" placeholder="Cargo ou assunto" aria-label="GC: segunda linha">
+      <h4>Cenas</h4>
+      <div class="rm-lin" id="rmCenas"><button type="button" data-n="0">1</button><button type="button" data-n="1">2</button><button type="button" data-n="2">3</button><button type="button" data-n="3">4</button><button type="button" id="rmCenaG" aria-pressed="false">GUARDAR</button></div>
       <h4>Som e gravação</h4>
       <div class="rm-lin"><label><input type="checkbox" id="rmSegue" checked> Som segue o corte</label></div>
       <div class="rm-lin"><label>Projeto <select id="rmProj" aria-label="Projeto do programa"></select></label></div>
@@ -247,8 +250,8 @@
 <script src="assets/gravador-projetos.js?v=3"></script>
 <script src="assets/gravador.js?v=7"></script>
 <script src="assets/rec-bw.js?v=2"></script>
-<script src="assets/rec-ao-vivo.js?v=3"></script>
+<script src="assets/rec-ao-vivo.js?v=4"></script>
 <script src="assets/rec-camera.js?v=6"></script>
-<script src="assets/rec-mesa.js?v=2"></script>
+<script src="assets/rec-mesa.js?v=3"></script>
 </body>
 </html>

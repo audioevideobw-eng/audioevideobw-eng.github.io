@@ -128,8 +128,9 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
      CSS novo nunca dentro do <style id="bwAntiMoldura"> (regra 239 de novo — o primeiro "</style>" da página é o dele). Teste de download: PDF de
      verdade na pasta durante o teste (route.fulfill deixa o download do Playwright "canceled") (auto: teste_materiais.py, vigia).
 
-## Pendências abertas (17)
+## Pendências abertas (18)
 
+- [ ] (23/12 19h) REC BW (era Gravador de tela; página gravador.html) — 1ª etapa NO AR: abas CÂMERA · TELA · ÁUDIO; câmera pela página com ajustes só do que o aparelho libera (obturador com AJUSTE FINO quebrado p/ painel de LED, ISO, Kelvin, foco, zoom, luz), AUTO/MANUAL/🔒 e TRAVAR TUDO, perfis, guias, zebra, histograma; áudio WAV 32 bits float / 24 bits, estéreo ou mono, sem os filtros do celular, com interface externa na lista. FALTA (2ª etapa, NATIVA no app REC BW BETA, depois do teste do dono): LOG de verdade (curva própria pelo tonemap do Camera2 ou 10 bits HLG, conforme o aparelho), abertura em aparelho de lente variável, H.265/taxa alta, som 24/32 bits REAL da interface USB (pela página o Chrome entrega 16 bits dentro do arquivo de 32). PRECISO DO DONO: abrir o REC BW (BETA) novo → CÂMERA → ligar → "O QUE ESTE APARELHO LIBERA" e colar o texto na conversa. iPhone: controles manuais só com app nativo (não temos).
 - [ ] MANUAL A REFAZER (só quando o dono validar o app inteiro, regra de 10/12): acesso rápido, agendas na página principal, setas dos indicadores e eventos, e tudo desde 08/12.
 - [ ] TUTORIAIS A REFAZER (só depois de o dono testar e aprovar — regra 279): editor de vídeo (som, controle de ajustes, cor avançada), editor de fotos
       (ajustes, camadas de ajuste, RAW), PDF (recorte livre, comprimir, tarja, comparar).
@@ -161,10 +162,6 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 10:00 · Claude (dono apontou a pasta do time de marketing, SERIE TIME DE IA, para iniciar as postagens): 3 PDFs publicados na página de materiais — materiais.html?m=conheca-a-bw
-  (POST 1, palavra AULA), ?m=muse-3-coisas (POST 2, palavra MUSE) e ?m=muse-aula-2 (POST 4) — conferidos página a página (sem preço, loja, endereço novo nem dado de terceiros).
-  NÃO publicado: material-aula-bonus-comece-pequeno.pdf (POST 3) cita a Adapta como fonte e traz o link do Instagram dela — aguarda a decisão do dono. teste_materiais passou a
-  conferir a lista publicada (arquivo existe, BAIXAR na 1ª tela, sem estouro). academia-materiais.js v2, sw v452.
 - 13/12/2026 10:20 · Claude (dono, com o relatório do marketing "postagens de estreia": "pode colocar o que está"): BW ACADEMIA — aulas da série com id FIXO: bw-comece (Conheça a BW, 1ª do
   Comece por aqui), pp-bonus-comece-pequeno e pp-02-muse (trilha nova "Primeiros passos na prática", 1ª do curso IA Primeiros Passos), com texto, pedido pronto, teste, aviso
   "vídeo-aula chega em breve" (vb:1) e o PDF para baixar; a aula aceita mais de um PDF (pp-02-muse tem 2). 4º PDF publicado como veio (comece-pequeno; cita a Adapta como fonte —
@@ -188,3 +185,4 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
   teste_materiais (+8) e teste_academia 0 falhas; vigia ✅. academia-materiais v5, materiais v5, academia v11, sw v467.
 - 17/12/2026 16:34 · Claude: Claude · EDITOR: v125 (auditoria × concorrentes, dono: 'sim'): velocidade empurra/puxa o resto da linha do tempo; apagar fecha o espaço em todos os aparelhos (+ 'Apagar e manter o espaço'/Shift+Delete); texto novo aparece na hora; celular: Dividir, Cortar começo/fim, Apagar e Trancar só na barra ao lado da prévia; NOVOS: 🎙 narração pelo microfone e recortar (4 lados). Testes novos teste_video_auditoria/narracao/recorte. Relatório docs/relatorios-area/2026-12-17-editor-v125.md
 - 21/12/2026 21:16 · Claude: BW ACADEMIA: aula nova bonus-json-gemini-heygen (Dica do JSON, Gemini x HeyGen) e material json-gemini-heygen (PDF de 6 páginas), do Reels da palavra AULA. Publicada com o sim do dono.
+- 23/12/2026 19:07 · Claude: Claude (dono: 'alterar a ferramenta Tela para REC BW… câmera, sistema livre de ajustes e travamentos… obturador quebrável… WAV 32 bits, 2 canais, interface externa'): REC BW (antes Gravador de tela) — abas CÂMERA · TELA · ÁUDIO. CÂMERA pela página com o que o aparelho libera: obturador com AJUSTE FINO quebrado (1/60,3) contra a cintilação de LED, ISO, Kelvin, foco, zoom e luz, AUTO/MANUAL/🔒 por grupo, TRAVAR TUDO, perfis (Palestra, Entrevista, Palco com LED, Reels, Meu perfil), guias, zebra e histograma fora do arquivo, som à parte em WAV. ÁUDIO: WAV 32 bits float (padrão) ou 24 bits, estéreo/mono, sem os filtros do celular, medidor em dB com aviso de estouro, ganho com trava, interface externa entra na lista ao plugar. Tudo cai em Minhas Gravações. App do Android vira 'REC BW (BETA)' e ganha o teste 'O QUE ESTE APARELHO LIBERA' (BwCameraInfo.java, só leitura). rec-bw.js, rec-camera.js, rec-wav-worklet.js novos. NÃO feito ainda: LOG, abertura e som 24/32 bits real da interface (precisam de parte nativa e do teste do aparelho do dono). NÃO provado: aparelhos reais.

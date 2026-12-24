@@ -44,7 +44,7 @@ body.rv-limpo #rvBarra{opacity:0}body.rv-limpo{cursor:none}
 <div id="rvBarra" hidden><span id="rvEst"></span><button type="button" id="rvCtlB" aria-pressed="false">🎛 CONTROLE</button><button type="button" id="rvSom">🔇 LIGAR O SOM</button><button type="button" id="rvCheia">⛶ TELA CHEIA</button><button type="button" id="rvLink">COPIAR O LINK PARA O OBS</button><button type="button" id="rvSair">SAIR</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script src="assets/bw-sync.js?v=20261216"></script>
-<script src="assets/rec-ao-vivo.js?v=3"></script>
+<script src="assets/rec-ao-vivo.js?v=4"></script>
 <script>
 (function () {
   "use strict";
@@ -58,9 +58,9 @@ body.rv-limpo #rvBarra{opacity:0}body.rv-limpo{cursor:none}
     if (!L) { $("rvMsg").textContent = "Este navegador não recebe a câmera."; return; } COD = c; $("rvCx").hidden = true; $("rvBarra").hidden = false; est("esperando"); try { history.replaceState(null, "", location.search + "#" + c); } catch (e) {}
     if (/[?&]som=1/.test(location.search)) { V.muted = false; V.play().catch(function () { V.muted = true; V.play().catch(function () {}); }); } }
   /* ---------- controle remoto: o celular manda o estado; aqui só se desenha e se pede ---------- */
-  var MEXE = "", ULT = null;
+  var MEXE = "", ULT = null, NOMES = {exposureTime: "OBT", iso: "ISO", colorTemperature: "WB", focusDistance: "FOCO", zoom: "ZOOM", exposureCompensation: "EV"}, GRUPOS = {exp: 1, wb: 1, foco: 1, zoom: 1};
   function cmd(o) { return L && L.manda(o); }
-  function pinta(d) { ULT = d; if (!d || !d.ctl) return; $("rvRec").classList.toggle("on", !!d.grav); $("rvRec").lastChild.textContent = d.grav ? "PARAR · " + d.t : "GRAVAR NO CELULAR"; $("rvLente").textContent = "LENTE · " + d.lente; $("rvNao").hidden = !!d.pode; $("rvRec").disabled = $("rvLente").disabled = !d.pode;
+  function pinta(d) { if (!d || typeof d !== "object" || !Array.isArray(d.ctl)) return; d.ctl = d.ctl.filter(function (c, i, l) { return c && typeof c.k === "string" && NOMES.hasOwnProperty(c.k) && l.findIndex(function (z) { return z && z.k === c.k; }) === i; }).map(function (c) { return {k: c.k, r: NOMES[c.k], x: String(c.x == null ? "" : c.x).slice(0, 12), p: Math.min(1000, Math.max(0, +c.p || 0)), a: !!c.a, g: GRUPOS.hasOwnProperty(c.g) ? c.g : "", mudo: !!c.mudo}; }); d.t = String(d.t || "").slice(0, 8); d.lente = d.lente === "Frontal" ? "Frontal" : "Traseira"; ULT = d; $("rvRec").classList.toggle("on", !!d.grav); $("rvRec").lastChild.textContent = d.grav ? "PARAR · " + d.t : "GRAVAR NO CELULAR"; $("rvLente").textContent = "LENTE · " + d.lente; $("rvNao").hidden = !!d.pode; $("rvRec").disabled = $("rvLente").disabled = !d.pode;
     var cx = $("rvCtl"), ks = d.ctl.map(function (c) { return c.k; }).join(); if (cx.dataset.ks !== ks) { cx.dataset.ks = ks; cx.innerHTML = d.ctl.map(function (c) { return '<div class="rv-c" data-k="' + c.k + '"><div class="rv-l"><small>' + c.r + '</small><b></b><button type="button" data-a aria-label="Automático">A</button><button type="button" data-d="-1" aria-label="Menos">−</button><button type="button" data-d="1" aria-label="Mais">+</button></div><input type="range" min="0" max="1000" aria-label="' + c.r + '"></div>'; }).join(""); }
     d.ctl.forEach(function (c) { var el = cx.querySelector('[data-k="' + c.k + '"]'), b = el.querySelector("b"), a = el.querySelector("[data-a]"), r = el.querySelector("input"), mudo = c.mudo || !d.pode; b.textContent = (c.a ? "A " : "") + c.x; b.classList.toggle("man", !c.a && !!c.g); a.hidden = !c.g; a.dataset.g = c.g; a.setAttribute("aria-pressed", !!c.a); a.disabled = !d.pode; r.disabled = mudo; [].forEach.call(el.querySelectorAll("[data-d]"), function (x) { x.disabled = mudo; }); if (MEXE !== c.k) r.value = c.p; }); }
   $("rvCtl").addEventListener("input", function (e) { var el = e.target.closest("[data-k]"); if (!el) return; MEXE = el.dataset.k; cmd({c: "barra", k: MEXE, p: +e.target.value}); });
@@ -74,7 +74,7 @@ body.rv-limpo #rvBarra{opacity:0}body.rv-limpo{cursor:none}
   $("rvLink").onclick = function () { var u = location.origin + location.pathname + "?som=1#" + COD, b = this; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { b.textContent = "LINK COPIADO"; }, function () { prompt("Copie o link:", u); }); };
   $("rvSair").onclick = function () { if (L) L.parar(); L = null; V.srcObject = null; $("rvBarra").hidden = true; $("rvPainel").hidden = true; document.body.classList.remove("rv-ctl"); $("rvCtl").innerHTML = ""; $("rvCtl").dataset.ks = ""; $("rvCx").hidden = false; try { history.replaceState(null, "", location.pathname); } catch (e) {} };
   addEventListener("pagehide", function () { if (L) L.parar(); });
-  window.__recVer = {estado: function () { return document.body.dataset.estado; }, ult: function () { return ULT; }};
+  window.__recVer = {estado: function () { return document.body.dataset.estado; }, ult: function () { return ULT; }, pinta: pinta, manda: cmd};
   var h = BWAoVivo.limpo(location.hash); if (h.length === 6) { ligar(h); if (/[?&]ctl=1/.test(location.search) && L) $("rvCtlB").click(); }
 })();
 </script>

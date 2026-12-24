@@ -19,15 +19,15 @@
     function conta() { var n = 0; for (var k in P) if (P[k].connectionState === "connected") n++; return n; }
     function avisa() { if (aoMudar) aoMudar(conta()); }
     function tira(id) { if (P[id]) { try { P[id].close(); } catch (e) {} delete P[id]; delete D[id]; } avisa(); }
-    async function novo(id) { tira(id); var f = fluxo(); if (!f || !vivo) return; var pc = P[id] = new RTCPeerConnection({iceServers: []});
+    async function novo(id) { var ja = P[id]; if (ja && (ja.connectionState === "connected" || ((ja.connectionState === "new" || ja.connectionState === "connecting") && Date.now() - ja.__t < 9000))) return; tira(id); var f = fluxo(); if (!f || !vivo) return; var pc = P[id] = new RTCPeerConnection({iceServers: []}); pc.__t = Date.now();
       f.getTracks().forEach(function (t) { pc.addTrack(t, f); });
-      try { var dc = D[id] = pc.createDataChannel("ctl"); dc.onmessage = function (e) { if (!aoComando || typeof e.data !== "string" || e.data.length > 300) return; try { aoComando(JSON.parse(e.data)); } catch (x) {} }; } catch (e) {}
+      try { var dc = D[id] = pc.createDataChannel("ctl"); dc.onmessage = function (e) { if (!aoComando || typeof e.data !== "string" || e.data.length > 300) return; try { var o = JSON.parse(e.data); if (o && typeof o === "object" && !Array.isArray(o)) aoComando(o); } catch (x) {} }; } catch (e) {}
       pc.onicecandidate = function (e) { if (e.candidate) manda(ch, "gelo", {para: id, c: e.candidate.toJSON()}); };
       pc.onconnectionstatechange = function () { if (pc.connectionState === "failed" || pc.connectionState === "closed") { if (P[id] === pc) tira(id); } else avisa(); };
       try { await pc.setLocalDescription(await pc.createOffer());
         pc.getSenders().forEach(function (s) { if (s.track && s.track.kind === "video") { try { var p = s.getParameters(); if (!p.encodings || !p.encodings.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 8e6; p.degradationPreference = "maintain-resolution"; s.setParameters(p).catch(function () {}); } catch (e) {} } });
         manda(ch, "oferta", {para: id, sdp: pc.localDescription.sdp}); } catch (e) { tira(id); } }
-    ch.on("broadcast", {event: "oi"}, function (m) { var id = m.payload && m.payload.id; if (id && Object.keys(P).length < 4 || P[id]) novo(String(id).slice(0, 12)); })
+    ch.on("broadcast", {event: "oi"}, function (m) { var id = m.payload && m.payload.id; if (typeof id !== "string" || !/^[A-Z0-9]{6,12}$/.test(id)) return; if (P[id] || Object.keys(P).length < 4) novo(id); })
       .on("broadcast", {event: "resposta"}, function (m) { var d = m.payload || {}, pc = P[d.de]; if (pc && pc.signalingState === "have-local-offer") pc.setRemoteDescription({type: "answer", sdp: d.sdp}).catch(function () {}); })
       .on("broadcast", {event: "gelo"}, function (m) { var d = m.payload || {}, pc = P[d.de]; if (pc && d.c) pc.addIceCandidate(d.c).catch(function () {}); })
       .on("broadcast", {event: "tchau"}, function (m) { var d = m.payload || {}; if (d.de) tira(d.de); })

@@ -6,7 +6,7 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
 
 **Arquivos principais:** sw.js, docs/vigia/vigia.py, AGENTS.md, todas as *.html (links ?v=)
 
-## Regras e erros já vividos nesta área (64)
+## Regras e erros já vividos nesta área (65)
 
 12. Mesma versão `?v=` de CSS/JS em todas as páginas + `CACHE` do sw.js subido (auto).
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
@@ -364,6 +364,14 @@ Toda mudança termina igual: versão nova nos links, cache do service worker, vi
      (d) PDF grande: desenhar só as páginas perto da tela e SOLTAR as distantes (canvas.width = 0), senão o celular derruba a página; (e) folha deitada no
      meio do documento: a largura da tela vale para a 1ª página e o quadro rola para o lado (com centro por flex a parte esquerda ficava inalcançável);
      (f) a senha do PDF é usada na hora e o campo é limpo — nunca guardar. PDF de fora entra por `__pdfLer.abrir(arquivo)` (auto: teste_pdf_ler.py, vigia 7.8y2).
+443. REC BW AO VIVO / CONTROLE / MESA (23/12/2026, caça a erros pedida pelo dono: "faça seu próprio relatório e testes profissionais atrás de erros"; rec-ao-vivo.js, rec-ver.html, rec-mesa.js):
+  (a) O que chega de OUTRO aparelho (estado da câmera pelo canal de dados, código digitado, nome de fonte) é texto de fora: NUNCA vira HTML. Só entram chaves de uma lista
+  fixa daqui (`NOMES`, `GRUPOS`), o rótulo é o daqui, valor vai por `textContent`, número é preso na faixa. Achado: o painel de controle montava `data-k` e o rótulo com o que o
+  celular mandava — quem soubesse o código injetava HTML na página de quem controla. (b) Comando remoto = lista curta e conferida no aparelho que obedece (chave existe em
+  `lista()`, número finito, faixa), com a chave "Deixar o PC controlar"; comando desconhecido é ignorado em silêncio. (c) Quem recebe repete o "oi" até ligar: quem transmite não
+  pode derrubar uma ligação que ainda está se formando (trava de 9 s por receptor) — sem isso, em rede lenta a ligação nunca fecha. (d) Teste com duas páginas: página em
+  segundo plano não anda o vídeo nem aceita toque → `bring_to_front()` antes de medir; o canal de avisos é imitado (`__BWAoVivoCliente`), a ligação de vídeo é de verdade.
+  (e) Mesa: tirar fonte acerta PGM/PIP/prévia; gravando, não tira a que está no ar nem fecha.
 
 ## Pendências abertas (2)
 

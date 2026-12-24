@@ -2074,3 +2074,12 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   é falso alarme com a causa escrita ao lado do ajuste. (d) Teste novo para um bug só vale depois de REPROVAR no código velho (`git worktree` da versão anterior + `RAIZ_TESTE=<pasta>`). (e) Ela não
   substitui celular de verdade nem cobre iPhone, HEVC, foto como take, tela dividida, transição entre camadas, recorte por IA, textos e motions: dizer isso no relatório. (f) Primeiro achado (v141): take que SAI na transição
   tem player só de som no PC e ficava PRETO com a agulha parada — quem desenha take fora da vez pede o quadro ao motor (`quadroSaida`), nunca só ao player.
+
+443. REC BW AO VIVO / CONTROLE / MESA (23/12/2026, caça a erros pedida pelo dono: "faça seu próprio relatório e testes profissionais atrás de erros"; rec-ao-vivo.js, rec-ver.html, rec-mesa.js):
+  (a) O que chega de OUTRO aparelho (estado da câmera pelo canal de dados, código digitado, nome de fonte) é texto de fora: NUNCA vira HTML. Só entram chaves de uma lista
+  fixa daqui (`NOMES`, `GRUPOS`), o rótulo é o daqui, valor vai por `textContent`, número é preso na faixa. Achado: o painel de controle montava `data-k` e o rótulo com o que o
+  celular mandava — quem soubesse o código injetava HTML na página de quem controla. (b) Comando remoto = lista curta e conferida no aparelho que obedece (chave existe em
+  `lista()`, número finito, faixa), com a chave "Deixar o PC controlar"; comando desconhecido é ignorado em silêncio. (c) Quem recebe repete o "oi" até ligar: quem transmite não
+  pode derrubar uma ligação que ainda está se formando (trava de 9 s por receptor) — sem isso, em rede lenta a ligação nunca fecha. (d) Teste com duas páginas: página em
+  segundo plano não anda o vídeo nem aceita toque → `bring_to_front()` antes de medir; o canal de avisos é imitado (`__BWAoVivoCliente`), a ligação de vídeo é de verdade.
+  (e) Mesa: tirar fonte acerta PGM/PIP/prévia; gravando, não tira a que está no ar nem fecha.
