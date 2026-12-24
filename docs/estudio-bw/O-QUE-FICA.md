@@ -18,7 +18,7 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 | Mixer de áudio | som entra por interface USB externa | | entrada da interface + volume por fonte |
 | Vídeos e playlist | sempre | | lista de vídeos nativa. Não tem etapa própria no plano: ver diário |
 | Gravar o programa | usa | | nativo |
-| Gravar cada câmera separada | usa | | etapa 4, partindo do Branch Output |
+| Gravar cada câmera separada | usa | | só dá para câmera que chega sozinha ao PC (ex.: PTZ por placa externa ou NDI). As que passam pelo ATEM chegam já cortadas, numa imagem só |
 | Várias transmissões ao mesmo tempo | às vezes, duas ou mais | | etapa 4 |
 | Telão, retorno, saída auxiliar | usa: HDMI para painel de LED. Retorno de palco não marcou | | saída HDMI em tela cheia; reserva física a definir |
 | Convidado remoto (vMix Call) | às vezes | | sem substituto nativo definido; por ora, convidado pela reunião |
@@ -27,4 +27,6 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 
 **Nunca usa (candidatos a ficar escondidos; falta o "sim"):** cenário virtual e chroma · placar de esporte pronto · controle de câmera PTZ (a câmera PTZ entra por NDI, só não é controlada pelo vMix).
 
-**Falta confirmar:** modelos do ATEM e das placas AVerMedia · se as câmeras chegam ao PC uma a uma ou já cortadas pelo ATEM/L4.
+**Ligação (dono, 24/12):** as câmeras entram no ATEM e chegam ao PC já cortadas. Às vezes usa PTZ com placa externa (entendi: placa de captura externa).
+
+**Falta confirmar:** modelos do ATEM e das placas AVerMedia · onde ele grava cada câmera hoje (no ATEM, na câmera ou no vMix).
