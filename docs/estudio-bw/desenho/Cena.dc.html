@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Imagem de exemplo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div style="width: 100%; height: 100%; min-height: 40px; display: flex; background: #000000; overflow: hidden">
+<sc-if value="{{ palco }}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="#10182B"></rect><rect x="34" y="12" width="92" height="42" fill="#24406E"></rect><rect x="42" y="22" width="44" height="5" fill="#DCE6F7"></rect><rect x="42" y="32" width="30" height="3" fill="#8FA9D4"></rect><rect y="64" width="160" height="26" fill="#1B2030"></rect><rect x="104" y="46" width="14" height="19" fill="#5A4632"></rect><circle cx="111" cy="35" r="4.5" fill="#D8A27C"></circle><path d="M104 47c0-5 3-7 7-7s7 2 7 7z" fill="#2B3550"></path><g fill="#07090F"><circle cx="20" cy="84" r="7"></circle><circle cx="44" cy="86" r="7"></circle><circle cx="70" cy="85" r="7"></circle><circle cx="96" cy="87" r="7"></circle><circle cx="122" cy="85" r="7"></circle><circle cx="146" cy="86" r="7"></circle></g></svg>
+</sc-if>
+<sc-if value="{{ perto }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="{{ fundo }}"></rect><rect x="0" y="0" width="52" height="90" fill="#000000" opacity="0.18"></rect><path d="M44 90c0-20 14-28 36-28s36 8 36 28z" fill="#26304A"></path><path d="M74 62h12l-6 14z" fill="#E9EDF5"></path><rect x="73" y="50" width="14" height="14" fill="#C48E69"></rect><ellipse cx="80" cy="38" rx="14" ry="17" fill="#D8A27C"></ellipse><path d="M65 36c0-14 7-19 15-19s15 5 15 19c-3-7-7-9-15-9s-12 2-15 9z" fill="#2A1D16"></path></svg>
+</sc-if>
+<sc-if value="{{ slides }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="#F1F3F7"></rect><rect x="14" y="14" width="58" height="7" fill="#1D2B4A"></rect><rect x="14" y="27" width="42" height="3" fill="#8A93A6"></rect><rect x="14" y="34" width="46" height="3" fill="#8A93A6"></rect><rect x="92" y="54" width="10" height="20" fill="#7FA3D9"></rect><rect x="107" y="44" width="10" height="30" fill="#4E7FC4"></rect><rect x="122" y="32" width="10" height="42" fill="#C9780F"></rect><rect x="88" y="74" width="50" height="1.5" fill="#1D2B4A"></rect></svg>
+</sc-if>
+<sc-if value="{{ reuniao }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="#171A24"></rect><g><rect x="8" y="8" width="70" height="35" fill="#2E3F5F"></rect><rect x="82" y="8" width="70" height="35" fill="#4B3A55"></rect><rect x="8" y="47" width="70" height="35" fill="#2F4C47"></rect><rect x="82" y="47" width="70" height="35" fill="#54432E"></rect></g><g fill="#D8A27C"><circle cx="43" cy="23" r="6"></circle><circle cx="117" cy="23" r="6"></circle><circle cx="43" cy="62" r="6"></circle><circle cx="117" cy="62" r="6"></circle></g><g fill="#0D1018"><path d="M31 43c0-8 5-11 12-11s12 3 12 11z"></path><path d="M105 43c0-8 5-11 12-11s12 3 12 11z"></path><path d="M31 82c0-8 5-11 12-11s12 3 12 11z"></path><path d="M105 82c0-8 5-11 12-11s12 3 12 11z"></path></g></svg>
+</sc-if>
+<sc-if value="{{ plateia }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="#1A1526"></rect><path d="M30 0l-24 60h60z" fill="#FFB547" opacity="0.16"></path><path d="M120 0l-34 60h64z" fill="#7FA3D9" opacity="0.16"></path><g fill="#3B3350"><circle cx="18" cy="50" r="6"></circle><circle cx="42" cy="48" r="6"></circle><circle cx="66" cy="50" r="6"></circle><circle cx="92" cy="48" r="6"></circle><circle cx="118" cy="50" r="6"></circle><circle cx="142" cy="48" r="6"></circle><rect y="55" width="160" height="35"></rect></g><g fill="#0B0912"><circle cx="8" cy="72" r="9"></circle><circle cx="38" cy="70" r="9"></circle><circle cx="70" cy="72" r="9"></circle><circle cx="102" cy="70" r="9"></circle><circle cx="134" cy="72" r="9"></circle><rect y="80" width="160" height="10"></rect></g></svg>
+</sc-if>
+<sc-if value="{{ vinheta }}" hint-placeholder-val="{{ false }}">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid meet" style="width: 100%; height: 100%; display: block"><rect width="160" height="90" fill="#06080D"></rect><path d="M56 78L78 20h4l22 58h-9L82 40h-4L65 78z" fill="#FFB547"></path><path d="M79 44h2v8h-2zM78.600 58h2.800v8h-2.800zM78 72h4v6h-4z" fill="#F5F1EA"></path><path d="M80 6l1.800 6.200L88 14l-6.200 1.800L80 22l-1.800-6.200L72 14l6.200-1.800z" fill="#FFF8EA"></path></svg>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tipo":{"editor":"enum","options":["palco","perto","perto2","slides","reuniao","plateia","vinheta"],"default":"palco"},"$preview":{"width":480,"height":270}}'>
+class Component extends DCLogic {
+renderVals() {
+const t = this.props.tipo ?? 'palco';
+return { palco: t === 'palco', perto: t === 'perto' || t === 'perto2', fundo: t === 'perto2' ? '#3A2F4F' : '#1C3557', slides: t === 'slides', reuniao: t === 'reuniao', plateia: t === 'plateia', vinheta: t === 'vinheta' };
+}
+}
+</script>
+</body>
+</html>

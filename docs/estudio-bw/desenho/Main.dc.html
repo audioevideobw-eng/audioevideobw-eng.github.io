@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: prévia e programa lado a lado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+<header style="height: 60px; flex: none; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 24px; background: #11141B">
+<div style="font-family: Michroma, Inter, sans-serif; font-size: 15px; letter-spacing: 0.14em">BW ESTÚDIO</div>
+<div style="color: #B4B8C2">Convenção anual, Produtora Exemplo</div>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 24px; font-variant-numeric: tabular-nums">
+<div style="display: flex; gap: 8px; color: #B4B8C2"><span>Quadros perdidos</span><strong style="color: #F5F1EA; font-weight: 600">0,00%</strong></div>
+<div style="display: flex; gap: 8px; color: #B4B8C2"><span>Disco</span><strong style="color: #F5F1EA; font-weight: 600">6 h livres</strong></div>
+<div style="display: flex; gap: 8px; color: #B4B8C2"><span>Rede</span><strong style="color: #F5F1EA; font-weight: 600">estável</strong></div>
+<button style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #F5F1EA; color: #06080D; font-size: 14px; font-weight: 700">GRAVANDO 01:12:44</button>
+<button style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #C4262E; color: #FFFFFF; font-size: 14px; font-weight: 700">AO VIVO em 2 canais</button>
+</div>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 16px; padding: 16px 20px 20px; box-sizing: border-box">
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+
+<section style="display: flex; gap: 16px; align-items: stretch">
+<div style="width: 552px; display: flex; flex-direction: column">
+<div style="height: 34px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: #7FE0B0; color: #04120B; font-weight: 700"><span>PRÉVIA</span><span style="font-weight: 600">{{ previaNome }}</span></div>
+<div style="height: 311px; box-sizing: border-box; border: 3px solid #7FE0B0; border-top: 0"><dc-import name="Cena" tipo="{{ previaTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div>
+</div>
+
+<div style="width: 136px; display: flex; flex-direction: column; gap: 10px">
+<button onClick="{{ cortar }}" style="flex: 1; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 20px; font-weight: 700">CORTAR</button>
+<button onClick="{{ cortar }}" style="height: 64px; border: 1px solid #FFB547; border-radius: 6px; background: transparent; color: #FFB547; font-size: 16px; font-weight: 700">FUSÃO 0,5 s</button>
+<button onClick="{{ trocarPip }}" aria-pressed="{{ pip }}" style="height: 52px; border: 1px solid #4A5060; border-radius: 6px; background: {{ pipFundo }}; color: {{ pipTexto }}; font-size: 14px; font-weight: 600">Duas juntas</button>
+<button style="height: 52px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Tela de espera</button>
+</div>
+
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+<div style="height: 34px; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; background: #C4262E; color: #FFFFFF; font-weight: 700"><span>NO AR</span><span style="font-weight: 600">{{ arNome }}</span></div>
+<div style="height: 311px; box-sizing: border-box; border: 3px solid #C4262E; border-top: 0; position: relative">
+<dc-import name="Cena" tipo="{{ arTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import>
+<sc-if value="{{ pip }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 16px; top: 16px; width: 150px; height: 84px; border: 2px solid #F5F1EA"><dc-import name="Cena" tipo="{{ previaTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div></sc-if>
+<sc-if value="{{ gc }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 20px; bottom: 20px; background: #06080D; padding: 8px 14px"><div style="font-size: 17px; font-weight: 700">Ana Exemplo</div><div style="font-size: 13px; color: #FFB547; font-weight: 500">Diretora de Operações</div></div></sc-if>
+</div>
+</div>
+</section>
+
+<section style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 16px; font-weight: 600">Fontes</h1>
+<a href="AdicionarFonte.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Adicionar fonte</a>
+</div>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ fontes }}" as="f" hint-placeholder-count="8">
+<button onClick="{{ f.escolher }}" aria-label="{{ f.rotulo }}" style="min-width: 0; min-height: 0; padding: 0; border: 3px solid {{ f.borda }}; border-radius: 4px; background: #11141B; color: #F5F1EA; display: flex; flex-direction: column; overflow: hidden; text-align: left">
+<span style="flex: 1; min-height: 0; width: 100%; display: block"><dc-import name="Cena" tipo="{{ f.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></span>
+<span style="height: 38px; flex: none; width: 100%; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; gap: 10px; background: {{ f.faixa }}; color: {{ f.texto }}"><strong style="font-size: 17px; font-weight: 700">{{ f.n }}</strong><span style="font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.nome }}</span><span style="margin-left: auto; font-size: 12px; font-weight: 700; white-space: nowrap">{{ f.estado }}</span></span>
+</button>
+</sc-for>
+</div>
+</section>
+</main>
+
+<aside style="width: 284px; flex: none; display: flex; flex-direction: column; gap: 16px">
+<section style="background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Som</h2>
+<sc-for list="{{ sons }}" as="s" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: center; min-height: 32px"><span style="font-weight: 500">{{ s.nome }}</span><button onClick="{{ s.trocar }}" aria-label="{{ s.rotulo }}" style="width: 92px; height: 32px; border: 1px solid {{ s.linha }}; border-radius: 6px; background: {{ s.fundo }}; color: {{ s.texto }}; font-size: 13px; font-weight: 600">{{ s.estado }}</button></div>
+<div style="height: 10px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ s.nivel }}; height: 100%; background: #7FE0B0"></div></div>
+</div>
+</sc-for>
+</section>
+
+<section style="flex: 1; min-height: 0; background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">GC e logo</h2>
+<button onClick="{{ trocarGc }}" aria-pressed="{{ gc }}" style="min-height: 56px; padding: 8px 12px; border: 1px solid #4A5060; border-radius: 6px; background: {{ gcFundo }}; color: {{ gcTexto }}; text-align: left; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Ana Exemplo</strong><span style="font-size: 13px">Diretora de Operações</span></button>
+<button style="min-height: 56px; padding: 8px 12px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; text-align: left; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 14px">Bruno Exemplo</strong><span style="font-size: 13px; color: #B4B8C2">Palestrante convidado</span></button>
+<div style="display: flex; gap: 10px; margin-top: auto">
+<button style="flex: 1; height: 48px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Logo</button>
+<button style="flex: 1; height: 48px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Novo GC</button>
+</div>
+</section>
+</aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { ar: 1, previa: 2, pip: false, gc: true, mudo: { 3: true } }; }
+renderVals() {
+const F = [['Palco aberto','palco'],['Câmera do púlpito','perto'],['Plateia','plateia'],['Celular BW','perto2'],['Slides','slides'],['Reunião Teams','reuniao'],['Vídeo de abertura','vinheta'],['Notebook do palco (NDI)','slides']];
+const s = this.state;
+const S = [['Mesa de som','72%'],['Microfone do púlpito','58%'],['Reunião Teams','34%'],['Celular BW','20%'],['Vídeo','0%']];
+return {
+previaNome: F[s.previa][0], previaTipo: F[s.previa][1], arNome: F[s.ar][0], arTipo: F[s.ar][1],
+pip: s.pip, pipFundo: s.pip ? '#F5F1EA' : 'transparent', pipTexto: s.pip ? '#06080D' : '#F5F1EA',
+gc: s.gc, gcFundo: s.gc ? '#F5F1EA' : 'transparent', gcTexto: s.gc ? '#06080D' : '#F5F1EA',
+cortar: () => this.setState({ ar: s.previa, previa: s.ar }),
+trocarPip: () => this.setState({ pip: !s.pip }),
+trocarGc: () => this.setState({ gc: !s.gc }),
+fontes: F.map((f, i) => { const ar = i === s.ar, pv = i === s.previa; return { n: i + 1, nome: f[0], tipo: f[1], estado: ar ? 'NO AR' : pv ? 'PRÉVIA' : '', rotulo: 'Pôr ' + f[0] + ' na prévia', borda: ar ? '#C4262E' : pv ? '#7FE0B0' : '#262B36', faixa: ar ? '#C4262E' : pv ? '#7FE0B0' : '#11141B', texto: ar ? '#FFFFFF' : pv ? '#04120B' : '#F5F1EA', escolher: () => { if (!ar) this.setState({ previa: i }); } }; }),
+sons: S.map((x, i) => { const m = !!s.mudo[i]; return { nome: x[0], nivel: m ? '0%' : x[1], estado: m ? 'Mudo' : 'Aberto', rotulo: (m ? 'Abrir ' : 'Silenciar ') + x[0], linha: m ? '#4A5060' : '#7FE0B0', fundo: m ? 'transparent' : '#123325', texto: m ? '#B4B8C2' : '#CFF5E2', trocar: () => this.setState({ mudo: { ...s.mudo, [i]: !m } }) }; })
+};
+}
+}
+</script>
+</body>
+</html>

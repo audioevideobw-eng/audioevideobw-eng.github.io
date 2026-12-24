@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: rotas de som e imagem</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 10px">
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 14px">
+<h1 style="margin: 0 18px 0 0; font-size: 26px; font-weight: 600">Rotas</h1>
+<sc-for list="{{ modelos }}" as="m" hint-placeholder-count="3">
+<button onClick="{{ m.usar }}" aria-pressed="{{ m.ativo }}" style="height: 44px; padding: 0 16px; border: 1px solid {{ m.linha }}; border-radius: 6px; background: {{ m.fundo }}; color: {{ m.texto }}; font-size: 14px; font-weight: 600">{{ m.nome }}</button>
+</sc-for>
+<a href="Formatos.dc.html" style="margin-left: auto; height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a>
+</header>
+
+<div style="flex: none; display: grid; grid-template-columns: 380px repeat(6, minmax(0, 1fr)); gap: 8px; align-items: end">
+<h2 style="margin: 0; padding-bottom: 6px; font-size: 16px; font-weight: 600">Som: o que vai para onde</h2>
+<sc-for list="{{ saidas }}" as="d" hint-placeholder-count="6">
+<div style="padding: 8px 12px; background: #11141B; border-radius: 6px"><div style="font-size: 15px; font-weight: 700">{{ d.nome }}</div><div style="font-size: 12px; color: #B4B8C2; white-space: nowrap">{{ d.onde }}</div></div>
+</sc-for>
+</div>
+
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ sons }}" as="s" hint-placeholder-count="7">
+<div style="height: 52px; display: grid; grid-template-columns: 380px repeat(6, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; align-items: center; gap: 14px"><div style="width: 246px"><div style="font-size: 15px; font-weight: 600">{{ s.nome }}</div><div style="font-size: 12px; color: #B4B8C2">{{ s.origem }}</div></div><div aria-hidden="true" style="width: 104px; height: 8px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ s.nivel }}; height: 100%; background: #7FE0B0"></div></div></div>
+<sc-for list="{{ s.celulas }}" as="c" hint-placeholder-count="6">
+<button onClick="{{ c.trocar }}" aria-pressed="{{ c.ligado }}" aria-label="{{ c.rotulo }}" style="min-width: 0; border: 1px solid {{ c.linha }}; border-radius: 6px; background: {{ c.fundo }}; color: {{ c.texto }}; font-size: 14px; font-weight: 700">{{ c.nome }}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<h2 style="flex: none; margin: 6px 0 0; font-size: 16px; font-weight: 600">Imagem: o que cada saída mostra</h2>
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ imagens }}" as="i" hint-placeholder-count="4">
+<div style="height: 46px; display: grid; grid-template-columns: 380px repeat(6, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; align-items: center; font-size: 15px; font-weight: 600">{{ i.nome }}</div>
+<sc-for list="{{ i.celulas }}" as="c" hint-placeholder-count="4">
+<button onClick="{{ c.trocar }}" aria-pressed="{{ c.ligado }}" aria-label="{{ c.rotulo }}" style="grid-column: {{ c.coluna }}; grid-row: 1; min-width: 0; border: 1px solid {{ c.linha }}; border-radius: 6px; background: {{ c.fundo }}; color: {{ c.texto }}; font-size: 14px; font-weight: 700">{{ c.nome }}</button>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<div role="status" style="margin-top: auto; min-height: 52px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 16px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { modelo: 0, som: ['111011','110110','000010','111111','000000','110010','000000'], img: { 0: 0, 1: 0, 2: 1, 5: 2 }, aviso: 'O Zoom entra na gravação, a reunião ouve a mesa e o YouTube só toca no seu fone.' }; }
+renderVals() {
+const s = this.state;
+const D = [['Gravação','Arquivo no disco'],['Transmissão','YouTube ao vivo'],['Reunião','Volta para o Zoom'],['Sala','Interface, para a mesa'],['Fone','Só o operador'],['Telão','HDMI']];
+const A = [['Interface','Som que vem da mesa','74%'],['Zoom','Só quem está remoto','52%'],['YouTube no navegador','Tocando neste computador','61%'],['Vídeos do BW','Abertura e institucional','30%'],['Celular BW','Microfone do celular','18%'],['Notebook do palco','NDI na rede','40%'],['Avisos do Windows','Sons do sistema','0%']];
+const M = [['Evento com Zoom',['111011','110110','000010','111111','000000','110010','000000']],['Só gravação',['100010','100010','000000','100010','000000','100000','000000']],['Transmissão sem reunião',['110010','000000','000000','110111','110000','110010','000000']]];
+const V = ['Programa','Programa sem GC','Slides','Tela de espera'];
+const trava = (l, c) => l === 1 && c === 2 ? 'Travado: devolver o Zoom para o próprio Zoom faz a pessoa ouvir a si mesma.' : l === 0 && c === 3 ? 'Travado: mandar a mesa de volta para a mesa dá microfonia.' : '';
+const cel = (on, t) => ({ ligado: on, linha: t ? '#262B36' : on ? '#F5F1EA' : '#4A5060', fundo: on ? '#F5F1EA' : 'transparent', texto: on ? '#06080D' : '#B4B8C2' });
+return {
+aviso: s.aviso,
+modelos: M.map((m, i) => { const a = i === s.modelo; return { nome: m[0], ativo: a, linha: a ? '#FFB547' : '#4A5060', fundo: a ? '#FFB547' : 'transparent', texto: a ? '#06080D' : '#F5F1EA', usar: () => this.setState({ modelo: i, som: m[1].slice(), aviso: 'Modelo em uso: ' + m[0] + '.' }) }; }),
+saidas: D.map(d => ({ nome: d[0], onde: d[1] })),
+sons: A.map((a, l) => ({ nome: a[0], origem: a[1], nivel: a[2], celulas: D.map((d, c) => { const t = trava(l, c), on = !t && s.som[l][c] === '1'; return { ...cel(on, t), nome: t ? (l === 1 ? 'Daria eco' : 'Microfonia') : on ? 'Envia' : 'Não', rotulo: a[0] + ' em ' + d[0], trocar: () => { if (t) return this.setState({ aviso: t }); const n = s.som.slice(); n[l] = n[l].slice(0, c) + (on ? '0' : '1') + n[l].slice(c + 1); this.setState({ som: n, modelo: -1, aviso: a[0] + (on ? ' saiu de ' : ' agora vai para ') + d[0] + '. As outras saídas não mudaram.' }); } }; }) })),
+imagens: V.map((v, l) => ({ nome: v, celulas: [0, 1, 2, 5].map(c => { const on = s.img[c] === l; return { ...cel(on, ''), coluna: String(c + 2), nome: on ? 'Mostra' : 'Não', rotulo: v + ' em ' + D[c][0], trocar: () => this.setState({ img: { ...s.img, [c]: l }, aviso: D[c][0] + ' agora mostra: ' + v + '. As outras saídas não mudaram.' }) }; }) }))
+};
+}
+}
+</script>
+</body>
+</html>

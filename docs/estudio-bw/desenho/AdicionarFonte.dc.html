@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: adicionar fonte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 16px; padding: 40px 56px; display: flex; flex-direction: column; gap: 32px">
+<header style="display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 32px; font-weight: 600">Adicionar fonte</h1>
+<a href="Formatos.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 40px">
+<nav aria-label="Tipos de fonte" style="width: 280px; flex: none; display: flex; flex-direction: column; gap: 8px">
+<sc-for list="{{ tipos }}" as="t" hint-placeholder-count="6">
+<button onClick="{{ t.abrir }}" aria-pressed="{{ t.sel }}" style="height: 60px; padding: 0 20px; border: 0; border-radius: 6px; background: {{ t.fundo }}; color: {{ t.cor }}; text-align: left; font-size: 17px; font-weight: 600">{{ t.nome }}</button>
+</sc-for>
+</nav>
+
+<main style="flex: 1; min-width: 0">
+<sc-if value="{{ lista }}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 24px">
+<p style="margin: 0; color: #B4B8C2; font-size: 17px">{{ dica }}</p>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{ itens }}" as="i" hint-placeholder-count="6">
+<div style="background: #11141B; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column">
+<div style="height: 186px"><dc-import name="Cena" tipo="{{ i.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div>
+<div style="padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px"><div style="min-width: 0"><div style="font-weight: 600">{{ i.nome }}</div><div style="font-size: 14px; color: #B4B8C2">{{ i.detalhe }}</div></div><button onClick="{{ i.trocar }}" aria-label="{{ i.rotulo }}" style="width: 112px; flex: none; height: 44px; border: 1px solid #FFB547; border-radius: 6px; background: {{ i.fundo }}; color: {{ i.cor }}; font-size: 15px; font-weight: 700">{{ i.acao }}</button></div>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ celular }}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; gap: 56px; align-items: flex-start">
+<div style="width: 320px; height: 320px; flex: none; background: #F5F1EA; color: #06080D; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 600; font-size: 18px; padding: 24px; box-sizing: border-box">O QR code aparece aqui</div>
+<div style="display: flex; flex-direction: column; gap: 20px; max-width: 560px">
+<h2 style="margin: 0; font-size: 26px; font-weight: 600">Aponte a câmera do celular</h2>
+<p style="margin: 0; color: #B4B8C2; font-size: 18px; line-height: 1.5">Ou abra o REC BW no celular, toque em AO VIVO e digite o código. O celular e este computador precisam estar na mesma rede.</p>
+<div style="font-size: 56px; font-weight: 700; letter-spacing: 0.12em; color: #FFB547">BW4K7P</div>
+<p style="margin: 0; font-size: 18px">Aguardando o celular entrar</p>
+</div>
+</div>
+</sc-if>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { aba: 'reuniao', on: { 'reuniao0': true } }; }
+renderVals() {
+const T = [['camera','Câmeras e placas'],['ndi','NDI na rede'],['reuniao','Reunião on-line'],['celular','Celular BW'],['tela','Tela e janelas'],['arquivo','Vídeos e imagens']];
+const D = {
+camera: ['Tudo que está ligado neste computador.', [['Placa de captura, entrada 1','1080p, 30 quadros','palco'],['Placa de captura, entrada 2','1080p, 30 quadros','perto'],['Câmera USB','720p, 30 quadros','plateia']]],
+ndi: ['Aparecem sozinhos quando estão na mesma rede.', [['Notebook do palco','Tela inteira','slides'],['Computador da recepção','Tela inteira','vinheta'],['Câmera de rede','1080p','plateia']]],
+reuniao: ['Cada pessoa e a tela dividida entram separadas. Os participantes são avisados.', [['Quem está falando','Teams, troca sozinho','perto'],['Carla Exemplo','Teams','perto2'],['Diego Exemplo','Teams','perto'],['Tela dividida','Teams','slides'],['Galeria','Teams, todos juntos','reuniao'],['Janela do Zoom','Com o som só do Zoom','reuniao']]],
+tela: ['Escolha uma tela inteira ou só uma janela.', [['Tela 1','1920 x 1080','slides'],['Tela 2','1920 x 1080','vinheta'],['Janela da apresentação','Só a janela','slides']]],
+arquivo: ['Tocam na hora em que entram no ar.', [['Vídeo de abertura','Duração 0:42','vinheta'],['Tela de espera','Imagem','vinheta'],['Slides em imagem','24 páginas','slides']]]
+};
+const s = this.state, d = D[s.aba];
+return {
+tipos: T.map(t => ({ nome: t[1], sel: t[0] === s.aba, fundo: t[0] === s.aba ? '#FFB547' : '#11141B', cor: t[0] === s.aba ? '#06080D' : '#F5F1EA', abrir: () => this.setState({ aba: t[0] }) })),
+lista: !!d, celular: s.aba === 'celular', dica: d ? d[0] : '',
+itens: d ? d[1].map((x, i) => { const k = s.aba + i, on = !!s.on[k]; return { nome: x[0], detalhe: x[1], tipo: x[2], acao: on ? 'Na mesa' : 'Adicionar', rotulo: (on ? 'Tirar ' : 'Adicionar ') + x[0], fundo: on ? '#FFB547' : 'transparent', cor: on ? '#06080D' : '#FFB547', trocar: () => this.setState({ on: { ...s.on, [k]: !on } }) }; }) : []
+};
+}
+}
+</script>
+</body>
+</html>

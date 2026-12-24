@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: um programa, seis formatos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; position: relative; overflow: hidden">
+
+<header style="height: 56px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 24px; background: #11141B">
+<div style="font-family: Michroma, Inter, sans-serif; font-size: 15px; letter-spacing: 0.14em">BW ESTÚDIO</div>
+<div style="color: #B4B8C2">Convenção anual, Produtora Exemplo</div>
+<a href="AdicionarFonte.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Adicionar fonte</a>
+<a href="Rotas.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 14px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600; margin-left: -14px">Rotas</a>
+<div style="margin-left: auto; display: flex; align-items: center; gap: 22px; font-variant-numeric: tabular-nums">
+<div style="color: #B4B8C2">Quadros perdidos <strong style="color: #F5F1EA; font-weight: 600">0,00%</strong></div>
+<div style="color: #B4B8C2">Disco <strong style="color: #F5F1EA; font-weight: 600">6 h livres</strong></div>
+<div style="color: #B4B8C2">Rede <strong style="color: #F5F1EA; font-weight: 600">estável</strong></div>
+<button style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #F5F1EA; color: #06080D; font-size: 14px; font-weight: 700">GRAVANDO 01:12:44</button>
+<button style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #C4262E; color: #FFFFFF; font-size: 14px; font-weight: 700">AO VIVO em 2 canais</button>
+</div>
+</header>
+
+<div style="height: 64px; box-sizing: border-box; padding: 0 20px; display: flex; align-items: center; gap: 20px">
+<div role="group" aria-label="Formato da tela" style="display: flex; background: #11141B; border-radius: 6px">
+<sc-for list="{{ formatos }}" as="m" hint-placeholder-count="6">
+<button onClick="{{ m.escolher }}" aria-pressed="{{ m.ativo }}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: {{ m.fundo }}; color: {{ m.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap">{{ m.nome }}</button>
+</sc-for>
+</div>
+<div role="group" aria-label="Painéis à vista" style="margin-left: auto; display: flex; gap: 8px">
+<sc-for list="{{ paineis }}" as="p" hint-placeholder-count="4">
+<button onClick="{{ p.trocar }}" aria-pressed="{{ p.ativo }}" style="height: 44px; padding: 0 12px; border: 1px solid {{ p.linha }}; border-radius: 6px; background: transparent; color: {{ p.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap">{{ p.nome }}</button>
+</sc-for>
+</div>
+<button onClick="{{ salvar }}" style="width: 176px; height: 44px; border: 1px solid #FFB547; border-radius: 6px; background: transparent; color: #FFB547; font-size: 14px; font-weight: 700">{{ salvarTexto }}</button>
+</div>
+
+<sc-if value="{{ temPrevia }}" hint-placeholder-val="{{ true }}">
+<section style="position: absolute; left: {{ pv.l }}; top: {{ pv.t }}; width: {{ pv.w }}; height: {{ pv.h }}; display: flex; flex-direction: column">
+<div style="height: 34px; flex: none; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #7FE0B0; color: #04120B; font-weight: 700; white-space: nowrap"><span>PRÉVIA</span><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis">{{ previaNome }}</span></div>
+<div style="flex: 1; min-height: 0; box-sizing: border-box; border: 3px solid #7FE0B0; border-top: 0"><dc-import name="Cena" tipo="{{ previaTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div>
+</section>
+</sc-if>
+
+<section style="position: absolute; left: {{ ar.l }}; top: {{ ar.t }}; width: {{ ar.w }}; height: {{ ar.h }}; display: flex; flex-direction: column">
+<div style="height: 34px; flex: none; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #C4262E; color: #FFFFFF; font-weight: 700; white-space: nowrap"><span>NO AR</span><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis">{{ arNome }}</span></div>
+<div style="flex: 1; min-height: 0; box-sizing: border-box; border: 3px solid #C4262E; border-top: 0; position: relative">
+<dc-import name="Cena" tipo="{{ arTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import>
+<sc-if value="{{ gc }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 5%; bottom: 8%; background: #06080D; padding: 7px 12px"><div style="font-size: 15px; font-weight: 700">Ana Exemplo</div><div style="font-size: 12px; color: #FFB547; font-weight: 500">Diretora de Operações</div></div></sc-if>
+</div>
+</section>
+
+<sc-if value="{{ temTelao }}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; left: {{ tl.l }}; top: {{ tl.t }}; width: {{ tl.w }}; height: {{ tl.h }}; display: flex; flex-direction: column">
+<div style="height: 34px; flex: none; box-sizing: border-box; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #3FD0E0; color: #04161A; font-weight: 700; white-space: nowrap"><span>NO TELÃO</span><span style="font-weight: 600; overflow: hidden; text-overflow: ellipsis">{{ telaoNome }}</span></div>
+<div style="flex: 1; min-height: 0; box-sizing: border-box; border: 3px solid #3FD0E0; border-top: 0"><dc-import name="Cena" tipo="{{ telaoTipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div>
+</section>
+</sc-if>
+
+<div style="position: absolute; left: {{ ct.l }}; top: {{ ct.t }}; width: {{ ct.w }}; height: {{ ct.h }}; display: flex; flex-direction: {{ ctDir }}; gap: 10px">
+<sc-if value="{{ temPrevia }}" hint-placeholder-val="{{ true }}"><button onClick="{{ cortar }}" style="flex: 2; min-width: 0; min-height: 44px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 20px; font-weight: 700">CORTAR</button>
+<button onClick="{{ cortar }}" style="flex: 1; min-width: 0; min-height: 44px; border: 1px solid #FFB547; border-radius: 6px; background: transparent; color: #FFB547; font-size: 15px; font-weight: 700">FUSÃO</button></sc-if>
+<sc-if value="{{ direto }}" hint-placeholder-val="{{ false }}"><div style="flex: 2; min-height: 0; box-sizing: border-box; padding: 18px; border-radius: 6px; background: #11141B; font-size: 18px; font-weight: 600; line-height: 1.35">Sem prévia: tocar na fonte já põe no ar.</div></sc-if>
+<sc-if value="{{ temTelao }}" hint-placeholder-val="{{ false }}"><button onClick="{{ mandarTelao }}" style="flex: 1; min-width: 0; min-height: 44px; border: 1px solid #3FD0E0; border-radius: 6px; background: transparent; color: #3FD0E0; font-size: 14px; font-weight: 700">Prévia no telão</button></sc-if>
+<button style="flex: 1; min-width: 0; min-height: 44px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Tela de espera</button>
+</div>
+
+<section aria-label="Fontes" style="position: absolute; left: {{ ft.l }}; top: {{ ft.t }}; width: {{ ft.w }}; height: {{ ft.h }}; display: grid; grid-template-columns: {{ ftCols }}; grid-auto-rows: minmax(0, 1fr); gap: 12px">
+<sc-for list="{{ fontes }}" as="f" hint-placeholder-count="8">
+<button onClick="{{ f.escolher }}" aria-label="{{ f.rotulo }}" style="min-width: 0; min-height: 0; padding: 0; border: 3px solid {{ f.borda }}; border-radius: 4px; background: #11141B; display: flex; flex-direction: column; overflow: hidden; text-align: left">
+<span style="flex: 1; min-height: 0; width: 100%; display: block"><dc-import name="Cena" tipo="{{ f.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></span>
+<span style="height: 34px; flex: none; width: 100%; box-sizing: border-box; padding: 0 8px; display: flex; align-items: center; gap: 8px; background: {{ f.faixa }}; color: {{ f.texto }}"><strong style="font-size: 16px; font-weight: 700">{{ f.n }}</strong><span style="font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.nome }}</span></span>
+</button>
+</sc-for>
+</section>
+
+<sc-if value="{{ temReuniao }}" hint-placeholder-val="{{ false }}">
+<section style="position: absolute; left: {{ rn.l }}; top: {{ rn.t }}; width: {{ rn.w }}; height: {{ rn.h }}; box-sizing: border-box; background: #11141B; border-radius: 6px; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Reunião Teams</h2>
+<sc-for list="{{ pessoas }}" as="q" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; justify-content: space-between; min-height: 44px"><span style="font-weight: 500">{{ q.nome }}</span><button onClick="{{ q.por }}" style="height: 40px; padding: 0 14px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 13px; font-weight: 600">Pôr na prévia</button></div>
+</sc-for>
+<div style="color: #CFF5E2; background: #123325; border-radius: 6px; padding: 10px 12px; font-weight: 500">A reunião recebe: programa e som, sem eco</div>
+</section>
+</sc-if>
+
+<sc-if value="{{ temLado }}" hint-placeholder-val="{{ true }}">
+<aside style="position: absolute; left: 1296px; top: 128px; width: 284px; height: 752px; display: flex; flex-direction: column; gap: 12px">
+<sc-if value="{{ vSom }}" hint-placeholder-val="{{ true }}">
+<section style="background: #11141B; border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Som</h2>
+<sc-for list="{{ sons }}" as="s" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px"><div style="flex: 1; min-width: 0"><div style="font-weight: 500; margin-bottom: 5px; white-space: nowrap">{{ s.nome }}</div><div style="height: 8px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ s.nivel }}; height: 100%; background: #7FE0B0"></div></div></div><button onClick="{{ s.trocar }}" aria-label="{{ s.rotulo }}" style="width: 76px; height: 40px; border: 1px solid {{ s.linha }}; border-radius: 6px; background: {{ s.fundo }}; color: {{ s.texto }}; font-size: 13px; font-weight: 600">{{ s.estado }}</button></div>
+</sc-for>
+</section>
+</sc-if>
+<sc-if value="{{ vGc }}" hint-placeholder-val="{{ true }}">
+<section style="background: #11141B; border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">GC e logo</h2>
+<button onClick="{{ trocarGc }}" aria-pressed="{{ gc }}" style="height: 44px; padding: 0 12px; border: 1px solid #4A5060; border-radius: 6px; background: {{ gcFundo }}; color: {{ gcTexto }}; text-align: left; font-size: 14px; font-weight: 600">Ana Exemplo</button>
+<div style="display: flex; gap: 8px"><button style="flex: 1; height: 44px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Logo</button><button style="flex: 1; height: 44px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Novo GC</button></div>
+</section>
+</sc-if>
+<sc-if value="{{ vVid }}" hint-placeholder-val="{{ false }}">
+<section style="background: #11141B; border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Vídeos</h2>
+<div style="display: flex; justify-content: space-between; font-variant-numeric: tabular-nums"><span>1. Abertura</span><span style="color: #B4B8C2">00:45</span></div>
+<div style="display: flex; justify-content: space-between; font-variant-numeric: tabular-nums"><span>2. Institucional</span><span style="color: #B4B8C2">02:10</span></div>
+<button style="height: 44px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Tocar o próximo</button>
+</section>
+</sc-if>
+<sc-if value="{{ vCron }}" hint-placeholder-val="{{ false }}">
+<section style="background: #11141B; border-radius: 6px; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between">
+<div><h2 style="margin: 0; font-size: 16px; font-weight: 600">Cronômetro</h2><div style="font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums">14:32</div></div>
+<button style="width: 92px; height: 44px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Pausar</button>
+</section>
+</sc-if>
+</aside>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { formato: 'lado', ar: 1, previa: 4, telao: 6, gc: true, mudo: { 3: true }, ver: { som: true, gc: true }, salvo: false }; }
+renderVals() {
+const s = this.state;
+const F = [['Palco aberto','palco'],['Câmera do púlpito','perto'],['Plateia','plateia'],['Celular BW','perto2'],['Slides','slides'],['Reunião Teams','reuniao'],['Vídeo de abertura','vinheta'],['Notebook do palco','slides']];
+const S = [['Mesa de som','72%'],['Microfone do púlpito','58%'],['Reunião Teams','34%'],['Celular BW','20%']];
+const M = [['lado','Lado a lado'],['grande','Programa grande'],['mosaico','Mosaico'],['direto','Corte direto'],['reuniao','Com reunião'],['telao','Com telão']];
+const P = [['som','Som'],['gc','GC e logo'],['vid','Vídeos'],['cron','Cronômetro']];
+const temLado = P.some(p => s.ver[p[0]]);
+const W = temLado ? 1260 : 1560, H = 752, g = 16;
+const b = (l, t, w, h) => ({ l: (20 + l) + 'px', t: (128 + t) + 'px', w: w + 'px', h: h + 'px' });
+const alt = w => Math.round(w * 9 / 16) + 34;
+const o = b(0, 0, 0, 0);
+let pv = o, ar = o, tl = o, ct = o, ft = o, rn = o, cols = 4, dir = 'column';
+if (s.formato === 'lado' || s.formato === 'reuniao') {
+const w = (W - 136 - 2 * g) / 2, h = alt(w);
+pv = b(0, 0, w, h); ct = b(w + g, 0, 136, h); ar = b(w + 136 + 2 * g, 0, w, h);
+const r = s.formato === 'reuniao' ? 380 : 0, fw = r ? W - r - g : W;
+ft = b(0, h + g, fw, H - h - g); rn = b(fw + g, h + g, r, H - h - g);
+} else if (s.formato === 'grande') {
+const h = 542, w = 903, fw = W - w - g; cols = fw > 500 ? 3 : 2;
+ft = b(0, 0, fw, H); ar = b(fw + g, 0, w, h); pv = b(fw + g, h + g, 284, 194); ct = b(fw + g + 300, h + g, w - 300, 194); dir = 'row';
+} else if (s.formato === 'mosaico') {
+ft = b(0, 0, W, 520); pv = b(0, 536, 324, 216); ct = b(340, 536, W - 680, 216); ar = b(W - 324, 536, 324, 216); dir = 'row';
+} else if (s.formato === 'direto') {
+const h = 588, w = 985; cols = 8;
+ar = b(0, 0, w, h); ct = b(w + g, 0, W - w - g, h); ft = b(0, h + g, W, H - h - g);
+} else {
+const w = (W - 136 - 3 * g) / 3, h = alt(w);
+pv = b(0, 0, w, h); ct = b(w + g, 0, 136, h); ar = b(w + 136 + 2 * g, 0, w, h); tl = b(2 * w + 136 + 3 * g, 0, w, h);
+ft = b(0, h + g, W, H - h - g);
+}
+const direto = s.formato === 'direto';
+return {
+pv, ar, tl, ct, ft, rn, ctDir: dir, ftCols: 'repeat(' + cols + ', minmax(0, 1fr))',
+temPrevia: !direto, direto, temTelao: s.formato === 'telao', temReuniao: s.formato === 'reuniao', temLado,
+vSom: !!s.ver.som, vGc: !!s.ver.gc, vVid: !!s.ver.vid, vCron: !!s.ver.cron,
+formatos: M.map(m => { const a = m[0] === s.formato; return { nome: m[1], ativo: a, fundo: a ? '#F5F1EA' : 'transparent', texto: a ? '#06080D' : '#F5F1EA', escolher: () => this.setState({ formato: m[0], salvo: false }) }; }),
+paineis: P.map(p => { const a = !!s.ver[p[0]]; return { nome: p[1], ativo: a, linha: a ? '#7FE0B0' : '#4A5060', texto: a ? '#CFF5E2' : '#B4B8C2', trocar: () => this.setState({ ver: { ...s.ver, [p[0]]: !a }, salvo: false }) }; }),
+salvar: () => this.setState({ salvo: true }), salvarTexto: s.salvo ? 'Modelo salvo' : 'Salvar como modelo',
+previaNome: F[s.previa][0], previaTipo: F[s.previa][1], arNome: F[s.ar][0], arTipo: F[s.ar][1], telaoNome: F[s.telao][0], telaoTipo: F[s.telao][1],
+gc: s.gc, gcFundo: s.gc ? '#F5F1EA' : 'transparent', gcTexto: s.gc ? '#06080D' : '#F5F1EA',
+cortar: () => this.setState({ ar: s.previa, previa: s.ar }), trocarGc: () => this.setState({ gc: !s.gc }), mandarTelao: () => this.setState({ telao: s.previa }),
+pessoas: ['Carla Exemplo', 'Diego Exemplo', 'Tela da Carla'].map(n => ({ nome: n, por: () => { if (s.ar !== 5) this.setState({ previa: 5 }); } })),
+fontes: F.map((f, i) => { const a = i === s.ar, v = !direto && i === s.previa; return { n: i + 1, nome: f[0], tipo: f[1], rotulo: 'Pôr ' + f[0] + (direto ? ' no ar' : ' na prévia'), borda: a ? '#C4262E' : v ? '#7FE0B0' : '#262B36', faixa: a ? '#C4262E' : v ? '#7FE0B0' : '#11141B', texto: a ? '#FFFFFF' : v ? '#04120B' : '#F5F1EA', escolher: () => { if (a) return; if (direto) this.setState({ ar: i, previa: i === s.previa ? s.ar : s.previa }); else this.setState({ previa: i }); } }; }),
+sons: S.map((x, i) => { const m = !!s.mudo[i]; return { nome: x[0], nivel: m ? '0%' : x[1], estado: m ? 'Mudo' : 'Aberto', rotulo: (m ? 'Abrir ' : 'Silenciar ') + x[0], linha: m ? '#4A5060' : '#7FE0B0', fundo: m ? 'transparent' : '#123325', texto: m ? '#B4B8C2' : '#CFF5E2', trocar: () => this.setState({ mudo: { ...s.mudo, [i]: !m } }) }; })
+};
+}
+}
+</script>
+</body>
+</html>
