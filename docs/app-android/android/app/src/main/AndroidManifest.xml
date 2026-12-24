@@ -42,6 +42,13 @@
 
         </activity>
 
+        <!-- 24/12/2026 (dono: "sim", com o vídeo de demonstração): GRAVADOR DE TELA do REC BW na versão da loja. Serviço em primeiro plano com aviso
+             permanente e botão PARAR; grava só depois da pergunta do próprio Android. Exige a declaração "Serviços em primeiro plano" no Play Console. -->
+        <service
+            android:name=".BwTelaServico"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection|microphone" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -60,6 +67,10 @@
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <!-- 28/11/2026: voz do Android para o assistente (BwFala.java) — no Android 11+ o app precisa declarar que procura o serviço de voz -->
