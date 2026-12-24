@@ -38,8 +38,11 @@ Precisa mexer no núcleo (libobs) ou na janela principal? NÃO é individual: en
 | 3.2 | GC e logo | individual | C | Sonnet | líder | 2.3 |
 | 3.3 | Celular BW como câmera (código e QR) | individual | C | Opus | Opus | 2.2 |
 | 3.4 | Controle da câmera do celular | individual | D | Sonnet | Opus (rede) | 3.3 |
+| 3.6 | Vídeos e playlist | individual | C | Sonnet | líder | 2.2 |
+| 3.7 | Vinheta animada na troca (stinger) | individual | D | Sonnet | líder | 3.1 |
+| 3.8 | Stream Deck, atalhos e controle pelo celular (obs-websocket com senha) | individual | D | Sonnet | Opus (rede) | 3.1 |
 | **4** | **BURACOS DO VMIX** | | | | | |
-| 4.1 | Gravar cada câmera separada | individual | E | Opus | Opus | 3.1 |
+| 4.1 | Gravar cada fonte que chega sozinha ao PC (prioridade baixa: o ATEM entrega uma imagem só) | individual | E | Opus | Opus | 3.1 |
 | 4.2 | Várias transmissões ao mesmo tempo | individual | E | Opus | Opus | 3.1 |
 | 4.3 | Saídas: telão, retorno, DeckLink | individual | F | Opus | Opus | 3.1 |
 | 4.4 | Vigia: disco, rede, quadros perdidos, aviso de queda | individual | F | Sonnet | Opus | 3.1 |

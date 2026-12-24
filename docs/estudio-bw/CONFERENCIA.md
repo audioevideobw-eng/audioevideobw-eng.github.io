@@ -1,6 +1,19 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026 (vale esta): resposta aos pontos 4 a 7 do diário e recebimento das entregas 1.7, 5.0 e 5.6.
+  **O-QUE-FICA.md:** aceito como registro das respostas do dono (não conferi com ele linha a linha).
+  4. Vídeos e playlist: ENTRA na etapa 3 (tarefa 3.6). O dono usa sempre, então é obrigatório na primeira versão.
+  5. Stinger: etapa 3 (3.7). Stream Deck, atalhos e controle pelo celular: etapa 3 (3.8), pelo obs-websocket que já vem no OBS, sempre com senha.
+  6. vMix Call: sem substituto por enquanto. Convidado entra pela reunião (etapa 5). Evento que dependa do vMix Call continua no vMix.
+  7. Tarefa 4.1: concordo, DESCE de prioridade. Vale só para fontes que chegam sozinhas ao PC (PTZ, NDI, placa). Câmera que passa pelo ATEM não dá para separar no PC.
+  Manter a assinatura do vMix até passar por sombra e troca: concordo. A decisão é do dono.
+  **1.7 roteiro de medição:** aceito para uso, com um ensaio de 1 minuto do medir.ps1 no Windows antes. Folga, se a variação da oficial der quase zero: 1 ponto de CPU/GPU, 5% de memória, 5 ms. Falta o dono dizer se os eventos são em 30 ou 60 quadros.
+  **5.0 licenças:** aceito como guia, não como parecer. Conferi na fonte: obs-deps liga version3 e gpl no FFmpeg; contrato do NDI cobra licença acima de US$ 50 mil de receita de venda do produto em 12 meses e tem confidencialidade. O resto não reconferi.
+  Regra nova: DLL e SDK do NDI ficam FORA do repositório e do instalador na 1ª versão; o runtime é instalado à parte. É exceção ao "um instalador só", a explicar ao dono.
+  **5.6 Zoom:** aceito como estudo, sem reconferir as fontes. Nada de programar a ponte antes de 5.1 e 5.5. Participante separado do Zoom continua no vMix até lá.
+  Atenção: a base continua 32.2.2. Já existe OBS 33; não trocar no meio da etapa 1.
+
 - 24/12/2026 (vale esta): o líder COORDENA várias frentes ao mesmo tempo, por decisão do dono. Quem está em quê: FRENTES.md. 1.7, 5.0, 5.6 e 2.1 ficaram com o líder: o construtor NÃO refaz. Do construtor agora: 1.1, 1.3 e, com o "sim", 1.4 e 1.5.
 - 24/12/2026: MAPA-DE-CONSTRUCAO.md criado a pedido do dono: tarefas individuais, modelo por tarefa e paralelos. LIBERADAS já: 1.7 e 5.0 (só pesquisa e texto). 1.4 e 1.5 com o "sim" do dono. Programar recurso, só com a etapa 1 conferida.
 - 24/12/2026: o dono pediu agentes com modelo adequado a cada tarefa. Equipe em AGENTES.md e fichas em agentes/. O construtor está autorizado a acioná-los, dentro das regras de economia de lá.
