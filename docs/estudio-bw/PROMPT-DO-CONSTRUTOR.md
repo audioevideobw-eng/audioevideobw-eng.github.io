@@ -87,7 +87,7 @@ O vMix só sai de cena no degrau "titular", com o "sim" do Marcos.
 ## Perguntas frequentes
 - Vai ser sem bugs? Ninguém garante isso, nem o vMix. A garantia vem de versão congelada, prova medida e reserva pronta. Nunca prometa "sem bugs" ao Marcos.
 - E o replay com câmera lenta? O OBS só faz o básico. Não prometer: se ele vende replay, o vMix fica para esses eventos.
-- Por que não entregar OBS + plugins? O Marcos quer tudo nativo. Além disso, plugin de terceiro atualiza sozinho e quebra na véspera do evento; dentro do programa, a versão é nossa e testada junto.
+- Por que não entregar OBS + plugins? O Marcos quer tudo nativo. Além disso, plugin separado pode parar de funcionar quando o OBS muda de versão; dentro do programa, a versão é nossa e testada junto.
 - Qual o preço disso? Passamos a ser responsáveis por compilar, corrigir e atualizar. Por isso poucos recursos, bem provados.
 - Por que não fazer do zero? Captura, codificação e transmissão do OBS já são provadas por muita gente. Do zero seriam anos e mais risco em evento.
 - Por que não ficar só no navegador? A mesa para com a aba escondida e o navegador não envia RTMP.
