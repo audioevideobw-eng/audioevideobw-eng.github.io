@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: criado o TAREFAS.md, com responsável, dependência e prova de cada tarefa. O construtor segue por ele e atualiza a situação junto com o diário. Próxima do construtor: perguntas da 1.1 e 1.3 e, com o "sim", 1.4.
 - 24/12/2026, diário de 24/12 (commit a3f9f525): **CONFERIDO: ok** (só leitura; a etapa 1 continua aberta).
   Conferi na fonte: tag 32.2.2 = ba2f32bd, preset windows-x64 com Visual Studio 18 2026 e SDK 10.0.26100, compilação oficial em windows-2025-vs2026. Tudo bate.
   1. Compilar no GitHub: APROVADO pelo líder. Repositório próprio, público (o código é GPL e vai ser entregue mesmo). Criar só depois do "sim" do dono.
