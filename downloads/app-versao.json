@@ -1,19 +1,19 @@
 {
- "versao": "1.9.96",
- "data": "23/12/2026",
+ "versao": "1.9.97",
+ "data": "24/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "a368a947e0941cbe105acb07b1ece9b6b0f84e67895ad06a4fc9b668fcfbecfc",
- "bytes": 87582625,
+ "sha256": "fd953f50a66f28de9d59c5828f5e9a9b5af79603de254b026a5077e23a5b5d31",
+ "bytes": 87617722,
  "novidades": [
   {
-   "titulo": "Gravador de tela com área, REC e Minhas Gravações",
-   "texto": "Marketing → GRAVADOR DE TELA: escolha a área da tela, grave em 4K, Full HD ou HD e veja a borda vermelha com REC enquanto grava (ela não sai no vídeo). As gravações ficam em Minhas Gravações, organizadas por projeto.",
+   "titulo": "REC BW: câmera, tela, áudio, ao vivo e mesa",
+   "texto": "Marketing → REC BW: câmera em tela cheia com ajustes ao vivo, receber a câmera de um celular pela rede (com controle remoto) e a MESA com várias câmeras, corte, logo e GC. A gravação de tela continua com área, REC e Minhas Gravações.",
    "abrir": "plataforma"
   },
   {
-   "titulo": "Foto colagem: modelos de Escola",
-   "texto": "Os modelos de escola agora vêm sem logo de terceiros. Quem quiser coloca a própria logo, que fica só no aparelho.",
-   "abrir": "colagem"
+   "titulo": "Ferramentas abrem mais rápido",
+   "texto": "O código que não mudou passa a sair do próprio aparelho, e as telas não aparecem mais pela metade enquanto carregam.",
+   "abrir": "plataforma"
   }
  ]
 }
