@@ -372,10 +372,11 @@
     if (n) { mudou(); desenharFotos(); aviso("✓ " + n + " arquivo" + (n > 1 ? "s" : "") + " na colagem."); }
   }
   function nCels() { return layDe(P).cels.length; }
+  function vaga(f) { return !FOTOS[f] && !(ABRINDO && f); }   /* enquanto as fotos guardadas ainda abrem, lugar com foto por chegar NÃO é vago */
   function encaixar(id) {   /* nova foto entra na célula escolhida vazia ou na primeira vazia */
     var n = nCels(); P.ordem = P.ordem || [];
-    if (CSEL >= 0 && CSEL < n && !FOTOS[P.ordem[CSEL]]) { P.ordem[CSEL] = id; return; }
-    for (var i = 0; i < n; i++) if (!FOTOS[P.ordem[i]]) { P.ordem[i] = id; return; }
+    if (CSEL >= 0 && CSEL < n && vaga(P.ordem[CSEL])) { P.ordem[CSEL] = id; return; }
+    for (var i = 0; i < n; i++) if (vaga(P.ordem[i])) { P.ordem[i] = id; return; }
   }
 
   /* ================= DESENHO ================= */
@@ -869,7 +870,7 @@
   function depoisDeTrocar() { CSEL = -1; ISEL = null; desenharTudo(); clearTimeout(SALVAR_T); SALVAR_T = setTimeout(salvarJa, 400); }
 
   /* ================= PAINÉIS ================= */
-  var CAT = "todos", TIPO = "todos", MINIS = {}, MINI_GER = 0, MODS_CHAVE = "", ROL = null;
+  var CAT = "todos", TIPO = "todos", MINIS = {}, MINI_GER = 0, MODS_CHAVE = "", ROL = null, MINI_ULT = {}, MINI_IO = null;
   function assinatura() { return (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, 9).join(","); }
   function projetoDoModelo(m) { var pc = aplicarEm({ ordem: (P.ordem || []).slice(), fotos: P.fotos, cel: {}, filtro: "", semente: 1, formato: m.fmt || "post" }, m); pc.ordem = (P.fotos || []).filter(function (f) { return FOTOS[f]; }).slice(0, layDe(pc).cels.length); return pc; }
   function miniDe(m) {
@@ -904,8 +905,15 @@
       atual: function () { return $("fcMods").querySelector('[data-mod="' + P.modelo + '"]'); } });
     if (ROL) requestAnimationFrame(function () { ROL.atualizar(); });
     /* miniaturas aos poucos (não trava a tela) */
-    var imgs = [].slice.call($("fcMods").querySelectorAll("img[data-mini]")), k = 0;
-    (function prox() { var t0 = performance.now(); while (k < imgs.length && performance.now() - t0 < 24) { var im = imgs[k++]; im.src = miniDe(MOD[im.getAttribute("data-mini")]); } if (k < imgs.length) requestAnimationFrame(prox); })();
+    /* 24/12 (dono, Android e iPhone: "muita lentidão ao abrir… os modelos ficam pretos por um tempo considerável"): só as miniaturas que APARECEM são desenhadas
+       (eram todas, e 3–4 vezes na abertura: fontes, escola, fotos); a que já existia fica no lugar até a nova chegar; uma por quadro. */
+    var imgs = [].slice.call($("fcMods").querySelectorAll("img[data-mini]")), fila = [], rodando = false, ger = MINI_GER;
+    imgs.forEach(function (im) { var v = MINI_ULT[im.getAttribute("data-mini")]; if (v) im.src = v; });
+    function prox() { rodando = false; if (ger !== MINI_GER) return; var im = fila.shift(); if (!im) return; if (im.isConnected !== false) { var id = im.getAttribute("data-mini"); im.src = MINI_ULT[id] = miniDe(MOD[id]); } if (fila.length) { rodando = true; requestAnimationFrame(prox); } }
+    function pedir(im) { if (im.__ped === ger) return; im.__ped = ger; fila.push(im); if (!rodando) { rodando = true; requestAnimationFrame(prox); } }
+    if (MINI_IO) { try { MINI_IO.disconnect(); } catch (e) { } MINI_IO = null; }
+    if (window.IntersectionObserver) { MINI_IO = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { pedir(e.target); MINI_IO && MINI_IO.unobserve(e.target); } }); }, { rootMargin: "160px" }); imgs.forEach(function (im) { MINI_IO.observe(im); }); }
+    else imgs.forEach(pedir);
   }
   function iconeLayout(l) {
     var s = '<svg viewBox="0 0 40 40" aria-hidden="true">';
@@ -1017,7 +1025,7 @@
     if (velho === novoN) return; var f = function (o) { if (novoN === 1 && velho > 1) o.x = (o.x * velho) % 1; else o.x = lim(o.x * velho / novoN, 0, 1); };
     (P.textos || []).forEach(f); (P.ades || []).forEach(f);
   }
-  function encherNovas() { var usados = {}; (P.ordem || []).forEach(function (q) { if (q) usados[q] = 1; }); var livres = (P.fotos || []).filter(function (q) { return FOTOS[q] && !usados[q]; }), n = nCels(); P.ordem = (P.ordem || []).slice(0, n); for (var i = 0; i < n && livres.length; i++) if (!FOTOS[P.ordem[i]]) P.ordem[i] = livres.shift(); }
+  function encherNovas() { var usados = {}; (P.ordem || []).forEach(function (q) { if (q) usados[q] = 1; }); var livres = (P.fotos || []).filter(function (q) { return FOTOS[q] && !usados[q]; }), n = nCels(); P.ordem = (P.ordem || []).slice(0, n); for (var i = 0; i < n && livres.length; i++) if (vaga(P.ordem[i])) P.ordem[i] = livres.shift(); }
   function mudarSlides(nv) { nv = lim(Math.round(+nv || 5), 2, SL_MAX); var velho = nSlides(P); if (nv === velho) return; pararNoFim(); P.slides = nv; ajustarTam(P); reposicionar(velho, nv); encherNovas(); P.cel = {}; CSEL = -1; ISEL = null; MINIS = {}; MINI_GER++; medir(); desenharTudo(); mudou(); aviso("✓ " + nv + " slides."); }
   function desenharTudo() { desenharTopo(); medir(); desenharModelos(); desenharLayouts(); desenharEstilo(); desenharFundo(); desenharFotos(); desenharSel(); desenharTextos(); desenharAdesivos(); desenharMov(); desenharProjetos(); relogio(); ver(); if (window.BWDobras) BWDobras.aplicar(document); }
 
@@ -1331,7 +1339,7 @@
       else if (v === "novotexto") novoTexto();
       else if (v === "semsom") { P.musica = { id: "", nome: "", volume: 0.8 }; SOM = null; desenharMov(); mudou(); }
       else if (v === "embaralhar") { var o = (P.ordem || []).filter(function (f) { return FOTOS[f]; }); o.sort(function () { return Math.random() - 0.5; }); P.ordem = o; P.cel = {}; desenharFotos(); mudou(); }
-      else if (v === "encher") { var fo = (P.fotos || []).filter(function (f) { return FOTOS[f]; }); if (!fo.length) return aviso("Ponha fotos primeiro.", true); var n = nCels(), k2 = 0; for (var i = 0; i < n; i++) if (!FOTOS[(P.ordem || [])[i]]) { P.ordem[i] = fo[k2 % fo.length]; k2++; } desenharFotos(); mudou(); }
+      else if (v === "encher") { var fo = (P.fotos || []).filter(function (f) { return FOTOS[f]; }); if (!fo.length) return aviso("Ponha fotos primeiro.", true); var n = nCels(), k2 = 0; for (var i = 0; i < n; i++) if (vaga((P.ordem || [])[i])) { P.ordem[i] = fo[k2 % fo.length]; k2++; } desenharFotos(); mudou(); }
     });
     document.addEventListener("input", function (ev) {
       var el = ev.target, k = el.getAttribute && el.getAttribute("data-p");
@@ -1394,12 +1402,15 @@
   async function iniciar() {
     cv = $("fcCv");
     var regs = []; try { regs = await op("fotos", "readonly", function (s) { return s.getAll(); }); } catch (e) { }
-    for (var i = 0; i < regs.length; i++) if (!regs[i].musica) try { await abrirReg(regs[i]); } catch (e) { }
+    /* 24/12 (dono: "fica na tela sem nada por pelo menos 10 segundos até carregar"): cada foto e vídeo guardado era aberto (decodificado, reduzido) ANTES de a
+       tela ser montada. Agora a tela monta na hora e as fotos entram depois — primeiro as que estão na colagem (ver abrirGuardadas). */
     var q = new URLSearchParams(location.search), ult = q.get("p"); if (!ult) try { ult = localStorage.getItem("ui_colagem_ultimo"); } catch (e) { }
     var r = ult ? await op("projetos", "readonly", function (s) { return s.get(ult); }).catch(function () { return null; }) : null;
-    if (r && r.projeto) { P = r.projeto; if (ehCasa(P.musica)) carregarCasa(P.musica.id); else if (P.musica && P.musica.id) { var mr = regs.filter(function (x) { return x.id === P.musica.id; })[0]; if (mr) await carregarSom(mr.blob); } }
+    var somDepois = null;
+    if (r && r.projeto) { P = r.projeto; if (ehCasa(P.musica)) carregarCasa(P.musica.id); else if (P.musica && P.musica.id) { var mr = regs.filter(function (x) { return x.id === P.musica.id; })[0]; if (mr) somDepois = mr.blob; } }
     else { P = novo(); P.fotos = regs.filter(function (x) { return !x.musica; }).map(function (x) { return x.id; }); P.ordem = P.fotos.slice(0, nCels()); }
-    P.fotos = (P.fotos || []).filter(function (f) { return FOTOS[f]; }); regs.forEach(function (x) { if (!x.musica && P.fotos.indexOf(x.id) < 0) P.fotos.push(x.id); });
+    var temReg = {}; regs.forEach(function (x) { if (!x.musica) temReg[x.id] = 1; });
+    P.fotos = (P.fotos || []).filter(function (f) { return temReg[f]; }); regs.forEach(function (x) { if (!x.musica && P.fotos.indexOf(x.id) < 0) P.fotos.push(x.id); });
     P.anim = Object.assign({ entrada: "montar", mov: "kenburns", ordem: "ordem", ritmo: 0.45, dur: 8, texto: "subir" }, P.anim || {});
     if (q.get("m") && MOD[q.get("m")]) aplicarEm(P, MOD[q.get("m")]);
     HIST = [foto()]; FUT = [];
@@ -1431,6 +1442,24 @@
     window.__colagem = { abrirTela: abrirTela, fecharTela: fecharTela, tela: function () { return TELA; }, abrirCartao: abrirCartao, htmlCartao: htmlCartao, reagir: reagir, vivo: function () { return { itens: Object.keys(VIVO).length, toques: TOQUES.length }; }, itemEm: itemEm, P: function () { return P; }, render: render, tempos: tempos, MODELOS: MODELOS, LAYOUTS: LAYOUTS, escolherModelo: escolherModelo, trocarLayout: trocarLayout, importar: importar, imagem: imagem, partes: partes, blobFinal: blobFinal, video: video, geo: function () { return GEO; }, sel: function () { return { cel: CSEL, item: ISEL }; }, tocar: tocar, ver: desenharAgora, FOTOS: FOTOS, desfazer: desfazer, refazer: refazer, novoTexto: novoTexto, novoAdesivo: novoAdesivo, mudarSlides: mudarSlides, nSlides: function () { return nSlides(P); }, layDe: function () { return layDe(P); }, usarTrilha: usarTrilha, som: function () { return SOM; }, somDoVideo: somDoVideo, videoSlides: videoSlides, exp: function () { return EXP; } };
     if (ESCOLA) { ESCOLA.aoMudar(function () { MINIS = {}; MINI_GER++; desenharModelos(); desenharAdesivos(); ver(); }); ESCOLA.pronta().then(function () { MINIS = {}; MINI_GER++; desenharModelos(); ver(); }); }
     window.__fcPronto = true;
+    abrirGuardadas(regs, somDepois);
+  }
+  var ABRINDO = 0;
+  async function abrirGuardadas(regs, som) {
+    var fotos = regs.filter(function (x) { return !x.musica; }); if (!fotos.length && !som) { window.__fcFotos = true; return; }
+    var na = {}; (P.ordem || []).forEach(function (f, i) { if (f && na[f] == null) na[f] = i; });
+    fotos.sort(function (a, b) { return (na[a.id] == null ? 1e6 : na[a.id]) - (na[b.id] == null ? 1e6 : na[b.id]); });
+    ABRINDO = fotos.length; var t = 0;
+    for (var i = 0; i < fotos.length; i++) {
+      try { if (!FOTOS[fotos[i].id]) await abrirReg(fotos[i]); } catch (e) { }
+      ABRINDO = fotos.length - i - 1;
+      if (na[fotos[i].id] != null || performance.now() - t > 900 || !ABRINDO) { t = performance.now(); try { ver(); desenharFotos(); } catch (e) { } }
+      await new Promise(function (ok) { setTimeout(ok, 0); });   /* deixa a tela respirar entre uma foto e outra */
+    }
+    P.fotos = (P.fotos || []).filter(function (f) { return FOTOS[f]; });
+    if (fotos.length) { MINIS = {}; MINI_GER++; try { desenharModelos(); desenharFotos(); ver(); } catch (e) { } }
+    if (som) try { await carregarSom(som); } catch (e) { }
+    window.__fcFotos = true;
   }
   var ALC = null;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();

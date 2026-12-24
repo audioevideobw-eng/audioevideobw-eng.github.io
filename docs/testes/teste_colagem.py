@@ -57,7 +57,10 @@ with sync_playwright() as p:
         ok(pg.evaluate("document.documentElement.classList.contains('bw-foco')"), "modo foco (página de criação)")
         n = pg.evaluate(f"{C}.MODELOS.length"); nm = pg.locator("#fcMods .fc-md").count()
         ok(n >= 40 and nm == n, f"galeria com todos os modelos ({nm} de {n})")
-        ok(pg.evaluate("[...document.querySelectorAll('#fcMods img')].filter(i=>i.src.startsWith('data:image')).length") == nm, "toda miniatura foi desenhada")
+        mi = pg.evaluate("""async()=>{const L=[...document.querySelectorAll('#fcMods img')],dentro=i=>{const r=i.getBoundingClientRect();return r.width>0&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight};
+          const vis=L.filter(dentro),feitas=L.filter(i=>i.src.startsWith('data:image')).length,u=L[L.length-1],antes=u.src.startsWith('data:image');u.scrollIntoView({block:'center',inline:'center'});await new Promise(r=>setTimeout(r,900));
+          const depois=u.src.startsWith('data:image');L[0].scrollIntoView({block:'center',inline:'center'});await new Promise(r=>setTimeout(r,300));return [vis.length,vis.filter(i=>i.src.startsWith('data:image')).length,feitas,L.length,antes,depois]}""")
+        ok(mi[0] > 0 and mi[1] == mi[0] and mi[5], f"miniaturas: as {mi[0]} que aparecem estão desenhadas ({mi[2]} de {mi[3]} no total) e a última se desenha ao rolar até ela (antes {mi[4]}, depois {mi[5]})")
         nl = pg.locator("#fcLayouts .fc-lay").count(); ok(nl >= 30, f"{nl} grades e formas")
         # cada modelo e cada grade desenha (parado e no meio da animação) sem erro
         rmods = pg.evaluate(f"""(()=>{{const L={C}, ruins=[]; L.MODELOS.forEach(m=>{{ try {{ L.escolherModelo(m.id); const P=L.P(); L.render(200,Math.round(200*P.h/P.w),{{}}); L.render(200,Math.round(200*P.h/P.w),{{t:0.9}}); L.render(200,Math.round(200*P.h/P.w),{{t:20}}) }} catch(e) {{ ruins.push(m.id+': '+e.message) }} }});
