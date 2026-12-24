@@ -22,13 +22,28 @@
   async function op(loja, modo, f) { var d = await db(); return new Promise(function (ok, erro) { var tx = d.transaction(loja, modo), r = f(tx.objectStore(loja)); tx.oncomplete = function () { ok(r && r.result); }; tx.onerror = function () { erro(tx.error); }; }); }
 
   /* ---------- mídias ---------- */
+  var FILA_RED = Promise.resolve(), PEND_RED = 0, CHEGOU_T = 0;
+  function chegou() { clearTimeout(CHEGOU_T); CHEGOU_T = setTimeout(function () { try { if (P) { limparCache(); desenharMidias(); ver(TEMPO); } } catch (e) {} }, PEND_RED ? 350 : 30); }
   function abrirMidia(reg) {
     return new Promise(function (ok) {
       var url = URL.createObjectURL(reg.blob), m = { id: reg.id, nome: reg.nome, tipo: reg.tipo, url: url, w: reg.w || 0, h: reg.h || 0, dur: reg.dur || 0, thumb: null, el: null };
       var fim = function () { var th = new Image(); th.onload = function () { m.thumb = th; ok(m); }; th.onerror = function () { ok(m); }; th.src = reg.thumb || url; };
       if (reg.tipo === "video") { var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "metadata"; v.loop = false; v.src = url;
         v.onloadedmetadata = function () { m.w = v.videoWidth; m.h = v.videoHeight; m.dur = v.duration || m.dur; }; v.onerror = function () { m.ruim = true; }; m.el = v; fim(); }
-      else { var im = new Image(); im.onload = function () { m.w = im.naturalWidth; m.h = im.naturalHeight; m.el = im; fim(); }; im.onerror = function () { m.ruim = true; fim(); }; im.src = url; }
+      else { var im = new Image();
+        /* 24/12 (dono: ferramentas lentas ao abrir com mídia guardada — medido: 18 fotos de 12 MP seguravam o Álbum 3D por ~10 s): desenhar a foto INTEIRA no quadro obrigava o
+           aparelho a abrir cada uma em tamanho cheio no meio do desenho. Agora a foto entra já reduzida (maior lado 1600), preparada por fora, uma de cada vez; até chegar, o cartão
+           fica vazio e a tela não espera. Sem createImageBitmap, vale a foto inteira como antes. */
+        im.onload = function () { m.w = im.naturalWidth; m.h = im.naturalHeight; var k = Math.min(1, 1600 / Math.max(m.w, m.h, 1));
+          if (k < 1 && window.createImageBitmap) { var lw = Math.max(1, Math.round(m.w * k)), lh = Math.max(1, Math.round(m.h * k));
+            /* do ARQUIVO (blob), não do <img>: assim o aparelho abre a foto fora da tela; só um lado pedido (a proporção vem da foto) e, se a foto vier deitada
+               ao contrário do <img> (orientação da câmera ignorada), vale o <img> */
+            FILA_RED = FILA_RED.then(function () { var o = { resizeQuality: "medium" }; if (lw >= lh) o.resizeWidth = lw; else o.resizeHeight = lh; return createImageBitmap(reg.blob, o); })
+              .then(function (bm) { if ((bm.width >= bm.height) !== (lw >= lh) && Math.abs(lw - lh) > 4) { try { bm.close(); } catch (e) {} m.el = im; return; } m.el = bm; m.w = bm.width; m.h = bm.height; }, function () { m.el = im; }).then(function () { PEND_RED--; chegou(); });
+            PEND_RED++; }
+          else m.el = im;
+          fim(); };
+        im.onerror = function () { m.ruim = true; fim(); }; im.src = url; }
     });
   }
   function miniatura(fonte, w, h) { var c = document.createElement("canvas"), k = Math.min(1, 360 / Math.max(w, h)); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); c.getContext("2d").drawImage(fonte, 0, 0, c.width, c.height); return c.toDataURL("image/jpeg", 0.8); }
@@ -292,6 +307,7 @@
       if (!(await BWReelsCelular.cabe(w, h))) { o.disabled = true; o.textContent += " — não cabe neste aparelho"; if (sel.value === o.value) sel.value = sel.options[0].value; } }
   }
   async function gerar() {
+    if (PEND_RED) { try { await FILA_RED; } catch (e) {} limparCache(); }   /* fotos ainda chegando: o vídeo não sai com cartão vazio */
     var d = dur();
     if (!window.BWReelsCelular || !(await BWReelsCelular.suporta())) return aviso("Este navegador não grava vídeo — use o Chrome ou o app BW", true);
     if (TOCANDO) tocar();
@@ -412,7 +428,7 @@
     addEventListener("resize", function () { medir(); if (!TOCANDO) ver(TEMPO); });
     addEventListener("keydown", function (e) { if (e.key === "Escape") $("alFolha").hidden = true; if (!window.BWFerr && e.key === " " && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); tocar(); } });
     if (!r || !r.projeto) tocar();
-    window.BWAlbumEditor = { projeto: function () { return P; }, midias: function () { return MID; }, ordem: function () { return ORDEM; }, ver: ver, tempo: function () { return TEMPO; }, tocando: function () { return TOCANDO; }, escolher: escolherModelo, previa: function () { return PREVIA; }, duracao: dur }; // testes
+    window.BWAlbumEditor = { pendentes: function () { return PEND_RED; }, projeto: function () { return P; }, midias: function () { return MID; }, ordem: function () { return ORDEM; }, ver: ver, tempo: function () { return TEMPO; }, tocando: function () { return TOCANDO; }, escolher: escolherModelo, previa: function () { return PREVIA; }, duracao: dur }; // testes
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", iniciar); else iniciar();
 })();

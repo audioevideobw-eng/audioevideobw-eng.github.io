@@ -313,3 +313,5 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
   pelo menos 12 testadores PARTICIPANDO do teste fechado (hoje 10) durante pelo menos 14 dias seguidos, e só então "Candidatar-se à produção" (formulário + análise). Falta: o dono conseguir
   mais 2 testadores que aceitem o convite e instalem; depois dos 14 dias, a candidatura (com o "sim" dele). Até lá o público usa o site (instalável) e os testadores a 1.0.333 do teste fechado.
 - **iPhone — conferir no aparelho (24/12):** a Foto colagem abriu sem código (tela preta) depois do sw.js novo; correção publicada (regra 447) sem Safari para provar. Se repetir, pedir o 🩺.
+
+- **Abertura com mídia guardada (24/12):** Telas em movimento ainda abre cada mídia guardada antes de montar (+0,6 s com 18 fotos de 12 MP; pode pesar ao TOCAR cenas com foto inteira) — mesma receita da regra 450 se o dono sentir. Editor de fotos, Motion, 3D, Reels, Criador, Press kit e Gravador não foram medidos com mídia guardada (pela leitura só leem listas na abertura). Pedido ao projeto do Editor de vídeo: medir a abertura com projeto e mídias guardados.
