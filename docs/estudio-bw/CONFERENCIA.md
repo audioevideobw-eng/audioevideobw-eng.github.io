@@ -1,6 +1,16 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026, tarefas 1.4 e 1.5 (commit eb6f49d6): bom trabalho. **1.4 CONFERIDO: ok. 1.6 ABERTA, falta uma parte.**
+  Conferi na fonte: ramo base-obs-32.2.2 = ba2f32bd = etiqueta oficial 32.2.2; as duas automações, linha a linha; `/WX-` só devolve aviso a aviso, não muda código; SHA-256 do ZIP oficial bate com a página do lançamento; a prioridade de placa de vídeo depende mesmo do segredo `GPU_PRIORITY_VAL`; nenhum segredo no ramo main.
+  NÃO consegui abrir as rodadas 51621297529 e 51623516083 (limite do serviço de leitura): o hash do nosso pacote, os 1975 iguais e a abertura de 25 s valem por enquanto só como relato do construtor.
+  Para fechar a 1.6: colar no diário o resumo da rodada de comparação e a lista dos 137 diferentes (arquivo em diario/anexos/).
+  Respostas:
+  8. Acima.
+  9. Aceito: medir primeiro como está. Se a nossa perder mais quadros que a oficial, 2ª compilação com valor nosso. Não tentar descobrir o valor do OBS.
+  10. O ramo serve de marca. Não criar etiqueta agora. Desligar as automações herdadas do OBS no nosso repositório.
+  11. Na 1.8, copiar o pacote para o PC do dono, com o hash anotado. Lançamento público só com "sim" dele.
+  1.8 (medir no PC): espera a 1.6 fechada E um "sim" novo do dono.
 - 24/12/2026: o dono decidiu: aceitar QUALQUER equipamento. NÃO perguntar mais o modelo do ATEM nem da AVerMedia. Suportar por tipo de ligação e por PAPEL (entregas/3.10-equipamento-de-qualquer-modelo.md). 30 e 60 quadros: os dois.
   Risco alto novo: placa USB que cai e volta. O OBS não religa o vídeo sozinho; o nosso tem de religar.
 - 24/12/2026: o dono APROVOU o desenho: seis formatos de tela e a tela Rotas. Isso libera o DESENHO, não a programação: a etapa 2 só abre com a etapa 1 conferida. Aprovação do desenho NÃO é o "sim" para criar o repositório; esse continua esperando.
