@@ -141,6 +141,9 @@ public class BwTelaServico extends Service {
 
     /* fecha tudo na ordem; salvar = tentar fechar o vídeo e deixar na galeria */
     private synchronized void terminar(boolean salvar, String motivo) {
+        // 23/12 22h, achado no aparelho do dono: parar a projeção faz o Android chamar o "onStop" dela, que chamava terminar() DE NOVO enquanto a imagem e o
+        // som ainda estavam sendo juntados — a segunda chamada apagava o vídeo ("Não deu para gravar"). Enquanto junta, ninguém mais mexe.
+        if (fechando) return;
         boolean tinha = gravando; gravando = false;
         boolean ok = false;
         if (gravador != null) {
@@ -155,6 +158,7 @@ public class BwTelaServico extends Service {
             fechando = true; BwTela.avisar("salvando", "", "");
             final Thread st = somThread; final String mot = motivo;
             new Thread(() -> { boolean j = false; try { if (st != null) st.join(8000); j = juntar(arquivo.getFileDescriptor()); } catch (Throwable e) { j = false; }
+                if (!j) { somOk = false; try { j = copiar(arquivo.getFileDescriptor()); } catch (Throwable e) { j = false; } }   // não juntou: salva ao menos a imagem, sem som
                 final boolean fim = j; principal.post(() -> concluir(fim, fim ? mot : "juntar")); }).start();
             return;
         }
@@ -268,6 +272,15 @@ public class BwTelaServico extends Service {
             if (m != null) { try { m.release(); } catch (Throwable e) { } }
             if (ev != null) { try { ev.release(); } catch (Throwable e) { } }
             if (ea != null) { try { ea.release(); } catch (Throwable e) { } }
+        }
+    }
+    /* último recurso: copia o vídeo provisório (só imagem) para a galeria, por cima do que a tentativa de juntar tiver deixado */
+    private boolean copiar(FileDescriptor fd) throws Exception {
+        if (tmpV == null || tmpV.length() == 0) return false;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(tmpV); java.io.FileOutputStream out = new java.io.FileOutputStream(fd)) {
+            java.nio.channels.FileChannel c = out.getChannel(); c.truncate(0); c.position(0);
+            byte[] b = new byte[1 << 16]; int n; while ((n = in.read(b)) > 0) out.write(b, 0, n);
+            out.flush(); return true;
         }
     }
     private static int pista(MediaExtractor e, String comeco) {

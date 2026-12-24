@@ -6,7 +6,7 @@ O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças
 
 **Arquivos principais:** docs/app-android/, .github/workflows/android.yml, assets/bw-android.js, downloads/BW-Android.apk
 
-## Regras e erros já vividos nesta área (13)
+## Regras e erros já vividos nesta área (14)
 
 219. APP ANDROID (Capacitor, docs/app-android; decisão do dono 24/11 — iPhone fica como PWA): o app só ABRE o site no ar (server.url), nada do site é
      copiado para dentro dele; o .apk é montado pelo GitHub Actions (.github/workflows/android.yml → downloads/BW-Android.apk + android-versao.json),
@@ -61,6 +61,11 @@ O app Android é Capacitor e abre o site no ar (com cópia sem internet). Peças
   `texImage2D` de fonte externa no editor passa por `semBitmap()` (bw-cor, bw-cor-nos, bw-chroma). (b) Imagem errada só num take: olhar primeiro o que ele TEM de diferente (cor, chroma, máscara),
   antes de culpar o arquivo, o codec ou o aparelho; o 🩺 agora escreve isso na linha do take. (c) Teste de cor, efeito ou máscara usa take SEM simetria e confere a posição parado, tocando e no
   ARQUIVO. A v139 (regra 434) mexeu na conferência do motor, que não era a causa. Teste: `teste_video_cor_virada.py`.
+444. ANDROID, gravador de tela com SOM INTERNO (23/12/2026 22h, dono no Xiaomi: "falhando na pausa para gerar o arquivo… Não dá para gravar neste aparelho"; BwTelaServico.java):
+  `MediaProjection.stop()` faz o Android chamar o `onStop` do retorno registrado — que chamava `terminar()` de novo. Enquanto o fim era imediato, a segunda chamada não achava nada;
+  quando o fim virou DEMORADO (juntar imagem + som numa thread), ela apagava o vídeo no meio. Regra: todo encerramento que passa a ser assíncrono ganha uma trava (`fechando`) no
+  começo de quem encerra, e o que já foi gravado nunca é jogado fora por falha de um passo extra (não juntou → salva só a imagem). O erro mostrado ao dono leva o MOTIVO entre parênteses.
+  Só a montagem não prova serviço Android: o que roda em aparelho só fica "feito" depois do teste no aparelho.
 
 ## Pendências abertas (16)
 

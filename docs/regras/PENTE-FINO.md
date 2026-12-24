@@ -2083,3 +2083,9 @@ os outros são conferidos no navegador, logado, em 1280 px E 390 px.
   pode derrubar uma ligação que ainda está se formando (trava de 9 s por receptor) — sem isso, em rede lenta a ligação nunca fecha. (d) Teste com duas páginas: página em
   segundo plano não anda o vídeo nem aceita toque → `bring_to_front()` antes de medir; o canal de avisos é imitado (`__BWAoVivoCliente`), a ligação de vídeo é de verdade.
   (e) Mesa: tirar fonte acerta PGM/PIP/prévia; gravando, não tira a que está no ar nem fecha.
+
+444. ANDROID, gravador de tela com SOM INTERNO (23/12/2026 22h, dono no Xiaomi: "falhando na pausa para gerar o arquivo… Não dá para gravar neste aparelho"; BwTelaServico.java):
+  `MediaProjection.stop()` faz o Android chamar o `onStop` do retorno registrado — que chamava `terminar()` de novo. Enquanto o fim era imediato, a segunda chamada não achava nada;
+  quando o fim virou DEMORADO (juntar imagem + som numa thread), ela apagava o vídeo no meio. Regra: todo encerramento que passa a ser assíncrono ganha uma trava (`fechando`) no
+  começo de quem encerra, e o que já foi gravado nunca é jogado fora por falha de um passo extra (não juntou → salva só a imagem). O erro mostrado ao dono leva o MOTIVO entre parênteses.
+  Só a montagem não prova serviço Android: o que roda em aparelho só fica "feito" depois do teste no aparelho.

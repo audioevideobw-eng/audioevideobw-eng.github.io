@@ -6,7 +6,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 
 **Arquivos principais:** docs/sql/*.sql, docs/supabase/functions/*/index.ts
 
-## Regras e erros já vividos nesta área (32)
+## Regras e erros já vividos nesta área (33)
 
 17. Contratos, NF-e e comprovantes vão para o bucket PRIVADO `eventos-docs` e abrem por link temporário (`BWSync.urlSegura`) (auto).
 22. Planilha só entra pelo PAINEL FINANCEIRO (ENVIAR PLANILHA). Nenhuma outra página tem envio de CSV/XLSX nem caixa de
@@ -148,6 +148,11 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
      escrito pela IA são tirados; estudo retratado fica fora. Só a PERGUNTA sai do aparelho. (b) FREE e PRO; cada pesquisa conta 3 pedidos no limite do dia e entra no teto do mês da bw-ia.
      (c) Bases externas só pelo servidor: o connect-src das páginas bloqueia, e é para continuar assim. (d) Compra: as contas moram em `assets/bw-cartao.js`, usadas pelos Lançamentos E pelo
      assistente; nunca copiar. (e) `extenso()` troca "uma" por 1: tirar o artigo antes de procurar valor ("comprei UMA TV de 2 mil" virava R$ 1). Testes: teste_agente_pesquisa_cartao.py e teste_bw_pesquisa.mjs.
+444. ANDROID, gravador de tela com SOM INTERNO (23/12/2026 22h, dono no Xiaomi: "falhando na pausa para gerar o arquivo… Não dá para gravar neste aparelho"; BwTelaServico.java):
+  `MediaProjection.stop()` faz o Android chamar o `onStop` do retorno registrado — que chamava `terminar()` de novo. Enquanto o fim era imediato, a segunda chamada não achava nada;
+  quando o fim virou DEMORADO (juntar imagem + som numa thread), ela apagava o vídeo no meio. Regra: todo encerramento que passa a ser assíncrono ganha uma trava (`fechando`) no
+  começo de quem encerra, e o que já foi gravado nunca é jogado fora por falha de um passo extra (não juntou → salva só a imagem). O erro mostrado ao dono leva o MOTIVO entre parênteses.
+  Só a montagem não prova serviço Android: o que roda em aparelho só fica "feito" depois do teste no aparelho.
 
 ## Pendências abertas (10)
 
