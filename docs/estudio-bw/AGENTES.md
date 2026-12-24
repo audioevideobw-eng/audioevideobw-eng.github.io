@@ -19,7 +19,7 @@ Pedido do dono em 24/12/2026: o CONSTRUTOR está autorizado a acionar estes agen
 ## Regras de economia
 - O modelo da TAREFA (MAPA-DE-CONSTRUCAO.md) vale mais que o modelo padrão da ficha.
 - Tarefa pequena o construtor faz sozinho, sem agente.
-- No máximo 2 agentes ao mesmo tempo, e nunca dois no mesmo arquivo.
+- Limite de agentes e frentes: FRENTES.md. Nunca dois no mesmo arquivo.
 - Caminho normal de um recurso: pesquisa-licencas → motor (ou interface) → testador → revisor → escrivao.
 - Falhou 2 vezes: não repita igual. Suba o modelo uma vez (Sonnet para Opus) ou escreva em "Preciso do líder".
 - Fable só com o "sim" do dono: é o mais caro.

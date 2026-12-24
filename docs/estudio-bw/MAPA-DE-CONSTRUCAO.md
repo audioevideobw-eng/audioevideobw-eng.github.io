@@ -18,7 +18,7 @@ Pedido do dono (24/12/2026): dividir as etapas, usar IA mais forte ou mais leve 
 Precisa mexer no núcleo (libobs) ou na janela principal? NÃO é individual: entra na fila, uma de cada vez.
 
 ## Mapa
-"Grupo" = tarefas com a mesma letra podem ser construídas ao mesmo tempo (no máximo 2 por vez).
+"Grupo" = tarefas com a mesma letra podem ser construídas ao mesmo tempo (limites em FRENTES.md).
 
 | Nº | Tarefa | Construção | Grupo | Modelo | Revisão | Depende de |
 |---|---|---|---|---|---|---|
@@ -61,8 +61,8 @@ Precisa mexer no núcleo (libobs) ou na janela principal? NÃO é individual: en
 | Todo dia | Diário e situação | individual | | Haiku | líder | |
 
 ## Pode começar agora, em paralelo
-- Construtor: 1.7 (roteiro, com o que já se sabe do PC) e 5.0 (termos). Com o "sim": 1.4 e 1.5.
-- Líder: 2.1 (desenho da tela).
+- Construtor: perguntas 1.1 e 1.3; com o "sim", 1.4 e 1.5.
+- Líder e agentes dele: 1.7, 2.1, 5.0 e 5.6.
 - Dono: 1.1, 1.2 e 1.3.
 Pesquisa e desenho podem adiantar. PROGRAMAR recurso só depois de a etapa 1 estar conferida.
 Recurso que o dono disser que não usa sai do mapa: não se constrói.

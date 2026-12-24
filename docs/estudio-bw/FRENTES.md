@@ -1,0 +1,17 @@
+# Frentes abertas (coordenador: LÍDER, plataforma)
+Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo líder. Uma tarefa tem UM executor: antes de pegar, veja aqui.
+
+| Frente | Tarefa | Quem executa | Modelo | Entrega em | Situação |
+|---|---|---|---|---|---|
+| 1. Compilação | 1.4 e 1.5 | CONSTRUTOR (BW STUDIO) | Sonnet | repositório próprio + diário | espera o "sim" do dono |
+| 2. Perguntas ao dono | 1.1 e 1.3 | CONSTRUTOR | sem agente | O-QUE-FICA.md | espera o dono |
+| 3. Roteiro de medição | 1.7 | agente do líder | Sonnet | entregas/1.7-roteiro-de-medicao.md | fazendo |
+| 4. Termos e licenças | 5.0 | agente do líder | Sonnet | entregas/5.0-termos-e-licencas.md | fazendo |
+| 5. Estudo do Zoom | 5.6 | agente do líder | Opus | entregas/5.6-zoom-participante-separado.md | fazendo |
+| 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | fazendo |
+
+## Regras de várias frentes
+- Até 4 frentes ao mesmo tempo no total. Pesquisa, texto e desenho correm soltos; no código, no máximo 2 e nunca no mesmo módulo.
+- Só o coordenador abre, fecha ou troca frente. O construtor pede no diário.
+- Frente parada por falta de resposta não segura as outras.
+- Juntar código no ramo principal continua sendo um por vez.
