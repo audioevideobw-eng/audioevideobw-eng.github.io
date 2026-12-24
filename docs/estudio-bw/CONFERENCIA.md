@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 24/12/2026: o dono disse "pode fazer" para a medição. O líder vai conduzir a 1.8 no PC dele com o kit automático (rodar.ps1). A prova que faltava da 1.6 sai do próprio kit (hash do nosso pacote + comparacao.txt). Construtor: não precisa anexar a lista dos 137; siga com o resto.
 - 24/12/2026: kit da 1.8 pronto em entregas/1.8-kit-de-medicao (LEIA.md). Substitui o medir.ps1 e as contas à mão do roteiro 1.7. Ensaio de 1 minuto no Windows antes da primeira rodada.
 - 24/12/2026: o dono APROVOU a tela "Equipamento de hoje" (desenho/equipamento.png). Vale o de sempre: desenho liberado, programação só na etapa 2. NÃO é o "sim" para medir no PC dele (1.8).
 - 24/12/2026, tarefas 1.4 e 1.5 (commit eb6f49d6): bom trabalho. **1.4 CONFERIDO: ok. 1.6 ABERTA, falta uma parte.**
