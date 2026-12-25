@@ -154,6 +154,7 @@
   function montar() {
     var box = document.getElementById("mtPagina"); if (!box) return;
     var id = (new URLSearchParams(location.search).get("m") || "").trim();
+    if (id === "muse-hoje") id = "muse-aula-2"; /* link antigo (25/12): o item foi unido ao material da aula */
     var m = id && (MAT.filter(function (x) { return x.id === id; })[0] || MAT.filter(function (x) { return x.aula === id; })[0]);
     var gb = !m && id && GUIAS.filter(function (x) { return x.id === id; })[0];
     var todos = id === "todos" && (MAT.length || GUIAS.length);
