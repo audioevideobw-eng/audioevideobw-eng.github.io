@@ -1,7 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
-- 25/12/2026, 09h55: **3.9a parte 2 (Zoom de verdade): a separação PASSOU.** Gravação com microfone + Zoom e nada do YouTube; desligar o Zoom só na gravação funcionou; a captura segue com o volume do notebook em zero. Pendente: a voz do Comica não chegou ao celular pelo Zoom (ajuste do Zoom a conferir). Números em entregas/3.9a-resultados/parte-2-zoom.md.
+- 25/12/2026, 09h55: **3.9a parte 2 (Zoom de verdade): a separação PASSOU.** Gravação com microfone + Zoom e nada do YouTube; desligar o Zoom só na gravação funcionou; a captura segue com o volume do notebook em zero. A voz do Comica não chegou ao celular durante o teste; depois de conferir o Zoom, o dono avisou que está chegando (09h55). Números em entregas/3.9a-resultados/parte-2-zoom.md.
 - 25/12/2026, 09h30: **3.9a parte 1 (rotas de som): PASSOU 10 de 10** no PC do dono, com o OBS oficial 32.2.2 e dois programas de teste. Reconferido por fora do kit, amostra a amostra.
   Separa o som por programa sem cabo virtual; o som do PC inteiro ouviu os dois e a gravação só a "reunião". Desligar numa saída não mexeu na outra. Nenhum buraco no som nos trechos ligados.
   Programa fechou e abriu: o som voltou sozinho cerca de 1 s depois (o OBS procura a cada 3 s, então pode levar até uns 3 s).

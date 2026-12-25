@@ -12,5 +12,5 @@ A gravação tem a voz do dono e NÃO fica no repositório. Média em dB de cada
 
 - Conta feita amostra a amostra: gravação menos Zoom menos microfone deixa sobra de -51 dB ou menos (perda do AAC). Com só o YouTube tocando, a sobra é silêncio total. O YouTube não entrou na gravação.
 - Volume do aparelho em zero: Zoom e Chrome continuaram captados.
-- Respostas do dono: não ouviu a própria voz nem o YouTube no celular. **A voz do Comica também NÃO chegou ao celular.** Causa não achada: conferir microfone escolhido e mudo no Zoom do notebook. Não passa pelo nosso programa.
+- Respostas do dono: não ouviu a própria voz nem o YouTube no celular. **A voz do Comica também NÃO chegou ao celular.** Conferido depois no próprio Zoom: às 09h55 o dono avisou que "tá chegando". A causa exata não foi anotada. Não passa pelo nosso programa.
 - NÃO provado: interface de verdade, Teams, Meet, gravação longa, estalo audível, cada mistura num aparelho diferente.
