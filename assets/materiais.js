@@ -101,8 +101,22 @@
   }
 
   /* TODOS OS MATERIAIS (?m=todos — link único das mensagens das redes): cada PDF com nome, o que tem dentro e BAIXAR na própria linha. */
+  /* BOAS-VINDAS (25/12, pedido do dono): toca sozinho e mudo (legenda no próprio vídeo); o botão volta do começo com som. */
+  function blocoVideo() {
+    return '<section class="mt-video"><video id="mtVideo" src="materiais/boas-vindas.mp4" poster="materiais/boas-vindas.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo de boas-vindas da BW Academia IA"></video>' +
+      '<div class="mt-bts"><button class="mt-bt pri" type="button" id="mtSom">🔊 Tocar com som</button><a class="mt-bt" href="downloads.html">⬇ Baixar o app da BW</a></div></section>';
+  }
+  function ligarVideo() {
+    var v = document.getElementById("mtVideo"), b = document.getElementById("mtSom"); if (!v || !b) return;
+    v.muted = true;
+    var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; });
+    b.addEventListener("click", function () {
+      v.muted = false; v.loop = false; v.controls = true; v.currentTime = 0; b.hidden = true;
+      var q = v.play(); if (q && q.catch) q.catch(function () {});
+    });
+  }
   function blocoTodos() {
-    return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Todos os materiais</h1>' +
+    return blocoVideo() + '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Todos os materiais</h1>' +
       '<p>Os guias, prompts e PDFs das nossas aulas, num lugar só. Toque no nome para abrir e baixar. Não precisa criar conta nem deixar e-mail.</p></div></section>' +
       secaoGuias() +
       '<section class="mt-lista" id="mtLista"><h2>Materiais das aulas · ' + AULAMAT.length + '</h2><div class="mt-todos">' +
@@ -150,6 +164,7 @@
     if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m || gb ? "Materiais das aulas" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
     h += blocoApp() + blocoConvite();
     box.innerHTML = h;
+    ligarVideo();
     if (ORIGEM) [].forEach.call(box.querySelectorAll('a[href^="academia.html"]'), function (l) { l.setAttribute("href", l.getAttribute("href").replace(/^academia\.html/, "academia.html?o=" + ORIGEM)); });
     if (m || gb) document.title = titulo(m || gb) + " — material BW Academia";
     if (todos) document.title = "Todos os materiais — BW Academia";
