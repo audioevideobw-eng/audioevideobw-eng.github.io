@@ -119,6 +119,7 @@ details[open] summary::before{content:"▾ "}
 .passos .n{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:var(--noite);background:var(--c)}
 
 /* ---------- guias ---------- */
+.boas{display:block;width:100%;max-width:760px;height:auto;aspect-ratio:16/9;margin:0 auto 14px;border-radius:18px;background:#050b12}
 .guias{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .guia{display:flex;gap:14px;align-items:center;padding:16px;border-radius:18px;border:1px solid var(--linha);background:rgba(255,255,255,.03);text-decoration:none;min-width:0}
 .guia .ic{--c:var(--lilas);width:44px;height:44px}
@@ -360,7 +361,13 @@ details[open] summary::before{content:"▾ "}
   </section>
 
   <div class="titulo-sec" id="guias">GUIAS EM PDF</div>
+  <video class="boas" src="materiais/boas-vindas.mp4" poster="materiais/boas-vindas.jpg" controls playsinline preload="none" aria-label="Vídeo de boas-vindas da BW Academia IA"></video>
   <section class="guias">
+    <a class="guia" href="materiais/muse-aula-2.pdf" download="brightway-muse-aula-2.pdf">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
+      <div><b>O que a Muse sabe fazer hoje</b><span>Aula da BW Academia IA · 6 páginas</span></div>
+      <span class="dl">BAIXAR</span>
+    </a>
     <a class="guia" href="docs/Brightway-Guia-do-usuario.pdf" download="Brightway-Guia-do-usuario.pdf" data-arq="docs/Brightway-Guia-do-usuario.pdf">
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
       <div><b>Guia do usuário</b><span data-info="guia">Toda a plataforma, passo a passo</span></div>
