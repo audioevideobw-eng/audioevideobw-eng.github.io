@@ -1,5 +1,6 @@
 ﻿# Mede clarão x bipe do começo ao fim de cada gravação (uma linha a cada 5 s).
-$p=Split-Path $PSScriptRoot -Parent; $r=Join-Path $p 'resultados'
+param([string]$Pasta='resultados')
+$p=Split-Path $PSScriptRoot -Parent; $r=Join-Path $p $Pasta
 $env:Path=(Join-Path $p 'ffmpeg\ffmpeg-master-latest-win64-gpl\bin')+';'+$env:Path
 $ErrorActionPreference='Continue'
 foreach ($k in 'O1','O2','O3','N1','N2','N3','OL','NL') {

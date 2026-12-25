@@ -1,0 +1,127 @@
+== O1
+20:53:49.708: OBS 32.2.2 (64-bit, windows)
+20:53:49.887: D3D11 GPU priority setup failed (not admin?)
+20:53:50.785: ==== Startup complete ===============================================
+20:53:51.263: ==== Recording Start ===============================================
+20:53:51.346: ==== Streaming Start ===============================================
+21:05:07.058: Output 'simple_stream': stopping
+21:05:07.058: Output 'simple_stream': Total frames output: 40539
+21:05:07.058: Output 'simple_stream': Total drawn frames: 40557
+21:05:07.065: ==== Streaming Stop ================================================
+21:05:07.165: Output 'simple_file_output': stopping
+21:05:07.165: Output 'simple_file_output': Total frames output: 40545
+21:05:07.165: Output 'simple_file_output': Total drawn frames: 40554
+21:05:07.167: ==== Recording Stop ================================================
+21:05:15.002: ==== Shutting down ==================================================
+21:05:15.348: Number of memory leaks: 1
+== O2
+21:34:22.097: OBS 32.2.2 (64-bit, windows)
+21:34:22.311: D3D11 GPU priority setup failed (not admin?)
+21:34:23.755: ==== Startup complete ===============================================
+21:34:24.434: ==== Recording Start ===============================================
+21:34:24.512: ==== Streaming Start ===============================================
+21:45:37.127: Output 'simple_stream': stopping
+21:45:37.127: Output 'simple_stream': Total frames output: 40345
+21:45:37.127: Output 'simple_stream': Total drawn frames: 40363
+21:45:37.141: ==== Streaming Stop ================================================
+21:45:37.187: Output 'simple_file_output': stopping
+21:45:37.187: Output 'simple_file_output': Total frames output: 40348
+21:45:37.187: Output 'simple_file_output': Total drawn frames: 40365
+21:45:37.188: ==== Recording Stop ================================================
+21:45:44.935: ==== Shutting down ==================================================
+21:45:45.214: Number of memory leaks: 1
+== O3
+21:47:48.164: OBS 32.2.2 (64-bit, windows)
+21:47:48.320: D3D11 GPU priority setup failed (not admin?)
+21:47:49.214: ==== Startup complete ===============================================
+21:47:49.658: ==== Recording Start ===============================================
+21:47:49.738: ==== Streaming Start ===============================================
+21:59:08.418: Output 'simple_stream': stopping
+21:59:08.418: Output 'simple_stream': Total frames output: 40716
+21:59:08.418: Output 'simple_stream': Total drawn frames: 40733
+21:59:08.424: ==== Streaming Stop ================================================
+21:59:08.475: Output 'simple_file_output': stopping
+21:59:08.475: Output 'simple_file_output': Total frames output: 40719
+21:59:08.475: Output 'simple_file_output': Total drawn frames: 40729
+21:59:08.475: ==== Recording Stop ================================================
+21:59:16.269: ==== Shutting down ==================================================
+21:59:16.559: Number of memory leaks: 1
+== N1
+21:07:18.487: OBS 32.2.2 (64-bit, windows)
+21:07:19.586: ==== Startup complete ===============================================
+21:07:19.991: ==== Recording Start ===============================================
+21:07:20.073: ==== Streaming Start ===============================================
+21:18:39.051: Output 'simple_stream': stopping
+21:18:39.051: Output 'simple_stream': Total frames output: 40730
+21:18:39.051: Output 'simple_stream': Total drawn frames: 40748
+21:18:39.057: ==== Streaming Stop ================================================
+21:18:39.237: Output 'simple_file_output': stopping
+21:18:39.237: Output 'simple_file_output': Total frames output: 40740
+21:18:39.237: Output 'simple_file_output': Total drawn frames: 40755
+21:18:39.239: ==== Recording Stop ================================================
+21:18:47.074: ==== Shutting down ==================================================
+21:18:47.479: Number of memory leaks: 1
+== N2
+21:20:59.215: OBS 32.2.2 (64-bit, windows)
+21:21:05.872: ==== Startup complete ===============================================
+21:21:06.625: ==== Recording Start ===============================================
+21:21:06.705: ==== Streaming Start ===============================================
+21:32:10.244: Output 'simple_stream': stopping
+21:32:10.244: Output 'simple_stream': Total frames output: 39801
+21:32:10.244: Output 'simple_stream': Total drawn frames: 39818
+21:32:10.251: ==== Streaming Stop ================================================
+21:32:10.367: Output 'simple_file_output': stopping
+21:32:10.367: Output 'simple_file_output': Total frames output: 39808
+21:32:10.367: Output 'simple_file_output': Total drawn frames: 39824
+21:32:10.368: ==== Recording Stop ================================================
+21:32:18.178: ==== Shutting down ==================================================
+21:32:18.471: Number of memory leaks: 1
+== N3
+22:01:19.642: OBS 32.2.2 (64-bit, windows)
+22:01:20.765: ==== Startup complete ===============================================
+22:01:21.298: ==== Recording Start ===============================================
+22:01:21.378: ==== Streaming Start ===============================================
+22:12:37.223: Output 'simple_stream': stopping
+22:12:37.223: Output 'simple_stream': Total frames output: 40549
+22:12:37.223: Output 'simple_stream': Total drawn frames: 40567
+22:12:37.226: ==== Streaming Stop ================================================
+22:12:37.277: Output 'simple_file_output': stopping
+22:12:37.277: Output 'simple_file_output': Total frames output: 40552
+22:12:37.277: Output 'simple_file_output': Total drawn frames: 40558
+22:12:37.278: ==== Recording Stop ================================================
+22:12:45.022: ==== Shutting down ==================================================
+22:12:45.389: Number of memory leaks: 1
+== OL
+22:14:48.193: OBS 32.2.2 (64-bit, windows)
+22:14:48.398: D3D11 GPU priority setup failed (not admin?)
+22:14:49.292: ==== Startup complete ===============================================
+22:14:49.726: ==== Recording Start ===============================================
+22:14:49.807: ==== Streaming Start ===============================================
+23:16:03.241: Output 'simple_stream': stopping
+23:16:03.241: Output 'simple_stream': Total frames output: 220396
+23:16:03.241: Output 'simple_stream': Total drawn frames: 220415
+23:16:03.252: ==== Streaming Stop ================================================
+23:16:03.290: Output 'simple_file_output': stopping
+23:16:03.290: Output 'simple_file_output': Total frames output: 220399
+23:16:03.290: Output 'simple_file_output': Total drawn frames: 220412
+23:16:03.292: ==== Recording Stop ================================================
+23:16:11.042: ==== Shutting down ==================================================
+23:16:11.388: Number of memory leaks: 1
+== NL
+23:18:14.933: OBS 32.2.2 (64-bit, windows)
+23:18:16.228: ==== Startup complete ===============================================
+23:18:16.865: ==== Recording Start ===============================================
+23:18:16.993: ==== Streaming Start ===============================================
+00:19:33.826: Output 'simple_stream': stopping
+00:19:33.826: Output 'simple_stream': Total frames output: 220611
+00:19:33.826: Output 'simple_stream': Total drawn frames: 220627 (220628 attempted)
+00:19:33.826: Output 'simple_stream': Number of lagged frames due to rendering lag/stalls: 1 (0.0%)
+00:19:33.832: ==== Streaming Stop ================================================
+00:19:33.916: Output 'simple_file_output': stopping
+00:19:33.916: Output 'simple_file_output': Total frames output: 220615
+00:19:33.916: Output 'simple_file_output': Total drawn frames: 220617 (220618 attempted)
+00:19:33.916: Output 'simple_file_output': Number of lagged frames due to rendering lag/stalls: 1 (0.0%)
+00:19:33.917: Video stopped, number of skipped frames due to encoding lag: 1/220631 (0.0%)
+00:19:33.917: ==== Recording Stop ================================================
+00:19:41.730: ==== Shutting down ==================================================
+00:19:42.061: Number of memory leaks: 1
