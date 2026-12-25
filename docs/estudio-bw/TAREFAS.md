@@ -31,6 +31,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 2.3 | Tema: cores, letras, botões | CONSTRUTOR | 2.1 | pronto na bancada (25/12: entregas/2.3-tema.md, fotos ao lado do desenho em 1600x900, 1366x768 e 1920x1080); falta a foto na tela do notebook do dono; CONFERIDA (25/12, 19h15) |
 | 2.4 | Tela com os formatos; esconder o que não entra | CONSTRUTOR | 2.2 | pronto na bancada, CONFERIDA (25/12, 19h15) (25/12: correções a) a g) em entregas/2.4-correcoes-a-a-g.md; Adicionar fonte e painel Som em entregas/2.4-adicionar-fonte-e-painel-som.md; 86 conferências, 0 falha). Câmera, placa e perda de quadros só no PC do dono. "Com reunião" e "Com telão" ficam para as etapas 4 e 5 |
 | 2.5 | Pacote, créditos e licenças | CONSTRUTOR | 2.2 | pronto com pendências escritas (25/12: entregas/2.5-pacote-licencas-e-creditos.md, 22 conferências, 0 falha); CONFERIDA (25/12, 19h15) |
+| 2.7 | Acertos da conferência de 25/12, 19h15 (itens 1 a 5 e 8) e pacote novo | CONSTRUTOR | 2.2b, 2.3, 2.4, 2.5 | pronto na bancada, esperando conferência (25/12 noite: entregas/2.7-acertos-do-lider-e-pacote-novo.md; pacote fbfee1fc, SHA-256 49e7c7dc…; provas 2.2, 2.3, 2.4 e 2.5 repetidas sem falha) |
 | 2.6 | Conferir a etapa 2 | LÍDER, com o DONO olhando a tela | 2.2 a 2.5 | bancada conferida; falta a medição no PC do dono (kit pronto; espera o pacote corrigido e o "sim") |
 
 ## Etapas seguintes (dono de cada parte)
