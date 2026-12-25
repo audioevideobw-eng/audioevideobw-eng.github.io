@@ -12,6 +12,7 @@
 window.BWMateriais = [
   /* id do material curto e fixo — é o que vai no link das redes e não muda depois de publicado. */
   { id: "conheca-a-bw", aula: "bw-comece", t: "Conheça a BW", d: "Quem somos, a Brightway por dentro, como funcionam os cursos de IA, pedidos prontos e um assistente de primeiros passos.", pdf: "materiais/conheca-a-bw.pdf", pags: 4, em: "2026-12-13" },
+  { id: "muse-hoje", aula: "pp-02-muse", t: "O que a Muse sabe fazer hoje", d: "O que mudou desde 13/12, exemplos, limites, prompts prontos e os links oficiais.", pdf: "materiais/muse-hoje.pdf", pags: 6, em: "2026-12-25" },
   { id: "muse-3-coisas", aula: "pp-02-muse", t: "3 coisas que a Muse faz", d: "O resultado do teste, o passo a passo, pedidos prontos e um assistente de Instagram que só posta com a sua aprovação.", pdf: "materiais/muse-3-coisas.pdf", pags: 4, em: "2026-12-13" },
   { id: "muse-aula-2", aula: "pp-02-muse", t: "Coisas que a Muse consegue fazer", d: "Quatro usos testados, o passo a passo de cada um, pedidos prontos e um roteirista de Reels.", pdf: "materiais/muse-aula-2.pdf", pags: 4, em: "2026-12-13" },
   { id: "like-nao-paga-boleto", formato: "Guia", post: "Like não paga boleto", t: "Like não paga boleto: seguidores qualificados", d: "Como atrair seguidores que viram clientes, com prompts prontos, passo a passo e links oficiais.", pdf: "materiais/like-nao-paga-boleto.pdf", capa: "materiais/like-nao-paga-boleto.jpg", pags: 5, em: "2026-12-13" },
