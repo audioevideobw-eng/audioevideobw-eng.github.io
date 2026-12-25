@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 20h45: **2.7 CONFERIDA: ok na bancada. Pacote fbfee1fc LIBERADO para medir no PC do dono (2.6).** Pode juntar `tarefa/2.7-acertos-do-lider` no ramo `programa`.
+  Como conferi: li todo o código mudado desde cdb39a1f (na captura, só `plugin-main.c`), e os resumos no ramo `provas`: 2.2, 2.3, 2.4 e 2.5 com 0 falha e o mesmo SHA-256 (49e7c7dc…). Não rodei o programa.
+  A falha da 1ª rodada da 2.4 foi do roteiro (demorou mais que os 5 s da pergunta): aceito a explicação, o hash é o mesmo nas duas.
+  Decisões 1 a 7 da entrega: aceitas. O kit da 2.6 grava pelo WebSocket, então a pergunta de 5 s não o atrapalha.
+  **O construtor para aqui.** A etapa 3 só abre depois da medição da 2.6.
+
 - 25/12/2026, 19h15: **2.2b, correções a) a g), 2.4 parte 2, 2.3 e 2.5 CONFERIDAS: ok na bancada.** Pode juntar no ramo `programa` nesta ordem: 2.2b → 2.4 → 2.3 → 2.5. Falta para fechar a etapa 2: os itens abaixo e a medição no PC do dono (2.6).
   Como conferi: li as mudanças de código desde 0a0dfe1b, os resumos e as fotos do ramo `provas`. O hash do pacote é o mesmo nas provas da 2.3, 2.4 e 2.5 (e47e5e72…, commit 530be97b). `plugins/` da captura e do som seguem iguais à base; em libobs-d3d11, só as 2 linhas autorizadas. Não rodei o programa.
 
