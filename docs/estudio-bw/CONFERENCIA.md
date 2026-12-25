@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 09h30: **3.9a parte 1 (rotas de som): PASSOU 10 de 10** no PC do dono, com o OBS oficial 32.2.2 e dois programas de teste. Reconferido por fora do kit, amostra a amostra.
+  Separa o som por programa sem cabo virtual; o som do PC inteiro ouviu os dois e a gravação só a "reunião". Desligar numa saída não mexeu na outra. Nenhum buraco no som nos trechos ligados.
+  Programa fechou e abriu: o som voltou sozinho cerca de 1 s depois (o OBS procura a cada 3 s, então pode levar até uns 3 s).
+  **Achado para a 3.9b:** ligar e desligar rota CORTA o som seco e dá estalo. Fazer subida e descida curta (10 a 20 ms) em cada rota.
+  NÃO provado: Zoom, Teams, navegador e interface de verdade (parte 2); cada mistura saindo num aparelho diferente.
 - 25/12/2026, 09h25: **o dono escolheu o Fable 5.2 para o construtor na etapa 2.** Está liberado (AGENTES.md). As regras e a ordem das tarefas não mudam: uma etapa por vez, prova em cada entrega. Antes de parar por limite de uso, salve no ramo e escreva no diário onde parou.
 - 25/12/2026, 02h50: **ETAPA 1 FECHADA. ETAPA 2 LIBERADA para o construtor.** O dono disse "sim" para a tela Ajustar imagem, a lista da primeira versão (fim do O-QUE-FICA.md) e a cara BW. Comece por entregas/2.0-ordem-da-etapa-2.md, tarefa 2.2.
 - 25/12/2026: **o dono pediu chroma e ajuste de imagem ao vivo.** Chroma ENTRA na primeira versão (antes estava em "nunca usa"). Ler entregas/3.11-ajustar-imagem-e-chroma.md. Tela desenhada, espera o "sim" do dono. A lista da 1.9 também espera o "sim".
