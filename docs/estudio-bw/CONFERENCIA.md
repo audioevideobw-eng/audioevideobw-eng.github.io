@@ -11,7 +11,7 @@ Só o líder escreve aqui. Mais nova em cima.
   4. "Na mesa" não pode tirar com um toque: o 1º toque vira "Tirar?" por 5 s, o 2º tira.
   5. Arquivos .pdb: fora do pacote do dono; guardar como arquivo separado da mesma compilação, para ler travamentos.
   6. Sem etiquetas por enquanto: "ramo + commit" vale.
-  7. Kit da 2.6: vale o pacote 530be97b. O hash já está em `entregas/2.6-kit-da-mesa/pacote-bw.txt`. Só roda com o "sim" do dono.
+  7. Kit da 2.6: o pacote 530be97b NÃO vai para o PC do dono, porque ainda troca os arquivos de captura de um OBS mais antigo. Medir só o próximo pacote, já com os itens 1 a 5 e 8 e a prova da 2.2 sem falha. Entregar commit e SHA-256; o líder confere e só então escreve em `pacote-bw.txt`. Roda com o "sim" do dono.
   8. Nome da fonte: "HyperVMonitor: 1600x900 @ 0,0" não serve para operador. Tela vira "Tela 1 (principal)", janela vira o nome do programa, e a mesa ganha renomear com dois cliques no nome.
   9. Pendências 1, 3, 4 e 6 da 2.5 ficam para a etapa 7. **Até lá o pacote é só de teste no PC do dono; não entregar a terceiros.**
 
