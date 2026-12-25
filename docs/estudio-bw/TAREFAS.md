@@ -27,7 +27,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | Nº | Tarefa | Responsável | Depende de | Situação |
 |---|---|---|---|---|
 | 2.1 | Desenho da tela | LÍDER | 1.1 | pronto |
-| 2.2 | Nome, ícone, configuração e câmera virtual próprios | CONSTRUTOR | 1.8 | a fazer, PRIMEIRA |
+| 2.2 | Nome, ícone, configuração e câmera virtual próprios | CONSTRUTOR | 1.8 | fazendo (25/12: compilada, primeira prova feita; falta repetir a prova) |
 | 2.3 | Tema: cores, letras, botões | CONSTRUTOR | 2.1 | a fazer |
 | 2.4 | Tela com os formatos; esconder o que não entra | CONSTRUTOR | 2.2 | a fazer |
 | 2.5 | Pacote, créditos e licenças | CONSTRUTOR | 2.2 | a fazer |
