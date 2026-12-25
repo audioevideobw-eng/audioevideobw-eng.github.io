@@ -8,7 +8,7 @@ Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo
 | 3. Roteiro de medição | 1.7 | agente do líder | Sonnet | entregas/1.7-roteiro-de-medicao.md | entregue e aceito |
 | 4. Termos e licenças | 5.0 | agente do líder | Sonnet | entregas/5.0-termos-e-licencas.md | entregue e aceito como guia |
 | 5. Estudo do Zoom | 5.6 | agente do líder | Opus | entregas/5.6-zoom-participante-separado.md | entregue e aceito como estudo |
-| 7. Rotas de som e imagem | 3.9 | LÍDER | Opus | entregas/3.9-rotas-de-som-e-imagem.md | desenho APROVADO pelo dono (24/12); bancada parte 1 PASSOU (25/12); falta a parte 2 com Zoom de verdade |
+| 7. Rotas de som e imagem | 3.9 | LÍDER | Opus | entregas/3.9-rotas-de-som-e-imagem.md | desenho APROVADO pelo dono (24/12); bancada PASSOU com Zoom e Chrome (25/12); falta volta do microfone ao Zoom, interface, Teams e Meet |
 | 8. Plugins | 4.0 | LÍDER | Opus | entregas/4.0-plugins-ou-proprio.md | lista pronta; 1.8 fechada (25/12): teste liberado na bancada |
 | 9. Equipamento de qualquer modelo | 3.10 | LÍDER | Opus | entregas/3.10-equipamento-de-qualquer-modelo.md | pesquisa pronta; tela "Equipamento de hoje" APROVADA pelo dono (24/12) |
 | 10. Ajustar imagem e chroma | 3.11 | LÍDER | Opus | entregas/3.11-ajustar-imagem-e-chroma.md | tela APROVADA pelo dono (25/12); programar na etapa 3 |
