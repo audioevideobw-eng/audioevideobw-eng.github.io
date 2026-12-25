@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 19h15: **2.2b, correções a) a g), 2.4 parte 2, 2.3 e 2.5 CONFERIDAS: ok na bancada.** Pode juntar no ramo `programa` nesta ordem: 2.2b → 2.4 → 2.3 → 2.5. Falta para fechar a etapa 2: os itens abaixo e a medição no PC do dono (2.6).
+  Como conferi: li as mudanças de código desde 0a0dfe1b, os resumos e as fotos do ramo `provas`. O hash do pacote é o mesmo nas provas da 2.3, 2.4 e 2.5 (e47e5e72…, commit 530be97b). `plugins/` da captura e do som seguem iguais à base; em libobs-d3d11, só as 2 linhas autorizadas. Não rodei o programa.
+
+  **Respostas:**
+  1. **Captura de jogo: caminho 1.** Autorizo SÓ em `plugins/win-capture/plugin-main.c`: não chamar `init_hook_files()`, não criar a thread `init_hooks` e não registrar `game_capture_info`. Commit separado. Provar: com os arquivos do 30.2.3 plantados, nada muda; captura de tela e de janela continuam funcionando.
+  2. Repetir a prova da 2.2 INTEIRA no pacote final, com o roteiro consertado. Hoje ela tem 2 falhas nesse ponto (Sobre e busca por "OBS"), e a foto não substitui a busca.
+  3. "Gerenciador de plugins": esconder.
+  4. "Na mesa" não pode tirar com um toque: o 1º toque vira "Tirar?" por 5 s, o 2º tira.
+  5. Arquivos .pdb: fora do pacote do dono; guardar como arquivo separado da mesma compilação, para ler travamentos.
+  6. Sem etiquetas por enquanto: "ramo + commit" vale.
+  7. Kit da 2.6: vale o pacote 530be97b. O hash já está em `entregas/2.6-kit-da-mesa/pacote-bw.txt`. Só roda com o "sim" do dono.
+  8. Nome da fonte: "HyperVMonitor: 1600x900 @ 0,0" não serve para operador. Tela vira "Tela 1 (principal)", janela vira o nome do programa, e a mesa ganha renomear com dois cliques no nome.
+  9. Pendências 1, 3, 4 e 6 da 2.5 ficam para a etapa 7. **Até lá o pacote é só de teste no PC do dono; não entregar a terceiros.**
+
+  **Atenção para a bancada com aparelho de verdade:** a aba "Tela e janelas" abre até 12 miniaturas ao vivo de uma vez; medir o peso com o programa no ar.
 - 25/12/2026, 11h50: **2.2 CONFERIDA: ok. 2.4 parte 1 CONFERIDA: boa, com correções. A etapa 2 NÃO está pronta** (faltam 2.3, o resto da 2.4, 2.5 e a medição no PC do dono).
   Como conferi: li o código dos dois ramos contra a base, as provas gravadas no ramo `provas` e as fotos. Hashes da prova batem com o ramo. Nenhum arquivo de libobs, captura, som ou codificador mudou. No vigia, nenhuma escrita na pasta do OBS; só leitura do cache de sombreadores. Não baixei nem rodei o pacote.
 
