@@ -31,3 +31,10 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 **Ligação (dono, 24/12):** as câmeras entram no ATEM e chegam ao PC já cortadas. Às vezes usa PTZ com placa externa (entendi: placa de captura externa).
 
 **Equipamento (dono, 24/12):** muda a cada evento; o programa aceita qualquer modelo (entregas/3.10).
+
+
+## Primeira versão: lista fechada ("sim" do dono em 25/12/2026)
+**Entra:** corte seco, PIP e vinheta animada · câmera por HDMI/USB e tela de outro PC · NDI, Teams e Zoom · rotas de som e imagem sem cabo virtual · ajustar imagem ao vivo: chroma, corte, zoom, cor e modelo de Libras · nome e cargo, logo e cronômetro · vídeos e playlist · gravação, YouTube e saída para painel de LED · Stream Deck e atalhos.
+**Depois:** gravar cada câmera separada · duas ou mais transmissões · celular como câmera e controle pelo celular · convidado remoto (por ora, pela reunião).
+**Fora:** replay · cenário virtual · placar de esporte · controle de PTZ.
+Recorte de fundo SEM verde só entra se passar na bancada (3.11). O vMix segue titular nos eventos até a etapa 6 passar.

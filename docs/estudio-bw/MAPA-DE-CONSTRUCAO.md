@@ -41,6 +41,9 @@ Precisa mexer no núcleo (libobs) ou na janela principal? NÃO é individual: en
 | 3.6 | Vídeos e playlist | individual | C | Sonnet | líder | 2.2 |
 | 3.7 | Vinheta animada na troca (stinger) | individual | D | Sonnet | líder | 3.1 |
 | 3.8 | Stream Deck, atalhos e controle pelo celular (obs-websocket com senha) | individual | D | Sonnet | Opus (rede) | 3.1 |
+| 3.11a | Janela Ajustar imagem com os filtros do OBS (chroma, cor, corte, zoom) | individual | D | Opus | Opus | 2.4, 3.1 |
+| 3.11b | Ajustar na prévia e aplicar no ar; pontos livres, temperatura e sombras | fila | | Opus | Opus | 3.11a |
+| 3.11c | Fundo sem verde: bancada e licença | individual | D | Opus | Opus | 3.11a |
 | 3.10a | Vídeo USB que cai e volta sozinho, com aviso | individual | B | Opus | Opus | 1.8 |
 | 3.10b | Papéis no modelo do evento e conferência de equipamento | fila | | Opus | líder | 2.4, 3.10a |
 | 3.10c | Escolher os canais da interface | individual | C | Opus | Opus | 3.9a |

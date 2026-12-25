@@ -9,7 +9,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | **LÍDER (plataforma)** | define regras e ordem, confere cada entrega na fonte, libera etapa, cuida do site e do celular BW, publica | não escreve o motor |
 | **CONSTRUTOR (BW STUDIO)** | compila, programa, testa, escreve o diário | não publica para o público, não muda o site, não pula etapa |
 
-## Etapa 1: BASE (aberta)
+## Etapa 1: BASE (fechada em 25/12/2026)
 | Nº | Tarefa | Responsável | Depende de | Pronto quando | Situação |
 |---|---|---|---|---|---|
 | 1.1 | Responder o uso do vMix (O-QUE-FICA) | DONO | perguntas do construtor | todas as linhas preenchidas | pronto (24/12, O-QUE-FICA.md) |
@@ -20,8 +20,18 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | pronto (24/12) |
 | 1.7 | Montar o roteiro de medição (o que medir e como) | LÍDER | nada | entregas/1.7-roteiro-de-medicao.md | pronto |
 | 1.8 | Medir OBS oficial × nossa compilação no PC | LÍDER, com o DONO no PC | 1.6, 1.7 | tabela com quadros perdidos, processador e som | pronto (25/12, 30 e 60 quadros, ver CONFERENCIA) |
-| 1.9 | Escolher os recursos da primeira versão | DONO, com proposta do LÍDER | 1.1 | lista curta fechada no O-QUE-FICA | a fazer |
-| 1.10 | Fechar a etapa 1 e abrir a 2 | LÍDER | 1.8, 1.9 | ETAPAS atualizado | a fazer |
+| 1.9 | Escolher os recursos da primeira versão | DONO, com proposta do LÍDER | 1.1 | lista curta fechada no O-QUE-FICA | pronto ("sim" do dono em 25/12) |
+| 1.10 | Fechar a etapa 1 e abrir a 2 | LÍDER | 1.8, 1.9 | ETAPAS atualizado | pronto (25/12) |
+
+## Etapa 2: CARA BW (aberta em 25/12/2026; ordem em entregas/2.0-ordem-da-etapa-2.md)
+| Nº | Tarefa | Responsável | Depende de | Situação |
+|---|---|---|---|---|
+| 2.1 | Desenho da tela | LÍDER | 1.1 | pronto |
+| 2.2 | Nome, ícone, configuração e câmera virtual próprios | CONSTRUTOR | 1.8 | a fazer, PRIMEIRA |
+| 2.3 | Tema: cores, letras, botões | CONSTRUTOR | 2.1 | a fazer |
+| 2.4 | Tela com os formatos; esconder o que não entra | CONSTRUTOR | 2.2 | a fazer |
+| 2.5 | Pacote, créditos e licenças | CONSTRUTOR | 2.2 | a fazer |
+| 2.6 | Conferir a etapa 2 | LÍDER, com o DONO olhando a tela | 2.2 a 2.5 | a fazer |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |

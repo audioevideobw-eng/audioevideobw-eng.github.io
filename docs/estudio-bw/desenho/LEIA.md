@@ -5,4 +5,4 @@ Dados e nomes são de exemplo. A coluna Reunião, na 1ª versão, mostra "pelo m
 Tela Equipamento de hoje (equipamento.png): aprovada pelo dono em 24/12/2026.
 
 
-Tela Ajustar imagem (ajustar.png): desenhada em 25/12/2026, ainda NÃO aprovada.
+Tela Ajustar imagem (ajustar.png): aprovada pelo dono em 25/12/2026.
