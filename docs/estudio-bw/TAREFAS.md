@@ -17,9 +17,9 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 1.3 | Dizer PC de evento, placa de vídeo e placa de captura | DONO | nada | anotado no O-QUE-FICA | pronto: o dono usa equipamento diferente a cada evento; vale a entrega 3.10 |
 | 1.4 | Criar o repositório e marcar a base original (32.2.2) | CONSTRUTOR | 1.2 | link e tag no diário | pronto, sem a tag: a marca é o ramo base-obs-32.2.2 (ver diário) |
 | 1.5 | Compilar no GitHub sem mudar nada | CONSTRUTOR | 1.4 | pacote gerado, com registro e hash | pronto (24/12, rodada e hash no diário) |
-| 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | esperando o líder |
-| 1.7 | Montar o roteiro de medição (o que medir e como) | LÍDER | nada | entregas/1.7-roteiro-de-medicao.md | pronto (falta ensaio no Windows) |
-| 1.8 | Medir OBS oficial × nossa compilação no PC | CONSTRUTOR, com o DONO no PC | 1.6, 1.7 | tabela com quadros perdidos, processador e som | a fazer |
+| 1.6 | Conferir a compilação e a base | LÍDER | 1.5 | resposta no CONFERENCIA | pronto (24/12) |
+| 1.7 | Montar o roteiro de medição (o que medir e como) | LÍDER | nada | entregas/1.7-roteiro-de-medicao.md | pronto |
+| 1.8 | Medir OBS oficial × nossa compilação no PC | LÍDER, com o DONO no PC | 1.6, 1.7 | tabela com quadros perdidos, processador e som | pronto (25/12, 30 e 60 quadros, ver CONFERENCIA) |
 | 1.9 | Escolher os recursos da primeira versão | DONO, com proposta do LÍDER | 1.1 | lista curta fechada no O-QUE-FICA | a fazer |
 | 1.10 | Fechar a etapa 1 e abrir a 2 | LÍDER | 1.8, 1.9 | ETAPAS atualizado | a fazer |
 

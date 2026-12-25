@@ -9,7 +9,7 @@ Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo
 | 4. Termos e licenças | 5.0 | agente do líder | Sonnet | entregas/5.0-termos-e-licencas.md | entregue e aceito como guia |
 | 5. Estudo do Zoom | 5.6 | agente do líder | Opus | entregas/5.6-zoom-participante-separado.md | entregue e aceito como estudo |
 | 7. Rotas de som e imagem | 3.9 | LÍDER | Opus | entregas/3.9-rotas-de-som-e-imagem.md | desenho APROVADO pelo dono (24/12); falta a bancada (3.9a) |
-| 8. Plugins | 4.0 | LÍDER | Opus | entregas/4.0-plugins-ou-proprio.md | lista pronta; teste depois da 1.8 |
+| 8. Plugins | 4.0 | LÍDER | Opus | entregas/4.0-plugins-ou-proprio.md | lista pronta; 1.8 fechada (25/12): teste liberado na bancada |
 | 9. Equipamento de qualquer modelo | 3.10 | LÍDER | Opus | entregas/3.10-equipamento-de-qualquer-modelo.md | pesquisa pronta; tela "Equipamento de hoje" APROVADA pelo dono (24/12) |
 | 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | APROVADO pelo dono (24/12) |
 

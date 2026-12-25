@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 02h20: **1.8 FECHADA: ok, em 30 e em 60 quadros. A nossa compilação empatou com a oficial.** Critérios não foram mexidos; os relatórios automáticos continuam dizendo NÃO PASSOU pela sincronia, e a explicação é esta:
+  clarão a clarão em 60 quadros, 7 das 8 gravações ficam constantes do começo ao fim (as de 1 hora: OL +17 ms em 734 clarões, NL 0 ms em 735). A N2 dá UM salto entre 235 e 240 s, de -37 para -16 ms: foi o SOM que andou 21 ms, a imagem não.
+  Nos 30 quadros o salto foi de 21 ms na nossa e de 43 ms na OFICIAL. 1 bloco de som do OBS (1024 amostras em 48 kHz) = 21,3 ms; 2 blocos = 42,7 ms. Ou seja, o som se acerta em blocos inteiros, nos dois programas.
+  Contagem das 16 gravações: salto em 1 de 8 da oficial e 2 de 8 da nossa. Amostra pequena: não dá para dizer que a nossa salta mais, nem provar que salta igual.
+  NÃO provado: o que dispara o salto; a N1 com processador em 17,3%. Levar para a 3.6: vídeo tocado pode entrar com até 66 ms de diferença; medir com câmera e microfone de verdade também.
+  Etapa 1: falta só a 1.9 (lista da primeira versão, com o dono).
 - 25/12/2026, 02h10: **1.8 medida em 60 quadros: desempenho EMPATADO com a oficial. NÃO FECHADA ainda por causa da sincronia.**
   8 rodadas completas (20h53 a 00h19). Quadros perdidos: 0 em sete; na nossa de 1 hora, 1 atrasado na renderização e 1 pulado na codificação em 220.631 (o relatório arredonda para 0,000%). A oficial de 1 hora deu 0.
   Processador (só o programa): oficial 10,9 a 13,3%, nossa 10,2 a 17,3%; longas 13,3% e 10,8%. A N1 (17,3%) ficou alta do começo ao fim e não se repetiu na N2, N3 nem na longa; causa NÃO achada. Dentro da folga do relatório.
