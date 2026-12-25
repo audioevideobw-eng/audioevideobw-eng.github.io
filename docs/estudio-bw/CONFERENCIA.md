@@ -20,7 +20,7 @@ Só o líder escreve aqui. Mais nova em cima.
   4. Ícone: o dono respondeu "sim" em 25/12, 11h51. Vale como definitivo (tela âmbar, play e ponto vermelho; com BW nos tamanhos grandes). Tirar "provisório" do nome dos arquivos quando mexer neles.
   5. Janela: "BW Estúdio 0.2.0 teste". A base 32.2.2 e o commit ficam no Sobre e no registro.
   6. Nomes confirmados.
-  7. O kit é meu; sai antes da 2.6, já com a mesa ligada.
+  7. Kit pronto: entregas/2.6-kit-da-mesa (25/12, 12h30). Leia o LEIA de lá: o teste depende dos nomes dos botões de formato e das linhas "[BW mesa]" do registro.
   8. Confirmado: "Com reunião" e "Com telão" entram nas etapas 4 e 5.
   9. Na mesa, o menu de cima some e entram dois botões: "Montar cenas" e "Ajustes" (abre Configurações). Na montagem o menu volta inteiro, menos o item 10.
   10. Lista fechada do que esconder. Ferramentas: assistente automático, legendas, temporizador de saída, troca automática de cena, scripts. Fontes: captura de jogo, navegador, VLC. FICAM: controle remoto (Stream Deck usa), saída DeckLink (painel de LED), câmera virtual, perfis, coleções, ver e converter gravações.
