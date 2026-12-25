@@ -1,6 +1,33 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 11h50: **2.2 CONFERIDA: ok. 2.4 parte 1 CONFERIDA: boa, com correções. A etapa 2 NÃO está pronta** (faltam 2.3, o resto da 2.4, 2.5 e a medição no PC do dono).
+  Como conferi: li o código dos dois ramos contra a base, as provas gravadas no ramo `provas` e as fotos. Hashes da prova batem com o ramo. Nenhum arquivo de libobs, captura, som ou codificador mudou. No vigia, nenhuma escrita na pasta do OBS; só leitura do cache de sombreadores. Não baixei nem rodei o pacote.
+
+  **Corrigir na 2.4, antes da parte 2:**
+  a) **Enter segurado corta várias vezes.** O atalho repete sozinho e, como a prévia troca de lugar com o que está no ar, a imagem fica piscando no público. Desligar a repetição (`setAutoRepeat(false)`) no Enter e nas teclas 1 a 8. Provar segurando a tecla 3 s: 1 corte só.
+  b) **A pergunta "Encerrar a gravação?" trava a mesa:** com ela aberta não dá para cortar. Trocar por confirmação dentro da mesa, sem bloquear, em português, que some sozinha em 5 s sem encerrar nada.
+  c) **TRANSMITIR entra ao vivo com um toque.** Pedir a mesma confirmação para começar.
+  d) **"Quadros perdidos" conta desde que o programa abriu.** Uma engasgada na abertura deixa o aviso âmbar o evento inteiro. Mostrar os últimos 60 s, com o total desde o início da gravação ou transmissão no toque.
+  e) **CORTAR sem achar o corte seco usa a transição que estiver escolhida, calado.** Avisar na tela e não cortar.
+  f) **Corte direto:** as fontes saem com larguras diferentes e, em janela menor, a faixa de baixo é cortada. Larguras iguais e tudo visível em 1366x768 e 1600x900.
+  g) Mensagem de travamento metade em inglês: tudo em português.
+
+  **Respostas às 12 perguntas do diário:**
+  1. Não. Captura continua idêntica à base; fica o endereço vazio e o aviso no registro.
+  2. Autorizo SÓ as 2 linhas do caminho do cache em libobs-d3d11, para `bw-estudio`. Commit separado, com prova de zero acesso a `obs-studio`.
+  3. Esconder captura de jogo no Adicionar fonte. E provar antes da 2.6: o módulo confere os arquivos de `obs-studio-hook` ao abrir (`init_hook_files`). Com arquivos de outra versão do OBS plantados ali, o BW não pode trocá-los. Se trocar, pare e me chame.
+  4. O ícone vai ao dono; continua provisório até o "sim".
+  5. Janela: "BW Estúdio 0.2.0 teste". A base 32.2.2 e o commit ficam no Sobre e no registro.
+  6. Nomes confirmados.
+  7. O kit é meu; sai antes da 2.6, já com a mesa ligada.
+  8. Confirmado: "Com reunião" e "Com telão" entram nas etapas 4 e 5.
+  9. Na mesa, o menu de cima some e entram dois botões: "Montar cenas" e "Ajustes" (abre Configurações). Na montagem o menu volta inteiro, menos o item 10.
+  10. Lista fechada do que esconder. Ferramentas: assistente automático, legendas, temporizador de saída, troca automática de cena, scripts. Fontes: captura de jogo, navegador, VLC. FICAM: controle remoto (Stream Deck usa), saída DeckLink (painel de LED), câmera virtual, perfis, coleções, ver e converter gravações.
+  11. Certo: navegador não aparece na primeira versão.
+  12. Sim. Crie o ramo `programa` a partir da 2.2 (475cf35a). Cada tarefa conferida entra nele.
+
+  **Próxima ordem:** correções a) a g) → Adicionar fonte e painel Som → 2.3 → 2.5. Nada no PC do dono ainda.
 - 25/12/2026, 09h55: **3.9a parte 2 (Zoom de verdade): a separação PASSOU.** Gravação com microfone + Zoom e nada do YouTube; desligar o Zoom só na gravação funcionou; a captura segue com o volume do notebook em zero. A voz do Comica não chegou ao celular durante o teste; depois de conferir o Zoom, o dono avisou que está chegando (09h55). Números em entregas/3.9a-resultados/parte-2-zoom.md.
 - 25/12/2026, 09h30: **3.9a parte 1 (rotas de som): PASSOU 10 de 10** no PC do dono, com o OBS oficial 32.2.2 e dois programas de teste. Reconferido por fora do kit, amostra a amostra.
   Separa o som por programa sem cabo virtual; o som do PC inteiro ouviu os dois e a gravação só a "reunião". Desligar numa saída não mexeu na outra. Nenhum buraco no som nos trechos ligados.

@@ -12,7 +12,7 @@ Decisão do dono em 24/12/2026: várias frentes ao mesmo tempo, coordenadas pelo
 | 8. Plugins | 4.0 | LÍDER | Opus | entregas/4.0-plugins-ou-proprio.md | lista pronta; 1.8 fechada (25/12): teste liberado na bancada |
 | 9. Equipamento de qualquer modelo | 3.10 | LÍDER | Opus | entregas/3.10-equipamento-de-qualquer-modelo.md | pesquisa pronta; tela "Equipamento de hoje" APROVADA pelo dono (24/12) |
 | 10. Ajustar imagem e chroma | 3.11 | LÍDER | Opus | entregas/3.11-ajustar-imagem-e-chroma.md | tela APROVADA pelo dono (25/12); programar na etapa 3 |
-| 11. Cara BW | 2.2 a 2.5 | CONSTRUTOR (BW STUDIO) | conforme o mapa | entregas/2.0-ordem-da-etapa-2.md | LIBERADA (25/12) |
+| 11. Cara BW | 2.2 a 2.5 | CONSTRUTOR (BW STUDIO) | conforme o mapa | entregas/2.0-ordem-da-etapa-2.md | 2.2 conferida; 2.4 parte 1 com correções; faltam 2.3 e 2.5 |
 | 6. Desenho da tela | 2.1 | LÍDER | Opus | entregas/2.1-desenho-da-tela.md | APROVADO pelo dono (24/12) |
 
 ## Regras de várias frentes
