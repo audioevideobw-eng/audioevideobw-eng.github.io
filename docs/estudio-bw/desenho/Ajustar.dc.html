@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: ajustar imagem</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:28px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px">
+
+<header style="height: 52px; flex: none; display: flex; align-items: center; gap: 14px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600">Ajustar imagem</h1>
+<div style="margin-right: auto; color: #B4B8C2; font-size: 15px">{{ nome }}</div>
+<button onClick="{{ verAntes }}" aria-pressed="{{ antes }}" style="height: 48px; padding: 0 18px; border: 1px solid #4A5060; border-radius: 6px; background: {{ antesFundo }}; color: {{ antesTexto }}; font-size: 14px; font-weight: 600">Ver antes</button>
+<button onClick="{{ original }}" style="height: 48px; padding: 0 18px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Voltar ao original</button>
+<button onClick="{{ aplicar }}" style="height: 48px; padding: 0 24px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 16px; font-weight: 700">Aplicar no ar</button>
+<a href="Formatos.dc.html" style="height: 48px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a>
+</header>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 24px">
+
+<nav aria-label="Imagens" style="width: 196px; flex: none; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{ fontes }}" as="f" hint-placeholder-count="5">
+<button onClick="{{ f.abrir }}" aria-pressed="{{ f.sel }}" style="padding: 0; border: 3px solid {{ f.linha }}; border-radius: 4px; background: #11141B; color: #F5F1EA; overflow: hidden; text-align: left; display: flex; flex-direction: column">
+<span style="height: 98px; width: 100%; display: block; background: #1E8E3E">
+<sc-if value="{{ f.cena }}" hint-placeholder-val="{{ true }}"><dc-import name="Cena" tipo="{{ f.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></sc-if>
+<sc-if value="{{ f.libras }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" viewBox="0 0 160 90" style="width: 100%; height: 100%; display: block"><path d="M52 90c0-19 12-27 28-27s28 8 28 27z" fill="#15171D"></path><circle cx="80" cy="40" r="15" fill="#B97A56"></circle><circle cx="50" cy="56" r="6" fill="#B97A56"></circle><circle cx="110" cy="50" r="6" fill="#B97A56"></circle></svg></sc-if>
+</span>
+<span style="height: 34px; box-sizing: border-box; padding: 0 10px; display: flex; align-items: center; font-size: 14px; font-weight: 600">{{ f.nome }}</span>
+</button>
+</sc-for>
+</nav>
+
+<main style="width: 860px; flex: none; display: flex; flex-direction: column; gap: 14px">
+<div onPointerMove="{{ mover }}" onPointerUp="{{ soltar }}" onPointerLeave="{{ soltar }}" style="position: relative; width: 860px; height: 484px; flex: none; overflow: hidden; touch-action: none; background-color: #3A3F4A; background-image: conic-gradient(#565C69 25%, transparent 0 50%, #565C69 0 75%, transparent 0); background-size: 28px 28px">
+<div style="position: absolute; inset: 0; filter: {{ filtro }}">
+<svg role="img" aria-label="Imagem da câmera" viewBox="0 0 160 90" style="width: 100%; height: 100%; display: block">
+<g transform="{{ mexe }}">
+<rect x="-80" y="-45" width="320" height="180" fill="{{ corFundo }}" opacity="{{ restoFundo }}"></rect>
+<g opacity="{{ parede }}"><rect x="-80" y="-45" width="320" height="180" fill="#6C7480"></rect><rect x="14" y="12" width="34" height="42" fill="#A9BBCB"></rect><rect x="116" y="8" width="30" height="60" fill="#4C4038"></rect></g>
+<g opacity="{{ corpo }}" stroke="#35C45F" stroke-width="{{ contorno }}">
+<path d="M46 92c0-20 14-29 34-29s34 9 34 29z" fill="#15171D"></path>
+<path d="M56 74c-10 4-16-4-12-16l7 2c-1 6 2 7 7 5z" fill="#15171D"></path><path d="M104 74c12 2 17-8 12-22l-7 3c2 7-1 10-7 9z" fill="#15171D"></path>
+<rect x="74" y="50" width="12" height="16" fill="#A46A48"></rect><ellipse cx="80" cy="38" rx="13" ry="16" fill="#B97A56"></ellipse>
+<path d="M66 40c-2-16 6-21 14-21s16 5 14 21c-2-8-5-11-14-11s-12 3-14 11z" fill="#1E1512"></path>
+<path d="M44 60c-4-3-5-8-3-12l1-9 3 0 0 8 1-11 3 0 0 11 2-9 3 1-1 11 3-3 2 2-5 10z" fill="#B97A56"></path>
+<path d="M109 56l-1-10 2-11 3 0 0 9 2-10 3 0-1 10 3-7 3 1-2 11c0 5-3 8-6 9z" fill="#B97A56"></path>
+</g>
+</g>
+</svg>
+</div>
+<sc-if value="{{ mostraCorte }}" hint-placeholder-val="{{ true }}">
+<svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; display: block"><path d="{{ sombra }}" fill="#06080D" fill-opacity="0.72" fill-rule="evenodd"></path><polygon points="{{ linha }}" fill="none" stroke="#FFB547" stroke-width="3" vector-effect="non-scaling-stroke"></polygon></svg>
+<sc-for list="{{ pontos }}" as="p" hint-placeholder-count="8">
+<button onPointerDown="{{ p.pegar }}" aria-label="{{ p.rotulo }}" style="position: absolute; left: {{ p.x }}; top: {{ p.y }}; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0; border: 0; background: transparent; touch-action: none; cursor: grab"><span style="display: block; width: 16px; height: 16px; margin: 8px; box-sizing: border-box; border: 2px solid #06080D; border-radius: 50%; background: #FFB547"></span></button>
+</sc-for>
+</sc-if>
+</div>
+
+<div style="flex: 1; min-height: 0; display: flex; gap: 22px">
+<div style="width: 404px; flex: none; display: flex; flex-direction: column">
+<div style="position: relative; width: 404px; height: 227px; overflow: hidden">
+<dc-import name="Cena" tipo="{{ atras }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import>
+<div style="position: absolute; bottom: 0; left: {{ janelaX }}; width: {{ janelaL }}; height: {{ janelaA }}; background: {{ corAtras }}; clip-path: {{ recorte }}">
+<div style="width: 100%; height: 100%; filter: {{ filtro }}">
+<svg aria-hidden="true" viewBox="{{ vista }}" preserveAspectRatio="none" style="width: 100%; height: 100%; display: block">
+<g transform="{{ mexe }}">
+<rect x="-80" y="-45" width="320" height="180" fill="{{ corFundo }}" opacity="{{ restoFundo }}"></rect>
+<g opacity="{{ parede }}"><rect x="-80" y="-45" width="320" height="180" fill="#6C7480"></rect><rect x="14" y="12" width="34" height="42" fill="#A9BBCB"></rect><rect x="116" y="8" width="30" height="60" fill="#4C4038"></rect></g>
+<g opacity="{{ corpo }}" stroke="#35C45F" stroke-width="{{ contorno }}">
+<path d="M46 92c0-20 14-29 34-29s34 9 34 29z" fill="#15171D"></path>
+<path d="M56 74c-10 4-16-4-12-16l7 2c-1 6 2 7 7 5z" fill="#15171D"></path><path d="M104 74c12 2 17-8 12-22l-7 3c2 7-1 10-7 9z" fill="#15171D"></path>
+<rect x="74" y="50" width="12" height="16" fill="#A46A48"></rect><ellipse cx="80" cy="38" rx="13" ry="16" fill="#B97A56"></ellipse>
+<path d="M66 40c-2-16 6-21 14-21s16 5 14 21c-2-8-5-11-14-11s-12 3-14 11z" fill="#1E1512"></path>
+<path d="M44 60c-4-3-5-8-3-12l1-9 3 0 0 8 1-11 3 0 0 11 2-9 3 1-1 11 3-3 2 2-5 10z" fill="#B97A56"></path>
+<path d="M109 56l-1-10 2-11 3 0 0 9 2-10 3 0-1 10 3-7 3 1-2 11c0 5-3 8-6 9z" fill="#B97A56"></path>
+</g>
+</g>
+</svg>
+</div>
+</div>
+</div>
+</div>
+<section style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 600">Janela na tela</h2>
+<div role="group" aria-label="Lado da janela" style="display: flex; background: #11141B; border-radius: 6px">
+<sc-for list="{{ lados }}" as="l" hint-placeholder-count="3">
+<button onClick="{{ l.usar }}" aria-pressed="{{ l.on }}" style="flex: 1; height: 44px; border: 0; border-radius: 6px; background: {{ l.fundo }}; color: {{ l.texto }}; font-size: 14px; font-weight: 600">{{ l.nome }}</button>
+</sc-for>
+</div>
+<label style="display: block"><span style="display: flex; justify-content: space-between; font-weight: 500"><span>Altura</span><span style="font-variant-numeric: tabular-nums">{{ alturaTxt }}</span></span><input type="range" min="20" max="100" value="{{ altura }}" onInput="{{ mudaAltura }}" onChange="{{ mudaAltura }}"></label>
+<div style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: {{ normaCor }}"><span aria-hidden="true" style="width: 12px; height: 12px; flex: none; border-radius: 50%; background: {{ normaCor }}"></span>{{ norma }}</div>
+<button onClick="{{ modeloLibras }}" style="margin-top: auto; height: 48px; border: 1px solid #FFB547; border-radius: 6px; background: transparent; color: #FFB547; font-size: 14px; font-weight: 700">Usar modelo de Libras</button>
+</section>
+</div>
+</main>
+
+<aside style="flex: 1; min-width: 0; box-sizing: border-box; background: #11141B; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div role="group" aria-label="Tipo de ajuste" style="display: flex; background: #06080D; border-radius: 6px">
+<sc-for list="{{ abas }}" as="a" hint-placeholder-count="3">
+<button onClick="{{ a.usar }}" aria-pressed="{{ a.on }}" style="flex: 1; height: 48px; border: 0; border-radius: 6px; background: {{ a.fundo }}; color: {{ a.texto }}; font-size: 15px; font-weight: 600">{{ a.nome }}</button>
+</sc-for>
+</div>
+<sc-for list="{{ grupos }}" as="g" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="font-weight: 500">{{ g.nome }}</div>
+<div role="group" aria-label="{{ g.nome }}" style="display: flex; gap: 8px">
+<sc-for list="{{ g.itens }}" as="i" hint-placeholder-count="3">
+<button onClick="{{ i.usar }}" aria-pressed="{{ i.on }}" style="flex: 1; height: 44px; padding: 0 6px; border: 1px solid {{ i.linha }}; border-radius: 6px; background: {{ i.fundo }}; color: {{ i.texto }}; font-size: 14px; font-weight: 600">{{ i.nome }}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+<sc-for list="{{ controles }}" as="c" hint-placeholder-count="4">
+<label style="display: block"><span style="display: flex; justify-content: space-between; font-weight: 500"><span>{{ c.nome }}</span><span style="font-variant-numeric: tabular-nums">{{ c.valor }}</span></span><input type="range" min="{{ c.min }}" max="{{ c.max }}" value="{{ c.v }}" onInput="{{ c.mudar }}" onChange="{{ c.mudar }}"></label>
+</sc-for>
+<button onClick="{{ salvar }}" style="margin-top: auto; height: 48px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600">Salvar como modelo</button>
+</aside>
+</div>
+
+<div role="status" style="flex: none; min-height: 52px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 16px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.pega = null; this.state = { fonte: 'libras', aba: 'fundo', antes: false, lado: 'dir', altura: 62, fundo: 'verde', chave: 'verde', atras: 'nada', forma: 'reto', espelho: false, visual: 'nenhum', v: this.padrao(), q: [[22,8],[50,8],[78,8],[78,54],[78,100],[50,100],[22,100],[22,54]], aviso: 'Os ajustes aparecem só aqui. O público vê quando você clicar em Aplicar no ar.' }; }
+padrao() { return { forca: 60, borda: 20, limpa: 70, zoom: 100, x: 0, y: 0, giro: 0, brilho: 0, contraste: 0, saturacao: 0, temperatura: 0, sombras: 0, nitidez: 20 }; }
+renderVals() {
+const s = this.state, v = s.v, Y = '#FFB547', C = '#F5F1EA', F = '#06080D', S = o => this.setState(o);
+const nomes = { libras: 'Câmera de Libras', palco: 'Câmera do palco', perto: 'Palestrante', plateia: 'Plateia', slides: 'Tela do palestrante' };
+const bt = (on, extra) => ({ on, fundo: on ? C : 'transparent', texto: on ? F : C, linha: on ? C : '#4A5060', ...extra });
+const op = (campo, id, nome) => bt(s[campo] === id, { nome, usar: () => S({ [campo]: id }) });
+const num = (k, nome, min, max, un) => ({ nome, min, max, v: v[k], valor: (min < 0 && v[k] > 0 ? '+' : '') + v[k] + (un || ''), mudar: e => S({ v: { ...this.state.v, [k]: +e.target.value } }) });
+const q = s.q, xs = q.map(p => p[0]), ys = q.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+const borda = (k, nome, ini) => ({ nome, min: 0, max: 45, v: Math.round(ini), valor: Math.round(ini) + '%', mudar: e => { const n = +e.target.value, a = { x0, x1, y0, y1 }; if (k === 'x1' || k === 'y1') a[k] = 100 - n; else a[k] = n; S({ q: this.caixa(a) }); } });
+const ver = !s.antes, semVerde = s.fundo === 'ia', tira = ver && s.fundo !== 'nao';
+const resto = semVerde ? 0 : !tira ? 1 : Math.max(0, (45 - v.forca) / 45);
+const calor = v.temperatura + (s.visual === 'quente' ? 30 : s.visual === 'frio' ? -30 : 0);
+const filtro = ver ? `brightness(${1 + (v.brilho + v.sombras / 3) / 100}) contrast(${1 + v.contraste / 100}) saturate(${1 + v.saturacao / 100}) sepia(${Math.max(0, calor) / 200}) hue-rotate(${Math.min(0, calor) / 4}deg)` : 'none';
+const larg = x1 - x0, alt = y1 - y0, W = s.altura * larg / alt, cheia = s.lado === 'cheia';
+const poly = q.map(p => p[0] + ',' + p[1]).join(' ');
+const red = s.forma === 'redondo';
+const elipse = 'M' + x0 + ' ' + (y0 + alt / 2) + 'a' + larg / 2 + ' ' + alt / 2 + ' 0 1 0 ' + larg + ' 0a' + larg / 2 + ' ' + alt / 2 + ' 0 1 0 ' + -larg + ' 0z';
+const linhaPts = red ? Array.from({ length: 48 }, (_, i) => { const a = i / 48 * Math.PI * 2; return (x0 + larg / 2 + Math.cos(a) * larg / 2).toFixed(1) + ',' + (y0 + alt / 2 + Math.sin(a) * alt / 2).toFixed(1); }).join(' ') : poly;
+const okNorma = cheia || (s.altura >= 50 && W >= 25);
+const ctl = { fundo: s.fundo === 'nao' ? [] : [num('forca', 'Força do recorte', 0, 100, '%'), num('borda', 'Borda suave', 0, 100, '%')].concat(semVerde ? [] : [num('limpa', 'Tirar reflexo da cor', 0, 100, '%')]),
+corte: [borda('y0', 'Cortar em cima', y0), borda('y1', 'Cortar embaixo', 100 - y1), borda('x0', 'Cortar à esquerda', x0), borda('x1', 'Cortar à direita', 100 - x1), num('zoom', 'Zoom', 100, 400, '%'), num('x', 'Mover para os lados', -50, 50), num('y', 'Mover para cima e para baixo', -50, 50), num('giro', 'Girar', -45, 45, '°')],
+cor: [num('brilho', 'Brilho', -50, 50), num('contraste', 'Contraste', -50, 50), num('saturacao', 'Saturação', -100, 100), num('temperatura', 'Temperatura', -100, 100), num('sombras', 'Sombras', -50, 50), num('nitidez', 'Nitidez', 0, 100, '%')] };
+const grp = { fundo: [{ nome: 'Recortar fundo', itens: [op('fundo', 'verde', 'Com chroma'), op('fundo', 'ia', 'Sem chroma'), op('fundo', 'nao', 'Não recortar')] }].concat(s.fundo === 'verde' ? [{ nome: 'Cor do fundo', itens: [op('chave', 'verde', 'Verde'), op('chave', 'azul', 'Azul'), bt(false, { nome: 'Conta-gotas', usar: () => S({ aviso: 'Clique na imagem, em cima da cor que vai sumir.' }) })] }] : []).concat(s.fundo === 'nao' ? [] : [{ nome: 'Atrás da pessoa', itens: [op('atras', 'nada', 'Transparente'), op('atras', 'cor', 'Cor lisa')] }]),
+corte: [{ nome: 'Forma', itens: [bt(s.forma === 'reto', { nome: 'Reto', usar: () => S({ forma: 'reto', q: this.caixa({ x0, x1, y0, y1 }) }) }), bt(red, { nome: 'Redondo', usar: () => S({ forma: 'redondo', q: this.caixa({ x0, x1, y0, y1 }) }) }), op('forma', 'livre', 'Pontos livres')] }],
+cor: [{ nome: 'Visual pronto', itens: [op('visual', 'nenhum', 'Nenhum'), op('visual', 'quente', 'Quente'), op('visual', 'frio', 'Frio')] }, { nome: 'Atalhos', itens: [bt(false, { nome: 'Cor automática', usar: () => S({ v: { ...v, brilho: 6, contraste: 8, saturacao: 6, temperatura: 0 }, aviso: 'Cor acertada pela imagem. Confira o tom da pele.' }) }), bt(false, { nome: 'Copiar de outra câmera', usar: () => S({ aviso: 'Escolha a câmera de onde vem a cor.' }) })] }] };
+const rot = ['Canto de cima, esquerda','Cima','Canto de cima, direita','Direita','Canto de baixo, direita','Baixo','Canto de baixo, esquerda','Esquerda'];
+return {
+nome: nomes[s.fonte], aviso: s.aviso, antes: s.antes, antesFundo: s.antes ? C : 'transparent', antesTexto: s.antes ? F : C,
+verAntes: () => S({ antes: !s.antes }),
+original: () => S({ v: this.padrao(), q: this.caixa({ x0: 0, x1: 100, y0: 0, y1: 100 }), fundo: 'nao', forma: 'reto', visual: 'nenhum', aviso: 'Imagem voltou ao original, só na prévia.' }),
+aplicar: () => S({ aviso: nomes[s.fonte] + ': ajuste no ar.' }),
+salvar: () => S({ aviso: 'Modelo salvo. Vale para qualquer câmera e qualquer evento.' }),
+fontes: Object.keys(nomes).map(id => ({ nome: nomes[id], sel: id === s.fonte, linha: id === s.fonte ? C : '#11141B', libras: id === 'libras', cena: id !== 'libras', tipo: id === 'libras' ? 'palco' : id, abrir: () => S(id === 'libras' ? { fonte: id } : { aviso: 'No programa, ' + nomes[id] + ' abre com estes mesmos ajustes. O exemplo é a câmera de Libras.' }) })),
+filtro, mexe: ver ? `translate(${80 + v.x} ${45 + v.y}) rotate(${v.giro}) scale(${v.zoom / 100}) translate(-80 -45)` : 'translate(0 0)',
+corFundo: s.chave === 'azul' ? '#1D4ED8' : '#1E8E3E', restoFundo: resto, parede: semVerde && !ver ? 1 : 0,
+corpo: tira && v.forca > 80 ? 1 - (v.forca - 80) / 30 : 1, contorno: tira && !semVerde ? Math.max(0, (60 - v.limpa) / 60) * 1.4 : 0,
+mostraCorte: ver, sombra: 'M0 0H100V100H0z ' + (red ? elipse : 'M' + q.map(p => p.join(' ')).join('L') + 'z'), linha: linhaPts,
+pontos: q.map((p, i) => ({ x: p[0] + '%', y: p[1] + '%', rotulo: rot[i], pegar: e => { e.preventDefault(); this.pega = i; } })),
+mover: e => { if (this.pega === null) return; const r = e.currentTarget.getBoundingClientRect(), c = n => Math.max(0, Math.min(100, n)), x = Math.round(c((e.clientX - r.left) / r.width * 100)), y = Math.round(c((e.clientY - r.top) / r.height * 100)), i = this.pega;
+if (this.state.forma === 'livre') { const n = this.state.q.slice(); n[i] = [x, y]; S({ q: n }); return; }
+const a = { x0, x1, y0, y1 }; if ([0, 6, 7].includes(i)) a.x0 = Math.min(x, x1 - 10); if ([2, 3, 4].includes(i)) a.x1 = Math.max(x, x0 + 10); if ([0, 1, 2].includes(i)) a.y0 = Math.min(y, y1 - 10); if ([4, 5, 6].includes(i)) a.y1 = Math.max(y, y0 + 10); S({ q: this.caixa(a) }); },
+soltar: () => { this.pega = null; },
+atras: 'slides', vista: [x0 * 1.6, y0 * 0.9, larg * 1.6, alt * 0.9].join(' '),
+janelaA: cheia ? '100%' : s.altura + '%', janelaL: cheia ? '100%' : W + '%', janelaX: cheia ? '0%' : s.lado === 'dir' ? (100 - W) + '%' : '0%',
+corAtras: tira && s.atras === 'cor' ? '#F5F1EA' : 'transparent',
+recorte: red ? 'ellipse(50% 50% at 50% 50%)' : 'polygon(' + q.map(p => (p[0] - x0) / larg * 100 + '% ' + (p[1] - y0) / alt * 100 + '%').join(',') + ')',
+lados: [op('lado', 'esq', 'Esquerda'), op('lado', 'dir', 'Direita'), op('lado', 'cheia', 'Tela cheia')],
+altura: s.altura, alturaTxt: cheia ? 'Tela cheia' : s.altura + '% da tela', mudaAltura: e => S({ altura: +e.target.value }),
+norma: okNorma ? 'Tamanho bom para Libras' : 'Pequena para Libras', normaCor: okNorma ? '#7FE0B0' : Y,
+modeloLibras: () => S({ lado: 'dir', altura: 62, fundo: 'verde', forma: 'reto', q: this.caixa({ x0: 22, x1: 78, y0: 8, y1: 100 }), v: { ...v, forca: 60, borda: 20, limpa: 70, zoom: 100, x: 0, y: 0, giro: 0 }, aviso: 'Modelo de Libras pronto. Confira se as mãos não saem do corte.' }),
+abas: [op('aba', 'fundo', 'Fundo'), op('aba', 'corte', 'Corte e zoom'), op('aba', 'cor', 'Cor')],
+grupos: grp[s.aba], controles: ctl[s.aba]
+};
+}
+caixa(a) { const mx = (a.x0 + a.x1) / 2, my = (a.y0 + a.y1) / 2; return [[a.x0,a.y0],[mx,a.y0],[a.x1,a.y0],[a.x1,my],[a.x1,a.y1],[mx,a.y1],[a.x0,a.y1],[a.x0,my]]; }
+}
+</script>
+</body>
+</html>

@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026: **o dono pediu chroma e ajuste de imagem ao vivo.** Chroma ENTRA na primeira versão (antes estava em "nunca usa"). Ler entregas/3.11-ajustar-imagem-e-chroma.md. Tela desenhada, espera o "sim" do dono. A lista da 1.9 também espera o "sim".
 - 25/12/2026, 02h20: **1.8 FECHADA: ok, em 30 e em 60 quadros. A nossa compilação empatou com a oficial.** Critérios não foram mexidos; os relatórios automáticos continuam dizendo NÃO PASSOU pela sincronia, e a explicação é esta:
   clarão a clarão em 60 quadros, 7 das 8 gravações ficam constantes do começo ao fim (as de 1 hora: OL +17 ms em 734 clarões, NL 0 ms em 735). A N2 dá UM salto entre 235 e 240 s, de -37 para -16 ms: foi o SOM que andou 21 ms, a imagem não.
   Nos 30 quadros o salto foi de 21 ms na nossa e de 43 ms na OFICIAL. 1 bloco de som do OBS (1024 amostras em 48 kHz) = 21,3 ms; 2 blocos = 42,7 ms. Ou seja, o som se acerta em blocos inteiros, nos dois programas.

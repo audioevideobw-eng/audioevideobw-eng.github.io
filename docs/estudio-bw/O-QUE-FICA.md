@@ -22,10 +22,11 @@ Respondido pelo dono em 24/12/2026. Nada sai sem o "sim" dele. A coluna "Como fi
 | Várias transmissões ao mesmo tempo | às vezes, duas ou mais | | etapa 4 |
 | Telão, retorno, saída auxiliar | usa: HDMI para painel de LED. Retorno de palco não marcou | | saída HDMI em tela cheia; reserva física a definir |
 | Convidado remoto (vMix Call) | às vezes | | sem substituto nativo definido; por ora, convidado pela reunião |
+| Chroma e recorte de fundo (Libras) | usa: é comum recortar a câmera de Libras (dono, 25/12; corrige a resposta de 24/12) | | janela AJUSTAR IMAGEM: fundo, corte, zoom e cor ao vivo (entregas/3.11) |
 | Replay com câmera lenta | nunca | | fora |
 | Mesa física, atalhos, Stream Deck | usa: Stream Deck, mouse e teclado, celular ou tablet | | atalhos, Stream Deck e controle pelo celular |
 
-**Nunca usa (candidatos a ficar escondidos; falta o "sim"):** cenário virtual e chroma · placar de esporte pronto · controle de câmera PTZ (a câmera PTZ entra por NDI, só não é controlada pelo vMix).
+**Nunca usa (candidatos a ficar escondidos; falta o "sim"):** cenário virtual · placar de esporte pronto · controle de câmera PTZ (a câmera PTZ entra por NDI, só não é controlada pelo vMix).
 
 **Ligação (dono, 24/12):** as câmeras entram no ATEM e chegam ao PC já cortadas. Às vezes usa PTZ com placa externa (entendi: placa de captura externa).
 
