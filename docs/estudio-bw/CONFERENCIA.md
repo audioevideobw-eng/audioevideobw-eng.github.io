@@ -17,7 +17,7 @@ Só o líder escreve aqui. Mais nova em cima.
   1. Não. Captura continua idêntica à base; fica o endereço vazio e o aviso no registro.
   2. Autorizo SÓ as 2 linhas do caminho do cache em libobs-d3d11, para `bw-estudio`. Commit separado, com prova de zero acesso a `obs-studio`.
   3. Esconder captura de jogo no Adicionar fonte. E provar antes da 2.6: o módulo confere os arquivos de `obs-studio-hook` ao abrir (`init_hook_files`). Com arquivos de outra versão do OBS plantados ali, o BW não pode trocá-los. Se trocar, pare e me chame.
-  4. O ícone vai ao dono; continua provisório até o "sim".
+  4. Ícone: o dono respondeu "sim" em 25/12, 11h51. Vale como definitivo (tela âmbar, play e ponto vermelho; com BW nos tamanhos grandes). Tirar "provisório" do nome dos arquivos quando mexer neles.
   5. Janela: "BW Estúdio 0.2.0 teste". A base 32.2.2 e o commit ficam no Sobre e no registro.
   6. Nomes confirmados.
   7. O kit é meu; sai antes da 2.6, já com a mesa ligada.
