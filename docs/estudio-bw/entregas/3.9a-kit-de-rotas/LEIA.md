@@ -10,3 +10,5 @@ Usa a pasta bw-medicao que já está no PC do dono (cópia de teste do OBS ofici
 **Parte 2 (com o dono e mais uma pessoa remota):** Zoom de verdade, YouTube no navegador e voz na interface. Depois Teams e Meet. Critério em entregas/3.9.
 
 **Conferido aqui, sem Windows:** sintaxe, montagem dos ajustes e o conferidor (aprova a gravação certa e reprova a errada). **Não provado:** o kit rodando no PC. Não grava microfone. Resultados ficam em bw-medicao\resultados-rotas.
+
+**Parte 2 pronta (ROTAS-ZOOM.bat, 25/12):** Zoom no notebook com o celular do dono como convidado, YouTube no Chrome e microfone Comica VM40 no lugar da interface. Guiado na tela, 6 momentos. O dono autorizou gravar a voz (25/12). A gravação NÃO vai para o repositório, só os números. Também prova se a captura continua com o volume do notebook em zero. NÃO prova a interface de verdade nem Teams e Meet.

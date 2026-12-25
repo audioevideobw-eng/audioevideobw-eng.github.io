@@ -39,8 +39,6 @@ function Relatorio-Rotas($arq,$ini) {
   $o+=''; $o+='Tem som: acima de -55 dB. Não tem: abaixo de -75 dB. Não prova Zoom, Teams, navegador nem interface de verdade: isso é a parte 2.'
   $o
 }
-if ($SoFuncoes) { return }
-
 function Escreve-Rotas($raiz,$senha) {
   Escreve-Config $raiz 30 $Res $Midia $senha 'x264'
   $cfg=Join-Path $raiz 'config\obs-studio'
@@ -64,6 +62,8 @@ function Liga-Controle($senha) {
   if ($ola.d.authentication) { $id.authentication=Resposta-Ws $senha $ola.d.authentication.salt $ola.d.authentication.challenge }
   Envia @{ op=1; d=$id }; $r=Recebe; if ($r.op -ne 2) { throw 'controle não aceitou a senha' }
 }
+
+if ($SoFuncoes) { return }
 
 New-Item $Res,$Midia -ItemType Directory -Force | Out-Null
 foreach ($x in 'FIM.txt','ERRO.txt','rotas.mkv','relatorio-rotas.md','obs.txt') { $q=Join-Path $Res $x; if (Test-Path $q) { Remove-Item $q -Force } }
