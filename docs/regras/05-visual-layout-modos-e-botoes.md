@@ -6,7 +6,7 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
 
 **Arquivos principais:** assets/layout.js, assets/brightway.css, assets/modos.js, assets/modos.css, assets/bw-so-titulo.js, assets/bw-tour.js
 
-## Regras e erros já vividos nesta área (71)
+## Regras e erros já vividos nesta área (72)
 
 2. Mensagem "✓ salvo" aparece DEPOIS do re-render, não antes (auto para fixos).
 11. Toda página nova carrega brightway.css + layout.js (menu lateral) — exceções: login, cadastro, baixar, privacidade, painel (auto).
@@ -355,6 +355,11 @@ Padrões únicos do ecossistema: modos de aparência por variáveis, botões de 
   (c) Fileira que rola de lado dentro de coluna flex precisa de largura presa (`width:100%;max-width:100%`): o ACESSO RÁPIDO ficava com 838 px numa tela de 390 e os atalhos
   de fora eram cortados sem rolar. (d) Tabela dentro de caixa com `overflow:hidden` corta no celular: `overflow-x:auto`. (e) Barra de cima de editor mede-se em 360 px, não só 390
   (o EXPORTAR do Motion saía da tela). (f) Aqui NÃO há Safari: o que só o WebKit faz (teclado, vídeo, tela cheia, área segura real) só o aparelho prova — dizer isso ao dono.
+451. **Botão na cor de destaque: fundo `--m-dest` SEMPRE com letra `--m-tinta`; letra NA cor de destaque usa `--m-dest-txt` (25/12/2026, dono no iPhone: "texto não aparece" na página de conteúdos, modo
+  PRETO E BRANCO).** O botão novo usava o destaque no fundo e `#111` fixo na letra: preto sobre preto. Medindo os 37 modos em 5 páginas apareceram 49 casos ilegíveis: o próprio modo escolhia letra
+  branca sobre verde/laranja/rosa claros (agora `tintaDe` em modos.js exige 3:1), rótulo colorido pequeno sobre branco (usar `--ct`, que escurece no fundo claro), letra na cor do destaque sobre fundo
+  claro (`--m-dest-txt`, 4,6:1), texto do menu na cor da 2ª marca (`--m-menu-dest`). Página fora dos painéis NÃO usa a classe `.hero` (os modos de vidro põem moldura nela). Página de visitante nova
+  entra em `PAGS` do `docs/testes/teste_contraste_paginas_publicas.py`, que mede contraste, corte e quebra em todos os modos, 390 e 1280 px. Área: visual e modos.
 
 ## Pendências abertas (6)
 

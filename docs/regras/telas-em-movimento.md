@@ -98,10 +98,6 @@ Fotos e takes encaixados em transições e divisões de tela desenhadas em canva
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 28/11/2026 21:35 · Claude: MAESTRO entregou casamento, evento, amigos e formatura-4 com diversidade; recusei 4 com defeito (taças flutuando, mãos
-  emboladas no troféu, braços demais no abraço, faixa vazia) e ele mesmo recusou 3 e achou que tinha ACHATADO as fotos (909×1024 em vez de 4:5) —
-  todas refeitas e trocadas (16 no ar, AM_VER). Telas dos tutoriais do álbum e da colagem refeitas com elas. Regra 261 vale também para
-  proporção: conferir que a foto não foi esticada/achatada (pessoas mais largas). colagem.js v10, sw v275.
 - 29/11/2026 10:15 · Claude: tutorial USAR A AGENDA: CRIAR TAREFA, LEMBRETE E CONCLUIR (gestão, 11 passos) — rascunho do MAESTRO (⏱ 8 min) conferido no
   código e na tela: a barra de baixo diz "Minha empresa" (não EMPRESA), o que é de hoje fica em PENDENTES (não na AGENDA), voz sem "09:00"/"✓"/"15h";
   cachê a pagar do Bruno só na captura (dado que ele mesmo apontou, L12). Telas reais e narração na voz do dono (11 MP3). sw v284. Achado no caminho: a barra mágica não entendia "15 horas" (só "15h"/"15:00") → agenda.js v4 entende "N horas" e "N horas e M". teste_agenda: as 2 falhas "só futuros" já existiam antes (iguais sem a mudança).
@@ -142,3 +138,4 @@ Fotos e takes encaixados em transições e divisões de tela desenhadas em canva
   página rola de qualquer ponto, para cima e para baixo. Editor de vídeo: subir/descer as camadas pelo meio da linha do tempo ganhou embalo ao soltar e a
   coluna dos nomes também rola. bw-ferramentas v11, ve-app v17, sw v234. Testes novos teste_rolagem_paineis e teste_video_rolagem 0 falhas; rolagem,
   video_app, regua, borda, toque_duplo, paineis, album, telas, motion_app, criador, 3d 0 falhas. PENTE FINO 228.
+- 24/12/2026 08:21 · Claude: Claude (dono: 'sim' a medir as outras ferramentas com mídia guardada): medidor novo (medir_abertura_midia.py — 18 fotos de 12 MP, processador 4× mais lento). Foto colagem +0,2 s (já corrigida); Telas em movimento +0,6 s; ÁLBUM 3D +10 s → corrigido: cada foto guardada entra reduzida (maior lado 1600) e preparada fora da tela, uma por vez, o cartão fica vazio até ela chegar e o GERAR VÍDEO espera; abertura medida em 2,4–3,4 s. teste_album_abertura.py novo. Regra 450. NÃO medido: ferramentas que só leem listas na abertura e o editor de vídeo (é do projeto do Editor). NÃO provado: aparelhos do dono.

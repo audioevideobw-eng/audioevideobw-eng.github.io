@@ -76,19 +76,6 @@ Modelos 3D de fotos/vídeos (anel, livro, cascata, fotolivro…) num motor próp
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 28/11/2026 10:50 · Claude (dono: "faça para takes de vídeo realizados de iPhone, todos os formatos"): novo assets/bw-video-iphone.js — take que não abre
-  (HEVC, HDR/Dolby Vision, 4K 60p, câmera lenta, modo Cinema, espacial, ProRes/ProRes Log) vira MP4 H.264 + som ao importar no editor de vídeo, nas Telas e no
-  Álbum 3D: no próprio aparelho (peça de vídeo do celular/placa) quando ele decodifica, senão no app BW do PC pelo FFmpeg (NVIDIA quando há; HDR → SDR;
-  vertical continua em pé); ↻ do take converte de novo; guardado já convertido. App BW 1.9.58 (motor/converter-video.mjs + 6 ações videoConv*, cópia sem
-  internet, tutorial, novidades). Testes novos teste_video_iphone.py e motor/teste-converter.mjs 0 falhas; video_midia, takes, heic_android, telas, album,
-  proxy, proxy_som e teste-app 0 falhas; vigia ✅. Manual 78 p. bw-proxy v5, video-editor v42, telas v14, album v8, sw v252. PENTE FINO 246.
-  NÃO testado com take real do iPhone nem num Android/Windows de verdade (aqui o Chrome não decodifica HEVC pelo WebCodecs).
-- 28/11/2026 16:50 · Claude (dono: "faça em tudo" + "setas de omissão padronizadas nos orçamentos e a opção de cadastro em O que você vai fazer?, com
-  os botões de opções prontas"): ALÇAS LIVRES também no Estúdio de motion (↔/↕ novos no painel, motor do site e do app iguais), Criador IA (objetos
-  animados), Telas (mídia de cada tela) e Álbum 3D (modelo inteiro, vídeo parado). ORÇAMENTOS: cada cartão do editor com seta (BWDobras) + ▸ FECHAR TUDO /
-  ▾ ABRIR TUDO; card ＋ CADASTRAR SERVIÇO no fim de O que você vai fazer? → janela com nome, descrição, valor e cada lista/campo com ☰ OPÇÕES PRONTAS que
-  abre na própria janela; salva como botão (mesmo formato de ★ SALVAR COMO BOTÃO). bw-livre: modal que troca a classe da caixa reaplica o lugar.
-  teste_livre (+16) e teste_propostas (+9) 0 falhas; motion, criador, convites, telas, álbum, vídeo 0 falhas; vigia ✅. Manual 80 p. sw v266.
 - 28/11/2026 18:40 · Claude (dono: "no ajuste de imagens em todas as ferramentas, rotação e virar verticalmente como espelho, rotação livre com os dedos no
   celular e girar anti-horário e horário 90 e 180"): novo assets/bw-girar.js — bloco GIRAR E VIRAR (⟲ 90°, ⟳ 90°, ↻ 180°, ⇋ ESPELHAR, ⇅ VIRAR, barra
   GIRAR LIVRE, ↺ 0°) no Editor de fotos (foto e camadas), Editor de vídeo (take de vídeo/foto, + menu do take), Motion (item; motor do site e do app com
@@ -130,3 +117,5 @@ Modelos 3D de fotos/vídeos (anel, livro, cascata, fotolivro…) num motor próp
   MÍDIA ATRÁS não pegava a mídia tocada na biblioteca (ia para a agulha). Teste novo teste_video_areas.py (1280/390) + trava_olho, video, motions, efeitos, app, contraste 0 falhas; vigia ✅.
   NÃO feito: escolher a área tocando nela na prévia, enquadrar cada mídia separada, quantidade nos outros motions, áreas nos 27 motions do Reels e nos MODELOS de anúncio. Alguns motions tratam barras/botões grandes
   como área (degraus, faixas, carregando) e no "pilha 3D" sobra um enfeite por cima da foto. video-editor v116, ve-motions v5, bw-motions-lib v3, sw v472. PENTE FINO 406.
+- 24/12/2026 08:21 · Claude: Claude (dono: 'sim' a medir as outras ferramentas com mídia guardada): medidor novo (medir_abertura_midia.py — 18 fotos de 12 MP, processador 4× mais lento). Foto colagem +0,2 s (já corrigida); Telas em movimento +0,6 s; ÁLBUM 3D +10 s → corrigido: cada foto guardada entra reduzida (maior lado 1600) e preparada fora da tela, uma por vez, o cartão fica vazio até ela chegar e o GERAR VÍDEO espera; abertura medida em 2,4–3,4 s. teste_album_abertura.py novo. Regra 450. NÃO medido: ferramentas que só leem listas na abertura e o editor de vídeo (é do projeto do Editor). NÃO provado: aparelhos do dono.
+- 24/12/2026 18:41 · Claude: Claude (dono: 'faça o restante'): APP DO PC 1.9.98 (pacote + BW-Setup.exe) com as correções da manhã (Foto colagem e Álbum 3D abrindo rápido). Teste do app: tudo certo. Instalador conferido por dentro (site e motor novos; o tamanho menor é só compressão). Google Play: +1 testador na lista (30) e painel marcando 12 participando; contam agora os 14 dias. NÃO provado: instalação do .exe num PC limpo.

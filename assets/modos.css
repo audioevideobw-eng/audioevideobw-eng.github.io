@@ -11,7 +11,7 @@ html[data-modo] .bw-menu a.bw-sub.ativo{color:var(--m-menu-forte);font-weight:70
 html[data-modo] .bw-menu .logo [role="img"]{color:var(--m-menu-forte)!important}
 html[data-modo] .bw-menu .sync-card{background:rgba(var(--m-dest-rgb),.08);border-color:var(--m-menu-linha)}
 html[data-modo] .bw-menu .sync-card .info{color:var(--m-menu-txt)}
-html[data-modo] .bw-menu .sync-card a,html[data-modo] .bw-menu .sync-card .linha{color:var(--m-dest2)}
+html[data-modo] .bw-menu .sync-card a,html[data-modo] .bw-menu .sync-card .linha{color:var(--m-menu-dest,var(--m-dest2))}
 html[data-modo] .bw-app-dl{background:linear-gradient(180deg,var(--m-dest),rgba(var(--m-dest-rgb),.82));color:var(--m-tinta);box-shadow:0 12px 26px -12px rgba(var(--m-dest-rgb),.9)}
 html[data-modo] .bw-app-dl svg{stroke:var(--m-tinta)}
 html[data-modo] .bw-menu .bw-fb-btn{color:var(--m-menu-forte);border-color:rgba(var(--m-dest-rgb),.45);background:rgba(var(--m-dest-rgb),.08)}
@@ -25,7 +25,7 @@ html[data-base="escuro"] body,html[data-conteudo="claro"] body{background:var(--
 html[data-conteudo][data-modo] .bw-topo{border-bottom-color:var(--m-linha)}
 html[data-modo] .bw-icone{border-color:rgba(var(--m-dest-rgb),.35);background:rgba(var(--m-dest-rgb),.08)}
 html[data-modo] .bw-icone svg{stroke:var(--m-dest)}
-html[data-modo] .bw-atualizar{color:var(--m-dest);border-color:rgba(var(--m-dest-rgb),.5);background:rgba(var(--m-dest-rgb),.08)}
+html[data-modo] .bw-atualizar{color:var(--m-dest-txt,var(--m-dest));border-color:rgba(var(--m-dest-rgb),.5);background:rgba(var(--m-dest-rgb),.08)}
 html[data-modo] .bw-home-frase span{color:var(--m-dest)}
 html[data-modo] .hub-seta{border-color:rgba(var(--m-dest-rgb),.5)}
 
@@ -305,3 +305,6 @@ html[data-conteudo="claro"] .crm-caixa :is(input,textarea)::placeholder{color:va
 html[data-conteudo="claro"] .crm-caixa :is(.crm-hist li,.crm-modelo,.crm-mdl-ed,.crm-chips button,.crm-bt:not(.prim):not(.ok):not(.wa):not(.perigo)){background:var(--m-cartao2,#f3f4f6);color:var(--m-texto2,#3a3f49);border-color:var(--m-linha,rgba(0,0,0,.12))}
 html[data-conteudo="claro"] .crm-caixa .crm-etapas button:not(.ativo){color:var(--m-texto2,#3a3f49);border-color:var(--m-linha,rgba(0,0,0,.14))}
 html[data-conteudo="claro"] .crm-caixa .crm-sec{color:var(--m-dest,#b07a12)}
+/* 25/12: o ATUALIZAR do menu fica sobre a cor do MENU (no PRETO E BRANCO era preto sobre preto) */
+html[data-modo] .bw-menu .bw-atualizar{color:var(--m-menu-forte)}
+html[data-modo]:not([data-estilo="vidro"]) .bw-menu a.bw-item.ativo{background:linear-gradient(135deg,var(--m-dest),color-mix(in srgb,var(--m-dest) 85%,var(--m-dest2)))}

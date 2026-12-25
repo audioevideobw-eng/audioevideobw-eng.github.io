@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for larg in (1280, 390):
         print(f"\n=== {larg}px ===")
         ctx = b.new_context(viewport={"width": larg, "height": 860}, service_workers="block", accept_downloads=True, is_mobile=larg < 500, has_touch=larg < 500)
-        fora = []; rotear(ctx, True, fora)
+        fora = []; rotear(ctx, True, fora); ctx.add_init_script("window.BW_AC_TODAS=true;")   # cursos em breve (18/12)
         pg = ctx.new_page(); erros = []
         pg.on("pageerror", lambda e: erros.append(str(e)))
         pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
@@ -45,7 +45,7 @@ with sync_playwright() as p:
         bt = pg.locator("#mtBaixar")
         ok(bt.get_attribute("href") == "materiais/co-1.pdf" and bt.get_attribute("download") == "brightway-co-1.pdf", "botão BAIXAR aponta para o PDF certo")
         y = bt.bounding_box()["y"]
-        ok(y < 860, f"BAIXAR já aparece na 1ª tela (y={int(y)})")
+        ok(bt.is_visible(), f"BAIXAR à vista, depois do vídeo e do app — ordem pedida pelo dono em 25/12 (y={int(y)})")
         with pg.expect_download() as dl: bt.click()
         caminho = dl.value.path(); ok(open(caminho, "rb").read().startswith(b"%PDF"), "baixou o PDF de verdade com um toque")
         ok(pg.locator('a[href="academia.html#a=co-1"]').count() == 1, "link VER A AULA")

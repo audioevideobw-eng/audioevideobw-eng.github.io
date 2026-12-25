@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--noite:var(--m-fundo,#06080D);--ambar:var(--m-dest,#FFB547);--tinta:var(--m-tinta,#1a1205);--marfim:var(--m-texto,#F5F1EA);--mut:var(--m-texto2,#9aa0ab);--linha:var(--m-linha,rgba(245,241,234,.14));--cartao:var(--m-cartao,rgba(255,255,255,.03))}
+:root{--noite:var(--m-fundo,#06080D);--ambar:var(--m-dest,#FFB547);--ambar-t:var(--m-dest-txt,#FFB547);--tinta:var(--m-tinta,#1a1205);--marfim:var(--m-texto,#F5F1EA);--mut:var(--m-texto2,#9aa0ab);--linha:var(--m-linha,rgba(245,241,234,.14));--cartao:var(--m-cartao,rgba(255,255,255,.03))}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--noite);color:var(--marfim);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
 body{min-height:100vh;background:radial-gradient(ellipse 80% 40% at 50% 0%,color-mix(in srgb,var(--ambar) 14%,transparent),transparent 70%),var(--noite)}
@@ -30,10 +30,10 @@ a{color:inherit}
 .pag{max-width:1080px;margin:0 auto;padding:12px 20px calc(48px + env(safe-area-inset-bottom))}
 section{margin-top:26px}
 h2{font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(18px,2.6vw,24px);letter-spacing:.04em;margin:0 0 14px}
-h2 b{color:var(--ambar);font-weight:400}
+h2 b{color:var(--ambar-t);font-weight:400}
 .mt-hero{--c:#E8B54A;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.7fr);gap:22px;align-items:center;padding:26px;border:1px solid var(--linha);border-radius:22px;
   background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,transparent),var(--cartao));margin-top:14px}
-.mt-hero small,.mt-app small{display:inline-block;font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--c,var(--ambar));margin-bottom:8px}
+.mt-hero small,.mt-app small{display:inline-block;font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--ct,var(--c));margin-bottom:8px}
 .mt-hero h1{font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(22px,3.6vw,36px);line-height:1.2;margin:0 0 12px;letter-spacing:.03em}
 .mt-hero p{color:var(--mut);font-size:16px;line-height:1.6;margin:0 0 16px;max-width:56ch}
 .mt-hero .mt-nota{font-size:13px;margin:14px 0 0}
@@ -53,18 +53,18 @@ h2 b{color:var(--ambar);font-weight:400}
   background:var(--cartao);text-decoration:none;min-width:0}
 .mt-card .ic{font-size:26px}.mt-card div{flex:1;min-width:0}
 .mt-card b{display:block;font-size:15px}.mt-card small{display:block;color:var(--mut);font-size:13px;margin-top:3px;line-height:1.4}
-.mt-card em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--c);margin-top:6px;font-weight:700}
+.mt-card em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--ct,var(--c));margin-top:6px;font-weight:700}
 .mt-card i{font-style:normal;color:var(--mut);font-size:22px}
 .mt-todos{display:grid;gap:12px}
 .mt-linha{--c:#E8B54A;border:1px solid var(--linha);border-left:4px solid var(--c);border-radius:14px;min-width:0}
 .mt-linha summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;min-height:56px}
 .mt-linha summary::-webkit-details-marker{display:none}
 .mt-linha summary .ic{font-size:24px}.mt-linha summary b{flex:1;min-width:0;font-size:16px}
-.mt-seta{font-style:normal;color:var(--c);font-size:18px;transition:transform .2s}
+.mt-seta{font-style:normal;color:var(--ct,var(--c));font-size:18px;transition:transform .2s}
 .mt-linha[open] .mt-seta{transform:rotate(90deg)}
 .mt-linha-c{padding:0 16px 16px}
 .mt-linha-c small{display:block;color:var(--mut);font-size:13px;line-height:1.45}
-.mt-linha-c em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--c);margin:6px 0 12px;font-weight:700}
+.mt-linha-c em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--ct,var(--c));margin:6px 0 12px;font-weight:700}
 .mt-linha-b{display:flex;gap:8px;flex-wrap:wrap}
 .mt-linha-b .mt-bt{min-height:44px;padding:0 14px;font-size:14px;box-shadow:none;flex:1 1 auto}
 .mt-guias-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
@@ -72,14 +72,14 @@ h2 b{color:var(--ambar);font-weight:400}
 .mt-guia:hover{border-color:var(--ambar)}
 .mt-guia div{flex:1;min-width:0}.mt-guia b{display:block;font-size:15px;line-height:1.3}
 .mt-guia small{display:block;color:var(--mut);font-size:13px;margin-top:4px;line-height:1.4}
-.mt-guia em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--ambar);margin-top:6px;font-weight:700}
+.mt-guia em{display:block;font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--ambar-t);margin-top:6px;font-weight:700}
 .mt-capa{position:relative;flex:0 0 74px;width:74px;aspect-ratio:3/4;border-radius:10px;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.3);overflow:hidden}
 .mt-capa b{font-size:30px}.mt-capa img{width:100%;height:100%;object-fit:cover;display:block}
 .mt-tag{position:absolute;left:4px;bottom:4px;background:var(--ambar);color:var(--tinta,#111);font-weight:800;font-size:9px;letter-spacing:.06em;padding:2px 5px;border-radius:5px}
 .mt-dopost{display:block;font-size:12px;color:var(--mut);margin-top:5px;font-style:italic}
 p.mt-dopost{margin:-2px 0 8px;font-size:13px}
 .mt-pdf.foto{background:#fff;padding:0;overflow:hidden}.mt-pdf.foto img{width:100%;height:100%;object-fit:cover}
-.mt-vertodos{margin:14px 0 0;text-align:center}.mt-vertodos a{color:var(--ambar);font-weight:700;text-decoration:none}
+.mt-vertodos{margin:14px 0 0;text-align:center}.mt-vertodos a{color:var(--ambar-t);font-weight:700;text-decoration:none}
 .mt-app{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:center;padding:26px;border:1px solid var(--linha);border-radius:22px;background:var(--cartao)}
 .mt-app p{color:var(--mut);line-height:1.6;margin:0 0 14px}
 .mt-app ul{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:8px;font-size:15px}
@@ -89,7 +89,7 @@ p.mt-dopost{margin:-2px 0 8px;font-size:13px}
 .mt-telas figcaption{font-size:12px;color:var(--mut);margin-top:6px;line-height:1.3}
 .mt-conv{text-align:center;padding:26px;border:1px solid color-mix(in srgb,var(--ambar) 35%,transparent);border-radius:22px;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--ambar) 10%,transparent),transparent 70%),var(--cartao)}
 .mt-conv p{color:var(--mut);line-height:1.6;max-width:60ch;margin:0 auto 18px}
-.mt-conv p b{color:var(--ambar)}
+.mt-conv p b{color:var(--ambar-t)}
 .mt-redes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:720px;margin:0 auto}
 a.mt-rede,.mt-rede{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border:1px solid var(--linha);border-radius:16px;text-decoration:none;background:var(--cartao)}
 .mt-rede span{font-size:26px}.mt-rede b{font-size:15px}.mt-rede small{font-size:12px;color:var(--mut)}
@@ -104,9 +104,14 @@ a.mt-rede,.mt-rede{display:flex;flex-direction:column;align-items:center;gap:4px
   .mt-rede{flex-direction:row;justify-content:flex-start;gap:12px;padding:12px 16px}
   .mt-rede small{margin-left:auto}
 }
+/* letra na cor do assunto: no fundo claro escurece até dar para ler */
+.mt-hero,.mt-app,.mt-card,.mt-linha{--ct:var(--c)}
+html[data-conteudo="claro"] :is(.mt-hero,.mt-app,.mt-card,.mt-linha){--ct:color-mix(in srgb,var(--c) 48%,#000)}
+.mt-hero p,.mt-conv p{color:color-mix(in srgb,var(--marfim) 84%,transparent)}.rodape,.rodape a{color:color-mix(in srgb,var(--marfim) 78%,transparent)}
+.mt-hero p,.mt-card small,.mt-guia small{text-wrap:pretty}h2,.mt-hero h1{text-wrap:balance}
 </style>
-<link rel="stylesheet" href="assets/bw-boasvindas.css?v=2">
-<script src="assets/modos.js?v=23"></script>
+<link rel="stylesheet" href="assets/bw-boasvindas.css?v=3">
+<script src="assets/modos.js?v=24"></script>
 </head>
 <body>
 <header class="topo"><a class="marca" href="index.html">BRIGHTWAY</a><a class="voltar" href="academia.html">🎓 BW Academia ›</a></header>

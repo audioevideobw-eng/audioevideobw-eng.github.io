@@ -164,6 +164,11 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
   function hex(c) { return "#" + c.map(function (x) { x = Math.max(0, Math.min(255, Math.round(x))); return (x < 16 ? "0" : "") + x.toString(16); }).join(""); }
   function mix(a, b, t) { a = rgb(a); b = rgb(b); return hex([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]); }
   function luz(h) { var c = rgb(h); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+  /* CONTRASTE (25/12/2026, dono: "texto não aparece"): letra em cima do destaque e letra NA cor do destaque sempre dão para ler, em qualquer modo e na marca do cliente */
+  function lumi(h) { var c = rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function razao(a, b) { a = lumi(a); b = lumi(b); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); }
+  function tintaDe(cor) { var t = luz(cor) > 0.6 ? "#0B0D14" : "#FFFFFF"; if (razao(t, cor) >= 3) return t; var o = t === "#FFFFFF" ? "#0B0D14" : "#FFFFFF"; return razao(o, cor) > razao(t, cor) ? o : t; }
+  function legivel(cor, fundos, claro) { for (var t = 0, c = cor; t <= 1.001; t += 0.05) { c = mix(cor, claro ? "#000000" : "#ffffff", t); if (fundos.every(function (f) { return razao(c, f) >= 4.6; })) return c; } return c; }
   function meus() { var l = ler("ui_modos_meus", []); return Array.isArray(l) ? l.filter(function (m) { return m && m.id && m.cores; }) : []; }
   function lista() { return MODOS.concat(meus().map(function (m) { m.grupo = "MINHA MARCA"; m.meu = true; return m; })); }
   function achar(id) { return lista().filter(function (m) { return m.id === id; })[0] || MODOS[0]; }
@@ -179,8 +184,8 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
   function paleta(m) {
     var c = m.cores, claro = m.base === "claro", tx = c.texto, mt = luz(c.menu) > 0.6;
     return {fundo: c.fundo, cartao: c.cartao, cartao2: mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.06), linha: c.linha, texto: tx, texto2: mix(tx, c.fundo, claro ? 0.2 : 0.25), texto3: mix(tx, c.fundo, claro ? 0.4 : 0.48),
-      dest: c.destaque, dest2: c.destaque2 || c.destaque, destRgb: rgb(c.destaque).join(","), dest2Rgb: rgb(c.destaque2 || c.destaque).join(","), tinta: luz(c.destaque) > 0.6 ? "#0B0D14" : "#FFFFFF",
-      menu: c.menu, menuTxt: mt ? mix(c.menu, "#000000", 0.7) : mix(c.menu, "#ffffff", 0.74), menuForte: mt ? "#0B0D14" : "#FFFFFF", menuLinha: mix(c.menu, mt ? "#000000" : "#ffffff", 0.12),
+      dest: c.destaque, dest2: c.destaque2 || c.destaque, destRgb: rgb(c.destaque).join(","), dest2Rgb: rgb(c.destaque2 || c.destaque).join(","), tinta: tintaDe(c.destaque), destTxt: legivel(c.destaque, [mix(c.fundo, c.destaque, 0.16), c.cartao], claro),
+      menuDest: legivel(c.destaque2 || c.destaque, [c.menu], mt), menu: c.menu, menuTxt: mt ? mix(c.menu, "#000000", 0.7) : mix(c.menu, "#ffffff", 0.74), menuForte: mt ? "#0B0D14" : "#FFFFFF", menuLinha: mix(c.menu, mt ? "#000000" : "#ffffff", 0.12),
       fundoCss: m.fundoCss || c.fundo, claro: claro};
   }
   /* 22/11 (dono): PRETO E BRANCO é o modo de quem ainda não escolheu nenhum (ui_modo vazio) */
@@ -208,7 +213,7 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
     if (m.robo) def({"--m-robo": m.robo});
     if (m.fonte) { R.setAttribute("data-fonte", "1"); def({"--m-fonte": "'" + m.fonte + "'"});   /* a letra do modo: um arquivo de fonte só, pedido quando o modo liga */
       var idf = "bwFonte_" + m.fonte.replace(/\W/g, ""); if (!document.getElementById(idf)) { var lf = document.createElement("link"); lf.id = idf; lf.rel = "stylesheet"; lf.href = "https://fonts.googleapis.com/css2?family=" + m.fonte.replace(/ /g, "+") + "&display=swap"; (document.head || R).appendChild(lf); } }
-    def({"--m-menu": p.menu, "--m-menu-txt": p.menuTxt, "--m-menu-forte": p.menuForte, "--m-menu-linha": p.menuLinha, "--m-dest": p.dest, "--m-dest2": p.dest2, "--m-dest-rgb": p.destRgb, "--m-dest2-rgb": p.dest2Rgb, "--m-tinta": p.tinta});
+    def({"--m-menu": p.menu, "--m-menu-txt": p.menuTxt, "--m-menu-forte": p.menuForte, "--m-menu-linha": p.menuLinha, "--m-dest": p.dest, "--m-dest2": p.dest2, "--m-dest-rgb": p.destRgb, "--m-dest2-rgb": p.dest2Rgb, "--m-tinta": p.tinta, "--m-dest-txt": p.destTxt, "--m-menu-dest": p.menuDest});
     if (miolo) def({"--m-fundo": p.fundo, "--m-fundo-css": p.fundoCss, "--m-cartao": p.cartao, "--m-cartao2": p.cartao2, "--m-linha": p.linha, "--m-texto": p.texto, "--m-texto2": p.texto2, "--m-texto3": p.texto3,
       /* nomes que as páginas já usam */
       "--navy": p.fundo, "--navy2": p.cartao, "--navy3": p.cartao2, "--line": p.linha, "--gold": p.dest, "--gold2": p.claro ? mix(p.dest, "#000000", 0.18) : mix(p.dest, "#ffffff", 0.6), "--txt": p.texto, "--txt2": p.texto2, "--txt3": p.texto3, "--mut": p.texto3, "--muted": p.texto3, "--sub": p.texto2,
