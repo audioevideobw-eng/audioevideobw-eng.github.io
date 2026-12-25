@@ -51,12 +51,12 @@ with sync_playwright() as p:
         ok(pg.locator('a[href="academia.html#a=co-1"]').count() == 1, "link VER A AULA")
         ok(pg.locator(".mt-card").count() == 1 and "Guia de pedidos" in pg.inner_text(".mt-lista"), "MAIS MATERIAIS lista o outro (e não o próprio)")
         ok(pg.evaluate("!window.__xss") and "javascript:" not in pg.content(), "PDF com caminho estranho é recusado")
-        ok(pg.locator(".mt-telas img").count() == 8, "propaganda do app com as 8 telas reais")
+        ok(pg.locator(".bv-telas img").count() == 8, "propaganda do app com as 8 telas reais")
         txt = pg.inner_text("body").lower()
         ok(not any(x in txt for x in ("grátis", "gratis", "play store", "app store", "automático", "r$")), "propaganda sem 'grátis', loja, 'automático' ou preço")
         ok(pg.locator('a[href*="instagram.com/bwhubpro"]').count() == 1 and pg.locator('a[href*="youtube.com/channel/"]').count() == 1, "convite: Instagram e YouTube")
         ordem = pg.evaluate("[...document.querySelectorAll('#mtPagina>section')].map(s=>s.className.split(' ')[0])")
-        ok(ordem == ["mt-hero", "mt-lista", "mt-app", "mt-conv"], f"ordem material → mais → app → convite ({ordem})")
+        ok(ordem == ["bv", "bv-app", "mt-hero", "mt-lista", "mt-conv"], f"ordem vídeo → app → material → mais → convite ({ordem})")
         ok(pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "nada passa da largura")
         # não pronto
         pg.goto(BASE + "materiais.html?m=zero-2"); pg.wait_for_selector(".mt-hero")
@@ -90,7 +90,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={"width": 390, "height": 860}, service_workers="block"); fora = []; rotear(ctx, False, fora)
     pg = ctx.new_page(); erros = []; pg.on("pageerror", lambda e: erros.append(str(e)))
     pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
-    ok("em breve" in pg.inner_text(".mt-hero").lower() and pg.locator(".mt-app").count() == 1, "aula ainda sem PDF: aula aberta + app + convite")
+    ok("em breve" in pg.inner_text(".mt-hero").lower() and pg.locator(".bv-app").count() == 1, "aula ainda sem PDF: aula aberta + app + convite")
     for _id, _pdf in _ids:
         ok(os.path.exists(_pdf) and open(_pdf, "rb").read(5) == b"%PDF-", "arquivo existe e é PDF: " + _pdf)
         pg.goto(BASE + "materiais.html?m=" + _id); pg.wait_for_selector(".mt-hero")

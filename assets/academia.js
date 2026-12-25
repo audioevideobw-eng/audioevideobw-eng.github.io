@@ -437,6 +437,7 @@
     else if (m && m[1] === "c") { var c = CURSOS.filter(function (x) { return x.id === m[2]; })[0]; h = c ? curso(c) : indice(); }
     else h = indice();
     box.innerHTML = h;
+    [].forEach.call(document.querySelectorAll(".bv-criar"), function (b) { b.hidden = !!USER; }); /* quem já tem conta não vê "criar" */
   }
 
   /* ---------- toques ---------- */

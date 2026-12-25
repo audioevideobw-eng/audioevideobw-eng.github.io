@@ -101,20 +101,6 @@
   }
 
   /* TODOS OS MATERIAIS (?m=todos — link único das mensagens das redes): cada PDF com nome, o que tem dentro e BAIXAR na própria linha. */
-  /* BOAS-VINDAS (25/12, pedido do dono): toca sozinho e mudo (legenda no próprio vídeo); o botão volta do começo com som. */
-  function blocoVideo() {
-    return '<section class="mt-video"><video id="mtVideo" src="materiais/boas-vindas.mp4" poster="materiais/boas-vindas.jpg" autoplay muted loop playsinline preload="auto" aria-label="Vídeo de boas-vindas da BW Academia IA"></video>' +
-      '<div class="mt-bts"><button class="mt-bt pri" type="button" id="mtSom">🔊 Tocar com som</button><a class="mt-bt" href="downloads.html">⬇ Baixar o app da BW</a></div></section>';
-  }
-  function ligarVideo() {
-    var v = document.getElementById("mtVideo"), b = document.getElementById("mtSom"); if (!v || !b) return;
-    v.muted = true;
-    var p = v.play(); if (p && p.catch) p.catch(function () { v.controls = true; });
-    b.addEventListener("click", function () {
-      v.muted = false; v.loop = false; v.controls = true; v.currentTime = 0; b.hidden = true;
-      var q = v.play(); if (q && q.catch) q.catch(function () {});
-    });
-  }
   function blocoTodos() {
     return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Todos os materiais</h1>' +
       '<p>Os guias, prompts e PDFs das nossas aulas, num lugar só. Toque no nome para abrir e baixar. Não precisa criar conta nem deixar e-mail.</p></div></section>' +
@@ -127,19 +113,6 @@
           '<div class="mt-linha-b"><a class="mt-bt pri" href="' + esc(m.pdf) + '" download="' + nomeArq(m) + '">⬇ BAIXAR</a>' +
           '<a class="mt-bt" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">ABRIR</a>' +
           (a ? '<a class="mt-bt" href="academia.html#a=' + encodeURIComponent(a.id) + '">▶ AULA</a>' : "") + '</div></div></details>';
-      }).join("") + '</div></section>';
-  }
-
-  var TELAS = [["tela-01", "Seu negócio num app só, com um assistente"], ["tela-03", "Painel da empresa e da casa"], ["tela-04", "Clientes e vendas organizados"],
-    ["tela-05", "Carrossel e colagens para postar"], ["tela-06", "Vídeo com IA"], ["tela-07", "Fotos melhores em um toque"], ["tela-08", "Foto vira PDF"], ["tela-02", "Todos os apps num só lugar"]];
-
-  function blocoApp() {
-    return '<section class="mt-app"><div class="mt-app-t"><small>FEITO PELA BRIGHTWAY</small><h2>Seu negócio inteiro <b>num app só</b></h2>' +
-      '<p>Gestão, criação e documentos com um assistente que entende o que você pede. Você confere e confirma cada lançamento.</p>' +
-      '<ul><li>💼 Lançamentos, eventos, orçamentos e painel da empresa</li><li>🎬 Vídeo, fotos, colagens e Reels</li><li>📄 PDF, leitor de contas e assinatura</li><li>🎓 BW Academia: aulas abertas sobre IA</li></ul>' +
-      '<div class="mt-bts"><a class="mt-bt pri" href="login.html?app=academia&amp;volta=academia.html">CRIAR MINHA CONTA</a><a class="mt-bt" href="downloads.html">BAIXAR O APP</a></div></div>' +
-      '<div class="mt-telas" tabindex="0" aria-label="Telas reais do app">' + TELAS.map(function (t) {
-        return '<figure><img src="assets/vitrine/' + t[0] + '.webp" alt="' + esc(t[1]) + '" loading="lazy" width="540" height="960"><figcaption>' + esc(t[1]) + '</figcaption></figure>';
       }).join("") + '</div></section>';
   }
 
@@ -163,9 +136,9 @@
     if (m && (MAT.length + GUIAS.length) > 1) h += '<p class="mt-vertodos"><a href="materiais.html?m=todos">📚 Ver todos os materiais ›</a></p>';
     if ((m || gb) && GUIAS.filter(function (x) { return x !== m && x !== gb; }).length) h += '<section class="mt-lista mt-guias"><h2>Guias e prompts</h2><div class="mt-guias-g">' + GUIAS.filter(function (x) { return x !== m && x !== gb; }).map(cartaoGuia).join("") + '</div></section>';
     if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m || gb ? "Materiais das aulas" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
-    h += blocoApp() + blocoConvite();
-    box.innerHTML = blocoVideo() + h; /* vídeo acima de qualquer conteúdo (25/12, pedido do dono) */
-    ligarVideo();
+    h += blocoConvite();
+    box.innerHTML = BWBoas.video() + BWBoas.app(true) + h; /* vídeo, bloco do app e só então o conteúdo (25/12) */ /* vídeo acima de qualquer conteúdo (25/12, pedido do dono) */
+    BWBoas.ligar(box);
     if (ORIGEM) [].forEach.call(box.querySelectorAll('a[href^="academia.html"]'), function (l) { l.setAttribute("href", l.getAttribute("href").replace(/^academia\.html/, "academia.html?o=" + ORIGEM)); });
     if (m || gb) document.title = titulo(m || gb) + " — material BW Academia";
     if (todos) document.title = "Todos os materiais — BW Academia";
