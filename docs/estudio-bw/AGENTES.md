@@ -22,7 +22,7 @@ Pedido do dono em 24/12/2026: o CONSTRUTOR está autorizado a acionar estes agen
 - Limite de agentes e frentes: FRENTES.md. Nunca dois no mesmo arquivo.
 - Caminho normal de um recurso: pesquisa-licencas → motor (ou interface) → testador → revisor → escrivao.
 - Falhou 2 vezes: não repita igual. Suba o modelo uma vez (Sonnet para Opus) ou escreva em "Preciso do líder".
-- Fable só com o "sim" do dono: é o mais caro.
+- Fable só com o "sim" do dono: é o mais caro. **"Sim" dado em 25/12/2026** para o CONSTRUTOR (a conversa principal) na etapa 2, começando pela 2.2. Os agentes seguem o modelo do mapa. Acabou o uso do Fable: continuar em Opus.
 - Quem escreve não testa nem revisa o próprio trabalho.
 
 ## Quem entra em cada tarefa da etapa 1

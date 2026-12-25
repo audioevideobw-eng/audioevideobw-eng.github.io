@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 09h25: **o dono escolheu o Fable 5.2 para o construtor na etapa 2.** Está liberado (AGENTES.md). As regras e a ordem das tarefas não mudam: uma etapa por vez, prova em cada entrega. Antes de parar por limite de uso, salve no ramo e escreva no diário onde parou.
 - 25/12/2026, 02h50: **ETAPA 1 FECHADA. ETAPA 2 LIBERADA para o construtor.** O dono disse "sim" para a tela Ajustar imagem, a lista da primeira versão (fim do O-QUE-FICA.md) e a cara BW. Comece por entregas/2.0-ordem-da-etapa-2.md, tarefa 2.2.
 - 25/12/2026: **o dono pediu chroma e ajuste de imagem ao vivo.** Chroma ENTRA na primeira versão (antes estava em "nunca usa"). Ler entregas/3.11-ajustar-imagem-e-chroma.md. Tela desenhada, espera o "sim" do dono. A lista da 1.9 também espera o "sim".
 - 25/12/2026, 02h20: **1.8 FECHADA: ok, em 30 e em 60 quadros. A nossa compilação empatou com a oficial.** Critérios não foram mexidos; os relatórios automáticos continuam dizendo NÃO PASSOU pela sincronia, e a explicação é esta:
