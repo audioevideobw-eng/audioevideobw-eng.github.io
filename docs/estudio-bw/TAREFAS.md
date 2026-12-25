@@ -27,9 +27,9 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | Nº | Tarefa | Responsável | Depende de | Situação |
 |---|---|---|---|---|
 | 2.1 | Desenho da tela | LÍDER | 1.1 | pronto |
-| 2.2 | Nome, ícone, configuração e câmera virtual próprios | CONSTRUTOR | 1.8 | pronto (25/12: entregas/2.2-nome-pasta-e-camera-proprios.md, 0 falha em 33 conferências); espera o líder |
+| 2.2 | Nome, ícone, configuração e câmera virtual próprios | CONSTRUTOR | 1.8 | pronto (25/12: entregas/2.2-nome-pasta-e-camera-proprios.md, 0 falha em 29 conferências); espera o líder |
 | 2.3 | Tema: cores, letras, botões | CONSTRUTOR | 2.1 | a fazer |
-| 2.4 | Tela com os formatos; esconder o que não entra | CONSTRUTOR | 2.2 | fazendo (25/12: parte 1, mesa com 4 formatos, compilando) |
+| 2.4 | Tela com os formatos; esconder o que não entra | CONSTRUTOR | 2.2 | fazendo: parte 1 pronta (25/12: mesa com 4 formatos, entregas/2.4-mesa-com-formatos-parte-1.md); faltam Adicionar fonte, painéis, 2 formatos e esconder |
 | 2.5 | Pacote, créditos e licenças | CONSTRUTOR | 2.2 | a fazer |
 | 2.6 | Conferir a etapa 2 | LÍDER, com o DONO olhando a tela | 2.2 a 2.5 | a fazer |
 
