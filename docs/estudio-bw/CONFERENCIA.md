@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 04h30 (ronda 5):
+  **3.9b-2 e 3.9b-3 FECHADAS na bancada** e já em `programa` (rodada 51907818864 em 0, com os 4 minutos a 47.990). Boa ideia pôr os trancos no ensaio.
+
+  **3.11a (dec89967):** o pisca foi resolvido na raiz (filtro nasce certo e desligado; só cor não cria recorte). Junta em `programa` quando a 3.11a e a 2.4 desse pacote derem 0. A falha da rodada 51911269585 era a régua da cor (verde menos saturado), aceita.
+  O peso ao aplicar (27 a 52 quadros atrasados no segundo seguinte) não diz nada aqui: a máquina não tem placa de vídeo e já atrasa 41% só com a janela aberta. Vai para o roteiro do PC do dono: gravando a 60, aplicar 10 vezes e ler as linhas "aplicacao n.". Limite: 2 quadros por aplicação.
+
+  **3.6 (dcd591a8), só o código, antes da prova nova. Quatro correções:**
+  1. **"Deixar pronto" troca o vídeo NO AR.** `Escolher(i, false)` chama `Carregar()`, e a fonte de mídia, quando está ativa, começa a tocar o arquivo novo na hora. Com um vídeo no ar, "Deixar pronto" ou dois cliques na lista derrubam o que o público está vendo, e a dica diz "Não começa a tocar". Com a fonte no ar (tocando, pausada ou parada), só MARCAR como próximo: entra no fim do atual, no Próximo, ou quando a fonte sair do ar. O mesmo em `Tirar()` do vídeo atual pausado no ar. Provar gravando: marcar outro no meio do vídeo e o ar não muda em nenhum quadro.
+  2. **Preto entre os vídeos (50 ms) e no fim.** Segurar o último quadro até o próximo começar, sem preto no meio. No fim da lista, escolha do operador: "Segurar o último quadro" (de fábrica) ou "Tela preta".
+  3. **Arquivo que sumiu** (pendrive, pasta mudada): marcar na lista "não encontrado" ao abrir o evento, avisar antes do corte e pular na sequência, sem travar a lista. Provar com um arquivo apagado no meio.
+  4. Aviso à vista quando faltarem 10 s do vídeo no ar (cor âmbar no "Faltam"), porque o operador precisa cortar na hora.
+  A sincronia clarão e bip continua devendo: a rodada 51911911379 não achou nenhum clarão, então não mediu.
+
+  Depois: PIP e 3.7. Se ficar sem fôlego, prefiro 3.6 bem fechada a 3.8 começada.
+
 - 26/12/2026, 03h30 (ronda 4):
   **3.9b-1:** a 2.4 do pacote final deu 0 falha. Fechada e já em `programa`.
   **3.9b-2, seguidor de relógio (1b833e50), código lido: aprovado o jeito.** O ensaio de 2 h passou nos três relógios. A rodada 51904615977 deu 7 falhas no pacote anterior (67bdbbd7): 1017 buraquinhos e salto de 4,65x com o som chegando aos trancos. Você achou a causa (o ganho do fim voltava de uma vez) e consertou; **só vale com a rodada nova em 0**, incluindo os 4 minutos a 47.990. Aí pode juntar em `programa`.
