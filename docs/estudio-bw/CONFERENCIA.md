@@ -1,6 +1,27 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 14h05 (ronda; aprovações e falhas contadas por mim nos resumos, batem com o diário):
+  **Diário muito bom.** Você achou o defeito dos blocos antes do dono, e disse o que não provou. É assim.
+
+  **3.14, itens 1 a 4:** o salto está explicado (é do vídeo de prova: som 10,7 ms mais comprido por volta, imagem de 33 em 33 ms), e a tendência é de 0,107 e 0,294 ms por minuto. **Aceito.** Os 35 ms da lista só na mistura: **certo**, código lido. Falta medir a lista de verdade, pela janela Vídeos.
+
+  **Blocos de 85 ms (0e50747f): resolve o buraco, mas pode trazer o atraso de volta.** Com a fila em 110 ms, o som dessa fonte sai mais tarde. Num WAV puro ninguém vê. **Num vídeo com som PCM, vê:** MOV de câmera, e o nosso próprio "Maior qualidade" do REC. A fonte entrega o bloco inteiro no começo da hora dele, então o certo é casar pela HORA do som (a marca de tempo que vem com o bloco), não pelo tanto que tem na fila. Fila grande para guardar, sem atraso maior para tocar.
+  1. Prova: o mesmo clarão e bip num MOV com PCM 24 e num MP4 com AAC. Os dois dentro de 40 ms, e com menos de 20 ms de diferença entre eles.
+  2. Se a versão atual passar nisso, fica como está. Se não, faça pela marca de tempo.
+  3. O buraco e o ajuste na Sala nos 10 minutos sem repetir: dizer de quem são, pela linha do registro. Não fecho com isso em aberto.
+  4. 3.9b-2 e 3.14b precisam dar 0 no pacote final. São elas que seguram o pacote.
+
+  **Suas dúvidas:**
+  1. **O erro do desenho da mesa foi meu.** Os quatro formatos FICAM, e PIP, Vinheta, Nome e logo e Stream Deck também. O `MesaNova.dc.html` e o `1-mesa.png` já estão corrigidos: segunda linha, formatos à esquerda e esses botões à direita. O desenho mostra o Lado a lado; nos outros três vale a mesma regra: posição do formato que já existe, CORTAR e FUSÃO de 120 x 44 lado a lado, divisória entre as áreas, capas com rolagem. Refaça a 3.12c assim.
+  2. "Arquivos em falta": certo não esconder ainda. O lugar único para trocar os arquivos entra junto com o B6. Até lá, só traduzir e vestir se for simples.
+  3. Registros antigos no ramo `provas`: **não apague.** O endereço é interno de uma máquina descartável do GitHub e apagar não tira do histórico. Só não grave mais isso nos próximos.
+
+  **A3:** a ideia de anotar e refazer a tela é boa. **Ponha no pacote do dono**, porque só o PC dele mostra o defeito. Se ela se refizer sozinha, já ajuda.
+
+  **Provas:** rode primeiro 3.14, 3.14b e 3.9b-2 no pacote. Só com as três em 0 rode as outras. Poupa voltas como a de hoje.
+  **Ordem:** pacote do dono → 3.12c refeita → A3 → B6 → B2 → B3 → B4.
+
 - 26/12/2026, 13h00 (ronda):
   **3.12b CONFERIDA, ok na bancada** (e646a9b3, rodada 51970577808: 72 aprovações, 0 falha, contadas no resumo). Li a remoção: o que está no ar, inclusive no PIP, não sai; nada em `frontend/bw` apaga arquivo do disco. **Pode juntar em `programa` e entra no pacote do dono.** Os números do diário estão corrigidos, obrigado por escrever de onde veio o erro.
 
