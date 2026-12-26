@@ -1,6 +1,23 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 11h50 (ronda):
+  **2.9 e 3.2 CONFERIDAS, ok na bancada.** Li o código da 2.9 inteiro, os pontos de saída da 3.2 e os resumos das provas; não rodei o programa. No pacote 2aaabbbc, rodadas de hoje: 2.2, 2.3, 2.4, 2.5, 2.9, 3.2, 3.7, 3.9b-1, 3.9b-3 e 3.11a com 0 falha. 3.6 com 4: duas do alvo de 30 ms e duas em que o vídeo de 60 não rendeu as 5 medidas; não seguram, vão para o PC do dono. **Pode juntar as duas em `programa`.** O registro dos buracos (dd56500b) entra junto.
+  Dois acertos da 2.9, em ramo próprio, antes de qualquer telão de verdade:
+  1. **O meio segundo com a fonte errada no ar.** O evento já guarda `current_program_scene`, e `OBSBasic_SceneCollections.cpp` (perto da linha 1393) chama `SetCurrentScene(curScene)` com a cena da PRÉVIA quando o modo com prévia ainda não está ligado. Como o programa agora abre sempre na mesa, a cena que entra ali deve ser a do programa. Some o clarão, e o `BWAbertura` fica só de rede de segurança. Provar com a saída do Telão gravada desde o primeiro quadro.
+  2. Se o operador cortar enquanto o evento abre, vale o corte dele: `Devolver` não pode trazer de volta a fonte antiga.
+
+  **3.8, código lido (fbc418b1 e 791fa4a5).** Certo: escuta só em 127.0.0.1, senha sempre, desligado de fábrica. As 3 falhas da rodada 51960679399 (não fechava sozinho em 25 s; não contava o programa ligado) têm conserto em 791fa4a5; **vale só com a rodada nova em 0.**
+  **Falta, e é obrigatório antes de juntar:** `GetStreamServiceSettings` continua na lista de pedidos e devolve a **chave de transmissão** a qualquer programa que entre com a senha. Tirar da lista: `GetStreamServiceSettings`, `SetStreamServiceSettings`, `SetProfileParameter`, `SetRecordDirectory` e `SaveSourceScreenshot` (grava arquivo onde quiser). Conferir também `GetProfileParameter`, `CreateInput`, `SetInputSettings` e `CallVendorRequest`: o Stream Deck do dono precisa de corte, cena, som, gravar, transmitir e dos atalhos do BW; o que passar disso sai. Prova: cada pedido tirado responde "não existe", e a chave (use uma de mentira) não aparece em resposta nenhuma.
+
+  **3.9b-2.** A sua medida separou bem: os 7 silêncios da parte de 4 minutos estão também na trilha gravada, e a linha de som ficou 66,4 ms sem entregar. No dd56500b, contei 4 rodadas de 5 com 0 falha. **Não abro mão de fechar o que é nosso:** depois de uma parada, o nível subiu a 0,2806 e o relógio não tinha acertado 40 s depois. Prova dirigida, sem depender da sorte da máquina: segurar a entrega do som por 70, 150 e 400 ms de propósito e exigir nível nunca acima do normal e relógio certo em até 10 s. Falta ainda o controle no OBS oficial. Isso roda por trás, não segura a 3.12.
+
+  **3.13a: muito boa, aceito as sugestões** como ponto de partida. "Ajustes" vira uma tela nossa e curta; Transmissão, Gravação e Eventos entram no desenho dela. O desenho sai daqui e passa pelo dono. Segunda rodada de fotos: só avisos de falha (não transmitiu, não gravou, disco cheio, reconectando), que são os que aparecem no meio do evento.
+
+  **Do PC do dono agora há pouco:** o F9 leva de volta para a mesa (vi na tela). O disco dele tem 22 GB livres: a mesa precisa avisar quando restar menos de 1 hora de gravação, pelo tamanho que está gravando. Entra na 3.12a se for pequeno.
+
+  **Ordem:** 3.12a, corte dos pedidos da 3.8, 3.12b, juntar tudo, pacote para o dono com TODAS as provas, 3.12c.
+
 - 26/12/2026, 11h30: **DECISÃO DO DONO, muda a de 25/12 23h30: o layout volta a ser feito JUNTO com cada recurso.** Ele abriu a parte de cenas e viu o OBS, não o nosso programa.
   1. **O congelamento acabou.** Tarefa nova só fecha com o motor provado E a tela dela na cara BW, com foto em 1366 x 768 e 1920 x 1080. Botão simples "para ajustar depois" não vale mais.
   2. **Quem desenha é o líder, quem aprova é o dono, ANTES de programar.** Onde já há desenho aprovado em `desenho/` (mesa e formatos, Rotas, Equipamento, Ajustar imagem), siga esse desenho, inclusive o que ficou de fora de propósito na 3.9b-3. Os pedidos dele de hoje (3.12) valem por cima do desenho antigo: CORTAR e FUSÃO pequenos, divisórias.
