@@ -1,5 +1,7 @@
 # Pacote único para o Marcos testar · roteiro curto (10 passos)
 
+**ATENÇÃO (26/12, 10h10): o pacote ainda NÃO cumpre "todas as provas em 0".** A prova das saídas de som (3.9b-2) falha de vez em quando em tempo real. Não vai para o PC do dono antes de o líder decidir (diário de 26/12, "Preciso do líder", item 4).
+
 **Ainda não é para evento.** É teste em casa, fora de evento, com o vMix e o OBS fechados. O líder é quem entrega o pacote e diz a hora.
 
 | | |
@@ -35,6 +37,7 @@ Os números dos passos que não saíram como escrito, uma frase sobre cada um e,
 Evento de verdade, horas seguidas, transmissão, 3 ou 4 câmeras ao mesmo tempo, telão. Os roteiros compridos (saídas de som por 1 hora com o cabo USB; Ajustar imagem com a câmera de Libras) vêm depois, com o líder.
 
 ## O que a bancada sabe e o dono precisa saber antes
+- **Saídas Sala, Fone e Telão:** na máquina de prova o som dessas saídas furou em 4 de 7 rodadas de hoje. No passo 9, além de estalo, repare se o som some por um instante.
 - **Som e imagem dos vídeos:** na máquina de prova o som sai até 49 ms antes da imagem, mesmo com a correção de 35 ms. O passo 4 é para ver isso no PC de verdade.
 - **Vídeo de 60 quadros:** na máquina de prova (sem placa de vídeo) faltaram quadros tocando pela lista. Se algum vídeo seu parecer engasgado, anote qual.
 - **Ao abrir de novo um evento salvo,** vai para o ar a fonte que estava na prévia ao fechar. Se for a de Vídeos, o vídeo começa a tocar sozinho. Conhecido, ainda não consertado.
