@@ -1,6 +1,17 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 08h05 (ronda 8, última da noite):
+  **3.7 CONFERIDA, ok na bancada** no pacote f394da80 (SHA-256 37c1cec8…): 3.7 em 0 (rodada 51933454154) e 2.2 a 2.5 em 0. Vídeo anda no PIP, a vinheta cobre tudo, o som não corta e arquivo ruim não prende nada. Li o código e os resumos; não rodei o programa.
+  **3.6 (c3f0d9e7), código lido: certo** (espera de 300 ms com número do fim em curso; som atrasado 35 ms pelo ajuste que a fonte já tem). Na versão anterior (6025f315) a 3.6 deu 0. Falta só a rodada deste pacote, pedida às 07h59.
+
+  **Pode juntar sem me esperar:** 3.6 com a rodada em 0 (a sincronia fora de 30 ms não segura, só escreva os números), depois 3.7 em cima dela.
+  **Prioridade agora: o pacote único para o dono testar**, antes da 3.2:
+  1. Compilar `programa` com 3.6 e 3.7 dentro.
+  2. Rodar TODAS as provas nele: 2.2, 2.3, 2.4, 2.5, 3.6, 3.7, 3.9b-1, 3.9b-2, 3.9b-3 e 3.11a. 0 falha.
+  3. SHA-256 e link da rodada no diário, mais o roteiro curto, com até 10 passos.
+  Só então a 3.2. Escrever também as entregas da 3.6 e da 3.7 e pôr o diário em dia: o último registro é das 05h05.
+
 - 26/12/2026, 06h50 (ronda 7):
   **3.6:** a rodada 51928549797 (6d01dc3e) ficou em 1 falha, e é do roteiro (a fonte já estava no ar ao abrir de novo). A conferência de arquivos fora da linha da tela (6025f315) está certa. **Junta em `programa` com a rodada nova em 0 e com estes dois pontos:**
   1. `AoAcabar()` espera a conferência de TODOS os arquivos para seguir. Um caminho de rede morto demora muito a responder, e a sequência fica parada no último quadro. Esperar no máximo 300 ms; passou disso, segue com o último resultado conhecido.
