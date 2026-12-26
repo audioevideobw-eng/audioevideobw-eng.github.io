@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: adicionar fonte em blocos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Adicionar fonte</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Arraste arquivos para qualquer lugar desta tela</div><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{ blocos }}" as="b" hint-placeholder-count="4"><section style="background: #11141B; border-top: 3px solid {{ b.cor }}; border-radius: 6px; padding: 14px 18px; display: flex; flex-direction: column; gap: 8px; min-height: 0"><div style="display: flex; align-items: baseline; gap: 12px"><h2 style="margin: 0; font-size: 19px; font-weight: 600">{{ b.nome }}</h2><span style="font-size: 13px; color: #B4B8C2">{{ b.dica }}</span></div><sc-for list="{{ b.itens }}" as="i" hint-placeholder-count="3"><div style="display: flex; align-items: center; gap: 12px; height: 62px"><div style="width: 100px; height: 56px; flex: none; border-radius: 4px; overflow: hidden; background: #06080D"><sc-if value="{{ i.img }}" hint-placeholder-val="{{ true }}"><dc-import name="Cena" tipo="{{ i.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></sc-if><sc-if value="{{ i.som }}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 0 10px"><div style="height: 6px; background: #262B36"><div style="height: 6px; width: {{ i.nivel }}; background: #7FE0B0"></div></div><div style="height: 6px; background: #262B36"><div style="height: 6px; width: {{ i.nivel2 }}; background: #7FE0B0"></div></div></div></sc-if></div><div style="flex: 1; min-width: 0"><div style="font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ i.nome }}</div><div style="font-size: 12px; color: #B4B8C2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ i.detalhe }}</div></div><sc-if value="{{ i.temChave }}" hint-placeholder-val="{{ false }}"><button onClick="{{ i.chave.usar }}" aria-pressed="{{ i.chave.on }}" style="width: 108px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ i.chave.linha }}; border-radius: 6px; background: {{ i.chave.fundo }}; color: {{ i.chave.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ i.chave.nome }}</button></sc-if><button onClick="{{ i.por.usar }}" aria-pressed="{{ i.por.on }}" style="width: 104px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ i.por.linha }}; border-radius: 6px; background: {{ i.por.fundo }}; color: {{ i.por.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ i.por.nome }}</button></div></sc-for><button onClick="{{ b.mais }}" style="margin-top: auto; align-self: flex-start; height: 40px; padding: 0 14px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 13px; font-weight: 600">{{ b.maisTxt }}</button></section></sc-for>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={on:{'0-0':true},som:{'1-1':true,'1-2':true},vir:false,aviso:'Tocar em Adicionar põe a fonte na mesa. Nada vai para o ar sozinho.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const V=s.vir?['Câmera virtual do outro programa','NDI, câmera virtual 1','NDI, câmera virtual 2']:null;
+const D=[['Câmeras e placas','Ligadas neste computador','#FFB547',V?V.map(x=>[x,'Virtual','slides']):[['Placa de captura, entrada 1','1080p, 60 quadros','palco'],['Placa de captura, entrada 2','1080p, 60 quadros','perto'],['Câmera do notebook','720p, 30 quadros','plateia']],V?'Voltar às câmeras de verdade':'Mostrar câmeras virtuais (3)'],
+['Telas e programas','Com o som do programa, se você quiser','#3FD0E0',[['Tela 2 inteira','1920 x 1080','slides'],['Google Chrome','Som de todas as abas','vinheta'],['Zoom','Só o som do Zoom','reuniao']],'Ver todas as janelas'],
+['Áudio','Microfones, interfaces e mesas','#7FE0B0',[['Interface 1, canal 1','Microfone do palco','','72%','0%'],['Interface 1, canais 3 e 4','Mesa de som, estéreo','','58%','54%'],['Microfone sem fio USB','Um canal','','30%','0%']],'Escolher outros canais'],
+['Mídia','Vídeos, imagens e músicas','#F5F1EA',[['Vídeo de abertura','Vídeo, 0:42','vinheta'],['Tela de espera','Imagem, 1920 x 1080','slides'],['Música de entrada','Música, 3:20','','66%','62%']],'Escolher arquivos do computador']];
+return {aviso:s.aviso,blocos:D.map((b,x)=>({nome:b[0],dica:b[1],cor:b[2],maisTxt:b[4],mais:()=>x===0?S({vir:!s.vir}):S({aviso:x===1?'No programa, abre a lista completa de janelas.':x===2?'No programa: escolha a interface e marque um canal ou um par.':'No programa, abre a pasta. Dá para escolher vários de uma vez.'}),
+itens:b[3].map((i,y)=>{const k=(x===0&&s.vir?'v':x)+'-'+y,on=!!s.on[k];return {nome:i[0],detalhe:i[1],tipo:i[2]||'palco',img:!!i[2],som:!i[2],nivel:i[3]||'0%',nivel2:i[4]||'0%',temChave:x===1&&y>0,chave:bt(!!s.som[k],s.som[k]?'Com som':'Sem som',()=>S({som:{...s.som,[k]:!s.som[k]},aviso:i[0]+(s.som[k]?' entra sem som.':' entra com som. Vale para o programa inteiro.')})),por:{...bt(on,on?'Na mesa':'Adicionar',()=>S({on:{...s.on,[k]:!on},aviso:i[0]+(on?' saiu da mesa.':x===2?' na mesa. Nasce desligado nas caixas, para não dar microfonia.':' na mesa.')}),1),...(on?{}:{texto:Y,linha:Y})}}})}))}}
+}
+</script>
+</body>
+</html>

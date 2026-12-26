@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: ajustar imagem, aba chroma-key</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Ajustar imagem</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Câmera do palestrante</div><button onClick="{{ antes.usar }}" aria-pressed="{{ antes.on }}" style="min-width: 0; height: 44px; padding: 0 12px; border: 1px solid {{ antes.linha }}; border-radius: 6px; background: {{ antes.fundo }}; color: {{ antes.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ antes.nome }}</button><button onClick="{{ aplicar }}" style="height: 44px; padding: 0 22px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 15px; font-weight: 700">Aplicar no ar</button><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: 1; min-height: 0; display: flex; gap: 20px">
+<main style="width: 1020px; flex: none; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px; align-items: center"><span style="color: #B4B8C2">Fonte</span><sc-for list="{{ fontes }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for><span style="margin-left: 14px; color: #B4B8C2">Ver</span><sc-for list="{{ ver }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for><span style="margin-left: auto; color: #7FE0B0; font-weight: 600">{{ vivo }}</span></div>
+<button onClick="{{ pinga }}" aria-label="Imagem: clique para capturar a cor do fundo" style="position: relative; flex: 1; min-height: 0; padding: 0; border: 2px solid {{ bordaTela }}; border-radius: 6px; overflow: hidden; background-color: #3A3F4A; background-image: conic-gradient(#565C69 25%, transparent 0 50%, #565C69 0 75%, transparent 0); background-size: 28px 28px">
+<svg aria-hidden="true" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%"><rect width="160" height="90" fill="{{ p.fundo }}" opacity="{{ p.resto }}"></rect><g stroke="{{ p.cor }}" stroke-width="{{ p.contorno }}" opacity="{{ p.corpo }}"><path d="M46 92c0-20 14-29 34-29s34 9 34 29z" fill="{{ p.roupa }}"></path><rect x="74" y="50" width="12" height="16" fill="{{ p.pele2 }}"></rect><ellipse cx="80" cy="38" rx="13" ry="16" fill="{{ p.pele }}"></ellipse><path d="M66 40c-2-16 6-21 14-21s16 5 14 21c-2-8-5-11-14-11s-12 3-14 11z" fill="{{ p.cabelo }}"></path></g></svg>
+</button>
+<sc-if value="{{ ehVideo }}" hint-placeholder-val="{{ false }}"><div style="display: flex; align-items: center; gap: 12px"><button onClick="{{ tocar.usar }}" aria-pressed="{{ tocar.on }}" style="width: 92px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ tocar.linha }}; border-radius: 6px; background: {{ tocar.fundo }}; color: {{ tocar.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ tocar.nome }}</button><input type="range" min="0" max="100" value="{{ ponto }}" onChange="{{ mudaPonto }}" aria-label="Ponto do vídeo"><span style="white-space: nowrap">{{ tempo }}</span></div></sc-if>
+</main>
+<aside style="flex: 1; min-width: 0; background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ abas }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 42px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<sc-if value="{{ chroma }}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 10px; align-items: center"><div aria-hidden="true" style="width: 44px; height: 44px; flex: none; border: 2px solid #F5F1EA; border-radius: 6px; box-sizing: border-box; background: {{ p.cor }}"></div><button onClick="{{ gotas.usar }}" aria-pressed="{{ gotas.on }}" style="width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid {{ gotas.linha }}; border-radius: 6px; background: {{ gotas.fundo }}; color: {{ gotas.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ gotas.nome }}</button></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ cores }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="height: 44px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 3px; background: {{ x.tinta }}; border: 1px solid #06080D"></span>{{ x.nome }}</button></sc-for></div>
+<h2 style="margin: 4px 0 0; font-size: 15px; font-weight: 600">Nível do recorte</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ niveis }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 44px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ x.nome }}</button></sc-for></div>
+<div style="font-size: 13px; line-height: 1.4; color: #B4B8C2; min-height: 36px">{{ dica }}</div>
+<sc-for list="{{ controles }}" as="c" hint-placeholder-count="5"><label style="display: block; font-size: 13px"><span style="display: flex; justify-content: space-between; font-weight: 600"><span>{{ c.nome }}</span><span>{{ c.v }}%</span></span><input type="range" min="0" max="100" value="{{ c.v }}" onChange="{{ c.mudar }}"></label></sc-for>
+<h2 style="margin: 2px 0 0; font-size: 15px; font-weight: 600">Meus ajustes</h2>
+<div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ meus }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+</div></sc-if>
+<sc-if value="{{ outra }}" hint-placeholder-val="{{ false }}"><p style="margin: 0; font-size: 15px; line-height: 1.5; color: #B4B8C2">Esta aba continua como no desenho já aprovado: a novidade é a aba Chroma-key.</p></sc-if>
+</aside>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={aba:0,cor:0,nivel:1,v:[48,30,55,12,100],fonte:0,ver:0,gotas:false,antes:false,ponto:35,toca:false,cap:'#2FA84F',salvos:['Meu estúdio, verde'],aviso:'Você vê a mudança na hora. O público só vê quando tocar em Aplicar no ar.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const K=[['Verde','#1E8E3E'],['Azul','#1D4ED8'],['Vermelho','#C81E1E'],['Capturada',s.cap]],N=['Leve','Médio','Agressivo','Manual'],P=[[30,18,30,4,100],[48,30,55,12,100],[72,40,85,28,100]];
+const T=['Recorta pouco e preserva cabelo e transparência. Para fundo bem iluminado.','Equilíbrio entre fundo limpo e contorno natural. Comece por aqui.','Limpa fundo com sombra ou mancha. Confira cabelo e dedos na máscara.','Você manda em cada controle. Salve para usar em outros eventos.'],Q=['Semelhança da cor','Suavidade da borda','Tirar reflexo da cor','Encolher a borda','Opacidade da pessoa'];
+const v=s.v,cor=K[s.cor][1],masc=s.ver===1&&!s.antes,rec=!s.antes,resto=!rec?1:Math.max(0,(44-v[0])/44);
+return {aviso:s.aviso,chroma:s.aba===0,outra:s.aba!==0,antes:bt(s.antes,'Ver antes',()=>S({antes:!s.antes})),aplicar:()=>S({aviso:'Recorte no ar: '+K[s.cor][0].toLowerCase()+', nível '+N[s.nivel].toLowerCase()+'.'}),
+fontes:['Câmera ao vivo','Vídeo'].map((x,i)=>bt(s.fonte===i,x,()=>S({fonte:i}))),ver:['Imagem','Máscara'].map((x,i)=>bt(s.ver===i,x,()=>S({ver:i,aviso:i?'Na máscara, branco aparece e preto some. Pessoa toda branca e fundo todo preto: recorte certo.':'Imagem com o recorte.'}))),
+vivo:s.fonte?'Vídeo: escolha o ponto na barra':'Câmera em tempo real',ehVideo:s.fonte===1,ponto:s.ponto,mudaPonto:e=>S({ponto:+e.target.value}),tempo:'0:'+String(Math.round(s.ponto*.42)).padStart(2,'0')+' / 0:42',tocar:bt(s.toca,s.toca?'Pausar':'Tocar',()=>S({toca:!s.toca})),
+pinga:()=>s.gotas&&S({cor:3,gotas:false,aviso:'Cor capturada do fundo da sua imagem.'}),bordaTela:s.gotas?Y:'#262B36',
+p:masc?{fundo:'#000000',resto:1,cor,contorno:0,corpo:Math.min(1,v[4]/100),roupa:'#FFFFFF',pele:'#FFFFFF',pele2:'#FFFFFF',cabelo:'#FFFFFF'}:{fundo:cor,resto,cor,contorno:rec?Math.max(0,(60-v[2])/60)*1.3:0,corpo:rec?v[4]/100*(v[0]>85?.8:1):1,roupa:'#15171D',pele:'#B97A56',pele2:'#A46A48',cabelo:'#1E1512'},
+abas:['Chroma-key','Corte e zoom','Cor'].map((x,i)=>bt(s.aba===i,x,()=>S({aba:i}))),
+gotas:bt(s.gotas,s.gotas?'Agora clique no fundo':'Conta-gotas: pegar a cor na imagem',()=>S({gotas:!s.gotas,antes:true,aviso:'Clique na imagem, em cima da cor que vai sumir.'}),1),
+cores:K.slice(0,3).map((k,i)=>({...bt(s.cor===i,k[0],()=>S({cor:i,antes:false,aviso:i===2?'Cuidado com o vermelho: ele também recorta pele e lábios. Prefira verde ou azul com gente na imagem.':'Fundo '+k[0].toLowerCase()+'.'})),tinta:k[1]})),
+niveis:N.map((x,i)=>bt(s.nivel===i,x,()=>S(i<3?{nivel:i,v:P[i].slice(),antes:false}:{nivel:3,antes:false}),1)),dica:T[s.nivel],
+controles:Q.map((q,i)=>({nome:q,v:v[i],mudar:e=>{const n=v.slice();n[i]=+e.target.value;S({v:n,nivel:3,antes:false})}})),
+meus:s.salvos.map(x=>bt(false,x,()=>S({nivel:3,v:[52,34,62,14,100],antes:false,aviso:'Ajuste carregado: '+x+'.'}))).concat([bt(false,'Salvar este ajuste',()=>S({salvos:s.salvos.concat('Ajuste '+(s.salvos.length+1)),aviso:'Ajuste salvo. Vale para qualquer câmera e evento.'}))])}}
+}
+</script>
+</body>
+</html>

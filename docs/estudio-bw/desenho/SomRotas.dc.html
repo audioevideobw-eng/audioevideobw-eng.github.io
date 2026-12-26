@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: som e rotas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Som e rotas</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Cada fonte vai só para onde você ligar</div><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: none; display: grid; grid-template-columns: 500px repeat(7, minmax(0, 1fr)); gap: 8px">
+<div style="align-self: end; color: #B4B8C2; font-size: 13px; padding-bottom: 6px">Toque no nome da fonte para ajustar o volume dela em cada saída, lá embaixo.</div>
+<sc-for list="{{ saidas }}" as="d" hint-placeholder-count="7"><div style="padding: 10px 12px; background: #11141B; border-top: 3px solid {{ d.cor }}; border-radius: 6px; display: flex; flex-direction: column; gap: 6px"><div style="font-size: 14px; font-weight: 700; white-space: nowrap">{{ d.nome }}</div><div style="font-size: 12px; color: #B4B8C2; white-space: nowrap">{{ d.onde }}</div><div aria-hidden="true" style="height: 6px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ d.nivel }}; height: 100%; background: #7FE0B0"></div></div><input type="range" min="0" max="100" value="{{ d.vol }}" onChange="{{ d.mudar }}" aria-label="{{ d.rotulo }}"><div style="font-size: 12px; color: #B4B8C2; display: flex; justify-content: space-between"><span>{{ d.volTxt }}</span><span>{{ d.atraso }}</span></div></div></sc-for>
+</div>
+<div style="flex: none; display: flex; flex-direction: column; gap: 6px">
+<sc-for list="{{ sons }}" as="f" hint-placeholder-count="6"><div style="height: 58px; display: grid; grid-template-columns: 500px repeat(7, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 0 10px; background: {{ f.fundoLinha }}; border-radius: 6px"><button onClick="{{ f.escolher }}" aria-pressed="{{ f.sel }}" style="width: 188px; flex: none; height: 48px; padding: 0; border: 0; background: transparent; color: {{ f.cor }}; text-align: left"><span style="display: block; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ f.nome }}</span><span style="display: block; font-size: 12px; color: #B4B8C2; white-space: nowrap">{{ f.origem }}</span></button>
+<div style="flex: 1; min-width: 0"><div aria-hidden="true" style="height: 6px; background: #262B36; border-radius: 2px; overflow: hidden"><div style="width: {{ f.nivel }}; height: 100%; background: {{ f.corNivel }}"></div></div><input type="range" min="0" max="100" value="{{ f.vol }}" onChange="{{ f.mudar }}" aria-label="{{ f.rotulo }}"></div>
+<div style="width: 46px; flex: none; font-size: 12px; text-align: right">{{ f.db }}</div><button onClick="{{ f.mudo.usar }}" aria-pressed="{{ f.mudo.on }}" style="width: 66px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ f.mudo.linha }}; border-radius: 6px; background: {{ f.mudo.fundo }}; color: {{ f.mudo.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ f.mudo.nome }}</button></div>
+<sc-for list="{{ f.celulas }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.usar }}" aria-pressed="{{ c.on }}" style="min-width: 0; height: 58px; padding: 0 12px; border: 1px solid {{ c.linha }}; border-radius: 6px; background: {{ c.fundo }}; color: {{ c.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ c.nome }}</button></sc-for>
+</div></sc-for>
+</div>
+<section style="flex: none; background: #11141B; border-radius: 6px; padding: 12px 0; display: grid; grid-template-columns: 500px repeat(7, minmax(0, 1fr)); gap: 8px">
+<div style="padding: 0 14px; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">{{ escolhida }}</h2><div style="display: flex; gap: 6px"><sc-for list="{{ modelos }}" as="m" hint-placeholder-count="4"><button onClick="{{ m.usar }}" aria-pressed="{{ m.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ m.linha }}; border-radius: 6px; background: {{ m.fundo }}; color: {{ m.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ m.nome }}</button></sc-for></div></div>
+<sc-for list="{{ envios }}" as="e" hint-placeholder-count="7"><div style="padding: 0 10px; opacity: {{ e.forca }}"><div style="font-size: 12px; color: #B4B8C2; white-space: nowrap">{{ e.nome }}</div><input type="range" min="0" max="100" value="{{ e.vol }}" onChange="{{ e.mudar }}" aria-label="{{ e.rotulo }}"><div style="font-size: 13px; font-weight: 600">{{ e.txt }}</div></div></sc-for>
+</section>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={sel:3,som:['1110101','1101101','1100001','1111111','0000100','1101111'],vol:[80,72,60,75,65,70],mudo:{},sv:[100,100,100,85,60,90,55],ev:{},aviso:'O vídeo da lateral toca só na Interface 2. Não entra na gravação, no ao vivo nem no som principal.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const D=[['Gravação','Arquivo','#F5F1EA','','72%'],['Ao vivo','Transmissão','#C4262E','','68%'],['Reunião','Volta do Zoom','#F5F1EA','','40%'],['Interface 1','Som principal',Y,'22 ms','74%'],['Interface 2','Caixa lateral',Y,'24 ms','48%'],['HDMI','Telão',Y,'31 ms','66%'],['Fone','Só o operador',Y,'18 ms','35%']];
+const A=[['Microfone do palco','Interface 1, canal 1','70%'],['Zoom','Programa, só ele','52%'],['YouTube','Google Chrome inteiro','61%'],['Vídeo de abertura','Mídia','44%'],['Vídeo da lateral','Mídia','38%'],['Notebook do palco','Placa de captura','30%']];
+const db=v=>v<=0?'Mudo':v===75?'0 dB':(v>=75?'+'+((v-75)/4).toFixed(0):'-'+((75-v)/1.6).toFixed(0))+' dB';
+const trava=(l,c)=>l===0&&c===3?'Microfonia':l===1&&c===2?'Daria eco':'';
+const poe=(l,m,t)=>{const n=s.som.slice();n[l]=m.split('').map((x,c)=>trava(l,c)?'0':x).join('');S({som:n,aviso:A[l][0]+': '+t})};
+return {aviso:s.aviso,escolhida:A[s.sel][0]+': volume em cada saída',
+saidas:D.map((d,i)=>({nome:d[0],onde:d[1],cor:d[2],atraso:d[3],nivel:d[4],vol:s.sv[i],volTxt:s.sv[i]+'%',rotulo:'Volume geral de '+d[0],mudar:e=>{const n=s.sv.slice();n[i]=+e.target.value;S({sv:n})}})),
+sons:A.map((a,l)=>({nome:a[0],origem:a[1],nivel:s.mudo[l]?'0%':a[2],corNivel:'#7FE0B0',sel:l===s.sel,cor:l===s.sel?Y:C,fundoLinha:l===s.sel?'#1B202B':'#11141B',vol:s.vol[l],db:db(s.vol[l]),rotulo:'Volume de '+a[0],escolher:()=>S({sel:l}),mudar:e=>{const n=s.vol.slice();n[l]=+e.target.value;S({vol:n})},mudo:{...bt(!!s.mudo[l],s.mudo[l]?'Mudo':'Aberto',()=>S({mudo:{...s.mudo,[l]:!s.mudo[l]}}))},
+celulas:D.map((d,c)=>{const t=trava(l,c),on=!t&&s.som[l][c]==='1';const b=bt(on,t||(on?'Envia':'Não'),()=>{if(t)return S({aviso:t==='Microfonia'?'Travado: o microfone voltando para a mesma mesa dá microfonia. Para liberar, confirme na fonte.':'Travado: devolver o Zoom para o Zoom faz a pessoa ouvir a si mesma.'});const n=s.som.slice();n[l]=n[l].slice(0,c)+(on?'0':'1')+n[l].slice(c+1);S({som:n,sel:l,aviso:a[0]+(on?' saiu de ':' agora vai para ')+d[0]+'. As outras saídas não mudaram.'})});return on?b:{...b,texto:'#B4B8C2',linha:t?'#262B36':L}})})),
+modelos:[bt(false,'Todos ouvem',()=>poe(s.sel,'1111111','vai para todas as saídas permitidas.')),bt(false,'Só no fone',()=>poe(s.sel,'0000001','só você ouve.')),bt(false,'Só gravação e ao vivo',()=>poe(s.sel,'1100000','não toca em nenhuma caixa.'))],
+envios:D.map((d,c)=>{const k=s.sel+'-'+c,on=s.som[s.sel][c]==='1'&&!trava(s.sel,c),v=s.ev[k]??100;return {nome:d[0],vol:on?v:0,txt:on?v+'%':'Desligado',forca:on?1:0.55,rotulo:A[s.sel][0]+' em '+d[0],mudar:e=>on&&S({ev:{...s.ev,[k]:+e.target.value}})}})}}
+}
+</script>
+</body>
+</html>

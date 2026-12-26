@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: vídeos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Vídeos</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Lista do evento: arraste para mudar a ordem</div><button onClick="{{ add }}" style="height: 44px; padding: 0 18px; border: 1px solid #FFB547; border-radius: 6px; background: transparent; color: #FFB547; font-size: 14px; font-weight: 700">Adicionar vídeos</button><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: 1; min-height: 0; display: flex; gap: 20px">
+<section aria-label="Lista" style="width: 600px; flex: none; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 2px solid #C4262E; border-radius: 6px"><strong style="color: #FFFFFF; background: #C4262E; padding: 4px 8px; border-radius: 4px; font-size: 12px; white-space: nowrap">NO AR</strong><div style="min-width: 0; flex: 1"><div style="font-weight: 700">{{ noAr }}</div><div style="font-size: 12px; color: #B4B8C2">{{ depois }}</div></div><div style="font-size: 22px; font-weight: 700">{{ falta }}</div><button onClick="{{ proximo }}" style="height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 14px; font-weight: 700">Próximo</button></div>
+<sc-for list="{{ videos }}" as="v" hint-placeholder-count="5"><button onClick="{{ v.escolher }}" aria-pressed="{{ v.sel }}" style="height: 78px; padding: 0 12px 0 0; border: 2px solid {{ v.linha }}; border-radius: 6px; background: #11141B; color: #F5F1EA; text-align: left; display: flex; align-items: center; gap: 12px; overflow: hidden"><span style="width: 132px; height: 74px; flex: none; display: block"><dc-import name="Cena" tipo="{{ v.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></span><span style="flex: 1; min-width: 0; display: block"><span style="display: block; font-size: 15px; font-weight: 700">{{ v.nome }}</span><span style="display: block; margin-top: 4px; font-size: 12px; color: #B4B8C2">{{ v.regra }}</span></span><span style="font-size: 14px; font-weight: 600">{{ v.dura }}</span></button></sc-for>
+</section>
+<section aria-label="Conferência" style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 20px">
+<div style="width: 580px; flex: none; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: center; gap: 10px"><strong style="font-size: 16px">Conferir</strong><span style="color: #3FD0E0; font-size: 13px; font-weight: 600">Só você vê. Não vai para o ar nem para a mesa.</span></div>
+<div style="height: 326px; border: 2px solid #3FD0E0; border-radius: 6px; overflow: hidden"><dc-import name="Cena" tipo="{{ previa }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div>
+<div style="display: flex; align-items: center; gap: 12px"><button onClick="{{ tocar.usar }}" aria-pressed="{{ tocar.on }}" style="width: 92px; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ tocar.linha }}; border-radius: 6px; background: {{ tocar.fundo }}; color: {{ tocar.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ tocar.nome }}</button><input type="range" min="0" max="100" value="{{ ponto }}" onChange="{{ mudaPonto }}" aria-label="Ponto do vídeo"><span style="font-size: 13px; white-space: nowrap">{{ tempo }}</span></div>
+</div>
+<div style="flex: 1; min-width: 0; background: #11141B; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-size: 16px; font-weight: 600">Ouvir a conferência em</h2>
+<sc-for list="{{ escuta }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="width: 100%; min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for>
+<label style="font-size: 13px; color: #B4B8C2">Volume da escuta<input type="range" min="0" max="100" value="60"></label>
+<div style="margin-top: auto; padding: 10px 12px; border: 1px solid #262B36; border-radius: 6px; font-size: 13px; line-height: 1.45; color: #B4B8C2"><strong style="color: #7FE0B0">Travado:</strong> este som nunca entra na gravação, no ao vivo nem na reunião.</div>
+</div>
+</div>
+<div style="flex: 1; min-height: 0; background: #11141B; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px; align-items: center"><h2 style="margin: 0 8px 0 0; font-size: 16px; font-weight: 600">Comportamento</h2><sc-for list="{{ alvo }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<div style="display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: center"><span style="color: #B4B8C2">Ao entrar</span><div style="display: flex; gap: 8px"><sc-for list="{{ entrar }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div><span style="color: #B4B8C2">Ao acabar</span><div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{ acabar }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div><span style="color: #B4B8C2">Som no ar</span><div style="display: flex; gap: 8px"><sc-for list="{{ somAr }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 14px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div></div>
+</div>
+</section>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={sel:2,ar:0,toca:false,ponto:18,esc:1,alvo:0,g:{e:0,a:0,s:0},r:{4:{e:0,a:1,s:2}},aviso:'Próximo já toca do começo. Para um vídeo esperar o seu toque, mude em Ao entrar.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const V=[['Vídeo de abertura','vinheta','0:42'],['Institucional','plateia','2:15'],['Homenagem','perto','1:30'],['Chamada do painel','palco','0:20'],['Tela de espera','slides','5:00']];
+const E=['Tocar do começo','Esperar meu toque','Continuar de onde parou'],A=['Ir para o próximo','Segurar o último quadro','Repetir','Voltar para a câmera'],R=['Som principal','Só Interface 2','Sem som'],Z=['Mudo','Fone','Interface 2','Interface 1 (som principal)'];
+const de=i=>s.r[i]||s.g,at=s.alvo?de(s.sel):s.g;
+const poe=(k,i)=>s.alvo?S({r:{...s.r,[s.sel]:{...de(s.sel),[k]:i}},aviso:V[s.sel][0]+' ficou com regra própria.'}):S({g:{...s.g,[k]:i},aviso:'Regra geral mudou. Vale para todos os vídeos sem regra própria.'});
+const t=V[s.sel][2].split(':'),tot=+t[0]*60+ +t[1],p=Math.round(tot*s.ponto/100),m=x=>Math.floor(x/60)+':'+String(x%60).padStart(2,'0');
+return {aviso:s.aviso,noAr:V[s.ar][0],falta:V[s.ar][2],depois:'Depois: '+V[(s.ar+1)%5][0]+', '+E[de((s.ar+1)%5).e].toLowerCase(),
+add:()=>S({aviso:'No programa: escolher arquivos ou arrastar da pasta para a lista.'}),
+proximo:()=>{const n=(s.ar+1)%5;S({ar:n,aviso:V[n][0]+' entrou no ar. '+(de(n).e===1?'Esperando seu toque.':'Tocando do começo.')})},
+videos:V.map((v,i)=>({nome:(i+1)+'. '+v[0],tipo:v[1],dura:v[2],sel:i===s.sel,linha:i===s.ar?'#C4262E':i===s.sel?'#3FD0E0':'#11141B',regra:(s.r[i]?'Regra própria: ':'Regra geral: ')+E[de(i).e].toLowerCase()+'; '+A[de(i).a].toLowerCase(),escolher:()=>S({sel:i,ponto:0})})),
+previa:V[s.sel][1],ponto:s.ponto,mudaPonto:e=>S({ponto:+e.target.value}),tempo:m(p)+' / '+V[s.sel][2],tocar:bt(s.toca,s.toca?'Pausar':'Tocar',()=>S({toca:!s.toca})),
+escuta:Z.map((z,i)=>bt(i===s.esc,z,()=>S({esc:i,aviso:i===3?'Atenção: a sala inteira vai ouvir a conferência. O programa pede confirmação antes.':i?'A conferência toca só em: '+z+'.':'Conferência sem som.'}))),
+alvo:[bt(!s.alvo,'Todos os vídeos',()=>S({alvo:0}),1),bt(!!s.alvo,'Só este: '+V[s.sel][0],()=>S({alvo:1}),1)],
+entrar:E.map((x,i)=>bt(at.e===i,x,()=>poe('e',i))),acabar:A.map((x,i)=>bt(at.a===i,x,()=>poe('a',i))),somAr:R.map((x,i)=>bt(at.s===i,x,()=>poe('s',i)))}}
+}
+</script>
+</body>
+</html>

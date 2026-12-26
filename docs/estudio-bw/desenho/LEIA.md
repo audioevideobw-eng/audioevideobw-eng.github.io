@@ -6,3 +6,16 @@ Tela Equipamento de hoje (equipamento.png): aprovada pelo dono em 24/12/2026.
 
 
 Tela Ajustar imagem (ajustar.png): aprovada pelo dono em 25/12/2026.
+
+# Desenhos aprovados em 26/12/2026 (12h35)
+| Tela | Desenho | Foto | Tarefa |
+|---|---|---|---|
+| Mesa | MesaNova.dc.html | 1-mesa.png | 3.12b e 3.12c |
+| Som e rotas (troca o Rotas.dc.html no som) | SomRotas.dc.html | 2-som-e-rotas.png | 3.14 |
+| Adicionar fonte em blocos (troca o AdicionarFonte.dc.html) | FontesBlocos.dc.html | 3-adicionar-fonte.png | B6 |
+| Vídeos | Videos.dc.html | 4-videos.png | 3.15 (B2) |
+| Ajustar imagem, aba Chroma-key (as outras abas seguem o Ajustar.dc.html) | Chroma.dc.html | 5-chroma-key.png | 3.15 (B3) |
+| REC | Rec.dc.html | 6-rec.png | 3.15 (B4) |
+
+Nomes, níveis, atrasos, horas e gigabytes do desenho são exemplo: no programa entra o valor medido.
+Na mesa, a barra "Arraste a divisória" só imita o gesto: no programa é a própria divisória, sem barra. O menu aberto é o do botão direito.

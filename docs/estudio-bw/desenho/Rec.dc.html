@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: gravação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">REC: gravação</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">O que está apagado não combina com as outras escolhas</div><button onClick="{{ gravar }}" style="height: 44px; padding: 0 24px; border: 0; border-radius: 6px; background: #C4262E; color: #FFFFFF; font-size: 15px; font-weight: 700">GRAVAR</button><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><sc-for list="{{ prontos }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="height: 104px; padding: 14px 16px; border: 2px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; text-align: left; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 18px; font-weight: 700">{{ x.nome }}</span><span style="font-size: 13px; line-height: 1.4">{{ x.para }}</span></button></sc-for></div>
+<div style="flex: 1; min-height: 0; display: flex; gap: 20px">
+<section style="flex: 1; min-width: 0; background: #11141B; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px"><sc-for list="{{ grupos }}" as="g" hint-placeholder-count="5"><div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; align-items: center"><div style="font-weight: 600">{{ g.nome }}</div><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ g.itens }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div></div></sc-for></section>
+<aside style="width: 470px; flex: none; display: flex; flex-direction: column; gap: 12px">
+<div style="background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px"><label style="font-weight: 600">Nome do arquivo<input type="text" value="Evento Exemplo, data e hora" style="margin-top: 6px; width: 100%; box-sizing: border-box; height: 42px; padding: 0 12px; border: 1px solid #4A5060; border-radius: 6px; background: #06080D; color: #F5F1EA; font: inherit"></label><div style="font-weight: 600">Onde salvar</div><div style="display: flex; gap: 6px"><sc-for list="{{ locais }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div><div style="font-size: 13px; color: #B4B8C2">{{ copia }}</div></div>
+<div style="background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 8px"><div style="color: #B4B8C2">Cabe neste disco</div><div style="font-size: 40px; font-weight: 700; color: {{ corCabe }}">{{ cabe }}</div><div style="font-size: 14px">{{ gasto }}</div><div style="font-size: 12px; line-height: 1.4; color: #B4B8C2">Estimativa. Gravando, o programa mostra o valor real e avisa quando faltar 1 hora.</div></div>
+<div style="background: #11141B; border-radius: 6px; padding: 16px"><div style="font-weight: 600; margin-bottom: 8px">Trilhas de som separadas</div><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ trilhas }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 38px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div></div>
+</aside>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={m:1,v:[1,0,0,0,0,1,0,0],loc:0,t:{0:true,1:true},aviso:'Média: boa para a maioria dos eventos. Abre em qualquer editor e celular.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const G=[['Arquivo',['MOV','MP4','MKV']],['Vídeo',['H.264, placa','HEVC, placa','H.264, processador','AV1, processador (pesado)']],['Tamanho',['1080p','4K','720p','Vertical 1080 x 1920']],['Quadros',['30','60','29,97','25','24']],['Cor',['8 bits','10 bits']],['Qualidade',['Muito alta','Alta','Boa','Escolher a taxa']],['Som',['AAC','PCM 24 bits','PCM 32 float','PCM 16 bits','FLAC','ALAC','Opus']],['Dividir o arquivo',['Não','A cada 30 min','A cada 1 hora','Por tamanho']]];
+const M=[['Maior qualidade','Para editar depois. HEVC, som sem compressão, arquivo grande.',[0,1,0,0,1,0,1,0]],['Média','Evento do dia a dia. Abre em tudo, qualidade alta.',[1,0,0,0,0,1,0,0]],['Leve','Muitas horas ou enviar rápido. Arquivo pequeno.',[1,1,0,0,0,2,0,0]],['Do meu jeito','Seus formatos, salvos com nome.',null]];
+const v=s.v,LO=[['Este computador',180],['SSD externo',900],['Dois discos juntos',180]];
+const ok=(g,i)=>!(g===4&&i===1&&(v[1]===0||v[1]===2))&&!(g===6&&i>=1&&i<=3&&v[0]===1)&&!(g===6&&(i===4||i===6)&&v[0]===0)&&!(g===1&&i===3&&v[0]===0);
+let mb=[60,24,10,30][v[5]]*[1,3.2,.55,1][v[2]]*(v[3]===1?1.6:1)*(v[1]===1||v[1]===3?.75:1);const gb=mb*.45,h=LO[s.loc][1]/gb;
+return {aviso:s.aviso,gravar:()=>S({aviso:'No programa, começa a gravar com estas escolhas.'}),
+prontos:M.map((m,i)=>({...bt(s.m===i,m[0],()=>S({m:i,...(m[2]?{v:m[2].slice()}:{}),aviso:m[0]+': '+m[1]}),1),para:m[1]})),
+grupos:G.map((g,gi)=>({nome:g[0],itens:g[1].map((x,i)=>({...bt(v[gi]===i,x,()=>{if(!ok(gi,i))return S({aviso:x+' não combina com '+(gi===4?G[1][1][v[1]]:G[0][1][v[0]])+'. Troque o outro primeiro.'});const n=v.slice();n[gi]=i;if(gi===1&&(i===0||i===2))n[4]=0;if(gi===1&&i===3&&n[0]===0)n[0]=2;if(gi===0&&i===1&&n[6]>=1&&n[6]<=3)n[6]=0;if(gi===0&&i===0&&(n[6]===4||n[6]===6))n[6]=1;S({v:n,m:3,aviso:g[0]+': '+x+'.'+(gi===1&&i===3?' Pesa muito no processador durante um evento.':'')})}),...(ok(gi,i)?{}:{texto:'#8A909C',linha:'#262B36'})}))})),
+locais:LO.map((l,i)=>bt(s.loc===i,l[0],()=>S({loc:i}))),copia:s.loc===2?'Grava o mesmo arquivo nos dois discos. Se um falhar, o outro continua.':LO[s.loc][1]+' GB livres (exemplo).',
+cabe:h>=1?Math.floor(h)+' h '+String(Math.floor(h%1*60)).padStart(2,'0')+' min':Math.floor(h*60)+' min',corCabe:h<2?Y:'#7FE0B0',gasto:'Cerca de '+gb.toFixed(1).replace('.',',')+' GB por hora',
+trilhas:['Som completo','Microfones','Vídeos','Reunião'].map((x,i)=>bt(!!s.t[i],x,()=>S({t:{...s.t,[i]:!s.t[i]}})))}}
+}
+</script>
+</body>
+</html>

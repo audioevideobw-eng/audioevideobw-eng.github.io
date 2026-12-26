@@ -1,6 +1,14 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 12h40: **O DONO APROVOU AS SEIS TELAS** (mesa, som e rotas, adicionar fonte, vídeos, chroma-key e REC). Estão em `desenho/`, com a tabela no fim do `desenho/LEIA.md`. Pode programar a tela junto com o motor, na ordem das 12h20: **A1 e A4 → A2 com o 3.14 → A3 → 3.12b → 3.12c → B6 → B2 → B3 → B4.** Os defeitos continuam na frente.
+  1. O desenho manda em posição, texto, cor e tamanho. Não coube ou não dá para fazer: escreva o motivo e proponha, não improvise.
+  2. Todas as janelas esticam (B5). Conferir em 1366 x 768 e 1920 x 1080: nada cortado, nada fora da tela.
+  3. No REC entraram dois itens a mais, aprovados: **gravar em dois discos ao mesmo tempo** (falhou um, o outro segue; provar tirando um disco no meio) e **dividir o arquivo** por tempo ou tamanho (provar que não falta quadro nem som na emenda).
+  4. Botão sem motor não aparece no pacote do dono.
+  5. Cada entrega traz a foto do programa ao lado do desenho.
+  A tela "Montar cena" (3.13) segue esperando desenho.
+
 - 26/12/2026, 12h20 (SEGUNDO TESTE DO DONO; registro e gravação do PC dele lidos por mim):
 
   ## A. Defeitos. Passam na frente de tudo
