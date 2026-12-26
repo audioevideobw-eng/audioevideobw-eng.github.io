@@ -41,8 +41,8 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 2.8 | Troca de formato mais leve, contagem na abertura e proposta do Firewall | CONSTRUTOR | 2.7 | em andamento (CONFERENCIA de 25/12, 23h25) |
 | 3.9b | Rotas de som: motor, aparelhos e painel (nesta ordem) | CONSTRUTOR | 2.8 | liberada na ORDEM DA NOITE (25/12, 23h55) |
 | 3.11a | Janela Ajustar imagem | CONSTRUTOR | 3.9b | liberada na ORDEM DA NOITE |
-| 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | liberada na ORDEM DA NOITE |
-| 3.7 | PIP e vinheta animada | CONSTRUTOR | 3.6 | liberada na ORDEM DA NOITE |
+| 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | entregue (26/12, 08h40: entregas/3.6-videos-e-playlist.md; pacote c3f0d9e7, SHA-256 cb019c06…; 71 provas passaram, as 4 falhas são o alvo de sincronia de 30 ms). JUNTADA em `programa` (5f09323b) com a autorização da ronda 8. Abertos: clarões que faltam a 60 quadros pela lista; sincronia fora do alvo |
+| 3.7 | PIP e vinheta animada | CONSTRUTOR | 3.6 | entregue (26/12, 08h20: entregas/3.7-pip-e-vinheta.md; pacote f394da80, SHA-256 37c1cec8…; 81 de 81). CONFERIDA (ronda 8) e JUNTADA em `programa` (5f09323b). Sem prova com câmera nem com vinheta de verdade |
 | 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE |
 | 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE |
 

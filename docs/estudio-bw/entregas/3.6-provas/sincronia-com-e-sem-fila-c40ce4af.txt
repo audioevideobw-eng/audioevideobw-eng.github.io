@@ -1,0 +1,61 @@
+--- S. sincronia som e imagem de um video tocado pela fonte de midia, como o programa toca hoje (fila de fabrica) : sincronia-60.mkv, gravando a 60 quadros, 2 aberturas do programa x 5 vezes
+  [sincronia-60.mkv, de fabrica, abertura 1] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-60.mkv, de fabrica, abertura 1] vez 1: 11 claroes; som menos imagem: mediana -14.8 ms (de -14.8 a -14.8); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 1] vez 2: 11 claroes; som menos imagem: mediana -39.1 ms (de -39.1 a -39.1); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 1] vez 3: 11 claroes; som menos imagem: mediana -37.4 ms (de -37.4 a -37.4); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 1] vez 4: 11 claroes; som menos imagem: mediana -40.1 ms (de -40.1 a -40.1); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 1] vez 5: 11 claroes; som menos imagem: mediana -38.4 ms (de -38.4 a -38.4); dentro da mesma vez varia 0.0 ms
+  [sincronia-60.mkv, de fabrica, abertura 1] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -40.1 a -14.8 ms (espalha 25.3 ms; um quadro da gravacao dura 16.7 ms)
+  [sincronia-60.mkv, de fabrica, abertura 2] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-60.mkv, de fabrica, abertura 2] vez 1: 11 claroes; som menos imagem: mediana -15.1 ms (de -15.1 a -15.1); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 2] vez 2: 11 claroes; som menos imagem: mediana -41.4 ms (de -41.4 a -41.4); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 2] vez 3: 11 claroes; som menos imagem: mediana -39.8 ms (de -39.8 a -39.8); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 2] vez 4: 11 claroes; som menos imagem: mediana -33.1 ms (de -33.1 a -33.1); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, de fabrica, abertura 2] vez 5: 11 claroes; som menos imagem: mediana -40.8 ms (de -40.8 a -40.8); dentro da mesma vez varia 0.0 ms
+  [sincronia-60.mkv, de fabrica, abertura 2] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -41.4 a -15.1 ms (espalha 26.3 ms; um quadro da gravacao dura 16.7 ms)
+--- S. sincronia som e imagem de um video tocado pela fonte de midia, como o programa toca hoje (fila de fabrica) : sincronia-30.mkv, gravando a 60 quadros, 2 aberturas do programa x 5 vezes
+  [sincronia-30.mkv, de fabrica, abertura 1] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-30.mkv, de fabrica, abertura 1] vez 1: 11 claroes; som menos imagem: mediana -55.4 ms (de -55.4 a -55.4); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 1] vez 2: 11 claroes; som menos imagem: mediana -41.1 ms (de -62.4 a -41.1); dentro da mesma vez varia 21.3 ms
+    [sincronia-30.mkv, de fabrica, abertura 1] vez 3: 11 claroes; som menos imagem: mediana -39.4 ms (de -60.7 a -39.4); dentro da mesma vez varia 21.3 ms
+    [sincronia-30.mkv, de fabrica, abertura 1] vez 4: 11 claroes; som menos imagem: mediana -42.1 ms (de -42.1 a -42.1); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 1] vez 5: 11 claroes; som menos imagem: mediana -45.1 ms (de -45.1 a -28.1); dentro da mesma vez varia 17.0 ms
+  [sincronia-30.mkv, de fabrica, abertura 1] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -55.4 a -39.4 ms (espalha 16.0 ms; um quadro da gravacao dura 16.7 ms)
+  [sincronia-30.mkv, de fabrica, abertura 2] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-30.mkv, de fabrica, abertura 2] vez 1: 11 claroes; som menos imagem: mediana -47.9 ms (de -47.9 a -47.9); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 2] vez 2: 11 claroes; som menos imagem: mediana -59.0 ms (de -59.0 a -59.0); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 2] vez 3: 11 claroes; som menos imagem: mediana -57.3 ms (de -57.3 a -57.3); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 2] vez 4: 11 claroes; som menos imagem: mediana -54.6 ms (de -54.6 a -54.6); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, de fabrica, abertura 2] vez 5: 11 claroes; som menos imagem: mediana -57.3 ms (de -57.3 a -57.3); dentro da mesma vez varia 0.0 ms
+  [sincronia-30.mkv, de fabrica, abertura 2] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -59.0 a -47.9 ms (espalha 11.1 ms; um quadro da gravacao dura 16.7 ms)
+--- S. sincronia som e imagem de um video tocado pela fonte de midia, SEM a fila de quadros (ajuste de medida bw_sem_fila) : sincronia-60.mkv, gravando a 60 quadros, 2 aberturas do programa x 5 vezes
+  [sincronia-60.mkv, sem fila, abertura 1] gravacao a 60 quadros por segundo: 49 claroes e 55 bips achados
+    [sincronia-60.mkv, sem fila, abertura 1] vez 1: 11 claroes; som menos imagem: mediana -15.8 ms (de -15.8 a -15.8); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, sem fila, abertura 1] vez 2: 5 claroes; som menos imagem: mediana +0.2 ms (de -16.8 a +0.2); dentro da mesma vez varia 17.0 ms
+    [sincronia-60.mkv, sem fila, abertura 1] vez 3: 11 claroes; som menos imagem: mediana -11.6 ms (de -28.6 a -11.6); dentro da mesma vez varia 17.0 ms
+    [sincronia-60.mkv, sem fila, abertura 1] vez 4: 5 claroes; som menos imagem: mediana -9.9 ms (de -25.9 a -9.9); dentro da mesma vez varia 16.0 ms
+    [sincronia-60.mkv, sem fila, abertura 1] vez 5: 5 claroes; som menos imagem: mediana -25.9 ms (de -25.9 a -9.9); dentro da mesma vez varia 16.0 ms
+    [sincronia-60.mkv, sem fila, abertura 1] vez 6: 9 claroes; som menos imagem: mediana +21.2 ms (de -0.1 a +21.2); dentro da mesma vez varia 21.3 ms
+  [sincronia-60.mkv, sem fila, abertura 1] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -25.9 a +21.2 ms (espalha 47.1 ms; um quadro da gravacao dura 16.7 ms)
+  [sincronia-60.mkv, sem fila, abertura 2] gravacao a 60 quadros por segundo: 46 claroes e 55 bips achados
+    [sincronia-60.mkv, sem fila, abertura 2] vez 1: 5 claroes; som menos imagem: mediana -8.3 ms (de -8.3 a -8.3); dentro da mesma vez varia 0.0 ms
+    [sincronia-60.mkv, sem fila, abertura 2] vez 2: 6 claroes; som menos imagem: mediana +0.2 ms (de +0.2 a +21.5); dentro da mesma vez varia 21.3 ms
+    [sincronia-60.mkv, sem fila, abertura 2] vez 3: 11 claroes; som menos imagem: mediana +21.5 ms (de +0.2 a +21.5); dentro da mesma vez varia 21.3 ms
+    [sincronia-60.mkv, sem fila, abertura 2] vez 4: 11 claroes; som menos imagem: mediana +2.4 ms (de -14.6 a +2.4); dentro da mesma vez varia 17.0 ms
+  [sincronia-60.mkv, sem fila, abertura 2] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -8.3 a +21.5 ms (espalha 29.8 ms; um quadro da gravacao dura 16.7 ms)
+--- S. sincronia som e imagem de um video tocado pela fonte de midia, SEM a fila de quadros (ajuste de medida bw_sem_fila) : sincronia-30.mkv, gravando a 60 quadros, 2 aberturas do programa x 5 vezes
+  [sincronia-30.mkv, sem fila, abertura 1] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-30.mkv, sem fila, abertura 1] vez 1: 11 claroes; som menos imagem: mediana +7.8 ms (de +7.8 a +7.8); dentro da mesma vez varia 0.0 ms
+    [sincronia-30.mkv, sem fila, abertura 1] vez 2: 11 claroes; som menos imagem: mediana +1.8 ms (de -15.2 a +1.8); dentro da mesma vez varia 17.0 ms
+    [sincronia-30.mkv, sem fila, abertura 1] vez 3: 11 claroes; som menos imagem: mediana +0.2 ms (de -16.8 a +0.2); dentro da mesma vez varia 17.0 ms
+    [sincronia-30.mkv, sem fila, abertura 1] vez 4: 11 claroes; som menos imagem: mediana -3.5 ms (de -20.5 a -3.5); dentro da mesma vez varia 17.0 ms
+    [sincronia-30.mkv, sem fila, abertura 1] vez 5: 11 claroes; som menos imagem: mediana -0.1 ms (de -16.1 a -0.1); dentro da mesma vez varia 16.0 ms
+  [sincronia-30.mkv, sem fila, abertura 1] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -3.5 a +7.8 ms (espalha 11.3 ms; um quadro da gravacao dura 16.7 ms)
+  [sincronia-30.mkv, sem fila, abertura 2] gravacao a 60 quadros por segundo: 55 claroes e 55 bips achados
+    [sincronia-30.mkv, sem fila, abertura 2] vez 1: 11 claroes; som menos imagem: mediana -13.3 ms (de -29.3 a +8.0); dentro da mesma vez varia 37.3 ms
+    [sincronia-30.mkv, sem fila, abertura 2] vez 2: 11 claroes; som menos imagem: mediana +21.5 ms (de +4.5 a +21.5); dentro da mesma vez varia 17.0 ms
+    [sincronia-30.mkv, sem fila, abertura 2] vez 3: 11 claroes; som menos imagem: mediana +2.7 ms (de -13.3 a +2.7); dentro da mesma vez varia 16.0 ms
+    [sincronia-30.mkv, sem fila, abertura 2] vez 4: 11 claroes; som menos imagem: mediana +0.0 ms (de -16.0 a +0.0); dentro da mesma vez varia 16.0 ms
+    [sincronia-30.mkv, sem fila, abertura 2] vez 5: 11 claroes; som menos imagem: mediana +2.7 ms (de -14.3 a +2.7); dentro da mesma vez varia 17.0 ms
+  [sincronia-30.mkv, sem fila, abertura 2] RESULTADO: entre uma vez e outra, a diferenca som-imagem vai de -13.3 a +21.5 ms (espalha 34.8 ms; um quadro da gravacao dura 16.7 ms)
+=== FIM: 0 falha(s) ===
