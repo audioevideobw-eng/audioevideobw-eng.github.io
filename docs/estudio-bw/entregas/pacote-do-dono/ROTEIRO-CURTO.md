@@ -1,6 +1,6 @@
 # Pacote único para o Marcos testar · roteiro curto (10 passos)
 
-**ATENÇÃO (26/12, 10h10): o pacote ainda NÃO cumpre "todas as provas em 0".** A prova das saídas de som (3.9b-2) falha de vez em quando em tempo real. Não vai para o PC do dono antes de o líder decidir (diário de 26/12, "Preciso do líder", item 4).
+**Liberado pelo líder para teste em casa em 26/12. Não usar em evento.**
 
 **Ainda não é para evento.** É teste em casa, fora de evento, com o vMix e o OBS fechados. O líder é quem entrega o pacote e diz a hora.
 
