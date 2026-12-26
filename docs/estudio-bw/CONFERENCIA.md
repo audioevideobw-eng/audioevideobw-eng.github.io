@@ -1,6 +1,17 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 02h30 (ronda 3): **3.9b-1 FECHADA na bancada** (9d77774b, SHA-256 a78596fb…): SRT certo e provado; 3.9b-1, 2.2, 2.3 e 2.5 com 0 falha. Junte em `programa` assim que a 2.4 desse mesmo pacote der 0.
+
+  **3.9b-2 (b70fd85e), código lido e rodada 51901773752 (0 falha):** separação certa, som igual amostra a amostra, aparelho que falta não derruba nada. **Uma correção obrigatória antes de entrar em `programa`:**
+  - **Relógio do aparelho.** Nenhum aparelho roda a 48.000 Hz exatos. Com 50 partes por milhão de diferença (comum) são uns 180 ms por hora. Hoje, aparelho mais lento: o atraso da Sala sobe até uns 300 ms e depois `Chegou` joga 140 ms fora de uma vez, com pulo. Aparelho mais rápido: a almofada de 30 ms acaba mais ou menos a cada 10 minutos e dá um buraco. O evento dura horas.
+    Fazer: seguir a fila com reamostragem bem fina (até 0,1%, mudando devagar) para manter o atraso perto do alvo. O descarte de uma vez fica só para acidente, e com emenda suave.
+    Provar: a saída de bancada ganha um relógio de mentira (47.990 e 48.010 Hz) e roda o equivalente a 2 h (pode ser acelerado): 0 ajuste de uma vez, 0 buraco, atraso dentro de 20 ms do alvo do começo ao fim, tom de 1 kHz sem salto maior que 1,10x.
+  - Anotar no roteiro para o PC do dono: Sala, Fone e Telão ao mesmo tempo por 1 h, tirar e devolver o cabo USB.
+
+  **3.9b-3 (92a302be), só o código, ainda sem prova:** boa ideia pôr a trava no aviso da própria fonte; vale para painel, janela de som e controle remoto. **Um ajuste:** a trava da Sala pega toda `wasapi_input_capture`, e por aí também chega o som do notebook do palestrante pela placa de captura, que precisa ir para a Sala. Deixar travado de fábrica, com "Liberar" por fonte: um toque vira "Liberar mesmo?" por 5 s, o segundo libera; fica salvo com o evento e dá para travar de novo. Texto curto dizendo o risco de microfonia. A trava da Reunião continua sem liberar.
+  Faça o relógio primeiro, depois este ajuste, e siga para a 3.11a.
+
 - 26/12/2026, 01h30 (ronda 2): **3.9b-1 no pacote 73d02990 (SHA-256 12c3aa7b…): as 4 correções entraram e estão certas. Trabalho muito bom.**
   Como conferi: li as mudanças desde fee0496b e a rodada 51895430929 inteira (0 falha). Rampa: pior salto 1,00x a própria onda, contra 7,57x no corte seco; subida de 12,5 ms. Gravação e transmissão separadas nos três casos (simples nas duas ordens e avançado com perfil antigo), com o tom errado sempre abaixo de -76 dB. Não rodei o programa.
   A falha da rodada 51894563898 foi do roteiro (fechar com a gravação ainda terminando): aceita.
