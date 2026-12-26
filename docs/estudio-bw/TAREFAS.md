@@ -44,7 +44,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | entregue (26/12, 08h40: entregas/3.6-videos-e-playlist.md; pacote c3f0d9e7, SHA-256 cb019c06…; 71 provas passaram, as 4 falhas são o alvo de sincronia de 30 ms). JUNTADA em `programa` (5f09323b) com a autorização da ronda 8. Abertos: clarões que faltam a 60 quadros pela lista; sincronia fora do alvo |
 | 3.7 | PIP e vinheta animada | CONSTRUTOR | 3.6 | entregue (26/12, 08h20: entregas/3.7-pip-e-vinheta.md; pacote f394da80, SHA-256 37c1cec8…; 81 de 81). CONFERIDA (ronda 8) e JUNTADA em `programa` (5f09323b). Sem prova com câmera nem com vinheta de verdade |
 | 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE · **entregue em 26/12, 11h10** (entregas/3.2-nome-logo-cronometro.md; pacote 2aaabbbc; 38 de 38; faltam as provas antigas nesse pacote) |
-| 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE |
+| 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE · em prova (26/12, 12h00): 1ª rodada achou defeito de fechamento, corrigido; corte dos pedidos feito; falta a rodada em 0 |
 | 3.12 | Mesa de uso: voltar sem se perder (a), arrastar, capa, botão direito e teclas (b), divisórias e botões menores (c) | CONSTRUTOR | 3.8 | pedida pelo dono no primeiro teste; liberada em 26/12, 11h20 (CONFERENCIA) |
 | 3.13 | Tela "Montar cena" nossa, no lugar da montagem do OBS (3.13a: lista das telas que ainda são do OBS) | LÍDER desenha, DONO aprova, CONSTRUTOR programa | 3.12 e desenho aprovado | 3.13a liberada; tela espera desenho (CONFERENCIA 26/12, 11h30) |
 
