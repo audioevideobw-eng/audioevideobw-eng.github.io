@@ -19,3 +19,14 @@ Tela Ajustar imagem (ajustar.png): aprovada pelo dono em 25/12/2026.
 
 Nomes, níveis, atrasos, horas e gigabytes do desenho são exemplo: no programa entra o valor medido.
 Na mesa, a barra "Arraste a divisória" só imita o gesto: no programa é a própria divisória, sem barra. O menu aberto é o do botão direito.
+
+# Desenhos de 26/12/2026 à tarde (envio autorizado pelo dono às 14h29)
+| Tela | Desenho | Foto | Tarefa |
+|---|---|---|---|
+| Mesa (com MOVER, TELA PRETA e os atalhos novos) | MesaNova.dc.html | 1-mesa.png | 3.12c |
+| Montar cena: camadas, máscaras, bordas, fundos | MontarCena.dc.html | 7, 7b e 7c-montar-cena | 3.13b |
+| GC | GC.dc.html | 8-gc.png | 3.16 |
+| Saídas de vídeo | SaidasVideo.dc.html | 9-saidas-de-video.png | 3.17 |
+| Projeto do evento | Projeto.dc.html | 10-projeto.png | 3.18 |
+
+As fórmulas dos 16 fundos e das 13 cores estão na lista FD e na lista CF do MontarCena.dc.html.

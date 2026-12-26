@@ -46,9 +46,12 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE · **entregue em 26/12, 11h10** (entregas/3.2-nome-logo-cronometro.md; pacote 2aaabbbc; 38 de 38; faltam as provas antigas nesse pacote) |
 | 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE · em prova (26/12, 12h00): 1ª rodada achou defeito de fechamento, corrigido; corte dos pedidos feito; falta a rodada em 0 |
 | 3.12 | Mesa de uso: voltar sem se perder (a), arrastar, capa, botão direito e teclas (b), divisórias e botões menores (c) | CONSTRUTOR | 3.8 | pedida pelo dono no primeiro teste; liberada em 26/12, 11h20 (CONFERENCIA) |
-| 3.13 | Tela "Montar cena" nossa, no lugar da montagem do OBS (3.13a: lista das telas que ainda são do OBS) | LÍDER desenha, DONO aprova, CONSTRUTOR programa | 3.12 e desenho aprovado | 3.13a liberada; tela espera desenho (CONFERENCIA 26/12, 11h30) |
+| 3.13 | Tela "Montar cena" nossa, no lugar da montagem do OBS (3.13a: lista das telas que ainda são do OBS) | LÍDER desenha, DONO aprova, CONSTRUTOR programa | 3.12 e desenho aprovado | 3.13a liberada; 3.13b (a tela) liberada em 26/12, 14h45: desenho/MontarCena.dc.html |
 | 3.14 | Som por saída: todas as saídas do Windows, volume por fonte e por saída, som direto da fonte (sem a reserva da mistura) | CONSTRUTOR (desenho aprovado em 26/12, 12h35) | nada | **prioridade**; defeitos A1, A2 e A4 na CONFERENCIA 26/12, 12h20 |
 | 3.15 | Vídeos com prévia particular e regras de entrada e saída (B2); Ajustar imagem com aba Chroma-key (B3); janela REC (B4) | idem | desenho aprovado em 26/12, 12h35 | pedidas pelo dono em 26/12, 12h03 |
+| 3.16 | GC: 8 números, lista de nomes e cargos, 4 modelos, arte própria | CONSTRUTOR | 3.13b | liberada em 26/12, 14h45: desenho/GC.dc.html |
+| 3.17 | Saídas de vídeo: cada tela, saída de dock e câmera virtual escolhe o que mostra | CONSTRUTOR | 3.16 | liberada em 26/12, 14h45: desenho/SaidasVideo.dc.html |
+| 3.18 | Projeto do evento: exportar, abrir em outro PC e ligar papéis a aparelhos | CONSTRUTOR | 3.10 e 3.13b | liberada em 26/12, 14h45: desenho/Projeto.dc.html |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |

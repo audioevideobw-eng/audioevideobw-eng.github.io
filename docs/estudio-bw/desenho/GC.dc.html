@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: GC e nomes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">GC: nomes e artes por cima</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Aperte o número: entra. Aperte de novo: sai.</div><button onClick="{{ trazer }}" style="height: 44px; padding: 0 16px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600; white-space: nowrap">Trazer lista de nomes</button><button onClick="{{ limpa }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 14px; font-weight: 700; white-space: nowrap">Tirar tudo do ar</button><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: none; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px"><sc-for list="{{ teclas }}" as="x" hint-placeholder-count="8"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="height: 84px; padding: 10px 12px; border: 2px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: #FFFFFF; text-align: left"><span style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 26px; font-weight: 700">{{ x.n }}</span><span style="font-size: 12px; font-weight: 700">{{ x.estado }}</span></span><span style="display: block; margin-top: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ x.nome }}</span></button></sc-for></div>
+<div style="flex: 1; min-height: 0; display: flex; gap: 16px">
+<section style="width: 390px; flex: none; background: #11141B; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Pessoas</h2>
+<sc-for list="{{ pessoas }}" as="x" hint-placeholder-count="5"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="height: 54px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; text-align: left"><span style="display: block; font-size: 15px; font-weight: 700">{{ x.nome }}</span><span style="display: block; font-size: 12px">{{ x.cargo }}</span></button></sc-for>
+<label style="margin-top: auto; font-size: 13px; color: #B4B8C2">Nome<input type="text" value="{{ novoN }}" onChange="{{ escreveN }}" style="margin-top: 4px; width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #4A5060; border-radius: 6px; background: #06080D; color: #F5F1EA; font: inherit"></label>
+<label style="font-size: 13px; color: #B4B8C2">Cargo<input type="text" value="{{ novoC }}" onChange="{{ escreveC }}" style="margin-top: 4px; width: 100%; box-sizing: border-box; height: 40px; padding: 0 12px; border: 1px solid #4A5060; border-radius: 6px; background: #06080D; color: #F5F1EA; font: inherit"></label>
+<div style="display: flex; gap: 8px"><button onClick="{{ adiciona }}" style="height: 44px; padding: 0 16px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600; white-space: nowrap">Adicionar pessoa</button></div></section>
+<main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #06080D; overflow: hidden; border: 2px solid #3FD0E0; box-sizing: border-box"><dc-import name="Cena" tipo="palco" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import>
+<sc-if value="{{ v.barra }}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 5%; bottom: 8%; padding: 12px 26px 12px 18px; background: #11141B; border-left: 8px solid #FFB547"><div style="font-size: 26px; font-weight: 700">{{ p.nome }}</div><div style="font-size: 17px; color: #FFB547; font-weight: 600">{{ p.cargo }}</div></div></sc-if>
+<sc-if value="{{ v.faixa }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 5%; background: #FFB547; color: #06080D; display: flex; align-items: baseline; gap: 18px"><div style="font-size: 26px; font-weight: 700">{{ p.nome }}</div><div style="font-size: 17px; font-weight: 600">{{ p.cargo }}</div></div></sc-if>
+<sc-if value="{{ v.lateral }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; right: 0; top: 0; bottom: 0; width: 34%; background: #11141B; display: flex; flex-direction: column"><div style="height: 58%"><dc-import name="Cena" tipo="perto" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div><div style="padding: 18px"><div style="font-size: 24px; font-weight: 700">{{ p.nome }}</div><div style="margin-top: 4px; font-size: 16px; color: #FFB547; font-weight: 600">{{ p.cargo }}</div></div></div></sc-if>
+<sc-if value="{{ v.cheia }}" hint-placeholder-val="{{ false }}"><div style="position: absolute; inset: 0; background: #11141B; display: flex; align-items: center; gap: 5%; padding: 0 7%"><div style="width: 38%; aspect-ratio: 1; overflow: hidden; border: 4px solid #FFB547"><dc-import name="Cena" tipo="perto" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></div><div><div style="font-size: 40px; font-weight: 700; line-height: 1.1">{{ p.nome }}</div><div style="margin-top: 10px; font-size: 22px; color: #FFB547; font-weight: 600">{{ p.cargo }}</div></div></div></sc-if>
+<div style="position: absolute; left: 0; top: 0; padding: 4px 10px; background: #3FD0E0; color: #06080D; font-size: 12px; font-weight: 700">COMO VAI FICAR</div></div>
+<div style="font-size: 13px; color: #B4B8C2">Teclado: Shift + número põe e tira o GC. O número sozinho continua escolhendo a câmera.</div>
+</main>
+<aside style="width: 330px; flex: none; background: #11141B; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 16px; font-weight: 600">Modelo</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ visuais }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 44px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ x.nome }}</button></sc-for></div>
+<h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 600">Entrada e saída</h2><div style="display: flex; gap: 6px"><sc-for list="{{ anim }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 600">Tempo no ar</h2><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ tempos }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 600">Aparece em</h2><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ onde }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px"><button onClick="{{ arte }}" style="height: 44px; padding: 0 16px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600; white-space: nowrap">Usar minha arte (PNG ou vídeo)</button><button onClick="{{ guarda }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 14px; font-weight: 700; white-space: nowrap">Guardar no número 1</button></div></aside>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={ar:{2:true},p:0,v:0,a:0,t:1,o:{0:true,1:true,2:true},g:[['Ana Exemplo','Diretora de Pessoas'],['Bruno Exemplo','Gerente de Produto'],['Carla Exemplo','Mediadora'],['Diego Exemplo','Convidado']],n:'',c:'',aviso:'O GC entra por cima de tudo, sem mexer na câmera que está no ar.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const g=s.g[s.p],T=['Nome: '+g[0],'BG do palestrante','Logo do cliente','Cronômetro','Libras','QR code','Patrocinadores','Vazio'];
+return {aviso:s.aviso,p:{nome:g[0],cargo:g[1]},v:{barra:s.v===0,faixa:s.v===1,lateral:s.v===2,cheia:s.v===3},
+teclas:T.map((t,i)=>{const on=!!s.ar[i];return {n:i+1,nome:t,on,estado:on?'NO AR':i===7?'':'pronto',linha:on?'#C4262E':L,fundo:on?'#C4262E':'transparent',usar:()=>i===7?S({aviso:'Número livre: escolha uma arte e guarde aqui.'}):S({ar:{...s.ar,[i]:!on},aviso:t+(on?' saiu do ar.':' entrou por cima de tudo.')})}}),
+limpa:()=>S({ar:{},aviso:'Todos os GCs saíram. A câmera continua no ar.'}),trazer:()=>S({aviso:'Cole a lista ou escolha a planilha: uma pessoa por linha, nome e cargo.'}),
+pessoas:s.g.map((x,i)=>({...bt(s.p===i,x[0],()=>S({p:i,aviso:s.ar[0]?x[0]+' trocou no ar.':x[0]+' pronto no número 1.'})),cargo:x[1]})),
+novoN:s.n,novoC:s.c,escreveN:e=>S({n:e.target.value}),escreveC:e=>S({c:e.target.value}),adiciona:()=>s.n?S({g:s.g.concat([[s.n,s.c]]).slice(-5),p:Math.min(4,s.g.length),n:'',c:'',aviso:s.n+' entrou na lista.'}):S({aviso:'Escreva o nome primeiro.'}),
+visuais:['Barra','Faixa inteira','Lateral com foto','Tela cheia (BG)'].map((x,i)=>bt(s.v===i,x,()=>S({v:i}),1)),anim:['Deslizar','Fusão','Seco'].map((x,i)=>bt(s.a===i,x,()=>S({a:i}))),tempos:['Até eu tirar','8 segundos','15 segundos','30 segundos'].map((x,i)=>bt(s.t===i,x,()=>S({t:i}))),
+onde:['Ao vivo','Gravação','Telão','Reunião'].map((x,i)=>bt(!!s.o[i],x,()=>S({o:{...s.o,[i]:!s.o[i]},aviso:x+(s.o[i]?' fica limpo, sem GC.':' mostra o GC.')}))),
+arte:()=>S({aviso:'Aceita PNG com transparência, vídeo com fundo transparente e imagem comum.'}),guarda:()=>S({aviso:'Guardado no número 1: '+g[0]+', '+['barra','faixa inteira','lateral com foto','tela cheia'][s.v]+'.'})}}
+}
+</script>
+</body>
+</html>

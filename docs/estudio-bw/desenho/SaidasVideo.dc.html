@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>BW Estúdio: saídas de vídeo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Michroma&display=swap">
+<style>
+body{margin:0}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #3FD0E0;outline-offset:2px}
+input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 1600px; height: 900px; box-sizing: border-box; background: #06080D; color: #F5F1EA; font-family: Inter, system-ui, sans-serif; font-size: 14px; padding: 16px 28px 20px; display: flex; flex-direction: column; gap: 14px; position: relative">
+<header style="height: 48px; flex: none; display: flex; align-items: center; gap: 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 600">Saídas de vídeo</h1><div style="margin-right: auto; padding-left: 6px; color: #B4B8C2; font-size: 15px">Cada saída mostra o que você escolher</div><button onClick="{{ identifica }}" style="height: 44px; padding: 0 16px; border: 1px solid #4A5060; border-radius: 6px; background: transparent; color: #F5F1EA; font-size: 14px; font-weight: 600; white-space: nowrap">Mostrar o número em cada tela</button><button onClick="{{ tudo }}" style="height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #FFB547; color: #06080D; font-size: 14px; font-weight: 700; white-space: nowrap">Tudo no Master</button><a href="MesaNova.dc.html" style="height: 44px; box-sizing: border-box; padding: 0 18px; display: flex; align-items: center; border: 1px solid #4A5060; border-radius: 6px; color: #F5F1EA; text-decoration: none; font-weight: 600">Voltar para a mesa</a></header>
+<div style="flex: 1; min-height: 0; display: flex; gap: 20px">
+<div style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 12px">
+<sc-for list="{{ saidas }}" as="d" hint-placeholder-count="6"><section style="background: #11141B; border: 2px solid {{ d.linha }}; border-radius: 6px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-height: 0"><div style="display: flex; align-items: center; justify-content: space-between; gap: 8px"><div style="min-width: 0"><div style="font-size: 16px; font-weight: 700; white-space: nowrap">{{ d.nome }}</div><div style="font-size: 12px; color: #B4B8C2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ d.onde }}</div></div><button onClick="{{ d.liga.usar }}" aria-pressed="{{ d.liga.on }}" style="width: 92px; min-width: 0; height: 36px; padding: 0 12px; border: 1px solid {{ d.liga.linha }}; border-radius: 6px; background: {{ d.liga.fundo }}; color: {{ d.liga.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ d.liga.nome }}</button></div><button onClick="{{ d.escolher }}" aria-label="{{ d.rotulo }}" style="flex: 1; min-height: 0; padding: 0; border: 0; background: #06080D; overflow: hidden; opacity: {{ d.forca }}"><dc-import name="Cena" tipo="{{ d.tipo }}" hint-size="100%,100%" style="display: block; width: 100%; height: 100%"></dc-import></button><div style="font-size: 14px; font-weight: 700; color: {{ d.cor }}">{{ d.mostra }}</div></section></sc-for>
+</div>
+<aside style="width: 420px; flex: none; background: #11141B; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 18px; font-weight: 600">{{ escolhida }}</h2><div style="font-weight: 600">O que aparece</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ geral }}" as="x" hint-placeholder-count="4"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 42px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ x.nome }}</button></sc-for></div>
+<div style="font-size: 13px; color: #B4B8C2">Ou uma fonte ou cena, sempre a mesma, sem seguir o corte:</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px"><sc-for list="{{ fontes }}" as="x" hint-placeholder-count="8"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 42px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; padding: 0; ">{{ x.nome }}</button></sc-for></div>
+<div style="font-weight: 600; margin-top: 4px">Como a tela é ocupada</div><div style="display: flex; gap: 6px"><sc-for list="{{ modos }}" as="x" hint-placeholder-count="3"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<div style="font-weight: 600; margin-top: 4px">Se o cabo soltar</div><div style="display: flex; gap: 6px"><sc-for list="{{ cabo }}" as="x" hint-placeholder-count="2"><button onClick="{{ x.usar }}" aria-pressed="{{ x.on }}" style="min-width: 0; height: 40px; padding: 0 12px; border: 1px solid {{ x.linha }}; border-radius: 6px; background: {{ x.fundo }}; color: {{ x.texto }}; font-size: 13px; font-weight: 600; white-space: nowrap; ">{{ x.nome }}</button></sc-for></div>
+<div style="margin-top: auto; padding: 10px 12px; border: 1px solid #262B36; border-radius: 6px; font-size: 13px; line-height: 1.45; color: #B4B8C2"><strong style="color: #7FE0B0">Protegido:</strong> {{ nota }}</div></aside>
+</div>
+<div role="status" style="flex: none; margin-top: auto; min-height: 48px; box-sizing: border-box; padding: 12px 16px; display: flex; align-items: center; background: #11141B; border-radius: 6px; font-size: 15px; font-weight: 500">{{ aviso }}</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+constructor(p){super(p);this.state={sel:0,on:{0:true,1:true,3:true},v:[1,7,5,0,4,2],modo:0,cabo:0,aviso:'O telão mostra o Master sem GC e o monitor do palco mostra o cronômetro. O corte muda só quem está no Master.'}}
+renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
+const D=[['Tela 2: telão','HDMI do computador, 1920 x 1080'],['Tela 3: palco','Dock, HDMI 1, 1920 x 1080'],['Tela 4: retorno','Dock, HDMI 2, 1920 x 1080'],['Câmera BW 1','Para Zoom, Teams e outros programas'],['Câmera BW 2','Para outro programa ao mesmo tempo'],['Tela 5: recepção','USB-C, 3840 x 2160']];
+const V=[['Master','palco'],['Master sem GC','palco'],['Prévia','perto'],['Tela preta','preto'],['Câmera principal','palco'],['Tela do palestrante','slides'],['Libras','perto2'],['Cronômetro','vinheta'],['Reunião','reuniao'],['Câmera PTZ','plateia'],['Cena: slides e Libras','slides'],['Tela de espera','vinheta']];
+const usa=i=>()=>{const v=s.v.slice();v[s.sel]=i;S({v,aviso:D[s.sel][0]+' agora mostra: '+V[i][0]+'. As outras saídas não mudaram.'})},cam=s.sel===3||s.sel===4;
+return {aviso:s.aviso,escolhida:D[s.sel][0],nota:cam?'a câmera leva só a imagem. O som para o Zoom é escolhido em Som e rotas, na coluna Reunião.':'a tela cheia nunca abre por cima da tela do operador. Se o monitor sumir, a janela não pula para a sua.',
+identifica:()=>S({aviso:'Cada monitor mostra o seu número grande por 5 segundos.'}),tudo:()=>S({v:[0,0,0,0,0,0],aviso:'Todas as saídas no Master.'}),
+saidas:D.map((d,i)=>{const on=!!s.on[i],v=V[s.v[i]];return {nome:d[0],onde:d[1],tipo:v[1],mostra:on?v[0]:'Desligada',cor:on?(s.v[i]===0?'#FF8A8F':C):'#B4B8C2',forca:on?1:0.25,linha:i===s.sel?Y:'#11141B',rotulo:'Escolher '+d[0],escolher:()=>S({sel:i}),liga:bt(on,on?'Ligada':'Desligada',()=>S({sel:i,on:{...s.on,[i]:!on},aviso:d[0]+(on?' desligada.':' ligada.')}))}}),
+geral:V.slice(0,4).map((x,i)=>bt(s.v[s.sel]===i,x[0],usa(i),1)),fontes:V.slice(4).map((x,i)=>bt(s.v[s.sel]===i+4,x[0],usa(i+4),1)),
+modos:['Inteira','Preencher','Janela'].map((x,i)=>bt(s.modo===i,x,()=>S({modo:i,aviso:i===0?'Mostra tudo, com faixa preta se a tela tiver outro formato.':i===1?'Enche a tela e corta as bordas que sobram.':'Janela solta, para mover e esticar.'}))),cabo:['Voltar sozinha','Esperar meu toque'].map((x,i)=>bt(s.cabo===i,x,()=>S({cabo:i})))}}
+}
+</script>
+</body>
+</html>

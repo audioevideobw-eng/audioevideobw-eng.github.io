@@ -1,6 +1,45 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 14h45: **ORDENS DA TARDE. Desenhos novos, envio autorizado pelo dono (14h29).**
+  **Não pare o que está aberto.** Primeiro o pacote do dono 2, com as condições da ronda das 14h05. Depois, nesta ordem:
+  3.12c, 3.13b (Montar cena), 3.16 (GC), 3.17 (Saídas de vídeo), B6, B2, B3, B4, 3.18 (Projeto). Uma por vez. Esta ordem vale no lugar da anterior.
+  Medidas, cores e textos: os .dc.html da pasta desenho/ (tabela no LEIA.md).
+
+  **De onde veio:** dois vídeos do dono em evento de verdade. A cena que ele mais usa é fundo + slides grandes + a câmera recortada em pé ao lado, com borda branca, à direita ou à esquerda. O logo entra por cima, só o microfone fica aberto, e grava com a saída externa ligada ao mesmo tempo. Essa é a régua da 3.13b.
+
+  **3.12c, a mais:** a mesa ganhou MOVER e TELA PRETA.
+  - MOVER: a fonte que está nas duas cenas desliza e muda de tamanho até o lugar novo, com a máscara junto. A que só está numa delas entra ou sai em fusão. Se usar código de terceiros, licença e autor no diário antes.
+  - TELA PRETA: apaga a imagem no Master, o som continua. Apertar de novo volta. As saídas que não seguem o Master não mudam.
+
+  **3.13b, Montar cena (troca de vez a montagem do OBS):**
+  1. Qualquer fonte da mesa entra na cena, quantas quiser, e a mesma fonte pode entrar duas vezes. Uma captura aberta só uma vez.
+  2. **Camadas como em editor de foto:** arrastar muda a ordem; Topo, Subir, Descer, Base; olho esconde; cadeado segura; ×; duplicar. O fundo também é camada e vai para qualquer posição. Pelo teclado também funciona.
+  3. Arrastar e mudar largura e altura na imagem. Máscara em pé, quadrada, redonda e cantos curvos **sem esticar a imagem**: recorta, e dá para escolher que parte aparece.
+  4. Borda (sem, fina, grossa; cor) e sombra, por janela, acompanhando a máscara.
+  5. 16 fundos em 13 cores, cor do cliente, imagem e vídeo em loop. São nossos: gerar pela fórmula, sem baixar arte.
+  6. Modelos prontos do desenho, Salvar como modelo, Exportar e Carregar cena num arquivo só com as imagens junto. A cena guarda o PAPEL (3.10), nunca o aparelho.
+  7. Montar não mexe no que está no ar: trabalha numa cópia, e "Pôr na mesa" troca.
+  Provas: a cena com 7 camadas a 1080p, com quadros perdidos 0 em 10 minutos e o peso na placa; máscara redonda medida na imagem gravada (círculo, não oval); ordem das camadas conferida por cor no ponto em que se cruzam; exportar, apagar tudo, carregar e comparar a imagem; esconder e mostrar no ar sem piscar.
+
+  **3.16, GC:** o canal 21 e o 22 da 3.2 continuam; o GC é o painel deles e dos demais.
+  1. **Shift + número** põe e tira. O número sozinho continua escolhendo a câmera. Não dispara enquanto se digita um nome.
+  2. Trocar a pessoa com o GC no ar troca o texto sem mostrar o nome pela metade.
+  3. "Aparece em": Ao vivo, Gravação, Telão, Reunião, cada um por conta. Se o Master é um só para ao vivo e gravação, **diga no diário o que custa separar antes de programar**.
+  4. Lista de nomes colada de planilha. A lista é dado de cliente: fica no PC, fora do registro e fora do repositório.
+  Provas: entra e sai nas 8 posições, tempo de 8 s medido, nome comprido sem estourar, dois GC ao mesmo tempo.
+
+  **3.17, Saídas de vídeo:** cada saída mostra Master, Master sem GC, Prévia, Tela preta ou uma fonte ou cena fixa.
+  1. Vale para HDMI, USB-C e dock. Reconhecer a tela pelo aparelho, não pela ordem do Windows.
+  2. **Nunca abrir por cima da tela do operador.** Cabo solto: a janela não pula de tela; quando volta, volta sozinha (ou espera, conforme o ajuste).
+  3. Câmera virtual com o nosso nome, só imagem. **Comece por uma.** A segunda: diga o que custa antes. Não toque na câmera virtual do OBS que ele já tem. Registrar a câmera no PC dele é instalação: só com o "sim" dele, por mim.
+  Provas: duas saídas com imagens diferentes por 10 minutos, tirar e pôr a tela virtual 10 vezes, peso de cada saída a mais.
+
+  **3.18, Projeto:** um arquivo com o que estiver marcado. **Chave de transmissão, senha e endereço de envio nunca entram:** prove procurando por elas dentro do arquivo. Ao abrir, cada papel pede o aparelho daquele PC, e o que falta não impede o resto. Caminho de arquivo do PC antigo não pode sobrar.
+
+  **NDI, Teams e Zoom por dentro seguem na etapa 5, fechada.** Os botões "Outro PC pela rede" e "Reunião" usam só o que já existe (janela).
+  Dúvida, escreva em "Preciso do líder" e siga para a próxima prova.
+
 - 26/12/2026, 14h05 (ronda; aprovações e falhas contadas por mim nos resumos, batem com o diário):
   **Diário muito bom.** Você achou o defeito dos blocos antes do dono, e disse o que não provou. É assim.
 
