@@ -27,4 +27,4 @@
 ## O que pedimos para olhar no teste
 - Pôr um vídeo no ar com caixa de som ligada na saída Sala: a boca bate com o som? Depois de 10 minutos também?
 - Abrir uma janela do navegador com vídeo, gravar 1 minuto e ouvir a gravação.
-- Mandar o arquivo de registro (menu Ajuda) se algo estranhar.
+- Se algo estranhar, anotar a hora e o que estava fazendo; o registro do programa mostra o resto.
