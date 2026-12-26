@@ -48,7 +48,7 @@ input[type=range]{width:100%;height:24px;margin:0;accent-color:#FFB547;cursor:po
 class Component extends DCLogic {
 constructor(p){super(p);this.state={ar:{2:true},p:0,v:0,a:0,t:1,o:{0:true,1:true,2:true},g:[['Ana Exemplo','Diretora de Pessoas'],['Bruno Exemplo','Gerente de Produto'],['Carla Exemplo','Mediadora'],['Diego Exemplo','Convidado']],n:'',c:'',aviso:'O GC entra por cima de tudo, sem mexer na câmera que está no ar.'}}
 renderVals(){const Y='#FFB547',C='#F5F1EA',F='#06080D',L='#4A5060',s=this.state,S=o=>this.setState(o);const bt=(on,nome,usar,am)=>({on,nome,usar,fundo:on?(am?Y:C):'transparent',texto:on?F:C,linha:on?(am?Y:C):L});
-const g=s.g[s.p],T=['Nome: '+g[0],'BG do palestrante','Logo do cliente','Cronômetro','Libras','QR code','Patrocinadores','Vazio'];
+const g=s.g[s.p],T=['Nome: '+g[0],'BG do palestrante','Logo do cliente','Placa AO VIVO','Libras','QR code','Cronômetro','Vazio'];
 return {aviso:s.aviso,p:{nome:g[0],cargo:g[1]},v:{barra:s.v===0,faixa:s.v===1,lateral:s.v===2,cheia:s.v===3},
 teclas:T.map((t,i)=>{const on=!!s.ar[i];return {n:i+1,nome:t,on,estado:on?'NO AR':i===7?'':'pronto',linha:on?'#C4262E':L,fundo:on?'#C4262E':'transparent',usar:()=>i===7?S({aviso:'Número livre: escolha uma arte e guarde aqui.'}):S({ar:{...s.ar,[i]:!on},aviso:t+(on?' saiu do ar.':' entrou por cima de tudo.')})}}),
 limpa:()=>S({ar:{},aviso:'Todos os GCs saíram. A câmera continua no ar.'}),trazer:()=>S({aviso:'Cole a lista ou escolha a planilha: uma pessoa por linha, nome e cargo.'}),

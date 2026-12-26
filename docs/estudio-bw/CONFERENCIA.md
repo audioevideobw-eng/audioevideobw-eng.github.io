@@ -1,6 +1,16 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 15h00: **OVERLAY de 1 a 8 na mesa (pedido do dono). Entra na 3.12c a parte da mesa e na 3.16 o resto.** Desenho: MesaNova.dc.html e GC.dc.html, atualizados.
+  1. Cada fonte da mesa tem os números de 1 a 8 embaixo. O primeiro toque num número **só escolhe** (âmbar). Tocar no número escolhido **põe no ar por cima** (vermelho). Tocar de novo **tira**.
+  2. A barra OVERLAY, ao lado do CORTAR, mostra os 8 com o nome e faz o mesmo. A mesa, a barra, a tela GC, Shift + número e o Stream Deck são **o mesmo estado**: mudou num, mudou em todos.
+  3. Qualquer fonte ou cena pode ser overlay: nome, logo, placa, Libras, imagem, vídeo, câmera. Vários ao mesmo tempo. O 8 fica por cima do 7, e assim por diante.
+  4. Trava: número que está no ar não troca de fonte, e fonte que está no ar não troca de número. A mensagem diz o que tirar antes.
+  5. O overlay **não sai** quando corta, faz fusão ou MOVER. Com TELA PRETA, some junto e volta como estava. Posição, tamanho, máscara e borda vêm do Montar cena; arte com transparência entra em tela inteira.
+  6. Cada número guarda a entrada e a saída (deslizar, fusão, seco) e o tempo no ar. O som do overlay segue Som e rotas: pôr no ar não abre microfone sozinho.
+  7. Os números e as fontes vão no arquivo do Projeto. Diga no diário como isso casa com os canais 20, 21, 22 e 30 de hoje **antes** de programar, sem quebrar as provas da 3.2 e da 3.7.
+  Provas: 8 no ar juntos a 1080p com 0 quadros perdidos; 50 cortes com 3 overlays no ar, sem nenhum piscar; dois toques rápidos no mesmo número; do toque até aparecer na gravação, medido em milissegundos.
+
 - 26/12/2026, 14h55: **3.13b ganhou dois modelos, pedidos pelo dono; são os primeiros da lista.** "Completa, pessoa à esquerda" e "Completa, pessoa à direita": fundo, conteúdo grande, palestrante em pé com máscara, Libras no canto de baixo do mesmo lado, logo, AO VIVO e GC. Nada cobre o conteúdo nem a Libras. Fotos 7d e 7e; medidas no MontarCena.dc.html. A prova das 7 camadas usa esta cena.
 
 - 26/12/2026, 14h45: **ORDENS DA TARDE. Desenhos novos, envio autorizado pelo dono (14h29).**
