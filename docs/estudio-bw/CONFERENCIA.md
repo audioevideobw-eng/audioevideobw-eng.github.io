@@ -12,7 +12,11 @@ Só o líder escreve aqui. Mais nova em cima.
   3. **3.9b-2, cada mistura num aparelho.** Sala, Fone e Telão em aparelhos diferentes, partindo do monitor do próprio OBS. Aparelho que some não derruba o programa nem as outras saídas, e volta sozinho. Registrar o atraso. A máquina do GitHub pode não ter aparelho de som: dizer o que ficou sem prova e deixar pronto um roteiro para o PC do dono, sem rodar nele.
   4. **3.9b-3, painel Rotas simples**, no tema que já existe (desenho aprovado em 24/12), com as travas Zoom → Reunião e Interface → Sala.
   5. **3.11a, janela Ajustar imagem:** corte, zoom, cor e recorte de fundo com verde, com os filtros que já vêm no OBS. Mexer na prévia não muda o que está no ar até aplicar.
-  6. **3.6, vídeos e playlist**, se der tempo.
+  6. **3.6, vídeos e playlist.** Medir a diferença de até 66 ms na entrada do vídeo (achado da 1.8) e corrigir se for da fonte de mídia.
+  7. **PIP e 3.7, vinheta animada.**
+  8. **3.2, nome e cargo, logo e cronômetro.**
+  9. **3.8, Stream Deck e atalhos**, pelo controle remoto que já vem no OBS, só em 127.0.0.1 e com senha gerada no PC de quem usa, nunca no repositório nem no registro.
+  (Itens 7 a 9 incluídos às 23h50 a pedido do dono: "faça todas as etapas sem parar". A fila acaba na etapa 3. As etapas 5 a 7 dependem de aparelho, conta ou do dono: não abrir.)
 
   **Onde pode mexer:** de preferência só em `frontend/bw` e em plugin nosso. Se a rota precisar mesmo de mudança no som da `libobs`, escrever antes o porquê e o tamanho da mudança em `entregas/`, fazer em commit separado e seguir; o líder decide se entra. Captura, codificador e `libobs-d3d11`: não.
   **Continua valendo:** tela congelada; repositório público, então nenhum segredo nem dado do dono; NDI, Teams e Zoom só na etapa 5; nada instalado nem aberto no PC do dono; nada de transmissão pública, conta, compra ou lançamento.

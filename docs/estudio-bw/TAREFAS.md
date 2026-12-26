@@ -36,7 +36,10 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 2.8 | Troca de formato mais leve, contagem na abertura e proposta do Firewall | CONSTRUTOR | 2.7 | em andamento (CONFERENCIA de 25/12, 23h25) |
 | 3.9b | Rotas de som: motor, aparelhos e painel (nesta ordem) | CONSTRUTOR | 2.8 | liberada na ORDEM DA NOITE (25/12, 23h55) |
 | 3.11a | Janela Ajustar imagem | CONSTRUTOR | 3.9b | liberada na ORDEM DA NOITE |
-| 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | liberada na ORDEM DA NOITE, se der tempo |
+| 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | liberada na ORDEM DA NOITE |
+| 3.7 | PIP e vinheta animada | CONSTRUTOR | 3.6 | liberada na ORDEM DA NOITE |
+| 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE |
+| 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |
