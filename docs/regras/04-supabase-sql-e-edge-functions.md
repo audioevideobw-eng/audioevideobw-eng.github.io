@@ -159,7 +159,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
   de forma síncrona no começo do tratador (promessa que se solta depois), `try/catch` em volta, e `.catch(() => fetch(e.request))` no fim de todo `respondWith` que usa cache.
   A causa NÃO foi vista no Safari (aqui não há WebKit): é a leitura do código que bate com o sintoma; só o aparelho confirma. Área: fechamento/versões (sw.js).
 
-## Pendências abertas (10)
+## Pendências abertas (11)
 
 - [ ] (16/12 10:50) E-MAILS AUTOMÁTICOS SUSPENSOS (bw-avisos-diario pausada): dono dizer quando religar, ou se quer mudar o que é enviado antes. O botão de ligar/desligar no sino continua na tela, mas não manda nada enquanto estiver pausado.
 - [ ] (13/12) MURAL DAS CONEXÕES no ar (SQL rodado 18:25): dono testar com uma conexão de verdade (avisar um post, apoiar, convite REDES). Falta: decidir se o aviso pode ir só para algumas conexões (hoje vai para todas as ativas; pede SQL novo) e o app do PC do fim do dia.
@@ -172,6 +172,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 - [ ] (17/11) Login obrigatório no Assistente/Studio: decidir quando ligar (precisa de Edge Function de ativação + botão ATIVAR NESTE PC no site).
 - [~] Ideias do dono (15/11): FEITO no app (sino AVISOS + notificação do aparelho + LEMBRAR EQUIPE por WhatsApp/e-mail/grupo, grátis).
       E-mail automático diário FEITO (15/11, grátis — bw-avisos). WhatsApp automático: só pela API da Meta (paga) — não feito, decisão do dono.
+- [ ] (26/12 16h24) .aab 1.0.349 ENVIADO ao teste fechado Alpha (lançamento 10, 100%, SHA-256 71a7a041…), "Alterações em revisão". Conferir a aprovação; depois, num Android de verdade: EXPORTAR no editor de fotos deve gravar em Pictures/Brightway. PC: pacote + BW-Setup.exe no fechamento do dia (editor de fotos com EXPORTAR).
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 

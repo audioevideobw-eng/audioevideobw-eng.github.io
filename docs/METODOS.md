@@ -1197,7 +1197,7 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 1. `gh run list --workflow android.yml` → run com sucesso; `gh api repos/<dono>/<repo>/actions/runs/<id>/artifacts` → id do `BW-Android-aab`.
 2. Link assinado (vale ~10 min): `curl -s -o /dev/null -w '%{redirect_url}' -H "Authorization: Bearer $(gh auth token)" https://api.github.com/repos/<dono>/<repo>/actions/artifacts/<id>/zip`.
 3. Navegador do app (aba do Play Console já logada): faixa → Criar novo lançamento (`…/releases/N/prepare`). Pelo javascript da página: `fetch(link)` → ler o
-   diretório central do .zip → pedaço do `app-release.aab` → `DecompressionStream('deflate-raw')` → `new File` → `DataTransfer` → `input[type=file][accept=".aab"]`
+   diretório central do .zip → pedaço do `app-release.aab` → `DecompressionStream('deflate-raw')` → `new File` → `DataTransfer` (as páginas ficam em `base/assets/offline/site/`: conferir ali a mudança do dia antes de enviar) → `input[type=file][accept=".aab"]`
    + evento `change`. Conferir o tamanho descompactado e esperar aparecer "NNN (1.0.NNN)".
 4. Notas: clicar no campo "Notas de lançamento", Ctrl+A, digitar `<pt-BR>…</pt-BR>` com CADA etiqueta em linha própria (tudo numa linha só dá "etiqueta não fechada") → Seguinte → conferir que o único aviso é o do arquivo de desocultação e a
    implementação está em 100 → Guardar → Aceder à vista geral → Enviar 1 alteração para revisão → confirmar. O texto final diz "Alterações em revisão".
