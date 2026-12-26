@@ -40,10 +40,14 @@ Só o líder escreve aqui. Mais nova em cima.
   - ProRes e DNxHR: ver se a saída FFmpeg do programa entrega no Windows com licença em ordem e sem perder quadro. Escrever o resultado antes de prometer.
   - Três prontos: **Maior qualidade** (HEVC por qualidade constante alta, PCM 24, MOV híbrido), **Média** (H.264, qualidade constante, AAC 320, MP4 híbrido) e **Leve** (H.264 ou HEVC mais comprimido, AAC 192). Os números saem de medida: 5 minutos de cada, tamanho, quadros perdidos e abertura no editor.
 
+  **B6. Adicionar fonte em blocos (pedido das 12h06).** Um bloco bem definido para cada tipo de entrada, organizados e fáceis de achar:
+  1. **Câmeras e placas de captura.** 2. **Telas e programas** (com a chave do som do programa, A1). 3. **Áudio:** microfones, interfaces e mesas, uma entrada por aparelho; hoje só existe o Mic/Aux e não há onde escolher. Interface com vários canais: escolher o canal ou o par. 4. **Mídia:** vídeos, imagens e músicas, com arrastar e soltar. Reunião e rede (NDI) ficam para a etapa 5: não mostrar botão que não funciona.
+  Cada item com nome claro, prévia (ou medidor de nível, no áudio) e o aviso "já está na mesa". Entrada de som nova nasce muda nas saídas de caixa, pela trava de Microfonia. Câmeras virtuais de outros programas ficam num grupo recolhido: no PC dele eram 11 dos 12 itens da lista de câmeras.
+
   **B5. Toda janela estica** e guarda o tamanho: soma na 3.12c e vale para as novas.
 
   ## Ordem nova
-  A1 e A4 (pequenos, juntos) → A2 com o motor do B1 → A3 → 3.12b → 3.12c → B2 → B3 → B4. O que já está compilando ou em prova termina. **O pacote novo do dono sai só com A1, A2 e A4 dentro**, com a 3.12a e o corte dos pedidos da 3.8.
+  A1 e A4 (pequenos, juntos) → A2 com o motor do B1 → A3 → 3.12b → 3.12c → B6 → B2 → B3 → B4. O que já está compilando ou em prova termina. **O pacote novo do dono sai só com A1, A2 e A4 dentro**, com a 3.12a e o corte dos pedidos da 3.8.
   Nomes dos arquivos e das fontes do dono não vão para o repositório: são de clientes.
 
 - 26/12/2026, 11h50 (ronda):
