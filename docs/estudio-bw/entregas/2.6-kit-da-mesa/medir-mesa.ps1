@@ -39,7 +39,7 @@ function Le-Rodada($k) {
     function M($x,$c) { ($x | ForEach-Object { [double]::Parse($_.$c,$inv) } | Measure-Object -Average).Average }
     $h.cpu=M $u 'cpu'; $h.gpu=M $u 'gpu3d'; $h.enc=M $u 'gpuEnc'; $a=M $l[4..9] 'memMB'; $h.mem=M $l[($l.Count-6)..($l.Count-1)] 'memMB'; $h.cresce=$h.mem-$a } }
   if (Test-Path $txt) { $t=[IO.File]::ReadAllText($txt)
-    if ($t -match "Output '[^']*file_output[^']*': stopping" -and $t -match "Output '[^']*stream[^']*': stopping") { $h.render=Perda-Reg $t 'Number of lagged frames due to rendering lag/stalls'; $h.codif=Perda-Reg $t 'number of skipped frames due to encoding lag'; $h.rede=Perda-Reg $t 'Number of dropped frames due to insufficient bandwidth/connection stalls' }
+    if ($t -match "Output '[^']*file_output[^']*': stopping" -and $t -match "Output '[^']*stream[^']*': stopping") { $h.render=0.0; $tot=[regex]::Match($t,'encoding lag: \d+/(\d+)'); foreach ($m in [regex]::Matches($t,'rendering lag/stalls: (\d+)')) { if ($tot.Success -and [double]$tot.Groups[1].Value -gt 0) { $x=100*[double]$m.Groups[1].Value/[double]$tot.Groups[1].Value; if ($x -gt $h.render) { $h.render=$x } } }; $h.codif=Perda-Reg $t 'number of skipped frames due to encoding lag'; $h.rede=Perda-Reg $t 'Number of dropped frames due to insufficient bandwidth/connection stalls' }
     $h.formatos=[regex]::Matches($t,'\[BW mesa\] formato \d').Count; $h.cortes=[regex]::Matches($t,"\[BW mesa\] no ar: '").Count }
   if (Test-Path $mkv) { $e=Roda 'ffmpeg' "-v error -i `"$mkv`" -f null -"; $h.arquivo= if ($e.Trim()) { 'COM ERRO' } else { 'sim' } }
   $h

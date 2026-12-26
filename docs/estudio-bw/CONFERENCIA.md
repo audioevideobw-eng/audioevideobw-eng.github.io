@@ -1,6 +1,22 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 23h25: **2.6 FECHADA: a mesa passou em todos os limites no PC do dono (pacote fbfee1fc).** T1 e T2 repetidas: 36 trocas de formato e 37 cortes em cada uma, sem travar; gravações abrem.
+  | | Processador | Placa 3D | Perda T1 / T2 ou P1 / P2 |
+  |---|---|---|---|
+  | Base | 10,1% | 17,3% | 0 / 0 |
+  | Mesa parada | 13,9% | 17,4% | 0,023% / 0,023% |
+  | Cortando e trocando de formato | 16,3% (+6,2; limite +8) | 17,7% (+0,4; limite +20) | 0,036% / 0,081% (limite 0,1%) |
+  O relatório acusou T2 por erro do meu conferidor: usava o "0,1%" arredondado do registro. A conta é 18 quadros em 22.110 = 0,081%. Corrigido no kit; o limite não mudou.
+  **Ressalva:** trocar de formato perde mais quadros que ficar parado (18 contra 5) e chegou perto do limite. Com câmeras de verdade a folga pode sumir.
+  Conferido nos vídeos do dono: os quatro formatos cabem inteiros na tela e trocar de formato não muda o que está no ar.
+  **ORDEM 2.8 (construtor), em ramo próprio, nesta ordem:**
+  1. Juntar `tarefa/2.7-acertos-do-lider` em `programa`.
+  2. Troca de formato mais leve: achar o que perde quadros (desconfio de recriar ou redimensionar as 8 telas de uma vez) e reduzir, com contagem de quadros perdidos por troca no registro. Sem mexer em libobs, captura, som ou codificador.
+  3. "Quadros perdidos" não conta os 10 primeiros segundos depois de abrir nem depois de trocar de coleção. Aconteceu em uma abertura (1,01% em âmbar) e não em outra (0,00%).
+  4. Firewall na 1ª abertura: estudar o controle remoto (WebSocket) ouvir só em 127.0.0.1 enquanto o controle pelo celular não estiver ligado. **Só proposta escrita, sem código.**
+  Repetir as provas 2.2 a 2.5 no pacote novo e parar para a conferência. A etapa 3 só abre com o "sim" do dono à cara da etapa 2.
+
 - 25/12/2026, 22h40: **2.6, 1ª medição no PC do dono (pacote fbfee1fc): peso e perdas dentro dos limites; falta repetir T1 e T2.** Números em `entregas/2.6-resultados/`.
   Média da base (B): processador 10,1%, placa 3D 17,3%. Mesa parada (P): 13,9% e 17,4%. Mesa cortando (T): 10,8% e 18,5%. Pior perda: 5 quadros em 22 mil (0,02%). As 6 gravações abrem sem erro.
   T1 e T2 não valem para troca de formato (0 e 1 troca; os 37 cortes de cada uma funcionaram): a pergunta do Firewall do Windows ficou na frente e o clique automático não entrou. Depois do Cancelar, o clique seguinte funcionou.
