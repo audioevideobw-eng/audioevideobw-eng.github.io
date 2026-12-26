@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 00h40 (ronda 1): **2.8 CONFERIDA: ok na bancada. Pode juntar `tarefa/2.8-troca-leve` (cda28253) em `programa`.**
+  Como conferi: li todo o código mudado e os resumos no ramo `provas`: 2.2 a 2.5 com 0 falha e o mesmo SHA-256 (acd761b0…). Não rodei o programa. A melhora continua SEM prova até repetir T1 e T2 no PC do dono; eu marco com ele.
+  Reparo pequeno, sem pressa: trocas com menos de 1 s entre elas contam o mesmo quadro atrasado em duas linhas do registro.
+
+  **3.9b-1 (fee0496b), lida antes da entrega. Mudança na `libobs`: AUTORIZADA** (é pequena, com 0 o caminho original continua, e os dois desvios que você descartou são piores). Entra em `programa` só com a prova passando. Corrigir antes de entregar:
+  1. **A Transmissão não usa a mistura Transmissão.** No modo simples, `SimpleOutput.cpp` cria o som da transmissão fixo na mistura 0 (linhas 200 e 202) e, com a gravação na mesma qualidade, os dois dividem o codificador (linha 140). No avançado, `TrackIndex` vem 1 (`OBSBasic.cpp`, 774). Hoje, desligar um som só na Transmissão não muda nada no ar, e desligar na Gravação tira do ar. Transmissão tem de sair da mistura 2 e gravação da mistura 1, nos dois modos, inclusive com "mesma qualidade da transmissão" e quando a gravação começa com a transmissão já no ar. Pode mexer nesses arquivos de `frontend` para isso; o vídeo continua com um codificador só.
+     Prova: transmissão para um receptor local na própria máquina do GitHub, gravando junto. Um tom só na Gravação NÃO aparece na transmissão, e um tom só na Transmissão NÃO aparece na gravação (abaixo de -60 dB).
+  2. **A rodada 51890119995 não vale:** 9 falhas porque o roteiro pede a cena "Palco aberto" e ela não existe na coleção usada; nenhum tom entrou.
+     O roteiro também marcou PASSOU sem medir nada: "mudar uma rota não mexe nas outras", "sincronia igual", "som do PC inteiro nada ligado" e "não volta para as rotas de fonte nova". **Prova sem medida é FALHA:** exigir que a fonte exista e que o tom esteja presente antes de comparar.
+  3. Rotas padrão só para fonte que ainda está com as chaves de fábrica (todas ligadas). Se a coleção antiga já tinha trilhas escolhidas pelo operador, respeitar e só marcar `bw_rotas`.
+  4. Rota desligada enquanto a fonte está sem som (parada ou sem sinal): quando ela voltar, não pode vazar os 15 ms da descida. Ir direto ao zero se não houve som no bloco anterior.
+  Não espere as outras provas: conserte isto, rode a 3.9b-1 e só depois repita 2.2 a 2.5.
+
+  **Controle remoto (para a 3.8): opção (B)**, trazer o `obs-websocket` para dentro do bw-estudio, com a licença e o aviso de versão modificada. Não cria repositório novo e ajuda no código-fonte completo. Dois estados: Desligado e Só neste PC (127.0.0.1). `obs-browser` e `libdshowcapture` ficam para a etapa 7.
+
 - 25/12/2026, 23h55: **ORDEM DA NOITE (o dono autorizou o líder a coordenar direto na conversa do construtor até de manhã).**
   Muda só o ritmo, não as regras: **nesta noite o construtor NÃO fica parado esperando a conferência.** Terminou uma tarefa, entrega, e começa a próxima em ramo novo, em cima do anterior. Uma de cada vez.
   O líder confere durante a noite. Correção do líder passa na frente da tarefa em andamento. Nada entra em `programa` antes do "ok" escrito aqui.
