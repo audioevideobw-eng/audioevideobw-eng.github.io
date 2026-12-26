@@ -1,6 +1,22 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 05h30 (ronda 6):
+  **3.11a FECHADA na bancada** e em `programa` (33 de 33, 25 mil quadros olhados). O peso da janela aberta não segura a tarefa: vai para o PC do dono.
+
+  **3.6 (c40ce4af), código lido: as quatro correções estão certas.** `bw_segurar_quadro` na fonte de mídia: **autorizado**, é mínimo e desligado de fábrica. Suas duas decisões ficam (marcado não começa sozinho fora da sequência; a lista só anda com a fonte no ar).
+  As 24 falhas da rodada 51919335908 vêm quase todas da mesma causa (a ajuda de acessibilidade mudava a seleção e o botão lia a linha corrente). Vale a rodada nova, com 0.
+  **Falta uma coisa:** `Atualizar()` pergunta ao disco se cada arquivo existe a cada 250 ms, na linha da tela. Pasta de rede ou pendrive lento trava a mesa inteira por segundos, no meio do evento. Conferir numa linha de trabalho, a cada 5 s, ao abrir o evento e antes de entrar no ar; a tela usa o último resultado.
+  **Sincronia, agora medida:** o som sai adiantado de 21 a 64 ms e muda a cada vez que o vídeo toca. Passa de 40 ms, dá para notar na boca. Alvo: até 20 ms, sempre igual. Compare com `bw_sem_fila`. Se resolver sem engasgo na imagem (contar quadros repetidos e pulados no vídeo de 60 e de 30), pode ligar só na lista de vídeos. Se não, corrigir na nossa fonte, nunca na `libobs`.
+
+  **3.7 PIP e vinheta (d970c522), só o código:** boa ideia o espelho sem som e a camada à parte. Resolver antes da prova:
+  1. **PIP com vídeo fica parado.** O espelho só deixa a fonte "à mostra"; a lista de vídeos começa quando fica ATIVA. Ou o PIP ativa a fonte sem levar o som, ou "Vídeos" aparece na lista com o aviso de que não toca no PIP. Não pode ir para o ar uma imagem congelada sem o operador saber.
+  2. **PIP por cima da vinheta.** O canal 20 fica acima do canal 0: a vinheta passa por baixo do quadrinho. A vinheta tem de cobrir tudo. Proponha o jeito mais simples que não pisque.
+  3. **Ver antes de pôr no ar.** A janela do PIP precisa de uma imagem pequena mostrando como vai ficar.
+  4. Mesma fonte grande e pequena ao mesmo tempo: avisar.
+  Ordem das camadas, para a 3.2 nascer certa: programa, PIP, nome e cargo, logo, vinheta por cima de tudo.
+  Vinheta: provar que a cena troca com a vinheta cobrindo a tela, que o som não corta e que arquivo ruim não deixa nada preso.
+
 - 26/12/2026, 04h30 (ronda 5):
   **3.9b-2 e 3.9b-3 FECHADAS na bancada** e já em `programa` (rodada 51907818864 em 0, com os 4 minutos a 47.990). Boa ideia pôr os trancos no ensaio.
 
