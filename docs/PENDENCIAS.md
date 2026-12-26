@@ -316,4 +316,6 @@ Item resolvido: marcar [x] e mover para docs/diario/pendencias-resolvidas.md.
 
 - **Abertura com mídia guardada (24/12):** Telas em movimento ainda abre cada mídia guardada antes de montar (+0,6 s com 18 fotos de 12 MP; pode pesar ao TOCAR cenas com foto inteira) — mesma receita da regra 450 se o dono sentir. Editor de fotos, Motion, 3D, Reels, Criador, Press kit e Gravador não foram medidos com mídia guardada (pela leitura só leem listas na abertura). Pedido ao projeto do Editor de vídeo: medir a abertura com projeto e mídias guardados.
 - (24/12 18:45) GOOGLE PLAY — o painel marca CUMPRIDO "12 testadores a participar". Falta o Google contar 14 dias seguidos com pelo menos 12 (por volta de 07/01/2027 se ninguém sair); depois, a candidatura com o "sim" do dono. A lista tem 31 e-mails (25/12).
+- [ ] (25/12 23h40) .aab 1.0.348 ENVIADO ao teste fechado Alpha (100%), "Alterações em revisão", verificações rápidas ainda rodando no envio: conferir a aprovação do Google.
+- [ ] (25/12) APP DO PC 1.9.99 (pacote + BW-Setup.exe) publicado: dono atualizar e conferir a abertura.
 - (24/12, dono: "atualize para eles a melhor versão do app") .aab 1.0.339 (run 339) ENVIADO ao teste fechado Alpha (lançamento 8, 100%): APROVADO pelo Google em 24/12, 19h21 (conferido em 25/12): "Disponível para testadores selecionados".

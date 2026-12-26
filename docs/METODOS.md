@@ -1224,3 +1224,9 @@ Prova: ESQUECI A SENHA no app Android, link aberto no Chrome, senha nova criada 
 - `assets/rec-ao-vivo.js`: WebRTC ponto a ponto SEM servidor de fora (iceServers vazio → só mesma rede); os apertos de mão vão pelo canal de avisos `bwr-<código>` (mesmo mecanismo do controle do editor, `bwc-`). Até 4 recebendo. Trocar de câmera = `replaceTrack`.
 - Receber: `rec-ver.html#CODIGO` (sem menu; parado 3 s some tudo). No OBS: Fonte de navegador com o link de "COPIAR O LINK PARA O OBS" (`?som=1#CODIGO`).
 - Teste: o canal é imitado com BroadcastChannel (`window.__BWAoVivoCliente`), a ligação de vídeo entre as duas páginas é de verdade. Página em segundo plano não anda o vídeo: `bring_to_front()` antes de medir.
+
+## Conferir o BW-Setup.exe por dentro (25/12)
+O innoextract instalado não abre a versão atual do Inno. Em Python: achar cada `zlb\x1a` no arquivo, pular 5 bytes e abrir com
+`lzma.LZMADecompressor(FORMAT_RAW, filters=[{"id":FILTER_LZMA2,"dict_size":1<<28}])`; juntar os blocos e procurar neles o `site-offline.zip` e o
+`motor/app.mjs` do pacote, byte a byte. Procurar também `PRIVATE KEY`, `sb_secret_`, `service_role` e o cabeçalho `.jks` (tem que dar zero).
+O tamanho do .exe varia alguns MB só pela compressão (1.9.98 = 49,7 MB; 1.9.99 = 52,3 MB com 39 KB a mais por dentro): comparar o tamanho ABERTO.
