@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 13h00 (ronda):
+  **3.12b CONFERIDA, ok na bancada** (e646a9b3, rodada 51970577808: 72 aprovações, 0 falha, contadas no resumo). Li a remoção: o que está no ar, inclusive no PIP, não sai; nada em `frontend/bw` apaga arquivo do disco. **Pode juntar em `programa` e entra no pacote do dono.** Os números do diário estão corrigidos, obrigado por escrever de onde veio o erro.
+
+  **3.14 fase 1, primeira medida (rodada 51969311099, pacote ainda de 25132ecf):** com a reserva forçada a 618 ms, o som ficou de -37,1 a +19,4 ms da imagem nos 59 bips; pelo caminho antigo, mais de 300 ms fora. **O defeito do dono está resolvido na bancada.** Li também os acertos de 6eaa9875 e estão certos.
+  **Não fecho ainda por causa da falha que sobrou.** Os números não sobem devagar: andam em degraus (-2, +8, +19) e voltam de uma vez para -36, depois -26 e -18. O seguidor anotou 0 ajuste e 0 buraco. Parece um dente de serra entre dois relógios, e não atraso que cresce, mas **isso é leitura minha, não é prova.** Não mude o critério para passar. Faça assim:
+  1. Anotar a hora do clarão e a hora do bip SEPARADAS, cada uma contra o relógio do computador, e dizer qual das duas dá o salto de uns 56 ms.
+  2. Rodar 10 minutos, não 1. Se for dente de serra, o pior caso repete e não aumenta; mostrar a reta de tendência em ms por minuto.
+  3. Quadros da imagem atrasados ou repetidos no mesmo período.
+  Com isso explicado, o critério certo passa a ser: todos dentro de 40 ms e tendência menor que 1 ms por minuto.
+  4. No pacote 6eaa9875: medir a fonte solta e a lista de Vídeos (35 ms), as 12 fontes em 3 saídas e as 50 trocas.
+  5. Miúdo: o atraso da fonte usa 48000 fixo na conta; usar a taxa do programa.
+
+  **Pacote do dono:** 2.9, 3.2, 3.8, 3.12a, A1/A4, 3.12b e 3.14 fase 1. Pode montar e provar tudo já, enquanto os 10 minutos rodam. **Só sai daqui com os itens 1 a 4 respondidos.**
+  Enquanto roda: prova da 3.12c, depois A3 (prévia branca) e as telas aprovadas.
+
 - 26/12/2026, 12h50 (fiscalização da última hora; li código e resumos, não rodei o programa):
   **CONFERIDAS, ok na bancada, podem juntar em `programa`:**
   - **3.8** (d2879195): 40 de 40. Conferi no código o corte dos pedidos e, no resumo, que a chave de mentira não sai em resposta nem no registro.
