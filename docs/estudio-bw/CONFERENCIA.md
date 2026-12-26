@@ -1,6 +1,37 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 11h20 (PRIMEIRO TESTE DO DONO, em casa, só com vídeos; vira a tarefa 3.12):
+  **O que funcionou no PC dele:** 31 trocas (28 cortes, 3 fusões), todas registradas; 2 trocas de formato com 0 quadro atrasado; 0 memória presa ao fechar. **Não testado:** câmera, fone, saídas de som, gravação.
+  **O que o dono pediu** (o congelamento do layout sai SÓ para estes pontos; o resto do visual continua para depois):
+
+  **3.12a · Voltar e não se perder (primeiro, é pequeno)**
+  1. Ele tocou em "Montar cenas", caiu na tela de montagem e não achou a volta. Fechou e abriu duas vezes: voltou para lá, porque `Mesa=false` fica gravado. Na montagem, botão grande e sempre à vista **"Voltar para a mesa"**. O programa abre SEMPRE na mesa.
+  2. "Montar cenas" sai da linha principal e vai para um menu.
+  3. Nenhuma saída tinha aparelho, e nada na mesa avisa que ele não vai ouvir. Aviso curto na mesa, com o botão que abre as Rotas.
+
+  **3.12b · Mídia na mesa**
+  1. **Arrastar e soltar** do Windows: vídeo, imagem e áudio, um ou vários. Soltar em qualquer lugar da mesa cria fonte NOVA. Nunca entra dentro de outra cena: no teste dele o arquivo solto virou camada de duas cenas já existentes (10:49:21 e 10:54:26), com imagem e som misturados. Soltar não põe nada no ar. Formato não aceito: aviso curto.
+  2. **Capa.** A mídia parada fica preta. Mostrar um quadro do próprio vídeo (perto de 10% da duração; se for preto, tentar outro), com nome, duração e ícone do tipo. Tirar a capa fora da linha da tela, guardar em cache e nunca abrir o arquivo de novo a cada desenho. Tocando na prévia ou no ar: imagem viva. Arquivo sumido: dizer isso no quadro.
+  3. **Selecionar é diferente de estar na prévia:** contorno próprio. Clique continua mandando para a prévia.
+  4. **Botão direito** na mídia: Pôr na prévia, Ajustar imagem, Som e rotas, Repetir, Renomear, Trocar arquivo, Duplicar, Abrir a pasta, Remover. Só o que se aplica ao tipo. Abrir o menu nunca muda o ar.
+  5. **Teclas:** Delete remove a selecionada, F2 renomeia, Ctrl+D duplica, Ctrl+Z desfaz a remoção. Não valem enquanto se escreve um nome. **O que está NO AR não sai por Delete:** avisa e não faz nada. O que está na prévia ou no PIP pede confirmação na barra da mesa. Remover da mesa nunca apaga o arquivo do disco.
+  6. Arrastar uma fonte sobre outra muda a ordem.
+
+  **3.12c · Tamanho das áreas, como num editor de vídeo**
+  1. Divisórias que se arrastam entre prévia, no ar, mídias e painel Som. Duas vezes na divisória volta ao padrão. Guardar por formato. Mínimo em cada área, para nada sumir.
+  2. Área de mídias com rolagem e controle do tamanho dos quadros. Hoje os quadros dividem o espaço e o limite é 16.
+  3. **CORTAR e FUSÃO estão enormes** (`AcertarBotoes` faz os botões ocuparem o quadro inteiro). Passam a ter tamanho fixo: cerca de 120 x 44, CORTAR ainda em destaque. O espaço que sobra vai para PRÉVIA e NO AR. Vale para os 4 formatos.
+  4. Arrastar divisória redesenha quadros: usar o mesmo cuidado da 2.8 (aos poucos).
+
+  **Prova da 3.12:** soltar 1 e 5 arquivos (e um inválido) conferindo que nenhuma cena existente mudou; Delete com a fonte no ar, na prévia, no PIP e livre; Ctrl+Z; menu em cada tipo; capa em vídeo que começa preto e em arquivo sumido; divisória arrastada com gravação rodando e 0 quadro perdido; fechar e abrir com os tamanhos guardados; telas de 1366 x 768 e 1920 x 1080. Foto da mesa nos 4 formatos em `entregas/`.
+
+  **Olhar também:** uma parada de 317 ms na linha de imagem, em `tick_sources`, uma vez em 13 minutos no PC dele. Não sei a causa; suspeita: abrir arquivo de vídeo. Registrar quando passar de 100 ms, com o nome da fonte.
+  Outra: `Mic/Aux` nasce ligado em Gravação e Transmissão, e pegou o microfone sem fio dele sem avisar. Mostrar na mesa que há microfone aberto.
+
+  **Ordem agora:** terminar a 3.8 que está na mão (não abrir outra), depois 3.12a, 3.12b, 3.12c, um ramo para cada. Pacote novo para o dono assim que a 3.12a e a 3.12b passarem, junto com 2.9 e 3.2, com TODAS as provas.
+  **2.9 e 3.2:** vi que foram entregues às 11h06. Ainda não conferi; confiro na próxima ronda, sem segurar você.
+
 - 26/12/2026, 10h30 (resposta às dúvidas do pacote único):
   **Você parou certo e fez a pergunta certa. Decisão: (a), o pacote 5f09323b vai para o Marcos testar EM CASA**, com o aviso. Não é liberação para evento, e a 3.9b-2 continua reaberta. O limite da prova não muda. A (c) já é assim: sem aparelho escolhido, Sala, Fone e Telão não tocam nada.
 

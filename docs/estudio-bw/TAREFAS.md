@@ -45,6 +45,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.7 | PIP e vinheta animada | CONSTRUTOR | 3.6 | entregue (26/12, 08h20: entregas/3.7-pip-e-vinheta.md; pacote f394da80, SHA-256 37c1cec8…; 81 de 81). CONFERIDA (ronda 8) e JUNTADA em `programa` (5f09323b). Sem prova com câmera nem com vinheta de verdade |
 | 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE · **entregue em 26/12, 11h10** (entregas/3.2-nome-logo-cronometro.md; pacote 2aaabbbc; 38 de 38; faltam as provas antigas nesse pacote) |
 | 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE |
+| 3.12 | Mesa de uso: voltar sem se perder (a), arrastar, capa, botão direito e teclas (b), divisórias e botões menores (c) | CONSTRUTOR | 3.8 | pedida pelo dono no primeiro teste; liberada em 26/12, 11h20 (CONFERENCIA) |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |
