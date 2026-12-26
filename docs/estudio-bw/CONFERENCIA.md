@@ -1,6 +1,24 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 23h55: **ORDEM DA NOITE (o dono autorizou o líder a coordenar direto na conversa do construtor até de manhã).**
+  Muda só o ritmo, não as regras: **nesta noite o construtor NÃO fica parado esperando a conferência.** Terminou uma tarefa, entrega, e começa a próxima em ramo novo, em cima do anterior. Uma de cada vez.
+  O líder confere durante a noite. Correção do líder passa na frente da tarefa em andamento. Nada entra em `programa` antes do "ok" escrito aqui.
+
+  **Fila:**
+  1. **2.8** até o fim (provas 2.2 a 2.5 no pacote novo, 0 falha).
+  2. **3.9b-1, motor das rotas de som.** Cada fonte de som liga ou desliga em cada uma das 6 misturas (Gravação, Transmissão, Reunião, Sala, Fone, Telão), com subida e descida de 10 a 20 ms, sem estalo. Mudar uma rota não mexe nas outras. Salva com o evento. Nunca capturar "o som do PC inteiro" por padrão. Reunião fica marcada "pelo microfone da interface" e não finge que envia.
+     Prova na bancada: tons conhecidos em cada fonte, gravação com as trilhas separadas; em cada trilha só os tons ligados (os desligados abaixo de -60 dB); medir o salto entre amostras na hora de ligar e desligar e comparar com o corte seco; sincronia igual antes e depois.
+  3. **3.9b-2, cada mistura num aparelho.** Sala, Fone e Telão em aparelhos diferentes, partindo do monitor do próprio OBS. Aparelho que some não derruba o programa nem as outras saídas, e volta sozinho. Registrar o atraso. A máquina do GitHub pode não ter aparelho de som: dizer o que ficou sem prova e deixar pronto um roteiro para o PC do dono, sem rodar nele.
+  4. **3.9b-3, painel Rotas simples**, no tema que já existe (desenho aprovado em 24/12), com as travas Zoom → Reunião e Interface → Sala.
+  5. **3.11a, janela Ajustar imagem:** corte, zoom, cor e recorte de fundo com verde, com os filtros que já vêm no OBS. Mexer na prévia não muda o que está no ar até aplicar.
+  6. **3.6, vídeos e playlist**, se der tempo.
+
+  **Onde pode mexer:** de preferência só em `frontend/bw` e em plugin nosso. Se a rota precisar mesmo de mudança no som da `libobs`, escrever antes o porquê e o tamanho da mudança em `entregas/`, fazer em commit separado e seguir; o líder decide se entra. Captura, codificador e `libobs-d3d11`: não.
+  **Continua valendo:** tela congelada; repositório público, então nenhum segredo nem dado do dono; NDI, Teams e Zoom só na etapa 5; nada instalado nem aberto no PC do dono; nada de transmissão pública, conta, compra ou lançamento.
+  **Para e escreve a dúvida se:** a mesma falha voltar 3 vezes, a tarefa pedir algo da lista acima ou uma prova só passar afrouxando o limite. Aí pula para a próxima que não dependa dela.
+  **Cada entrega:** commit, SHA-256, tabela das provas, o que NÃO foi provado. Diário a cada tarefa.
+
 - 25/12/2026, 23h30: **DECISÃO DO DONO: "por enquanto vamos construir o motor e depois ajusto layout".**
   1. A tela atual fica CONGELADA como está: nada de mexer em cor, letra, espaço ou posição até o dono pedir. Ela não está aprovada como final. Defeito que atrapalha o uso (botão coberto, texto ilegível) ainda se conserta.
   2. A ORDEM 2.8 (23h25) continua valendo inteira: é motor.

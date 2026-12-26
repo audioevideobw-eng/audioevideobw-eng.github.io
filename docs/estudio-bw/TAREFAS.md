@@ -33,7 +33,10 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 2.5 | Pacote, créditos e licenças | CONSTRUTOR | 2.2 | pronto com pendências escritas (25/12: entregas/2.5-pacote-licencas-e-creditos.md, 22 conferências, 0 falha); CONFERIDA (25/12, 19h15) |
 | 2.7 | Acertos da conferência de 25/12, 19h15 (itens 1 a 5 e 8) e pacote novo | CONSTRUTOR | 2.2b, 2.3, 2.4, 2.5 | pronto na bancada, esperando conferência (25/12 noite: entregas/2.7-acertos-do-lider-e-pacote-novo.md; pacote fbfee1fc, SHA-256 49e7c7dc…; provas 2.2, 2.3, 2.4 e 2.5 repetidas sem falha) |
 | 2.6 | Conferir a etapa 2 | LÍDER, com o DONO olhando a tela | 2.2 a 2.5 | bancada conferida; FECHADA (25/12, 23h25): passou em todos os limites no PC do dono; entregas/2.6-resultados |
-| 2.8 | Troca de formato mais leve, contagem na abertura e proposta do Firewall | CONSTRUTOR | 2.7 | liberada (CONFERENCIA de 25/12, 23h25) |
+| 2.8 | Troca de formato mais leve, contagem na abertura e proposta do Firewall | CONSTRUTOR | 2.7 | em andamento (CONFERENCIA de 25/12, 23h25) |
+| 3.9b | Rotas de som: motor, aparelhos e painel (nesta ordem) | CONSTRUTOR | 2.8 | liberada na ORDEM DA NOITE (25/12, 23h55) |
+| 3.11a | Janela Ajustar imagem | CONSTRUTOR | 3.9b | liberada na ORDEM DA NOITE |
+| 3.6 | Vídeos e playlist | CONSTRUTOR | 3.11a | liberada na ORDEM DA NOITE, se der tempo |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |
