@@ -1,5 +1,5 @@
-﻿=== PROVA 2.5 em 2026-12-26 03:31:10Z ===
-pacote do commit fee0496bd5a8375fa12dc5ad0c330e1866f60141
+﻿=== PROVA 2.5 em 2026-12-26 04:21:47Z ===
+pacote do commit 73d02990b7f997f2d343241d4408e664f10b1cc0
   2094 arquivos; 87 binarios (.dll, .exe, .pyd)
 --- 2. licencas, creditos e endereco do codigo
 [PASSOU] existe a pasta licencas na raiz do pacote 
@@ -15,7 +15,7 @@ pacote do commit fee0496bd5a8375fa12dc5ad0c330e1866f60141
 [PASSOU] LEIA-ME.txt na raiz 
 [PASSOU] LEIA-ME diz que e versao modificada do OBS Studio 32.2.2, com data 
 [PASSOU] LEIA-ME da o endereco do codigo-fonte 
-[PASSOU] LEIA-ME traz o commit exato deste pacote (fee0496bd5a8375fa12dc5ad0c330e1866f60141)
+[PASSOU] LEIA-ME traz o commit exato deste pacote (73d02990b7f997f2d343241d4408e664f10b1cc0)
 [PASSOU] LEIA-ME diz a licenca e que nao ha garantia 
 [PASSOU] LEIA-ME diz que nao e feito nem apoiado pelo OBS Project 
 [PASSOU] LEIA-ME nao promete o que nao tem (NDI, Zoom) 

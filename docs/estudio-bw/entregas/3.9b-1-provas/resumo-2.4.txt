@@ -1,4 +1,4 @@
-﻿=== PROVA 2.4 em 2026-12-26 03:27:05Z ===
+﻿=== PROVA 2.4 em 2026-12-26 04:17:47Z ===
 maquina sem placa de video
 --- A. mesa e formatos
 [PASSOU] BW abriu com a mesa e continua aberto 
@@ -104,34 +104,34 @@ maquina sem placa de video
 [PASSOU] fechou sozinho depois de adicionar e tirar fontes 
 [PASSOU] ao abrir de novo, a imagem adicionada continua na mesa 
 --- C. gravacao de 60 s, mesa desligada
-  mesa desligada (controle): quadros gravados=2039; atraso de desenho=552 (26.8%); pulados na codificacao=0 (linha ausente)
+  mesa desligada (controle): quadros gravados=2041; atraso de desenho=776 (37.7%); pulados na codificacao=0 (linha ausente)
 --- C. gravacao de 60 s, parado
 [PASSOU] gravacao comecou (parado) 
   tentativa 1: sim clicado 4.2 s depois da pergunta
 [PASSOU] encerrar a gravacao pede confirmacao (parado) 
 [PASSOU] a gravacao encerrou depois do sim (parado) 
-  parado : trocas de formato pedidas=0, registradas=0; quadros gravados=2343; atraso de desenho=307 (13.0%); pulados na codificacao=0 (linha ausente)
+  parado : trocas de formato pedidas=0, registradas=0; quadros gravados=2362; atraso de desenho=531 (22.3%); pulados na codificacao=0 (linha ausente)
 [PASSOU] trocar de formato nao mudou o que estava no ar (parado) (0 trocas de cena no registro)
-[PASSOU] arquivo gravado existe (parado) (2026-12-26 03-37-13.mp4, 58556431 bytes)
+[PASSOU] arquivo gravado existe (parado) (2026-12-26 04-28-06.mp4, 59032256 bytes)
 --- C. gravacao de 60 s, trocando
 [PASSOU] gravacao comecou (trocando) 
 [PASSOU] encerrar a gravacao pergunta dentro da mesa, em portugues 
 [PASSOU] com a pergunta aberta da para cortar 
 [PASSOU] sem resposta, a pergunta some e a gravacao continua 
-  tentativa 1: sim clicado 4.1 s depois da pergunta
+  tentativa 1: sim clicado 4.2 s depois da pergunta
 [PASSOU] encerrar a gravacao pede confirmacao (trocando) 
 [PASSOU] a gravacao encerrou depois do sim (trocando) 
-  trocando : trocas de formato pedidas=16, registradas=17; quadros gravados=3713; atraso de desenho=615 (16.5%); pulados na codificacao=0 (linha ausente)
+  trocando : trocas de formato pedidas=12, registradas=13; quadros gravados=3756; atraso de desenho=963 (25.5%); pulados na codificacao=0 (linha ausente)
 [PASSOU] trocar de formato nao mudou o que estava no ar (trocando) (0 trocas de cena no registro)
-[PASSOU] arquivo gravado existe (trocando) (2026-12-26 03-39-14.mp4, 92866358 bytes)
+[PASSOU] arquivo gravado existe (trocando) (2026-12-26 04-30-08.mp4, 93943450 bytes)
 --- E. troca de formato: contagem por troca (maquina sem placa de video: serve para comparar, nao para aprovar)
-  rodada 1 (de uma vez): 24 trocas no registro; 0 quadros atrasados em 720 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  rodada 1 (de uma vez): 24 trocas no registro; 0 quadros atrasados em 721 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 [PASSOU] o registro conta os quadros de cada troca, uma linha por troca (de uma vez, rodada 1) 
 [PASSOU] de uma vez: nenhum quadro e pausado (rodada 1) 
 [PASSOU] os 10 s depois de abrir ficam fora de Quadros perdidos (rodada 1) (0 quadros atrasados no arranque ficaram fora)
 [PASSOU] trocar de formato 24 vezes nao mudou o que estava no ar (rodada 1) 
 [PASSOU] fechou sozinho depois das trocas (rodada 1) 
-  rodada 2 (aos poucos): 24 trocas no registro; 0 quadros atrasados em 720 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  rodada 2 (aos poucos): 24 trocas no registro; 0 quadros atrasados em 721 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 [PASSOU] o registro conta os quadros de cada troca, uma linha por troca (aos poucos, rodada 2) 
 [PASSOU] aos poucos: depois de cada troca todos os quadros voltam a ser desenhados (10, ou 9 no Corte direto) (rodada 2) (24 voltas: 9, 10)
 [PASSOU] os 10 s depois de abrir ficam fora de Quadros perdidos (rodada 2) (0 quadros atrasados no arranque ficaram fora)
@@ -143,12 +143,12 @@ maquina sem placa de video
 [PASSOU] os 10 s depois de abrir ficam fora de Quadros perdidos (rodada 3) (0 quadros atrasados no arranque ficaram fora)
 [PASSOU] trocar de formato 24 vezes nao mudou o que estava no ar (rodada 3) 
 [PASSOU] fechou sozinho depois das trocas (rodada 3) 
-  rodada 4 (aos poucos): 24 trocas no registro; 0 quadros atrasados em 720 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  rodada 4 (aos poucos): 24 trocas no registro; 0 quadros atrasados em 721 (0.00 por troca; pior troca: 0); por troca: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 [PASSOU] o registro conta os quadros de cada troca, uma linha por troca (aos poucos, rodada 4) 
 [PASSOU] aos poucos: depois de cada troca todos os quadros voltam a ser desenhados (10, ou 9 no Corte direto) (rodada 4) (24 voltas: 9, 10)
 [PASSOU] os 10 s depois de abrir ficam fora de Quadros perdidos (rodada 4) (0 quadros atrasados no arranque ficaram fora)
 [PASSOU] trocar de formato 24 vezes nao mudou o que estava no ar (rodada 4) 
 [PASSOU] fechou sozinho depois das trocas (rodada 4) 
-  TOTAL de uma vez: 0 quadros atrasados em 48 trocas (0.00 por troca; 0.000% de 1440 quadros)
-  TOTAL aos poucos: 0 quadros atrasados em 48 trocas (0.00 por troca; 0.000% de 1440 quadros)
+  TOTAL de uma vez: 0 quadros atrasados em 48 trocas (0.00 por troca; 0.000% de 1441 quadros)
+  TOTAL aos poucos: 0 quadros atrasados em 48 trocas (0.00 por troca; 0.000% de 1442 quadros)
 === FIM: 0 falha(s) ===
