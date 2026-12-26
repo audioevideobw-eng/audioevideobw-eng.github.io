@@ -46,6 +46,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.2 | Nome e cargo, logo e cronômetro | CONSTRUTOR | 3.7 | liberada na ORDEM DA NOITE · **entregue em 26/12, 11h10** (entregas/3.2-nome-logo-cronometro.md; pacote 2aaabbbc; 38 de 38; faltam as provas antigas nesse pacote) |
 | 3.8 | Stream Deck e atalhos | CONSTRUTOR | 3.2 | liberada na ORDEM DA NOITE |
 | 3.12 | Mesa de uso: voltar sem se perder (a), arrastar, capa, botão direito e teclas (b), divisórias e botões menores (c) | CONSTRUTOR | 3.8 | pedida pelo dono no primeiro teste; liberada em 26/12, 11h20 (CONFERENCIA) |
+| 3.13 | Tela "Montar cena" nossa, no lugar da montagem do OBS (3.13a: lista das telas que ainda são do OBS) | LÍDER desenha, DONO aprova, CONSTRUTOR programa | 3.12 e desenho aprovado | 3.13a liberada; tela espera desenho (CONFERENCIA 26/12, 11h30) |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |

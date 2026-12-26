@@ -1,6 +1,15 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 11h30: **DECISÃO DO DONO, muda a de 25/12 23h30: o layout volta a ser feito JUNTO com cada recurso.** Ele abriu a parte de cenas e viu o OBS, não o nosso programa.
+  1. **O congelamento acabou.** Tarefa nova só fecha com o motor provado E a tela dela na cara BW, com foto em 1366 x 768 e 1920 x 1080. Botão simples "para ajustar depois" não vale mais.
+  2. **Quem desenha é o líder, quem aprova é o dono, ANTES de programar.** Onde já há desenho aprovado em `desenho/` (mesa e formatos, Rotas, Equipamento, Ajustar imagem), siga esse desenho, inclusive o que ficou de fora de propósito na 3.9b-3. Os pedidos dele de hoje (3.12) valem por cima do desenho antigo: CORTAR e FUSÃO pequenos, divisórias.
+  3. **3.13 · Tela "Montar cena" nossa.** A tela de montagem do OBS (Cenas, Fontes, Mixer, Transições, Controles) deixa de aparecer para o operador. Não basta trocar cor: é outra tela, ligada à mesa. **Não programar ainda:** o desenho vem do líder, com as observações do teste do dono, e passa pelo "sim" dele. Até lá, a 3.12a resolve a volta.
+  4. **Preciso de você, sem parar a fila:** a lista de TODAS as janelas e menus que ainda são do OBS e que o operador alcança (Configurações, Propriedades, Filtros, avisos, menus de botão direito, escolha de fonte), cada uma com foto, de onde se abre e uma sugestão: esconder, vestir ou refazer. Em `entregas/3.13a-telas-que-ainda-sao-do-obs.md`.
+  5. Créditos do OBS e a licença GPL continuam na tela Sobre. Isso não sai.
+
+  **Ordem:** 3.8, 3.12a, 3.12b, 3.12c, com a lista do ponto 4 no meio, quando houver espera de prova. Depois, o acerto de tela das entregas prontas (Rotas, Vídeos, PIP e vinheta, nome e cargo), uma de cada vez, com desenho aprovado.
+
 - 26/12/2026, 11h20 (PRIMEIRO TESTE DO DONO, em casa, só com vídeos; vira a tarefa 3.12):
   **O que funcionou no PC dele:** 31 trocas (28 cortes, 3 fusões), todas registradas; 2 trocas de formato com 0 quadro atrasado; 0 memória presa ao fechar. **Não testado:** câmera, fone, saídas de som, gravação.
   **O que o dono pediu** (o congelamento do layout sai SÓ para estes pontos; o resto do visual continua para depois):
