@@ -45,7 +45,7 @@ with sync_playwright() as p:
         bt = pg.locator("#mtBaixar")
         ok(bt.get_attribute("href") == "materiais/co-1.pdf" and bt.get_attribute("download") == "brightway-co-1.pdf", "botão BAIXAR aponta para o PDF certo")
         y = bt.bounding_box()["y"]
-        ok(bt.is_visible(), f"BAIXAR à vista, depois do vídeo e do app — ordem pedida pelo dono em 25/12 (y={int(y)})")
+        ok(y < 860, f"BAIXAR já aparece na 1ª tela, logo depois do vídeo (y={int(y)})")
         with pg.expect_download() as dl: bt.click()
         caminho = dl.value.path(); ok(open(caminho, "rb").read().startswith(b"%PDF"), "baixou o PDF de verdade com um toque")
         ok(pg.locator('a[href="academia.html#a=co-1"]').count() == 1, "link VER A AULA")
@@ -56,7 +56,7 @@ with sync_playwright() as p:
         ok(not any(x in txt for x in ("grátis", "gratis", "play store", "app store", "automático", "r$")), "propaganda sem 'grátis', loja, 'automático' ou preço")
         ok(pg.locator('a[href*="instagram.com/bwhubpro"]').count() == 1 and pg.locator('a[href*="youtube.com/channel/"]').count() == 1, "convite: Instagram e YouTube")
         ordem = pg.evaluate("[...document.querySelectorAll('#mtPagina>section')].map(s=>s.className.split(' ')[0])")
-        ok(ordem == ["bv", "bv-app", "mt-hero", "mt-lista", "mt-conv"], f"ordem vídeo → app → material → mais → convite ({ordem})")
+        ok(ordem == ["bv", "mt-hero", "bv-app", "mt-lista", "mt-conv"], f"ordem vídeo → material → app → mais → convite ({ordem})")
         ok(pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "nada passa da largura")
         # não pronto
         pg.goto(BASE + "materiais.html?m=zero-2"); pg.wait_for_selector(".mt-hero")
