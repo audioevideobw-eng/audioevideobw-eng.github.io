@@ -1,19 +1,19 @@
 {
- "versao": "1.9.99",
- "data": "25/12/2026",
+ "versao": "2.0.0",
+ "data": "26/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "eb0f5fef614d92140d0a7e56bb59037b8f4706193dfb46d8f693f9fd9e89469b",
- "bytes": 87659115,
+ "sha256": "9459f06ebc313756f6addfea025ff1d45d5a5bfa2ff238abefd6067ac08cb859",
+ "bytes": 87657107,
  "novidades": [
   {
-   "titulo": "Letras sempre legíveis",
-   "texto": "Botões e textos com a cor certa em todos os 37 modos de aparência, no claro e no escuro.",
-   "abrir": "plataforma"
+   "titulo": "Editor de fotos com janela Exportar",
+   "texto": "Escolha o tamanho original, JPG, ou PNG sem perda e com fundo transparente.",
+   "abrir": "fotos"
   },
   {
-   "titulo": "BW Academia com vídeo de boas-vindas",
-   "texto": "O vídeo abre a página e o material para baixar vem logo depois dele.",
-   "abrir": "plataforma"
+   "titulo": "Antes e depois no canto de baixo",
+   "texto": "O olho do editor de fotos ficou perto do dedo no celular.",
+   "abrir": "fotos"
   }
  ]
 }
