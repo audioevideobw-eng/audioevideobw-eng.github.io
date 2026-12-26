@@ -1,6 +1,19 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 23h30: **DECISÃO DO DONO: "por enquanto vamos construir o motor e depois ajusto layout".**
+  1. A tela atual fica CONGELADA como está: nada de mexer em cor, letra, espaço ou posição até o dono pedir. Ela não está aprovada como final. Defeito que atrapalha o uso (botão coberto, texto ilegível) ainda se conserta.
+  2. A ORDEM 2.8 (23h25) continua valendo inteira: é motor.
+  3. **Com a 2.8 conferida, a ETAPA 3 abre sem esperar a aprovação do layout.** Uma tarefa de cada vez, com botão simples no tema que já existe, nesta ordem:
+     a) 3.9 rotas de som e imagem sem cabo virtual (ligar e desligar com subida e descida de 10 a 20 ms, sem estalo);
+     b) 3.11 ajustar imagem: corte, zoom, cor e recorte de fundo com verde;
+     c) 3.6 vídeos e playlist;
+     d) PIP e 3.7 vinheta animada;
+     e) nome e cargo, logo e cronômetro;
+     f) 3.8 Stream Deck e atalhos.
+     Celular como câmera e controle pelo celular seguem para depois da primeira versão (lista fechada).
+  4. Cada tarefa para na conferência do líder e, quando depende de aparelho, num teste curto no PC do dono. A primeira prova com câmera e placa de captura de verdade é marcada junto com a 3.9.
+
 - 25/12/2026, 23h25: **2.6 FECHADA: a mesa passou em todos os limites no PC do dono (pacote fbfee1fc).** T1 e T2 repetidas: 36 trocas de formato e 37 cortes em cada uma, sem travar; gravações abrem.
   | | Processador | Placa 3D | Perda T1 / T2 ou P1 / P2 |
   |---|---|---|---|
