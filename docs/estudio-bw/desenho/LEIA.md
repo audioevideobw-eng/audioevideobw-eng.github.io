@@ -24,7 +24,7 @@ Na mesa, a barra "Arraste a divisória" só imita o gesto: no programa é a pró
 | Tela | Desenho | Foto | Tarefa |
 |---|---|---|---|
 | Mesa (com MOVER, TELA PRETA e os atalhos novos) | MesaNova.dc.html | 1-mesa.png | 3.12c |
-| Montar cena: camadas, máscaras, bordas, fundos | MontarCena.dc.html | 7, 7b e 7c-montar-cena | 3.13b |
+| Montar cena: camadas, máscaras, bordas, fundos | MontarCena.dc.html | 7, 7b e 7c-montar-cena; 7d e 7e-cena-completa | 3.13b |
 | GC | GC.dc.html | 8-gc.png | 3.16 |
 | Saídas de vídeo | SaidasVideo.dc.html | 9-saidas-de-video.png | 3.17 |
 | Projeto do evento | Projeto.dc.html | 10-projeto.png | 3.18 |

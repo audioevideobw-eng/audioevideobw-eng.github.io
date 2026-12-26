@@ -1,6 +1,8 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 14h55: **3.13b ganhou dois modelos, pedidos pelo dono; são os primeiros da lista.** "Completa, pessoa à esquerda" e "Completa, pessoa à direita": fundo, conteúdo grande, palestrante em pé com máscara, Libras no canto de baixo do mesmo lado, logo, AO VIVO e GC. Nada cobre o conteúdo nem a Libras. Fotos 7d e 7e; medidas no MontarCena.dc.html. A prova das 7 camadas usa esta cena.
+
 - 26/12/2026, 14h45: **ORDENS DA TARDE. Desenhos novos, envio autorizado pelo dono (14h29).**
   **Não pare o que está aberto.** Primeiro o pacote do dono 2, com as condições da ronda das 14h05. Depois, nesta ordem:
   3.12c, 3.13b (Montar cena), 3.16 (GC), 3.17 (Saídas de vídeo), B6, B2, B3, B4, 3.18 (Projeto). Uma por vez. Esta ordem vale no lugar da anterior.
