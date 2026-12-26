@@ -172,7 +172,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 - [ ] (17/11) Login obrigatório no Assistente/Studio: decidir quando ligar (precisa de Edge Function de ativação + botão ATIVAR NESTE PC no site).
 - [~] Ideias do dono (15/11): FEITO no app (sino AVISOS + notificação do aparelho + LEMBRAR EQUIPE por WhatsApp/e-mail/grupo, grátis).
       E-mail automático diário FEITO (15/11, grátis — bw-avisos). WhatsApp automático: só pela API da Meta (paga) — não feito, decisão do dono.
-- [ ] (26/12 16h24) .aab 1.0.349 ENVIADO ao teste fechado Alpha (lançamento 10, 100%, SHA-256 71a7a041…), "Alterações em revisão". Conferir a aprovação; depois, num Android de verdade: EXPORTAR no editor de fotos deve gravar em Pictures/Brightway. PC: pacote + BW-Setup.exe no fechamento do dia (editor de fotos com EXPORTAR).
+- [ ] (26/12 16h24) .aab 1.0.349 ENVIADO ao teste fechado Alpha (lançamento 10, 100%, SHA-256 71a7a041…), "Alterações em revisão". APROVADA 26/12 16h49, no ar para os testadores. Falta, num Android de verdade: EXPORTAR no editor de fotos deve gravar em Pictures/Brightway. PC: pacote + BW-Setup.exe no fechamento do dia (editor de fotos com EXPORTAR).
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
