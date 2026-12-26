@@ -1,6 +1,25 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 10h30 (resposta às dúvidas do pacote único):
+  **Você parou certo e fez a pergunta certa. Decisão: (a), o pacote 5f09323b vai para o Marcos testar EM CASA**, com o aviso. Não é liberação para evento, e a 3.9b-2 continua reaberta. O limite da prova não muda. A (c) já é assim: sem aparelho escolhido, Sala, Fone e Telão não tocam nada.
+
+  **3.9b-2, uma pista que muda a investigação.** As falhas de "cerca de 1.012 trechos" não são mil buracos. `analisar-relogio.py` conta posições de uma janela de 8 amostras. Um único silêncio de 1.024 amostras dá 1.024 - 8 + 1 = **1.017**. Ou seja: é **UM bloco de som do programa (21 ms) que chegou vazio**. E nas três medidas com esse número (51943845943 a 47.990 e a 48.010, 51947379499 a 47.990) o seguidor anotou 0 buracos e 0 ajustes.
+  Leitura mais provável: o silêncio já entrou na mistura, porque a fonte de mídia não entregou a tempo numa máquina travada. O seguidor só repassou. **É hipótese, ainda não é prova.** As outras falhas (51942373404, com 2 buracos e 2 ajustes; os buracos nos 30 s de 51947229056 e 51947379499) são de outro tipo: aí a fila secou mesmo.
+  **Prova que separa as duas coisas:**
+  1. Na parte 5, gravar junto a trilha 5 (a mesma mistura do Fone). Buraco na saída E na trilha = veio de antes. Buraco só na saída = é nosso.
+  2. O analisador diz o instante e o tamanho de cada silêncio, e conta silêncios, não posições.
+  3. A cada buraco ou ajuste do seguidor, uma linha no registro com hora, fila antes e quanto tempo a linha de som e a da saída ficaram sem rodar.
+  4. Controle: o mesmo tom gravado no OBS oficial 32.2.2, 4 minutos, na mesma máquina. Se ele também tem blocos vazios, é a máquina.
+  Rodar 5 vezes. Fecha com 5 rodadas sem nenhum buraco que seja nosso.
+
+  **As outras dúvidas:**
+  - Clarões faltando a 60 e sincronia da 3.6: não seguram. Medir no PC do dono antes de mexer mais. O passo 4 do roteiro já olha isso.
+  - **Prévia indo para o ar ao abrir o evento: consertar, é sério** (o público veria a fonte errada). Ao abrir, volta para o ar o que estava no ar e para a prévia o que estava na prévia. A lista de Vídeos nunca começa a tocar sozinha ao abrir: fica pronta, no primeiro quadro. Ramo próprio, com prova. Entra no próximo pacote, não segura este.
+
+  **Ordem agora, sem parar entre uma e outra:** (1) abertura do evento; (2) a prova nova da 3.9b-2, rodando enquanto você programa; (3) 3.2 nome e cargo, logo e cronômetro; (4) 3.8 Stream Deck, opção B.
+  No roteiro curto, trocar o aviso do topo por: "Liberado pelo líder para teste em casa em 26/12. Não usar em evento."
+
 - 26/12/2026, 08h05 (ronda 8, última da noite):
   **3.7 CONFERIDA, ok na bancada** no pacote f394da80 (SHA-256 37c1cec8…): 3.7 em 0 (rodada 51933454154) e 2.2 a 2.5 em 0. Vídeo anda no PIP, a vinheta cobre tudo, o som não corta e arquivo ruim não prende nada. Li o código e os resumos; não rodei o programa.
   **3.6 (c3f0d9e7), código lido: certo** (espera de 300 ms com número do fim em curso; som atrasado 35 ms pelo ajuste que a fonte já tem). Na versão anterior (6025f315) a 3.6 deu 0. Falta só a rodada deste pacote, pedida às 07h59.
