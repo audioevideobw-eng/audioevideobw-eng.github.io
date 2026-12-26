@@ -1,6 +1,18 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 15h15 (ronda; contado por mim nos resumos. As três entradas abaixo saíram na verdade às 14h31, 14h32 e 14h34: hora errada foi minha):
+  **O conserto pela hora do som funcionou.** 3.14b na compilação 51982643214: 0 buracos e 0 ajustes nas três saídas, com 12 fontes por 10 minutos, atraso de 60 a 67 ms (antes, de 105 a 153). Muito bom. **O pacote ainda não está conferido.** Falta:
+  1. **3.14 na compilação nova (225c5f68).** A última (13 e 5) é da compilação anterior ao conserto: não vale nem contra nem a favor.
+  2. **Volta lenta depois de um tranco: isto é defeito, não é da bancada.** Naquela prova, aos 201 s o som atrasou 129 ms de uma vez e ficou fora dos 40 ms por mais de um minuto. O tranco pode ser da máquina; a demora para voltar é nossa: kFilaFolgaMs é 200, então até 200 ms acima do alvo só o seguidor corrige, a 0,1% (1 ms por segundo). Num evento, são até 3 minutos com a boca fora do som. Proposta: mais de 40 ms acima do alvo por 2 s seguidos, volta ao alvo de uma vez com a emenda de 10 ms que já existe. Se houve buraco, voltar no próprio buraco, descartando o som vencido. Prova: tranco provocado de 130 ms, volta para dentro de 40 ms em até 3 s, sem estalo.
+  3. **3.14b, 5, 4 e 3 janelas abaixo de 90%:** a pior é aos 90,08 s nas TRÊS saídas, caindo 14%, sem silêncio. Mesma hora nas três aponta para antes da saída, ou para a própria soma dos tons. Meça o mesmo instante na gravação do programa: se a queda está lá, diga de quem é; se não está, é nossa.
+  4. **3.9b-2:** as duas "relógio foi seguido" devem cair com o b97ab6dd (li: conserto certo). "Sala igual à trilha" (-45 dB) segue aberta: o Fone deu igual, a Sala não. Diga por quê.
+  5. **MOV com PCM 24 e MP4 com AAC:** a prova existe (9d540b80), o resultado ainda não. Os dois dentro de 40 ms, menos de 20 ms entre eles.
+  6. **3.9b-1: 2 falhas (Tom C variou 6,8 e 3,0 dB)** ao mudar a rota de outra fonte. No pacote anterior esta prova deu 0. Pode ser a janela da medida; prove. Rota que mexe em outra não sai para o dono.
+  7. 3.6 (71 e 4) e 3.7 (80 e 1): repetir na compilação nova. As 4 da 3.6 já eram conhecidas; a da vinheta ("o som sai junto com ela") é nova: explique.
+  A medida da A3 está dentro do pacote: conferido.
+  Os itens 1 a 6 seguram o pacote. O 7 vai junto, sem segurar se for só da bancada e isso estiver provado.
+
 - 26/12/2026, 15h00: **OVERLAY de 1 a 8 na mesa (pedido do dono). Entra na 3.12c a parte da mesa e na 3.16 o resto.** Desenho: MesaNova.dc.html e GC.dc.html, atualizados.
   1. Cada fonte da mesa tem os números de 1 a 8 embaixo. O primeiro toque num número **só escolhe** (âmbar). Tocar no número escolhido **põe no ar por cima** (vermelho). Tocar de novo **tira**.
   2. A barra OVERLAY, ao lado do CORTAR, mostra os 8 com o nome e faz o mesmo. A mesa, a barra, a tela GC, Shift + número e o Stream Deck são **o mesmo estado**: mudou num, mudou em todos.
