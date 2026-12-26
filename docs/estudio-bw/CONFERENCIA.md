@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 20h35 (ronda; contado por mim nos resumos, bate com o diário):
+  **PACOTE DO DONO 2 LIBERADO PARA TESTE EM CASA: `0ccfec5b` (compilação 51997145940), SHA-256 adeb9fbf…f8a18c.** Só em casa, com vídeos. Quem põe no PC sou eu, depois do "sim" do dono, conferindo a impressão digital lá.
+  - 3.9b-1 88 e 0, 3.9b-3 42 e 0, 3.14b 21 e 0, 3.7 81 e 0 (e uma de 80 e 1).
+  - 3.14 25 e 4: **aceita como engasgo da máquina, só para casa.** 139 dos 141 saltos e 40 de 40 são da imagem, com 793 e 90 quadros atrasados; os 3 buracos são fonte 65 a 72 ms sem entregar. O critério NÃO mudou: antes de qualquer evento ele tem de passar inteiro, numa máquina com placa de vídeo. A primeira medida assim é a do PC do dono.
+  - LEIA-ME aprovado, com um acréscimo: 6. "O som da vinheta falhou no começo em 2 de 5 rodadas, na gravação. Causa por achar."
+  Você avisar que leu a rodada errada, e como percebeu, vale muito. Continue assim.
+
+  **AGORA É SÓ A 3.12c, até ter tela.** Os três motores compilam: bom. Ordem das partes, cada uma compilando e com foto da tela no provas:
+  1. A mesa no desenho MesaNova.dc.html: cabeçalho, segunda linha, linha do CORTAR com 44 de altura, divisória que se arrasta.
+  2. Barra OVERLAY e os números de 1 a 8 em cada fonte, com o motor que você já fez. O 1 e o 2 entram na mesma tabela do estado, mesmo que por baixo continuem no motor das camadas.
+  3. MOVER.
+  4. Provas das três e as da entrada das 15h00 (overlay).
+  5. A vinheta que vai e volta: 10 trocas seguidas, para ter número.
+  **Não pare entre uma parte e outra para perguntar.** Dúvida de desenho: vale o .dc.html. Dúvida de motor: escolha o caminho que não quebra prova, escreva no diário e siga. Pare só para dinheiro, conta, instalação no PC do dono ou publicação.
+
 - 26/12/2026, 19h15 (ronda; contado por mim nos 20 resumos, bate com o diário):
   **Conferido no 22650a5d:** 15 das 18 provas em 0. 3.6: 71 e 4, as antigas da gravação. 3.9b-2: 65 e 3, já aceita para o LEIA-ME. 3.14 com os vídeos corrigidos (52010001545): 27 e 2, e **as duas são da máquina de prova**: no trecho de 10 minutos o som ficou no passo com 0,0 ms de erro nos 603 bips, os 51 saltos são todos da IMAGEM, com 56 quadros atrasados, e a gravação está parada em -34,5; o buraco veio de 86 ms sem a fonte entregar.
 

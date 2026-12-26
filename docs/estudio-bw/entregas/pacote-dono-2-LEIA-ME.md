@@ -23,6 +23,7 @@
 3. **Microfone e interface de som por muito tempo: ainda não provado.** O teste longo foi com vídeos.
 4. **Na gravação, na máquina de prova,** o som da lista de Vídeos fica de 30 a 60 ms antes da imagem. No PC do dono o líder mediu 0.
 5. O botão TELA PRETA, o MOVER, o overlay de 1 a 8 e a mesa no desenho novo **não estão neste pacote**.
+6. **Som da vinheta na gravação:** falhou no começo em 2 de 5 rodadas da prova. Causa por achar.
 
 ## O que pedimos para olhar no teste
 - Pôr um vídeo no ar com caixa de som ligada na saída Sala: a boca bate com o som? Depois de 10 minutos também?
