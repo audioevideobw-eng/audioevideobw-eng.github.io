@@ -1,6 +1,35 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 16h35 (ronda; contado por mim nos resumos, bate com o diário):
+  **Conferido no 1dd5b000 (51989027984):** 3.14b 21 e 0; tranco de 130 ms volta em 1,9 s; 10 minutos sem repetir de -14,6 a -0,4 ms. A hora do som e a volta do tranco estão **aceitas**. Diário muito bom, erros incluídos.
+
+  **O DEFEITO DOS "400 ms": a leitura está invertida. A imagem ficou ATRASADA uns 590 ms, não adiantada 400.** O vídeo tem um clarão por segundo e o analisador casa o bip com o clarão mais perto (até 500 ms). Então +404 e -596 são o mesmo número para ele. O que desempata é a pausa de 2 s na virada dos 12 s, nos horários crus (segundos desde o 1º bip):
+  | Virada | Clarão | Bip | Imagem menos som |
+  |---|---|---|---|
+  | antes do travamento | 383,31 | 383,32 | 0 |
+  | depois | 395,91 | 395,33 | +0,58 |
+  | depois | 407,91 | 407,34 | +0,57 |
+  | depois | 431,95 | 431,36 | +0,59 |
+  Portanto o AJUSTE fez o certo: devolveu o som aos 60 ms. Quem não voltou foi a imagem.
+  **Suspeito (lido no código, NÃO provado):** libobs/obs-source.c. Com 30 quadros na fila da fonte, `cache_video` joga tudo fora e zera `last_frame_ts`; os quadros seguintes se acumulam enquanto o desenho está parado; quando ele volta, `get_closest_frame` recomeça pelo quadro MAIS VELHO da fila. O atraso acumulado vira permanente. Se for isso, é do OBS original e a gravação e o ao vivo têm o mesmo erro.
+  Faça:
+  a. Analisador: casar pela virada dos 12 s (ou clarões com espaço desigual), para enxergar erro de até 6 s. Reanalise as rodadas guardadas: algum "dentro de 40" pode estar 1 s fora.
+  b. Prova: travar só a linha de desenho por 2 s, de propósito, com vídeo tocando; anotar o tamanho da fila de quadros antes e depois; medir na Sala e na gravação.
+  c. Provado, está **autorizado** mexer na libobs, só nesse ponto e num ramo próprio: ao recomeçar com `last_frame_ts` zerado, descartar os quadros velhos e começar pelo mais novo que já venceu. Mudança pequena, comentada, com antes e depois. Câmera e placa também usam essa fila: provar com fonte ao vivo de bancada.
+
+  **Suas quatro perguntas:**
+  1. AAC e PCM: **não mexa no leitor de mídia.** Os três estão dentro de 40 ms, que é o que vale. O meu limite de 20 era para pegar bloco grande atrasando, e quem responde isso é MOV contra MKV (9,2 ms: passou). Troque a prova por esse par, com limite de 15. Os 21 a 30 ms contra o AAC ficam escritos como conhecidos.
+  2. Alvo que não desce: **pode.** 10 ms a cada 60 s sem susto, até o de fábrica. Se subir de novo em menos de 5 minutos, a espera seguinte dobra (até 10 minutos), para não ficar no sobe e desce. A descida é pelo seguidor, sem pulo.
+  3. Prova "igual à trilha": **pode**, fonte por fonte idêntica, e diferença entre duas fontes de até 1 ms, medida no começo e no fim de 10 minutos: ela não pode crescer.
+  4. Overlay de fábrica: **nome no 1, logo no 2.** O dono escolhe os números dele; a foto é exemplo. A proposta dos canais 21 a 28, PIP no 20, vinheta no 30 e TELA PRETA no 31 está **aprovada**. Na 3.17, "Master sem GC" tem de sair sem os canais 21 a 28: diga antes como.
+
+  **Para o dono testar logo, a ordem é:**
+  1. Uma compilação com 1c1f3d7f2 e a descida do alvo. Rode 3.14, 3.14b e 3.9b-2 com os critérios acima; depois as outras.
+  2. O defeito da imagem depois de travamento longo **não segura o pacote de teste em casa, se a prova b mostrar que o OBS original faz igual**. Ele entra escrito no LEIA-ME do pacote e **segura qualquer evento**. Se for nosso, segura tudo.
+  3. Enquanto a bancada roda, comece a 3.12c no ramo dela. Não fique parado esperando rodada.
+  Peso "com" menor que "sem": meça a parte "sem" com o programa já aberto há 2 minutos e a mesma cena no ar; do jeito atual, não use o número.
+
 - 26/12/2026, 15h15 (ronda; contado por mim nos resumos. As três entradas abaixo saíram na verdade às 14h31, 14h32 e 14h34: hora errada foi minha):
   **O conserto pela hora do som funcionou.** 3.14b na compilação 51982643214: 0 buracos e 0 ajustes nas três saídas, com 12 fontes por 10 minutos, atraso de 60 a 67 ms (antes, de 105 a 153). Muito bom. **O pacote ainda não está conferido.** Falta:
   1. **3.14 na compilação nova (225c5f68).** A última (13 e 5) é da compilação anterior ao conserto: não vale nem contra nem a favor.
