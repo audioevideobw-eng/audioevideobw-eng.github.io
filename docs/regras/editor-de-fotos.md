@@ -6,7 +6,7 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 **Arquivos principais:** fotos.html, assets/fotos.js, fotos-efeitos.js, fotos-cor.js, fotos-local.js, fotos-retoque.js, fotos-inicio.js, fotos-nuvem.js, bw-psd.js, bw-raw.js, bw-heic.js
 
-## Regras e erros já vividos nesta área (26)
+## Regras e erros já vividos nesta área (27)
 
 33. Dado novo do usuário (ex.: mkt_leads, mkt_modelos, mkt_redes, mkt_config) → entra em CHAVES do bw-sync E no vigia (7.8a).
     Editor de fotos (fotos.html) nunca envia fotos para a nuvem (vigia 7.8a).
@@ -118,6 +118,7 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
   (e) Dois dedos na camada aumentam sem deformar; deformar é só pelas alças (muda a 195). (f) A faixa de baixo muda com o item escolhido (`desenharAbas`), as abas fora da vez ficam `hidden`, não somem.
   (g) Nunca `padding` inteiro no `.ed-top`: apaga a área do relógio do iPhone; mexer só nos lados. (h) Um clique da faixa = UM ouvinte: conferir DUPLICAR fazendo uma cópia só.
   (i) Trocar de ferramenta avisa "resize", que fecha o menu: abrir o menu ~90 ms depois. Teste: teste_fotos_dedo.py.
+452. EXPORTAR DO EDITOR DE FOTOS (26/12, dono: "faça uma janela igual a do vídeo"; "salvar dá a entender que vai salvar o projeto"): botão que gera ARQUIVO se chama EXPORTAR; SALVAR fica para projeto e preset. A janela, a barra e a tela FOTO PRONTA moram em assets/fotos-exportar.js (BWFotoExp), que só recebe o que precisa do editor e não envia nada. GALERIA: app Android só com BWGaleriaNativa.versao() >= 2 (a 1 gravaria foto com tipo de vídeo); no celular cada foto vai SOLTA, nunca em ZIP; iPhone não deixa gravar em Fotos sem toque: a folha do sistema abre sozinha logo depois do EXPORTAR e o botão SALVAR FOTO fica de reserva. "Sem perda" = tamanho ORIGINAL da foto (o antigo MÁXIMA parava em 4096 px), com o teto do aparelho escrito na janela. PNG FUNDO TRANSPARENTE vale só para o arquivo: troca o fundo na hora de gerar e devolve no finally. 👁 do celular fica embaixo, à direita, preso ao topo dos controles abertos (olhoEmbaixo) (auto: teste_fotos_exportar.py).
 
 ## Pendências abertas (13)
 
@@ -150,15 +151,6 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 08/12/2026 20:20 · Claude (dono: "faça o resto sem fazer os tutoriais. deixe como regra os tutoriais quando eu testar e aprovar tudo"): os 4 itens que
-  tinham ficado de fora. (1) COR AVANÇADA do vídeo: nó novo 🎨 CURVAS POR MATIZ (linha desenhada sobre o arco-íris; MATIZ, SATURAÇÃO ou LUZ só da cor do
-  ponto). (2) ECO DA SALA agora tira o eco também de DENTRO da fala (subtração pelo espectro no AudioWorklet, igual no play e no arquivo; atrasa o som
-  desse take em 21 ms). (3) FOTOS: camada de ajuste com POR CIMA DE TUDO (vale em textos, adesivos e logo). (4) FOTOS: 🎞 REVELAR O RAW no aparelho
-  (LibRaw local: exposição, altas luzes, branco, ruído, inteiro/metade; ↺ FOTO DA CÂMERA volta; RAW sem foto pronta é revelado ao abrir). Regra 279
-  reforçada (tutorial só depois do dono testar e aprovar). Testes novos teste_fotos_raw e teste_video_eco; cor_nos, cor_nos2, som_worklet, fotos_local
-  ampliados; fala, controle_ajustes, som, fotos, retoque, fotos_cor, video, video_app, cor 0 falhas; vigia ✅. Manual 94 p. NÃO testado: RAW real de
-  câmera (só DNG feito na hora), memória do celular com RAW de 24–60 MP, eco em depoimento real, iPhone. bw-cor-nos v4, video-editor v110,
-  bw-som-worklet v2, fotos v31, fotos-local v2, bw-raw v2, sw v405. PENTE FINO 367–370.
 - 08/12/2026 20:15 · Claude: APP BW 1.9.84 a partir do pacote PUBLICADO 1.9.83 (cópia sem internet com curvas por matiz, eco pelo espectro, revelar RAW e a LibRaw local; tutorial; novidades; teste-app ✓; pacote 86,3 MB — limite do GitHub 100 MB, de olho) e BW-Setup.exe 1.9.84 gerado no PC do dono e publicado (48 MB, versão conferida dentro do .exe).
 - 21/12/2026 21:43 · Claude: Claude (dono: 'Sim'): EDITOR DE FOTOS novo — no celular só a foto e os ícones, ferramenta abre e fecha no toque, opções em grupos que rolam para o lado; topo vazio no iPhone; áreas FOTO e PRESET (presets em ícone com miniatura da própria foto, padrões ao criar e ao salvar); CORTE LIVRE com 8 alças e MÁSCARAS (bola, retângulo…) que se movem e esticam; formatos em ícone; tudo branco, sem amarelo. teste_fotos_compacto e _grupos novos. NÃO provado: iPhone real.
 - 22/12/2026 00:23 · Claude: Claude (dono: 'Sim'): EDITOR DE FOTOS — no celular os ajustes viram fila de nomes com UMA barra por vez (rolagem não muda mais valor); filtros rolam sem trocar; a foto só anda/estica/gira na ferramenta CORTE; botão 👁 ORIGINAL (segurar mostra a foto original) ao lado do ANTES; miniaturas dos filtros aos poucos. Estudo e pedido da MÁSCARA DO VÍDEO (CapCut, Kdenlive, Shotcut) em docs/ESTUDO-MASCARA-VIDEO-2026-12-22.md para o projeto do Editor. NÃO provado: aparelho real.
@@ -166,3 +158,4 @@ Editor de fotos em canvas: camadas como no Photoshop (pastas, cadeado, olho), m�
 - 22/12/2026 16:51 · Claude: Claude (dono: 'Publique'): FOTO COLAGEM no celular refeita no molde do editor de fotos — colagem ocupa a tela, ferramentas só como ícone, tipos e estilos rolam para o lado, uma barra por vez, formato em ícone, sem textos de explicação; ▶ PREVIEW em tela cheia com barra da animação e VOLTAR (celular e PC); ＋ da foto abre a galeria daquele lugar e ⇄ troca a mídia; destaque branco; trocar foto não repete mais em outro lugar. colagem-cel.js e teste_colagem_celular novos. NÃO provado: iPhone real.
 - 22/12/2026 18:37 · Claude: Claude (dono: 'após as modificações publica para os testadores no play store… e site, pc'): EDITOR DE FOTOS no celular no mesmo princípio do editor de vídeo — a faixa de baixo muda com o que está escolhido (foto × camada, texto, logo), botões rápidos ao lado, ajustes transparentes por cima da foto; dois dedos com folga (toque leve não gira nem dá zoom), a foto só gira em CORTE; camadas sobem, descem, vão para trás da foto e são arrastadas na lista; cadeado; menu rola até o fim; ajuste por camada. FOTO COLAGEM: assunto ESCOLINHA com 32 modelos (18 normais, 8 de Natal, 6 de Ano Novo) no visual das capas e com a logo original, sem pessoas; logo trocável pela da pessoa (fica no aparelho). fotos-gesto.js, colagem-escolinha.js, teste_fotos_dedo e teste_colagem_escolinha novos. NÃO provado: iPhone real.
 - 22/12/2026 18:52 · Claude: Claude (dono: 'e site, pc'): APP BW 1.9.93 a partir do pacote PUBLICADO 1.9.92 — cópia sem internet com o site de hoje (editor de fotos novo, colagem com Natal, Ano Novo e Escolinha, editor de vídeo v139, Meu CNPJ), novidades; teste-app ✓; pacote 87,6 MB. BW-Setup.exe 1.9.93 gerado pelo Claude no PC do dono (Explorador em segundo plano, nova guia, sem tomar a tela) e publicado (51,9 MB, versão conferida dentro do .exe).
+- 26/12/2026 16:09 · Claude: Claude (dono: 'faça uma janela igual a do vídeo', foto direto na galeria, 'altere para Exportar', olho embaixo à direita, PNG fundo transparente sem perda; 'Sim' às 16h08): EDITOR DE FOTOS com janela EXPORTAR (opções, barra, FOTO PRONTA; assets/fotos-exportar.js novo), tamanho ORIGINAL, PNG FUNDO TRANSPARENTE com corte da parte vazia, 👁 no canto de baixo no celular. App Android: BwGaleria versão 2 grava foto em Pictures/Brightway (vale a partir do próximo app). Regra 452, teste_fotos_exportar.py. NÃO provado: aparelho do dono e a peça Java num Android de verdade.

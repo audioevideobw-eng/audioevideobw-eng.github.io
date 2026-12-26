@@ -238,6 +238,7 @@ if crmjs and ("toISOString().slice(0, 10)" in crmjs or "BWSync.antesDeSalvar(k, 
     problemas.append("assets/crm.js: data em UTC (use data local) ou gravação sem antesDeSalvar")
 fotosjs = ler("assets/fotos.js") if os.path.exists("assets/fotos.js") else ""
 fotosjs += ler("assets/fotos-inicio.js") if os.path.exists("assets/fotos-inicio.js") else ""   # 22/11: tela de entrada com biblioteca (só IndexedDB)
+fotosjs += ler("assets/fotos-exportar.js") if os.path.exists("assets/fotos-exportar.js") else ""   # 26/12: janela de EXPORTAR e galeria (nada sai do aparelho)
 fotosjs += ler("assets/fotos-efeitos.js") if os.path.exists("assets/fotos-efeitos.js") else ""   # 24/11: efeitos desenhados no aparelho
 fotosjs += ler("assets/fotos-cor.js") if os.path.exists("assets/fotos-cor.js") else ""   # 08/12: curvas, níveis, cor por cor e LUT (LUTs só no IndexedDB do aparelho)
 fotosjs += ler("assets/bw-psd.js") if os.path.exists("assets/bw-psd.js") else ""   # 08/12: leitor de PSD no aparelho

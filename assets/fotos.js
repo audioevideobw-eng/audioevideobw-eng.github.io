@@ -48,7 +48,7 @@
   };
   var FORMATOS = [["original", "ORIGINAL", 0], ["4:5", "FEED 4:5", 4 / 5], ["1:1", "QUADRADO", 1], ["9:16", "STORY 9:16", 9 / 16], ["16:9", "16:9", 16 / 9],
     ["yt", "CAPA YOUTUBE", 16 / 9, [1280, 720]], ["3:2", "FOTO 3:2", 3 / 2], ["2:3", "FOTO 2:3", 2 / 3], ["livre", "✎ LIVRE", 0]];
-  var TAMANHOS = [["insta", "REDES (1080)"], ["alta", "ALTA (2048)"], ["max", "MÁXIMA (4096)"], ["livre", "✎ LIVRE"]];
+  var TAMANHOS = [["insta", "REDES (1080)"], ["alta", "ALTA (2048)"], ["max", "MÁXIMA (4096)"], ["orig", "ORIGINAL"], ["livre", "✎ LIVRE"]];
   /* 24/11 (dono: "tamanho e formato LIVRE, digita em pixel, cm etc."): medida livre em px, cm, mm ou polegadas (com DPI para impressão) */
   var UNIDADES = [["px", "PX"], ["cm", "CM"], ["mm", "MM"], ["pol", "POL"]];
   function emPx(v, un, dpi) { v = parseFloat(String(v || "").replace(",", ".")) || 0; dpi = +dpi || 300; return un === "cm" ? v / 2.54 * dpi : un === "mm" ? v / 25.4 * dpi : un === "pol" ? v * dpi : v; }
@@ -337,6 +337,15 @@
     if (f.rec && !CORTANDO) return rw * f.rec.w / (rh * f.rec.h);   /* 21/12: corte livre */
     return rw / rh;
   }
+  /* 26/12 (dono: "sem perda de qualidade"): os MESMOS pixels da foto (já cortada e girada). O teto é do aparelho: o Safari do iPhone não faz imagem acima de 16,7 milhões
+     de pixels e o celular tem pouca memória para as cópias do recorte. `teto` avisa a janela de EXPORTAR quando o tamanho foi limitado. */
+  function tamOriginal(f, R) {
+    var gira = f.rot % 180, rw = gira ? f.h : f.w, rh = gira ? f.w : f.h, W, H;
+    if (f.rec && G.formato === "original") { rw *= f.rec.w; rh *= f.rec.h; }
+    var sobra = G.formato !== "original" && G.encaixe !== "cortar"; W = sobra ? Math.max(rw, rh * R) : Math.min(rw, rh * R); H = W / R;
+    var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), max = ios ? 16.7e6 : /Android/i.test(navigator.userAgent) ? 24e6 : 100e6, k = Math.min(1, Math.sqrt(max / (W * H)), 16000 / Math.max(W, H));
+    return { W: Math.floor(W * k), H: Math.floor(H * k), teto: k < 1 };
+  }
   /* tamanho final (antes das bordas por fora) */
   function tamanhoSaida(f, alvo, R) {
     var fm = FORMATOS.filter(function (x) { return x[0] === G.formato; })[0];
@@ -346,6 +355,7 @@
     if (!alvo.lado && fm && fm[0] === "livre" && !G.car.n) { var FL = livreDe(G.livre); if (FL.w && FL.h) return { W: FL.w, H: FL.h }; }
     var W, H;
     if (alvo.lado) { if (R >= 1) { W = alvo.lado; H = W / R; } else { H = alvo.lado; W = H * R; } }
+    else if (alvo.tam === "orig") { var tO = tamOriginal(f, R); W = tO.W; H = tO.H; }
     else if (alvo.tam === "insta") { W = 1080 * (G.car.n || 1); H = W / R; }
     else { var lado = alvo.tam === "max" ? 4096 : 2048, nat = Math.max(f.w, f.h) * (G.formato === "original" ? 1 : 1.0); lado = Math.min(lado, Math.max(nat, 1080)); if (R >= 1) { W = lado; H = W / R; } else { H = lado; W = H * R; } }
     return { W: Math.max(1, Math.round(W)), H: Math.max(1, Math.round(H)) };
@@ -1299,7 +1309,7 @@
   };
   /* 22/12 (dono: "layout de botões está uma bagunça, veja como Lightroom e Photoshop fazem"): no celular a barra segue a ordem do trabalho, com ícone E nome;
      FOTO entrou no CORTE, SALVAR e CAMADAS ficam só no alto, e CAMADA aparece quando há uma camada escolhida. No computador as abas são as de sempre. */
-  var ABAS = [["foto", "CORTE"], ["mascara", "MÁSCARA"], ["recorte", "RECORTE"], ["estafoto", "FOTO"], ["preset", "PRESET"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "SALVAR"]],
+  var ABAS = [["foto", "CORTE"], ["mascara", "MÁSCARA"], ["recorte", "RECORTE"], ["estafoto", "FOTO"], ["preset", "PRESET"], ["ajustes", "AJUSTES"], ["filtros", "FILTROS"], ["efeitos", "EFEITOS"], ["texto", "TEXTO"], ["logo", "LOGO"], ["borda", "BORDA"], ["adesivos", "ADESIVOS"], ["camadas", "CAMADAS"], ["fundo", "✨ IA"], ["salvar", "EXPORTAR"]],
     ORDEM_CEL = ["camadas", "ajustes", "foto", "filtros", "recorte", "mascara", "texto", "adesivos", "efeitos", "fundo", "logo", "borda", "preset", "estafoto", "salvar"], NOME_CEL = { camadas: "Camada", fundo: "IA", preset: "Presets" };
   /* "REMOVER MANCHA" → "Remover mancha" (siglas ficam) */
   var IC_AJ = { "aj:exposicao": '<circle cx="12" cy="12" r="4"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>', "aj:contraste": '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>', "aj:realces": '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v10M7 12h10"/>', "aj:sombras": '<path d="M19.5 14.5A8 8 0 1 1 10 4.5a6.5 6.5 0 0 0 9.5 10z"/>',
@@ -1333,7 +1343,7 @@
     desenharAbas(); painel(); agendar(); gravarHist(); }
   function irAba(a) {
     if (a !== ABA) { PR_USO = ""; PR_APAGA = false; }
-    if (a === "salvar" && a !== ABA) delete GRUPO.salvar;   /* SALVAR abre sempre nos botões de baixar */
+    if (a === "salvar" && a !== ABA) delete GRUPO.salvar;   /* EXPORTAR abre sempre nos botões de baixar */
     if (!telaGrande() && $("ed").classList.contains("cam-aberto")) abrirPainelCamadas(false);
     if (a !== "foto") CORTANDO = null; if (a !== "mascara") { AJM = false; DESENHA = null; } if (a !== "recorte") PEGACOR = "";
     if (a !== "camadas") PINTA = null; if (a !== "ajustes" && window.BWFotoRetoque) BWFotoRetoque.sair(); if (a !== "ajustes" && window.BWFotoLocal) BWFotoLocal.sair(); ABA = a; desenharAbas(); painel(); if (a === "filtros") prevFiltros(); agendar(); var b = $("abas").querySelector('[data-aba="' + a + '"]'); if (b && b.scrollIntoView) b.scrollIntoView({ block: "nearest", inline: "center" }); }
@@ -1859,8 +1869,8 @@
       if (S.fmt === "jpg") h += sl("sQual", "Qualidade", 50, 100, S.qual);
       h += '<div class="c-tit">CARROSSEL (FOTO PANORÂMICA EM PARTES)</div>' + chips("car", [["0", "DESLIGADO"], ["2", "2 PARTES"], ["3", "3 PARTES"]], String(G.car.n)) + (G.car.n ? chips("carParte", [["4:5", "CADA PARTE 4:5"], ["1:1", "CADA PARTE 1:1"]], G.car.parte) : "");
       /* 22/12: no celular os botões de baixar são o PRIMEIRO grupo (ficavam escondidos no fim da fila do CARROSSEL) */
-      var bx = '<div class="c-linha" style="margin-top:12px"><button type="button" class="chip on" data-k="baixarUma">⇩ BAIXAR ESTA</button><button type="button" class="chip on" data-k="baixarTodas">⇩ TODAS (ZIP · ' + FOTOS.length + ')</button><button type="button" class="chip" data-k="compartilhar">COMPARTILHAR</button><button type="button" class="chip ok" data-k="linha" title="Guarda esta foto no aparelho e põe na linha do tempo do EDITOR DE VÍDEO">➜ LINHA DO TEMPO</button><button type="button" class="chip ok" data-k="pacote">PACOTE REDES (FEED + STORY + QUADRADO)</button></div>';
-      bx += '<p class="c-nota" id="prog" role="status"></p>'; h = telaGrande() ? h + bx : '<div class="c-tit">BAIXAR</div>' + bx + h;
+      var bx = '<div class="c-linha" style="margin-top:12px"><button type="button" class="chip on" data-k="baixarUma">⇩ EXPORTAR ESTA</button><button type="button" class="chip on" data-k="baixarTodas">⇩ TODAS (' + FOTOS.length + ')</button><button type="button" class="chip" data-k="compartilhar">COMPARTILHAR</button><button type="button" class="chip ok" data-k="linha" title="Guarda esta foto no aparelho e põe na linha do tempo do EDITOR DE VÍDEO">➜ LINHA DO TEMPO</button><button type="button" class="chip ok" data-k="pacote">PACOTE REDES (FEED + STORY + QUADRADO)</button></div>';
+      bx += '<p class="c-nota" id="prog" role="status"></p>'; h = telaGrande() ? h + bx : '<div class="c-tit">EXPORTAR</div>' + bx + h;
     }
     $("ctrl").innerHTML = h; agrupar(); caixaMostrar(); if (ABA === "preset") prevPresets();
     desenharCamadas();
@@ -2247,11 +2257,16 @@
   async function fontesProntas() { if (!document.fonts) return; await Promise.all(G.textos.map(function (t) { return carregarFonte(t.fonte); })); try { await document.fonts.ready; } catch (e) { } }
   function paraBlob(c, tipo, q) { return new Promise(function (ok) { c.toBlob(function (b) { ok(b); }, tipo, q); }); }
   /* gera os arquivos de uma foto (1, ou N partes se for carrossel) */
-  async function gerar(i, sufixo) {
-    var f = FOTOS[i], im;
+  /* 26/12: `transp` = PNG FUNDO TRANSPARENTE: vale só para o arquivo (o visual do editor não muda) */
+  async function gerar(i, sufixo, transp) {
+    var f = FOTOS[i], im, g0 = { modo: f.fundo.modo, borda: G.borda, fmt: G.saida.fmt };
     try { im = await abrirImagem(f.file, f.nome); }
     catch (e) { im = f.prev; avisoQualidade = true; }   /* reserva: nunca deixa de salvar — usa a prévia (até 1400 px) */
-    var c = montar(im, f, { tam: G.saida.tam }), ext = extensao(f), tipo = ext === "png" ? "image/png" : "image/jpeg", q = G.saida.qual / 100, out = [];
+    var c, ext;
+    try { if (transp) { f.fundo.modo = "transparente"; G.saida.fmt = "png"; G.borda = Object.assign({}, G.borda, { est: "nenhuma", png: "" }); }
+      c = montar(im, f, { tam: G.saida.tam }); ext = extensao(f); if (transp && transp.aparar) c = semSobras(c); }
+    finally { if (transp) { f.fundo.modo = g0.modo; G.borda = g0.borda; G.saida.fmt = g0.fmt; } }
+    var tipo = ext === "png" ? "image/png" : "image/jpeg", q = G.saida.qual / 100, out = [];
     if (ext === "jpg") { var b = document.createElement("canvas"); b.width = c.width; b.height = c.height; var bx = b.getContext("2d"); bx.fillStyle = "#fff"; bx.fillRect(0, 0, b.width, b.height); bx.drawImage(c, 0, 0); c.width = 1; c = b; }
     if (G.car.n > 1) {
       for (var k = 0; k < G.car.n; k++) {
@@ -2261,7 +2276,18 @@
       }
     } else out.push({ nome: nomeArquivo(i, sufixo), blob: await paraBlob(c, tipo, q) });
     c.width = c.height = 1; if (REC && im !== f.prev) REC.soltar(im);
+    if (transp) out.forEach(function (o) { o.nome = o.nome.replace(/\.(jpg|png)$/, "-sem-fundo.png"); });
     return out;
+  }
+  function temRecorte(f) { return !!(f.mask || (REC && REC.ativo(f.ck)) || (f.masc && mascAtiva(f.masc) && f.masc.modo !== "desfocar" && f.masc.fundo === "transp")); }
+  /* corta a parte vazia em volta de quem ficou no recorte */
+  function semSobras(c) {
+    var W = c.width, H = c.height, k = Math.min(1, 900 / Math.max(W, H)), p = document.createElement("canvas"); p.width = Math.max(1, Math.round(W * k)); p.height = Math.max(1, Math.round(H * k));
+    var x = p.getContext("2d", { willReadFrequently: true }); x.drawImage(c, 0, 0, p.width, p.height); var d = x.getImageData(0, 0, p.width, p.height).data, a = p.width, b = p.height, e = -1, g = -1;
+    for (var j = 0; j < p.height; j++) for (var i = 0; i < p.width; i++) if (d[(j * p.width + i) * 4 + 3] > 8) { if (i < a) a = i; if (i > e) e = i; if (j < b) b = j; if (j > g) g = j; }
+    p.width = 1; if (e < 0) return c;
+    var x0 = Math.max(0, Math.floor((a - 2) / k)), y0 = Math.max(0, Math.floor((b - 2) / k)), x1 = Math.min(W, Math.ceil((e + 3) / k)), y1 = Math.min(H, Math.ceil((g + 3) / k)), o = document.createElement("canvas");
+    o.width = x1 - x0; o.height = y1 - y0; o.getContext("2d").drawImage(c, -x0, -y0); c.width = c.height = 1; return o;
   }
   function baixarBlob(blob, nome) {
     var a = document.createElement("a"), url = URL.createObjectURL(blob); a.href = url; a.download = nome; document.body.appendChild(a); a.click(); a.remove();
@@ -2287,23 +2313,36 @@
     return new Blob(partes.concat(central).concat([e.buffer]), { type: "application/zip" });
   }
   var exportando = false, avisoQualidade = false;
-  function prog(t) { var p = $("prog"); if (p) p.textContent = t; }
+  function prog(t, v) { var p = $("prog"); if (p) p.textContent = t; if (window.BWFotoExp && v != null) BWFotoExp.progresso(t, v); }
   function mb(n) { return (n / 1048576).toFixed(1).replace(".", ",") + " MB"; }
-  async function exportar(modo) {
-    if (exportando || !FOTOS.length) return; exportando = true; avisoQualidade = false; await fontesProntas();
+  /* 26/12 (dono: "faça uma janela igual a do vídeo quando vai enviar para o render"): opções → barra → FOTO PRONTA, com o arquivo já na galeria (assets/fotos-exportar.js) */
+  function abrirExportar() {
+    if (!FOTOS.length || !window.BWFotoExp) { irAba("salvar"); return; }
+    BWFotoExp.abrir({ S: G.saida, n: FOTOS.length, recorte: function (todas) { return (todas ? FOTOS : [fotoAtual()]).every(temRecorte); }, nome: function () { return nomeArquivo(ATUAL, ""); }, partes: G.car.n || 0,
+      livre: G.formato === "livre" || G.saida.tam === "livre", transp: extensao(fotoAtual()) === "png" && G.saida.fmt !== "png",
+      tamanho: function () { var f = fotoAtual(), z = tamanhoSaida(f, { tam: G.saida.tam }, razao(f)), t = G.saida.tam === "orig" ? tamOriginal(f, razao(f)) : null; return { W: z.W, H: z.H, teto: !!(t && t.teto) }; },
+      mudou: function () { gravarUi("ui_fotos_ultimo", { saida: G.saida }); if (ABA === "salvar") painel(); }, mais: function () { irAba("salvar"); }, exportar: exportar });
+  }
+  async function exportar(modo, transp) {
+    if (exportando || !FOTOS.length) return; exportando = true; avisoQualidade = false; var EXPJ = modo !== "share" && modo !== "linha" ? window.BWFotoExp : null, cancelou = false;
+    if (EXPJ) EXPJ.comecar(function () { cancelou = true; }); await fontesProntas();
     var arqs = [], idx = (modo === "uma" || modo === "linha") ? [ATUAL] : FOTOS.map(function (_, i) { return i; });
     try {
+      if (transp) for (var tr = 0; tr < idx.length && !cancelou; tr++) if (!temRecorte(FOTOS[idx[tr]])) {   /* a foto ainda tem fundo: a IA do aparelho recorta antes */
+        prog("Tirando o fundo · " + (tr + 1) + " de " + idx.length, 0.02 + tr / idx.length * 0.4);
+        try { FOTOS[idx[tr]].mask = await mascaraDe(FOTOS[idx[tr]]); } catch (eM) { throw new Error("a IA de recorte não abriu neste aparelho. Use a ferramenta RECORTE e exporte de novo"); } }
       if (modo === "pacote") {
         var salvo = { f: G.formato, car: clone(G.car) }; G.car.n = 0;
         var pac = [["4:5", "feed"], ["9:16", "story"], ["1:1", "quadrado"]];
-        for (var i = 0; i < idx.length; i++) for (var p = 0; p < pac.length; p++) {
-          prog("Gerando " + (i + 1) + " de " + idx.length + " (" + pac[p][1] + ")…"); await new Promise(function (r) { setTimeout(r, 20); });
+        for (var i = 0; i < idx.length; i++) for (var p = 0; p < pac.length && !cancelou; p++) {
+          prog("Gerando " + (i + 1) + " de " + idx.length + " (" + pac[p][1] + ")…", (i * pac.length + p + 0.3) / (idx.length * pac.length)); await new Promise(function (r) { setTimeout(r, 20); });
           G.formato = pac[p][0]; arqs = arqs.concat(await gerar(idx[i], pac[p][1]));
         }
         G.formato = salvo.f; G.car = salvo.car;
       } else {
-        for (var j = 0; j < idx.length; j++) { prog("Gerando " + (j + 1) + " de " + idx.length + "…"); await new Promise(function (r) { setTimeout(r, 20); }); arqs = arqs.concat(await gerar(idx[j])); }
+        for (var j = 0; j < idx.length && !cancelou; j++) { prog(idx.length > 1 ? "Gerando " + (j + 1) + " de " + idx.length + "…" : "Gerando a foto…", 0.05 + (transp ? 0.4 : 0) + (j + 0.4) / idx.length * (transp ? 0.5 : 0.9)); await new Promise(function (r) { setTimeout(r, 20); }); arqs = arqs.concat(await gerar(idx[j], transp ? "" : undefined, transp)); }
       }
+      if (cancelou) { prog("Exportação cancelada."); EXPJ.fechar(); exportando = false; toast("Exportação cancelada"); return; }
       if (modo === "linha") {   /* 20/11 — AMBIENTE ÚNICO: a foto vai para a linha do tempo do editor de vídeo */
         if (!window.BWCriacoes) prog("A linha do tempo não está disponível nesta página.");
         else if (!arqs.length) prog("Não deu para gerar a foto.");
@@ -2312,6 +2351,8 @@
         var files = arqs.map(function (a) { return new File([a.blob], a.nome, { type: a.blob.type }); });
         if (!navigator.canShare || !navigator.canShare({ files: files })) prog("Este navegador não compartilha " + files.length + " arquivo(s) de uma vez — use BAIXAR.");
         else { try { await navigator.share({ files: files, title: G.vars.evento || "Fotos" }); prog("✓ Enviado para o menu de compartilhar"); } catch (e) { prog(e && e.name === "AbortError" ? "Compartilhamento cancelado." : "Não deu para compartilhar — tente menos fotos ou use BAIXAR."); } }
+      } else if (EXPJ && EXPJ.celular()) {   /* celular: cada foto vai solta para a galeria (nunca em ZIP) */
+        prog("✓ " + arqs.length + " foto(s) pronta(s)");
       } else if (arqs.length === 1) { baixarBlob(arqs[0].blob, arqs[0].nome); prog("✓ " + arqs[0].nome + " (" + mb(arqs[0].blob.size) + ")"); }
       else {
         var lista = []; for (var k = 0; k < arqs.length; k++) lista.push({ nome: arqs[k].nome, dados: new Uint8Array(await arqs[k].blob.arrayBuffer()) });
@@ -2321,7 +2362,8 @@
         window.__fotosZip = { n: lista.length, bytes: z.size, nomes: lista.map(function (a) { return a.nome; }) };
       }
       if (avisoQualidade) prog(($("prog") ? $("prog").textContent + " — " : "") + "a foto original não abriu de novo neste aparelho; salvei na qualidade da prévia (abra a foto de novo para a qualidade máxima).");
-    } catch (e) { prog("Não deu para gerar: " + (e && e.message || e)); }
+      if (EXPJ) EXPJ.pronto(arqs, { previa: avisoQualidade, baixar: baixarBlob, zip: async function () { var l = []; for (var q = 0; q < arqs.length; q++) l.push({ nome: arqs[q].nome, dados: new Uint8Array(await arqs[q].blob.arrayBuffer()) }); return zip(l); }, titulo: G.vars.evento || "Fotos" });
+    } catch (e) { prog("Não deu para gerar: " + (e && e.message || e)); if (EXPJ) EXPJ.erro("Não deu para gerar: " + (e && e.message || e)); }
     exportando = false;
   }
 
@@ -2461,6 +2503,18 @@
   function botoesComp() { var b = $("compModo"); if (!b) return; b.hidden = !COMPARAR; b.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.dataset.comp === MODO_COMP); x.setAttribute("aria-pressed", x.dataset.comp === MODO_COMP); }); }
   $("edComparar").onclick = function () { COMPARAR = !COMPARAR; DIV = 0.5; PINTA = null; this.classList.toggle("on", COMPARAR); botoesComp(); agendar(); };
   if ($("compModo")) $("compModo").addEventListener("click", function (ev) { var b = ev.target.closest("[data-comp]"); if (!b) return; MODO_COMP = b.dataset.comp; gravarUi("ui_fotos_comp", MODO_COMP); botoesComp(); agendar(); });
+  /* 26/12 (dono: "coloque o olho de antes e depois embaixo, no canto direito inferior; para quem mexe com celular fica melhor"): no celular o 👁 sai da barra de cima e fica
+     sobre a foto, logo acima dos controles abertos. A altura dos controles muda de aba para aba: quem diz onde ele fica é o topo deles. No computador continua em cima. */
+  function olhoEmbaixo() {
+    var b = $("edOriginal"), ed = $("ed"), casa = b && b.parentNode, antes = b && b.nextSibling, q = 0; if (!b || !ed) return;
+    function por() { q = 0; if (telaGrande()) { if (b.parentNode !== casa) casa.insertBefore(b, antes); b.classList.remove("embaixo"); b.style.bottom = ""; return; }
+      if (b.parentNode !== ed) ed.appendChild(b); b.classList.add("embaixo");
+      var base = ed.getBoundingClientRect().bottom, topo = base; [ed.querySelector(".ed-painel"), $("ctrl"), $("compModo")].forEach(function (e) { if (!e || e.hidden || !e.offsetHeight) return; var t = e.getBoundingClientRect(); if (t.height && (e.id !== "compModo" || t.right > innerWidth - 64)) topo = Math.min(topo, t.top); });
+      b.style.bottom = Math.max(12, Math.round(base - topo + 10)) + "px"; }
+    function pede() { if (!q) q = requestAnimationFrame(por); }
+    if (window.ResizeObserver) { var ro = new ResizeObserver(pede); [ed, ed.querySelector(".ed-painel"), $("ctrl")].forEach(function (e) { if (e) ro.observe(e); }); }
+    window.addEventListener("resize", pede); new MutationObserver(pede).observe(ed, { attributes: true, attributeFilter: ["class", "hidden"] }); por();
+  }
   /* 22/12 (dono): SEGURAR mostra a foto original; soltar volta com as mudanças */
   (function () { var b = $("edOriginal"), t0 = 0; if (!b) return;
     var liga = function (v) { if (SEGURA === v || !FOTOS[ATUAL]) return; SEGURA = v; b.classList.toggle("on", v || (COMPARAR && !telaGrande())); previa(); };
@@ -2471,7 +2525,8 @@
     b.addEventListener("keydown", function (e) { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); liga(true); } });
     b.addEventListener("keyup", function (e) { if (e.key === " " || e.key === "Enter") liga(false); });
   })();
-  $("edSalvar").onclick = function () { if (ABA !== "salvar") irAba("salvar"); else exportar("uma"); };
+  $("edSalvar").onclick = abrirExportar;   /* 26/12 (dono): EXPORTAR abre a mesma janela do editor de vídeo */
+  olhoEmbaixo();
   $("abrirEd").onclick = abrirEditor;
   $("abrirMarca").onclick = abrirMarca;
   /* ---------- FERRAMENTAS E ATALHOS NO ESTILO PHOTOSHOP (20/11) ---------- */
@@ -2505,7 +2560,7 @@
       "delete": so(function () { if (ADS && adsSel()) { ACOES.aDel(); agendar(); toast("Camada apagada (Ctrl+Z desfaz)"); return; } if (ABA === "texto" && TXT) { ACOES.apagaTxt(); agendar(); toast("Texto apagado (Ctrl+Z desfaz)"); return; } return false; }),
       "ctrl+j, ctrl+d": so(function () { if (!adsSel()) return false; ACOES.aDup(); agendar(); toast("Camada duplicada"); }),
       "ctrl+]": so(function () { if (!adsSel()) return false; ACOES.aFrente(); agendar(); }),
-      "ctrl+s": so(function () { irAba("salvar"); }), "ctrl+o": function () { if ($("ed").hidden) { $("arquivos").click(); return; } ACOES.maisFotos(); },
+      "ctrl+s": so(function () { abrirExportar(); }), "ctrl+o": function () { if ($("ed").hidden) { $("arquivos").click(); return; } ACOES.maisFotos(); },
       "[": so(function () { if (!PINTA) return false; PINTA.r = Math.max(1, PINTA.r - 1); painel(); toast("Pincel " + PINTA.r); }), "]": so(function () { if (!PINTA) return false; PINTA.r = Math.min(40, PINTA.r + 1); painel(); toast("Pincel " + PINTA.r); }),
       "x": so(function () { if (!PINTA) return false; PINTA.modo = PINTA.modo === "apaga" ? "volta" : "apaga"; BWFerr.trocar(PINTA.modo === "apaga" ? "b" : "e"); }),
       "arrowleft": empurra(-0.005, 0), "arrowright": empurra(0.005, 0), "arrowup": empurra(0, -0.005), "arrowdown": empurra(0, 0.005),
@@ -2513,12 +2568,12 @@
       "\\": so(function () { $("edComparar").click(); })
     });
     BWFerr.ajuda("ATALHOS DO EDITOR DE FOTOS", [["#", "EDITAR"], ["Ctrl+Z", "desfazer"], ["Ctrl+Shift+Z / Ctrl+Y", "refazer"], ["Delete", "apagar a camada ou o texto escolhido"], ["Ctrl+J", "duplicar a camada"], ["Ctrl+]", "trazer a camada para a frente"], ["← ↑ ↓ →", "mover a camada (com Shift, mais)"],
-      ["#", "MÁSCARA (PINCEL / BORRACHA)"], ["[ / ]", "pincel menor / maior"], ["X", "trocar entre esconder e trazer de volta"], ["#", "ARQUIVO E VISTA"], ["\\", "antes e depois"], ["Ctrl+O", "abrir mais fotos"], ["Ctrl+S", "salvar"], ["Esc", "fechar"], ["Botão direito", "opções da foto ou da camada"], ["?", "esta lista"]]);
+      ["#", "MÁSCARA (PINCEL / BORRACHA)"], ["[ / ]", "pincel menor / maior"], ["X", "trocar entre esconder e trazer de volta"], ["#", "ARQUIVO E VISTA"], ["\\", "antes e depois"], ["Ctrl+O", "abrir mais fotos"], ["Ctrl+S", "exportar"], ["Esc", "fechar"], ["Botão direito", "opções da foto ou da camada"], ["?", "esta lista"]]);
     BWFerr.contexto($("palco"), "canvas", function () { if (!aberto()) return []; var a = adsSel(), its = [];
       if (a) its.push({ tit: "CAMADA" }, { icone: "⧉", rot: "Duplicar camada", tecla: "Ctrl+J", fn: function () { ACOES.aDup(); agendar(); } }, { icone: "⬆", rot: "Trazer para a frente", tecla: "Ctrl+]", fn: function () { ACOES.aFrente(); agendar(); } }, { icone: "⇋", rot: "Espelhar", fn: function () { ACOES.aEsp(); agendar(); } }, { icone: "🗑", rot: "Apagar camada", tecla: "Delete", perigo: true, fn: function () { ACOES.aDel(); agendar(); } }, "-");
       its.push({ tit: "FOTO" }, { icone: "⇄", rot: "Substituir, duplicar ou excluir a foto…", fn: function () { opcoesFoto(ATUAL); } }, { icone: "◐", rot: "Antes e depois", tecla: "\\", fn: function () { $("edComparar").click(); } },
         { icone: "⟲", rot: "Remover atributos (voltar ao original)", fn: function () { removerAtributos(); } },
-        { icone: "↶", rot: "Desfazer", tecla: "Ctrl+Z", fn: desfazer }, { icone: "↷", rot: "Refazer", tecla: "Ctrl+Shift+Z", fn: refazer }, { icone: "⬇", rot: "Salvar…", tecla: "Ctrl+S", fn: function () { irAba("salvar"); } });
+        { icone: "↶", rot: "Desfazer", tecla: "Ctrl+Z", fn: desfazer }, { icone: "↷", rot: "Refazer", tecla: "Ctrl+Shift+Z", fn: refazer }, { icone: "⬇", rot: "Exportar…", tecla: "Ctrl+S", fn: abrirExportar });
       return its; });
   }
   ligarFerramentasFotos();
@@ -2554,7 +2609,7 @@
     iaAtiva: iaAtiva, iaAnalisar: iaAnalisar, IA0: IA0, iaCriar: iaCriar, iaPedido: function (v) { IA_PEDIDO = v; },
     adicionar: adicionar, montar: montar, G: function () { return G; }, FOTOS: FOTOS, abrir: abrirEditor, fechar: fecharEditor, aba: irAba, auto: autoDe,
     desfazer: desfazer, refazer: refazer, gravarHist: gravarHist, hist: function () { return { n: HIST.length, pos: HPOS }; }, acao: function (k, v) { ACOES[k](v); agendar(); },
-    kit: function () { return KIT; }, gravarKit: gravarKit, carregarImgs: carregarImgs, LOGOS: LOGOS, exportar: exportar, nomeArquivo: nomeArquivo, mascaraDe: mascaraDe, tirarFundoLogo: tirarFundoLogo,
+    kit: function () { return KIT; }, gravarKit: gravarKit, carregarImgs: carregarImgs, LOGOS: LOGOS, exportar: exportar, abrirExportar: abrirExportar, nomeArquivo: nomeArquivo, mascaraDe: mascaraDe, tirarFundoLogo: tirarFundoLogo,
     lay: function () { return LAY; }, opcoesFoto: opcoesFoto, adsSel: function () { return adsSel(); }, comparar: function (v, modo) { COMPARAR = !!v; if (modo) MODO_COMP = modo; botoesComp(); agendar(); },
     alvoR: alvoR, recorte: function () { return { AJM: AJM, DESENHA: !!DESENHA, PEGACOR: PEGACOR, alcas: mascAlcas() }; }, addImagemCamada: addImagemCamada, dobrarTudo: dobrarTudo, mostrarBarra: mostrarBarra, itens: function () { return itensDe(fotoAtual()).map(function (x) { return x.k; }); }, mascaraCanvas: mascaraCanvas, cam: function () { return { CAM: CAM, PINTA: PINTA, SEGURA: SEGURA, modo: MODO_COMP }; }, previa: previa
   };

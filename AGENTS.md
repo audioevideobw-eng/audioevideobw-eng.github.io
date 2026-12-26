@@ -38,6 +38,8 @@ quando a tarefa é daquela área. Visão geral do projeto inteiro: `docs/BACKUP-
 - **Site, Android e PC andam JUNTOS (23/12, dono: "deixe como regra fazer sempre isso"):** aprovada e publicada uma atualização no site, no fechamento do dia o
   Claude também envia o .aab novo aos testadores do Play (teste fechado Alpha) e faz o pacote + BW-Setup.exe do PC, sem perguntar de novo. Vale só para o que o
   dono já aprovou no site; produção no Play, preço, ficha e termos continuam com "sim" próprio.
+  26/12 (dono: "disponibilize sempre para os usuários no Google Play"): toda atualização aprovada no site vai também para o Google Play, na faixa em que os usuários estão
+  (hoje: teste fechado Alpha; depois que a produção for aberta com o "sim" dele, as atualizações seguem para lá).
 
 ## Divisão de tarefas
 - Só o Claude da plataforma faz commit/push, roda SQL e mexe em painéis. MAESTRO (Adapta), Muse e as outras sessões só CRIAM material
@@ -129,7 +131,6 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 
 ## 10 últimas mudanças (histórico completo em docs/diario/)
 <!-- ULTIMAS -->
-- 25/12/2026 12:54 · Claude: BW ACADEMIA: material novo muse-hoje (PDF de 6 páginas 'O que a Muse sabe fazer hoje', revisado e com a marca pelo marketing), pedido do dono. Aula pp-02-muse e materiais antigos sem mudança. materiais v5, academia-materiais v12, sw v551.
 - 25/12/2026 19:13 · Claude: BW ACADEMIA: vídeo de boas-vindas (20 s) no topo de materiais.html?m=todos, toca mudo com botão Tocar com som e link da página de downloads, pedido do dono. materiais v6, sw v552.
 - 25/12/2026 19:19 · Claude: BW ACADEMIA: aula pp-02-muse atualizada (O que a Muse sabe fazer hoje) e PDF novo em materiais/muse-aula-2.pdf (patch do marketing), com ok do dono; item duplicado muse-hoje unido ao da aula (link antigo redireciona). academia-aulas v12, academia-materiais v13, materiais v7, sw v553.
 - 25/12/2026 19:23 · Claude: DOWNLOADS: vídeo de boas-vindas e PDF 'O que a Muse sabe fazer hoje' na seção de guias de downloads.html, pedido do dono. sw v554.
@@ -139,4 +140,5 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 - 25/12/2026 21:12 · Claude: Claude (dono: 'sim' a subir o BAIXAR): em materiais.html?m=<material> a ordem agora é vídeo → material com BAIXAR O PDF → bloco do app → resto. Na 1ª tela do celular (y=460) e do PC (y=624) nos 11 materiais. Página inicial, ?m=todos e a Academia seguem vídeo → app → conteúdo. NÃO provado: iPhone do dono.
 - 25/12/2026 21:22 · Claude: Claude (dono: 'pode fazer'): materiais.html?m=todos também com a lista de PDFs logo depois do vídeo; o bloco do app desceu para depois da lista. NÃO provado: iPhone do dono.
 - 25/12/2026 23:39 · Claude: Claude: FECHAMENTO DO DIA (regra do dono: site, Android e PC juntos). ANDROID 1.0.348 enviado ao teste fechado Alpha, em revisão no Google. PC 1.9.99: pacote + BW-Setup.exe publicados; instalador aberto por dentro: site e motor 1.9.99 idênticos ao pacote, nenhuma chave dentro. NÃO provado: instalação num PC limpo e aparelho do dono.
+- 26/12/2026 16:09 · Claude: Claude (dono: 'faça uma janela igual a do vídeo', foto direto na galeria, 'altere para Exportar', olho embaixo à direita, PNG fundo transparente sem perda; 'Sim' às 16h08): EDITOR DE FOTOS com janela EXPORTAR (opções, barra, FOTO PRONTA; assets/fotos-exportar.js novo), tamanho ORIGINAL, PNG FUNDO TRANSPARENTE com corte da parte vazia, 👁 no canto de baixo no celular. App Android: BwGaleria versão 2 grava foto em Pictures/Brightway (vale a partir do próximo app). Regra 452, teste_fotos_exportar.py. NÃO provado: aparelho do dono e a peça Java num Android de verdade.
 <!-- /ULTIMAS -->

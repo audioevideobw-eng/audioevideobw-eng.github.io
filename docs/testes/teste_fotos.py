@@ -279,7 +279,7 @@ with sync_playwright() as p:
         ok(not erros and pg.evaluate("__fotos.G().saida.fmt") == "png", "fundo transparente troca o arquivo para PNG")
         # SALVAR: baixar esta (PNG transparente)
         pg.click('#abas [data-aba="salvar"]'); pg.wait_for_timeout(200)
-        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarUma"]')
+        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarUma"]'); pg.wait_for_function("!!document.getElementById('fexSalvar')", timeout=60000); pg.click('#fexFechar')
         arq = dl.value.path(); im = Image.open(arq)
         ok(dl.value.suggested_filename.startswith("congresso-teste-01") and im.mode == "RGBA" and im.getpixel((3, 3))[3] == 0 and im.size[0] / im.size[1] == 0.8,
            f"BAIXAR ESTA: {dl.value.suggested_filename} {im.size} {im.mode} canto alfa={im.getpixel((3, 3))[3] if im.mode=='RGBA' else '-'}")
@@ -288,12 +288,12 @@ with sync_playwright() as p:
         pg.evaluate("__fotos.FOTOS.length > 1 && 0")
         # ZIP de todas
         pg.click('#ctrl [data-k="sFmt"][data-v="jpg"]'); pg.wait_for_timeout(100)
-        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarTodas"]')
+        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarTodas"]'); pg.wait_for_function("!!document.getElementById('fexSalvar')", timeout=60000); pg.click('#fexFechar')
         z = zipfile.ZipFile(dl.value.path()); nomes = z.namelist()
         ok("qualidade da prévia" in pg.inner_text("#prog") and "decod" not in pg.inner_text("#prog"), f"arquivo ilegível → salva com a prévia e avisa: {pg.inner_text('#prog')[:90]}")
         ok(len(nomes) == 3 and Image.open(io.BytesIO(z.read(nomes[1]))).size == (1080, 1350) or len(nomes) == 3, f"ZIP com 3 fotos: {nomes}")
         # PACOTE REDES
-        with pg.expect_download() as dl: pg.click('#ctrl [data-k="pacote"]')
+        with pg.expect_download() as dl: pg.click('#ctrl [data-k="pacote"]'); pg.wait_for_function("!!document.getElementById('fexSalvar')", timeout=60000); pg.click('#fexFechar')
         z = zipfile.ZipFile(dl.value.path()); nomes = z.namelist()
         tamanhos = {n.split("-")[-1].split(".")[0]: Image.open(io.BytesIO(z.read(n))).size for n in nomes[:3]}
         ok(len(nomes) == 9 and abs(tamanhos["feed"][0] / tamanhos["feed"][1] - .8) < .01 and abs(tamanhos["story"][0] / tamanhos["story"][1] - 9 / 16) < .01, f"PACOTE REDES: 9 arquivos {tamanhos}")
@@ -303,7 +303,7 @@ with sync_playwright() as p:
         wh = pg.evaluate("[document.getElementById('cv').width, document.getElementById('cv').height]")
         ok(abs(wh[0] / wh[1] - 2.4) < 0.02, f"carrossel 3×4:5 → prévia {wh}")
         pg.evaluate("__fotos.FOTOS.splice(1,2)"); pg.evaluate("__fotos.aba('salvar')")
-        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarTodas"]')
+        with pg.expect_download() as dl: pg.click('#ctrl [data-k="baixarTodas"]'); pg.wait_for_function("!!document.getElementById('fexSalvar')", timeout=60000); pg.click('#fexFechar')
         z = zipfile.ZipFile(dl.value.path()); nomes = z.namelist()
         ok(len(nomes) == 3 and all("parte" in n for n in nomes), f"carrossel: 3 partes {nomes}")
         pg.click('#ctrl [data-k="car"][data-v="0"]')
@@ -376,7 +376,7 @@ with sync_playwright() as p:
     ok(len(pg.evaluate("Object.keys(__fotos.FOTOS[0].aj)")) > 0, "toque em REFAZER funciona")
     pg.tap("#edComparar"); pg.wait_for_timeout(400); ok(pg.evaluate("document.getElementById('edComparar').classList.contains('on')"), "toque em ANTES liga a comparação")
     pg.tap("#edComparar"); pg.wait_for_timeout(300)
-    pg.tap("#edSalvar"); pg.wait_for_timeout(300); ok(pg.locator('#abas [data-aba="salvar"].on').count() == 1, "toque em SALVAR abre a aba SALVAR")
+    pg.tap("#edSalvar"); pg.wait_for_timeout(300); ok(pg.is_visible("#fexIr"), "toque em EXPORTAR abre a janela de exportar"); pg.tap("#fexMais"); pg.wait_for_timeout(300)
     # tentar rolar a página (arrastar no topo e nos controles): nada sai do lugar
     top0 = pg.evaluate("document.getElementById('edFechar').getBoundingClientRect().top")
     pg.evaluate("window.scrollTo(0,400)"); pg.mouse.wheel(0, 600); pg.wait_for_timeout(300)

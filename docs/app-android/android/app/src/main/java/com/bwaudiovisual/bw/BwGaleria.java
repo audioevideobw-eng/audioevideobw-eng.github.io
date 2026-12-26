@@ -19,6 +19,7 @@ import java.security.SecureRandom;
 /**
  * 04/12/2026 (dono: "ao finalizar o render, o arquivo ir direto para a galeria"): grava o vídeo/áudio pronto na GALERIA do Android
  * (MediaStore: Movies/Brightway ou Music/Brightway). A página manda o arquivo em pedaços (base64) e chama salvar().
+ * 26/12/2026 (dono: o mesmo no editor de fotos): image/jpeg, image/png e image/webp vão para Pictures/Brightway.
  * Android 10+ (API 29) não precisa de permissão para criar arquivo próprio no MediaStore; nos mais antigos devolve "erro:antigo"
  * e a página continua com o compartilhar de sempre. O temporário fica no cache do app e é apagado no fim.
  */
@@ -40,7 +41,7 @@ public class BwGaleria {
     private File tmp(String id) { return new File(pasta, id + ".tmp"); }
 
     @JavascriptInterface
-    public int versao() { return 1; }
+    public int versao() { return 2; }   /* 2 (26/12/2026) = também grava FOTO */
 
     /** Começa um arquivo novo. Devolve o id, ou "" se não deu. */
     @JavascriptInterface
@@ -69,11 +70,12 @@ public class BwGaleria {
         File f = tmp(id);
         if (Build.VERSION.SDK_INT < 29) { f.delete(); idAtual = ""; return "erro:antigo"; }
         String n = (nome == null ? "" : nome).replaceAll("[\\\\/:*?\"<>|]+", "-").trim();
-        if (n.isEmpty()) n = "video-brightway.mp4";
+        boolean foto = tipo != null && tipo.matches("image/(jpeg|png|webp)");
+        if (n.isEmpty()) n = foto ? "foto-brightway." + (tipo.endsWith("jpeg") ? "jpg" : tipo.substring(6)) : "video-brightway.mp4";
         if (n.length() > 120) n = n.substring(n.length() - 120);
         boolean audio = tipo != null && tipo.startsWith("audio/");
-        String mime = tipo != null && tipo.matches("(video|audio)/[a-z0-9.+-]+") ? tipo : "video/mp4";
-        String rel = (audio ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Brightway";
+        String mime = foto ? tipo : tipo != null && tipo.matches("(video|audio)/[a-z0-9.+-]+") ? tipo : "video/mp4";
+        String rel = (foto ? Environment.DIRECTORY_PICTURES : audio ? Environment.DIRECTORY_MUSIC : Environment.DIRECTORY_MOVIES) + "/Brightway";
         ContentResolver cr = act.getContentResolver();
         Uri destino = null;
         try {
@@ -82,7 +84,8 @@ public class BwGaleria {
             v.put(MediaStore.MediaColumns.MIME_TYPE, mime);
             v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
             v.put(MediaStore.MediaColumns.IS_PENDING, 1);
-            Uri col = audio ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+            Uri col = foto ? MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+                    : audio ? MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
                             : MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
             destino = cr.insert(col, v);
             if (destino == null) return "erro:a galeria recusou o arquivo";

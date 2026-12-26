@@ -64,11 +64,6 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 02/12/2026 22:50 · Claude (dono: "a mídia precisa girar livre e não só em 90… círculo de giro que você segura e gira… o corte precisa cortar e não
-  redimensionar, a mídia fica parada e o corte vem; quando corta outro eixo, não altera"): FOTOS E DOCUMENTOS → PDF — barra ⟳ GIRAR LIVRE (−180…180) + ↺ 0°
-  e CÍRCULO DE GIRO na prévia (segurar e girar; encaixa em 0/90/180; Shift = 15°; dois dedos também giram); o corte das bordas virou MÁSCARA: a mídia não
-  muda de tamanho nem de lugar, só a borda escolhida entra, e as pílulas no meio de cada lado cortam arrastando. teste_pdf_fotos (+8 × 1280/390) e
-  teste_pdf_visor 0 falhas; vigia ✅. pdf-fotos.js v4, sw v363. PENTE FINO 308.
 - 06/12/2026 22:55 · Claude (dono: "no áudio do editor de vídeo o alto-falante para ouvir a prévia e o + para adicionar" + "no PDF, área de recorte livre como a caneta da Adobe, com zoom ao lado nas quinas; ao fechar os 4 pontos a página fica no enquadramento certo"):
   (1) EDITOR DE VÍDEO › Áudio: cada som tem 🔊 (ouvir antes; tocar no cartão também só ouve) e ＋ (pôr na linha do tempo); a prévia para no play e ao pôr.
   (2) PDF › ajuste da página: ✎ RECORTE LIVRE · MARCAR OS 4 CANTOS (em qualquer ordem, com LUPA 4× ao lado do ponto, ↶ desfazer ponto, Esc sai) e
@@ -87,3 +82,4 @@ Tudo no aparelho: fotos e documentos → PDF com folha fixa e mídia livre, junt
   falhas (conferencia_pj: as 6 antigas). NÃO testado em aparelho real. Tutoriais que passam pelos Lançamentos ficam para refazer (regra 279). layout.js v127, brightway.css v59,
   lancamentos.js v17, sw v487. PENTE FINO 416–417.
 - 23/12/2026 02:25 · Claude: Claude (dono: 'passei raiva tentando abrir um PDF… faça tudo'): BW PDF ganhou a aba 📖 LER — leitor no aparelho: rolar, zoom (botões e pinça), ir para a página, buscar no texto com a ocorrência marcada, tela cheia (no celular já abre assim), compartilhar, PDF com senha e volta à página onde parou; PDF grande não pesa (só desenha as páginas de perto). App instalado no computador passa a aparecer no 'Abrir com' de PDF (manifest file_handlers). pdf-ler.js e teste_pdf_ler novos. NÃO provado: aparelho real; pinça só no dedo de verdade.
+- 25/12/2026 21:12 · Claude: Claude (dono: 'sim' a subir o BAIXAR): em materiais.html?m=<material> a ordem agora é vídeo → material com BAIXAR O PDF → bloco do app → resto. Na 1ª tela do celular (y=460) e do PC (y=624) nos 11 materiais. Página inicial, ?m=todos e a Academia seguem vídeo → app → conteúdo. NÃO provado: iPhone do dono.
