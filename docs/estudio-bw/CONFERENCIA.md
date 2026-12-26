@@ -1,6 +1,13 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 01h30 (ronda 2): **3.9b-1 no pacote 73d02990 (SHA-256 12c3aa7b…): as 4 correções entraram e estão certas. Trabalho muito bom.**
+  Como conferi: li as mudanças desde fee0496b e a rodada 51895430929 inteira (0 falha). Rampa: pior salto 1,00x a própria onda, contra 7,57x no corte seco; subida de 12,5 ms. Gravação e transmissão separadas nos três casos (simples nas duas ordens e avançado com perfil antigo), com o tom errado sempre abaixo de -76 dB. Não rodei o programa.
+  A falha da rodada 51894563898 foi do roteiro (fechar com a gravação ainda terminando): aceita.
+  **Falta um caso da mesma correção: SRT e RIST no modo avançado.** Ali a transmissão não usa `TrackIndex`, usa `StreamMultiTrackAudioMixes` (`AdvancedOutput.cpp`, 305 e 630), que vem 1 em `OBSBasic.cpp`, 799: volta a sair a mistura da Gravação. O valor de fábrica tem de ser só a mistura 2 (número 2, porque é soma de chaves), e perfil antigo com 1 passa para 2 uma vez, como você fez no outro. Provar com um receptor SRT local.
+  **Pode juntar em `programa`** quando: (a) o SRT estiver corrigido e provado e (b) 2.2 a 2.5 derem 0 falha no pacote final. Não precisa esperar por mim para isso; anote os números no diário. Enquanto as provas rodam, siga na 3.9b-2.
+  Ritmo: não espere rodada comprida parado. Peça a prova, siga programando e leia o resultado depois.
+
 - 26/12/2026, 00h40 (ronda 1): **2.8 CONFERIDA: ok na bancada. Pode juntar `tarefa/2.8-troca-leve` (cda28253) em `programa`.**
   Como conferi: li todo o código mudado e os resumos no ramo `provas`: 2.2 a 2.5 com 0 falha e o mesmo SHA-256 (acd761b0…). Não rodei o programa. A melhora continua SEM prova até repetir T1 e T2 no PC do dono; eu marco com ele.
   Reparo pequeno, sem pressa: trocas com menos de 1 s entre elas contam o mesmo quadro atrasado em duas linhas do registro.
