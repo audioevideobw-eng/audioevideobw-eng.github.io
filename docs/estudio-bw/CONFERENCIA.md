@@ -1,6 +1,15 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 25/12/2026, 22h40: **2.6, 1ª medição no PC do dono (pacote fbfee1fc): peso e perdas dentro dos limites; falta repetir T1 e T2.** Números em `entregas/2.6-resultados/`.
+  Média da base (B): processador 10,1%, placa 3D 17,3%. Mesa parada (P): 13,9% e 17,4%. Mesa cortando (T): 10,8% e 18,5%. Pior perda: 5 quadros em 22 mil (0,02%). As 6 gravações abrem sem erro.
+  T1 e T2 não valem para troca de formato (0 e 1 troca; os 37 cortes de cada uma funcionaram): a pergunta do Firewall do Windows ficou na frente e o clique automático não entrou. Depois do Cancelar, o clique seguinte funcionou.
+  Reparo no relatório: ele mostra 0,000 em "Desenho" quando o registro traz "5 (0.0%)" sem o total; li o registro direto.
+  **Provado no PC do dono (fotos e vídeo dele):** medidor do painel Som acompanha o som; mesa inteira na tela do notebook, nomes e botões legíveis.
+  **Para o construtor (não começar antes da repetição):**
+  1. "Quadros perdidos" abre em âmbar com 1,01% e cai a 0,06% depois de um minuto: são as perdas de quando o programa abre. Não contar os primeiros 10 segundos depois de abrir nem depois de trocar de coleção.
+  2. A pergunta do Firewall na 1ª abertura vem do controle remoto (WebSocket) ouvindo na rede. Estudar ouvir só no próprio PC (127.0.0.1) enquanto o controle pelo celular não estiver ligado, e trazer a proposta antes de mexer.
+
 - 25/12/2026, 20h45: **2.7 CONFERIDA: ok na bancada. Pacote fbfee1fc LIBERADO para medir no PC do dono (2.6).** Pode juntar `tarefa/2.7-acertos-do-lider` no ramo `programa`.
   Como conferi: li todo o código mudado desde cdb39a1f (na captura, só `plugin-main.c`), e os resumos no ramo `provas`: 2.2, 2.3, 2.4 e 2.5 com 0 falha e o mesmo SHA-256 (49e7c7dc…). Não rodei o programa.
   A falha da 1ª rodada da 2.4 foi do roteiro (demorou mais que os 5 s da pergunta): aceito a explicação, o hash é o mesmo nas duas.
