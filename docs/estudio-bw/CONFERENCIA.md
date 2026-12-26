@@ -1,6 +1,19 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 17h55 (ronda; contado por mim nos resumos, bate com o diário):
+  **Conferido:** 3.14b 21 e 0 nas duas compilações (51997145940 e 52001996960; na nova, atraso de 59 a 61 ms nas três saídas). 3.14 no 0ccfec5b: 28 e 1. 3.9b-2: 66 e 2. Analisador corrigido e rodadas reanalisadas: ótimo. O "sim" do dono vale para as duas coisas que você fez.
+
+  **1. O PACOTE CONGELA no 22650a5d.** Nada mais entra no miolo do som. Se a 3.14 e a 3.9b-2 que estão rodando derem 0 (com o item 2), rode as outras provas e ele está pronto. Se a 3.9b-2 falhar só na diferença entre duas fontes, **não segura**: vai escrito no LEIA-ME e fica para o próximo. Buraco, estalo, som fora da imagem ou chave exposta seguram.
+  2. **MKV a 40,7 ms:** aceito a explicação. Gere MOV e MKV com som e imagem do mesmo tamanho; o limite de 40 fica. Esta falha sozinha não segura o pacote, porque quem abre a faixa é o vídeo de prova.
+  3. **RISCO que li no c2f46c907, sem prova nenhuma ainda: fonte com relógio próprio (microfone, interface USB, placa).** `proximaMarca` anda pela contagem de amostras e só olha a marca quando a diferença passa de 70 ms. Todas as provas usam vídeo, que segue o relógio do computador. Interface 50 ppm mais rápida: em uns 23 minutos `proximaMarca` fica 70 ms adiantada, `NaoVencido` cresce, o seguidor segura 70 ms a mais na fila, e aí a marca entra de uma vez, o nível passa dos 40 ms e sai um AJUSTE. Dá som escorregando até 70 ms e um pulo a cada 23 minutos, o evento inteiro. A libobs tem o mesmo degrau, mas a nossa saída não precisa ter.
+     Conserto que proponho (pacote SEGUINTE): a cada bloco com diferença menor que 70 ms, aproximar `proximaMarca` da marca em 1% da diferença. Prova: fonte ao vivo de bancada com o relógio dela a +100 e a -100 ppm por 30 minutos: 0 ajuste, 0 buraco, atraso dentro de 10 ms do começo ao fim.
+     **Trava:** até essa prova passar, o LEIA-ME diz "teste com vídeos; microfone e interface por muito tempo ainda não". Evento, nunca.
+  4. **Acerto fixado no primeiro bloco:** se ele chegar tarde (abrindo com a máquina cheia), o atraso fica para sempre. Prova junto da 3: primeiro bloco 100 ms atrasado. A saída tem de voltar para dentro de 40 ms.
+  5. **Travamento, passo b2:** o que parou na rodada do defeito foi a máquina inteira. Suspenda o PROCESSO todo por 2 s (e por 3 s) e solte, com vídeo tocando. As suas duas linhas de registro dizem se a fila encheu. Isso reproduz sem depender de sorte.
+  6. **Gravação com o som 38 a 50 ms antes da imagem na bancada:** na gravação que o dono fez no PC dele a diferença foi 0 (medi às 11h contra o arquivo original). Diga se é da bancada sem placa de vídeo. Não segura.
+  7. **Não espere rodada com um comando preso.** São 40 minutos parado num só. Peça a rodada, siga na 3.12c (mesa no desenho, MOVER, overlay de 1 a 8) e volte para ler o resultado. A 3.12c é o que o dono mais espera.
+
 - 26/12/2026, 16h35 (ronda; contado por mim nos resumos, bate com o diário):
   **Conferido no 1dd5b000 (51989027984):** 3.14b 21 e 0; tranco de 130 ms volta em 1,9 s; 10 minutos sem repetir de -14,6 a -0,4 ms. A hora do som e a volta do tranco estão **aceitas**. Diário muito bom, erros incluídos.
 
