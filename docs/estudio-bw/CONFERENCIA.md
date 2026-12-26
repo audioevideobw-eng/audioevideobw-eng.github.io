@@ -1,6 +1,51 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 12h20 (SEGUNDO TESTE DO DONO; registro e gravação do PC dele lidos por mim):
+
+  ## A. Defeitos. Passam na frente de tudo
+  **A1. O som do YouTube não foi gravado.** Causa achada: `Adicionar fonte` cria `window_capture` sem `capture_audio`, que nasce desligado. Medido na gravação: silêncio absoluto (-180 dB) no trecho com a janela no ar, fora um ruído curto do microfone. Por isso a janela também não aparece no painel Som (`BWSom` só mostra fonte com `audio_active`), embora apareça nas Rotas.
+  Conserto: janela de programa entra com o som do programa ligado e visível no painel Som, com chave para desligar. Dizer na tela que é o som do PROGRAMA INTEIRO (todas as abas do navegador), não só daquela janela. Duas janelas do mesmo programa não podem somar o som duas vezes. Fonte com som possível mas desligado aparece apagada, com o motivo; nunca some.
+
+  **A2. O som sai atrasado da imagem nas saídas Sala, Fone e Telão. É nosso, não é o PC.**
+  - Registro dele: `total audio buffering` foi de 42 para **384 ms** (11:30:53, ao entrar um vídeo) e para **597 ms** (11:56:41, outro vídeo). A reserva só cresce, nunca volta até fechar o programa.
+  - As saídas pegam o som DEPOIS da mistura (`audio_output_connect`), então saem com esse atraso inteiro, mais a fila de 60 ms e o aparelho. A imagem na tela e no telão não espera.
+  - **A gravação está certa:** comparei com o arquivo original um vídeo que ele tocou (som por correlação, 0,997; imagem quadro a quadro) e a diferença deu 0, com precisão de uns 20 ms. Um trecho só.
+  - Num evento, a sala ouviria meio segundo depois do telão. **Pacote nenhum vai para evento com isso.**
+  - Caminho: as saídas físicas pegam o som da FONTE, antes da reserva da mistura, com misturador nosso por saída (o mesmo princípio da escuta do OBS, sem usar a parte dele que não serve). Respeitar mudo, volume, rampa, corte, fusão e PIP. É a mesma obra do B1, faça uma vez só. **Escreva o plano em `entregas/3.14-saidas-direto-da-fonte.md` antes de programar** e siga sem me esperar se nada nele mexer na libobs.
+  - Investigar também por que abrir vídeo joga 341 e 213 ms na reserva (suspeita: arquivo em disco lento), e se a reserva fixa curta do próprio programa (`LowLatencyAudioBuffering`) corta som nesse caso. Medir, não supor.
+  - Prova nova, que faltava: imagem na tela contra som na saída do aparelho, com a reserva forçada a 600 ms. Alvo: som no máximo 40 ms fora da imagem, sem crescer com o tempo. Todas as nossas provas de sincronia olhavam a gravação; por isso ninguém viu.
+  - Mostrar o atraso real de cada saída nas Rotas e um acerto manual em ms por saída (caixa longe, TV que atrasa).
+
+  **A3. Ajustar imagem com a prévia BRANCA e parada.** Não reproduzi e não sei a causa. O nosso fundo é #06080D; branco indica que a área nunca foi desenhada. Ele abriu para janela, vídeo vertical e vídeo horizontal, trocou de fonte dentro da janela, fechou e reabriu, trocou o formato da mesa no meio. Repetir essa sequência inteira, com fonte de mídia parada e com a mesa em cada formato. Conserto junto com o B3.
+
+  **A4. Gravação em 720p.** A tela é 1920 x 1080 e a saída nasceu 1280 x 720, 6000 kbps. De fábrica passa a ser 1080p. Nunca reduzir sem o operador escolher.
+
+  ## B. Pedidos dele. Motor pode começar; tela só com o desenho aprovado (eu desenho)
+  **B1. Som completo, por saída (3.14).**
+  1. Volume por fonte, medidor de nível, mudo e só esta; volume também por saída.
+  2. **Todas as saídas de som do Windows aparecem**, com nome próprio: interfaces, HDMI, fone, caixa. Cada uma é uma rota, sem o limite de Sala, Fone e Telão. A libobs tem 6 misturas (`MAX_AUDIO_MIXES`) e já usamos as 6: mais um motivo para as saídas saírem da fonte e não da mistura. Gravação, Transmissão e Reunião seguem nas misturas.
+  3. Exemplo dele, vira prova: um vídeo toca SÓ na interface 2, sem ir para a Sala, a Gravação nem a Transmissão. Aparelho que some não joga o som em outra saída.
+  4. Modelos prontos: "Todos ouvem", "Só no fone", "Só gravação e transmissão".
+
+  **B2. Vídeos.**
+  1. Prévia do vídeo ao lado da lista, com tocar, pausar e barra de tempo. **Não vai para o ar nem para a mesa.**
+  2. O som dessa prévia é uma escuta à parte: nasce muda, o operador escolhe a saída, e **não existe caminho para Gravação, Transmissão nem Reunião**. Mandar para a mesma saída da Sala pede confirmação. A trava é no motor, não só no botão.
+  3. **Próximo já toca do começo.** Hoje depende de haver vídeo tocando. Regra geral da lista mais exceção por vídeo: ao entrar (tocar sozinho ou esperar) e ao acabar (próximo, segurar o último quadro, repetir, sair do ar).
+
+  **B3. Ajustar imagem.** Mudança vista na hora, com câmera viva; vídeo com barra de tempo e pausa, sem mexer no que está no ar. Aba própria **Chroma-key**: conta-gotas na imagem; cores prontas verde, azul e vermelho; níveis Leve, Médio e Agressivo; Manual com todos os controles; guardar e nomear os ajustes dele. O nível mexe em conjunto em semelhança, borda e reflexo, não só na força. Vermelho traz o aviso de que come pele e lábios. Ver a máscara em preto e branco para conferir o recorte. Os três níveis saem de medida com vídeo de pele e cabelo, não de palpite.
+
+  **B4. Janela REC (gravação).** Local, nome do arquivo, espaço e tempo que ainda cabe; recipiente, codec, resolução, quadros, qualidade ou taxa, 8 ou 10 bits, codec e taxa do som, trilhas separadas, dividir por tempo ou tamanho.
+  - Mostrar tudo o que ESTE PC consegue, testado na hora, e só combinações válidas. No dele: H.264 e HEVC por NVENC e QuickSync, x264, AV1 por processador (pesado: avisar); a RTX 3050 de notebook não faz AV1 nem 4:2:2 na placa. Som: AAC, Opus, ALAC, FLAC, PCM 16, 24 e 32 float. Recipientes: MP4 e MOV híbridos, MKV e os demais que o programa já tem.
+  - ProRes e DNxHR: ver se a saída FFmpeg do programa entrega no Windows com licença em ordem e sem perder quadro. Escrever o resultado antes de prometer.
+  - Três prontos: **Maior qualidade** (HEVC por qualidade constante alta, PCM 24, MOV híbrido), **Média** (H.264, qualidade constante, AAC 320, MP4 híbrido) e **Leve** (H.264 ou HEVC mais comprimido, AAC 192). Os números saem de medida: 5 minutos de cada, tamanho, quadros perdidos e abertura no editor.
+
+  **B5. Toda janela estica** e guarda o tamanho: soma na 3.12c e vale para as novas.
+
+  ## Ordem nova
+  A1 e A4 (pequenos, juntos) → A2 com o motor do B1 → A3 → 3.12b → 3.12c → B2 → B3 → B4. O que já está compilando ou em prova termina. **O pacote novo do dono sai só com A1, A2 e A4 dentro**, com a 3.12a e o corte dos pedidos da 3.8.
+  Nomes dos arquivos e das fontes do dono não vão para o repositório: são de clientes.
+
 - 26/12/2026, 11h50 (ronda):
   **2.9 e 3.2 CONFERIDAS, ok na bancada.** Li o código da 2.9 inteiro, os pontos de saída da 3.2 e os resumos das provas; não rodei o programa. No pacote 2aaabbbc, rodadas de hoje: 2.2, 2.3, 2.4, 2.5, 2.9, 3.2, 3.7, 3.9b-1, 3.9b-3 e 3.11a com 0 falha. 3.6 com 4: duas do alvo de 30 ms e duas em que o vídeo de 60 não rendeu as 5 medidas; não seguram, vão para o PC do dono. **Pode juntar as duas em `programa`.** O registro dos buracos (dd56500b) entra junto.
   Dois acertos da 2.9, em ramo próprio, antes de qualquer telão de verdade:
