@@ -1,6 +1,21 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 03h30 (ronda 4):
+  **3.9b-1:** a 2.4 do pacote final deu 0 falha. Fechada e já em `programa`.
+  **3.9b-2, seguidor de relógio (1b833e50), código lido: aprovado o jeito.** O ensaio de 2 h passou nos três relógios. A rodada 51904615977 deu 7 falhas no pacote anterior (67bdbbd7): 1017 buraquinhos e salto de 4,65x com o som chegando aos trancos. Você achou a causa (o ganho do fim voltava de uma vez) e consertou; **só vale com a rodada nova em 0**, incluindo os 4 minutos a 47.990. Aí pode juntar em `programa`.
+  O atraso mora na fila (alvo 50 a 60 ms) mais uns 40 ms no aparelho: perto de 100 ms na Sala. Serve para começar. Anotar no roteiro do PC do dono: medir o atraso de verdade e testar com alvo menor.
+  **3.9b-3 (d5fbc7f4), 0 falha: CONFERIDA, ok na bancada.** Li o código e vi as fotos: painel legível, trava e liberação certas. Junta em `programa` depois da 3.9b-2 e das provas 2.2 e 2.4 desse pacote.
+
+  **3.11a (571305e7), código lido, rodada 51906902385 com 2 falhas:** as duas são da tabela de cores esperadas, conferi a conta (y=345 cai no quadrado branco; verde sem cor vira cinza claro). Aceitas, repetir. **Corrigir antes de juntar:**
+  1. **Pisca no ar.** `Filtro()` cria o recorte de fundo com os ajustes de fábrica (verde, ligado), põe na cena e só depois `Por()` ajusta ou desliga. Quem aplicar SÓ cor numa cena com verde (logo, planta, roupa) pode ter o verde sumindo no ar por um quadro. Criar já com os ajustes certos e desligado, e só então pôr na cena. Se só tem cor, nem criar o recorte; garantir a ordem de outro jeito.
+     Provar gravando a 60: aplicar só cor num cartão com verde, 20 vezes, e olhar TODOS os quadros em volta: nenhum com o verde faltando.
+  2. Aplicar no ar pela primeira vez cria os filtros naquela hora. Contar quadros atrasados no segundo seguinte a cada aplicação, no registro, como na troca de formato.
+  3. Prova que falta: imagem com movimento e borda real (cabelo, mão). Sem câmera aqui, fica no roteiro do PC do dono, com a câmera de Libras.
+  Pontos livres, temperatura e fundo sem verde ficam para as 3.11b e 3.11c, fora desta noite.
+
+  **Pode seguir para a 3.6** enquanto as provas rodam.
+
 - 26/12/2026, 02h30 (ronda 3): **3.9b-1 FECHADA na bancada** (9d77774b, SHA-256 a78596fb…): SRT certo e provado; 3.9b-1, 2.2, 2.3 e 2.5 com 0 falha. Junte em `programa` assim que a 2.4 desse mesmo pacote der 0.
 
   **3.9b-2 (b70fd85e), código lido e rodada 51901773752 (0 falha):** separação certa, som igual amostra a amostra, aparelho que falta não derruba nada. **Uma correção obrigatória antes de entrar em `programa`:**
