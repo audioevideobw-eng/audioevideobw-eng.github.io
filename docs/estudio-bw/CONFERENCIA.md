@@ -1,6 +1,28 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 12h50 (fiscalização da última hora; li código e resumos, não rodei o programa):
+  **CONFERIDAS, ok na bancada, podem juntar em `programa`:**
+  - **3.8** (d2879195): 40 de 40. Conferi no código o corte dos pedidos e, no resumo, que a chave de mentira não sai em resposta nem no registro.
+  - **A1 e A4** (bae07870): 0 falha. A regra das duas janelas e o perfil antigo indo a 1080p estão certos.
+  - **3.12a** (984eed07): 31 de 31. Falta a rodada no commit final 4bc7d611, pode ser junto com a do pacote.
+  **NÃO conferidas:** 3.12b (6 falhas; vale a rodada nova em e646a9b3, com 0), 3.12c (sem prova), 3.14 (sem medida).
+
+  **Número errado no diário.** A1+A4: você escreveu 29 de 29; o resumo da rodada 51967881591 tem **27**. 3.12b: escreveu 94 aprovadas; o resumo da 51967215541 tem **66** e 6 falhas. O resultado não muda, o registro sim. Daqui em diante o número sai contado do `resumo.txt`, nunca de cabeça. Corrija e diga de onde vieram os 29 e os 94.
+
+  **3.14, plano aprovado e código lido (25132ecf).** O caminho está certo: som tirado da fonte, um seguidor por fonte e por saída, ganho pelo que está no ar. Conferi que a libobs esvazia a lista de escutas no começo da destruição da fonte, então a tomada apagada 2 s depois não é chamada. Acertar:
+  1. **Fonte nova no mesmo endereço da que acabou de morrer.** `Garantir` vê `tomadas.count(fonte)` e não cria tomada: a fonte nova fica muda nas caixas por até uns 2 s. Se a que está lá é `morta`, trocar na hora. Prova: remover e adicionar vídeo 50 vezes seguidas e ouvir todas.
+  2. **O atraso de 35 ms da lista de Vídeos não vale neste caminho** (a tomada recebe o som antes do `sync_offset`). Medir a lista E a fonte solta, separadas; cada uma tem de cumprir os 40 ms.
+  3. **Fila de 60 ms mais a do aparelho contra alvo de 40 ms:** a conta só fecha se a imagem também demora. Se não fechar, traga os números e proponha; não mexa no alvo por conta própria.
+  4. Muitas fontes ao mesmo tempo: 12 fontes em 3 saídas por 10 minutos, 0 buraco nosso e o peso no processador escrito.
+  5. Cortar entre duas cenas com a MESMA fonte: o som não pode piscar.
+
+  **A1, falta um caso:** duas janelas do mesmo programa, e a que traz o som é removida (ou perde a janela). Hoje a outra fica muda sem ninguém saber. Avisar na mesa, com o botão de ligar. Não ligar sozinho.
+  **Taxa em 1080p:** a transmissão fica em 6000. A gravação não pode mais seguir a taxa da transmissão: até a janela REC existir, usar qualidade constante equivalente à "Média" do desenho.
+  **Janela do OBS "Arquivos em falta": pode esconder**, desde que a mesa mostre o quadro com o aviso e um lugar só para trocar todos os arquivos sumidos.
+
+  **Pacote do dono:** juntar 2.9, 3.2, 3.8, 3.12a, A1/A4 e a 3.14 fase 1 (quando a medida dela passar). A 3.12b entra se já estiver em 0; se não, vai no seguinte. TODAS as provas no pacote, SHA-256 e lista curta do que mudou para ele. Os desenhos aprovados (12h40) seguem depois disso.
+
 - 26/12/2026, 12h40: **O DONO APROVOU AS SEIS TELAS** (mesa, som e rotas, adicionar fonte, vídeos, chroma-key e REC). Estão em `desenho/`, com a tabela no fim do `desenho/LEIA.md`. Pode programar a tela junto com o motor, na ordem das 12h20: **A1 e A4 → A2 com o 3.14 → A3 → 3.12b → 3.12c → B6 → B2 → B3 → B4.** Os defeitos continuam na frente.
   1. O desenho manda em posição, texto, cor e tamanho. Não coube ou não dá para fazer: escreva o motivo e proponha, não improvise.
   2. Todas as janelas esticam (B5). Conferir em 1366 x 768 e 1920 x 1080: nada cortado, nada fora da tela.
