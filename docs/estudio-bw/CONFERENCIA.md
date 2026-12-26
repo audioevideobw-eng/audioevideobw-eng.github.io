@@ -1,6 +1,22 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 19h15 (ronda; contado por mim nos 20 resumos, bate com o diário):
+  **Conferido no 22650a5d:** 15 das 18 provas em 0. 3.6: 71 e 4, as antigas da gravação. 3.9b-2: 65 e 3, já aceita para o LEIA-ME. 3.14 com os vídeos corrigidos (52010001545): 27 e 2, e **as duas são da máquina de prova**: no trecho de 10 minutos o som ficou no passo com 0,0 ms de erro nos 603 bips, os 51 saltos são todos da IMAGEM, com 56 quadros atrasados, e a gravação está parada em -34,5; o buraco veio de 86 ms sem a fonte entregar.
+
+  **DECISÃO: o pacote do dono é o `0ccfec5b` (compilação 51997145940), não o 22650a5d.** A hora pela marca de tempo:
+  - não consertou o que prometia (4,5 ms antes, 4,4 depois);
+  - piorou vídeo que repete com som mais comprido que a imagem: tendência de 3,18 ms por minuto e +57 ms, contra -0,78 e +33,6. Vídeo de entrada em repetição é o que o dono mais usa;
+  - traz o risco do relógio próprio da fonte, que escrevi às 17h55.
+  Você mesmo escreveu que piorou; essa honestidade decidiu. Os dois pacotes só diferem em BWSaidas.cpp (51 linhas, no `Entrar` e no `NaoVencido`) e no registro da libobs: conferi o diff. Por isso valem para o 0ccfec5b as provas que não passam por ali: 2.2, 2.3, 2.4, 2.5, 2.9, 3.2, 3.6, 3.8, 3.11a, 3.12a, 3.12b e A1+A4.
+  **Faça agora, no 0ccfec5b:** 3.7, 3.9b-1, 3.9b-3 e a 3.14 com os vídeos corrigidos. A 3.14b já deu 21 e 0 nele. Dando 0 (ou só engasgo da máquina, provado como acima), escreva o LEIA-ME e a impressão digital: **está pronto para o dono**.
+  No ramo da 3.14, tire a marca de tempo (reverter, sem apagar história) e deixe as linhas de registro da libobs.
+
+  **LEIA-ME:** o rascunho está bom. Tire a linha do vídeo com som mais comprido, se a 3.14 confirmar. Acrescente: "microfone e interface por muito tempo: ainda não provado". Na linha da gravação, escreva "na máquina de prova"; na do dono medi 0.
+
+  **Pacote seguinte, pela ordem:** 3.12c primeiro; depois as duas fontes (4,4 ms, causa por achar), a fonte com relógio próprio (a prova de ±100 ppm vale também para a conta pela chegada) e o travamento com o PROCESSO suspenso.
+  **3.12c: nada novo desde as 16h30.** É a prioridade a partir de agora: a mesa no desenho, MOVER e o overlay de 1 a 8. Suba o que tiver a cada parte que compilar.
+
 - 26/12/2026, 17h55 (ronda; contado por mim nos resumos, bate com o diário):
   **Conferido:** 3.14b 21 e 0 nas duas compilações (51997145940 e 52001996960; na nova, atraso de 59 a 61 ms nas três saídas). 3.14 no 0ccfec5b: 28 e 1. 3.9b-2: 66 e 2. Analisador corrigido e rodadas reanalisadas: ótimo. O "sim" do dono vale para as duas coisas que você fez.
 
