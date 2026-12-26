@@ -1,10 +1,10 @@
 ﻿# Mede a mesa do BW Estúdio no PC do dono (2.6). Uso: MEDIR-MESA.bat (cerca de 55 minutos, sozinho).
 # B = nossa base sem a mesa · P = mesa parada · T = mesa trocando de formato e cortando a cada 10 s.
 # Grava e transmite só para este PC. Não instala, não usa câmera nem microfone e não mexe no OBS nem no vMix instalados.
-param([switch]$SoFuncoes, [string]$Base='', [double]$Minutos=6)
+param([switch]$SoFuncoes, [string]$Base='', [double]$Minutos=6, [string]$Rodadas='B1,P1,T1,T2,P2,B2')
 $ErrorActionPreference='Stop'
 if (!$Base) { $Base=Split-Path $PSScriptRoot -Parent }
-$B0=$Base; $SoF=[bool]$SoFuncoes; $Min0=$Minutos
+$B0=$Base; $SoF=[bool]$SoFuncoes; $Min0=$Minutos; $Quais=@($Rodadas.Split(',') | ForEach-Object { $_.Trim() })
 . (Join-Path $PSScriptRoot 'rodar.ps1') -Modo teste -Quadros 60 -Base $B0
 $Res=Join-Path $B0 'resultados-mesa'; $inv=[Globalization.CultureInfo]::InvariantCulture
 $Cenas='Palco','Pulpito','Plateia','Celular','Slides','Reuniao','Abertura','Notebook'
@@ -138,7 +138,7 @@ try {
   $encoder= if (@(Get-CimInstance Win32_VideoController | Where-Object { $_.Name -match 'NVIDIA' }).Count) { 'nvenc' } else { 'x264' }
   $senha=[Guid]::NewGuid().ToString('N'); Escreve-Mesa $nossa $senha $encoder $false; Escreve-Mesa $bw $senha $encoder $true
   Diz 'NÃO mexa no mouse nem no teclado até aparecer "Terminou". O teste clica sozinho na mesa.'; Start-Sleep 8
-  foreach ($k in 'B1','P1','T1','T2','P2','B2') { if ($k -like 'B*') { Rodada-Mesa $k $nossa 'obs64.exe' $Min0 $senha } else { Rodada-Mesa $k $bw 'bw-estudio.exe' $Min0 $senha }; Diz 'Descanso de 90 segundos.'; Start-Sleep 90 }
+  foreach ($k in $Quais) { if ($k -like 'B*') { Rodada-Mesa $k $nossa 'obs64.exe' $Min0 $senha } else { Rodada-Mesa $k $bw 'bw-estudio.exe' $Min0 $senha }; Diz 'Descanso de 90 segundos.'; Start-Sleep 90 }
   Diz 'Montando o relatório...'; $R=@{}; foreach ($k in 'B1','B2','P1','P2','T1','T2') { $R[$k]=Le-Rodada $k }
   $rel=Relatorio-Mesa $R; [IO.File]::WriteAllLines((Join-Path $Res 'relatorio-mesa.md'),[string[]]$rel,(New-Object Text.UTF8Encoding $true)); $rel | ForEach-Object { Write-Host $_ }
   SemBom (Join-Path $Res 'FIM.txt') 'ok'
