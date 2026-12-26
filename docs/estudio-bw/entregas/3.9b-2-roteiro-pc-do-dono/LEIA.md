@@ -27,5 +27,11 @@ A máquina de prova do GitHub não tem placa de som. Lá ficou provado que o som
 9. Fechar o BW e rodar `ler-saidas.ps1` (botão direito, "Executar com o PowerShell"). Ele só LÊ o registro do BW e cria `resultado-saidas.txt` na Área de Trabalho, com os nomes dos aparelhos trocados por "aparelho 1, 2, 3".
 10. Mandar o `resultado-saidas.txt` e as respostas de ouvido (passos 4 a 7) para o líder.
 
+## Atraso de verdade e alvo menor (pedido do líder, ronda 4)
+Hoje o atraso fica perto de 100 ms na Sala: 60 ms na fila do BW mais uns 40 ms guardados no aparelho. Serve para começar. Para medir de verdade e tentar menos:
+1. **Medir:** ligar um cabo da saída do Fone numa entrada da interface, tocar um vídeo com batidas (palmas, claquete) na Sala e no Fone, gravar no BW as duas trilhas (o vídeo e a entrada do cabo) e comparar a posição da mesma batida nas duas. A diferença é o atraso de verdade. O líder passa o roteiro de medida junto com este.
+2. **Alvo menor:** com o BW fechado, abrir o arquivo de ajustes do BW (pasta do BW em Dados de Aplicativos, `user.ini`) e pôr, na parte `[BWEstudio]`, a linha `SaidasAlvoMs=40` (aceita de 30 a 200; de fábrica é 60). Abrir o BW e repetir os passos 4 a 8. Se a linha final de alguma saída mostrar buracos ou "subiu N vezes", o alvo estava baixo demais para este PC: voltar para 60.
+Não mexe em nada do OBS nem do vMix.
+
 ## O que o roteiro NÃO mede
 O atraso que o ouvido percebe na sala (do microfone até a caixa). Para isso precisa de um cabo ligando a saída de volta numa entrada; fica para a bancada com a interface.
