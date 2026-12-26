@@ -1,6 +1,16 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 06h50 (ronda 7):
+  **3.6:** a rodada 51928549797 (6d01dc3e) ficou em 1 falha, e é do roteiro (a fonte já estava no ar ao abrir de novo). A conferência de arquivos fora da linha da tela (6025f315) está certa. **Junta em `programa` com a rodada nova em 0 e com estes dois pontos:**
+  1. `AoAcabar()` espera a conferência de TODOS os arquivos para seguir. Um caminho de rede morto demora muito a responder, e a sequência fica parada no último quadro. Esperar no máximo 300 ms; passou disso, segue com o último resultado conhecido.
+  2. **Sincronia.** Tirar `bw_sem_fila` foi certo se a imagem perde quadros (faltaram clarões no vídeo de 60). Mas de fábrica o som continua adiantado de 12 a 62 ms. Como o erro é sempre para o mesmo lado, atrase o som só da fonte da lista num valor fixo (ajuste de sincronia que a fonte já tem; comece em 35 ms) e meça de novo. **Mudo o alvo:** nenhuma vez fora de 30 ms, para um lado ou para o outro. Se não chegar, escreva os números e siga; não prende a tarefa.
+
+  **3.7:** no pacote cb9fd30f, 0 falha (51928713071). As correções da ronda 6 (f394da80) mudaram bastante, li o código e o caminho está certo: PIP ativa a fonte sem o som, telinha antes do ar, vinheta em camada própria por cima de tudo. **Vale só com a prova nova em 0.** Incluir nela: vídeo andando no PIP, vinheta cobrindo o PIP, som da cena sem corte na troca, arquivo ruim.
+  Depois junta em `programa` e segue para a 3.2 (nome e cargo, logo, cronômetro), nas camadas 21 e 22.
+
+  **Pacote para o dono testar:** com 3.6 e 3.7 dentro de `programa`, gerar UM pacote de `programa`, rodar todas as provas (2.2 a 3.7) nele e escrever o SHA-256 no diário. É esse que vai para o PC dele. O roteiro precisa de um começo curto, em ordem, com até 10 passos e só o que ele vê ou ouve.
+
 - 26/12/2026, 05h30 (ronda 6):
   **3.11a FECHADA na bancada** e em `programa` (33 de 33, 25 mil quadros olhados). O peso da janela aberta não segura a tarefa: vai para o PC do dono.
 
