@@ -68,6 +68,7 @@ with sync_playwright() as p:
         ok(pg.locator('.mt-card[href*="#a=bw-comece"]').count() == 1 and "em breve" in pg.inner_text("#mtPagina").lower(), "Comece por aqui: aulas da série em destaque e o que falta em breve")
         # todos os materiais (link único das mensagens das redes)
         pg.goto(BASE + "materiais.html?m=todos"); pg.wait_for_selector(".mt-todos")
+        _o = pg.evaluate("[...document.querySelectorAll('#mtPagina>section')].map(s=>s.className.split(' ')[0])"); ok(_o[0] == "bv" and _o.index("bv-app") > max(k for k, c in enumerate(_o) if c == "mt-lista"), f"?m=todos: vídeo, a lista de PDFs e só então o app ({_o})")
         ok(pg.locator(".mt-linha").count() == 2 and pg.locator(".mt-linha a[download]").count() == 2, "?m=todos: cada material com nome e BAIXAR na própria linha")
         ok(not pg.locator(".mt-linha a[download]").first.is_visible(), "?m=todos: fechados, só o título")
         pg.locator(".mt-linha summary").first.click(); pg.wait_for_timeout(200)

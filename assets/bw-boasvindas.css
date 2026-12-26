@@ -17,4 +17,4 @@
 .bv-telas img{width:100%;height:auto;display:block;border-radius:14px;background:#0b1222}
 .bv-telas figcaption{font-size:12px;opacity:.7;margin-top:6px;line-height:1.3}
 @media (max-width:760px){.bv-app{grid-template-columns:minmax(0,1fr);padding:20px}}
-.mt-hero+.bv-app{margin-top:26px}
+.mt-hero+.bv-app,.mt-lista+.bv-app{margin-top:26px}

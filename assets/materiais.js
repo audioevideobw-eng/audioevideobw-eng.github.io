@@ -131,14 +131,14 @@
     var m = id && (MAT.filter(function (x) { return x.id === id; })[0] || MAT.filter(function (x) { return x.aula === id; })[0]);
     var gb = !m && id && GUIAS.filter(function (x) { return x.id === id; })[0];
     var todos = id === "todos" && (MAT.length || GUIAS.length);
-    /* link de UM material (Instagram): o BAIXAR vem logo depois do vídeo e o bloco do app desce (25/12, dono: "sim"). Nas outras telas segue vídeo → app → conteúdo. */
-    var h = todos ? blocoTodos() : m ? blocoMaterial(m) + BWBoas.app(true) : gb ? blocoGuiaEmBreve(gb) : id ? blocoEmBreve(id) : blocoIndice() + secaoGuias() + blocoCursos();
+    /* link de UM material ou de TODOS (Instagram): o BAIXAR vem logo depois do vídeo e o bloco do app desce (25/12, dono: "sim"). Nas outras telas segue vídeo → app → conteúdo. */
+    var h = todos ? blocoTodos() + BWBoas.app(true) : m ? blocoMaterial(m) + BWBoas.app(true) : gb ? blocoGuiaEmBreve(gb) : id ? blocoEmBreve(id) : blocoIndice() + secaoGuias() + blocoCursos();
     var outros = AULAMAT.filter(function (x) { return !m || x.id !== m.id; });
     if (m && (MAT.length + GUIAS.length) > 1) h += '<p class="mt-vertodos"><a href="materiais.html?m=todos">📚 Ver todos os materiais ›</a></p>';
     if ((m || gb) && GUIAS.filter(function (x) { return x !== m && x !== gb; }).length) h += '<section class="mt-lista mt-guias"><h2>Guias e prompts</h2><div class="mt-guias-g">' + GUIAS.filter(function (x) { return x !== m && x !== gb; }).map(cartaoGuia).join("") + '</div></section>';
     if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m || gb ? "Materiais das aulas" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
     h += blocoConvite();
-    box.innerHTML = BWBoas.video() + (m ? "" : BWBoas.app(true)) + h; /* vídeo, bloco do app e só então o conteúdo (25/12) */ /* vídeo acima de qualquer conteúdo (25/12, pedido do dono) */
+    box.innerHTML = BWBoas.video() + (m || todos ? "" : BWBoas.app(true)) + h; /* vídeo, bloco do app e só então o conteúdo (25/12) */ /* vídeo acima de qualquer conteúdo (25/12, pedido do dono) */
     BWBoas.ligar(box);
     if (ORIGEM) [].forEach.call(box.querySelectorAll('a[href^="academia.html"]'), function (l) { l.setAttribute("href", l.getAttribute("href").replace(/^academia\.html/, "academia.html?o=" + ORIGEM)); });
     if (m || gb) document.title = titulo(m || gb) + " — material BW Academia";
