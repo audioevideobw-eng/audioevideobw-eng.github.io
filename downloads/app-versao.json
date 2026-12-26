@@ -1,18 +1,18 @@
 {
- "versao": "1.9.98",
- "data": "24/12/2026",
+ "versao": "1.9.99",
+ "data": "25/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "a4fda9b221986bc5e6ccf033b9ff625c043b39a6ae2af18c0e863a042480bfa5",
- "bytes": 87498955,
+ "sha256": "eb0f5fef614d92140d0a7e56bb59037b8f4706193dfb46d8f693f9fd9e89469b",
+ "bytes": 87659115,
  "novidades": [
   {
-   "titulo": "Foto colagem abre na hora",
-   "texto": "A tela aparece primeiro e as suas fotos guardadas entram depois. Os modelos não ficam mais pretos enquanto carregam.",
+   "titulo": "Letras sempre legíveis",
+   "texto": "Botões e textos com a cor certa em todos os 37 modos de aparência, no claro e no escuro.",
    "abrir": "plataforma"
   },
   {
-   "titulo": "Álbum 3D mais leve",
-   "texto": "As fotos guardadas são preparadas uma por vez, sem travar a abertura.",
+   "titulo": "BW Academia com vídeo de boas-vindas",
+   "texto": "O vídeo abre a página e o material para baixar vem logo depois dele.",
    "abrir": "plataforma"
   }
  ]
