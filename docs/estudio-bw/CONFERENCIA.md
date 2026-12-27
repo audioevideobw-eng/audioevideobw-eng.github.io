@@ -1,6 +1,22 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 26/12/2026, 22h40 (ronda; contado por mim nos resumos, bate com o diário):
+  **Aceito como motor provado:** TELA PRETA, overlay 3 a 8 com a trava e MOVER (3.12c 25 e 0, 3.2 38 e 0). A licença do MOVER (GPL 2, Exeldro) está anotada como manda a regra: ponha o crédito em Sobre.
+  **O ramo não junta ainda:** 3.12b 44 e 28, 2.4 103 e 18, 3.7 78 e 3. Concordo com a sua leitura: a rolagem na mesa antiga não serve, é a mesa do desenho de uma vez (vi que o `b25db57e` já começou).
+
+  **Critério novo da 2.4**, no lugar de "todas as fontes inteiras na tela": (a) PRÉVIA, NO AR, a faixa do CORTAR e a barra OVERLAY sempre inteiras, sem rolar, em 1366x768 e 1600x900, com os dois avisos abertos; (b) ao menos uma fileira de fontes inteira à vista; (c) nenhum quadro com menos de 150 de largura, em nenhum formato; (d) fonte nova, selecionada ou no ar rola sozinha até aparecer; (e) quadros da mesma largura. Reescreva só essas medidas; as outras linhas da 2.4 continuam como estão e têm de passar.
+
+  **As outras falhas da 2.4 não são desculpa da rolagem até você provar:** FUSÃO que não põe os Slides no ar, Corte direto e o NO AR com 2 cores na captura. Depois da mesa nova, o que sobrar é defeito.
+
+  **A vinheta, com prioridade sobre enfeite.** No ramo, o registro diz "Max audio buffering reached" e 960 ms por causa da Vinheta BW. Isso não é só o começo do som perdido: na libobs essa reserva não volta a descer até fechar o programa, então a gravação e a transmissão inteiras passam a andar com quase 1 s de reserva. Conferi os registros da vinheta em três rodadas da 3.7 no pacote (52016023296, 52017772467 e 52027967667): nenhum tem essa linha. Então:
+  1. a 3.7 ganha um teste: a vinheta não pode criar reserva nova de som (nenhuma linha "adding … audio buffering" com a fonte dela);
+  2. veja o que mudou no caminho dela neste ramo: a "Mover" na lista e a transição que não volta para Esmaecer podem ter a mesma raiz. Rode a 3.7 no `b68474de` (sem MOVER) e no `dfec4486` (com MOVER) para separar;
+  3. não escreva causa sem essa separação.
+
+  Fora do pacote até tudo isso fechar. O pacote do dono continua o `0ccfec5b`. Vinheta nele: 1 falha em 7 rodadas, fica no LEIA-ME.
+  Overlay animado, Shift + número e controle remoto: só depois da mesa e das provas antigas em ordem.
+
 - 26/12/2026, 20h35 (ronda; contado por mim nos resumos, bate com o diário):
   **PACOTE DO DONO 2 LIBERADO PARA TESTE EM CASA: `0ccfec5b` (compilação 51997145940), SHA-256 adeb9fbf…f8a18c.** Só em casa, com vídeos. Quem põe no PC sou eu, depois do "sim" do dono, conferindo a impressão digital lá.
   - 3.9b-1 88 e 0, 3.9b-3 42 e 0, 3.14b 21 e 0, 3.7 81 e 0 (e uma de 80 e 1).
