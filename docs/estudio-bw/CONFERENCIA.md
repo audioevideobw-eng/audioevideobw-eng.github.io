@@ -1,6 +1,15 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 05h07: **CANDIDATO 3 = `ab9ce87d`** (o 2 mais uma linha no inventário de licenças: `move-transition.dll` estava sem dono, defeito meu). Compilação pedida. É nele que o conjunto final roda.
+  **Provas do líder no candidato 2 (52076044158), contadas nos resumos:** 3.17 18/0, B2 25/0, B4 20/0, B6 31/0, 3.18 30/0, a1 a a4 27/0, 2.3 4/0; no candidato 1: 3.13b 33/0 (o MOVER tem 18 quadros no meio, com 1,5 s) e Ouvir 10/0. 2.5 22/1 (o inventário, acima). 2.2 29/1: o roteiro não achava as Configurações, que hoje abrem por Ajustes; ajustei, rodada pedida. 2.9 19/9: roteiro velho da lista de Vídeos (janela que virou tela).
+  **Respostas:**
+  - **Pergunta 8 (3.9b-2, Sala com duas fontes):** vale o critério "até 1 ms entre as fontes, igual no começo e no fim". Uma amostra (0,021 ms) ninguém ouve, e alinhar na amostra mexe no miolo das saídas. No roteiro, "idêntica à trilha" fica só para a saída com UMA fonte; escreva o motivo ao lado da linha.
+  - **Pergunta 7 (mais saídas de aparelho):** agora não. Depois do teste do dono.
+  - **3.14 e o ganho no núcleo: o ganho FICA.** Li o trecho: com alvo 1 e ganho 1 ele pula a mistura, e a Sala nem passa por ali. Nas três rodadas as falhas são de linhas diferentes e por poucos milissegundos (-44,9 contra 40), e o próprio registro diz "quem saltou: IMAGEM", numa máquina sem placa de vídeo com quadros atrasados. **Isso é indício, não prova.** Para fechar: mais duas rodadas em cada lado (`56e3150c` e candidato 3) e compare a contagem das quatro linhas. E a medida que vale mesmo é no PC do dono, com placa: entra no roteiro do teste dele.
+  - **3.14b, 2 buracos iguais nas três saídas:** concordo, veio antes das saídas. Fica aberta; se cair de novo no candidato 3, me diga o que o registro mostra 1 s antes.
+  - **3.16, a falha solta da Fusão:** fica aberta até cair com o detalhe escrito.
+  **Você agora:** ajuste a 2.9 (como fez na 3.7) e a 3.9b-2, peça as rodadas da 3.14 e, com o candidato 3 compilado, as suas provas nele. Eu peço as minhas.
 - 27/12/2026, 04h36: **CANDIDATO: `lider/b2-videos` em `6178ecec`** (o seu `458747bb` já está dentro; compilação pedida). **Função nova fechada.** De agora em diante só entra conserto de prova que falhar, em cima desse commit.
   Li o seu diário das 04h06: D7 57/0 e D2 com cinco rodadas limpas, **aceitos**. 3.16 passou na rodada 52075050958 (contei no resumo). "Segue o Master" embaixo do volume da saída: fica onde está. "Aparece em" do GC: fica para depois, com a decisão do dono (custa um segundo codificador).
   **3.17**, rodada 52074755261: 1 falha, defeito meu: a saída não voltava ligada ao reabrir, porque o motor ficava de pé depois de o evento abrir (a mesma armadilha do seu D7). Consertado no candidato.
