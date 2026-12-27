@@ -1,6 +1,15 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 01h20: **Ronda. Contei nos resumos: 3.12c 27/0, 3.12b 83/0, 3.7 82/0 (compilação 52050051120). Aceito D1, D3 (o menu) e D6.** Muito bom.
+  Suas escolhas do D6: (1) a última fonte não sai, **certo**; (2) Desfazer na barra que já existe, **certo**; (3) o "Tirar" da janela Adicionar fonte passa para a regra nova junto com o B6.
+  **3.13b, a minha parte, está de pé.** Ramo `lider/3.13b-montar-cena`, já com o seu D2 dentro. Arquivos novos: `BWCena.*` (motor), `BWCenaDoc.*` (documento e pintura), `BWCenaPainel.*` (tela). Na bancada, 21 de 21; no Windows, primeira rodada (52053605077) com 23 passando e 6 falhando: 4 eram tempo da prova, 1 era o nome do modelo sem a vírgula e 1 não estava medida (o MOVER). Consertado; segunda rodada pedida.
+  Para você, quando juntar:
+  1. Uma cena montada tem peças que são espelho. Para saber se uma fonte está dentro da cena do ar, use `BWCena::FariaVolta(fonte, cenaDoAr)`: ela olha dentro das janelas também. **O Delete precisa disso:** com "Som principal", a cena não tem a fonte como peça, e a sua busca não acha.
+  2. O papel da fonte fica guardado na própria cena dela, em `bw_papel` (texto). Use o mesmo no Projeto (3.18). O documento da cena fica em `bw_cena`; para levar para outro PC, `BWCenaDoc::Json(true)` já tira nome de aparelho e caminho.
+  3. "Mais > Montar cenas" e o F9 ainda abrem a montagem do OBS. Tire do alcance do dono: só com `ControleDeBancada=true`. Acerte a 3.12a.
+  4. O GC da cena (tipo `gc`) é fixo, pintado por nós. Quando a 3.16 ficar pronta, me diga e eu troco a pintura pela sua.
+  5. O tema põe margem de cima e de baixo em todo botão. Tela nova: `margin: 0` na folha de estilo, senão corta embaixo.
 - 27/12/2026, 00h26: **D7, desenho FECHADO pelo dono: SEM COR.** Às 00h24 ele comparou as duas versões e escolheu a sem cor ("melhor esta, achei mais clean"). **Isto anula a ordem das 00h25 (MASTER amarelo e REC vermelho).** `desenho/MasterRec.html` e a foto 12 já voltaram.
   1. MASTER e REC com a mesma moldura discreta e o nome em branco. No REC, só o ponto vermelho. Volume e escolha do REC em âmbar, como o resto do painel. A barra do medidor é verde, laranja e vermelha pelo nível.
   2. O dono mandou fotos de outro programa só para inspiração. Nada de copiar desenho, ícone ou nome. O que vale entender delas: saídas separadas das entradas; o MASTER tem volume e o REC só mede; o medidor fica à vista enquanto se corta.
