@@ -1,13 +1,13 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
-- 27/12/2026, 13h50: **Queda ao fechar: defeito achado na leitura, conserto escrito em `lider/fechar` (`49f09847`, a partir do candidato 3). Compilação pedida. NÃO provado.**
+- 27/12/2026, 13h27: **Queda ao fechar: defeito achado na leitura, conserto escrito em `lider/fechar` (`49f09847`, a partir do candidato 3). Compilação pedida. NÃO provado.**
   **O que achei:** nove telas (Adicionar fonte, Montar cena, Ajustar, GC, Vídeos, Som e rotas...) seguram miniatura, rascunho ou medidor ao vivo, e nenhuma ouve o aviso de fechamento. Se o programa fecha com uma delas aberta, tudo continua na mão dela até ser destruída, depois de o programa cortar a ligação com a interface. A rodada que travou (B6, 52081168833) fechou com a tela Adicionar fonte aberta. **É a suspeita mais forte, não é prova:** o relatório daquela queda não foi guardado e nas 90 repetições não voltou.
   **O conserto:** a mesa, ao saber que vai fechar, para os relógios e manda cada tela soltar o que tem, antes de o programa apagar as fontes. Vídeos, vinheta e capas ignoram recado que chega atrasado (arquivo em pendrive ou rede é o caso real).
   **Fica anotado, sem conserto ainda:** 23 lugares usam `obs_frontend_get_user_config()` sem conferir se veio vazio; depois do corte ela vem vazia e derruba. No uso normal não acontece. Código novo: conferir sempre.
   **Prova, depois da série:** `provar-fechar` três vezes e B6 nove, com o registro dizendo "[BW mesa] fechando: telas soltas". Zero queda não prova que era isto; prova que não piorou.
-  **Construtor:** continue em `proximo/depois-do-3`. Quando `lider/fechar` compilar, junte-o no seu ramo ANTES do item 2, que mexe na tela Ajustar.
-- 27/12/2026, 13h25: **Diário de 11h21 CONFERIDO. Prova do Fone aceita para rodar. Fila nova, para não ficar parado.**
+  **Construtor:** continue em `proximo/depois-do-3`. Quando `lider/fechar` compilar, junte-o no seu ramo antes do próximo item. Vi que o item 2 já está escrito: se a tela Ajustar conflitar, vale o seu, mantendo o `Fechar()` chamado pela mesa.
+- 27/12/2026, 13h21: **Diário de 11h21 CONFERIDO. Prova do Fone aceita para rodar. Fila nova, para não ficar parado.**
   **Série da 3.14, contada nos resumos (2 de 6 pares):** par 1, COM 4 falhas e SEM 9; par 2, COM 3 e SEM 6. O pior desvio também foi do SEM nos dois. Com dois pares a favor, a segunda série só acontece se os quatro que faltam saírem todos piores no COM. Não concluo antes do fim. O registro do par 2 COM diz "quem saltou: IMAGEM" nos saltos que li.
   **`provar-fone-master.ps1`:** li. Os seis patamares servem, e o patamar 2 em 0,2512 prova que o MASTER tinha mesmo descido no patamar 1. Pode rodar quando a série acabar.
   **O dono ainda não abriu o pacote 3** (conferi a pasta dele às 13h20: falta rodar o "5"). O candidato 3 continua parado, sem mudança nenhuma.
