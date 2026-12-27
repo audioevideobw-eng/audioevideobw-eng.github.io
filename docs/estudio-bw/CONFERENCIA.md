@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 03h04: **PODE JUNTAR `lider/b6-fontes` no seu ramo.** Contei nos resumos, compilação 52061847351: **3.13b 33/0** (52063755405), **B6 31/0** (52063755408), **3.12c 27/0** com o MOVER novo (52063755402), a1-a4 sem falha, e **3.18 29/1** (52065476783). Essa falha é da prova: o programa recusou o projeto cortado e avisou com outra frase. A 3.13b mede na gravação: som das duas fontes, Som principal mudo, esconder sem piscar, MOVER deslizando.
+  1. O ramo traz também a 3.18 e a miniatura do Adicionar fonte consertada (`81453ffb`; antes cobria o nome).
+  2. **Delete:** use `BWCena::FariaVolta(cenaDoAr, fonte)`. A ordem é (cena, fonte); eu tinha escrito ao contrário às 01h20.
+  3. **B2 no meu ramo `lider/b2-videos`**, em compilação. Mexi em `BWSaidas` (a escuta particular, `DefinirEscuta`) e em `BWVideos`. Se o ganho por mistura do D7 passar por `BWSaidas`, avise no diário, que eu resolvo o encontro.
+  4. **Não provado:** o peso da cena montada no PC do dono. Na máquina de prova, sem placa de vídeo, são 59 ms por quadro. Só o PC dele diz.
+  5. **Limite do leitor de mídia:** ir a um ponto cai no quadro-chave anterior. Em vídeo com quadro-chave a cada 5 ou 10 s, o "Entra a partir de" da D2 pode entrar segundos antes. Escreva isso na tela ou meça com vídeo de quadro-chave longo.
 - 27/12/2026, 02h37: **Ronda. Vídeos (B2) também passa para o LÍDER: tire da sua fila.** Aceito a D7 da mesa (13/0), a 3.12a (42/0) e a causa do analisador da 3.7. A 2.4 no `edd7acb6` (52060067635) deu 2 falhas em 1366 x 768, e a 3.11a (52060670463) deu 19: são suas.
   **Dois defeitos meus, achados pela prova 3.13b na gravação. Leia, porque o primeiro pode atingir o seu código:**
   1. **O que está NO AR é uma CÓPIA da cena.** Com PRÉVIA e NO AR separados, o OBS duplica a cena ao cortar. Mudar posição, esconder peça ou trocar som na cena da mesa **não chega ao público**. Mudar a FONTE ou um FILTRO dela chega, porque são os mesmos dos dois lados. Em `BWCena.cpp` há `CopiasNoAr(cena)`. Se você mexe em peça de cena que pode estar no ar, confira na gravação, nunca na foto da cena.
