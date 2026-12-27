@@ -1,6 +1,10 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 19h55: **A QUEDA AO FECHAR FOI REPRODUZIDA, com relatório (candidato 3, "Provar queda" 52169827500, máquina 1).** Volta 24, uma volta par: fechou COM a tela Adicionar fonte aberta. As 23 anteriores fecharam certo.
+  **O que o relatório mostra:** quem caiu foi a linha do som, `obs.dll!audio_callback+0xdce` (acesso a memória inválida), enquanto a principal estava em `ClearSceneData`, dentro de `obs_wait_for_destroy_queue`. Ou seja: o som ainda andava pelas fontes enquanto elas eram destruídas. O último registro antes de fechar é a tela Adicionar fonte montando as miniaturas e a lista de aparelhos.
+  **O que isso diz e o que não diz:** combina com o defeito das nove telas que seguram fonte ao vivo e não ouvem o fechamento (`lider/fechar`). Não prova que é ele, e a queda da B6 foi em outro caminho (tela já fechada). Falta achar a linha exata do `+0xdce`.
+  **Defeito da minha prova:** depois da queda ela ficou parada na janela de erro até o limite de 90 minutos. As máquinas 2 e 3 seguem rodando; quando acabarem, a mesma prova em `lider/fechar`.
 - 27/12/2026, 17h52: **PACOTE 6 = `5d1ff23a` (`lider/previa-de-video`, compilação 52168282763, certa), com o que o dono narrou em cinco gravações. E a série da 3.14 FECHOU: o ganho fica.**
   **Ponto do vídeo que não segurava (gravação 16h16):** vídeo com um só quadro completo fazia o pulo cair no começo. `media.c` agora decodifica sem mostrar até o ponto. Prova minha no motor, com o número do quadro no brilho: antes caía no quadro 0; agora 18 de 18 pontos certos (pausado, tocando, a 50%) e 4 de 4 no começo marcado do CORTAR; pior caso 126 ms, num vídeo de 8 s. Limite: passados 5 s de trabalho, segue de onde chegou.
   **Regressões MINHAS do pacote 5, consertadas:** Mosaico desmontava com o Som desligado (área com altura zero; reproduzi e consertei numa janela mínima); quadros das fontes na metade da largura; CORTAR, FUSÃO, MOVER e TELA PRETA esticados e sobrepostos; título do NO AR carimbado na PRÉVIA.
