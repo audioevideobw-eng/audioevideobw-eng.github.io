@@ -819,6 +819,16 @@ for p, t in todos.items():
     if p not in SEM_MENU and "assets/layout.js" not in t:
         problemas.append(f"{p}: sem o visual novo (não carrega assets/layout.js)")
 
+# 7.11 (27/12, regra 453) socorro que recarrega por fonte de fora bloqueada; "revoke ... from public" que esquece o visitante (anon)
+if "a.sheet.cssRules.length" not in ler("login.html") or "window.__bwRec)return" not in ler("login.html"):
+    problemas.append("login.html: o socorro voltou a recarregar a página com o link de esqueci a senha na mão (rode seguranca-paginas.py)")
+for _f in sorted(glob.glob("docs/sql/*.sql")):
+    if os.path.basename(_f) < "2026-12-27": continue          # os antigos já foram rodados
+    _s = open(_f, encoding="utf-8").read()
+    for _x in re.finditer(r"revoke (?:all|execute) on function public\.(\w+)\([^)]*\) from ([^;]+);", _s, re.I):
+        if "anon" not in _x.group(2) and not re.search(r"grant execute on function public\." + _x.group(1) + r"\([^)]*\) to [^;]*anon", _s, re.I):
+            problemas.append(f"{_f}: {_x.group(1)} — 'from public' não tira do visitante; escreva 'from public, anon'")
+
 # relatório
 print("VIGIA DO BRIGHTWAY")
 print(f"{len(PAGINAS)} páginas conferidas.")

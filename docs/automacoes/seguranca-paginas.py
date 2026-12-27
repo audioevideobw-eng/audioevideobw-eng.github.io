@@ -72,6 +72,8 @@ RE_ANTI = re.compile(r'<style id="bwAntiMoldura">.*?</script>\n?', re.S)
 #    service worker guardado no aparelho estraga a entrega dos .js/.css, o código que pediria a versão nova dele também não chega. Este trecho
 #    vai DENTRO da página (a página vem sempre da rede): (a) pede a versão nova do sw.js a cada abertura; (b) se um .js/.css com ?v= do próprio
 #    site falhar ao carregar COM internet, tira o service worker e o guarda-volumes de código e recarrega (no máximo 2 vezes por sessão).
+#    27/12/2026: CSS nosso que CARREGOU mas tem @import de fora bloqueado (fonte do Google com bloqueador de anúncio) também dispara "error" no
+#    <link>: não é defeito nosso, não recarrega. E nunca recarrega com o link de "esqueci a senha" na mão (a sessão do link vive só na memória).
 SOCORRO = ('<script id="bwSocorro">(function(){try{var n=navigator.serviceWorker;if(!n)return;'
            'try{n.getRegistration().then(function(r){if(r&&r.update)r.update()}).catch(function(){})}catch(e){}'
            'var f=0;function s(){if(f||navigator.onLine===false)return;f=1;var t=0;try{t=+sessionStorage.getItem("bwSocorro")||0}catch(e){}'
@@ -80,7 +82,7 @@ SOCORRO = ('<script id="bwSocorro">(function(){try{var n=navigator.serviceWorker
            'try{p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf("bw-ativos")===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}'
            'Promise.all(p).catch(function(){}).then(function(){location.reload()})}'
            'addEventListener("error",function(e){var a=e&&e.target;if(!a||a===window||!a.tagName)return;var u=a.src||a.href||"";'
-           'if((a.tagName==="SCRIPT"||a.tagName==="LINK")&&u.indexOf(location.origin+"/")===0&&/\\.(js|css)\\?v=/.test(u))s()},true)'
+           'if((a.tagName==="SCRIPT"||a.tagName==="LINK")&&u.indexOf(location.origin+"/")===0&&/\\.(js|css)\\?v=/.test(u)){if(a.tagName==="LINK"){try{if(a.sheet&&a.sheet.cssRules.length)return}catch(x){}}if(window.__bwRec)return;s()}},true)'
            '}catch(e){}})();</script>')
 RE_SOC = re.compile(r'<script id="bwSocorro">.*?</script>\n?', re.S)
 
