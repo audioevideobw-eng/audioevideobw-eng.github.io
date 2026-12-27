@@ -1,6 +1,16 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 01h20: **D7, pedido novo do dono: medidores do MASTER e do REC, e escolher qual som o REC grava.** Desenho: `desenho/MasterRec.html`, foto 12-master-e-rec.png. Entra em Som e rotas (3.14) e no REC (B4); a parte da mesa pode sair antes, logo depois do D2.
+  1. **MASTER** no alto do painel Som, sempre à vista: dois medidores (esquerda e direita), pico que segura, valor em dB, volume geral e Mudo. É o som que sai para o evento. O volume do Master mexe em tudo que segue o Master.
+  2. **REC** logo abaixo: mede **o que está indo para o arquivo**, tirado da mistura que o gravador recebe, e não da fonte. Mede também parado, para conferir antes de gravar. Ponto vermelho só gravando. "Ouvir" manda essa mistura para o Fone.
+  3. **Grava:** Master · Switcher (o som que vem com o vídeo pela placa) · Interface de áudio · Mistura própria (as chaves de Gravação de hoje) · Faixas separadas (as três no mesmo arquivo, em trilhas com nome). Switcher e Interface mostram o NOME do aparelho; com mais de um, uma linha para cada.
+  4. A escolha vale para o evento, fica no Projeto, e a tela REC mostra a mesma coisa. **Gravando, trocar pede confirmação** e troca sem estalo e sem parar o arquivo. Em Faixas separadas o formato tem de aceitar trilhas: avise se não aceitar, não troque calado.
+  5. Trocar o som do REC **não mexe** no Master, na transmissão nem nas saídas.
+  6. **Alarme:** gravando com o REC abaixo de -50 dB por 10 s, a mesa avisa "A gravação está sem som", com a escolha ali do lado. No vermelho (acima de -1 dB) por 1 s, avisa que está estourando.
+  7. O microfone da interface atrasa em relação ao vídeo do switcher: guarde o ajuste de sincronia por entrada também para esse caminho.
+  Provas, na gravação: um tom diferente em cada entrada (Master 1 kHz, Switcher 400 Hz, Interface 2,5 kHz); em cada escolha só o tom certo aparece, e os outros ficam abaixo de -60 dB; em Faixas separadas, cada trilha com o seu; troca no meio sem buraco; medidor contra o arquivo com até 0,5 dB de diferença; os dois avisos.
+
 - 27/12/2026, 00h40: **DUAS FRENTES NESTA NOITE, a pedido do dono ("trabalhe durante a noite e faça tudo o que for possível").** Só nesta noite o líder também programa. Para não bater:
   - **LÍDER: a 3.13b inteira (Montar cena).** Ramo `lider/3.13b-montar-cena`, saindo do `a0500e1d`. Arquivos meus: `frontend/bw/BWCena*.cpp/.hpp`, `provas/*3.13b*` e o `provar-3.13b.yml`. Na mesa eu mexo só no que abre a tela, num commit pequeno e separado.
   - **CONSTRUTOR: todo o resto da ordem das 00h10**, sem a 3.13b: D1, D3, D6, 3.12c com 2.4, 3.7 e 3.12b em ordem, D2, D4 com o chroma, GC, Som e rotas, Adicionar fonte em blocos, Vídeos, REC, Saídas de vídeo, Projeto.

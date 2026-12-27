@@ -53,6 +53,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.17 | Saídas de vídeo: cada tela, saída de dock e câmera virtual escolhe o que mostra | CONSTRUTOR | 3.16 | liberada em 26/12, 14h45: desenho/SaidasVideo.dc.html |
 | 3.18 | Projeto do evento: exportar, abrir em outro PC e ligar papéis a aparelhos | CONSTRUTOR | 3.10 e 3.13b | liberada em 26/12, 14h45: desenho/Projeto.dc.html |
 | 3.19 | Controle da mídia na mesa: pausar, voltar, ir a um ponto, repetir; cortar sempre recomeça (D1 e D2 do 2º teste do dono) | CONSTRUTOR | 3.12c | **prioridade**, 27/12, 00h10: desenho/BarraMidia.html |
+| 3.20 | Medidores MASTER e REC na mesa e escolha do som que o REC grava (D7) | CONSTRUTOR | 3.19 | pedido do dono em 27/12: desenho/MasterRec.html |
 
 ## Etapas seguintes (dono de cada parte)
 | Etapa | CONSTRUTOR | LÍDER | DONO |

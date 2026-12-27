@@ -35,5 +35,6 @@ As fórmulas dos 16 fundos e das 13 cores estão na lista FD e na lista CF do Mo
 | Tela | Desenho | Foto | Tarefa |
 |---|---|---|---|
 | Barra de mídia na PRÉVIA e no NO AR | BarraMidia.html | 11-barra-de-midia.png | 3.19 |
+| Medidores MASTER e REC, e o som que o REC grava | MasterRec.html | 12-master-e-rec.png | 3.20 |
 
-O fundo do BarraMidia.html é a foto da mesa: ali só valem a barra, o quadro com progresso e a marca de entrada.
+O fundo dos dois é a foto da mesa: ali só valem as peças novas.

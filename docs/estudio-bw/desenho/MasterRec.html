@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>BW Estúdio: medidores do Master e do REC</title>
+<!-- Sobre a MesaNova (1600 x 900). O fundo é a foto 1-mesa.png: aqui só valem o painel Som e a lista do REC. Os números são exemplo. -->
+<style>
+body{margin:0;width:1600px;height:900px;position:relative;background:#06080D url(1-mesa.png) 0 0/1600px 900px no-repeat;color:#F5F1EA;font:600 13px Inter,system-ui,sans-serif}
+.p{position:absolute;left:1244px;top:126px;width:328px;height:692px;box-sizing:border-box;background:#11141B;border-radius:6px;padding:14px;overflow:hidden}
+h2{margin:0 0 8px;font-size:16px}
+.bloco{border:1px solid #2A2F3A;border-radius:6px;padding:9px 10px;margin-bottom:8px;background:#0B0E15}
+.l{display:flex;align-items:center;gap:8px}.nome{font-size:14px;font-weight:700}.db{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px}
+.b{height:28px;padding:0 10px;border:1px solid #4A5060;border-radius:6px;display:flex;align-items:center;font-size:12px;white-space:nowrap}
+.m{height:9px;margin-top:5px;border-radius:2px;position:relative;background:#262B36;overflow:hidden}
+.m i{position:absolute;inset:0;background:linear-gradient(90deg,#7FE3B0 0 70%,#FFB547 70% 88%,#F0525A 88%)}
+.m u{position:absolute;top:0;bottom:0;right:0;background:#262B36}.m s{position:absolute;top:0;bottom:0;width:2px;background:#F5F1EA}
+.esc{display:flex;justify-content:space-between;color:#9AA3B2;font-size:10px;font-weight:500;margin-top:3px}
+.f{height:6px;border-radius:3px;background:#3A404D;margin:12px 0 4px;position:relative}.f i{position:absolute;left:0;top:0;bottom:0;background:#FFB547;border-radius:3px}.f u{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#FFB547;margin-left:-7px}
+.sel{height:32px;border:1px solid #FFB547;border-radius:6px;display:flex;align-items:center;padding:0 10px;margin-top:8px}.sel b{margin-left:auto;color:#FFB547}
+.ponto{width:9px;height:9px;border-radius:50%;background:#F0525A}
+.lista{position:absolute;left:960px;top:300px;width:276px;background:#171B24;border:1px solid #4A5060;border-radius:8px;padding:8px;box-shadow:0 16px 40px #000a}
+.lista div{padding:9px 10px;border-radius:6px}.lista .on{background:#F5F0E8;color:#11141B}.lista small{display:block;font-weight:500;font-size:11.5px;opacity:.75;margin-top:2px}
+.f2{border-top:1px solid #262B36;padding-top:9px;margin-top:9px}
+</style>
+<div class="p"><h2>Som</h2>
+<div class="bloco"><div class="l"><span class="nome">MASTER</span><span class="db">-8,2 dB</span><span class="b">Mudo</span></div>
+<div class="m"><i></i><u style="width:19%"></u><s style="left:86%"></s></div><div class="m"><i></i><u style="width:22%"></u><s style="left:84%"></s></div>
+<div class="esc"><span>-60</span><span>-40</span><span>-20</span><span>-9</span><span>0</span></div><div class="f"><i style="width:80%"></i><u style="left:80%"></u></div></div>
+<div class="bloco"><div class="l"><span class="ponto"></span><span class="nome">REC</span><span class="db">-11,6 dB</span><span class="b">Ouvir</span></div>
+<div class="m"><i></i><u style="width:27%"></u><s style="left:79%"></s></div><div class="m"><i></i><u style="width:29%"></u><s style="left:77%"></s></div>
+<div class="esc"><span>-60</span><span>-40</span><span>-20</span><span>-9</span><span>0</span></div>
+<div class="sel">Grava: Interface de áudio<b>▾</b></div></div>
+<div class="l"><span>Microfone do palco</span><span class="b" style="margin-left:auto">Aberto</span></div><div class="m"><i></i><u style="width:28%"></u></div><div class="f"><i style="width:69%"></i><u style="left:69%"></u></div>
+<div class="f2 l"><span>Switcher (placa de captura)</span><span class="b" style="margin-left:auto">Aberto</span></div><div class="m"><i></i><u style="width:44%"></u></div><div class="f"><i style="width:61%"></i><u style="left:61%"></u></div>
+<div class="f2 l"><span>Institucional</span><span class="b" style="margin-left:auto">Aberto</span></div><div class="m"><i></i><u style="width:56%"></u></div><div class="f"><i style="width:54%"></i><u style="left:54%"></u></div>
+</div>
+<div class="lista"><div>Master<small>O mesmo som que sai para o evento</small></div><div>Switcher<small>O som que vem junto com o vídeo, pela placa</small></div><div class="on">Interface de áudio<small>Só a entrada da interface, direto da mesa de som</small></div><div>Mistura própria<small>Você escolhe fonte por fonte, em Som e rotas</small></div><div>Faixas separadas<small>Master, Switcher e Interface no mesmo arquivo</small></div></div>
+</html>
