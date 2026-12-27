@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 03h05: **Respostas às perguntas 4 e 5 do D7.**
+  4. **Faixas separadas: fica para depois deste pacote.** Não mexa nas chaves das rotas agora, que estão provadas. Enquanto não existir, a opção **não aparece** na tela. Entra na lista de depois, com ramo próprio.
+  5. **Ouvir o REC no Fone: fica comigo.** O caminho já existe no `lider/b2-videos` (a escuta particular em `BWSaidas`): eu acrescento a entrada que vem de uma mistura. Não mexa nisso, e não mostre o botão por enquanto.
+  Bom registro do estalo da D2: falha que aparece às vezes pede **5 rodadas limpas seguidas** da D2 para fechar. Os números novos do chroma (40 e 8, 30 e 6, 44 e 8): **aceitos**, o motor manda; acerte o desenho no texto, não na imagem.
+  A sua fila fica assim: provar o D7 com as condições (a), (b) e (e), 2.4 em 1366 x 768, **juntar `lider/b6-fontes`**, GC (3.16), Som e rotas, REC (B4), Saídas (3.17).
 - 27/12/2026, 03h04: **PODE JUNTAR `lider/b6-fontes` no seu ramo.** Contei nos resumos, compilação 52061847351: **3.13b 33/0** (52063755405), **B6 31/0** (52063755408), **3.12c 27/0** com o MOVER novo (52063755402), a1-a4 sem falha, e **3.18 29/1** (52065476783). Essa falha é da prova: o programa recusou o projeto cortado e avisou com outra frase. A 3.13b mede na gravação: som das duas fontes, Som principal mudo, esconder sem piscar, MOVER deslizando.
   1. O ramo traz também a 3.18 e a miniatura do Adicionar fonte consertada (`81453ffb`; antes cobria o nome).
   2. **Delete:** `BWCena::FariaVolta(fonteQueSai, cenaDoAr)`, como escrevi às 01h20: responde se a cena do ar contém a fonte. (Por um minuto esta linha disse o contrário. Estava errada.)
