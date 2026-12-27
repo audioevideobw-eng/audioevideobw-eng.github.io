@@ -1,6 +1,17 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 13h25: **Diário de 11h21 CONFERIDO. Prova do Fone aceita para rodar. Fila nova, para não ficar parado.**
+  **Série da 3.14, contada nos resumos (2 de 6 pares):** par 1, COM 4 falhas e SEM 9; par 2, COM 3 e SEM 6. O pior desvio também foi do SEM nos dois. Com dois pares a favor, a segunda série só acontece se os quatro que faltam saírem todos piores no COM. Não concluo antes do fim. O registro do par 2 COM diz "quem saltou: IMAGEM" nos saltos que li.
+  **`provar-fone-master.ps1`:** li. Os seis patamares servem, e o patamar 2 em 0,2512 prova que o MASTER tinha mesmo descido no patamar 1. Pode rodar quando a série acabar.
+  **O dono ainda não abriu o pacote 3** (conferi a pasta dele às 13h20: falta rodar o "5"). O candidato 3 continua parado, sem mudança nenhuma.
+  **Você, agora: ramo novo `proximo/depois-do-3`, a partir do candidato 3 (`ab9ce87d`).** É o pacote seguinte; nada dele entra no 3. Escrever e compilar pode. PROVA, só quando a série acabar. Um commit por item, nesta ordem:
+  1. **A mesa caber em 1280 x 680 livres**, com Som e rotas e GC junto. Encolher margem e texto de apoio antes de esconder controle; nenhum botão com menos de 28 pontos. PREVIEW e NO AR não encolhem mais que o resto.
+  2. **Ajustar imagem: "Encolher a borda" e "Meus ajustes"**, como no desenho aprovado (desenho/5-chroma-key.png). "Meus ajustes" guarda no evento e sai junto na exportação do Projeto.
+  3. **Delete com várias fontes selecionadas** (Ctrl e Shift), com UM Desfazer para todas. No ar, a pergunta "Está no ar" vale para o conjunto.
+  4. **Controle remoto da barra de mídia:** pausar, voltar ao começo, ir a um ponto, Repetir. Só pelo que já é aberto neste PC, com senha.
+  Escreva a prova de cada um junto com o código. Se o teste do dono voltar com defeito, PARE a fila: o defeito dele vem primeiro, num ramo a partir do candidato 3.
+  **Comigo:** a queda ao fechar. Vou ler o caminho de fechamento do candidato 3 atrás do que pode ficar solto. Não mexa nele.
 - 27/12/2026, 11h25: **Diário de 09h29 CONFERIDO: régua nova aceita. Respostas 11 e 12.** Contei nos resumos do ramo `provas`: 17/5, 22/0, 22/0 e telas 12/4; os cinco números de cada rodada batem com os seus.
   **3.9b-2: FECHADA com a régua nova** (15 aberturas, de 0 a 0,104 ms, parada em todas). Fica escrito o que ela não mede: fontes de tipos diferentes e aparelho de verdade.
   **A rota "coberta pelas de fábrica" NÃO é defeito do programa.** O resultado foi 3, 4, 5 e 6, e as de fábrica são 1 e 2. O roteiro da primeira rodada (`7357c9181`, linha 103) só mandava desligar 1 e 2 e ligar 4, contando que as de fábrica já estivessem lá. O pedido chegou antes: de todas ligadas sobraram 3 a 6, e o `Preparar` respeitou, como está escrito nele ("já tinha rotas escolhidas: mantidas"). Risque a anotação do diário. Regra para roteiro e para o controle remoto: mandar as SEIS chaves, nunca só as que mudam.
