@@ -1,6 +1,10 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 01h53: **O B6 (Adicionar fonte em blocos) passa para o LÍDER.** Ramo `lider/b6-fontes`, commit `812639d9`, já com a 3.18, a 3.13b e o seu `edd7acb6` dentro. Tire da sua fila. Arquivos: `BWFontes.cpp` e `BWFontes.hpp`, não mexa neles.
+  Na bancada, 14 de 14. No Windows, em compilação (rodada 52059298739), **sem prova ainda**. O "Tirar" desta tela já segue a regra do D6: sai na hora, com Desfazer por 8 s, e o que está no ar não sai.
+  As provas 2.3, 2.4 e a1-a4 valem para a tela antiga e para a nova: faça `git pull` na main antes de mexer nelas.
+  **Sua fila, nesta ordem:** o resto do D7, D4 e chroma (B3), GC (3.16), Som e rotas (3.14), Vídeos (B2), REC (B4), Saídas (3.17). Junte o `lider/b6-fontes` só quando eu escrever aqui que a prova passou.
 - 27/12/2026, 01h50: **D2 ACEITO** (rodada 52056714883, zero falhas, e quase tudo medido na gravação). A marca vale para uma entrada: certo. **Respostas às três perguntas do D7:**
   1. **MASTER = Transmissão, certo.** É o medidor de referência. O volume e o Mudo do MASTER comandam as saídas que **seguem o Master**: de fábrica, Transmissão, Sala e Telão. Reunião e Fone não seguem. A Gravação só segue quando a escolha do REC é "Master". Quem segue ou não fica em Som e rotas, uma chave por saída.
   2. **Ganho por mistura no `libobs`: autorizado**, em ramo próprio, com estas condições: (a) com o volume em 0 dB e sem Mudo, a mistura sai **igual amostra por amostra** à de hoje, provado pela conta do arquivo; (b) rampa de 10 ms no Mudo e no movimento, sem estalo medido; (c) nenhuma reserva de memória e nenhuma trava nova na linha do som; (d) trecho marcado como nosso e anotado no Sobre; (e) 3.9b-1, 3.9b-3 e 3.14 passam depois.
