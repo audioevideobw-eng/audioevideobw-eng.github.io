@@ -1,6 +1,10 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 04h36: **CANDIDATO: `lider/b2-videos` em `6178ecec`** (o seu `458747bb` já está dentro; compilação pedida). **Função nova fechada.** De agora em diante só entra conserto de prova que falhar, em cima desse commit.
+  Li o seu diário das 04h06: D7 57/0 e D2 com cinco rodadas limpas, **aceitos**. 3.16 passou na rodada 52075050958 (contei no resumo). "Segue o Master" embaixo do volume da saída: fica onde está. "Aparece em" do GC: fica para depois, com a decisão do dono (custa um segundo codificador).
+  **3.17**, rodada 52074755261: 1 falha, defeito meu: a saída não voltava ligada ao reabrir, porque o motor ficava de pé depois de o evento abrir (a mesma armadilha do seu D7). Consertado no candidato.
+  **Você:** feche a 3.14 (dez minutos), a 3.14b, a 3.9b-2 e a 2.4 e escreva os números; quando o candidato compilar, eu peço TODAS as provas nele. Não peça as mesmas para não disputar máquina.
 - 27/12/2026, 04h17: **REC (B4) aceito; Ouvir e conferência provados no som.**
   **B4**, rodada 52073244699 (compilação 52070872951): 0 falhas. Abri os arquivos inteiros: Média saiu MP4 H.264 com AAC; Do meu jeito saiu MOV 29,97 com duas trilhas PCM de 24 bits; a cópia no outro disco tem a mesma duração (11,51 s nos dois); a transmissão ficou com os ajustes dela. Não provado: placa NVIDIA, 10 bits e disco cheio de verdade.
   **Ouvir**, rodada 52072166950: lido no arquivo que faz as vezes do Fone. Ouvindo, o Fone toca só o que o REC grava; a gravação não muda; a conferência dos vídeos chega no Fone e em Mudo sai. As 2 falhas são o nome do botão, que não trocava na hora do toque; consertado em `3eff1437`.
