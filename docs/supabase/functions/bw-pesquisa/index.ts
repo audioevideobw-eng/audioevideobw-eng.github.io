@@ -81,6 +81,15 @@ const jsonDe = (t: string) => { try { return JSON.parse(t.slice(t.indexOf("{"), 
 const CORS: Record<string, string> = { "Access-Control-Allow-Origin": ORIGENS_OK[0], "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info", "Access-Control-Allow-Methods": "POST, OPTIONS", "Vary": "Origin" };
 async function pegar(url: string, ms = 9000): Promise<any> { const r = await fetch(url, { signal: AbortSignal.timeout(ms), headers: { "Accept": "application/json", "User-Agent": "BrightwayAssistente/1.0 (https://audioevideobw-eng.github.io)" } }); if (!r.ok) throw new Error(String(r.status)); return await r.json(); }
 
+// 27/12/2026 (regra 455): conta com verificação em duas etapas só usa o serviço com a sessão completa (código digitado, aal2). Conta sem duas etapas segue igual.
+// O getUser() já conferiu a assinatura do token; aqui só se lê o nível dele. Na dúvida, recusa.
+function faltaCodigo(u: { factors?: { status?: string }[] }, req: Request): boolean {
+  if (!(u.factors || []).some((f) => f.status === "verified")) return false;
+  try {
+    const p = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p)).aal !== "aal2";
+  } catch { return true; }
+}
 Deno.serve(async (req) => {
   const o = req.headers.get("origin") || "", cab = { ...CORS, "Access-Control-Allow-Origin": ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0], "Content-Type": "application/json" };
   const resp = (obj: unknown, status = 200) => new Response(JSON.stringify(obj), { status, headers: cab });
@@ -88,7 +97,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return resp({ erro: "metodo" }, 405);
   const url = Deno.env.get("SUPABASE_URL")!, kC = Deno.env.get("ANTHROPIC_API_KEY"), kG = Deno.env.get("GROQ_API_KEY");
   const { data: u } = await createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } }).auth.getUser();
-  if (!u?.user) return resp({ erro: "sem_login" }, 401);
+  if (!u?.user || faltaCodigo(u.user, req)) return resp({ erro: "sem_login" }, 401);
   let c: { ping?: boolean; pergunta?: string; modo?: string } = {}; try { c = await req.json(); } catch { return resp({ erro: "corpo" }, 400); }
   if (c.ping) return resp({ pronto: !!(kC || kG), openalex: !!Deno.env.get("OPENALEX_KEY") });
   const pergunta = limpo(c.pergunta).slice(0, 500); if (pergunta.length < 3) return resp({ erro: "vazio" }, 400);
