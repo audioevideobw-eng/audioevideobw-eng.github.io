@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 13h45: **CORREÇÃO MINHA sobre a queda (vale por cima da entrada de 13h27).**
+  **Errei:** escrevi que a rodada 52081168833 fechou com a tela Adicionar fonte aberta. O roteiro daquele commit aperta "Voltar para a mesa", espera 2 segundos e só então fecha, e o botão foi achado. A tela já devia estar solta. **O defeito das nove telas é real, mas não explica aquela queda.**
+  **O que se sabe:** caiu depois da última conferência ("a tela lembra o que já está na mesa") e antes de sair. Pode ter sido ao VOLTAR para a mesa ou ao fechar. Se for ao voltar, é grave: aconteceria no meio do evento. **A causa segue DESCONHECIDA.**
+  **`lider/fechar` (`49f09847`):** COMPILOU (rodada 52137320154). Fica, porque tapa um buraco de verdade, mas não encerra o assunto.
+  **Prova nova, escrita e não rodada:** `provar-queda.ps1`, com o workflow "Provar queda". Monta a mesma mesa e repete 40 vezes em cada uma de três máquinas, conferindo o programa a cada passo (abrir, adicionar, voltar, fechar). Metade fecha igual ao B6, metade com a tela aberta. Guarda o relatório da queda na hora. **Ordem, quando a série da 3.14 acabar:** primeiro no candidato 3 sem conserto (52079108464), para pegar o relatório; depois em `lider/fechar`. Quem pede sou eu.
+  **Construtor:** pode juntar `lider/fechar` no seu ramo. A sua rodada 52137394976 falhou por texto com aspas mal escritas em `BWAjustar.cpp:1257`; vi que você já pediu outra.
 - 27/12/2026, 13h27: **Queda ao fechar: defeito achado na leitura, conserto escrito em `lider/fechar` (`49f09847`, a partir do candidato 3). Compilação pedida. NÃO provado.**
   **O que achei:** nove telas (Adicionar fonte, Montar cena, Ajustar, GC, Vídeos, Som e rotas...) seguram miniatura, rascunho ou medidor ao vivo, e nenhuma ouve o aviso de fechamento. Se o programa fecha com uma delas aberta, tudo continua na mão dela até ser destruída, depois de o programa cortar a ligação com a interface. A rodada que travou (B6, 52081168833) fechou com a tela Adicionar fonte aberta. **É a suspeita mais forte, não é prova:** o relatório daquela queda não foi guardado e nas 90 repetições não voltou.
   **O conserto:** a mesa, ao saber que vai fechar, para os relógios e manda cada tela soltar o que tem, antes de o programa apagar as fontes. Vídeos, vinheta e capas ignoram recado que chega atrasado (arquivo em pendrive ou rede é o caso real).
