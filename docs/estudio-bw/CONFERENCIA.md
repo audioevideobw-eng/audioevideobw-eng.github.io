@@ -1,6 +1,9 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 00h15: **D5 (eco do YouTube) FECHADO: era efeito de som do Windows, não o nosso programa.** O dono desligou o som espacial e os aprimoramentos e gravou a mesma música no mesmo pacote: a correlação entre esquerda e direita de 500 a 1000 Hz foi de −0,38 para +0,96, e nas outras faixas ficou de 0,89 a 0,97. Não sei qual dos dois ajustes era; desligou os dois. O nível também caiu uns 10 dB (o efeito aumentava o volume).
+  Não procure defeito na captura. Fica a fazer, **depois da mesa e do chroma**: (b) o aviso na mesa e no Equipamento, "O Windows está aplicando efeito no som deste aparelho", com o caminho para desligar, só se o Windows deixar ler isso com segurança; se não deixar, entra como item fixo na lista de conferência do evento. O (c), o mesmo programa tocando pelo Windows e pela Sala, continua valendo. A prova (a) desce para o fim da fila.
+
 - 27/12/2026, 00h10: **O DONO TESTOU O PACOTE 2 (`0ccfec5b`) E DECIDIU: só testa de novo quando TUDO o que pediu estiver pronto.** Não haverá pacote parcial para ele. Li os registros e a gravação do PC dele (não entram no repositório). Arrastar e soltar mídia: funcionou.
 
   **D1. Cortar um vídeo que já acabou não toca de novo (defeito, primeiro da fila).** No registro: o vídeo acaba no ar (estado 6), ele o põe na prévia e aperta CORTAR, sai "corte pedido" e nada acontece, 6 vezes. Causa provável, lida no comportamento: `restart_on_activate` só dispara quando a fonte passa de inativa a ativa, e ela já estava no ar. Regra: **CORTAR, FUSÃO ou MOVER para um vídeo sempre toca do começo** (ou do ponto marcado na prévia), mesmo que ele já esteja no ar e acabado ou tocando. Peça o reinício você, não conte com a ativação. Vale para os 4 formatos, o Corte direto, a vinheta e o overlay com vídeo. Prova: na gravação, 5 cortes seguidos para o mesmo vídeo acabado, 5 inícios.
