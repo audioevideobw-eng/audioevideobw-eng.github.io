@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 14h37: **Pedido do dono (14h28): Montar cena vira edição completa. Faço EU, em `lider/montar-cena` (`f07b7fef`, em cima de `lider/fechar`). Compilação pedida. Nada entra no candidato 3.**
+  **O que tem:** abas Forma, Borda, Cor, Enquadrar e Efeitos no mesmo espaço de antes. Borda de 0 a 120 com 12 cores e "Outra cor"; cantos de 0 a 100; 12 desenhos (triângulo, losango, hexágono, estrela, faixa, porta, seta, coração...) como máscara de janela ou como camada nova "Forma", que é cheia, só contorno ou moldura com furo; opacidade em qualquer camada; espelhar; beirada suave; força da sombra. Pelo furo se pega a janela que está atrás.
+  **Provado na bancada do líder (tela e motor de verdade, Linux, vídeo por programa):** as provas antigas da tela continuam passando; os 12 desenhos recortados pela placa contra o mesmo desenho pintado, com canto 0 e 60, no máximo 264 pontos trocados em 2 milhões; borda de 1, 5, 37 e 120 pontos sai com 1, 5, 37 e 120; cena antiga abre igual; vai e volta do arquivo.
+  **NÃO provado:** Windows (Direct3D), o peso no vídeo integrado, o MOVER passando por uma forma, o PC do dono. **Não tem:** girar a camada. Fica para depois, porque mexe em arrastar, no MOVER e nas pontas.
+  **Limite conhecido:** desenho curvo em tela cheia custa uns 40 ms a cada mudança de TAMANHO (arrastar não custa). Uma versão antiga do programa ignora a camada Forma ao abrir a cena.
+  **Construtor:** não mexa em `BWCena*`. `provar-3.13b.ps1` já abre a aba Borda quando ela existe.
 - 27/12/2026, 13h45: **CORREÇÃO MINHA sobre a queda (vale por cima da entrada de 13h27).**
   **Errei:** escrevi que a rodada 52081168833 fechou com a tela Adicionar fonte aberta. O roteiro daquele commit aperta "Voltar para a mesa", espera 2 segundos e só então fecha, e o botão foi achado. A tela já devia estar solta. **O defeito das nove telas é real, mas não explica aquela queda.**
   **O que se sabe:** caiu depois da última conferência ("a tela lembra o que já está na mesa") e antes de sair. Pode ter sido ao VOLTAR para a mesa ou ao fechar. Se for ao voltar, é grave: aconteceria no meio do evento. **A causa segue DESCONHECIDA.**
