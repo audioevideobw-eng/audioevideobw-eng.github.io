@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 15h55: **Pacote 4 = `41e9218b` (`lider/previa-de-video`, compilação 52153150362, certa).** É de teste em casa, sem nenhuma prova no Windows ainda; o LEIA-ME dele diz isso. Os arquivos "7" e "8" estão na pasta de teste do dono, e quem baixa e prepara é ele. O "7" confere a assinatura do arquivo do GitHub e copia os eventos do pacote 3. Assim que a série 3.14 acabar: `pedidos/provar-queda.txt` primeiro, depois as provas da casa neste pacote.
 - 27/12/2026, 15h33: **Gravação do dono (15h22): overlay sem som e vídeo no ar sem controle. Feito por MIM em `lider/previa-de-video` (`41e9218bf`). Compilação pedida.** O `53d0c1de2`, de antes, compilou certo (52150277947).
   **Causa do som:** `OlharOPrograma` (BWSaidas) só lia os canais 0, 1 a 6 e 30. Overlay entra nos canais 21 a 28: o som ia para a Transmissão e a Gravação (o MASTER mexia) e não saía no Fone, na Sala nem no Telão. Agora lê também do 21 ao 28. O PIP (20) fica fora de propósito: é só imagem.
   **O que mudou mais:** (1) barra vermelha NO AR dentro da PRÉVIA, com tocar, pausar, início e ponto do vídeo que está no ar. Escolha: o da PRÉVIA, se estiver no ar; senão o do programa; senão o overlay de número mais alto. (2) Vale também para a fonte Vídeos, que não tinha barra. (3) CORTAR com a lista já no ar faz o vídeo entrar de novo pela regra "Ao entrar". (4) Painel Som: volume no REC (o mesmo da coluna Gravação) e em cada fonte (o mesmo de Rotas).
