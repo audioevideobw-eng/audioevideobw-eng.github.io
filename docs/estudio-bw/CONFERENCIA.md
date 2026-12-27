@@ -1,7 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
-- 27/12/2026, 01h20: **D7, pedido novo do dono: medidores do MASTER e do REC, e escolher qual som o REC grava.** Desenho: `desenho/MasterRec.html`, foto 12-master-e-rec.png. Entra em Som e rotas (3.14) e no REC (B4); a parte da mesa pode sair antes, logo depois do D2.
+- 27/12/2026, 00h25: **D7, desenho APROVADO pelo dono ("o jeito que fez está bom") e cores decididas por ele: MASTER amarelo, REC vermelho.** `desenho/MasterRec.html` e a foto 12 já estão assim. (A entrada do D7 logo abaixo tinha saído com a hora errada, 01h20; é a mesma ordem.)
+  1. A cor vai na moldura, no título e no volume do MASTER (#FFD23F, letra escura) e na moldura, no título e na escolha do REC (#C8262E, letra branca). **A barra do medidor continua verde, laranja e vermelha pelo nível**, nos dois: cor de nível não se mistura com cor de nome.
+  2. O dono mandou fotos de outro programa só para inspiração. Nada de copiar desenho, ícone ou nome. O que vale entender delas: as saídas ficam separadas das entradas; o MASTER tem volume e o REC só mede; o medidor fica à vista enquanto se corta.
+  3. O painel fica como está no desenho. Não refaça em outro formato.
+- 27/12/2026, 00h16: **D7, pedido novo do dono: medidores do MASTER e do REC, e escolher qual som o REC grava.** Desenho: `desenho/MasterRec.html`, foto 12-master-e-rec.png. Entra em Som e rotas (3.14) e no REC (B4); a parte da mesa pode sair antes, logo depois do D2.
   1. **MASTER** no alto do painel Som, sempre à vista: dois medidores (esquerda e direita), pico que segura, valor em dB, volume geral e Mudo. É o som que sai para o evento. O volume do Master mexe em tudo que segue o Master.
   2. **REC** logo abaixo: mede **o que está indo para o arquivo**, tirado da mistura que o gravador recebe, e não da fonte. Mede também parado, para conferir antes de gravar. Ponto vermelho só gravando. "Ouvir" manda essa mistura para o Fone.
   3. **Grava:** Master · Switcher (o som que vem com o vídeo pela placa) · Interface de áudio · Mistura própria (as chaves de Gravação de hoje) · Faixas separadas (as três no mesmo arquivo, em trilhas com nome). Switcher e Interface mostram o NOME do aparelho; com mais de um, uma linha para cada.
