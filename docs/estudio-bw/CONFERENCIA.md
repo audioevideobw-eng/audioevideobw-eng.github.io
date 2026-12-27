@@ -1,10 +1,10 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
-- 27/12/2026, 00h25: **D7, desenho APROVADO pelo dono ("o jeito que fez está bom") e cores decididas por ele: MASTER amarelo, REC vermelho.** `desenho/MasterRec.html` e a foto 12 já estão assim. (A entrada do D7 logo abaixo tinha saído com a hora errada, 01h20; é a mesma ordem.)
-  1. A cor vai na moldura, no título e no volume do MASTER (#FFD23F, letra escura) e na moldura, no título e na escolha do REC (#C8262E, letra branca). **A barra do medidor continua verde, laranja e vermelha pelo nível**, nos dois: cor de nível não se mistura com cor de nome.
-  2. O dono mandou fotos de outro programa só para inspiração. Nada de copiar desenho, ícone ou nome. O que vale entender delas: as saídas ficam separadas das entradas; o MASTER tem volume e o REC só mede; o medidor fica à vista enquanto se corta.
-  3. O painel fica como está no desenho. Não refaça em outro formato. **O dono confirmou de novo às 00h23, com a foto 12 na mão: "mantenha este aqui".** A tela inteira da foto é a referência fechada.
+- 27/12/2026, 00h26: **D7, desenho FECHADO pelo dono: SEM COR.** Às 00h24 ele comparou as duas versões e escolheu a sem cor ("melhor esta, achei mais clean"). **Isto anula a ordem das 00h25 (MASTER amarelo e REC vermelho).** `desenho/MasterRec.html` e a foto 12 já voltaram.
+  1. MASTER e REC com a mesma moldura discreta e o nome em branco. No REC, só o ponto vermelho. Volume e escolha do REC em âmbar, como o resto do painel. A barra do medidor é verde, laranja e vermelha pelo nível.
+  2. O dono mandou fotos de outro programa só para inspiração. Nada de copiar desenho, ícone ou nome. O que vale entender delas: saídas separadas das entradas; o MASTER tem volume e o REC só mede; o medidor fica à vista enquanto se corta.
+  3. O painel fica como está no desenho. Não refaça em outro formato.
 - 27/12/2026, 00h16: **D7, pedido novo do dono: medidores do MASTER e do REC, e escolher qual som o REC grava.** Desenho: `desenho/MasterRec.html`, foto 12-master-e-rec.png. Entra em Som e rotas (3.14) e no REC (B4); a parte da mesa pode sair antes, logo depois do D2.
   1. **MASTER** no alto do painel Som, sempre à vista: dois medidores (esquerda e direita), pico que segura, valor em dB, volume geral e Mudo. É o som que sai para o evento. O volume do Master mexe em tudo que segue o Master.
   2. **REC** logo abaixo: mede **o que está indo para o arquivo**, tirado da mistura que o gravador recebe, e não da fonte. Mede também parado, para conferir antes de gravar. Ponto vermelho só gravando. "Ouvir" manda essa mistura para o Fone.
