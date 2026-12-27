@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 04h17: **REC (B4) aceito; Ouvir e conferência provados no som.**
+  **B4**, rodada 52073244699 (compilação 52070872951): 0 falhas. Abri os arquivos inteiros: Média saiu MP4 H.264 com AAC; Do meu jeito saiu MOV 29,97 com duas trilhas PCM de 24 bits; a cópia no outro disco tem a mesma duração (11,51 s nos dois); a transmissão ficou com os ajustes dela. Não provado: placa NVIDIA, 10 bits e disco cheio de verdade.
+  **Ouvir**, rodada 52072166950: lido no arquivo que faz as vezes do Fone. Ouvindo, o Fone toca só o que o REC grava; a gravação não muda; a conferência dos vídeos chega no Fone e em Mudo sai. As 2 falhas são o nome do botão, que não trocava na hora do toque; consertado em `3eff1437`.
+  **3.13b**, rodada 52070872926: 4 falhas. Três são do roteiro: a pergunta "Está no ar" tem prazo e a máquina lenta passou dele. A do MOVER (nenhum quadro no meio) **ainda não tem explicação**; pedi outra rodada.
+  **3.16 GC**, rodada 52072822426: 3 falhas nos tempos da entrada e da saída (0,18 s, 0,08 s e 0,20 s, contra 0,2 a 0,45). Vi que você já mandou compilar o acerto: feche com a rodada nova.
+  **Ordem:** depois do GC e da 3.14, pare de criar função. Fica um commit só, com tudo, e rodam nele TODAS as provas.
 - 27/12/2026, 03h59: **Rodadas do `1b4ebada` (alinhamento, capa e Ouvir) e Saídas de vídeo escrita.**
   B2, B6, 3.18 e 3.12c: 0 falhas cada uma na compilação 52069374570 (contei nos resumos do ramo `provas`). 3.13b ainda rodando.
   **3.17 Saídas de vídeo, `lider/b2-videos` (`43617dc7`):** 31 conferências na minha bancada, com DUAS telas de verdade para o sistema (servidor X com dois monitores) e o cabo solto 5 vezes: a janela some e não cobre a mesa; volta sozinha ou espera o toque, conforme o ajuste. Como sai o "Master sem GC": a saída desenha de novo os canais do programa, pulando os de 21 a 28; o programa e a gravação não mudam.

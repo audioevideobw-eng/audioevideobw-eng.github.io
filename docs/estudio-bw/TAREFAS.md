@@ -54,7 +54,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.18 | Projeto do evento: exportar, abrir em outro PC e ligar papéis a aparelhos | LÍDER (desde 27/12, 01h30) | 3.10 e 3.13b | liberada em 26/12, 14h45: desenho/Projeto.dc.html |
 | B6 | Adicionar fonte em blocos: câmeras, telas, áudio e mídia | LÍDER (desde 27/12, 01h53) | 3.18 | ACEITA em 27/12: rodada 52063755408, 31/0 |
 | B2 | Vídeos: lista do evento, conferência no fone e comportamento | LÍDER (desde 27/12, 02h37) | B6 | ACEITA em 27/12: rodada 52068411485, 0 falha |
-| B4 | REC: qualidade, formato, pasta, nome e quanto cabe no disco | LÍDER (desde 27/12, 03h33) | B2 | liberada: desenho/Rec.dc.html |
+| B4 | REC: qualidade, formato, pasta, nome e quanto cabe no disco | LÍDER (desde 27/12, 03h33) | B2 | **aceita** (52073244699, 0 falhas) |
 | 3.19 | Controle da mídia na mesa: pausar, voltar, ir a um ponto, repetir; cortar sempre recomeça (D1 e D2 do 2º teste do dono) | CONSTRUTOR | 3.12c | **prioridade**, 27/12, 00h10: desenho/BarraMidia.html |
 | 3.20 | Medidores MASTER e REC na mesa e escolha do som que o REC grava (D7) | CONSTRUTOR | 3.19 | pedido do dono em 27/12: desenho/MasterRec.html |
 
