@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=63">
+<link rel="stylesheet" href="assets/brightway.css?v=64">
 <style>
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px 90px}
 /* paleta dos gráficos — validada (scripts/validate_palette.js, modo escuro, fundo #0d1017): ciano, âmbar, lilás, rosa */
@@ -50,7 +50,7 @@
 .r-ia b{color:#3FD0E0}
 .r-vazio{color:var(--txt2);font-size:13.5px;padding:8px 0}
 </style>
-<script src="assets/modos.js?v=24"></script>
+<script src="assets/modos.js?v=25"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>
@@ -146,7 +146,7 @@
   var DADOS = [], EXEMPLO = false;
   function render() {
     DADOS = C.leads(); EXEMPLO = !DADOS.length; if (EXEMPLO) DADOS = C.exemplo();
-    $("faixaEx").innerHTML = EXEMPLO ? '<span class="r-exemplo">EXEMPLO</span> <span class="tf-nota">Números de um negócio fictício para você ver como fica. Some quando você cadastrar o primeiro contato no <a href="captacao.html" style="color:#FFB547">FUNIL</a>.</span>' : "";
+    $("faixaEx").innerHTML = EXEMPLO ? '<span class="r-exemplo">EXEMPLO</span> <span class="tf-nota">Números de um negócio fictício para você ver como fica. Some quando você cadastrar o primeiro contato no <a href="captacao.html" style="color:var(--m-dest-txt,#FFB547)">FUNIL</a>.</span>' : "";
     var p = periodo(), n = C.numeros(DADOS, p.ini, p.fim);
     $("kpis").innerHTML = kpi("Contatos novos", n.entrou, "no período") + kpi("Propostas", n.propostas, "enviadas no período") +
       kpi("Fechados", n.fechados, C.moeda(n.valorFechado)) + kpi("Taxa de fechamento", pct(n.taxa), n.fechados + " de " + (n.fechados + n.perdidos) + " decididos") +

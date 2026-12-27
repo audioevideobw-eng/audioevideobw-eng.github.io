@@ -88,7 +88,7 @@ html[data-conteudo="claro"] .lc-ali b{color:var(--m-dest)}
 html[data-conteudo="claro"] .lc-ali li{border-bottom-color:var(--m-linha)}
 html[data-conteudo="claro"] .lc-item{background:var(--m-cartao2);border-color:var(--m-linha);border-left-color:var(--c)}
 html[data-conteudo="claro"] .lc-item .v.e{color:#15803d}html[data-conteudo="claro"] .lc-item .v.s{color:#dc2626}html[data-conteudo="claro"] .lc-item .v.n{color:#2563eb}
-html[data-conteudo="claro"] .lc-chip{border-color:var(--m-linha)}html[data-conteudo="claro"] .lc-chip.on{color:#fff}
+html[data-conteudo="claro"] .lc-chip{border-color:var(--m-linha)}
 html[data-conteudo="claro"] .lc-filtros select,html[data-conteudo="claro"] .lc-filtros input,html[data-conteudo="claro"] .lc-form input,html[data-conteudo="claro"] .lc-form select,
 html[data-conteudo="claro"] .lc-fixo-form input,html[data-conteudo="claro"] .lc-fixo-form select{background:#fff;color:var(--m-texto);border-color:var(--m-linha)}
 html[data-conteudo="claro"] .lc-fx{background:var(--m-cartao)}html[data-conteudo="claro"] .lc-op{background:var(--m-cartao2);border-color:var(--m-linha)}
@@ -286,7 +286,7 @@ html[data-conteudo="claro"] .in-medidor>u{background:var(--m-texto)}
 html[data-conteudo="claro"] .sg-tag.nuvem{color:#1D4ED8}html[data-conteudo="claro"] .sg-tag.apar{color:#047857}html[data-conteudo="claro"] .sg-tag.priv{color:#B45309}html[data-conteudo="claro"] .sg-ok{color:#15803D}
 html[data-conteudo="claro"] .wrap .bw-chip--ok{color:#15803D}
 /* botão/aba LIGADA (fundo na cor de destaque): letra na tinta do modo em toda página — as páginas antigas escreviam #1a1205 (preto sobre o preto do PRETO E BRANCO) */
-html[data-modo][data-conteudo] :is(button,a).ativo:not(.bw-item):not(.amb-aba):not(.lt-dest button):not(.bw-btn),html[data-modo][data-conteudo] button.on:not(.amb-aba):not(.lc-chip):not(.ag-btn):not([class*="-bt"]):not(.bw-btn){color:var(--m-tinta)}
+html[data-modo][data-conteudo] :is(button,a).ativo:not(.bw-item):not(.amb-aba):not(.lt-dest button):not(.bw-btn):not(.bw-abas a),html[data-modo][data-conteudo] button.on:not(.amb-aba):not(.lc-chip):not(.ag-btn):not([class*="-bt"]):not(.bw-btn):not(.cfg-modo):not(.al-md):not(.cr-tipo):not(.cr-chip):not(.pi-chip):not(.mp-chip):not(.ma-vis button):not(:is(.tl-abas-cel,.tl-chips,.tl-trans,.d3-abas,.ed-fotos,.ed-abas,.ed-comp) button){color:var(--m-tinta)}
 html[data-modo][data-conteudo] .crm-etapas button.ativo{color:#0b0d12}
 html[data-conteudo="claro"] .in-cx h3{color:var(--m-texto2)}
 html[data-conteudo="claro"] .lt-dest button{background:var(--m-cartao);border-color:var(--m-linha);color:var(--m-texto)}
@@ -308,3 +308,22 @@ html[data-conteudo="claro"] .crm-caixa .crm-sec{color:var(--m-dest,#b07a12)}
 /* 25/12: o ATUALIZAR do menu fica sobre a cor do MENU (no PRETO E BRANCO era preto sobre preto) */
 html[data-modo] .bw-menu .bw-atualizar{color:var(--m-menu-forte)}
 html[data-modo]:not([data-estilo="vidro"]) .bw-menu a.bw-item.ativo{background:linear-gradient(135deg,var(--m-dest),color-mix(in srgb,var(--m-dest) 85%,var(--m-dest2)))}
+/* 26/12/2026 — letra colorida em fundo claro: a mesma cor, mais escura, até dar para ler (medida: docs/testes/medir_contraste_app.py) */
+html[data-conteudo="claro"] .bw-logado{color:#04704B;border-color:rgba(4,112,75,.45)}
+html[data-conteudo="claro"] .amb-selo{color:color-mix(in srgb,var(--amb) 52%,#000)}
+html[data-conteudo="claro"] .amb-troca{color:color-mix(in srgb,var(--c) 52%,#000)}
+html[data-conteudo="claro"] :is(main,.wrap) .tag{filter:brightness(.52) saturate(1.5)}
+html[data-conteudo="claro"] .r-exemplo{color:var(--m-tinta)}
+html[data-conteudo="claro"] :is(.lc-kpi small,.pl-op small){color:color-mix(in srgb,var(--c) 52%,#000)}
+html[data-conteudo="claro"] .wrap :is(.bw-chip--ambar,.bw-chip--alerta){color:#8A5200}html[data-conteudo="claro"] .wrap .bw-chip--ciano{color:#0B6272}
+html[data-conteudo="claro"] :is(.amb-sec,.wrap) .cont{color:var(--m-texto)}
+html[data-conteudo="claro"] .sg-chips b,html[data-conteudo="claro"] .tu-card .meta i{color:#04704B}
+html[data-conteudo="claro"] .amb-kpi small{color:color-mix(in srgb,var(--k) 52%,#000)}
+html[data-conteudo="claro"] .rs-dica b,html[data-conteudo="claro"] .rs-sig{color:color-mix(in srgb,var(--c) 58%,#000)}
+html[data-conteudo="claro"] .rs-pro{color:#7A5200;border-color:#B98A1E}
+html[data-conteudo="claro"] :is(.amb-topo,.pl-topo) h1 b{color:color-mix(in srgb,var(--amb) 68%,#000)}
+html[data-modo][data-conteudo="claro"] main .hero .take b{color:color-mix(in srgb,var(--amb,var(--m-dest)) 60%,#000)}
+html[data-conteudo="claro"] .in-nota b[style]{color:#8A5200!important}
+html[data-modo][data-conteudo="claro"] main :is(.demo b,.crm-passos b,.pag h2,.cfg-tut),html[data-modo][data-conteudo="claro"] main.pag :is(h2,a:not([class*="bt"])){color:var(--m-dest-txt)}
+html[data-conteudo="claro"] .pl-tab td b[style]{filter:brightness(.55) saturate(1.4)}
+html[data-modo][data-conteudo="claro"] main .hero h1 span{color:var(--m-dest-txt)}

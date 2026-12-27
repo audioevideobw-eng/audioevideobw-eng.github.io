@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Brightway">
-<link rel="stylesheet" href="assets/brightway.css?v=63">
+<link rel="stylesheet" href="assets/brightway.css?v=64">
 <style>
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px 90px}
 .crm-topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -88,7 +88,7 @@
 .crm-vazio ol{display:inline-block;text-align:left;margin:12px 0 0;line-height:1.9}
 .crm-mdl-ed{display:grid;grid-template-columns:1fr;gap:8px;padding:12px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(245,241,234,.08);margin-top:10px}
 </style>
-<script src="assets/modos.js?v=24"></script>
+<script src="assets/modos.js?v=25"></script>
 </head>
 <body>
 <header><div class="hd"><button id="btnVoltar" type="button">‹</button><div id="userBox"></div></div></header>
@@ -318,7 +318,7 @@
       "<h3>" + (novo ? "Novo contato" : esc(C.titulo(l))) + "</h3>" +
       '<div class="crm-resumo">' + '<span class="bw-chip" style="color:' + e.cor + ';border:1px solid ' + e.cor + '55">' + e.nome + "</span>" +
         (t ? '<span class="crm-temp ' + t.nivel + '">' + (t.nivel === "quente" ? "🔥 QUENTE" : t.nivel === "morno" ? "◐ MORNO" : "❄ FRIO") + " · " + t.pontos + "</span>" + (t.porque ? '<span class="tf-nota" style="margin:0">' + esc(t.porque) + "</span>" : "") : "") + "</div>" +
-      (dup ? '<div class="crm-aviso">⚠ Já existe um contato com esse telefone/e-mail: <a href="#" id="fDup" style="color:#FFB547">' + esc(C.titulo(dup)) + "</a> (" + C.etapa(dup.etapa).nome + "). Abra ele para não duplicar.</div>" : "") +
+      (dup ? '<div class="crm-aviso">⚠ Já existe um contato com esse telefone/e-mail: <a href="#" id="fDup" style="color:var(--m-dest-txt,#FFB547)">' + esc(C.titulo(dup)) + "</a> (" + C.etapa(dup.etapa).nome + "). Abra ele para não duplicar.</div>" : "") +
       (novo ? "" : '<div class="crm-sec">ETAPA</div><div class="crm-etapas">' + C.ETAPAS.map(function (x) { return '<button type="button" data-et="' + x.id + '" style="--c:' + x.cor + '" class="' + (x.id === l.etapa ? "ativo" : "") + '">' + x.nome + "</button>"; }).join("") + "</div>") +
       '<div class="crm-canais" id="fCanais"></div><div id="fIA"></div>' +
       '<div class="crm-sec">DADOS</div><div class="tf-grade">' +
@@ -416,7 +416,7 @@
       (l.email ? '<a class="crm-bt" href="mailto:' + esc(l.email) + '" data-c="email">✉ E-MAIL</a>' : "") +
       (ig ? '<a class="crm-bt" target="_blank" rel="noopener" href="https://instagram.com/' + esc(ig) + '">📸 INSTAGRAM</a>' : "") +
       '<button type="button" class="crm-bt" data-c="ia" style="border-color:rgba(63,208,224,.4);color:#3FD0E0">✨ IA: O QUE FAZER AGORA?</button>' +
-      '<a class="crm-bt" href="propostas.html?lead=' + encodeURIComponent(l.id) + '" style="border-color:rgba(255,181,71,.45);color:#FFB547">📄 ORÇAMENTO</a>' +
+      '<a class="crm-bt" href="propostas.html?lead=' + encodeURIComponent(l.id) + '" style="border-color:rgba(255,181,71,.45);color:var(--m-dest-txt,#FFB547)">📄 ORÇAMENTO</a>' +
       '<button type="button" class="crm-bt" data-c="assist">✍ PROPOSTA COM IA</button>';
     box.querySelector('[data-c="wa"]').onclick = function () { coletar(); escolherModelo(l); };
     box.querySelector('[data-c="ia"]').onclick = async function () {
@@ -655,7 +655,7 @@
     $("lkGerar").textContent = c ? "ATUALIZAR O LINK" : "GERAR MEU LINK";
     if (!c) { $("lkBox").innerHTML = ""; return; }
     var u = C.montarLink(c);
-    $("lkBox").innerHTML = '<div class="crm-ia" style="margin-top:14px;overflow-wrap:anywhere"><b>SEU LINK:</b>\n<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:#FFB547">' + esc(u) + "</a></div>" +
+    $("lkBox").innerHTML = '<div class="crm-ia" style="margin-top:14px;overflow-wrap:anywhere"><b>SEU LINK:</b>\n<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:var(--m-dest-txt,#FFB547)">' + esc(u) + "</a></div>" +
       '<div class="tf-acoes"><button type="button" class="crm-bt prim" id="lkCopiar">COPIAR LINK</button>' +
       (navigator.share ? '<button type="button" class="crm-bt" id="lkShare">COMPARTILHAR</button>' : "") +
       '<a class="crm-bt" target="_blank" rel="noopener" href="' + esc(u) + '">VER COMO O CLIENTE VÊ</a>' +

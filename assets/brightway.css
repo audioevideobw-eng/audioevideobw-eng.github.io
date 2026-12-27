@@ -40,9 +40,12 @@ a{color:var(--bw-ambar);text-decoration:none} a:hover{color:#FFD08A}
 .bw-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;
   min-height:46px;padding:0 22px;border-radius:12px;font-weight:600;font-size:14px;
   font-family:var(--bw-font-texto);cursor:pointer;border:0}
-.bw-btn--primario{background:var(--bw-ambar);color:var(--bw-noite)}
+/* 26/12/2026: botão sem variante caía na letra PRETA do aparelho (ilegível nos modos escuros) */
+:where(button).bw-btn{background:rgba(127,127,127,.12);color:var(--bw-marfim);box-shadow:inset 0 0 0 1px rgba(127,127,127,.28)}
+.bw-btn:where(.pri){background:var(--bw-ambar);color:var(--bw-noite);box-shadow:none}
+.bw-btn--primario{box-shadow:none;background:var(--bw-ambar);color:var(--bw-noite)}
 .bw-btn--primario:hover{background:#FFC46B}
-.bw-btn--vidro{background:rgba(255,255,255,.04);border:1px solid rgba(245,241,234,.14);color:var(--bw-marfim)}
+.bw-btn--vidro{box-shadow:none;background:rgba(255,255,255,.04);border:1px solid rgba(245,241,234,.14);color:var(--bw-marfim)}
 .bw-btn--vidro:hover{border-color:rgba(245,241,234,.28)}
 .bw-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;
   padding:4px 12px;border-radius:999px}
@@ -907,7 +910,7 @@ html.bw-foco :is(.bw-btn,.ve-bt,.mo-bt,.tl-bt,.d3-bt,.al-bt,.rl-bt,.pg-bt,.fc-bt
 /* Mensagem de FORMULÁRIO (fica ao lado do campo, não é aviso de ação): padrão para
    todo campo novo. Aviso de ação (salvou, não deu, andamento) usa o BWAviso acima. */
 .bw-msg{margin-top:8px;padding:9px 12px;border-radius:12px;font:600 12.5px/1.4 Inter,system-ui,sans-serif;
-  color:var(--m-txt,#EAF0FF);background:color-mix(in srgb,var(--m-ok,#2FD08A) 14%,transparent);
+  color:var(--m-texto,#EAF0FF);background:color-mix(in srgb,var(--m-ok,#2FD08A) 14%,transparent);
   border:1px solid color-mix(in srgb,var(--m-ok,#2FD08A) 38%,transparent)}
 .bw-msg.erro{color:var(--m-erro,#FFD9DA);background:color-mix(in srgb,var(--m-erro,#FF6B6B) 13%,transparent);
   border-color:color-mix(in srgb,var(--m-erro,#FF6B6B) 40%,transparent)}

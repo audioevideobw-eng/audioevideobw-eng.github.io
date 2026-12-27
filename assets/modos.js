@@ -183,7 +183,7 @@ window.__bwFluxoPJ = function (fluxo, evs, pags, hoje) {
   }
   function paleta(m) {
     var c = m.cores, claro = m.base === "claro", tx = c.texto, mt = luz(c.menu) > 0.6;
-    return {fundo: c.fundo, cartao: c.cartao, cartao2: mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.06), linha: c.linha, texto: tx, texto2: mix(tx, c.fundo, claro ? 0.2 : 0.25), texto3: mix(tx, c.fundo, claro ? 0.4 : 0.48),
+    return {fundo: c.fundo, cartao: c.cartao, cartao2: mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.06), linha: c.linha, texto: tx, texto2: legivel(mix(tx, c.fundo, claro ? 0.2 : 0.25), [c.fundo, c.cartao], claro), texto3: legivel(mix(tx, c.fundo, claro ? 0.4 : 0.48), [c.fundo, c.cartao, mix(c.cartao, claro ? "#000000" : "#ffffff", claro ? 0.04 : 0.1)], claro),
       dest: c.destaque, dest2: c.destaque2 || c.destaque, destRgb: rgb(c.destaque).join(","), dest2Rgb: rgb(c.destaque2 || c.destaque).join(","), tinta: tintaDe(c.destaque), destTxt: legivel(c.destaque, [mix(c.fundo, c.destaque, 0.16), c.cartao], claro),
       menuDest: legivel(c.destaque2 || c.destaque, [c.menu], mt), menu: c.menu, menuTxt: mt ? mix(c.menu, "#000000", 0.7) : mix(c.menu, "#ffffff", 0.74), menuForte: mt ? "#0B0D14" : "#FFFFFF", menuLinha: mix(c.menu, mt ? "#000000" : "#ffffff", 0.12),
       fundoCss: m.fundoCss || c.fundo, claro: claro};

@@ -9,7 +9,7 @@
 <script id="bwSocorro">(function(){try{var n=navigator.serviceWorker;if(!n)return;try{n.getRegistration().then(function(r){if(r&&r.update)r.update()}).catch(function(){})}catch(e){}var f=0;function s(){if(f||navigator.onLine===false)return;f=1;var t=0;try{t=+sessionStorage.getItem("bwSocorro")||0}catch(e){}if(t>=2)return;try{sessionStorage.setItem("bwSocorro",t+1)}catch(e){}var p=[];try{p.push(n.getRegistrations().then(function(a){return Promise.all(a.map(function(r){return r.unregister()}))}))}catch(e){}try{p.push(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x.indexOf("bw-ativos")===0}).map(function(x){return caches.delete(x)}))}))}catch(e){}Promise.all(p).catch(function(){}).then(function(){location.reload()})}addEventListener("error",function(e){var a=e&&e.target;if(!a||a===window||!a.tagName)return;var u=a.src||a.href||"";if((a.tagName==="SCRIPT"||a.tagName==="LINK")&&u.indexOf(location.origin+"/")===0&&/\.(js|css)\?v=/.test(u))s()},true)}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Meus dados — Brightway</title>
-<link rel="stylesheet" href="assets/brightway.css?v=63">
+<link rel="stylesheet" href="assets/brightway.css?v=64">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b1220">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -227,7 +227,7 @@ footer b{color:var(--gold)}
 .dd-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .c-mini{font-size:11px;letter-spacing:.12em;color:var(--mut);font-weight:700;margin-bottom:6px}
 </style>
-<script src="assets/modos.js?v=24"></script>
+<script src="assets/modos.js?v=25"></script>
 </head>
 <body>
 <header><div class="hd">
