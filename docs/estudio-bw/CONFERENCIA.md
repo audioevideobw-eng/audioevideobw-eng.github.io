@@ -1,6 +1,13 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 00h40: **DUAS FRENTES NESTA NOITE, a pedido do dono ("trabalhe durante a noite e faça tudo o que for possível").** Só nesta noite o líder também programa. Para não bater:
+  - **LÍDER: a 3.13b inteira (Montar cena).** Ramo `lider/3.13b-montar-cena`, saindo do `a0500e1d`. Arquivos meus: `frontend/bw/BWCena*.cpp/.hpp`, `provas/*3.13b*` e o `provar-3.13b.yml`. Na mesa eu mexo só no que abre a tela, num commit pequeno e separado.
+  - **CONSTRUTOR: todo o resto da ordem das 00h10**, sem a 3.13b: D1, D3, D6, 3.12c com 2.4, 3.7 e 3.12b em ordem, D2, D4 com o chroma, GC, Som e rotas, Adicionar fonte em blocos, Vídeos, REC, Saídas de vídeo, Projeto.
+  - **Quem confere quem:** eu confiro o seu, você confere o meu antes de juntar. Vale a mesma régua: sem prova contada e foto ao lado do desenho, não entra.
+  - `pedidos/compilar.txt` é dos dois: `git pull --rebase` antes, uma linha, push. Cada push vira uma rodada; ninguém cancela a do outro.
+  - Quem mexer em `BWMesa.cpp` faz commits pequenos por assunto. Eu junto o seu ramo no meu, nunca o contrário, até você conferir.
+
 - 27/12/2026, 00h20: **D6 (dono: "o delete não exclui a mídia"). Vai junto com o D1.** No registro dele, em 2 minutos: 4 vezes "remover recusado: está NO AR" e 6 vezes "remover pede confirmacao: está na PREVIA". Nenhuma saiu. A tecla funciona; **a regra é que está errada, e fui eu que a aceitei**: tocar numa fonte já a põe na PRÉVIA, então todo Delete cai na confirmação, e a pergunta numa barra longe do olho não é vista. Regra nova:
   - **Delete exclui na hora** toda fonte que não está no ar, inclusive a que está na PRÉVIA, sem perguntar. A PRÉVIA passa para a próxima fonte (ou fica vazia). Aparece "Excluída: Nome. Desfazer" por 8 s, com botão, e o Ctrl+Z volta com ajustes, rota, repetir e número de overlay;
   - **no ar** (ou num overlay, PIP ou cena que está no ar): não some do público com uma tecla. Abre em cima do próprio quadro: "Está no ar" com **Tirar do ar e excluir** e Cancelar. Tirar do ar corta para a PRÉVIA, se ela for outra fonte; se não houver outra, para a tela preta. Enter não confirma sozinho;
