@@ -50,7 +50,7 @@ Situação: a fazer · fazendo · esperando · pronto (só vale com prova escrit
 | 3.14 | Som por saída: todas as saídas do Windows, volume por fonte e por saída, som direto da fonte (sem a reserva da mistura) | CONSTRUTOR (desenho aprovado em 26/12, 12h35) | nada | **prioridade**; defeitos A1, A2 e A4 na CONFERENCIA 26/12, 12h20 |
 | 3.15 | Vídeos com prévia particular e regras de entrada e saída (B2); Ajustar imagem com aba Chroma-key (B3); janela REC (B4) | idem | desenho aprovado em 26/12, 12h35 | pedidas pelo dono em 26/12, 12h03 |
 | 3.16 | GC: 8 números, lista de nomes e cargos, 4 modelos, arte própria | CONSTRUTOR | 3.13b | liberada em 26/12, 14h45: desenho/GC.dc.html |
-| 3.17 | Saídas de vídeo: cada tela, saída de dock e câmera virtual escolhe o que mostra | LÍDER (desde 27/12, 03h47) | 3.16 | liberada em 26/12, 14h45: desenho/SaidasVideo.dc.html |
+| 3.17 | Saídas de vídeo: cada tela, saída de dock e câmera virtual escolhe o que mostra | LÍDER (desde 27/12, 03h47) | 3.16 | no candidato 3: 18/0 numa tela só; falta tela de verdade no PC do dono. Câmera virtual espera o "sim" dele |
 | 3.18 | Projeto do evento: exportar, abrir em outro PC e ligar papéis a aparelhos | LÍDER (desde 27/12, 01h30) | 3.10 e 3.13b | liberada em 26/12, 14h45: desenho/Projeto.dc.html |
 | B6 | Adicionar fonte em blocos: câmeras, telas, áudio e mídia | LÍDER (desde 27/12, 01h53) | 3.18 | ACEITA em 27/12: rodada 52063755408, 31/0 |
 | B2 | Vídeos: lista do evento, conferência no fone e comportamento | LÍDER (desde 27/12, 02h37) | B6 | ACEITA em 27/12: rodada 52068411485, 0 falha |

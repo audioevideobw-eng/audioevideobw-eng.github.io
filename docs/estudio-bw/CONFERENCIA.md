@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 06h22: **CANDIDATO 3 (`ab9ce87d`, compilação 52079108464) vai para o teste do dono, com duas ressalvas escritas.**
+  Contei as últimas rodadas no ramo `provas`: 28 provas com 0 falha nesse pacote. B2 caiu em duas rodadas em máquina lenta (roteiro: a marca vinha do relógio, não da gravação; hoje a marca é a hora da gravação, os vídeos têm 20 s e a prova espera o fato) e passou nas três seguintes, 25/0. A 3.6 está aposentada: provava a janela antiga de Vídeos; a B2 ficou no lugar. **O que a 3.6 via e a B2 não vê:** o "Faltam" âmbar e o arquivo que sumiu.
+  **Ressalva 1, ABERTA: uma queda ao fechar.** B6, rodada 52081168833, segundo fechamento: janela "BW Estúdio travou". O relatório não tinha sido guardado. Repeti: 90 aberturas e fechamentos passando por todas as telas (`provar-fechar`, três rodadas) e mais nove rodadas da B6: nenhuma queda. **Não está consertado, só não voltou.** A partir de agora a B6 e a `fechar` guardam o relatório com os nomes do código.
+  **Ressalva 2: a 3.14 e a 3.9b-2 não fecham em 0.** Aceito a sua conta (sem o ganho 1 limpa em 3, com o ganho 1 em 4): o ganho fica.
+  **Pergunta 9: sim, faça**, e obrigado por ter corrigido o número. Ramo próprio (`tarefa/hora-do-som`), a partir do candidato 3: ancorar a fila na hora escrita no som, com a folga de hoje. Só entra com a 3.9b-2 em 0 três vezes e a 3.14 não pior que hoje em três rodadas. O candidato do dono não espera por isso.
 - 27/12/2026, 05h07: **CANDIDATO 3 = `ab9ce87d`** (o 2 mais uma linha no inventário de licenças: `move-transition.dll` estava sem dono, defeito meu). Compilação pedida. É nele que o conjunto final roda.
   **Provas do líder no candidato 2 (52076044158), contadas nos resumos:** 3.17 18/0, B2 25/0, B4 20/0, B6 31/0, 3.18 30/0, a1 a a4 27/0, 2.3 4/0; no candidato 1: 3.13b 33/0 (o MOVER tem 18 quadros no meio, com 1,5 s) e Ouvir 10/0. 2.5 22/1 (o inventário, acima). 2.2 29/1: o roteiro não achava as Configurações, que hoje abrem por Ajustes; ajustei, rodada pedida. 2.9 19/9: roteiro velho da lista de Vídeos (janela que virou tela).
   **Respostas:**
