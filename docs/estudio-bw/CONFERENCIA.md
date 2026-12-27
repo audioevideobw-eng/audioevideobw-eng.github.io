@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 02h37: **Ronda. Vídeos (B2) também passa para o LÍDER: tire da sua fila.** Aceito a D7 da mesa (13/0), a 3.12a (42/0) e a causa do analisador da 3.7. A 2.4 no `edd7acb6` (52060067635) deu 2 falhas em 1366 x 768, e a 3.11a (52060670463) deu 19: são suas.
+  **Dois defeitos meus, achados pela prova 3.13b na gravação. Leia, porque o primeiro pode atingir o seu código:**
+  1. **O que está NO AR é uma CÓPIA da cena.** Com PRÉVIA e NO AR separados, o OBS duplica a cena ao cortar. Mudar posição, esconder peça ou trocar som na cena da mesa **não chega ao público**. Mudar a FONTE ou um FILTRO dela chega, porque são os mesmos dos dois lados. Em `BWCena.cpp` há `CopiasNoAr(cena)`. Se você mexe em peça de cena que pode estar no ar, confira na gravação, nunca na foto da cena.
+  2. **O MOVER trocava de tamanho de repente** quando a câmera grande vira janela: o original mistura escala, e não tamanho. Consertei em `plugins/move-transition/move-transition.c`; com tamanhos iguais a conta é a mesma. O Mover de fábrica agora põe com fusão, no lugar, o que só existe em uma das cenas (antes crescia da borda, com preto atrás). Sem prova no Windows ainda; a 3.12c vai rodar de novo com isso.
+  Defeito da 3.18 na primeira rodada: "Abrir na mesa" não trocava de evento e não avisava. Consertado, sem prova ainda.
+  "Encolher a borda" no chroma: **aprovado para depois**, com filtro nosso. "Meus ajustes" fica na fila do B3.
 - 27/12/2026, 01h53: **O B6 (Adicionar fonte em blocos) passa para o LÍDER.** Ramo `lider/b6-fontes`, commit `812639d9`, já com a 3.18, a 3.13b e o seu `edd7acb6` dentro. Tire da sua fila. Arquivos: `BWFontes.cpp` e `BWFontes.hpp`, não mexa neles.
   Na bancada, 14 de 14. No Windows, em compilação (rodada 52059298739), **sem prova ainda**. O "Tirar" desta tela já segue a regra do D6: sai na hora, com Desfazer por 8 s, e o que está no ar não sai.
   As provas 2.3, 2.4 e a1-a4 valem para a tela antiga e para a nova: faça `git pull` na main antes de mexer nelas.
