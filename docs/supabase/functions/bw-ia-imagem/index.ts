@@ -45,6 +45,15 @@ async function conferirCF(conta: string, token: string): Promise<{ ok: boolean; 
 const PROIBIDO = /\b(nu|nua|nus|nuas|pelad[oa]s?|sem roupa|despid[oa]|nudez|topless|seios?|sexy|sensual|er[oó]tic[oa]|lingerie)\b/i;
 
 const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
+// 27/12/2026 (regra 455): conta com verificação em duas etapas só usa o serviço com a sessão completa (código digitado, aal2). Conta sem duas etapas segue igual.
+// O getUser() já conferiu a assinatura do token; aqui só se lê o nível dele. Na dúvida, recusa.
+function faltaCodigo(u: { factors?: { status?: string }[] }, req: Request): boolean {
+  if (!(u.factors || []).some((f) => f.status === "verified")) return false;
+  try {
+    const p = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p)).aal !== "aal2";
+  } catch { return true; }
+}
 Deno.serve(async (req) => {
   // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
   { const o = req.headers.get("origin") || ""; (CORS as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (CORS as Record<string, string>)["Vary"] = "Origin"; }
@@ -59,7 +68,7 @@ Deno.serve(async (req) => {
     if (j?.ping && j?.testar) {
       const us = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
       const { data: uu } = await us.auth.getUser();
-      if (!uu?.user) return resp({ erro: "sem_login" }, 401);
+      if (!uu?.user || faltaCodigo(uu.user, req)) return resp({ erro: "sem_login" }, 401);
       let sua = chaveSua(req);
       const tk = (req.headers.get("x-bw-cf-token") || "").trim();
       if (!sua && /^[\x21-\x7e]{20,400}$/.test(tk) && !(req.headers.get("x-bw-cf-conta") || "").trim()) {
@@ -76,7 +85,7 @@ Deno.serve(async (req) => {
   }
   const usuario = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
   const { data: u } = await usuario.auth.getUser();
-  if (!u?.user) return resp({ erro: "sem_login" }, 401);
+  if (!u?.user || faltaCodigo(u.user, req)) return resp({ erro: "sem_login" }, 401);
   const sua = chaveSua(req);
   if (!sua && (!conta || !token)) return resp({ erro: "sem_chave" }, 503);
 

@@ -280,6 +280,7 @@ Tamanho > 0 e sem erro = o pdfmake montou o arquivo. Localmente (T1) confira o `
 - Conferir que o publicado é igual à versão anterior do repositório por SHA-256 (crypto.subtle) — se não for, parar e comparar.
 - A página do Supabase não deixa buscar arquivos de fora (CSP): aplicar a mudança como TROCAS de trechos (cada âncora tem de aparecer 1 vez)
   e conferir o SHA-256 do resultado contra o arquivo novo do repositório (`sha256sum`). Só então `executeEdits` + "Deploy updates" + confirmar.
+  27/12: depois do `executeEdits` ESPERAR ~3 s e ver a marca "M" ao lado do index.ts antes do "Deploy updates". Sem isso o painel publica o texto ANTIGO e diz que deu certo. Sempre recarregar e conferir o SHA-256 depois.
 - Recarregar a página e conferir o SHA-256 de novo; depois testar a função no ar com dados de TESTE.
 
 ## Aplicativo de janela (Studio) que abre o site e fala com o PC — 18/11/2026

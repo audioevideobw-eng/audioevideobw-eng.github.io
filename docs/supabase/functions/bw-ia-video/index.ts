@@ -103,6 +103,15 @@ async function perguntar(chave: string, modelo: string, b64: string, texto: stri
 }
 
 const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
+// 27/12/2026 (regra 455): conta com verificação em duas etapas só usa o serviço com a sessão completa (código digitado, aal2). Conta sem duas etapas segue igual.
+// O getUser() já conferiu a assinatura do token; aqui só se lê o nível dele. Na dúvida, recusa.
+function faltaCodigo(u: { factors?: { status?: string }[] }, req: Request): boolean {
+  if (!(u.factors || []).some((f) => f.status === "verified")) return false;
+  try {
+    const p = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p)).aal !== "aal2";
+  } catch { return true; }
+}
 Deno.serve(async (req) => {
   // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
   { const o = req.headers.get("origin") || ""; (CORS as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (CORS as Record<string, string>)["Vary"] = "Origin"; }
@@ -116,7 +125,7 @@ Deno.serve(async (req) => {
     if (b && b.ping && b.testar) {
       const us = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
       const { data: uu } = await us.auth.getUser();
-      if (!uu?.user) return resp({ erro: "sem_login" }, 401);
+      if (!uu?.user || faltaCodigo(uu.user, req)) return resp({ erro: "sem_login" }, 401);
       const sua = chaveSua(req);
       if (!sua) return resp({ ok: false, motivo: "formato" });
       const r = await fetch(API + "/models?pageSize=1", { headers: { "x-goog-api-key": sua } }).catch(() => null);
@@ -127,7 +136,7 @@ Deno.serve(async (req) => {
   }
   const usuario = createClient(url, anon, { global: { headers: { Authorization: req.headers.get("Authorization") || "" } } });
   const { data: u } = await usuario.auth.getUser();
-  if (!u?.user) return resp({ erro: "sem_login" }, 401);
+  if (!u?.user || faltaCodigo(u.user, req)) return resp({ erro: "sem_login" }, 401);
   const sua = chaveSua(req);
   if (!sua && !chave) return resp({ erro: "sem_chave" }, 503);
   if (!tipo.startsWith("video/mp4")) return resp({ erro: "formato" }, 415);

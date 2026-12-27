@@ -52,6 +52,15 @@ const cartao = (cor: string, a: string, b: string, c = "") =>
   `<div style="border:1px solid ${cor};border-radius:12px;padding:12px 14px;margin:0 0 8px"><b style="font-size:15px">${a}</b><div style="font-size:13px;color:#b9bec7;margin-top:3px">${b}</div>${c}</div>`;
 
 const ORIGENS_OK = ["https://audioevideobw-eng.github.io", "https://bwhubpro.com.br", "https://www.bwhubpro.com.br"];
+// 27/12/2026 (regra 455): conta com verificação em duas etapas só usa o serviço com a sessão completa (código digitado, aal2). Conta sem duas etapas segue igual.
+// O getUser() já conferiu a assinatura do token; aqui só se lê o nível dele. Na dúvida, recusa.
+function faltaCodigo(u: { factors?: { status?: string }[] }, req: Request): boolean {
+  if (!(u.factors || []).some((f) => f.status === "verified")) return false;
+  try {
+    const p = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p)).aal !== "aal2";
+  } catch { return true; }
+}
 Deno.serve(async (req) => {
   // 11/12/2026: dois endereços do site durante a troca para bwhubpro.com.br (o navegador só aceita UM valor por resposta).
   { const o = req.headers.get("origin") || ""; (cors as Record<string, string>)["Access-Control-Allow-Origin"] = ORIGENS_OK.includes(o) ? o : ORIGENS_OK[0]; (cors as Record<string, string>)["Vary"] = "Origin"; }
@@ -67,7 +76,7 @@ Deno.serve(async (req) => {
   if (!ehCron) {
     const tok = (req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
     const { data } = await admin.auth.getUser(tok);
-    if (!data?.user) return json({ erro: "entre na sua conta" }, 401);
+    if (!data?.user || faltaCodigo(data.user, req)) return json({ erro: "entre na sua conta" }, 401);
     soConta = data.user.id;
   }
   const teste = !ehCron;
