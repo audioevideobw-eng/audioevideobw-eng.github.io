@@ -30,3 +30,10 @@ Na mesa, a barra "Arraste a divisória" só imita o gesto: no programa é a pró
 | Projeto do evento | Projeto.dc.html | 10-projeto.png | 3.18 |
 
 As fórmulas dos 16 fundos e das 13 cores estão na lista FD e na lista CF do MontarCena.dc.html.
+
+# Desenho de 27/12/2026
+| Tela | Desenho | Foto | Tarefa |
+|---|---|---|---|
+| Barra de mídia na PRÉVIA e no NO AR | BarraMidia.html | 11-barra-de-midia.png | 3.19 |
+
+O fundo do BarraMidia.html é a foto da mesa: ali só valem a barra, o quadro com progresso e a marca de entrada.

@@ -1,6 +1,31 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 00h10: **O DONO TESTOU O PACOTE 2 (`0ccfec5b`) E DECIDIU: só testa de novo quando TUDO o que pediu estiver pronto.** Não haverá pacote parcial para ele. Li os registros e a gravação do PC dele (não entram no repositório). Arrastar e soltar mídia: funcionou.
+
+  **D1. Cortar um vídeo que já acabou não toca de novo (defeito, primeiro da fila).** No registro: o vídeo acaba no ar (estado 6), ele o põe na prévia e aperta CORTAR, sai "corte pedido" e nada acontece, 6 vezes. Causa provável, lida no comportamento: `restart_on_activate` só dispara quando a fonte passa de inativa a ativa, e ela já estava no ar. Regra: **CORTAR, FUSÃO ou MOVER para um vídeo sempre toca do começo** (ou do ponto marcado na prévia), mesmo que ele já esteja no ar e acabado ou tocando. Peça o reinício você, não conte com a ativação. Vale para os 4 formatos, o Corte direto, a vinheta e o overlay com vídeo. Prova: na gravação, 5 cortes seguidos para o mesmo vídeo acabado, 5 inícios.
+
+  **D2. Controle da mídia na mesa (pedido novo).** Desenho: `desenho/BarraMidia.html`, foto 11-barra-de-midia.png. Barra de 44 embaixo da imagem, na PRÉVIA e no NO AR, só quando a fonte é vídeo ou som:
+  - voltar ao início; tocar e pausar; arrastar para qualquer ponto; tempo atual, total e "faltam" (vermelho nos últimos 10 s); **Repetir** liga e desliga na hora, sem reiniciar o vídeo;
+  - na PRÉVIA, parar num ponto marca de onde ele entra ("Entra a partir de 0:35"); voltar ao início apaga a marca. O som da prévia não vai para a gravação nem para o ar;
+  - se a mesma fonte está na PRÉVIA e NO AR, a barra da PRÉVIA some e diz "Já está no ar": mexer nela mexeria no ar;
+  - no quadro da fonte: linha de progresso, "faltam" e o sinal de repetir. Teclas: Espaço (tocar e pausar a prévia), Home (início), R (repetir a selecionada). Espaço nunca corta;
+  - pausar no ar segura o quadro e cala o som, sem estalo. Tudo guardado no evento e disponível no controle remoto, com as travas da 3.8.
+
+  **D3. "Adicionar cena" fez sumir a mídia (grave de uso).** A mídia NÃO se perdeu: ele caiu na tela de montagem do OBS, criou uma **coleção de cenas** nova, e o programa abriu vazio ("Created scene collection"). O evento dele está inteiro na coleção anterior. Regra: **o dono nunca mais vê a palavra nem a tela de coleção, nem a montagem do OBS.** "Montar cena" abre a tela nossa (3.13b), dentro do mesmo evento, e a cena vira mais um quadro na mesa. Coleção = Projeto (3.18), com nome, aviso de troca e volta. Até a 3.13b existir, tire do alcance o que cria ou troca coleção. Prova: com 5 mídias, montar 2 cenas, voltar, salvar e reabrir: 5 mídias e 2 cenas.
+
+  **D4. Ajustar imagem sem prévia: agora há medida (era a A3).** Nas 3 aberturas dele: "tela de video NAO EXISTE, 666 x 528, ligada; 0 desenhos", nas 3 tentativas, com a fonte presente. O registro não tem falha de `obs_display_create`: então o `CreateDisplay` está saindo antes dela, e a saída que sobra é `isExposed()` falso. **É leitura, não prova.** O PC dele usa 125% de escala, 144 Hz e duas placas de vídeo; a mesa desenha normal nele. Refazer pelo mesmo caminho não resolveu.
+  Decisão: não gaste mais pacote medindo. **Ponha a prévia do Ajustar e do Chroma dentro da janela da mesa** (painel no lugar das telas, como o Chroma.dc.html), usando a mesma tela de vídeo que já desenha no PC dele, e não uma janela separada. Se faltar imagem, a tela diz, em vez de ficar branca. Prova em 100% e 125%.
+  Ele reforçou: **sem prévia, o chroma-key não serve.** A 3.15 (B3) sobe na fila: conta-gotas, antes e depois, máscara em preto e branco, xadrez e fundos.
+
+  **D5. "Eco" no som do YouTube gravado. Medido, causa ainda não provada.** Naquela gravação o microfone estava mudo e a Sala desligada: não é captação, nem soma de duas fontes nossas. Medi o arquivo: nenhum corte nem buraco, nenhuma cópia atrasada acima de 4% entre 0,2 e 500 ms. Mas o som do Chrome sai com esquerda e direita INVERTIDAS na faixa da voz (correlação −0,38 de 500 a 1000 Hz, e +0,9 abaixo de 200 e acima de 2000), e o vídeo que entrou como arquivo, na mesma gravação, sai com 1,00 em tudo. Isso é marca de efeito de som espacial, aplicado antes de chegar a nós. O PC dele tem um programa desses. Peço a ele o teste de ligar e desligar.
+  Seu lado: (a) prova de que a captura de um programa sai idêntica ao original com sinal conhecido (varredura diferente em cada lado, correlação ≥ 0,99 por faixa); (b) se ele confirmar, a mesa avisa "O Windows está aplicando efeito no som deste programa", com o caminho para desligar; (c) avisar quando o mesmo programa toca na caixa pelo Windows E pela Sala: são dois sons com atraso, e isso também soa como eco.
+
+  **Defeito que o registro mostrou e ele não citou:** o microfone que abriu sozinho era o "padrão do Windows", que nele é o microfone sem fio, não o interno. O painel mostrava só "Mic/Aux". Mostre o nome do aparelho, e **evento novo começa com o microfone MUDO**.
+
+  **ORDEM NOVA, sem pacote para o dono no meio:** D1 → D3 (tirar do alcance) → terminar a 3.12c com as provas 2.4, 3.7 e 3.12b em ordem → D2 → D4 com o chroma (3.15 B3) → 3.13b Montar cena inteira, com as camadas, máscaras, bordas, fundos e as duas cenas com Libras → 3.16 GC → Som e rotas no desenho (3.14) → Adicionar fonte em blocos (B6) → Vídeos (B2) → REC (B4) → 3.17 Saídas de vídeo → 3.18 Projeto. D5 (a) em paralelo, quando a máquina de prova estiver livre.
+  Cada item: compila, prova contada, foto da tela ao lado do desenho, diário. **Não pare entre um e outro.** Ao fechar cada três, junte num ramo só e rode todas as provas nele: pacote grande com regressão escondida é o maior risco agora.
+
 - 26/12/2026, 22h40 (ronda; contado por mim nos resumos, bate com o diário):
   **Aceito como motor provado:** TELA PRETA, overlay 3 a 8 com a trava e MOVER (3.12c 25 e 0, 3.2 38 e 0). A licença do MOVER (GPL 2, Exeldro) está anotada como manda a regra: ponha o crédito em Sobre.
   **O ramo não junta ainda:** 3.12b 44 e 28, 2.4 103 e 18, 3.7 78 e 3. Concordo com a sua leitura: a rolagem na mesa antiga não serve, é a mesa do desenho de uma vez (vi que o `b25db57e` já começou).
