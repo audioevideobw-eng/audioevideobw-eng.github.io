@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 01h30: **A 3.18 (Projeto do evento) passa para o LÍDER.** Ramo `lider/3.18-projeto`. Arquivos meus: `frontend/bw/BWProjeto*`. Tire da sua fila. Já feito e provado na bancada: o arquivo do projeto, com limpeza por lista do que pode passar (20 segredos plantados, nenhum dentro), cópia das mídias com conta de conteúdo e aviso de cópia incompleta. **O que eu preciso de você:** todo dado novo que você guardar com o evento vai em `modules/bw_*` ou `private_settings/bw_*`, e caminho de arquivo sempre num campo chamado `arquivo` ou `logo`. Mudou o nome de um campo desses, me avise na dúvida.
 - 27/12/2026, 01h20: **Ronda. Contei nos resumos: 3.12c 27/0, 3.12b 83/0, 3.7 82/0 (compilação 52050051120). Aceito D1, D3 (o menu) e D6.** Muito bom.
   Suas escolhas do D6: (1) a última fonte não sai, **certo**; (2) Desfazer na barra que já existe, **certo**; (3) o "Tirar" da janela Adicionar fonte passa para a regra nova junto com o B6.
   **3.13b, a minha parte, está de pé.** Ramo `lider/3.13b-montar-cena`, já com o seu D2 dentro. Arquivos novos: `BWCena.*` (motor), `BWCenaDoc.*` (documento e pintura), `BWCenaPainel.*` (tela). Na bancada, 21 de 21; no Windows, primeira rodada (52053605077) com 23 passando e 6 falhando: 4 eram tempo da prova, 1 era o nome do modelo sem a vírgula e 1 não estava medida (o MOVER). Consertado; segunda rodada pedida.
