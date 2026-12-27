@@ -1,6 +1,12 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 08h43: **Resposta 10: caminho (b).** A nossa conta fica (chegada mais cedo) e a 3.9b-2 ganha régua própria.
+  **Por quê:** ancorar no primeiro bloco devolve à Sala o atraso que a 3.14 tirou, e na Sala o que o público percebe é boca contra som. Trocar isso por uma prova verde seria consertar a prova, não o programa.
+  **A régua nova:** o MESMO som em duas fontes, na mesma saída, medido uma contra a outra no arquivo dela, no começo e no fim. Cinco aberturas do programa, porque o número muda por abertura. Escreva os cinco. Limite para passar: até 15 ms entre as fontes e a diferença parada dentro da rodada (até 1 ms). **15 ms não é "igual":** com o mesmo som por duas fontes ainda dá som de cano, e isso fica escrito como limite conhecido.
+  **Antes:** ponha no registro a quanto a hora escrita fica do relógio do computador. O ramo `tarefa/hora-do-som` para aí e não entra em nada.
+  **Correção minha sobre o ganho:** a conta certa é 1 limpa em 6 com ele e 1 em 3 sem. Eu tinha aceitado com 1 em 4. O ganho fica no candidato, mas a dúvida está ABERTA. Pode pedir as 6 rodadas de cada lado, alternadas, uma de cada vez e sem outra prova junto.
+  **Depois, nesta ordem:** GC e Som e rotas em 1366 x 768 e a 125%; o Fone seguindo o Master, medido no som. **O candidato 3 está no PC do dono desde as 08h25: nada muda nele até o teste dele voltar.**
 - 27/12/2026, 06h22: **CANDIDATO 3 (`ab9ce87d`, compilação 52079108464) vai para o teste do dono, com duas ressalvas escritas.**
   Contei as últimas rodadas no ramo `provas`: 28 provas com 0 falha nesse pacote. B2 caiu em duas rodadas em máquina lenta (roteiro: a marca vinha do relógio, não da gravação; hoje a marca é a hora da gravação, os vídeos têm 20 s e a prova espera o fato) e passou nas três seguintes, 25/0. A 3.6 está aposentada: provava a janela antiga de Vídeos; a B2 ficou no lugar. **O que a 3.6 via e a B2 não vê:** o "Faltam" âmbar e o arquivo que sumiu.
   **Ressalva 1, ABERTA: uma queda ao fechar.** B6, rodada 52081168833, segundo fechamento: janela "BW Estúdio travou". O relatório não tinha sido guardado. Repeti: 90 aberturas e fechamentos passando por todas as telas (`provar-fechar`, três rodadas) e mais nove rodadas da B6: nenhuma queda. **Não está consertado, só não voltou.** A partir de agora a B6 e a `fechar` guardam o relatório com os nomes do código.
