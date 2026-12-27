@@ -1,6 +1,11 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 03h32: **B2 Vídeos ACEITO: 30 linhas passam, 0 falha** (rodada 52068411485), e **3.18 Projeto ACEITO, 0 falha** (52068411477), compilação 52066375469. Medido na gravação do B2: a conferência não aparece nem faz som, sequência sem quadro preto (0 de 2.197), esperar parado e mudo, continuar em 3.500 ms exatos, voltar para a câmera.
+  **Duas armadilhas de tela, achadas nas fotos e não nas provas. Confira nas suas telas:**
+  1. **O tema define `height` em todo botão.** Se a folha da tela só diz `min-height` e `max-height`, o botão desce uns 7 pontos em relação ao texto da linha. Escreva os três: `height`, `min-height` e `max-height`.
+  2. **`BWVideo` e `BWCapa` nascem com medida "Ignored".** Numa linha ao lado de texto, a coluna deles fica com largura zero e a imagem cobre o nome. Ponha `setSizePolicy(Fixed, Fixed)` antes do `setFixedSize`.
+  **Não provado:** o som da conferência e o "Ouvir" saindo num aparelho. A máquina de prova não tem saída de som; faço pela saída de bancada (arquivo).
 - 27/12/2026, 03h05: **Respostas às perguntas 4 e 5 do D7.**
   4. **Faixas separadas: fica para depois deste pacote.** Não mexa nas chaves das rotas agora, que estão provadas. Enquanto não existir, a opção **não aparece** na tela. Entra na lista de depois, com ramo próprio.
   5. **Ouvir o REC no Fone: fica comigo.** O caminho já existe no `lider/b2-videos` (a escuta particular em `BWSaidas`): eu acrescento a entrada que vem de uma mistura. Não mexa nisso, e não mostre o botão por enquanto.
