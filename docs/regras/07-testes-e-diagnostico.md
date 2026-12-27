@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (184)
+## Regras e erros já vividos nesta área (185)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -981,6 +981,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
   página 2 vezes e o link de ESQUECI A SENHA, que vive só na memória, se perdia ("o link venceu"). Agora o socorro ignora CSS que carregou (`a.sheet.cssRules.length`) e nunca recarrega com `__bwRec`.
   Quem achou foi o `teste_login_senha.py`: ele não estava na lista de testes da entrega que criou o socorro. Mudou algo que entra em TODA página → rodar também o teste de login. (b) No Supabase a
   permissão das funções é dada DIRETO ao `anon`: para fechar, escrever `from public, anon`. Vigia 7.11. Área: login e segurança; Supabase.
+454. **Verificação em duas etapas (login, 27/12).** (a) O QR que o Supabase devolve é um SVG cru: um "#" de cor corta a imagem no `src`. Sempre recodificar com `encodeURIComponent` a partir do `<svg`. (b) Senha certa NÃO é login completo: todo caminho que entra (senha, volta do Google, link de nova senha, volta do app) passa por `auth.faltaCodigo()` antes de seguir, e o `bw-sync.js` não conta como logada a sessão que ainda espera o código. Caminho novo de entrada = mesma checagem. (c) Desistir na tela do código sai só deste aparelho (`scope: local`). Teste: `teste_duas_etapas.py`.
 
 ## Pendências abertas (42)
 

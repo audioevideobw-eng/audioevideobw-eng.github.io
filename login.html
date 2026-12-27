@@ -231,6 +231,11 @@ footer b{color:var(--gold)}
 .l-aceite a,.l-aviso18 a{color:var(--m-texto,#E6ECF7);text-decoration:underline}
 .l-google{margin-top:14px;padding-top:12px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));font:500 12.5px/1.45 Inter,sans-serif;color:var(--m-texto2,#9aa0ab);display:grid;gap:2px}
 .l-google a{color:var(--m-texto,#E6ECF7);text-decoration:underline}
+.l-codigo{font:600 22px/1.2 Inter,sans-serif!important;letter-spacing:.28em;font-variant-numeric:tabular-nums}
+.l-passos{margin:10px 0 0;padding-left:20px;display:grid;gap:12px;font:500 14px/1.5 Inter,sans-serif;color:var(--m-texto,#E6ECF7)}
+.l-qr{margin:10px 0;width:196px;padding:10px;background:#fff;border-radius:12px;box-sizing:border-box}.l-qr img{display:block;width:176px;height:176px}
+.l-chave,.l-conf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.l-chave code{font:600 14px/1.6 ui-monospace,monospace;overflow-wrap:anywhere;user-select:all;flex:1 1 200px}
+.l-conf .l-codigo{flex:0 1 200px;min-width:0;width:200px;min-height:44px;box-sizing:border-box}
 .l-aviso18{margin-top:10px;font:500 12.5px/1.45 Inter,sans-serif;color:var(--m-texto2,#9aa0ab)}
 </style>
 <link rel="stylesheet" href="assets/brightway.css?v=63">
@@ -288,7 +293,7 @@ window.BWVolta = (function () {
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="assets/bw-sync.js?v=20261216"></script>
+<script src="assets/bw-sync.js?v=20261216b"></script>
 <script src="assets/bw-backup-local.js?v=3"></script>
 <script src="assets/bw-origem.js?v=2"></script>
 <script>/* Mesa de Câmbio & Milhas — BW (bundle de módulos, gerado) */
@@ -503,6 +508,30 @@ async function trocarSenha(novaSenha) {
   if (error) throw error;
 }
 
+/* 27/12: VERIFICAÇÃO EM DUAS ETAPAS (código do aplicativo autenticador). Conta com aparelho cadastrado só entra de verdade (nível aal2) depois do código. */
+async function mfa(nome, arg) { const sb = clienteSB(); if (!sb) throw new Error("Autenticação não configurada."); const { data, error } = await sb.auth.mfa[nome](arg); if (error) throw error; return data; }
+async function faltaCodigo() { try { const n = await mfa("getAuthenticatorAssuranceLevel"); return n.nextLevel === "aal2" && n.currentLevel !== "aal2"; } catch (e) { return false; } }
+async function aparelhos2() { const d = await mfa("listFactors"); return (d.all || []).filter(f => f.factor_type === "totp"); }
+async function iniciar2() {
+  const l = await aparelhos2();
+  for (const f of l) if (f.status !== "verified") { try { await mfa("unenroll", { factorId: f.id }); } catch (e) { } }   /* cadastro que ficou pela metade */
+  return mfa("enroll", { factorType: "totp", friendlyName: "Aparelho " + new Date().toISOString().slice(0, 19).replace("T", " "), issuer: "Brightway" });
+}
+async function confirmar2(id, codigo) { await mfa("challengeAndVerify", { factorId: id, code: codigo }); }
+/* o código pode vir de qualquer aparelho cadastrado (o principal ou o de reserva) */
+async function conferirCodigo(codigo) {
+  const l = (await aparelhos2()).filter(f => f.status === "verified"); let erro = new Error("Invalid TOTP code");
+  for (const f of l) { try { await confirmar2(f.id, codigo); return; } catch (e) { erro = e; if (!/invalid totp/i.test(e.message || "")) break; } }
+  throw erro;
+}
+async function desligar2(codigo) {
+  await conferirCodigo(codigo);
+  for (const f of await aparelhos2()) await mfa("unenroll", { factorId: f.id });
+  try { await clienteSB().auth.refreshSession(); } catch (e) { }
+}
+/* desistiu na tela do código: sai só DESTE aparelho (quem tem só a senha não pode derrubar os outros) */
+async function sairDaqui() { const sb = clienteSB(); try { await sb.auth.signOut({ scope: "local" }); } catch (e) { } remove(KEY, VER); }
+
 async function sairDosOutros() { const sb = clienteSB(); const r = await sb.auth.signOut({ scope: "others" }); if (r && r.error) throw r.error; }
 
 async function sair() {
@@ -531,7 +560,7 @@ async function testarConexao() {
   }
 }
 
-return { cadastrar, reenviar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, sessaoDoLink, conferirSenha, sairDosOutros, usuarioAtual };
+return { cadastrar, reenviar, clienteSB, configurado, configurar, credenciais, entrar, entrarComGoogle, recuperar, sair, sessao, sessaoLocal, testarConexao, trocarSenha, sessaoDoLink, conferirSenha, sairDosOutros, usuarioAtual, faltaCodigo, aparelhos2, iniciar2, confirmar2, conferirCodigo, desligar2, sairDaqui };
 })();
 /* ===== modules/login.js ===== */
 MOD['modules/login'] = (function() {
@@ -541,7 +570,8 @@ MOD['modules/login'] = (function() {
 const {  $, fmt, esc  } = MOD['core/format'];
 const auth = MOD['core/auth'];
 
-let modo = "entrar";   // entrar | cadastrar | recuperar | trocar
+let modo = "entrar";   // entrar | cadastrar | recuperar | trocar | codigo
+let depoisDoCodigo = null;
 
 function mostrar(msg, ok = false) {
   const el = $("#lMsg"); if (!el) return;
@@ -579,6 +609,14 @@ function ligarOlhos(raiz) {
 function esconderSenhas() { document.querySelectorAll("[data-olho]").forEach(i => i.__esconder && i.__esconder()); }
 function senhaFraca(v) { return v.length < 8 || !/[A-Za-zÀ-ÿ]/.test(v) || !/\d/.test(v); }
 
+function campoCodigo(id) { return `<input id="${id}" class="l-codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000" aria-label="Código de 6 números">`; }
+function lerCodigo(id) { const c = (($("#" + id) || {}).value || "").replace(/\D/g, ""); if (c.length !== 6) throw new Error("Digite os 6 números do código."); return c; }
+/* 27/12: conta com duas etapas — pede o código antes de seguir (depois da senha, do Google ou do link de nova senha) */
+function pedirCodigo(depois) {
+  depoisDoCodigo = depois || (() => { mostrar("Entrou! Voltando ao painel…", true); setTimeout(() => { location.href = window.BWVolta.url; }, 600); });
+  modo = "codigo"; const m = $("#lMsg"); if (m) m.innerHTML = ""; render(); const i = $("#lCodigo"); if (i) i.focus();
+}
+
 function render() {
   const box = $("#lBox"); if (!box) return;
   const t = {
@@ -593,6 +631,8 @@ function render() {
       campos: `<div><label>E-mail</label><input id="lEmail" type="email" autocomplete="username" autocapitalize="none" placeholder="voce@email.com"></div>` },
     trocar: { h: "Definir nova senha", sub: window.__bwRecConta ? "Conta: " + esc(window.__bwRecConta) : "Defina a nova senha da sua conta.", btn: "Salvar nova senha",
       campos: `<div><label>Nova senha (mín. 8, com letras e números)</label><input id="lSenha" type="password" autocomplete="new-password" placeholder="mínimo 8"></div>` },
+    codigo: { h: "Digite o código", sub: "Abra o aplicativo autenticador no celular e digite os 6 números da sua conta BW.", btn: "Confirmar",
+      campos: `<div><label for="lCodigo">Código de 6 números</label>${campoCodigo("lCodigo")}</div>` },
   }[modo];
 
   box.classList.add("bw-auth");
@@ -606,9 +646,14 @@ function render() {
     <div class="links">
       ${modo === "entrar"
         ? `<a href="#login" onclick="window.__lModo('cadastrar');return false">Criar conta</a><a href="#login" onclick="window.__lModo('recuperar');return false">Esqueci a senha</a>`
+        : modo === "codigo" ? `<a href="#login" id="lOutraConta">← Entrar com outra conta</a>`
         : `<a href="#login" onclick="window.__lModo('entrar');return false">← Voltar para entrar</a>`}
     </div>
     ${modo === "entrar" ? `<div class="l-google"><a href="#login" id="lGoogle">Minha conta foi criada com o Google</a><span>Entre por aqui uma vez e crie a sua senha.</span></div>` : ""}`;
+  if (modo === "codigo") {
+    const d = document.createElement("div"); d.className = "l-aviso18"; d.textContent = "Perdeu o celular? Use o aparelho de reserva. Sem ele, fale com a gente para liberar a conta."; box.appendChild(d);
+    $("#lOutraConta").onclick = async ev => { ev.preventDefault(); await auth.sairDaqui(); location.replace(location.pathname); };
+  }
   ligarOlhos(box);
   box.querySelectorAll("input").forEach(i => i.onkeydown = ev => { if (ev.key === "Enter") agir(); });
   $("#lGo").onclick = agir;
@@ -634,8 +679,12 @@ async function agir() {
     $("#lGo").disabled = true; esconderSenhas();
     if (modo === "entrar") {
       await auth.entrar(email, senha);
+      if (await auth.faltaCodigo()) return pedirCodigo();
       mostrar("Entrou! Voltando ao painel…", true);
       setTimeout(() => { location.href = window.BWVolta.url; }, 600);
+    } else if (modo === "codigo") {
+      await auth.conferirCodigo(lerCodigo("lCodigo"));
+      const f = depoisDoCodigo; depoisDoCodigo = null; f();
     } else if (modo === "cadastrar") {
       if (senha.length < 8 || !/[A-Za-zÀ-ÿ]/.test(senha) || !/\d/.test(senha)) throw new Error("A senha precisa de pelo menos 8 caracteres, com letras e números.");
       if (!aceiteOk()) throw new Error("Para criar a conta, confirme que tem 18 anos ou mais e que aceita os Termos e as Políticas.");
@@ -658,7 +707,7 @@ async function agir() {
     }
   } catch (e) {
     if (modo === "entrar" && /not confirmed/i.test((e && e.message) || "")) mostrarConfirma(email, "Confirme o seu e-mail para entrar: toque no link que mandamos para " + email + ".");
-    else mostrar(traduzErro(e));
+    else { mostrar(traduzErro(e)); if (modo === "codigo" && $("#lCodigo")) { $("#lCodigo").value = ""; $("#lCodigo").focus(); } }
   } finally {
     const g = $("#lGo"); if (g) g.disabled = false;
   }
@@ -668,6 +717,9 @@ function traduzErro(e) {
   const m = (e && (e.message || e.msg)) || String(e);
   if (/Invalid login/i.test(m)) return "E-mail ou senha incorretos.";
   if (/not confirmed/i.test(m)) return "Esta conta ainda está sem liberação. Toque em Esqueci a senha para liberar pelo e-mail, ou fale com a gente.";
+  if (/invalid totp|invalid.*code/i.test(m)) return "Código incorreto ou vencido. Digite o que está na tela agora.";
+  if (/ip address|challenge.*expired/i.test(m)) return "A conexão mudou no meio. Digite o código novo e tente de novo.";
+  if (/aal2|insufficient_aal/i.test(m)) return "Confirme o código das duas etapas: saia e entre de novo.";
   if (/already registered/i.test(m)) return "Este e-mail já tem conta — use Entrar.";
   if (/rate limit|only request this after/i.test(m)) return "Muitas tentativas. Aguarde um minuto.";
   if (/different from the old|same.password/i.test(m)) return "A nova senha precisa ser diferente da atual.";
@@ -710,7 +762,8 @@ function initConfig() {
 
 function init() {
   if (!$("#lBox")) return;
-  window.__lModo = m => { modo = m; render(); };
+  window.__lModo = m => { if (modo === "codigo") return; modo = m; render(); };
+  window.__lNovaSenha = () => { modo = "trocar"; const m = $("#lMsg"); if (m) m.innerHTML = ""; render(); };
   render();
   initConfig();
 
@@ -724,7 +777,49 @@ async function estado() {
   return u ? { modo: "logado", usuario: u } : { modo: "deslogado" };
 }
 
-return { estado, init, initConfig, ligarOlhos, esconderSenhas, senhaFraca, traduzErro };
+/* 27/12: bloco VERIFICAÇÃO EM DUAS ETAPAS da área da conta */
+async function duasEtapas(el) {
+  if (!el) return;
+  const cab = `<div style="font-weight:700;font-size:13px;letter-spacing:.04em">VERIFICAÇÃO EM DUAS ETAPAS</div>`;
+  const diz = (m, ok) => { const e = $("#l2fMsg"); if (e) { e.textContent = m; e.style.color = ok ? "var(--up)" : "var(--dn)"; } };
+  const rodar = async (b, f) => { b.disabled = true; try { await f(); } catch (e) { diz(traduzErro(e)); } finally { b.disabled = false; } };
+  async function painel(aviso) {
+    let l; try { l = (await auth.aparelhos2()).filter(f => f.status === "verified"); } catch (e) { el.innerHTML = cab + `<div class="note" style="margin-top:4px">Não deu para conferir agora. Confira a internet e abra de novo.</div>`; return; }
+    el.innerHTML = cab + (l.length
+      ? `<div class="note" style="margin-top:4px"><b style="color:var(--up)">✓ Ligada</b> · ${l.length === 1 ? "1 aparelho cadastrado" : l.length + " aparelhos cadastrados"}. Para entrar, além da senha, a conta pede o código do celular.</div>
+         ${l.length === 1 ? `<div class="note" style="margin-top:6px;color:var(--m-texto)">Cadastre um segundo aparelho: se perder o celular, é ele que abre a sua conta.</div>` : ""}
+         <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${l.length < 3 ? `<button class="bw-btn ${l.length === 1 ? "bw-btn--primario" : "bw-btn--vidro"}" id="l2fMais">Cadastrar aparelho de reserva</button>` : ""}<button class="bw-btn bw-btn--vidro" id="l2fDesligar">Desligar</button></div>`
+      : `<div class="note" style="margin-top:4px">Mesmo que alguém descubra a sua senha, não entra sem o código que aparece no seu celular.</div>
+         <button class="bw-btn bw-btn--vidro" id="l2fLigar" style="margin-top:8px">Ligar duas etapas</button>`) + `<div id="l2fPasso"></div><div class="note" id="l2fMsg" role="status" style="margin-top:8px"></div>`;
+    if (aviso) diz(aviso, true);
+    const lg = $("#l2fLigar") || $("#l2fMais"); if (lg) lg.onclick = () => rodar(lg, () => cadastrar2(l.length));
+    const dl = $("#l2fDesligar"); if (dl) dl.onclick = desligar;
+  }
+  async function cadastrar2(jaTem) {
+    const d = await auth.iniciar2(), chave = String(d.totp.secret).replace(/(.{4})/g, "$1 ").trim();
+    el.innerHTML = cab + `<ol class="l-passos">
+        <li><b>Abra o autenticador${jaTem ? " no aparelho de reserva" : ""}.</b> Google Authenticator, Microsoft Authenticator ou o app Senhas do iPhone.</li>
+        <li><b>Leia o código abaixo</b> com ele.<div class="l-qr"><img id="l2fQr" alt="Código QR para o aplicativo autenticador"></div>
+          Está neste mesmo celular? Copie a chave e cole no autenticador:<div class="l-chave"><code id="l2fChave">${esc(chave)}</code><button type="button" class="bw-btn bw-btn--vidro" id="l2fCopiar">Copiar</button></div></li>
+        <li><b>Digite os 6 números</b> que apareceram.<div class="l-conf">${campoCodigo("l2fCod")}<button class="bw-btn bw-btn--primario" id="l2fOk">Confirmar</button></div></li>
+      </ol><div class="note">Não mande essa chave nem uma foto do código para ninguém.</div>
+      <button class="bw-btn bw-btn--vidro" id="l2fCancelar" style="margin-top:8px">Cancelar</button><div class="note" id="l2fMsg" role="status" style="margin-top:8px"></div>`;
+    const qr = String(d.totp.qr_code), sv = qr.indexOf("<svg");
+    $("#l2fQr").src = sv < 0 ? qr : "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr.slice(sv));   /* o SVG vem cru: um "#" de cor cortava a imagem */
+    $("#l2fCopiar").onclick = async () => { try { await navigator.clipboard.writeText(d.totp.secret); diz("✓ Chave copiada. Cole no autenticador.", true); } catch (e) { const r = document.createRange(); r.selectNodeContents($("#l2fChave")); const g = getSelection(); g.removeAllRanges(); g.addRange(r); diz("Chave marcada: segure e toque em Copiar.", true); } };
+    const b = $("#l2fOk"), vai = () => rodar(b, async () => { await auth.confirmar2(d.id, lerCodigo("l2fCod")); await painel(jaTem ? "✓ Aparelho de reserva cadastrado." : "✓ Duas etapas ligada. Os outros aparelhos vão pedir para entrar de novo."); });
+    b.onclick = vai; $("#l2fCod").onkeydown = ev => { if (ev.key === "Enter") vai(); };
+    $("#l2fCancelar").onclick = () => painel();
+  }
+  function desligar() {
+    $("#l2fPasso").innerHTML = `<div class="note" style="margin-top:10px">Para desligar, digite o código que está no autenticador agora. A conta volta a abrir só com a senha.</div><div class="l-conf">${campoCodigo("l2fCod")}<button class="bw-btn bw-btn--vidro" id="l2fOk" style="color:var(--dn)">Desligar agora</button></div>`;
+    const b = $("#l2fOk"), vai = () => rodar(b, async () => { await auth.desligar2(lerCodigo("l2fCod")); await painel("Duas etapas desligada."); });
+    b.onclick = vai; $("#l2fCod").onkeydown = ev => { if (ev.key === "Enter") vai(); }; $("#l2fCod").focus();
+  }
+  await painel();
+}
+
+return { estado, pedirCodigo, duasEtapas, init, initConfig, ligarOlhos, esconderSenhas, senhaFraca, traduzErro };
 })();
 /* ===== login_main.js ===== */
 MOD['login_main'] = (function() {
@@ -741,9 +836,10 @@ async function boot() {
   if (pediu) {
     let dono = null;
     try { dono = await auth.sessaoDoLink(); } catch (e) { }
+    if (dono && await auth.faltaCodigo()) { window.__bwRecConta = dono.email; login.pedirCodigo(() => window.__lNovaSenha()); return; }
     if (dono) { window.__bwRecConta = dono.email; window.__lModo("trocar"); const g = $("#loginGrid"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center" }); return; }
     /* link antigo (com código, no mesmo navegador que pediu) ainda funciona */
-    if (/[?&]code=/.test(location.search)) { const v = await auth.usuarioAtual(); if (v) { window.__bwRecConta = v.email; history.replaceState(null, "", location.pathname + "?recuperar=1"); window.__lModo("trocar"); return; } }
+    if (/[?&]code=/.test(location.search)) { const v = await auth.usuarioAtual(); if (v) { window.__bwRecConta = v.email; history.replaceState(null, "", location.pathname + "?recuperar=1"); if (await auth.faltaCodigo()) { login.pedirCodigo(() => window.__lNovaSenha()); return; } window.__lModo("trocar"); return; } }
     window.__lModo("recuperar");
     $("#lMsg").innerHTML = '<div class="note" style="color:var(--dn)">O link venceu ou já foi usado. Peça um novo aqui.</div>';
     history.replaceState(null, "", location.pathname); return;
@@ -767,6 +863,8 @@ async function boot() {
         : `<div class="note" style="color:var(--up);font-size:14px">✓ E-mail confirmado! Agora entre com seu e-mail e senha${/iPhone|iPad/.test(navigator.userAgent) ? " — se você instalou o app, abra o app Brightway e entre por lá" : ""}.</div>`;
       history.replaceState(null, "", location.pathname);
     }
+    /* 27/12: senha certa, mas falta o código das duas etapas (também na volta do Google e do app) */
+    if (u && await auth.faltaCodigo()) { login.pedirCodigo(); return; }
     if (u && qs.has("confirmado")) { location.replace(window.BWVolta.url); return; }
     /* voltou do Google já logado → vai direto para o painel */
     if (u && /[?&]google=1/.test(location.search) && !location.hash.startsWith("#recuperar")) { location.replace(window.BWVolta.url); return; }
@@ -803,6 +901,7 @@ async function boot() {
               </div>
               <div class="note" id="lTrocaMsg" style="margin-top:8px"></div>
             </div>`}
+            <div id="l2f" style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px"></div>
             <div class="note" id="lContaMsg" style="margin-top:8px">Seus dados são só seus: baixe uma cópia quando quiser ou apague a conta e tudo o que está nela (LGPD).</div>
             <div style="margin-top:14px;border-top:1px solid var(--m-linha,rgba(255,255,255,.12));padding-top:12px">
               <div style="font-weight:700;font-size:13px;letter-spacing:.04em">MEUS BACKUPS</div>
@@ -846,6 +945,7 @@ async function boot() {
         finally { cs.disabled = false; }
       };
       ligarConta(u);
+      login.duasEtapas($("#l2f"));
     }
   } catch (e) { /* sem supabase configurado — a tela de login segue normal */ }
 }

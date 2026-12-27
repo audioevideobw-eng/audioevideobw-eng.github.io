@@ -301,9 +301,17 @@
   }
 
   /* ---------- 5. leitura/gravação na nuvem ---------- */
+  /* 27/12: conta com verificação em duas etapas — só a senha (aal1) não basta: sem o código, nada sincroniza e a página leva ao login */
+  function faltaCodigo(s) {
+    try {
+      if (!(s.user.factors || []).some(function (f) { return f.status === "verified"; })) return false;
+      var p = s.access_token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(atob(p)).aal !== "aal2";
+    } catch (e) { return false; }
+  }
   async function sessaoOk(c) { return !!(await sessaoUid(c)); }
   async function sessaoUid(c) {
-    try { var r = await c.auth.getSession(); return (r && r.data && r.data.session && r.data.session.user.id) || null; }
+    try { var r = await c.auth.getSession(), s = r && r.data && r.data.session; return (s && !faltaCodigo(s) && s.user.id) || null; }
     catch (e) { return null; }
   }
 
@@ -678,6 +686,13 @@
         }, 0);
       }
     });
+  } catch (e) { }
+
+  try {
+    var c2 = cliente();
+    if (c2 && !/login(\.html)?$/.test(location.pathname)) c2.auth.getSession().then(function (r) {
+      var s = r && r.data && r.data.session; if (s && faltaCodigo(s)) location.replace("login.html");
+    }).catch(function () { });
   } catch (e) { }
 
   /* 01/12: aceite dos Termos + maioridade (assets/bw-aceite.js) em toda página com login */
