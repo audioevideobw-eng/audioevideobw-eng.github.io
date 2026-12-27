@@ -6,7 +6,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 
 **Arquivos principais:** docs/sql/*.sql, docs/supabase/functions/*/index.ts
 
-## Regras e erros já vividos nesta área (34)
+## Regras e erros já vividos nesta área (35)
 
 17. Contratos, NF-e e comprovantes vão para o bucket PRIVADO `eventos-docs` e abrem por link temporário (`BWSync.urlSegura`) (auto).
 22. Planilha só entra pelo PAINEL FINANCEIRO (ENVIAR PLANILHA). Nenhuma outra página tem envio de CSV/XLSX nem caixa de
@@ -158,6 +158,7 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
   se o navegador recusa essa chamada tardia, a resposta inteira falha e NENHUM `.js/.css` com `?v=` chega à página (só na 2ª abertura, quando existe cópia). Solução: pedir a espera
   de forma síncrona no começo do tratador (promessa que se solta depois), `try/catch` em volta, e `.catch(() => fetch(e.request))` no fim de todo `respondWith` que usa cache.
   A causa NÃO foi vista no Safari (aqui não há WebKit): é a leitura do código que bate com o sintoma; só o aparelho confirma. Área: fechamento/versões (sw.js).
+455. **Duas etapas valem no SERVIDOR, não só na tela (Supabase, 27/12).** Conta com aparelho cadastrado só passa com a sessão completa (aal2). (a) Tabela nova com dado da conta: além das regras de dono, `create policy "duas etapas" on public.X as restrictive for all to authenticated using ((select public.bw_sessao_forte())) with check ((select public.bw_sessao_forte()))`. (b) Função `security definer` que age pela conta: usar `public.bw_uid()`, nunca `auth.uid()`; sem o código ela devolve vazio e a função tem de recusar quando vier vazio. (c) Balde novo com arquivo privado: incluir na regra "duas etapas" de `storage.objects`. (d) SQL que mexe em permissão leva a prova dentro da mesma transação (contar antes, contar depois, `raise exception` se mudou): falhou, desfaz sozinho. Excluir conta e restaurar backup nunca são chamadas na prova. Vigia 7.12. SQL: `2026-12-27-duas-etapas.sql` e `-parte2.sql`.
 
 ## Pendências abertas (11)
 
@@ -176,7 +177,6 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 15:05 · Claude (dono: "sim"): COMENTÁRIO → DIRECT ATIVADO NO SUPABASE. SQL docs/sql/2026-12-13-ig-direct.sql rodado (SHA f81f0361 conferido no editor; rls true/true/true, 2 regras, 1 cron) e função bw-ig-direct publicada pelo painel (código puxado do raw do GitHub no navegador, SHA 5d00dbef igual ao repo antes e depois; Verify JWT desligado). No ar: ping = {pronta:false}, rodada = "falta o Secret IG_TOKEN", status sem login = 403 SO_ADM. Falta o dono criar o app na Meta e colar IG_TOKEN; depois teste com comentário de outra conta e desligar o ManyChat. Chamada à função feita da aba do painel do Supabase dá "Failed to fetch" (CORS só aceita o site) — testar sempre da aba do site.
 - 13/12/2026 15:30 · Claude (dono: "vamos fazer isso… posts turbinados com tráfego pago e os em destaque passam a usar o ManyChat; carrossel e dicas ficam com o direct;
   a equipe de marketing coordena"): HÍBRIDO MANYCHAT × DIRECT. SQL docs/sql/2026-12-13-ig-hibrido.sql (bw_ig_posts: quem atende cada post, motivo e código opcional;
   colunas desde e token_origem) ESCRITO, NÃO RODADO; função bw-ig-direct atualizada no repositório (pula post do ManyChat, código por post, MARCO ZERO na 1ª rodada,
@@ -193,3 +193,4 @@ Tabelas novas sempre com RLS por auth.uid(); funções security definer com sear
 - 13/12/2026 18:50 · Claude (dono: "faça o seu que eu vou fazer testes"): MURAL — fechamento do meu lado. Redes sociais: botão 📣 em cada post com link avisa as conexões pelo mural (confirm antes; mesmo BWMural.criar). Privacidade (item 5) e Segurança e seus dados (tabela de compartilhamentos) ganharam a linha do mural. Tour: novidades MURAL DAS CONEXÕES e PRESENTE DE 7 DIAS DE PRO. Texto das mudanças do dia entregue ao dono para a equipe de marketing. teste_redes (+3), tour, mural 0 falhas; vigia ✅. redes-pagina v2, bw-tour v9, sw v466. NÃO feito: escolher para quem vai o aviso (aguarda decisão do dono; pede SQL).
 - 17/12/2026 15:14 · Claude: Divisão de tarefas (dono: "autonomia para mexer só na parte referente ao editor de vídeo"): a sessão do projeto BW Editor de vídeo passa a alterar e publicar sozinha os arquivos do editor (lista no AGENTS.md); arquivos comuns, SQL, apps e outras páginas continuam com a plataforma; regras para conflito no sw.js e no diário.
 - 24/12/2026 18:51 · Claude: Claude (dono: 'atualize para eles a melhor versão do app'): GOOGLE PLAY — .aab 1.0.339 enviado ao teste fechado Alpha (lançamento 8, 100%; arquivo conferido pelo SHA-256; só o aviso de sempre), 'Alterações em revisão'. Os testadores seguem na 1.0.333 até o Google aprovar. NÃO provado: aprovação do Google.
+- 27/12/2026 11:15 · Claude: Claude (dono: 'sim', 11h12): SUPABASE — duas etapas também no servidor (docs/sql/2026-12-27-duas-etapas.sql). Conta com aparelho cadastrado só lê e grava os dados sincronizados, e só é administradora, com o código. Provado na mesma transação: só a senha = 0 linhas; com o código = tudo; conta sem duas etapas = igual. Dono ligou na conta dele, com aparelho de reserva, e entrou com os dois.

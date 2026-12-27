@@ -829,6 +829,17 @@ for _f in sorted(glob.glob("docs/sql/*.sql")):
         if "anon" not in _x.group(2) and not re.search(r"grant execute on function public\." + _x.group(1) + r"\([^)]*\) to [^;]*anon", _s, re.I):
             problemas.append(f"{_f}: {_x.group(1)} — 'from public' não tira do visitante; escreva 'from public, anon'")
 
+# 7.12 (27/12, regra 455) duas etapas no servidor: tabela nova da conta nasce com a regra "duas etapas"; função que age pela conta usa bw_uid()
+for _f in sorted(glob.glob("docs/sql/*.sql")):
+    if os.path.basename(_f) < "2026-12-27-e": continue        # de 27/12 (parte 2) para trás: já travados pelo próprio pacote
+    _s = re.sub(r"--[^\n]*", "", open(_f, encoding="utf-8").read())
+    for _t in re.findall(r"create table (?:if not exists )?public\.(\w+)", _s, re.I):
+        if "auth.uid()" in _s and not re.search(r'"duas etapas" on public\.' + _t + r"\b", _s):
+            problemas.append(f"{_f}: tabela {_t} sem a regra 'duas etapas' (regra 455)")
+    for _m in re.finditer(r"create or replace function public\.(\w+)(.*?)\$\$(.*?)\$\$", _s, re.I | re.S):
+        if "security definer" in _m.group(2).lower() and "returns trigger" not in _m.group(2).lower() and "auth.uid()" in _m.group(3) and _m.group(1) not in ("bw_uid", "bw_sessao_forte"):
+            problemas.append(f"{_f}: {_m.group(1)} usa auth.uid(); use public.bw_uid() (regra 455)")
+
 # relatório
 print("VIGIA DO BRIGHTWAY")
 print(f"{len(PAGINAS)} páginas conferidas.")

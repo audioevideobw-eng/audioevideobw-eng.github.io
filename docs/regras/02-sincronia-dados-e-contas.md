@@ -6,7 +6,7 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 
 **Arquivos principais:** assets/bw-sync.js, assets/modos.js (__bwNum, __bwFluxoPJ), tabela user_data
 
-## Regras e erros já vividos nesta área (55)
+## Regras e erros já vividos nesta área (56)
 
 1. Salvar → recarregar → o item continua lá E chegou na nuvem (`user_data`). Lista colapsável abre sozinha ao adicionar (auto).
 3. Apagar algo que gerou itens (fixo → contas/lançamentos) apaga também os futuros gerados (auto).
@@ -223,6 +223,7 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 396. medição de visitante é SÓ contador agregado (upsert n+1 por dia/código/evento), por função definer com lista fechada de eventos, regex no código e teto diário — nunca linha por visita nem identificador; o arquivo que mede é separado do que desenha a página (materiais.js continua sem rede).
 430. (EDITOR DE VÍDEO, 22/12, 🩺 Android: banco do editor apagado 2× depois de o app cair no render) no app Android o IndexedDB pode sumir INTEIRO depois de uma queda (o localStorage fica) e o armazenamento protegido é recusado: mídia importada no celular vai para o COFRE (OPFS, fora do banco) com uma ficha .json; ao abrir, ficha sem arquivo lê do cofre e banco vazio é refeito do cofre. Take cuja mídia falta NUNCA é tirado do projeto: vira marcador "sem arquivo" com 🔗 RELIGAR (pelo nome ou um por um). Render acima de Full HD no celular pergunta antes. O teste apaga o banco e confere (teste_video_queda).
 454. **Verificação em duas etapas (login, 27/12).** (a) O QR que o Supabase devolve é um SVG cru: um "#" de cor corta a imagem no `src`. Sempre recodificar com `encodeURIComponent` a partir do `<svg`. (b) Senha certa NÃO é login completo: todo caminho que entra (senha, volta do Google, link de nova senha, volta do app) passa por `auth.faltaCodigo()` antes de seguir, e o `bw-sync.js` não conta como logada a sessão que ainda espera o código. Caminho novo de entrada = mesma checagem. (c) Desistir na tela do código sai só deste aparelho (`scope: local`). Teste: `teste_duas_etapas.py`.
+455. **Duas etapas valem no SERVIDOR, não só na tela (Supabase, 27/12).** Conta com aparelho cadastrado só passa com a sessão completa (aal2). (a) Tabela nova com dado da conta: além das regras de dono, `create policy "duas etapas" on public.X as restrictive for all to authenticated using ((select public.bw_sessao_forte())) with check ((select public.bw_sessao_forte()))`. (b) Função `security definer` que age pela conta: usar `public.bw_uid()`, nunca `auth.uid()`; sem o código ela devolve vazio e a função tem de recusar quando vier vazio. (c) Balde novo com arquivo privado: incluir na regra "duas etapas" de `storage.objects`. (d) SQL que mexe em permissão leva a prova dentro da mesma transação (contar antes, contar depois, `raise exception` se mudou): falhou, desfaz sozinho. Excluir conta e restaurar backup nunca são chamadas na prova. Vigia 7.12. SQL: `2026-12-27-duas-etapas.sql` e `-parte2.sql`.
 
 ## Pendências abertas (2)
 
@@ -231,13 +232,6 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 01/12/2026 17:40 · Claude (dono: "VAMOS LÁ" — cópia do banco fora do Supabase): BACKUP EXTERNO FUNCIONANDO. Repositório PRIVADO audioevideobw-eng/brightway-backup
-  com o robô backup-diario.yml (todo dia 04:17 de Brasília): supabase db dump (papéis, estrutura, dados) pelo Session pooler → tar → gpg AES256 com a senha
-  BACKUP_SENHA → confere que abre → guarda 30 dias como artefato e, no dia 1 (ou rodando à mão), em copias/mensal (12 meses). 1ª cópia: 1,3 MB de dados
-  (user_data e auth.users conferidos) → 488 KB trancada. Senha do banco resetada pelo dono (só letras e números; nada mais usa essa senha). Armadilhas:
-  segredo que não existe chega VAZIO (o log mostra "SENHA: " sem ***); erro "password authentication failed" = senha do banco errada no endereço; botão
-  copiar do Supabase não funciona no navegador do app; `tar | grep -q` com pipefail quebra ("tar: stdout: write error") → listar para arquivo e depois grep.
-  Como restaurar: docs/backup-externo/LEIA-ME.md.
 - 05/12/2026 18:40 · Claude (dono: "no bloco sonoro uma biblioteca de risada, ambiência de lugares — floresta, aeroporto, roça…" + "deixe um ícone mais evidente, onde fica a
   transição, cortes… crie a aba elementos, telas etc."): EDITOR DE VÍDEO — aba Áudio ganhou RISADAS E PLATEIA (14: risada, grave, aguda, risadinha, gargalhada, criança,
   maligna, de desenho, plateia rindo, rindo e aplaudindo, aplausos, aplausos curtos, "óóóh", comemoração) e AMBIÊNCIA DE LUGARES (16 de 16 s: floresta, aeroporto, roça,
@@ -283,3 +277,4 @@ Todos os dados das ferramentas de gestão vivem em user_data (uma linha por chav
   aplica 6% também à venda (anexo I = 4%): segundo anexo ainda não existe na configuração.
 - 22/12/2026 14:33 · Claude: Claude · EDITOR: v138 (🩺 Android 22/12: render em 4K derrubou o app e, de novo, o banco do editor voltou vazio — sobrou só a música): TAKE SEM ARQUIVO NÃO SOME MAIS (fica marcado e o 🔗 RELIGAR da biblioteca põe o vídeo de volta, pelo nome ou um por um; P.mi guarda nome/tamanho/duração); COFRE no Android: vídeos importados e cópias leves vão para os arquivos do site (OPFS), fora do banco — se o banco sumir, biblioteca e takes voltam sozinhos; render acima de Full HD no celular pergunta antes (OK = Full HD); 🩺 com espaço do site, cofre, mídias sem arquivo e a queda no render (notas do começo não se perdem mais); o religar da v133 agora grava a mídia. teste_video_queda ampliado. Relatório docs/relatorios-area/2026-12-22-editor-v138-cofre-religar.md
 - 23/12/2026 20:05 · Claude: Claude (dono: 'ISO travado no automático… a tela deve tomar conta de todo o aparelho… ferramentas com leveza, letras finas'): REC BW, CÂMERA refeita em TELA CHEIA — imagem no aparelho todo, faixa fina de parâmetros no alto (lente, quadros, OBT, ISO, WB, foco, zoom, EV), régua que ajusta AO VIVO (mexeu, o ajuste passa para o manual sozinho; − e + afinam o obturador em 0,1 contra cintilação de LED), valores prontos sem cintilação em 60/50 Hz, A/M num toque, TRAVAR, histograma e medidor de som em caixas discretas, relógio HH:MM:SS, travar o branco ao gravar, SAÍDA LIMPA (só a imagem, para espelhar por cabo), configurações em folha por grupos. Desenho próprio da Brightway (nada copiado de app de terceiros). NÃO feito ainda: trocar de câmera no meio da gravação, duas câmeras em PIP, transmissão ao vivo e controle remoto. NÃO provado: aparelho real (se o ISO não responder no aparelho do dono, é limite do navegador e vai para a câmera nativa).
+- 27/12/2026 11:15 · Claude: Claude (dono: 'sim', 11h12): SUPABASE — duas etapas também no servidor (docs/sql/2026-12-27-duas-etapas.sql). Conta com aparelho cadastrado só lê e grava os dados sincronizados, e só é administradora, com o código. Provado na mesma transação: só a senha = 0 linhas; com o código = tudo; conta sem duas etapas = igual. Dono ligou na conta dele, com aparelho de reserva, e entrou com os dois.

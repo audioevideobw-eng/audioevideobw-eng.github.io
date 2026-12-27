@@ -5,9 +5,9 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 | Arquivo | Área | Regras | Tamanho |
 |---|---|---|---|
 | docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 67 | 59 KB |
-| docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 55 | 41 KB |
-| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 115 | 96 KB |
-| docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 34 | 30 KB |
+| docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 56 | 41 KB |
+| docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 116 | 97 KB |
+| docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 35 | 30 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 74 | 59 KB |
 | docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 137 | 119 KB |
 | docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 185 | 161 KB |
