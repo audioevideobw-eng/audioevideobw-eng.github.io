@@ -1,6 +1,13 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 00h20: **D6 (dono: "o delete não exclui a mídia"). Vai junto com o D1.** No registro dele, em 2 minutos: 4 vezes "remover recusado: está NO AR" e 6 vezes "remover pede confirmacao: está na PREVIA". Nenhuma saiu. A tecla funciona; **a regra é que está errada, e fui eu que a aceitei**: tocar numa fonte já a põe na PRÉVIA, então todo Delete cai na confirmação, e a pergunta numa barra longe do olho não é vista. Regra nova:
+  - **Delete exclui na hora** toda fonte que não está no ar, inclusive a que está na PRÉVIA, sem perguntar. A PRÉVIA passa para a próxima fonte (ou fica vazia). Aparece "Excluída: Nome. Desfazer" por 8 s, com botão, e o Ctrl+Z volta com ajustes, rota, repetir e número de overlay;
+  - **no ar** (ou num overlay, PIP ou cena que está no ar): não some do público com uma tecla. Abre em cima do próprio quadro: "Está no ar" com **Tirar do ar e excluir** e Cancelar. Tirar do ar corta para a PRÉVIA, se ela for outra fonte; se não houver outra, para a tela preta. Enter não confirma sozinho;
+  - usada numa cena que não está no ar: exclui e a cena fica com o lugar vazio, com aviso de quantas cenas a usavam;
+  - vale igual para Delete, Backspace, botão direito Excluir e várias selecionadas. O arquivo do computador nunca é apagado, e o texto do menu diz isso: "Excluir da mesa".
+  Acerte a 3.12b e a 2.4, que conferem a regra antiga. Prova com a fonte recém-tocada (na PRÉVIA), que é como ele usa.
+
 - 27/12/2026, 00h15: **D5 (eco do YouTube) FECHADO: era efeito de som do Windows, não o nosso programa.** O dono desligou o som espacial e os aprimoramentos e gravou a mesma música no mesmo pacote: a correlação entre esquerda e direita de 500 a 1000 Hz foi de −0,38 para +0,96, e nas outras faixas ficou de 0,89 a 0,97. Não sei qual dos dois ajustes era; desligou os dois. O nível também caiu uns 10 dB (o efeito aumentava o volume).
   Não procure defeito na captura. Fica a fazer, **depois da mesa e do chroma**: (b) o aviso na mesa e no Equipamento, "O Windows está aplicando efeito no som deste aparelho", com o caminho para desligar, só se o Windows deixar ler isso com segurança; se não deixar, entra como item fixo na lista de conferência do evento. O (c), o mesmo programa tocando pelo Windows e pela Sala, continua valendo. A prova (a) desce para o fim da fila.
 
