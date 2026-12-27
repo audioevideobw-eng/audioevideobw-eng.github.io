@@ -1,5 +1,6 @@
 // bw-ig-direct — comentário → direct do @bwhubpro (13/12/2026, Claude). Substitui a automação do ManyChat.
-// A cada 2 min (pg_cron, docs/sql/2026-12-13-ig-direct.sql): lê os posts dos últimos 7 dias, os comentários novos e,
+// A cada 2 min (pg_cron, docs/sql/2026-12-13-ig-direct.sql): lê os posts dos últimos 7 dias e os posts que têm regra de
+// palavra ativa (mesmo antigos, 27/12), os comentários dos últimos 7 dias e,
 // quando o comentário tem a palavra de uma regra (bw_ig_regras: AULA, MUSE…), manda UMA resposta privada com o link de
 // Todos os materiais + o código de origem (o=...). Regras do Instagram: 1 resposta por comentário, até 7 dias depois.
 // Token: Secret IG_TOKEN. Aceita os dois tipos (14/12): EAA… (Facebook, login unificado, token de usuário do sistema —
@@ -28,6 +29,8 @@ const json = (o: unknown, s = 200) => new Response(JSON.stringify(o), { status: 
 
 type L = Record<string, any>;
 const MAX_ENVIOS = 30;          // por rodada
+const MAX_PAGINAS_POSTS = 6;    // 300 posts para achar os que têm regra
+const MAX_PAGINAS_COMENTARIOS = 5;
 const SETE_DIAS = 7 * 86400000;
 
 // texto sem acento e em minúsculas, para achar a palavra inteira
@@ -55,6 +58,17 @@ export function codigoDoPost(posts: L[], sc: string, regra: L): string | null {
   const p = posts.find((x) => x.shortcode === sc);
   if (p && p.quem === "manychat") return null;
   return (p && p.codigo) || regra.codigo;
+}
+// 27/12: o prazo de 7 dias do Instagram é do COMENTÁRIO, não do post — post com regra própria continua sendo lido
+export function temRegraPropria(regras: L[], mediaId: string, sc?: string): boolean { return regras.some((r) => doPost(r, mediaId, sc)); }
+// a conta já respondeu este comentário (a automação, a Muse ou o dono, à mão)?
+export function respondido(c: L, conta: string, contaId?: string): boolean {
+  return ((c.replies && c.replies.data) || []).some((x: L) => (!!conta && x.username === conta) || (!!contaId && !!x.from && x.from.id === contaId));
+}
+// quem a conta já atendeu neste post para esta palavra não recebe direct de novo, nem pelo outro comentário
+export function jaAtendido(coms: L[], c: L, palavra: string, conta: string, contaId?: string): boolean {
+  if (respondido(c, conta, contaId)) return true;
+  return !!c.username && coms.some((o) => o.username === c.username && temPalavra(o.text, palavra) && respondido(o, conta, contaId));
 }
 async function sha(t: string): Promise<string> {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
@@ -164,22 +178,48 @@ Deno.serve(async (req) => {
     if (!regras || !regras.length) { await db.from("bw_ig_estado").upsert({ id: 1, ultimo_erro: null }); return json({ ...res, motivo: "sem regras ativas" }); }
 
     const limite = Date.now() - SETE_DIAS;
+    let erroPost: string | null = null;
     const pulados: string[] = [];
-    const media: L[] = ((await ig(`/${est.ig_id}/media?fields=id,timestamp,permalink&limit=12`, token)).data || [])
-      .filter((m: L) => Date.parse(m.timestamp) > limite)
-      .filter((m: L) => { m.sc = shortcode(m.permalink); const p = (lista || []).find((x: L) => x.shortcode === m.sc);
+    // os 12 mais recentes valem como antes (até 7 dias); os com regra própria são procurados nas páginas seguintes
+    const porLink = new Set(regras.map((r: L) => r.shortcode).filter(Boolean));
+    const porId = new Set(regras.map((r: L) => r.media_id).filter(Boolean));
+    const todos: L[] = [];
+    let url = `/${est.ig_id}/media?fields=id,timestamp,permalink&limit=50`;
+    for (let pag = 0; url && pag < MAX_PAGINAS_POSTS; pag++) {
+      const j = await ig(url, token);
+      for (const m of (j.data || []) as L[]) { m.sc = shortcode(m.permalink); todos.push(m); porLink.delete(m.sc); porId.delete(m.id); }
+      url = porLink.size || porId.size ? (j.paging && j.paging.next) || "" : "";
+    }
+    const media: L[] = todos
+      .filter((m: L, i: number) => (i < 12 && Date.parse(m.timestamp) > limite) || temRegraPropria(regras, m.id, m.sc))
+      .filter((m: L) => { const p = (lista || []).find((x: L) => x.shortcode === m.sc);
         if (p && p.quem === "manychat") { pulados.push(m.sc); return false; } return true; });
     res.manychat = pulados.length;
     res.posts = media.length;
+    if (porLink.size || porId.size) res.nao_achados = [...porLink, ...porId];
 
     for (const m of media) {
       if (res.enviados >= MAX_ENVIOS) break;
-      const coms: L[] = ((await ig(`/${m.id}/comments?fields=id,text,timestamp,username&limit=50`, token)).data || [])
-        .filter((c: L) => Date.parse(c.timestamp) > limite && c.username !== est.usuario);
+      // um post com problema (apagado, sem permissão) não pode parar os outros
+      const brutos: L[] = [];
+      try {
+        let pg = `/${m.id}/comments?fields=id,text,timestamp,username,replies{username,from}&limit=50`;
+        for (let n = 0; pg && n < MAX_PAGINAS_COMENTARIOS; n++) {
+          const j = await ig(pg, token);
+          const d = (j.data || []) as L[];
+          brutos.push(...d);
+          // vêm do mais novo para o mais velho: passou dos 7 dias, não precisa de outra página
+          pg = d.some((c) => Date.parse(c.timestamp) <= limite) ? "" : (j.paging && j.paging.next) || "";
+        }
+      } catch (e) { res.posts_com_erro = (res.posts_com_erro || 0) + 1; erroPost = m.sc + ": " + String(e).slice(0, 200); continue; }
+      const coms: L[] = brutos.filter((c: L) => Date.parse(c.timestamp) > limite && c.username !== est.usuario);
       res.vistos += coms.length;
       // antes do marco zero só entra regra do próprio post marcada antes_ok (quem comentou antes de ligar)
+      // em post antigo (mais de 7 dias) só vale a regra do próprio post, nunca a geral
+      const antigo = Date.parse(m.timestamp) <= limite;
       const candidatos = coms.map((c) => ({ c, r: escolheRegra(regras, c.text, m.id, m.sc) }))
-        .filter((x) => x.r && (Date.parse(x.c.timestamp) > desde || (x.r.antes_ok && doPost(x.r, m.id, m.sc))));
+        .filter((x) => x.r && (!antigo || doPost(x.r, m.id, m.sc)) && (Date.parse(x.c.timestamp) > desde || (x.r.antes_ok && doPost(x.r, m.id, m.sc))))
+        .filter((x) => { if (!jaAtendido(coms, x.c, x.r!.palavra, est.usuario, est.ig_id)) return true; res.ja_respondidos = (res.ja_respondidos || 0) + 1; return false; });
       if (!candidatos.length) continue;
       const { data: ja } = await db.from("bw_ig_respostas").select("comment_id").in("comment_id", candidatos.map((x) => x.c.id));
       const feitos = new Set((ja || []).map((x: L) => x.comment_id));
@@ -199,7 +239,7 @@ Deno.serve(async (req) => {
         await db.from("bw_ig_respostas").insert({ comment_id: c.id, media_id: m.id, palavra: r!.palavra, codigo: codigoDoPost(lista || [], m.sc, r!) || r!.codigo, ok, erro });
       }
     }
-    await db.from("bw_ig_estado").upsert({ id: 1, ultimo_erro: null });
+    await db.from("bw_ig_estado").upsert({ id: 1, ultimo_erro: erroPost });
     return json(res);
   } catch (e) {
     await db.from("bw_ig_estado").upsert({ id: 1, ultimo_erro: String(e).slice(0, 300) });

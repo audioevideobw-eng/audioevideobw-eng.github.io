@@ -6,7 +6,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
 
 **Arquivos principais:** docs/testes/*.py, docs/testes/_sem_sri.py, assets/ve-diag.js, teste.html, assets/testes.js
 
-## Regras e erros já vividos nesta área (185)
+## Regras e erros já vividos nesta área (186)
 
 30. Todo botão novo de gerar/exportar é CLICADO no teste (o "Exportar fluxo em PDF" ficou sem ligar porque o init não era chamado).
 39. Ferramenta visual: a prévia fica SEMPRE na tela (painel de controles com altura fixa no celular; nada de rolar a página para ver o
@@ -982,6 +982,7 @@ Como provar que funciona: testes Playwright em docs/testes (um por vez, 1280 e 3
   Quem achou foi o `teste_login_senha.py`: ele não estava na lista de testes da entrega que criou o socorro. Mudou algo que entra em TODA página → rodar também o teste de login. (b) No Supabase a
   permissão das funções é dada DIRETO ao `anon`: para fechar, escrever `from public, anon`. Vigia 7.11. Área: login e segurança; Supabase.
 454. **Verificação em duas etapas (login, 27/12).** (a) O QR que o Supabase devolve é um SVG cru: um "#" de cor corta a imagem no `src`. Sempre recodificar com `encodeURIComponent` a partir do `<svg`. (b) Senha certa NÃO é login completo: todo caminho que entra (senha, volta do Google, link de nova senha, volta do app) passa por `auth.faltaCodigo()` antes de seguir, e o `bw-sync.js` não conta como logada a sessão que ainda espera o código. Caminho novo de entrada = mesma checagem. (c) Desistir na tela do código sai só deste aparelho (`scope: local`). Teste: `teste_duas_etapas.py`.
+456. **Direct por palavra: o prazo de 7 dias é do COMENTÁRIO, não do post (27/12/2026, dono: a palavra parou de responder).** A `bw-ig-direct` só lia os 12 posts mais novos e com menos de 7 dias: a regra seguia "ativa" e ninguém era respondido. Post com regra própria ativa continua sendo lido (só a regra dele), com páginas de posts e de comentários; e quem a conta já respondeu em público (Muse ou dono) não recebe direct de novo. Teste sem enviar nada: `node docs/testes/teste_ig_rodada.mjs`. Área: Instagram e direct.
 
 ## Pendências abertas (42)
 

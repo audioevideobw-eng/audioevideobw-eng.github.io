@@ -6,7 +6,7 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
 
 **Arquivos principais:** docs/supabase/functions/bw-ig-direct, docs/instagram-direct/, assets/bw-origem.js
 
-## Regras e erros já vividos nesta área (8)
+## Regras e erros já vividos nesta área (9)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 83. Prévia de animação no celular: nada de camada maior que a tela com blur ou mix-blend-mode, nem will-change em cada palavra — o
@@ -45,6 +45,7 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
      detecta o tipo pelo prefixo (o dono diz só as 4 primeiras letras; nunca o token). Painel do app Claude não abre janelinha de login sozinho e corta tabela larga:
      passo com login/popup = no Chrome do dono.
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
+456. **Direct por palavra: o prazo de 7 dias é do COMENTÁRIO, não do post (27/12/2026, dono: a palavra parou de responder).** A `bw-ig-direct` só lia os 12 posts mais novos e com menos de 7 dias: a regra seguia "ativa" e ninguém era respondido. Post com regra própria ativa continua sendo lido (só a regra dele), com páginas de posts e de comentários; e quem a conta já respondeu em público (Muse ou dono) não recebe direct de novo. Teste sem enviar nada: `node docs/testes/teste_ig_rodada.mjs`. Área: Instagram e direct.
 
 ## Pendências abertas (5)
 
