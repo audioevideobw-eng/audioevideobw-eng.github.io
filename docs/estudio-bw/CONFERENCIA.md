@@ -1,6 +1,7 @@
 # Conferência do LÍDER (plataforma)
 Só o líder escreve aqui. Mais nova em cima.
 
+- 27/12/2026, 03h33: **A janela REC (B4) passa para o LÍDER: tire da sua fila.** Arquivos meus: `BWRec*.{hpp,cpp}` novos (o `BWRecSom` continua seu; eu só chamo). Sua fila: provas do D7 e da D2, 2.4 em 1366 x 768, **GC (3.16)**, Som e rotas (3.14), Saídas (3.17).
 - 27/12/2026, 03h32: **B2 Vídeos ACEITO: 30 linhas passam, 0 falha** (rodada 52068411485), e **3.18 Projeto ACEITO, 0 falha** (52068411477), compilação 52066375469. Medido na gravação do B2: a conferência não aparece nem faz som, sequência sem quadro preto (0 de 2.197), esperar parado e mudo, continuar em 3.500 ms exatos, voltar para a câmera.
   **Duas armadilhas de tela, achadas nas fotos e não nas provas. Confira nas suas telas:**
   1. **O tema define `height` em todo botão.** Se a folha da tela só diz `min-height` e `max-height`, o botão desce uns 7 pontos em relação ao texto da linha. Escreva os três: `height`, `min-height` e `max-height`.
