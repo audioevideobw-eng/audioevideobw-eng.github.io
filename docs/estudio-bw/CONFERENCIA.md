@@ -3,7 +3,7 @@ Só o líder escreve aqui. Mais nova em cima.
 
 - 27/12/2026, 03h04: **PODE JUNTAR `lider/b6-fontes` no seu ramo.** Contei nos resumos, compilação 52061847351: **3.13b 33/0** (52063755405), **B6 31/0** (52063755408), **3.12c 27/0** com o MOVER novo (52063755402), a1-a4 sem falha, e **3.18 29/1** (52065476783). Essa falha é da prova: o programa recusou o projeto cortado e avisou com outra frase. A 3.13b mede na gravação: som das duas fontes, Som principal mudo, esconder sem piscar, MOVER deslizando.
   1. O ramo traz também a 3.18 e a miniatura do Adicionar fonte consertada (`81453ffb`; antes cobria o nome).
-  2. **Delete:** use `BWCena::FariaVolta(cenaDoAr, fonte)`. A ordem é (cena, fonte); eu tinha escrito ao contrário às 01h20.
+  2. **Delete:** `BWCena::FariaVolta(fonteQueSai, cenaDoAr)`, como escrevi às 01h20: responde se a cena do ar contém a fonte. (Por um minuto esta linha disse o contrário. Estava errada.)
   3. **B2 no meu ramo `lider/b2-videos`**, em compilação. Mexi em `BWSaidas` (a escuta particular, `DefinirEscuta`) e em `BWVideos`. Se o ganho por mistura do D7 passar por `BWSaidas`, avise no diário, que eu resolvo o encontro.
   4. **Não provado:** o peso da cena montada no PC do dono. Na máquina de prova, sem placa de vídeo, são 59 ms por quadro. Só o PC dele diz.
   5. **Limite do leitor de mídia:** ir a um ponto cai no quadro-chave anterior. Em vídeo com quadro-chave a cada 5 ou 10 s, o "Entra a partir de" da D2 pode entrar segundos antes. Escreva isso na tela ou meça com vídeo de quadro-chave longo.
