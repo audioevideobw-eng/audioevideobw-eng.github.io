@@ -26,7 +26,7 @@ body{min-height:100vh;background:radial-gradient(ellipse 80% 40% at 50% 0%,color
 a{color:inherit}
 .topo{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1080px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) 20px 0}
 .topo .marca{font-family:Michroma,sans-serif;font-size:15px;letter-spacing:.18em;text-decoration:none}
-.topo .voltar{font-size:13px;color:var(--mut);text-decoration:none;border:1px solid var(--linha);border-radius:999px;padding:8px 14px;white-space:nowrap}
+.topo .voltar{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:var(--mut);text-decoration:none;border:1px solid var(--linha);border-radius:999px;padding:8px 14px;white-space:nowrap}
 .pag{max-width:1080px;margin:0 auto;padding:12px 20px calc(48px + env(safe-area-inset-bottom))}
 section{margin-top:26px}
 h2{font-family:Michroma,sans-serif;font-weight:400;font-size:clamp(18px,2.6vw,24px);letter-spacing:.04em;margin:0 0 14px}
@@ -52,9 +52,13 @@ h2 b{color:var(--ambar-t);font-weight:400}
 p.mt-dopost{margin:-2px 0 8px;font-size:13px}
 .mt-pdf.foto{background:#111;padding:0;overflow:hidden;width:230px;aspect-ratio:1;border-radius:26px}.mt-pdf.foto img{width:100%;height:100%;object-fit:cover}
 .mt-vertodos{margin:14px 0 0;text-align:center}.mt-vertodos a{color:var(--ambar-t);font-weight:700;text-decoration:none}
-.mt-aulav{max-width:720px;margin:14px auto 0}
+.mt-aulav{margin:14px 0 24px}
 .mt-yplay,.mt-yframe{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;border-radius:18px;overflow:hidden;background:#000;cursor:pointer}
-.mt-video{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:18px;background:#000}
+.mt-quadro{position:relative;width:100%;aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000}
+.mt-video{display:block;width:100%;height:100%;object-fit:contain;background:#000}
+.mt-tocar{position:absolute;inset:0;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.mt-tocar span{position:absolute;left:4.7%;bottom:6%;padding:.7em 1.2em;border-radius:999px;background:#F0A92B;color:#14110a;font:800 clamp(11px,1.6vw,17px)/1 Inter,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+@media (max-height:480px) and (orientation:landscape){.mt-quadro{width:min(100%,calc((100vh - 24px)*16/9));margin:0 auto}}
 .mt-vt{margin:14px 0 6px}.mt-vd{margin:0;color:var(--mut);line-height:1.6}
 .mt-yplay img{width:100%;height:100%;object-fit:cover;display:block}
 .mt-yplay span{position:absolute;left:50%;top:50%;width:76px;height:54px;margin:-27px 0 0 -38px;border-radius:14px;background:#E5303A;color:#fff;font:900 26px/54px Inter,sans-serif}
@@ -103,10 +107,10 @@ html[data-conteudo="claro"] :is(.mt-hero,.mt-app){--ct:color-mix(in srgb,var(--c
 <main class="pag" id="mtPagina"><p style="color:#9aa0ab">Carregando o material…</p></main>
 <footer class="rodape pag"><a href="privacidade.html">Privacidade</a> · <a href="termos.html">Termos</a></footer>
 <script src="assets/academia-aulas.js?v=12"></script>
-<script src="assets/academia-materiais.js?v=17"></script>
+<script src="assets/academia-materiais.js?v=18"></script>
 <script src="assets/bw-boasvindas.js?v=2"></script>
 <script src="assets/bw-capas.js?v=3"></script>
-<script src="assets/materiais.js?v=15"></script>
+<script src="assets/materiais.js?v=17"></script>
 <script src="assets/bw-origem.js?v=2"></script>
 </body>
 </html>

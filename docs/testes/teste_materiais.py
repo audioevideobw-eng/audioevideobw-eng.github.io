@@ -115,9 +115,9 @@ with sync_playwright() as p:
             ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "guia sem estouro: " + _id)
     # CAPAS (27/12): todo material publicado tem capa em pé que existe e abre, em todas as galerias
     from PIL import Image as _I
-    _todos = _re.findall(r'\{ id: "([a-z0-9-]+)"', open("assets/academia-materiais.js", encoding="utf-8").read())
-    for _id in _todos:
-        _c = f"materiais/capas/{_id}.webp"; ok(os.path.exists(_c) and _I.open(_c).size == (720, 1280), "capa em pé: " + _id)
+    _todos = _re.findall(r'\{ id: "([a-z0-9-]+)"[^\n]*?capa: "([^"]+)"', open("assets/academia-materiais.js", encoding="utf-8").read())
+    for _id, _c in _todos:
+        ok(os.path.exists(_c) and _I.open(_c).size == (720, 1280), "capa em pé: " + _id)
     for _u, _min in (("materiais.html?m=todos", len(_todos)), ("materiais.html", len(_todos)), ("academia.html", len(_todos)), ("academia.html#t=pratica", 8)):
         pg.goto("about:blank"); pg.goto(BASE + _u); pg.wait_for_selector(".bwcp-c")
         pg.evaluate("document.querySelectorAll('.bwcp img').forEach(i=>i.loading='eager')"); pg.wait_for_function("[...document.querySelectorAll('.bwcp img')].every(i=>i.complete)")
@@ -144,6 +144,15 @@ with sync_playwright() as p:
             ok("start=75" in (p2.locator("iframe.mt-yframe").get_attribute("src") or "") and "1:15" in p2.inner_text(".mt-mods"), "tocar no módulo abre o vídeo no minuto dele")
         else: ok(p2.locator("#mtKit").count() == 0 and p2.locator(".mt-yplay").count() == 0 and "javascript:" not in p2.content(), "kit e vídeo com endereço estranho são recusados")
         c2.close()
+    # VÍDEO POR ARQUIVO (27/12): mesma largura do bloco de baixo, capa limpa (controles só depois do toque), nada passando da tela
+    for _w, _h in ((1280, 800), (390, 844), (320, 640)):
+        c3 = b.new_context(viewport={"width": _w, "height": _h}, service_workers="block"); rotear(c3, False, [])
+        p3 = c3.new_page(); p3.goto(BASE + "materiais.html?m=escudo"); p3.wait_for_selector(".mt-hero")
+        if p3.locator(".mt-quadro").count():
+            _e = p3.evaluate("(()=>{const q=document.querySelector('.mt-quadro').getBoundingClientRect(),k=document.querySelector('.mt-hero').getBoundingClientRect();return [Math.abs(q.left-k.left)<1&&Math.abs(q.width-k.width)<1,Math.abs(q.width/q.height-16/9)<.02,document.documentElement.scrollWidth-innerWidth,document.querySelector('.mt-video').controls]})()")
+            p3.locator(".mt-tocar").click()
+            ok(_e == [True, True, 0, False] and p3.evaluate("document.querySelector('.mt-video').controls && !document.querySelector('.mt-tocar')"), f"aula em vídeo alinhada com a página, em 16:9 e com capa limpa ({_w} px): {_e}")
+        c3.close()
     ok(not erros, "sem erro de JS")
     b.close()
 print(f"\n{'✅ 0 falhas' if not falhas else '❌ ' + str(len(falhas)) + ' falhas'}")
