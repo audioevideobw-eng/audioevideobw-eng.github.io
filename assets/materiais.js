@@ -57,13 +57,17 @@
     return '<p class="mt-nota">💻 No computador, baixe o kit' + (+m.kitMb ? " (ZIP, " + String(+m.kitMb).replace(".", ",") + " MB)" : "") + ' e comece pelo arquivo <b style="white-space:nowrap">1-LEIA-PRIMEIRO</b>.<br>📱 No celular, abra só o PDF.<br>Não precisa criar conta nem deixar e-mail.</p>';
   }
   /* a aula em vídeo do material entra no lugar do vídeo de boas-vindas; só chama o YouTube depois do toque */
+  function okMp4(v) { return typeof v === "string" && /^materiais\/[a-z0-9][a-z0-9._-]*\.mp4$/i.test(v); }
   function videoAula(m) {
+    /* vídeo do próprio site (sem YouTube): player com capa, título e frase */
+    if (okMp4(m.v)) return '<section class="mt-aulav"><video class="mt-video" controls playsinline preload="metadata"' + (/^materiais\/[a-z0-9][a-z0-9._-]*\.jpg$/i.test(m.vcapa || "") ? ' poster="' + esc(m.vcapa) + '"' : "") + ' src="' + esc(m.v) + '"></video>' +
+      (m.vt ? '<h2 class="mt-vt">' + esc(m.vt) + '</h2>' : "") + (m.vd ? '<p class="mt-vd">' + esc(m.vd) + '</p>' : "") + '</section>';
     var y = ytId(m.v); if (!y) return "";
     return '<section class="mt-aulav"><button type="button" class="mt-yplay" data-aulavid="' + y + '" aria-label="Assistir a vídeo-aula: ' + esc(titulo(m)) + '"><img src="https://i.ytimg.com/vi/' + y + '/hqdefault.jpg" alt=""><span>▶</span></button></section>';
   }
   function blocoMods(m) {
     if (!Array.isArray(m.mods) || !m.mods.length) return "";
-    var y = ytId(m.v);
+    var y = ytId(m.v) || okMp4(m.v);
     return '<section class="mt-lista mt-mods"><h2>O que tem na aula</h2>' + (y ? "" : '<p class="mt-nota">🎬 A vídeo-aula chega em breve, neste mesmo link. O material já está completo.</p>') + '<ol>' + m.mods.map(function (x, i) {
       var s = x[1], tem = y && typeof s === "number" && s >= 0, mm = tem ? Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2) : "";
       var dentro = '<i>' + (i + 1) + '</i><b>' + esc(x[0]) + '</b>' + (mm ? '<em>▶ ' + mm + '</em>' : "");
@@ -71,6 +75,8 @@
     }).join("") + '</ol></section>';
   }
   function tocarAula(box, seg) {
+    var vd = box.querySelector("video.mt-video");
+    if (vd) { vd.currentTime = seg || 0; var p = vd.play(); if (p) p.catch(function () {}); vd.scrollIntoView({ block: "center" }); return; }
     var alvo = box.querySelector("[data-aulavid]"); if (!alvo) return;
     var y = alvo.getAttribute("data-aulavid"); if (!/^[\w-]{11}$/.test(y)) return;
     var f = document.createElement("iframe");
