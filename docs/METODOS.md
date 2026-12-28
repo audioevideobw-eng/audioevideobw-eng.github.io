@@ -373,7 +373,7 @@ Tamanho > 0 e sem erro = o pdfmake montou o arquivo. Localmente (T1) confira o `
 ## App BW junto com o site (regra de 20/11/2026)
 1. `unzip downloads/BW-Reels-Studio.zip` numa pasta de trabalho → mexer em motor/app.mjs (VERSAO, DESTINOS), app/index.html (cartões),
    motor/offline.mjs (PAGINAS), instalador.iss (AppVersion, UTF-8 com BOM), TUTORIAL.md.
-2. site-offline.zip = todos os .html da raiz + assets/ (sem .mp4) + icons/ + manifest.json, milhas.json, noticias.json, vfs_fonts.js + versao.txt.
+2. site-offline.zip = todos os .html da raiz + assets/ (sem .mp4) + icons/ + materiais/capas/ + manifest.json, milhas.json, noticias.json, vfs_fonts.js + versao.txt.
 3. Teste: `ln -s /opt/npm-tools/node_modules/playwright-core node_modules/playwright-core` e `node motor/teste-app.mjs`; apagar node_modules e
    projetos/motion-* antes de empacotar. O teste conta as ferramentas (.fer) e usa a versão atual em 3 linhas.
 4. `python3 docs/automacoes/publicar-app.py --pacote <pasta> --novidades docs/automacoes/novidades-app-X.json`.

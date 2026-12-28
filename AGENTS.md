@@ -131,7 +131,6 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 
 ## 10 últimas mudanças (histórico completo em docs/diario/)
 <!-- ULTIMAS -->
-- 27/12/2026 12:45 · Claude: Claude (dono: 'sim', 12h43): EDGE FUNCTION bw-pesquisa publicada com a conferência das duas etapas (regra 455). Ensaio com o código de verdade e servidor falso: só a senha = recusado e gasto zero; com o código, conta comum e visitante = como antes. SHA-256 conferido antes e depois; no ar o visitante recebe 401 sem_login. NÃO provado: resposta no ar com o dono logado; as outras 4 funções esperam essa prova.
 - 27/12/2026 14:04 · Claude: Claude (dono: 'sim', 12h43; 'teste 1 - respondeu', 13h56): EDGE FUNCTIONS bw-ia, bw-ia-imagem, bw-ia-video e bw-avisos publicadas com a conferência das duas etapas (regra 455). As cinco estão no ar, SHA-256 conferido em cada uma; visitante recebe 401 nas cinco. bw-pesquisa provada pelo dono, logado. A bw-ia-video foi publicada duas vezes: na primeira o painel mandou o texto antigo (receita nova no METODOS). NÃO provado: as quatro novas com o dono logado e o e-mail automático das 7h.
 - 27/12/2026 14:11 · Claude: Claude (dono testou logado, 14h11: 'criou' e 'sim'): bw-ia (texto do assistente) e bw-ia-imagem (Criador IA) PROVADAS na conta dele depois da trava das duas etapas. Falta provar: bw-ia-video (decupagem) e bw-avisos (e-mail das 7h de 28/12).
 - 27/12/2026 17:17 · Claude: Direct (bw-ig-direct): post com regra de palavra segue respondendo depois de 7 dias; quem a conta já respondeu não recebe de novo
@@ -141,4 +140,5 @@ Arquivo mestre com todas as regras (423 em 17/12): `docs/regras/PENTE-FINO.md`.
 - 27/12/2026 22:02 · Claude: Aula Escudo: vídeo (6 min) na página materiais.html?m=escudo, com capa, título, frase e minutos por módulo; materiais.js também toca mp4 do site
 - 27/12/2026 22:12 · Claude: Claude (dono, 22h09: 'corrija o enquadramento da aula em vídeo'): vídeo da aula ESCUDO alinhado com a largura do bloco de baixo, em 16:9; a capa aparece limpa, com o botão ASSISTIR A AULA, e os controles só entram depois do toque; o topo da página não passa mais da tela em celular estreito. NÃO provado: celular de verdade.
 - 27/12/2026 22:13 · Claude: Claude (dono, 22h12, mandou a imagem: 'CAPA DA AULA DE SEGURANÇA'): capa azul do Reels da aula ESCUDO na galeria e na página da aula, no lugar da anterior.
+- 27/12/2026 23:14 · Claude: Claude (dono: 'sim', 23h12): APP DO PC 2.0.1 (pacote) com o site de hoje: aula Escudo com vídeo, galeria de capas da BW Academia e verificação em duas etapas. Teste do app: tudo certo. A cópia sem internet do PC e do Android passa a levar as capas (materiais/capas).
 <!-- /ULTIMAS -->

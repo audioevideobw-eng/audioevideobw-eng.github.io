@@ -1,19 +1,23 @@
 {
- "versao": "2.0.0",
- "data": "26/12/2026",
+ "versao": "2.0.1",
+ "data": "27/12/2026",
  "pacote": "downloads/BW-Reels-Studio.zip",
- "sha256": "9459f06ebc313756f6addfea025ff1d45d5a5bfa2ff238abefd6067ac08cb859",
- "bytes": 87657107,
+ "sha256": "9f2c93b90a7adeb1beac1d8e7208ccc1e7f542efd9397379fa4e52dc70d0f935",
+ "bytes": 88107976,
  "novidades": [
   {
-   "titulo": "Editor de fotos com janela Exportar",
-   "texto": "Escolha o tamanho original, JPG, ou PNG sem perda e com fundo transparente.",
-   "abrir": "fotos"
+   "titulo": "Aula Escudo: a segurança do seu app",
+   "texto": "Vídeo-aula com 7 módulos e o kit completo para baixar.",
+   "abrir": "academia"
   },
   {
-   "titulo": "Antes e depois no canto de baixo",
-   "texto": "O olho do editor de fotos ficou perto do dedo no celular.",
-   "abrir": "fotos"
+   "titulo": "BW Academia com capas",
+   "texto": "Os materiais agora aparecem numa galeria, fácil de achar.",
+   "abrir": "academia"
+  },
+  {
+   "titulo": "Verificação em duas etapas",
+   "texto": "Em Minha conta, peça um código do celular para entrar. É opcional."
   }
  ]
 }

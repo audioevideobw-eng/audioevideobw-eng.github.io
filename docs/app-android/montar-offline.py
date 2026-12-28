@@ -16,6 +16,7 @@ for n in os.listdir(RAIZ):
         shutil.copy2(p, os.path.join(site, n))
 for d in ("assets", "icons"):
     shutil.copytree(os.path.join(RAIZ, d), os.path.join(site, d))
+shutil.copytree(os.path.join(RAIZ, "materiais", "capas"), os.path.join(site, "materiais", "capas"))  # galeria da BW Academia (27/12)
 urls = set()
 for base, _, arqs in os.walk(site):
     for a in arqs:
