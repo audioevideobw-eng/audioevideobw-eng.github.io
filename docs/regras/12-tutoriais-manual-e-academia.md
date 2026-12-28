@@ -6,7 +6,7 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 **Arquivos principais:** tutoriais.html, assets/tutoriais.js, docs/tutoriais/, docs/manual/, academia.html, assets/academia*.js, materiais.html
 
-## Regras e erros já vividos nesta área (19)
+## Regras e erros já vividos nesta área (20)
 
 148. CHROMA não tem um padrão que sirva para todo projeto (dono, 21/11: luz, distância do fundo, roupa e pele mudam tudo): AUTOMÁTICO por
      NÍVEIS (cada nível sobe intensidade, suavidade da borda, limpeza e sombra juntos, e o app indica o nível pela variação do fundo nas
@@ -130,6 +130,9 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 457. **Teste que cria arquivo na pasta pública limpa com `atexit`, não na última linha (27/12/2026, aula Escudo).** O `teste_materiais.py` caiu no meio e deixou `materiais/co-1.pdf` e `materiais/guia-pedidos.pdf` falsos, que
   entraram no commit pelo `git add -A`; foram vistos no `git status` antes do push. Agora o teste apaga mesmo se cair, e o vigia recusa PDF/ZIP com menos de 2 KB e item da lista sem arquivo. Material com
   mais de um arquivo = campo `kit` (ZIP) na lista; o PDF solto continua em `pdf`. Área: Academia e materiais; testes.
+458. **Galeria da Academia usa a capa REAL do post, nunca uma nova (27/12/2026, dono: "as capas devem corresponder às do Instagram", "não é para gerar novas capas").** Antes de desenhar qualquer imagem para algo que já foi publicado,
+  procurar a arte usada: Drive da equipe e o perfil @bwhubpro. A capa que vale é a que está NO AR (a do JSON no Drive era outra). Arquivo em `materiais/capas/<id>.webp`, 720 x 1280; nada escrito por cima da capa (selo e ⬇ ficam embaixo). Na tela ela é um BOTÃO QUADRADO com cantos redondos e sombra (dono, 21h47), e `foco` diz a altura do recorte para o título não ser cortado.
+  Prefixo das classes: `bwcp-` (`bwg-` já é do robô). Teste: `teste_materiais.py` confere capa de todo item. Área: Academia e materiais.
 
 ## Pendências abertas (18)
 
@@ -165,7 +168,6 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 25/12/2026 19:13 · Claude: BW ACADEMIA: vídeo de boas-vindas (20 s) no topo de materiais.html?m=todos, toca mudo com botão Tocar com som e link da página de downloads, pedido do dono. materiais v6, sw v552.
 - 25/12/2026 19:19 · Claude: BW ACADEMIA: aula pp-02-muse atualizada (O que a Muse sabe fazer hoje) e PDF novo em materiais/muse-aula-2.pdf (patch do marketing), com ok do dono; item duplicado muse-hoje unido ao da aula (link antigo redireciona). academia-aulas v12, academia-materiais v13, materiais v7, sw v553.
 - 25/12/2026 19:35 · Claude: BW ACADEMIA: vídeo de boas-vindas acima de qualquer conteúdo em materiais.html (todos os ?m=), largura máxima de 600 px no PC; card do PDF da Muse em downloads.html leva à página do material. Pedido do dono. materiais v8, sw v555.
 - 25/12/2026 19:39 · Claude: BW ACADEMIA: em materiais.html e academia.html (e aulas) a ordem agora é vídeo de boas-vindas, bloco do app e só então materiais/aulas (assets/bw-boasvindas.js/css). Pedido e ok do dono. teste_materiais ajustado, não rodado (sem Playwright no PC). sw v556.
@@ -173,3 +175,4 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 - 25/12/2026 21:12 · Claude: Claude (dono: 'sim' a subir o BAIXAR): em materiais.html?m=<material> a ordem agora é vídeo → material com BAIXAR O PDF → bloco do app → resto. Na 1ª tela do celular (y=460) e do PC (y=624) nos 11 materiais. Página inicial, ?m=todos e a Academia seguem vídeo → app → conteúdo. NÃO provado: iPhone do dono.
 - 25/12/2026 21:22 · Claude: Claude (dono: 'pode fazer'): materiais.html?m=todos também com a lista de PDFs logo depois do vídeo; o bloco do app desceu para depois da lista. NÃO provado: iPhone do dono.
 - 27/12/2026 21:28 · Claude: Claude (dono viu a prévia e disse 'PODE SIM', 21h27): BW ACADEMIA, aula ESCUDO (segurança do app) no ar em materiais.html?m=escudo, ainda sem o vídeo: botão BAIXAR O KIT COMPLETO (ZIP com leia-primeiro, PDF, prompts e modelos de banco), ABRIR SÓ O PDF e os 7 módulos. Material com kit (ZIP) e vídeo da aula por módulo passou a existir na lista (campos kit, kitMb, v, mods, ic). Aparece também em Guias e prompts. NÃO provado: celular de verdade e vídeo real do YouTube.
+- 27/12/2026 21:48 · Claude: Claude (dono, 21h35 a 21h46: 'como uma galeria do Instagram de Reels', 'as capas devem corresponder às do Instagram', 'não é para gerar novas capas', 'faça'): BW ACADEMIA com GALERIA DE CAPAS no lugar das listas, na Academia e nos materiais: 12 capas em pé, as mesmas dos posts do @bwhubpro (assets/bw-capas.js e .css, materiais/capas/). Capa limpa; tipo do arquivo e ⬇ ficam embaixo. Exceções: Comece pequeno usa a capa vertical da pasta (a do Reels saiu sem título), O que a Muse sabe fazer hoje e Escudo usam a capa pronta da pasta (sem Reels no ar). Regra 458. NÃO provado: celular de verdade.

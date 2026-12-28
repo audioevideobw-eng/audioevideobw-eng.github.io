@@ -6,7 +6,7 @@ Página do robô com telas girando, caixa do assistente e 6 atalhos; Minha empre
 
 **Arquivos principais:** index.html, assets/portal.js, home-apps.js, home-agendas.js, assets/agenda.js, docs/automacoes/gerar-ambientes.py
 
-## Regras e erros já vividos nesta área (18)
+## Regras e erros já vividos nesta área (19)
 
 35. Classe CSS de estado/variante nunca repete o nome de um bloco que já existe (a aba AGENDA com class="ag" herdou a moldura do
     contêiner .ag da agenda inteira) → prefixo próprio (ab-pend / ab-ag).
@@ -93,6 +93,9 @@ Página do robô com telas girando, caixa do assistente e 6 atalhos; Minha empre
   código; texto provisório não. (c) Régua: `docs/testes/medir_desempenho.py` (peso, tarefas longas e o que roda com a página parada/escondida) e `teste_abertura.py`.
   (d) Relógio ou laço de desenho só existe enquanto há o que mostrar: liga quando começa, desliga quando acaba e com a tela escondida (achados: roda da página principal a
   60 q/s parada; estado do ao vivo 4×/s sem transmitir).
+458. **Galeria da Academia usa a capa REAL do post, nunca uma nova (27/12/2026, dono: "as capas devem corresponder às do Instagram", "não é para gerar novas capas").** Antes de desenhar qualquer imagem para algo que já foi publicado,
+  procurar a arte usada: Drive da equipe e o perfil @bwhubpro. A capa que vale é a que está NO AR (a do JSON no Drive era outra). Arquivo em `materiais/capas/<id>.webp`, 720 x 1280; nada escrito por cima da capa (selo e ⬇ ficam embaixo). Na tela ela é um BOTÃO QUADRADO com cantos redondos e sombra (dono, 21h47), e `foco` diz a altura do recorte para o título não ser cortado.
+  Prefixo das classes: `bwcp-` (`bwg-` já é do robô). Teste: `teste_materiais.py` confere capa de todo item. Área: Academia e materiais.
 
 ## Pendências abertas (7)
 

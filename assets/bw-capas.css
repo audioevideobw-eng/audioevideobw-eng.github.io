@@ -1,0 +1,28 @@
+/* GALERIA DE CAPAS (27/12/2026, dono: "como a galeria de Reels do Instagram"): capa quadrada, a mesma do post do Instagram, limpa; selo e ⬇ ficam embaixo dela. Usada na Academia e nos materiais. */
+.bwcp{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:20px 18px;min-width:0}
+.bwcp-i{position:relative;min-width:0}
+/* botão: quadrado, cantos bem redondos, borda de baixo grossa e sombra; afunda no toque */
+.bwcp-c{--lado:color-mix(in srgb,var(--m-texto,#111) 30%,var(--m-fundo,#fff));position:relative;display:block;aspect-ratio:1;border-radius:26px;overflow:hidden;background:var(--m-cartao2,#1b2030);text-decoration:none;box-shadow:0 6px 0 var(--lado),0 16px 26px rgba(0,0,0,.28);transition:transform .14s,box-shadow .14s}
+.bwcp-c::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 0 0 1px rgba(0,0,0,.14);pointer-events:none}
+.bwcp-c img{width:100%;height:100%;object-fit:cover;display:block}
+.bwcp-c:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--lado),0 22px 32px rgba(0,0,0,.32)}
+.bwcp-c:active{transform:translateY(5px);box-shadow:0 1px 0 var(--lado),0 5px 10px rgba(0,0,0,.3)}
+.bwcp-c:focus-visible{outline:3px solid var(--m-dest,#FFB547);outline-offset:3px}
+.bwcp-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:12px 4px 0}
+.bwcp-selo{min-width:0;color:var(--m-texto,#F5F1EA);font:800 12px/1.25 Inter,sans-serif;letter-spacing:.03em}
+.bwcp-ok{position:absolute;right:10px;top:10px;width:30px;height:30px;border-radius:50%;background:#2FD08A;color:#0b1a12;font:900 16px/30px Inter,sans-serif;text-align:center}
+.bwcp-baixar{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--m-dest,#FFB547);color:var(--m-tinta,#1a1205);font:900 18px Inter,sans-serif;text-decoration:none}
+.bwcp-baixar:hover{transform:scale(1.08)}
+/* material que ainda não tem capa desenhada: a cor da trilha com o título grande */
+.bwcp-sem{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:18px 16px;background:linear-gradient(165deg,color-mix(in srgb,var(--c,#4C8DFF) 78%,#000),color-mix(in srgb,var(--c,#4C8DFF) 26%,#000));color:#fff}
+.bwcp-sem b{font:900 clamp(18px,2.2vw,25px)/1.12 Inter,sans-serif;overflow-wrap:anywhere}
+.bwcp-sem i{font-style:normal;font-size:64px;line-height:1;text-align:center}
+@media (min-width:761px){.bwcp.fita{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+@media (max-width:760px){
+  .bwcp{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .bwcp-c{border-radius:22px}
+  .bwcp-selo{font-size:11px}
+  .bwcp.fita{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 8px;-webkit-overflow-scrolling:touch}
+  .bwcp.fita>.bwcp-i{flex:0 0 46%;scroll-snap-align:start}
+}
+@media (prefers-reduced-motion:reduce){.bwcp-c,.bwcp-c:hover,.bwcp-c:active{transition:none;transform:none}}

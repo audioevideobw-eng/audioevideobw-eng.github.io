@@ -22,32 +22,23 @@
   function titulo(m) { return m.t || (m.aula && AULA[m.aula] ? AULA[m.aula].t : m.id); }
   function cor(m) { var t = m.aula && TRI[m.aula]; return t ? t.cor : "#E8B54A"; }
   function ic(m) { var t = m.aula && TRI[m.aula]; return m.ic ? esc(m.ic) : t ? t.ic : (FORMATOS[m.formato] || "📄"); }
-  function okCapa(c) { return typeof c === "string" && /^materiais\/[a-z0-9][a-z0-9._-]*\.(jpe?g|png|webp)$/i.test(c); }
-  function tag(m) { return ehGuia(m) ? '<span class="mt-tag">' + esc(m.formato.toUpperCase()) + '</span>' : ""; }
-  function dopost(m) { return ehGuia(m) && m.post ? '<span class="mt-dopost">Do post: ' + esc(m.post) + '</span>' : ""; }
-  function info(m) { return okPdf(m.pdf) ? (okKit(m.kit) ? "KIT + PDF" : "PDF") + (m.pags ? " · " + (+m.pags) + " pág." : "") + (m.em ? " · " + dataBr(m.em) : "") : "CHEGA EM BREVE"; }
-  function capa(m) {
-    return '<span class="mt-capa' + (okCapa(m.capa) ? " foto" : "") + '">' + (okCapa(m.capa) ? '<img src="' + esc(m.capa) + '" alt="" loading="lazy">' : '<b>' + ic(m) + '</b>') + tag(m) + '</span>';
+  var G = window.BWCapas, okCapa = G.okCapa;
+  function selo(m) { return okPdf(m.pdf) ? (okKit(m.kit) ? "⬇ KIT + PDF" : "⬇ PDF" + (m.pags ? " · " + (+m.pags) + " pág." : "")) : "CHEGA EM BREVE"; }
+  function peca(m, cls, baixar) {
+    var k = okKit(m.kit);
+    return G.peca({ href: "materiais.html?m=" + encodeURIComponent(m.id), t: titulo(m), capa: m.capa, foco: m.foco, ic: ic(m), cor: cor(m), cls: cls, selo: selo(m).slice(baixar && okPdf(m.pdf) ? 2 : 0),
+      baixar: baixar && okPdf(m.pdf) ? { href: k ? m.kit : m.pdf, nome: k ? nomeArq(m).replace(/\.pdf$/, "-kit-completo.zip") : nomeArq(m) } : null });
   }
   function nomeArq(m) { return "brightway-" + String(m.id).replace(/[^a-z0-9-]/gi, "") + ".pdf"; }
-  function dataBr(s) { var x = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return x ? x[3] + "/" + x[2] + "/" + x[1] : ""; }
 
-  function cartaoGuia(m) {
-    return '<a class="mt-guia" href="materiais.html?m=' + encodeURIComponent(m.id) + '">' + capa(m) +
-      '<div><b>' + esc(titulo(m)) + '</b>' + (m.d ? '<small>' + esc(m.d) + '</small>' : "") + dopost(m) + '<em>' + info(m) + '</em></div></a>';
-  }
-  function secaoGuias(titulo2) {
-    if (!GUIAS.length) return "";
+  function cartaoGuia(m) { return peca(m, "mt-guia"); }
+  function secaoGuias(titulo2, baixar, mais) {
+    if (!GUIAS.length && !(mais && mais.length)) return "";
     return '<section class="mt-lista mt-guias" id="mtGuias"><h2>' + (titulo2 || "Guias e prompts") + '</h2>' +
-      '<p class="mt-nota">Materiais extras dos nossos posts — guias, prompts e checklists. Não precisa ver aula: é só abrir e baixar.</p>' +
-      '<div class="mt-guias-g">' + GUIAS.map(cartaoGuia).join("") + '</div></section>';
+      G.grade(GUIAS.map(function (m) { return peca(m, "mt-guia", baixar); }).concat((mais || []).map(cartao))) + '</section>';
   }
 
-  function cartao(m) {
-    return '<a class="mt-card" href="materiais.html?m=' + encodeURIComponent(m.id) + '" style="--c:' + esc(cor(m)) + '">' +
-      '<span class="ic">' + ic(m) + '</span><div><b>' + esc(titulo(m)) + '</b>' +
-      (m.d ? '<small>' + esc(m.d) + '</small>' : "") + '<em>PDF' + (m.pags ? " · " + (+m.pags) + " pág." : "") + (m.em ? " · " + dataBr(m.em) : "") + '</em></div><i>›</i></a>';
-  }
+  function cartao(m) { return peca(m, "mt-card"); }
 
   function blocoGuiaEmBreve(m) {
     return '<section class="mt-hero"><div class="mt-hero-t"><small>' + esc(m.formato.toUpperCase()) + ' · SEM CADASTRO</small><h1>' + esc(titulo(m)) + '</h1>' +
@@ -99,7 +90,7 @@
       '<a class="mt-bt" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">ABRIR AQUI</a>') +
       (a ? '<a class="mt-bt" href="academia.html#a=' + encodeURIComponent(a.id) + '">▶ VER A AULA</a>' : "") + '</div>' +
       (kit ? notaKit(m) : '<p class="mt-nota">É só baixar. Não precisa criar conta nem deixar e-mail.</p>') + '</div>' +
-      (okCapa(m.capa) ? '<div class="mt-pdf foto" aria-hidden="true"><img src="' + esc(m.capa) + '" alt=""></div>' : '<div class="mt-pdf" aria-hidden="true"><span>' + (kit ? "KIT" : ehGuia(m) ? esc(m.formato.toUpperCase()) : "PDF") + '</span><b>' + ic(m) + '</b><i></i><i></i><i></i></div>') + '</section>';
+      (okCapa(m.capa) ? '<div class="mt-pdf foto" aria-hidden="true"><img src="' + esc(m.capa) + '" alt="" style="object-position:50% ' + G.foco(m.foco) + '%"></div>' : '<div class="mt-pdf" aria-hidden="true"><span>' + (kit ? "KIT" : ehGuia(m) ? esc(m.formato.toUpperCase()) : "PDF") + '</span><b>' + ic(m) + '</b><i></i><i></i><i></i></div>') + '</section>';
   }
 
   function blocoEmBreve(id) {
@@ -121,9 +112,9 @@
       var l = []; (c.trilhas || []).forEach(function (tid) { TRILHAS.forEach(function (t) { if (t.id === tid) (t.aulas || []).forEach(function (a) { if (a.dest) l.push(a); }); }); });
       n++;
       return '<section class="mt-lista"><h2>' + n + ' · ' + esc(c.nome) + '</h2>' + (l.length
-        ? '<div class="mt-grade">' + l.map(function (a) {
-            return '<a class="mt-card" href="academia.html#a=' + encodeURIComponent(a.id) + '" style="--c:' + esc(c.cor) + '"><span class="ic">' + esc(c.ic) + '</span><div><b>' + esc(a.t) + '</b><small>' + esc(a.r || "") + '</small><em>AULA · ' + (+a.min) + ' MIN</em></div><i>›</i></a>';
-          }).join("") + '</div>'
+        ? G.grade(l.map(function (a) {
+            return G.peca({ href: "academia.html#a=" + encodeURIComponent(a.id), t: a.t, capa: G.capaDaAula(a), foco: G.focoDaAula(a), ic: c.ic, cor: c.cor, cls: "mt-card", selo: "▶ AULA · " + (+a.min) + " MIN" });
+          }))
         : '<p class="mt-nota">🎬 As primeiras aulas desta série chegam em breve.</p>') + '</section>';
     }).join("");
   }
@@ -131,23 +122,16 @@
   function blocoIndice() {
     return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Comece por aqui</h1>' +
       '<p>As aulas de IA da BW, na ordem, e os guias em PDF para baixar com um toque. ' + (MAT.length ? "Escolha abaixo." : "Os primeiros estão sendo preparados — enquanto isso, as aulas já estão abertas.") + '</p>' +
-      '<div class="mt-bts">' + (MAT.length ? '<a class="mt-bt pri" href="#mtLista">↓ VER OS MATERIAIS</a>' : "") + '<a class="mt-bt" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
+      '<div class="mt-bts">' + (MAT.length ? '<a class="mt-bt pri" href="materiais.html?m=todos">📚 VER TODOS OS MATERIAIS</a>' : "") + '<a class="mt-bt" href="academia.html">▶ VER AS AULAS</a></div></div></section>';
   }
 
   /* TODOS OS MATERIAIS (?m=todos — link único das mensagens das redes): cada PDF com nome, o que tem dentro e BAIXAR na própria linha. */
   function blocoTodos() {
     return '<section class="mt-hero"><div class="mt-hero-t"><small>BW ACADEMIA IA · SEM CADASTRO</small><h1>Todos os materiais</h1>' +
-      '<p>Os guias, prompts e PDFs das nossas aulas, num lugar só. Toque no nome para abrir e baixar. Não precisa criar conta nem deixar e-mail.</p></div></section>' +
-      secaoGuias() +
-      '<section class="mt-lista" id="mtLista"><h2>Materiais das aulas · ' + AULAMAT.length + '</h2><div class="mt-todos">' +
-      AULAMAT.map(function (m) {
-        var a = m.aula && AULA[m.aula];
-        return '<details class="mt-linha" style="--c:' + esc(cor(m)) + '"><summary><span class="ic">' + ic(m) + '</span><b>' + esc(titulo(m)) + '</b><i class="mt-seta">▸</i></summary>' +
-          '<div class="mt-linha-c">' + (m.d ? '<small>' + esc(m.d) + '</small>' : "") + '<em>PDF' + (m.pags ? " · " + (+m.pags) + " pág." : "") + (m.em ? " · " + dataBr(m.em) : "") + '</em>' +
-          '<div class="mt-linha-b"><a class="mt-bt pri" href="' + esc(m.pdf) + '" download="' + nomeArq(m) + '">⬇ BAIXAR</a>' +
-          '<a class="mt-bt" href="' + esc(m.pdf) + '" target="_blank" rel="noopener">ABRIR</a>' +
-          (a ? '<a class="mt-bt" href="academia.html#a=' + encodeURIComponent(a.id) + '">▶ AULA</a>' : "") + '</div></div></details>';
-      }).join("") + '</div></section>';
+      '<p>Os guias, prompts e PDFs das nossas aulas, num lugar só. Toque na capa para abrir, ou no ⬇ para baixar. Não precisa criar conta nem deixar e-mail.</p></div></section>' +
+      secaoGuias("", true) +
+      '<section class="mt-lista" id="mtLista"><h2>Materiais das aulas · ' + AULAMAT.length + '</h2><div class="bwcp mt-todos">' +
+      AULAMAT.map(function (m) { return peca(m, "mt-linha", true); }).join("") + '</div></section>';
   }
 
   function blocoConvite() {
@@ -166,11 +150,14 @@
     var gb = !m && id && GUIAS.filter(function (x) { return x.id === id; })[0];
     var todos = id === "todos" && (MAT.length || GUIAS.length);
     /* link de UM material ou de TODOS (Instagram): o BAIXAR vem logo depois do vídeo e o bloco do app desce (25/12, dono: "sim"). Nas outras telas segue vídeo → app → conteúdo. */
-    var h = todos ? blocoTodos() + BWBoas.app(true) : m ? blocoMaterial(m) + blocoMods(m) + BWBoas.app(true) : gb ? blocoGuiaEmBreve(gb) : id ? blocoEmBreve(id) : blocoIndice() + secaoGuias() + blocoCursos();
+    var h = todos ? blocoTodos() + BWBoas.app(true) : m ? blocoMaterial(m) + blocoMods(m) + BWBoas.app(true) : gb ? blocoGuiaEmBreve(gb) : id ? blocoEmBreve(id) : "";
     var outros = AULAMAT.filter(function (x) { return !m || x.id !== m.id; });
+    /* na página de entrada a capa da aula já está à vista: não repete a mesma capa embaixo */
+    if (!id) { var vistas = {}; TRILHAS.forEach(function (t) { (t.aulas || []).forEach(function (a) { if (a.dest) vistas[G.capaDaAula(a)] = 1; }); }); outros = outros.filter(function (x) { return !(okCapa(x.capa) && vistas[x.capa]); });
+      h = blocoIndice() + secaoGuias("Guias e materiais", false, outros) + blocoCursos(); outros = []; }
     if (m && (MAT.length + GUIAS.length) > 1) h += '<p class="mt-vertodos"><a href="materiais.html?m=todos">📚 Ver todos os materiais ›</a></p>';
-    if ((m || gb) && GUIAS.filter(function (x) { return x !== m && x !== gb; }).length) h += '<section class="mt-lista mt-guias"><h2>Guias e prompts</h2><div class="mt-guias-g">' + GUIAS.filter(function (x) { return x !== m && x !== gb; }).map(cartaoGuia).join("") + '</div></section>';
-    if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m || gb ? "Materiais das aulas" : "Materiais prontos") + '</h2><div class="mt-grade">' + outros.map(cartao).join("") + '</div></section>';
+    if ((m || gb) && GUIAS.filter(function (x) { return x !== m && x !== gb; }).length) h += '<section class="mt-lista mt-guias"><h2>Guias e prompts</h2>' + G.grade(GUIAS.filter(function (x) { return x !== m && x !== gb; }).map(cartaoGuia)) + '</section>';
+    if (outros.length && !todos) h += '<section class="mt-lista" id="mtLista"><h2>' + (m || gb ? "Materiais das aulas" : "Materiais prontos") + '</h2>' + G.grade(outros.map(cartao)) + '</section>';
     h += blocoConvite();
     box.innerHTML = ((m && videoAula(m)) || BWBoas.video()) + (m || todos ? "" : BWBoas.app(true)) + h; /* vídeo, bloco do app e só então o conteúdo (25/12) */ /* vídeo acima de qualquer conteúdo (25/12, pedido do dono) */
     BWBoas.ligar(box);

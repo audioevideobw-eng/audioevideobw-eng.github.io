@@ -65,15 +65,14 @@ with sync_playwright() as p:
         pg.goto(BASE + "materiais.html?m=nao-existe"); pg.wait_for_selector(".mt-hero")
         ok("Não achamos" in pg.inner_text(".mt-hero"), "material que não existe: avisa e mostra o que há")
         pg.goto(BASE + "materiais.html"); pg.wait_for_selector(".mt-lista")
-        ok(pg.locator("#mtLista .mt-card").count() == 2, "sem link: lista todos os prontos")
+        ok(pg.locator("#mtGuias .mt-card").count() == 2, "sem link: galeria com todos os prontos")
         ok(pg.locator('.mt-card[href*="#a=bw-comece"]').count() == 1 and "em breve" in pg.inner_text("#mtPagina").lower(), "Comece por aqui: aulas da série em destaque e o que falta em breve")
         # todos os materiais (link único das mensagens das redes)
         pg.goto(BASE + "materiais.html?m=todos"); pg.wait_for_selector(".mt-todos")
         _o = pg.evaluate("[...document.querySelectorAll('#mtPagina>section')].map(s=>s.className.split(' ')[0])"); ok(_o[0] == "bv" and _o.index("bv-app") > max(k for k, c in enumerate(_o) if c == "mt-lista"), f"?m=todos: vídeo, a lista de PDFs e só então o app ({_o})")
-        ok(pg.locator(".mt-linha").count() == 2 and pg.locator(".mt-linha a[download]").count() == 2, "?m=todos: cada material com nome e BAIXAR na própria linha")
-        ok(not pg.locator(".mt-linha a[download]").first.is_visible(), "?m=todos: fechados, só o título")
-        pg.locator(".mt-linha summary").first.click(); pg.wait_for_timeout(200)
-        ok(pg.locator(".mt-linha a[download]").first.is_visible() and pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "?m=todos: BAIXAR à vista, nada passa da largura")
+        ok(pg.locator(".mt-linha").count() == 2 and pg.locator(".mt-todos .bwcp-baixar[download]").count() == 2, "?m=todos: cada material é uma capa com ⬇ BAIXAR")
+        ok("O mapa da Brightway" not in pg.inner_text(".mt-todos") and "Guia de pedidos" in pg.inner_text(".mt-todos"), "?m=todos: só a capa com o título, sem descrição em lista")
+        ok(pg.locator(".mt-todos .bwcp-baixar").first.is_visible() and pg.evaluate("document.documentElement.scrollWidth - innerWidth") <= 1, "?m=todos: BAIXAR à vista, nada passa da largura")
         pg.goto(BASE + "materiais.html?m=co-1"); pg.wait_for_selector(".mt-hero")
         ok(pg.locator('.mt-vertodos a[href="materiais.html?m=todos"]').count() == 1, "material aberto: link Ver todos os materiais")
         # dentro da Academia
@@ -103,17 +102,27 @@ with sync_playwright() as p:
     # GUIAS E PROMPTS (material que não é aula): seção própria, fora das aulas, à vista na Academia e nos materiais
     _g = _re.findall(r'\{ id: "([a-z0-9-]+)", formato: "(Guia|Prompts|Checklist)"', open("assets/academia-materiais.js", encoding="utf-8").read())
     if _g:
-        ok(pg.locator(".ac-guias .ac-guia").count() == len(_g) and pg.locator(".ac-guias").is_visible(), "Academia: faixa GUIAS E PROMPTS à vista (sem conta)")
+        ok(pg.locator(".ac-guias .ac-guia").count() == len(_g) and pg.locator(".ac-guias").is_visible(), "Academia: galeria de materiais à vista, com os guias (sem conta)")
         _top = pg.evaluate("[document.querySelector('.ac-guias').getBoundingClientRect().top, (document.querySelector('.ac-curso')||{getBoundingClientRect:()=>({top:1e9})}).getBoundingClientRect().top]")
         ok(_top[0] < _top[1], "Academia: guias aparecem ANTES dos cursos")
         ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "Academia com guias: sem estouro")
         pg.goto(BASE + "materiais.html?m=todos"); pg.wait_for_selector(".mt-todos")
         ok(pg.locator(".mt-guias .mt-guia").count() == len(_g), "?m=todos: seção Guias e prompts com os guias")
-        ok(pg.locator(".mt-guias .mt-tag").first.inner_text().strip() != "", "guia com a etiqueta do formato")
+        ok(pg.locator(".mt-guias .bwcp-selo").first.inner_text().strip() != "", "guia com o selo do arquivo")
         for _id, _f in _g:
             pg.goto(BASE + "materiais.html?m=" + _id); pg.wait_for_selector(".mt-hero")
             ok(pg.locator(".mt-hero h1").inner_text().strip() != "" and "Não achamos" not in pg.locator(".mt-hero").inner_text(), "link do guia abre o material: " + _id)
             ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "guia sem estouro: " + _id)
+    # CAPAS (27/12): todo material publicado tem capa em pé que existe e abre, em todas as galerias
+    from PIL import Image as _I
+    _todos = _re.findall(r'\{ id: "([a-z0-9-]+)"', open("assets/academia-materiais.js", encoding="utf-8").read())
+    for _id in _todos:
+        _c = f"materiais/capas/{_id}.webp"; ok(os.path.exists(_c) and _I.open(_c).size == (720, 1280), "capa em pé: " + _id)
+    for _u, _min in (("materiais.html?m=todos", len(_todos)), ("materiais.html", len(_todos)), ("academia.html", len(_todos)), ("academia.html#t=pratica", 8)):
+        pg.goto("about:blank"); pg.goto(BASE + _u); pg.wait_for_selector(".bwcp-c")
+        pg.evaluate("document.querySelectorAll('.bwcp img').forEach(i=>i.loading='eager')"); pg.wait_for_function("[...document.querySelectorAll('.bwcp img')].every(i=>i.complete)")
+        _q = pg.evaluate("[document.querySelectorAll('.bwcp-c').length, document.querySelectorAll('.bwcp-sem').length, [...document.querySelectorAll('.bwcp img')].filter(i=>!i.naturalWidth||!i.alt).length, [...document.querySelectorAll('.bwcp-c')].length-new Set([...document.querySelectorAll('.bwcp-c')].map(a=>a.href)).size]")
+        ok(_q[0] >= _min and _q[1:] == [0, 0, 0], f"galeria {_u}: {_q[0]} capas, todas abrem, com nome, sem repetir")
     # KIT (27/12, aula Escudo): ZIP no botão principal, PDF ao lado, módulos; vídeo da aula no lugar do de boas-vindas e só depois do toque
     import zipfile as _z
     _kits = _re.findall(r'\{ id: "([a-z0-9-]+)"[^}]*?kit: "(materiais/[a-z0-9._-]+\.zip)"', open("assets/academia-materiais.js", encoding="utf-8").read())

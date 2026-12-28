@@ -335,6 +335,10 @@
     var h = '<button class="ac-voltar" type="button" data-ir="">‹ ' + (USER ? "MEU PLANO" : "TODOS OS CURSOS") + '</button>' +
       '<section class="ac-cab" style="--c:' + t.cor + '"><span class="ic">' + t.ic + '</span><div><small>' + (c ? "CURSO " + esc(c.nome.toUpperCase()) + " · " : "") + 'TRILHA</small><h1>' + esc(t.nome) + '</h1><p>' + esc(t.f) + '</p>' +
       barra(n, t.aulas.length, t.cor) + '<em>' + n + ' de ' + t.aulas.length + ' aulas concluídas</em></div></section>';
+    /* trilha em que toda aula já tem capa: galeria (27/12, dono); as outras seguem em lista até ganharem as delas */
+    if (t.aulas.every(function (a) { return window.BWCapas.capaDaAula(a); })) return h + window.BWCapas.grade(t.aulas.map(function (a) {
+      return window.BWCapas.peca({ href: "#a=" + a.id, t: a.t, capa: window.BWCapas.capaDaAula(a), foco: window.BWCapas.focoDaAula(a), cor: t.cor, cls: "ac-li-capa", ok: feito(a.id), selo: "▶ AULA " + a.n + " · " + a.min + " MIN" });
+    }));
     h += '<ol class="ac-aulas">' + t.aulas.map(function (a) {
       var tk = TAREFA[a.id];
       return '<li><a href="#a=' + a.id + '" class="ac-li' + (feito(a.id) ? " feito" : "") + '" style="--c:' + t.cor + '"><span class="n">' + (feito(a.id) ? "✓" : a.n) + '</span>' +
@@ -378,14 +382,15 @@
   var FMT = { "Guia": "🧭", "Prompts": "💬", "Checklist": "✅" };
   function GUIAS() { return (window.BWMateriais || []).filter(function (m) { return m && m.id && /^[a-z0-9-]{1,60}$/i.test(m.id) && !m.aula && FMT[m.formato]; }); }
   function faixaGuias() {
-    var g = GUIAS(); if (!g.length) return "";
-    return '<section class="ac-guias"><div class="ac-guias-c"><h2>📚 GUIAS E PROMPTS</h2><a href="materiais.html?m=todos">Ver todos ›</a></div>' +
-      '<p>Materiais extras dos nossos posts. Não precisa ver aula: abra e baixe, sem cadastro.</p><div class="ac-guias-l">' +
-      g.map(function (m) {
-        var pronto = typeof m.pdf === "string" && /\.pdf$/i.test(m.pdf);
-        return '<a class="ac-guia" href="materiais.html?m=' + encodeURIComponent(m.id) + '"><span class="ac-guia-ic">' + FMT[m.formato] + '<i>' + esc(m.formato.toUpperCase()) + '</i></span>' +
-          '<span class="ac-guia-t"><b>' + esc(m.t || m.id) + '</b>' + (m.post ? '<small>Do post: ' + esc(m.post) + '</small>' : "") + '<em>' + (pronto ? "⬇ BAIXAR O PDF" : "CHEGA EM BREVE") + '</em></span></a>';
-      }).join("") + '</div></section>';
+    /* 27/12 (dono): capas em pé com o título, como a galeria de Reels — guias primeiro, depois todos os materiais já publicados */
+    var G = window.BWCapas, g = GUIAS(), ids = {}; g.forEach(function (m) { ids[m.id] = 1; });
+    var todos = g.concat(MATS().filter(function (m) { return !ids[m.id]; })); if (!todos.length) return "";
+    return '<section class="ac-guias"><div class="ac-guias-c"><h2>📚 MATERIAIS PARA BAIXAR</h2><a href="materiais.html?m=todos">Ver todos ›</a></div>' +
+      '<p>Guias, prompts e PDFs. Toque na capa, abra e baixe, sem cadastro.</p>' + G.grade(todos.map(function (m) {
+        var pronto = typeof m.pdf === "string" && /\.pdf$/i.test(m.pdf), t = m.aula && TRILHA_DE[m.aula];
+        return G.peca({ href: "materiais.html?m=" + encodeURIComponent(m.id), t: m.t || m.id, capa: m.capa, foco: m.foco, ic: m.ic || (t ? t.ic : FMT[m.formato]), cor: t ? t.cor : "#E8B54A", cls: ids[m.id] ? "ac-guia" : "ac-matc",
+          selo: pronto ? (m.kit ? "⬇ KIT + PDF" : "⬇ PDF" + (m.pags ? " · " + (+m.pags) + " pág." : "")) : "CHEGA EM BREVE" });
+      }), true) + '</section>';
   }
   function MATS() { return (window.BWMateriais || []).filter(function (m) { return m && m.id && typeof m.pdf === "string" && (/^materiais\/[a-z0-9][a-z0-9._-]*\.pdf$/i.test(m.pdf) || /^https:\/\/[^\s"'<>]+\.pdf$/i.test(m.pdf)); }); }
   function aula(a) {

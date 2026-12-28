@@ -6,7 +6,7 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
 
 **Arquivos principais:** docs/supabase/functions/bw-ig-direct, docs/instagram-direct/, assets/bw-origem.js
 
-## Regras e erros já vividos nesta área (9)
+## Regras e erros já vividos nesta área (10)
 
 6. Nenhum `localhost` no código; cadastro com `emailRedirectTo`; volta do Google com `?google=1`; PKCE ligado (auto).
 83. Prévia de animação no celular: nada de camada maior que a tela com blur ou mix-blend-mode, nem will-change em cada palavra — o
@@ -46,6 +46,9 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
      passo com login/popup = no Chrome do dono.
 381. trocar o endereço do site é migração em DUAS FASES — antes da virada, tudo o que confere a origem (CORS das Edge Functions, redirect do Supabase, allowNavigation do Capacitor, SITE do app do PC, CSP, links de e-mail) passa a aceitar os dois endereços e os apps instalados se atualizam; só então entra o CNAME.
 456. **Direct por palavra: o prazo de 7 dias é do COMENTÁRIO, não do post (27/12/2026, dono: a palavra parou de responder).** A `bw-ig-direct` só lia os 12 posts mais novos e com menos de 7 dias: a regra seguia "ativa" e ninguém era respondido. Post com regra própria ativa continua sendo lido (só a regra dele), com páginas de posts e de comentários; e quem a conta já respondeu em público (Muse ou dono) não recebe direct de novo. Teste sem enviar nada: `node docs/testes/teste_ig_rodada.mjs`. Área: Instagram e direct.
+458. **Galeria da Academia usa a capa REAL do post, nunca uma nova (27/12/2026, dono: "as capas devem corresponder às do Instagram", "não é para gerar novas capas").** Antes de desenhar qualquer imagem para algo que já foi publicado,
+  procurar a arte usada: Drive da equipe e o perfil @bwhubpro. A capa que vale é a que está NO AR (a do JSON no Drive era outra). Arquivo em `materiais/capas/<id>.webp`, 720 x 1280; nada escrito por cima da capa (selo e ⬇ ficam embaixo). Na tela ela é um BOTÃO QUADRADO com cantos redondos e sombra (dono, 21h47), e `foco` diz a altura do recorte para o título não ser cortado.
+  Prefixo das classes: `bwcp-` (`bwg-` já é do robô). Teste: `teste_materiais.py` confere capa de todo item. Área: Academia e materiais.
 
 ## Pendências abertas (5)
 
@@ -57,7 +60,6 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 13/12/2026 15:05 · Claude (dono: "sim"): COMENTÁRIO → DIRECT ATIVADO NO SUPABASE. SQL docs/sql/2026-12-13-ig-direct.sql rodado (SHA f81f0361 conferido no editor; rls true/true/true, 2 regras, 1 cron) e função bw-ig-direct publicada pelo painel (código puxado do raw do GitHub no navegador, SHA 5d00dbef igual ao repo antes e depois; Verify JWT desligado). No ar: ping = {pronta:false}, rodada = "falta o Secret IG_TOKEN", status sem login = 403 SO_ADM. Falta o dono criar o app na Meta e colar IG_TOKEN; depois teste com comentário de outra conta e desligar o ManyChat. Chamada à função feita da aba do painel do Supabase dá "Failed to fetch" (CORS só aceita o site) — testar sempre da aba do site.
 - 13/12/2026 15:30 · Claude (dono: "vamos fazer isso… posts turbinados com tráfego pago e os em destaque passam a usar o ManyChat; carrossel e dicas ficam com o direct;
   a equipe de marketing coordena"): HÍBRIDO MANYCHAT × DIRECT. SQL docs/sql/2026-12-13-ig-hibrido.sql (bw_ig_posts: quem atende cada post, motivo e código opcional;
   colunas desde e token_origem) ESCRITO, NÃO RODADO; função bw-ig-direct atualizada no repositório (pula post do ManyChat, código por post, MARCO ZERO na 1ª rodada,
@@ -81,3 +83,4 @@ Comentário → direct próprio (bw-ig-direct) em modo híbrido com o ManyChat, 
 - 17/12/2026 22:42 · Claude: Claude (dono: 'faça isso aqui' / 'funcionou'): DIRECT DESTRAVADO. A Meta tinha bloqueado a conta de desenvolvedor (atividade incomum); o Claude abriu a confirmação e pediu o código por e-mail, o dono digitou. Painel do ADM verde, rodada 22:38, a chave (usuário do sistema) continuou valendo; a fila saiu às 22:34 (AULA, VÍDEO, MUSE). Teste com comentário real de AULA nos dois posts dos 5 prompts: ok (dono). Receita em docs/METODOS.md.
 - 20/12/2026 22:07 · Claude: Aulas novas na trilha Primeiros passos na prática, abertas sem login (dono: 'Publicar as duas aulas'): bonus-manychat-direct (ManyChat e direct automático, palavra MANYCHAT, código sugerido reels-manychat) + material manychat-direct (PDF 26 pág.); e bonus-8-cursos-claude + material cursos-claude (PDF 6 pág.), que tinha ficado fora da main (link da palavra ACADEMY). Links do direct: academia.html#a=bonus-manychat-direct e academia.html#a=bonus-8-cursos-claude.
 - 27/12/2026 17:17 · Claude: Direct (bw-ig-direct): post com regra de palavra segue respondendo depois de 7 dias; quem a conta já respondeu não recebe de novo
+- 27/12/2026 21:48 · Claude: Claude (dono, 21h35 a 21h46: 'como uma galeria do Instagram de Reels', 'as capas devem corresponder às do Instagram', 'não é para gerar novas capas', 'faça'): BW ACADEMIA com GALERIA DE CAPAS no lugar das listas, na Academia e nos materiais: 12 capas em pé, as mesmas dos posts do @bwhubpro (assets/bw-capas.js e .css, materiais/capas/). Capa limpa; tipo do arquivo e ⬇ ficam embaixo. Exceções: Comece pequeno usa a capa vertical da pasta (a do Reels saiu sem título), O que a Muse sabe fazer hoje e Escudo usam a capa pronta da pasta (sem Reels no ar). Regra 458. NÃO provado: celular de verdade.
