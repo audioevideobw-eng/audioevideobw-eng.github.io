@@ -12,7 +12,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
 os.chdir(RAIZ); socketserver.ThreadingTCPServer.allow_reuse_address = True
 srv = socketserver.ThreadingTCPServer(("127.0.0.1", PORTA), Q); threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{PORTA}/"
-PAGS = ["academia.html", "materiais.html", "materiais.html?m=todos", "downloads.html", "baixar.html"]
+PAGS = ["academia.html", "materiais.html", "materiais.html?m=todos", "materiais.html?m=escudo", "downloads.html", "baixar.html"]
 SB = "window.supabase={createClient:function(){return {auth:{getSession:async()=>({data:{session:null}}),getUser:async()=>({data:{user:null}}),onAuthStateChange(){return {data:{subscription:{unsubscribe(){}}}}}},from(){var q={select(){return q},eq(){return q},order(){return q},limit(){return q},then:r=>r({data:[]})};return q},rpc:async()=>({data:null})}}};"
 MEDIR = r"""() => {
   const cv = document.createElement('canvas').getContext('2d', {willReadFrequently: true}); cv.canvas.width = cv.canvas.height = 1;

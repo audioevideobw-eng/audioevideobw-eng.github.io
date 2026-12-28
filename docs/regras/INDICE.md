@@ -4,18 +4,18 @@ Antes de mexer numa área, leia o arquivo dela (só ele). Gerado por docs/automa
 
 | Arquivo | Área | Regras | Tamanho |
 |---|---|---|---|
-| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 67 | 59 KB |
+| docs/regras/01-fechamento-publicar-e-versoes.md | Fechar uma entrega e publicar (versões, sw.js, vigia, diário) | 68 | 59 KB |
 | docs/regras/02-sincronia-dados-e-contas.md | Sincronia, dados do usuário e contas (bw-sync, user_data, números, datas) | 56 | 41 KB |
 | docs/regras/03-login-seguranca-e-privacidade.md | Login, segurança, privacidade e backup | 116 | 96 KB |
 | docs/regras/04-supabase-sql-e-edge-functions.md | Supabase: SQL, tabelas, baldes e Edge Functions | 35 | 29 KB |
 | docs/regras/05-visual-layout-modos-e-botoes.md | Visual, layout, modos de aparência, botões, avisos e listas | 74 | 59 KB |
 | docs/regras/06-celular-iphone-android-toque.md | Celular: iPhone, Android, toque, rolagem e tela cheia | 137 | 119 KB |
-| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 186 | 161 KB |
+| docs/regras/07-testes-e-diagnostico.md | Testes automáticos, diagnóstico 🩺 e conferência | 187 | 162 KB |
 | docs/regras/08-ia-e-modelos.md | IA: textos, imagem, vídeo, voz e chaves (Groq, Claude, Cloudflare, Gemini, ElevenLabs) | 36 | 34 KB |
 | docs/regras/09-app-pc-electron-e-instalador.md | App BW do PC (Electron, motor, atualização, BW-Setup.exe) | 31 | 38 KB |
 | docs/regras/10-app-android-e-google-play.md | App Android (Capacitor, Java nativo, APK, Google Play) | 15 | 21 KB |
-| docs/regras/11-marketing-instagram-e-direct.md | Marketing, Instagram, direct automático e medição | 9 | 13 KB |
-| docs/regras/12-tutoriais-manual-e-academia.md | Tutoriais, manual do usuário, Academia e materiais | 18 | 25 KB |
+| docs/regras/11-marketing-instagram-e-direct.md | Marketing, Instagram, direct automático e medição | 9 | 12 KB |
+| docs/regras/12-tutoriais-manual-e-academia.md | Tutoriais, manual do usuário, Academia e materiais | 19 | 25 KB |
 | docs/regras/13-reels-de-propaganda-e-reciclagem.md | Reels de propaganda dos apps e RECICLAGEM de locuções | 5 | 11 KB |
 | docs/regras/14-dominio-proprio.md | Domínio próprio bwhubpro.com.br (virada em duas fases) | 3 | 5 KB |
 | docs/regras/editor-de-video.md | Editor de vídeo (BW VÍDEO) | 141 | 117 KB |

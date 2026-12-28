@@ -6,7 +6,7 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 **Arquivos principais:** tutoriais.html, assets/tutoriais.js, docs/tutoriais/, docs/manual/, academia.html, assets/academia*.js, materiais.html
 
-## Regras e erros já vividos nesta área (18)
+## Regras e erros já vividos nesta área (19)
 
 148. CHROMA não tem um padrão que sirva para todo projeto (dono, 21/11: luz, distância do fundo, roupa e pele mudam tudo): AUTOMÁTICO por
      NÍVEIS (cada nível sobe intensidade, suavidade da borda, limpeza e sombra juntos, e o app indica o nível pela variação do fundo nas
@@ -127,6 +127,9 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
      e nunca precisa mudar. Página pública sem login segue o modo pelas variáveis --m-* (sem cor escrita: no PRETO E BRANCO as bordas brancas sumiam);
      CSS novo nunca dentro do <style id="bwAntiMoldura"> (regra 239 de novo — o primeiro "</style>" da página é o dele). Teste de download: PDF de
      verdade na pasta durante o teste (route.fulfill deixa o download do Playwright "canceled") (auto: teste_materiais.py, vigia).
+457. **Teste que cria arquivo na pasta pública limpa com `atexit`, não na última linha (27/12/2026, aula Escudo).** O `teste_materiais.py` caiu no meio e deixou `materiais/co-1.pdf` e `materiais/guia-pedidos.pdf` falsos, que
+  entraram no commit pelo `git add -A`; foram vistos no `git status` antes do push. Agora o teste apaga mesmo se cair, e o vigia recusa PDF/ZIP com menos de 2 KB e item da lista sem arquivo. Material com
+  mais de um arquivo = campo `kit` (ZIP) na lista; o PDF solto continua em `pdf`. Área: Academia e materiais; testes.
 
 ## Pendências abertas (18)
 
@@ -162,7 +165,6 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 
 ## Últimas mudanças nesta área (histórico completo em docs/diario/)
 
-- 25/12/2026 12:54 · Claude: BW ACADEMIA: material novo muse-hoje (PDF de 6 páginas 'O que a Muse sabe fazer hoje', revisado e com a marca pelo marketing), pedido do dono. Aula pp-02-muse e materiais antigos sem mudança. materiais v5, academia-materiais v12, sw v551.
 - 25/12/2026 19:13 · Claude: BW ACADEMIA: vídeo de boas-vindas (20 s) no topo de materiais.html?m=todos, toca mudo com botão Tocar com som e link da página de downloads, pedido do dono. materiais v6, sw v552.
 - 25/12/2026 19:19 · Claude: BW ACADEMIA: aula pp-02-muse atualizada (O que a Muse sabe fazer hoje) e PDF novo em materiais/muse-aula-2.pdf (patch do marketing), com ok do dono; item duplicado muse-hoje unido ao da aula (link antigo redireciona). academia-aulas v12, academia-materiais v13, materiais v7, sw v553.
 - 25/12/2026 19:35 · Claude: BW ACADEMIA: vídeo de boas-vindas acima de qualquer conteúdo em materiais.html (todos os ?m=), largura máxima de 600 px no PC; card do PDF da Muse em downloads.html leva à página do material. Pedido do dono. materiais v8, sw v555.
@@ -170,3 +172,4 @@ Tutoriais com telas reais (docs/tutoriais/capturar.py) e narração na voz do do
 - 25/12/2026 20:35 · Claude: Claude (dono no iPhone, com tela: página de conteúdos com botão preto sem letra, 'conserte a parte preta', 'texto não aparece', 'revise os modelos e veja se os textos estão sem quebra e com o fundo correto'): BOTÕES 'Tocar com som' e 'CRIAR MINHA CONTA' com a letra na cor certa do modo. Revisão medida nos 37 modos × 5 páginas públicas (Academia, Materiais, Todos os materiais, Downloads, Baixar), 390 e 1280 px: 49 casos ilegíveis → 0; sem texto cortado nem botão quebrado. Correção na raiz (modos.js: letra sobre o destaque e letra na cor do destaque sempre legíveis), rótulos coloridos no fundo claro, menu do ÍNDIGO, moldura sobrando em Downloads. teste_contraste_paginas_publicas.py novo; teste_materiais.py estava velho e foi atualizado. Regra 451. NÃO provado: aparelho do dono; as outras páginas do app não foram medidas com o teste novo.
 - 25/12/2026 21:12 · Claude: Claude (dono: 'sim' a subir o BAIXAR): em materiais.html?m=<material> a ordem agora é vídeo → material com BAIXAR O PDF → bloco do app → resto. Na 1ª tela do celular (y=460) e do PC (y=624) nos 11 materiais. Página inicial, ?m=todos e a Academia seguem vídeo → app → conteúdo. NÃO provado: iPhone do dono.
 - 25/12/2026 21:22 · Claude: Claude (dono: 'pode fazer'): materiais.html?m=todos também com a lista de PDFs logo depois do vídeo; o bloco do app desceu para depois da lista. NÃO provado: iPhone do dono.
+- 27/12/2026 21:28 · Claude: Claude (dono viu a prévia e disse 'PODE SIM', 21h27): BW ACADEMIA, aula ESCUDO (segurança do app) no ar em materiais.html?m=escudo, ainda sem o vídeo: botão BAIXAR O KIT COMPLETO (ZIP com leia-primeiro, PDF, prompts e modelos de banco), ABRIR SÓ O PDF e os 7 módulos. Material com kit (ZIP) e vídeo da aula por módulo passou a existir na lista (campos kit, kitMb, v, mods, ic). Aparece também em Guias e prompts. NÃO provado: celular de verdade e vídeo real do YouTube.

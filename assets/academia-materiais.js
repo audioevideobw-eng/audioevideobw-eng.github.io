@@ -7,10 +7,14 @@
    GUIAS E PROMPTS (13/12, pedido do marketing): material que NÃO é aula (vem de um post: guia, prompts, checklist) leva
      formato ("Guia" | "Prompts" | "Checklist"), post (nome do post, opcional) e capa (imagem opcional em materiais/<id>.jpg|webp|png), sem aula.
      Aparece numa seção própria, fora das aulas, no alto da BW Academia e em Todos os materiais. pdf vazio = "chega em breve" (o link já vale).
+   KIT (27/12): material com mais de um arquivo leva kit ("materiais/<id>-kit-completo.zip") e kitMb; o PDF continua em pdf. Com aula em vídeo: v (link ou id do YouTube)
+     e mods ([título do módulo, segundo em que começa no vídeo]). v vazio = a página avisa que a vídeo-aula chega em breve.
    Enquanto um id não está aqui, o link dele abre a aula (conteúdo aberto) e avisa que o PDF chega em breve.
    Este arquivo só tem a lista — não lê nem grava nada. */
 window.BWMateriais = [
   /* id do material curto e fixo — é o que vai no link das redes e não muda depois de publicado. */
+  { id: "escudo", formato: "Guia", ic: "🛡️", t: "Escudo: a segurança do seu app", d: "Cole o guia na sua IA: ela acha as falhas do seu app, mostra tudo e corrige com você, passo a passo. No fim, ela ataca o app para conferir.", pdf: "materiais/escudo.pdf", pags: 43, kit: "materiais/escudo-kit-completo.zip", kitMb: 1.7, em: "2026-12-27", v: "",
+    mods: [["Preparar e fazer backup"], ["Procurar chaves expostas"], ["Fechar o banco de dados"], ["Proteger a entrada"], ["Conferir o que entra"], ["Conferir o que vai para o público"], ["Manter protegido"]] },
   { id: "conheca-a-bw", aula: "bw-comece", t: "Conheça a BW", d: "Quem somos, a Brightway por dentro, como funcionam os cursos de IA, pedidos prontos e um assistente de primeiros passos.", pdf: "materiais/conheca-a-bw.pdf", pags: 4, em: "2026-12-13" },
   { id: "muse-3-coisas", aula: "pp-02-muse", t: "3 coisas que a Muse faz", d: "O resultado do teste, o passo a passo, pedidos prontos e um assistente de Instagram que só posta com a sua aprovação.", pdf: "materiais/muse-3-coisas.pdf", pags: 4, em: "2026-12-13" },
   { id: "muse-aula-2", aula: "pp-02-muse", t: "O que a Muse sabe fazer hoje", d: "Guia com imagens, exemplos, o que mudou, limites, prompts prontos e links oficiais.", pdf: "materiais/muse-aula-2.pdf", pags: 6, em: "2026-12-25" },

@@ -706,6 +706,12 @@ for _mf in ("assets/materiais.js", "assets/academia-materiais.js"):
     _mt = _arq(_mf)
     if _mt and re.search(r"fetch\(|XMLHttpRequest|localStorage|indexedDB|BWSync|supabase|sendBeacon", _mt):
         problemas.append(f"{_mf}: materiais da Academia não usam rede, conta nem armazenamento")
+# regra 457 (27/12): PDF falso de teste não pode ir para a pasta pública; todo PDF e ZIP da lista tem de existir de verdade
+_dm = os.path.join(RAIZ, "materiais")
+for _n in (sorted(os.listdir(_dm)) if os.path.isdir(_dm) else []):
+    if _n.endswith((".pdf", ".zip")) and os.path.getsize(os.path.join(_dm, _n)) < 2000: problemas.append(f"materiais/{_n}: arquivo pequeno demais (sobra de teste?)")
+for _n in re.findall(r'(?:pdf|kit): "(materiais/[^"]+)"', _arq("assets/academia-materiais.js") or ""):
+    if not os.path.exists(os.path.join(RAIZ, _n)): problemas.append(f"assets/academia-materiais.js: {_n} está na lista e não existe")
 _og = _arq("assets/bw-origem.js")
 if not _og or re.findall(r"rest/v1/[\w/-]+", _og) != ["rest/v1/rpc/bw_origem_registrar"] or re.search(r"BWSync|createClient|indexedDB|sb_secret|service_role", _og):
     problemas.append("assets/bw-origem.js: a medição só chama bw_origem_registrar (contagem, sem conta)")

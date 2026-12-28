@@ -19,6 +19,7 @@ PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 falhas = []
 _TMP = [os.path.join(RAIZ, "materiais", n) for n in ("co-1.pdf", "guia-pedidos.pdf")]
 _criados = [f for f in _TMP if not os.path.exists(f)]
+import atexit; atexit.register(lambda: [os.remove(f) for f in _criados if os.path.exists(f)])   # sai mesmo se o teste cair (regra 457)
 for f in _criados: open(f, "wb").write(PDF)   # PDF de teste, apagado no fim
 def ok(c, m):
     print(("  ✓ " if c else "  ✗ ") + m)
@@ -113,8 +114,28 @@ with sync_playwright() as p:
             pg.goto(BASE + "materiais.html?m=" + _id); pg.wait_for_selector(".mt-hero")
             ok(pg.locator(".mt-hero h1").inner_text().strip() != "" and "Não achamos" not in pg.locator(".mt-hero").inner_text(), "link do guia abre o material: " + _id)
             ok(pg.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") <= 0, "guia sem estouro: " + _id)
+    # KIT (27/12, aula Escudo): ZIP no botão principal, PDF ao lado, módulos; vídeo da aula no lugar do de boas-vindas e só depois do toque
+    import zipfile as _z
+    _kits = _re.findall(r'\{ id: "([a-z0-9-]+)"[^}]*?kit: "(materiais/[a-z0-9._-]+\.zip)"', open("assets/academia-materiais.js", encoding="utf-8").read())
+    for _id, _kit in _kits:
+        ok(os.path.exists(_kit) and _z.ZipFile(_kit).testzip() is None and any(n.endswith(".pdf") for n in _z.ZipFile(_kit).namelist()), "kit existe e abre: " + _kit)
+        pg.goto(BASE + "materiais.html?m=" + _id); pg.wait_for_selector("#mtKit")
+        _y = pg.locator("#mtKit").bounding_box()["y"]; ok(_y < 860, f"BAIXAR O KIT na 1ª tela do celular: {_id} (y={int(_y)})")
+        with pg.expect_download() as dl: pg.locator("#mtKit").click()
+        ok(open(dl.value.path(), "rb").read() == open(_kit, "rb").read() and dl.value.suggested_filename.endswith("-kit-completo.zip"), "o ZIP baixa inteiro, com nome certo: " + dl.value.suggested_filename)
+        ok(not any(x in pg.inner_text("body").lower() for x in ("grátis", "100% seguro", "r$")), "kit sem promessa nem preço")
+    _k = ("window.BWMateriais=[{id:'k1',formato:'Guia',t:'Kit',pdf:'materiais/escudo.pdf',kit:'%s',v:'%s',mods:[['Um',0],['Dois',75]]}];")
+    for _kit, _v, _bom in (("materiais/escudo-kit-completo.zip", "https://youtu.be/abcdefghijk", True), ("javascript:alert(1)//.zip", "javascript:alert(1)", False)):
+        c2 = b.new_context(viewport={"width": 390, "height": 860}, service_workers="block"); f2 = []; rotear(c2, False, f2)
+        c2.route("**/academia-materiais.js*", lambda r, rq, _x=(_k % (_kit, _v)): r.fulfill(body=_x, content_type="application/javascript"))
+        p2 = c2.new_page(); p2.goto(BASE + "materiais.html?m=k1"); p2.wait_for_selector(".mt-hero")
+        if _bom:
+            ok(p2.locator(".mt-yplay").count() == 1 and p2.locator(".bv video").count() == 0 and not [u for u in f2 if "nocookie" in u], "vídeo da aula no alto; o player só depois do toque")
+            p2.locator("[data-aulaseg='75']").click()
+            ok("start=75" in (p2.locator("iframe.mt-yframe").get_attribute("src") or "") and "1:15" in p2.inner_text(".mt-mods"), "tocar no módulo abre o vídeo no minuto dele")
+        else: ok(p2.locator("#mtKit").count() == 0 and p2.locator(".mt-yplay").count() == 0 and "javascript:" not in p2.content(), "kit e vídeo com endereço estranho são recusados")
+        c2.close()
     ok(not erros, "sem erro de JS")
     b.close()
 print(f"\n{'✅ 0 falhas' if not falhas else '❌ ' + str(len(falhas)) + ' falhas'}")
 srv.shutdown()
-for f in _criados: os.remove(f)
