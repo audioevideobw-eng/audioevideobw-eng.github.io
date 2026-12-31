@@ -23,7 +23,7 @@ globalThis.Deno = { env: { get: () => "" }, serve: (f) => { handler = f; } };
 globalThis.fetch = async (url, init = {}) => {
   const u = new URL(url), p = u.pathname.replace(/^\/v[\d.]+/, ""), r = (o, s = 200) => new Response(JSON.stringify(o), { status: s });
   if (init.method === "POST") {
-    if (p.endsWith("/messages")) mundo.directs.push(JSON.parse(init.body).recipient.comment_id);
+    if (p.endsWith("/messages")) { const b = JSON.parse(init.body); mundo.directs.push(b.recipient.comment_id); (mundo.textos ||= []).push(b.message.text); }
     return r({ id: "x" });
   }
   const pagina = (arr, tam) => { const i = +(u.searchParams.get("de") || 0); const n = new URL(u); n.searchParams.set("de", i + tam);
@@ -83,4 +83,7 @@ x = await rodar({ regras: [R("aula", "VELHO1")], gravadas: [{ comment_id: "a" }]
 ok(igual(x.d, []), `comentário já gravado não repete ${x.d}`);
 
 console.log("\n" + (F.length ? `❌ ${F.length} falha(s)` : "✅ 0 falhas"));
+// 27/31-12: o link do direct sai no endereço que vale
+x = await rodar({ regras: [R("escudo", "ESCUDO1", { link: "materiais.html?m=escudo" })], posts: [post("p9", "ESCUDO1", 1)], coms: { p9: [com("a", "ana", "Escudo", 0.5)] } });
+ok((mundo.textos || []).join(" ").includes("https://bwhubpro.com.br/materiais.html?m=escudo&o=c-escudo"), "link no endereço novo");
 process.exit(F.length ? 1 : 0);

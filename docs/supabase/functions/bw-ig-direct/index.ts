@@ -14,7 +14,7 @@
 // Deploy: Supabase → Edge Functions → bw-ig-direct (Verify JWT DESLIGADO — a função confere o login ela mesma).
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const SITE = "https://audioevideobw-eng.github.io/";
+const SITE = "https://bwhubpro.com.br/";
 const API_IG = "https://graph.instagram.com/v25.0";   // token do Instagram (IGAA…, Business Login for Instagram)
 const API_FB = "https://graph.facebook.com/v25.0";    // token do Facebook (EAA…, login unificado / usuário do sistema)
 const IG_ID_BW = "17841440106852356";                 // id do @bwhubpro (painel da Meta, 14/12) — reserva se a API não disser
